@@ -1,0 +1,531 @@
+<article class="lesson" id="lesson-127"
+  data-global-index="127"
+  data-topic-slug="tries"
+  data-index-in-topic="1"
+  data-difficulty="Medium"
+  data-leetcode="208"
+  data-pattern="Trie"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Trees; Recursion; Array; String"
+  data-skills="Trie node design; Prefix tree traversal; children[26] mapping; isEnd flag">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Trie</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">127. Implement Trie (Prefix Tree)</h2>
+  <p class="lesson-summary">Tự thiết kế cấu trúc Trie (Prefix Tree) với 3 thao tác insert/search/startsWith, xuất phát từ brute force dùng HashSet rồi tiến tới cây n-ary với children[26] để hỗ trợ tra cứu tiền tố O(độ dài chuỗi).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Implement Trie (Prefix Tree)</td></tr>
+    <tr><td>LeetCode</td><td>#208</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Tries</td></tr>
+    <tr><td>Algorithm pattern</td><td>Trie (Prefix Tree)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/implement-trie-prefix-tree/">leetcode.com/problems/implement-trie-prefix-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Trees; Recursion; Array; String</td></tr>
+    <tr><td>Skills learned</td><td>Trie node design; Prefix tree traversal; children[26] mapping; isEnd flag</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> thiết kế lớp Trie với 4 thao tác — constructor <code>Trie()</code> khởi tạo cây rỗng, <code>insert(String word)</code> chèn một từ vào Trie, <code>search(String word)</code> kiểm tra từ có tồn tại trong Trie không, <code>startsWith(String prefix)</code> kiểm tra có từ nào trong Trie bắt đầu bằng prefix đã cho không. Chỉ chứa ký tự thường 'a'–'z'.</p>
+    <p><strong>Input:</strong> chuỗi lệnh thao tác lên một instance duy nhất. <strong>Output:</strong> các giá trị boolean trả về của <code>search</code> và <code>startsWith</code>.</p>
+    <p><strong>Constraints:</strong> 1 ≤ độ dài word/prefix ≤ 2000; word/prefix chỉ chứa ký tự thường 'a'–'z'; tối đa 3×10<sup>4</sup> lệnh gọi (tổng <code>insert</code> + <code>search</code> + <code>startsWith</code>).</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+class Solution {
+    public Solution() {
+    }
+
+    public void insert(String word) {
+    }
+
+    public boolean search(String word) {
+        return false;
+    }
+
+    public boolean startsWith(String prefix) {
+        return false;
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (các lệnh)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>insert("apple"); search("apple")</td><td>true</td></tr>
+      <tr><td>missing</td><td>search("app")</td><td>false</td></tr>
+      <tr><td>startsWith</td><td>startsWith("app")</td><td>true</td></tr>
+      <tr><td>insert again</td><td>insert("app"); search("app")</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu bạn <strong>tự thiết kế và cài đặt một cấu trúc Trie (Prefix Tree)</strong> từ đầu — tức là một cây tìm kiếm mà mỗi cạnh đại diện cho một ký tự, và đường đi từ gốc xuống một node chính là một tiền tố của các từ đã chèn. Bạn phải tự lo mọi thứ: cách lưu trữ, cách chèn, cách tìm từ, cách tìm tiền tố.</p>
+  <ul>
+    <li><strong>Input:</strong> các lệnh rời rạc trên cùng một instance: <code>insert(word)</code>, <code>search(word)</code>, <code>startsWith(prefix)</code>; word/prefix chỉ chứa ký tự thường 'a'–'z'.</li>
+    <li><strong>Output:</strong> <code>search</code> trả <code>true</code> nếu từ đã được insert trước đó; <code>startsWith</code> trả <code>true</code> nếu có ít nhất một từ đã insert bắt đầu bằng prefix đó. <code>insert</code> không trả gì.</li>
+    <li><strong>Constraints:</strong> độ dài word/prefix ≤ 2000; tối đa 3×10<sup>4</sup> lệnh gọi (tổng cả 3 thao tác); chỉ ký tự 'a'–'z' (26 ký tự).</li>
+    <li><strong>Edge cases:</strong> search từ chưa từng insert; startsWith prefix không phải tiền tố của bất kỳ từ nào; insert cùng từ nhiều lần (không được tạo node trùng); word và prefix giống hệt nhau (startsWith phải true); từ rỗng (không xảy ra theo constraints).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về thuật toán, mà khó về <strong>thiết kế cấu trúc dữ liệu</strong> — bạn phải tự nghĩ ra cách tổ chức node, cách liên kết, và đặc biệt là phân biệt "từ đã insert" với "tiền tố của từ khác" (đây là lỗi #1 của người mới).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>insert("apple")</code> → <code>search("apple")</code> trả <strong>true</strong> (từ đã insert); <code>search("app")</code> trả <strong>false</strong> (chưa insert "app"); <code>startsWith("app")</code> trả <strong>true</strong> (vì "apple" bắt đầu bằng "app"); <code>insert("app")</code> → <code>search("app")</code> trả <strong>true</strong> ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu dùng HashSet lưu toàn bộ từ, search(word) sẽ thế nào, nhưng startsWith(prefix) sẽ ra sao?</strong> (Gợi ý: HashSet chỉ kiểm tra "cả chuỗi có tồn tại" — không trả lời được "có từ nào bắt đầu bằng prefix này không" trừ khi bạn liệt kê mọi tiền tố.)</li>
+    <li><strong>Mỗi node trong Trie nên lưu gì để biết "đây là kết thúc của một từ" hay chỉ là "tiền tố của từ khác"?</strong></li>
+    <li><strong>Vì sao chỉ có 26 ký tự 'a'–'z' thì mảng <code>children[26]</code> lại hợp lý hơn HashMap?</strong> (Gợi ý: O(1) trực tiếp, không cần hash function.)</li>
+    <li><strong>Khi insert("apple"), bạn đi từ gốc theo các ký tự 'a'→'p'→'p'→'l'→'e' — node nào đánh dấu "đây là từ hoàn chỉnh"?</strong></li>
+    <li><strong>startsWith("app") khác search("app") ở điểm nào trên cùng một cây Trie?</strong> (Gợi ý: search cần node cuối có cờ isEnd; startsWith chỉ cần đi được đến node đó.)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài dùng từ "implement Trie", "prefix tree", hoặc yêu cầu thao tác <code>startsWith</code> → đây là bài <strong>Trie</strong> kinh điển: một cây n-ary trong đó mỗi cạnh là một ký tự và các từ chia sẻ chung phần tiền tố. Phần việc còn lại của bạn là thiết kế node sao cho cả 3 thao tác <code>insert</code>/<code>search</code>/<code>startsWith</code> đều tra cứu được — xem các hint bên dưới.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về cách tổ chức dữ liệu: nếu bạn có 1000 từ và muốn kiểm tra "có từ nào bắt đầu bằng 'app' không", HashSet phải làm gì? Có cách nào "chia sẻ" phần tiền tố chung giữa các từ không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Mỗi node trong Trie đại diện cho một tiền tố. Node gốc = tiền tố rỗng. Đi theo cạnh 'a' → tiền tố "a". Đi tiếp 'p' → "ap". Đi tiếp 'p' → "app". Vậy làm sao biết "app" là một từ hoàn chỉnh hay chỉ là tiền tố của "apple"?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi node cần một cờ <code>isEnd</code> (hoặc <code>isWord</code>) để đánh dấu "đây là kết thúc của một từ đã insert". Khi insert("apple"), node tại 'e' có isEnd=true. Khi insert("app"), node tại 'p' thứ hai cũng có isEnd=true. Search cần isEnd=true; startsWith chỉ cần đi được đến node đó (không cần isEnd).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất để bắt chước Trie là dùng <strong>HashSet</strong> lưu toàn bộ từ đã insert. <code>search(word)</code> đơn giản là <code>set.contains(word)</code>. Nhưng <code>startsWith(prefix)</code> thì sao? Bạn phải duyệt <em>toàn bộ</em> set, kiểm tra từng từ xem có bắt đầu bằng prefix không — đây là O(n × độ dài prefix) với n = số từ đã insert.</p>
+  <p><strong>Tại sao nghĩ ra được:</strong> vì đề bài yêu cầu "kiểm tra từ có tồn tại" → HashSet là cấu trúc tra cứu O(1) đầu tiên nghĩ tới. Nhưng khi thêm yêu cầu "kiểm tra tiền tố", HashSet bộc lộ điểm yếu: không có cách nào tra cứu theo prefix mà không duyệt hết.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo <code>HashSet&lt;String&gt;</code> rỗng; (2) <code>insert(word)</code>: thêm word vào set; (3) <code>search(word)</code>: trả về <code>set.contains(word)</code>; (4) <code>startsWith(prefix)</code>: duyệt mọi từ trong set, kiểm tra <code>word.startsWith(prefix)</code>.</p>
+  <pre class="pseudo"><code>BRUTE:
+  words = HashSet rỗng
+
+  insert(word):
+    words.add(word)
+
+  search(word):
+    return words.contains(word)
+
+  startsWith(prefix):
+    for each w in words:
+      if w.startsWith(prefix):
+        return true
+    return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.HashSet;
+
+class Solution {
+    // Brute force: dùng HashSet lưu toàn bộ từ
+    private final HashSet&lt;String&gt; words = new HashSet&lt;&gt;();
+
+    public Solution() {}
+
+    public void insert(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        return words.contains(word);
+    }
+
+    public boolean startsWith(String prefix) {
+        // Phải duyệt toàn bộ set để tìm từ có prefix này
+        for (String w : words) {
+            if (w.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> <code>insert("apple")</code> → words={"apple"}. <code>search("apple")</code> → contains → true. <code>search("app")</code> → contains → false. <code>startsWith("app")</code> → duyệt: "apple".startsWith("app") → true. <code>insert("app")</code> → words={"apple","app"}. <code>search("app")</code> → true ✓.</p>
+  <p><strong>Time Complexity:</strong> <code>insert</code> và <code>search</code> là <strong>O(L)</strong> với L = độ dài chuỗi (hash + so sánh). <code>startsWith</code> là <strong>O(n × L)</strong> với n = số từ đã insert — duyệt toàn bộ set, mỗi từ kiểm tra startsWith O(L). Worst case 3×10<sup>4</sup> từ × 2000 ký tự ≈ 6×10<sup>7</sup> phép so sánh — chậm.</p>
+  <p><strong>Space Complexity:</strong> <strong>O(n × L)</strong> — lưu toàn bộ n từ, mỗi từ dài trung bình L. Không chia sẻ tiền tố chung.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ hiểu, dễ cài, <code>search</code> nhanh O(L) nhờ hash nguyên chuỗi (không phải duyệt set). <strong>Nhược điểm:</strong> startsWith chậm O(n×L); không tận dụng được việc các từ thường chia sẻ tiền tố (ví dụ "app", "apple", "apply" đều bắt đầu bằng "app" — brute lưu 3 lần).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force dùng HashSet — <code>insert</code> và <code>search</code> đều nhanh O(L), nhưng <code>startsWith</code> phải duyệt <em>toàn bộ</em> set. Lý do: HashSet không có cấu trúc nào để "nhảy thẳng" tới các từ có cùng prefix. Nó chỉ trả lời được "chuỗi này có tồn tại không", không trả lời được "có chuỗi nào bắt đầu bằng prefix này không".</p>
+  <p><strong>Phép tính lặp lại:</strong> khi kiểm tra <code>startsWith("app")</code>, bạn đang lặp lại việc "kiểm tra ký tự đầu có phải 'a' không, ký tự thứ hai có phải 'p' không..." cho <em>mọi từ</em> trong set. Nếu có 1000 từ, bạn kiểm tra 1000 lần cùng một logic.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — nhận ra cấu trúc chia sẻ):</strong> các từ thường chia sẻ tiền tố. "apple", "app", "apply" đều bắt đầu bằng "app". Thay vì lưu 3 lần, hãy <strong>chia sẻ</strong> phần "app" — chỉ lưu một lần, rồi nhánh ra các hậu tố khác nhau. Đây chính là ý tưởng của <strong>Trie (Prefix Tree)</strong>.</p>
+  <p><strong>Cấu trúc Trie (bước 2 — thiết kế node):</strong> mỗi node trong Trie đại diện cho một tiền tố. Node gốc (root) đại diện cho tiền tố rỗng. Mỗi node có:</p>
+  <ul>
+    <li><strong>Mảng con <code>children[26]</code>:</strong> vì chỉ có 26 ký tự 'a'–'z', mỗi node có tối đa 26 nhánh. <code>children[i]</code> trỏ tới node con tương ứng với ký tự <code>'a' + i</code>. Ví dụ: <code>children[0]</code> = nhánh 'a', <code>children[25]</code> = nhánh 'z'. Nếu <code>children[i] == null</code>, nghĩa là không có từ nào đi qua ký tự đó tại vị trí này.</li>
+    <li><strong>Cờ <code>isEnd</code> (hoặc <code>isWord</code>):</strong> đánh dấu "đây là kết thúc của một từ đã insert". Phân biệt "từ hoàn chỉnh" với "tiền tố của từ khác". Ví dụ: sau khi insert("apple"), node tại 'e' có isEnd=true. Nếu chỉ insert("app"), node tại 'p' thứ hai có isEnd=true, nhưng node tại 'l' và 'e' chưa tồn tại.</li>
+  </ul>
+  <p><strong>Thao tác trên Trie (bước 3 — thuật toán):</strong></p>
+  <ul>
+    <li><strong>insert(word):</strong> bắt đầu từ root, đi theo từng ký tự của word. Nếu <code>children[c] == null</code>, tạo node mới. Khi đến ký tự cuối cùng, đánh dấu <code>isEnd = true</code>.</li>
+    <li><strong>search(word):</strong> bắt đầu từ root, đi theo từng ký tự. Nếu gặp <code>children[c] == null</code> → false (không có từ này). Khi đến ký tự cuối cùng, trả về <code>isEnd</code> (true nếu đây là từ hoàn chỉnh, false nếu chỉ là tiền tố).</li>
+    <li><strong>startsWith(prefix):</strong> bắt đầu từ root, đi theo từng ký tự của prefix. Nếu gặp <code>children[c] == null</code> → false. Nếu đi được đến hết prefix → true (không cần kiểm tra isEnd).</li>
+  </ul>
+  <p><strong>Invariant (điều luôn đúng để chứng minh về sau):</strong> với mọi từ W đã insert, đường đi từ root theo các ký tự của W tồn tại trong Trie, và node cuối cùng có <code>isEnd = true</code>. Với mọi tiền tố P của một từ đã insert, đường đi từ root theo P tồn tại (nhưng node cuối có thể isEnd = false nếu P chỉ là tiền tố, không phải từ hoàn chỉnh).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> cây n-ary với mỗi node có mảng <code>children[26]</code> (mỗi phần tử tương ứng một ký tự 'a'–'z') và cờ <code>isEnd</code>. Insert/search/startsWith đều đi từ root theo từng ký tự, nhưng search cần isEnd=true còn startsWith chỉ cần đi được đến node cuối.</p>
+  <p><strong>Key Observation:</strong> (1) <code>children[26]</code> cho phép tra cứu nhánh kế tiếp O(1) trực tiếp bằng <code>children[c - 'a']</code>, không cần hash function; (2) cờ <code>isEnd</code> phân biệt "từ hoàn chỉnh" với "tiền tố" — đây là điểm mấu chốt để search và startsWith khác nhau; (3) các từ chia sẻ tiền tố chung sẽ chia sẻ cùng một đường đi từ root → tiết kiệm không gian so với HashSet.</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  class TrieNode:
+    children[26] = null      // 26 nhánh cho 'a'–'z'
+    isEnd = false            // đánh dấu kết thúc từ
+
+  root = TrieNode mới
+
+  insert(word):
+    node = root
+    for each char c in word:
+      idx = c - 'a'
+      if node.children[idx] == null:
+        node.children[idx] = TrieNode mới
+      node = node.children[idx]
+    node.isEnd = true        // đánh dấu từ hoàn chỉnh
+
+  search(word):
+    node = traverse(root, word)  // đi theo word, trả về node cuối hoặc null
+    return node != null AND node.isEnd
+
+  startsWith(prefix):
+    node = traverse(root, prefix)
+    return node != null          // chỉ cần đi được đến node cuối
+
+  traverse(node, str):
+    for each char c in str:
+      idx = c - 'a'
+      if node.children[idx] == null:
+        return null              // nhánh đứt → không tồn tại
+      node = node.children[idx]
+    return node</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Trie node: mỗi node có 26 nhánh (children) và cờ đánh dấu kết thúc từ (isEnd)
+    static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEnd = false;
+    }
+
+    private final TrieNode root;
+
+    // Trên LeetCode 208 bạn đổi tên class này thành Trie — signature các method giữ nguyên
+    public Solution() {
+        root = new TrieNode();
+    }
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (int i = 0; i &lt; word.length(); i++) {
+            int idx = word.charAt(i) - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode();
+            }
+            node = node.children[idx];
+        }
+        node.isEnd = true; // đánh dấu từ hoàn chỉnh tại node cuối
+    }
+
+    public boolean search(String word) {
+        TrieNode node = traverse(word);
+        return node != null &amp;&amp; node.isEnd;
+    }
+
+    public boolean startsWith(String prefix) {
+        TrieNode node = traverse(prefix);
+        return node != null;
+    }
+
+    // Helper: đi từ root theo chuỗi, trả về node cuối hoặc null nếu nhánh đứt
+    private TrieNode traverse(String str) {
+        TrieNode node = root;
+        for (int i = 0; i &lt; str.length(); i++) {
+            int idx = str.charAt(i) - 'a';
+            if (node.children[idx] == null) {
+                return null;
+            }
+            node = node.children[idx];
+        }
+        return node;
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> <code>insert("apple")</code>: root → 'a' (tạo) → 'p' (tạo) → 'p' (tạo) → 'l' (tạo) → 'e' (tạo, isEnd=true). <code>search("apple")</code>: đi đến 'e', isEnd=true → true. <code>search("app")</code>: đi đến 'p' thứ hai, isEnd=false → false. <code>startsWith("app")</code>: đi đến 'p' thứ hai, node != null → true. <code>insert("app")</code>: đi đến 'p' thứ hai (đã có), isEnd=true. <code>search("app")</code>: isEnd=true → true ✓.</p>
+  <p><strong>Edge cases:</strong> word/prefix chỉ 1 ký tự → đi 1 bước từ root; insert cùng từ nhiều lần → isEnd đã true, không tạo node trùng; startsWith với prefix = word đã insert → true (vì node cuối tồn tại); ký tự không phải 'a'–'z' → không xảy ra theo constraints; từ rỗng → không xảy ra theo constraints.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa tĩnh bên dưới thể hiện cấu trúc Trie sau khi insert("apple") và insert("app"). Node gốc (root) không chứa ký tự; mỗi cạnh là một ký tự; node tròn có viền đậm = isEnd=true (từ hoàn chỉnh).</p>
+  <svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trie sau khi insert apple và app: root-a-p-p(isEnd)-l-e(isEnd)">
+    <defs>
+      <marker id="arrow127" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#8ab4f8"/>
+      </marker>
+    </defs>
+    <text x="20" y="24" font-size="14" font-weight="bold" fill="currentColor">Trie — insert("apple"), insert("app")</text>
+    <!-- root -->
+    <circle cx="60" cy="160" r="24" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="60" y="165" text-anchor="middle" font-size="13" fill="currentColor">root</text>
+    <!-- a -->
+    <line x1="84" y1="160" x2="136" y2="160" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow127)"/>
+    <text x="110" y="152" font-size="12" fill="#8ab4f8">a</text>
+    <circle cx="160" cy="160" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="160" y="165" text-anchor="middle" font-size="14" fill="currentColor">a</text>
+    <!-- p (first) -->
+    <line x1="180" y1="160" x2="232" y2="160" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow127)"/>
+    <text x="206" y="152" font-size="12" fill="#8ab4f8">p</text>
+    <circle cx="256" cy="160" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="256" y="165" text-anchor="middle" font-size="14" fill="currentColor">p</text>
+    <!-- p (second, isEnd=true) -->
+    <line x1="276" y1="160" x2="328" y2="160" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow127)"/>
+    <text x="302" y="152" font-size="12" fill="#8ab4f8">p</text>
+    <circle cx="352" cy="160" r="20" fill="#1e4d2e" stroke="#4ade80" stroke-width="3"/>
+    <text x="352" y="165" text-anchor="middle" font-size="14" fill="currentColor">p</text>
+    <text x="352" y="195" text-anchor="middle" font-size="11" fill="#4ade80">isEnd=true</text>
+    <!-- l -->
+    <line x1="372" y1="160" x2="424" y2="160" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow127)"/>
+    <text x="398" y="152" font-size="12" fill="#8ab4f8">l</text>
+    <circle cx="448" cy="160" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="448" y="165" text-anchor="middle" font-size="14" fill="currentColor">l</text>
+    <!-- e (isEnd=true) -->
+    <line x1="468" y1="160" x2="520" y2="160" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow127)"/>
+    <text x="494" y="152" font-size="12" fill="#8ab4f8">e</text>
+    <circle cx="544" cy="160" r="20" fill="#1e4d2e" stroke="#4ade80" stroke-width="3"/>
+    <text x="544" y="165" text-anchor="middle" font-size="14" fill="currentColor">e</text>
+    <text x="544" y="195" text-anchor="middle" font-size="11" fill="#4ade80">isEnd=true</text>
+    <!-- chú thích -->
+    <text x="20" y="240" font-size="12" fill="#9aa0a6">search("app") → đi đến p thứ hai, isEnd=true → true</text>
+    <text x="20" y="260" font-size="12" fill="#9aa0a6">search("ap") → đi đến p đầu, isEnd=false → false</text>
+    <text x="20" y="280" font-size="12" fill="#9aa0a6">startsWith("ap") → đi đến p đầu, node != null → true</text>
+    <text x="20" y="300" font-size="12" fill="#9aa0a6">startsWith("apl") → đi đến 'l', node != null → true</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — cùng trạng thái trên, theo từng lệnh:</p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>Lệnh</th><th>Đường đi trên Trie</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>insert("apple")</td><td>root → a → p → p → l → e (tạo mới, isEnd=true)</td><td>—</td></tr>
+    <tr><td>2</td><td>search("apple")</td><td>root → a → p → p → l → e, isEnd=true</td><td>true</td></tr>
+    <tr><td>3</td><td>search("app")</td><td>root → a → p → p, isEnd=false</td><td>false</td></tr>
+    <tr><td>4</td><td>startsWith("app")</td><td>root → a → p → p, node != null</td><td>true</td></tr>
+    <tr><td>5</td><td>insert("app")</td><td>root → a → p → p (đã có), isEnd=true</td><td>—</td></tr>
+    <tr><td>6</td><td>search("app")</td><td>root → a → p → p, isEnd=true</td><td>true</td></tr>
+    <tr><td>7</td><td>search("ap")</td><td>root → a → p, isEnd=false</td><td>false</td></tr>
+    <tr><td>8</td><td>startsWith("ap")</td><td>root → a → p, node != null</td><td>true</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> insert/search/startsWith đều <strong>O(L)</strong> với L = độ dài chuỗi — mỗi ký tự đi một bước trên Trie, mỗi bước O(1) (truy cập <code>children[c-'a']</code>). Không phụ thuộc số từ đã insert. Worst case vẫn O(L) vì phải đi hết chuỗi.</li>
+    <li><strong>Space (optimized):</strong> <strong>O(N × L)</strong> worst case với N = số từ, L = độ dài trung bình — mỗi ký tự có thể tạo một node mới. Nhưng thực tế tốt hơn nhiều vì các từ chia sẻ tiền tố: "apple", "app", "apply" chỉ tạo 5 node cho "apple" + 0 node cho "app" (đã có) + 1 node cho "y" = 6 node, thay vì 5+3+5=13 node nếu lưu riêng.</li>
+    <li><strong>Best/Average/Worst:</strong> best O(1) (chuỗi 1 ký tự), average O(L), worst O(L) — luôn tuyến tính theo độ dài chuỗi, không phụ thuộc số từ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (HashSet)</th><th>Optimized (Trie)</th></tr>
+    <tr><td>Time insert</td><td>O(L) — hash + thêm vào set</td><td>O(L) — đi L bước trên cây</td></tr>
+    <tr><td>Time search</td><td>O(L) — hash + contains</td><td>O(L) — đi L bước + kiểm tra isEnd</td></tr>
+    <tr><td>Time startsWith</td><td>O(n × L) — duyệt toàn bộ set</td><td>O(L) — đi L bước, không cần isEnd</td></tr>
+    <tr><td>Space</td><td>O(n × L) — lưu toàn bộ từ</td><td>O(N × L) worst, nhưng chia sẻ prefix</td></tr>
+    <tr><td>3×10<sup>4</sup> từ, startsWith</td><td>≈3×10<sup>4</sup> × 2000 = 6×10<sup>7</sup> phép so sánh</td><td>≈2000 phép — chênh ~3×10<sup>4</sup> lần</td></tr>
+    <tr><td>Hỗ trợ prefix</td><td>không (phải duyệt hết)</td><td>có (đi theo prefix)</td></tr>
+  </table>
+  <p>Tại sao optimized tốt hơn: brute trả lời "có từ nào bắt đầu bằng prefix không" bằng cách <em>hỏi từng từ một</em> (O(n×L)); optimized <em>đi thẳng</em> theo prefix trên cây (O(L)) — đó là toàn bộ bản chất của Trie. Không gian cũng thông minh hơn: chia sẻ tiền tố chung thay vì lưu riêng từng từ.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant</strong> — phù hợp vì cả 3 method đều là vòng lặp đi theo từng ký tự trên Trie, và ta cần chứng minh chúng đi đúng đường đi và trả về đúng kết quả.</p>
+  <p><strong>Invariant I:</strong> với mọi từ W đã insert, đường đi từ root theo các ký tự của W tồn tại trong Trie, và node cuối cùng có <code>isEnd = true</code>. Với mọi tiền tố P của một từ đã insert, đường đi từ root theo P tồn tại (nhưng node cuối có thể isEnd = false nếu P chỉ là tiền tố).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> Trie rỗng, chưa từ nào được insert → I đúng (vô nghiệm).</li>
+    <li><strong>Bảo toàn — insert:</strong> đi theo từng ký tự của word, tạo node thiếu. Khi đến ký tự cuối, đánh dấu <code>isEnd = true</code>. Nếu word đã tồn tại, node cuối đã có isEnd=true → không thay đổi. Nếu word mới, tạo đường đi mới và đánh dấu isEnd → I giữ. Các từ cũ không bị ảnh hưởng vì chỉ thêm node mới, không xóa/sửa node cũ.</li>
+    <li><strong>Kết luận — search:</strong> nếu word đã insert thì theo I, đường đi tồn tại và node cuối isEnd=true → traverse trả về node != null và isEnd=true → search trả true. Nếu word chưa insert, hoặc đường đi không tồn tại (traverse trả null → false), hoặc node cuối isEnd=false (chỉ là tiền tố → false). Đúng theo định nghĩa.</li>
+    <li><strong>Kết luận — startsWith:</strong> nếu prefix là tiền tố của một từ đã insert thì theo I, đường đi tồn tại → traverse trả về node != null → true. Nếu không phải tiền tố, đường đi đứt → traverse trả null → false. Đúng theo định nghĩa. □</li>
+  </ul>
+  <p><strong>Phụ đề về index:</strong> <code>c - 'a'</code> ∈ [0, 25] với mọi ký tự 'a'–'z' → index luôn hợp lệ, không ArrayIndexOutOfBounds.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cờ isEnd:</strong> tạo đủ node trên đường đi nhưng không bao giờ đặt <code>isEnd = true</code> ở node cuối → <code>search(word)</code> sau khi <code>insert(word)</code> trả <strong>false</strong> sai (node tồn tại nhưng chưa bao giờ được coi là từ hoàn chỉnh). Nguyên nhân: không phân biệt "tiền tố" với "từ hoàn chỉnh" — đây là lỗi #1 của bài này.</li>
+    <li><strong>search và startsWith giống hệt nhau:</strong> cả hai đều chỉ kiểm tra <code>node != null</code> → search("app") trả true sau khi insert("apple") (sai). Đúng: search cần <code>node != null &amp;&amp; node.isEnd</code>; startsWith chỉ cần <code>node != null</code>.</li>
+    <li><strong>Dùng HashMap thay vì mảng children[26]:</strong> <code>HashMap&lt;Character, TrieNode&gt;</code> vẫn đúng, nhưng mỗi lần tra cứu phải hash key rồi mới lấy entry — chậm hơn truy cập mảng trực tiếp <code>children[c - 'a']</code>. Với tập ký tự cố định đúng 26 chữ cái 'a'–'z', mảng là lựa chọn nhanh và gọn hơn.</li>
+    <li><strong>Insert không tạo node thiếu:</strong> chỉ đi theo đường đi có sẵn, không tạo node mới → insert("apple") sau khi insert("app") không thêm "le" → search("apple") false. Đúng: phải tạo node nếu <code>children[idx] == null</code>.</li>
+    <li><strong>Traverse không trả về null khi nhánh đứt:</strong> tiếp tục đi dù <code>children[idx] == null</code> → NullPointerException. Đúng: phải kiểm tra và trả null ngay khi gặp nhánh đứt.</li>
+    <li><strong>Nhầm vị trí đánh dấu isEnd:</strong> đặt <code>isEnd = true</code> lên node cha (dừng sớm một ký tự) thay vì node cuối cùng → sau <code>insert("app")</code>, <code>search("ap")</code> trả <strong>true</strong> sai ("ap" chưa từng được insert). Đúng: phải đi hết chuỗi rồi mới đánh dấu node cuối.</li>
+    <li><strong>Không xử lý ký tự không phải 'a'–'z':</strong> đề bài constraints chỉ 'a'–'z' nên không cần, nhưng nếu đề đổi (có ký tự đặc biệt), <code>children[26]</code> không đủ → phải dùng HashMap hoặc mở rộng mảng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (các lệnh)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>insert("apple"); search("apple")</td><td>true</td><td>insert rồi search cơ bản</td></tr>
+    <tr><td>Missing</td><td>search("app") (chưa insert)</td><td>false</td><td>từ chưa từng insert</td></tr>
+    <tr><td>startsWith</td><td>startsWith("app")</td><td>true</td><td>"apple" bắt đầu bằng "app"</td></tr>
+    <tr><td>Insert again</td><td>insert("app"); search("app")</td><td>true</td><td>insert từ mới, search đúng</td></tr>
+    <tr><td>Prefix = word</td><td>startsWith("apple")</td><td>true</td><td>prefix = word đã insert</td></tr>
+    <tr><td>Single char</td><td>insert("a"); search("a"); startsWith("a")</td><td>true; true</td><td>từ 1 ký tự</td></tr>
+    <tr><td>Long word</td><td>insert("abcdefghij"); search("abcdefghij")</td><td>true</td><td>từ dài 10 ký tự</td></tr>
+    <tr><td>Large input</td><td>10<sup>4</sup> lần insert/search/startsWith</td><td>mọi search/startsWith đúng, không timeout</td><td>10<sup>4</sup> thao tác — nằm trong giới hạn 3×10<sup>4</sup> lệnh</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution trie = new Solution();
+
+        // Normal: insert rồi search
+        trie.insert("apple");
+        check(trie.search("apple"), true, "search apple");
+        check(trie.search("app"), false, "search app missing");
+        check(trie.startsWith("app"), true, "startsWith app");
+
+        // Insert again
+        trie.insert("app");
+        check(trie.search("app"), true, "search app after insert");
+
+        // Prefix = word
+        check(trie.startsWith("apple"), true, "startsWith apple");
+
+        // Single char
+        trie.insert("a");
+        check(trie.search("a"), true, "search a");
+        check(trie.startsWith("a"), true, "startsWith a");
+
+        // Long word
+        trie.insert("abcdefghij");
+        check(trie.search("abcdefghij"), true, "search long");
+        check(trie.startsWith("abcde"), true, "startsWith long prefix");
+
+        // Edge: search từ không liên quan
+        check(trie.search("xyz"), false, "search xyz");
+        check(trie.startsWith("xyz"), false, "startsWith xyz");
+
+        // Large input: 10^4 từ (nằm trong giới hạn 3×10^4 lệnh) — CHỈ dùng chữ thường 'a'–'z' theo constraints
+        // (dùng số thẳng "word"+i sẽ có chữ số → '0'-'a' = -49 → ArrayIndexOutOfBounds)
+        java.util.List&lt;String&gt; bulk = new java.util.ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; 10000; i++) {
+            String w = "word" + toLetters(i); // "word" + chuỗi 4 chữ cái a–z
+            bulk.add(w);
+            trie.insert(w);
+        }
+        for (String w : bulk) {
+            check(trie.search(w), true, "bulk search " + w);
+        }
+        check(trie.startsWith("word"), true, "bulk startsWith");
+        check(trie.search("wordzzzz"), false, "bulk missing");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Đảo số i (0..9999) thành chuỗi 4 chữ cái 'a'–'z' (base-26)
+    static String toLetters(int i) {
+        char[] cs = new char[4];
+        for (int k = 3; k &gt;= 0; k--) {
+            cs[k] = (char) ('a' + (i % 26));
+            i /= 26;
+        }
+        return new String(cs);
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu ký tự không chỉ 'a'–'z' mà còn có 'A'–'Z', '0'–'9', và ký tự đặc biệt, bạn thay đổi gì?</strong> — Hướng suy luận: <code>children[26]</code> không đủ; hãy nghĩ tới HashMap <code>&lt;Character, TrieNode&gt;</code> hoặc mở rộng mảng (vd <code>children[128]</code> cho ASCII). Trade-off: HashMap linh hoạt nhưng chậm hơn; mảng lớn tốn không gian nhưng nhanh.</li>
+    <li><strong>Làm sao để xóa một từ khỏi Trie mà không ảnh hưởng các từ khác?</strong> — Hướng suy luận: đi đến node cuối của từ, đặt <code>isEnd = false</code>. Nhưng nếu node đó không có con (lá), có thể xóa luôn để tiết kiệm không gian. Nếu có con, chỉ bỏ isEnd, không xóa node (vì các từ khác có thể cần).</li>
+    <li><strong>Bổ sung thao tác <code>int countWordsStartingWith(String prefix)</code> trả về số từ bắt đầu bằng prefix — bạn phải thay đổi gì?</strong> — Hướng suy luận: mỗi node cần thêm một biến <code>count</code> lưu số từ đi qua node đó. Khi insert, tăng count của mọi node trên đường đi. Khi countWordsStartingWith, đi đến node cuối prefix và trả về count.</li>
+    <li><strong>Nếu bộ nhớ rất hạn chế, bạn có cách nào nén Trie không?</strong> — Hướng suy luận: nhiều node chỉ có 1 con → gộp thành một cạnh duy nhất (Patricia Trie / Radix Tree). Ví dụ: "apple" và "apply" chia sẻ "appl" → gộp thành một cạnh "appl" thay vì 4 node riêng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Implement Trie" yêu cầu 3 thao tác gì, và mỗi thao tác trả về gì?</div>
+    <div class="fc-back">insert(word): không trả gì, chèn từ vào Trie. search(word): trả boolean — true nếu từ đã insert. startsWith(prefix): trả boolean — true nếu có từ bắt đầu bằng prefix.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi node trong Trie lưu gì, và vì sao cần cờ isEnd?</div>
+    <div class="fc-back">Mảng children[26] (26 nhánh cho 'a'–'z') và cờ isEnd. isEnd phân biệt "từ hoàn chỉnh" (isEnd=true) với "tiền tố của từ khác" (isEnd=false) — đây là điểm mấu chốt để search và startsWith khác nhau.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">search(word) và startsWith(prefix) khác nhau thế nào trên cùng một Trie?</div>
+    <div class="fc-back">search cần node cuối có isEnd=true (từ hoàn chỉnh); startsWith chỉ cần đi được đến node cuối (không cần isEnd). Ví dụ: sau insert("apple"), search("app") = false (isEnd=false), startsWith("app") = true (node tồn tại).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của insert/search/startsWith, vì sao?</div>
+    <div class="fc-back">O(L) với L = độ dài chuỗi — mỗi ký tự đi một bước trên Trie, mỗi bước O(1) (truy cập children[c-'a']). Không phụ thuộc số từ đã insert. Space O(N×L) worst case, nhưng chia sẻ prefix nên thực tế tốt hơn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi cài đặt Trie?</div>
+    <div class="fc-back">Quên cờ isEnd → search("app") sau insert("apple") trả về true sai. Hoặc search và startsWith giống hệt nhau (chỉ kiểm tra node != null) → không phân biệt được "từ hoàn chỉnh" với "tiền tố".</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Sau <code>insert("apple")</code>, <code>search("app")</code> trả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true</button>
+    <button type="button" class="quiz-option" data-opt="B">false</button>
+    <button type="button" class="quiz-option" data-opt="C">null</button>
+    <button type="button" class="quiz-option" data-opt="D">throw exception</button>
+    <div class="quiz-explain">search cần node cuối có isEnd=true. Sau insert("apple"), node tại 'p' thứ hai có isEnd=false (chỉ là tiền tố) → search("app") = false. startsWith("app") mới trả true.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Sau <code>insert("apple")</code>, <code>startsWith("app")</code> trả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">false</button>
+    <button type="button" class="quiz-option" data-opt="B">null</button>
+    <button type="button" class="quiz-option" data-opt="C">true</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">startsWith chỉ cần đi được đến node cuối của prefix. Sau insert("apple"), đường đi "app" tồn tại (node 'p' thứ hai != null) → true. Không cần kiểm tra isEnd.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao Trie dùng <code>children[26]</code> thay vì <code>HashMap&lt;Character, TrieNode&gt;</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1) trực tiếp bằng <code>children[c-'a']</code>, nhanh hơn hash + lookup</button>
+    <button type="button" class="quiz-option" data-opt="B">HashMap không lưu được 26 ký tự</button>
+    <button type="button" class="quiz-option" data-opt="C">HashMap chậm hơn khi insert</button>
+    <button type="button" class="quiz-option" data-opt="D">Hai cách này hoàn toàn tương đương, hiệu năng như nhau</button>
+    <div class="quiz-explain">Với 26 ký tự cố định 'a'–'z', mảng cho phép truy cập O(1) trực tiếp bằng index <code>c - 'a'</code>, không cần hash function. HashMap vẫn đúng nhưng mỗi lookup phải hash key rồi mới lấy entry — chậm hơn truy cập mảng trực tiếp. (Về không gian thì HashMap có thể gọn hơn với node thưa, nhưng đổi lại mất tốc độ — đó là lý do bài này chọn mảng.)</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time complexity của startsWith(prefix) trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) với n = số từ đã insert</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n × L) với n = số từ, L = độ dài prefix</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(L) với L = độ dài prefix</button>
+    <div class="quiz-explain">startsWith đi từ root theo L ký tự của prefix, mỗi bước O(1) → O(L). Không phụ thuộc số từ đã insert. Brute force (HashSet) mới là O(n×L).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

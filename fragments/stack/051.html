@@ -1,0 +1,489 @@
+<article class="lesson" id="lesson-051"
+  data-global-index="51"
+  data-topic-slug="stack"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="735"
+  data-pattern="Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; ArrayDeque (Stack)"
+  data-skills="Stack simulation; Collision resolution; Invariant reasoning">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/asteroid-collision/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">51. Asteroid Collision</h2>
+  <p class="lesson-summary">Một dải thiên thạch di chuyển cùng vận tốc, chỉ va chạm khi lao vào nhau theo hướng ngược chiều — mô phỏng va chạm bằng Stack để biết thiên thạch nào sống sót cuối cùng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Asteroid Collision</td></tr>
+    <tr><td>LeetCode</td><td>#735</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack (simulation / LIFO collision)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/asteroid-collision/">leetcode.com/problems/asteroid-collision</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; ArrayDeque (Stack)</td></tr>
+    <tr><td>Skills learned</td><td>Stack simulation; Collision resolution; Invariant reasoning</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng số nguyên <code>asteroids</code> — mỗi phần tử là một thiên thạch: độ lớn tuyệt đối là kích thước, dấu là hướng di chuyển (dương = sang phải, âm = sang trái). Tất cả di chuyển cùng vận tốc. Chỉ hai thiên thạch lao vào nhau mới va chạm (người trái đang đi phải gặp người phải đang đi trái); người sống tiếp tục đi theo hướng cũ. Trả về mảng các thiên thạch còn sống sót, theo thứ tự vị trí.</p>
+    <p><strong>Input:</strong> int[] asteroids (2 ≤ n ≤ 10^4, -1000 ≤ asteroids[i] ≤ 1000, asteroids[i] ≠ 0). <strong>Output:</strong> int[] — mảng thiên thạch sống sót.</p>
+    <p><strong>Constraints:</strong> n tới 10^4 → lời giải gần O(n), không được O(n²) trên input lớn; giá trị không bao giờ bằng 0 nên không có "thiên thạch đứng yên".</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] asteroidCollision(int[] asteroids) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[5,10,-5]</td><td>[5,10]</td></tr>
+      <tr><td>same size</td><td>[8,-8]</td><td>[]</td></tr>
+      <tr><td>chain</td><td>[10,2,-5]</td><td>[10]</td></tr>
+      <tr><td>no collision</td><td>[-2,-1,1,2]</td><td>[-2,-1,1,2]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: mô phỏng một dòng thiên thạch đang bay — số dương bay sang phải, số âm bay sang trái, tất cả cùng tốc độ. Hai thiên thạch chỉ va được nhau khi chúng lao <em>vào</em> nhau: tức là có cặp (đang đi phải, đang đi trái) với người đi phải nằm bên trái người đi trái. Khi va, kích thước lớn hơn thắng; bằng nhau thì cả hai nổ; người thắng giữ nguyên hướng và tiếp tục bay, có thể va tiếp với thiên thạch khác phía trước.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nguyên <code>asteroids</code>, không phần tử bằng 0, độ dài từ 2 tới 10^4.</li>
+    <li><strong>Output:</strong> mảng các thiên thạch còn sống, theo thứ tự từ trái sang phải (thứ tự gốc được giữ cho những người không va chạm).</li>
+    <li><strong>Constraints:</strong> |giá trị| ≤ 1000, n ≤ 10^4 → O(n) hoặc O(n log n) là thoải mái; O(n²) có nguy cơ TLE ở worst case.</li>
+    <li><strong>Edge cases:</strong> cùng hướng hết (không bao giờ va — ví dụ toàn số dương, hoặc [-2,-1,1,2] vì hai bên bay xa nhau); va chạm đôi bên cùng nổ hết → mảng rỗng; người thắng "thẳng tay" quét nhiều người yếu cùng chiều ngược (vd [10,2,-5] → kết quả [10]: 2 bị ăn trước, rồi -5 bị 10 ăn); chuỗi va nối tiếp [5,-5,5]…</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải công thức, mà là <em>thứ tự xử lý</em> — va chạm không xảy ra đồng loạt mà lan truyền: sau khi một người sống sót, anh ta có thể va tiếp với người kế. Bài đòi hỏi bạn chọn đúng cấu trúc để mô phỏng chuỗi va chạm đó.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>[5,10,-5]</code> → 5 và 10 cùng đi phải, không va; -5 đi trái va 10 (10 &gt; 5) → 10 sống, -5 nổ. Còn [5,10]. Lưu ý 5 không tham gia va vì nó nằm bên trái của 10.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đâu là điều kiện cần để hai thiên thạch VA chạm được?</strong> (Chỉ "trái dấu" là chưa đủ — [-2,1] không va vì chúng đang bay xa nhau; phải là người đi phải Ở TRƯỚC người đi trái.)</li>
+    <li><strong>Sau khi một thiên thạch sống sót từ va chạm, ai là người TIẾP THEO có thể va với anh ta?</strong> (Chỉ thiên thạch đứng ngay phía trước anh ta trong dòng đã xử lý — tức phần tử gần nhất chưa xử lý/đang ở đỉnh "dòng sống".)</li>
+    <li><strong>Trong mảng kết quả đã biết, nếu ta đã xử lý xong đoạn bên trái, thì va chạm tiếp theo chỉ phụ thuộc vào phần tử nào?</strong> (Phần tử cuối cùng của đoạn sống sót — đúng cấu trúc LIFO: người mới gặp người cũ trước.)</li>
+    <li><strong>Tại sao ta không thể quyết định kết quả chỉ bằng một lần quét tĩnh, mà phải mô phỏng?</strong> (Vì kết quả của một va chạm làm thay đổi va chạm kế tiếp: trong [10,2,-5], sau khi 2 nổ thì -5 gặp 10 chứ không còn gặp 2. Xử lý không đúng thứ tự sẽ cho kết quả sai — chuỗi va lan truyền bắt buộc mô phỏng đúng thứ tự.)</li>
+    <li><strong>Cấu trúc dữ liệu nào mô phỏng được "gặp gần nhất trước"?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài mô phỏng va chạm theo cặp với quy tắc "người đến sau tương tác với người gần nhất còn sống bên trái" → dấu hiệu kinh điển của <strong>Stack (LIFO)</strong>. Tên bài nằm trong topic Stack của NeetCode 250; nếu thấy "mô phỏng va chạm / ngoặc / pop phần tử gần nhất", hãy nghĩ Stack trước tiên.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy phân loại: khi nào hai thiên thạch CÓ THỂ va (chỉ một loại cặp hướng), khi nào chắc chắn KHÔNG bao giờ va? Chỉ xử lý những cặp có thể va — phần còn lại chỉ "đi qua".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giữ một "dòng sống sót" mà bạn luôn có thể nhìn thấy phần tử cuối cùng. Thiên thạch mới chỉ cần đối mặt với phần tử cuối cùng đó: nếu không va được thì đẩy vào; nếu va thì giải quyết (bật/ngắn/duyệt), và có thể phải tiếp tục đối mặt với phần tử mới của dòng sống.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dòng sống sót đó chính là Stack: đỉnh = thiên thạch bên phải nhất đang sống. Vòng lặp: trong khi đỉnh &gt; 0 và thiên thạch hiện tại &lt; 0 thì va; nếu đỉnh nổ thì pop rồi tiếp tục; nếu hiện tại nổ thì bỏ qua; nếu bằng nhau thì cả hai biến mất. Còn lại thì push.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng theo nghĩa đen — cứ quét mảng, mỗi khi thấy cặp va chạm thì xử lý, rồi lặp lại cho tới khi không còn cặp nào. Đây là cách nghĩ "giống thực tế nhất" mà không cần ý tưởng cấu trúc dữ liệu nào tinh: dùng một List làm dòng thiên thạch, ghi đè tại chỗ.</p>
+  <p><strong>Các bước:</strong> (1) copy input vào một ArrayList <code>line</code>; (2) quét i từ 0 tới len-2: nếu <code>line[i] &gt; 0</code> và <code>line[i+1] &lt; 0</code> thì va chạm — người lớn hơn sống, bằng nhau thì cả hai chết; (3) sau va chạm không tăng i để kiểm lại cặp quanh vị trí vừa thay đổi; khi hết một vòng quét mà vẫn còn thay đổi thì quét lại từ đầu — vì va chạm mới có thể lộ ra ở ranh giới vừa tách (vd [10,5,-5,-6]: sau khi 5 và -5 nổ, cặp (10,-6) mới hình thành); (4) lặp tới khi một vòng quét không còn va chạm nào → trả về line.</p>
+  <pre class="pseudo"><code>BRUTE(asteroids):
+  line = copy(asteroids) as ArrayList
+  changed = true
+  while changed:
+    changed = false
+    i = 0
+    while i &lt; line.size - 1:
+      a = line[i]; b = line[i+1]
+      if a &gt; 0 and b &lt; 0:            // có thể va
+        if |a| &gt; |b|: remove(i+1)     // b nổ, a sống
+        elif |a| &lt; |b|: remove(i)     // a nổ, b sống, không tăng i
+        else: remove(i+1); remove(i)  // cả hai nổ
+        changed = true
+      else:
+        i += 1                        // không va → đi tiếp
+  return line.toArray()</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force — mô phỏng lặp lại cho tới khi không còn va chạm.
+// Dùng ArrayList để dễ chèn/xóa giữa chừng (mảng primitive thì không).
+import java.util.ArrayList;
+
+class BruteSolution {
+    public int[] asteroidCollision(int[] asteroids) {
+        ArrayList&lt;Integer&gt; line = new ArrayList&lt;&gt;();
+        for (int x : asteroids) line.add(x);
+
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            int i = 0;
+            // Quét một lượt: mỗi lần va chạm có thể làm "đổi ngôi" cặp quanh i
+            while (i &lt; line.size() - 1) {
+                int a = line.get(i);
+                int b = line.get(i + 1);
+                // Chỉ a đi phải gặp b đi trái mới lao vào nhau
+                if (a &gt; 0 &amp;&amp; b &lt; 0) {
+                    if (Math.abs(a) &gt; Math.abs(b)) {
+                        line.remove(i + 1);      // b nổ; a giữ chỗ, kiểm tra cặp sau
+                    } else if (Math.abs(a) &lt; Math.abs(b)) {
+                        line.remove(i);          // a nổ; b ở lại vị trí i, KHÔNG tăng i
+                    } else {
+                        line.remove(i + 1);      // bằng nhau: cả hai nổ
+                        line.remove(i);
+                        // KHÔNG tăng i để kiểm cặp mới tại i; changed=true ở dưới
+                        // (bắt buộc) để vòng ngoài quét lại từ đầu — cặp mới nằm
+                        // ở ranh giới i-1 chưa được kiểm trong vòng này.
+                    }
+                    changed = true;
+                } else {
+                    i++;                         // không va → sang cặp kế
+                }
+            }
+        }
+
+        int[] ans = new int[line.size()];
+        for (int i = 0; i &lt; line.size(); i++) ans[i] = line.get(i);
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[10,2,-5]</code>: vòng 1 → cặp (10,2) không va, (2,-5) va, 2 &lt; 5 → xóa 2, line=[10,-5], changed=true; quét lại: (10,-5) va, 10 &gt; 5 → xóa -5, line=[10]; vòng 2 không đổi → trả [10] ✓.</p>
+  <p><strong>Dry run</strong> <code>[5,-5,5]</code>: (5,-5) bằng nhau → cả hai nổ, line=[5]; không còn cặp → [5] ✓ (thiên thạch thứ ba không va ai vì đối phương đã nổ từ sớm).</p>
+  <p><strong>Dry run</strong> <code>[10,5,-5,-6]</code>: vòng 1 → (10,5) không va; (5,-5) bằng nhau → cả hai nổ, line=[10,-6], changed=true (vòng này chưa kiểm cặp (10,-6) vì i đã ở cuối); vòng 2 → (10,-6) va, 10 &gt; 6 → xóa -6, line=[10]; vòng 3 không đổi → trả [10] ✓. Đây chính là lý do BẮT BUỘC đặt changed=true ở nhánh "cả hai nổ": nếu quên, vòng ngoài thoát sớm và trả [10,-6] sai.</p>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — mỗi vòng quét O(n) và có thể chỉ xóa 1 phần tử, tối đa n vòng. <strong>Space:</strong> O(n) cho List sao chép.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ trực quan, đúng nghĩa "mô phỏng thực tế", dễ debug. <strong>Nhược điểm:</strong> lặp lại thừa thãi — cùng một cặp không va được kiểm đi kiểm lại; với n = 10^4 có thể chậm; khó chứng minh phức tạp hơn vì thứ tự quét lưng chừng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> trong brute, ta quét lại toàn bộ dòng sau MỖI va chạm. Nhưng va chạm chỉ xảy ra ở ranh giới giữa "người đi phải sống sót" và "người đi trái đi tới" — và người đi trái đó chỉ cần đối mặt với những người sống sót gần nhất bên trái, theo đúng thứ tự từ phải sang trái. Quét lại từ đầu là lãng phí vì phần bên trái đã "ổn định" (không còn cặp va nào bên trái i).</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi vòng while ngoài lặp lại việc phân biệt "có cặp (dương, âm) nào không" cho những cặp đã từng kết luận là không va. Kết luận đó không đổi — [−2,−1] hay [1,2] không bao giờ va, kiểm 1000 lần cũng vậy.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì giữ cả dòng trong List và quét lại, ta chỉ cần giữ <em>chuỗi sống sót ổn định</em> — những người mà ta chắc chắn không còn va được với nhau nữa. Khi thiên thạch mới <code>x</code> tới, nó chỉ có thể va với <em>phần tử cuối cùng</em> của chuỗi sống sót đó:</p>
+  <ul>
+    <li>Nếu chuỗi rỗng, hoặc đỉnh ≤ 0 (đi trái), hoặc <code>x &gt; 0</code> (đi phải) → không lao vào nhau → push <code>x</code>.</li>
+    <li>Nếu đỉnh &gt; 0 và <code>x &lt; 0</code> → va sắp xảy ra:
+      <ul>
+        <li>|đỉnh| &lt; |x| → đỉnh nổ, pop, rồi <strong>tiếp tục</strong> đối mặt với đỉnh mới (chuỗi có thể có nhiều người yếu liên tiếp);</li>
+        <li>|đỉnh| &gt; |x| → <code>x</code> nổ, bỏ <code>x</code>, không push;</li>
+        <li>bằng nhau → cả hai nổ, pop đỉnh, bỏ <code>x</code>.</li>
+      </ul>
+    </li>
+  </ul>
+  <p><strong>Tại sao chỉ cần đỉnh?</strong> Vì các phần tử bên dưới đỉnh đều đã kết luận "không va với nhau" và — điều then chốt — người đi trái khi va chỉ "ăn" dần từ phải sang trái; anh ta không thể nhảy qua một người sống sót để va người ở xa hơn. Đây chính là tính chất LIFO.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> (1) brute tốn công lặp lại việc đã kết luận → (2) ghi nhớ kết luận: chỉ cặp (dương-trước, âm-sau) mới va → (3) khi xử lý tuần tự từ trái sang phải, mọi người sống sót nằm trong một dòng không có cặp va nào bên trong → (4) người mới chỉ tương tác với người gần nhất bên phải của dòng sống = đỉnh stack → (5) vòng lặp pop/push mô phỏng chuỗi va lan truyền → <strong>optimized một vòng quét O(n)</strong>.</p>
+  <p><strong>Invariant:</strong> sau khi xử lý xong i phần tử đầu, stack chứa đúng danh sách thiên thạch sống sót theo thứ tự gốc, và trong stack KHÔNG có cặp va chạm nào; mọi va chạm tương lai liên quan tới đỉnh stack.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét mảng một lần, dùng Stack làm "dòng sống sót"; thiên thạch mới chỉ va với đỉnh stack khi đỉnh đi phải và nó đi trái.</p>
+  <p><strong>Key Observation:</strong> va chạm chỉ xảy ra với đúng một cặp hướng (dương, âm) tiếp giáp; người đi trái sau khi thắng có thể ăn tiếp nhiều người yếu bên trái — mô hình "pop cho tới khi không còn va" chính là vòng while trong code.</p>
+  <pre class="pseudo"><code>OPTIMIZED(asteroids):
+  stack = empty
+  for x in asteroids:
+    alive = true
+    while alive and !stack.isEmpty() and stack.top &gt; 0 and x &lt; 0:
+      if stack.top &lt; -x:  stack.pop()      // đỉnh nổ, x tiếp tục đi
+      elif stack.top &gt; -x: alive = false   // x nổ
+      else:               stack.pop(); alive = false  // cả hai nổ
+    if alive: stack.push(x)
+  return stack as array (theo thứ tự bottom→top)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Optimized — một vòng quét, Stack mô phỏng chuỗi va chạm lan truyền.
+// Signature đúng LeetCode 735: public int[] asteroidCollision(int[] asteroids)
+import java.util.ArrayDeque;
+
+class Solution {
+    public int[] asteroidCollision(int[] asteroids) {
+        // Deque dùng làm Stack: addLast = push, peekLast = top, removeLast = pop
+        ArrayDeque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+
+        for (int x : asteroids) {
+            boolean alive = true;
+            // Chỉ va khi: đỉnh đang đi PHẢI (&gt;0) và x đang đi TRÁI (&lt;0)
+            while (alive &amp;&amp; !stack.isEmpty() &amp;&amp; stack.peekLast() &gt; 0 &amp;&amp; x &lt; 0) {
+                int top = stack.peekLast();
+                if (top &lt; -x) {
+                    stack.removeLast();   // đỉnh yếu hơn → nổ, x tiếp tục đối mặt người mới
+                } else if (top &gt; -x) {
+                    alive = false;        // x yếu hơn → x nổ, đỉnh giữ nguyên
+                } else {
+                    stack.removeLast();   // bằng nhau → cả hai nổ
+                    alive = false;
+                }
+            }
+            if (alive) {
+                stack.addLast(x);         // sống sót → tham gia dòng
+            }
+        }
+
+        int[] ans = new int[stack.size()];
+        int i = 0;
+        for (int v : stack) ans[i++] = v; // ArrayDeque duyệt từ đầu (bottom) → đúng thứ tự
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[5,10,-5]</code>: push 5, push 10 (cùng chiều, không va); x=-5: đỉnh 10 &gt; 0, 10 &gt; 5 → x nổ, không push → stack [5,10] ✓.</p>
+  <p><strong>Dry run</strong> <code>[10,2,-5]</code>: push 10, push 2; x=-5: đỉnh 2 &lt; 5 → pop 2, vòng lặp tiếp: đỉnh 10 &gt; 5 → x nổ → [10] ✓.</p>
+  <p><strong>Dry run</strong> <code>[8,-8]</code>: push 8; x=-8: bằng nhau → pop, x nổ → [] ✓.</p>
+  <p><strong>Edge cases:</strong> không bao giờ có 0 (theo constraints — nếu có 0 thì 0 không va ai, nhưng ta không cần xử lý); toàn cùng hướng → stack = input; [-2,-1,1,2] → không có cặp (dương,trước,âm,sau) nào → giữ nguyên; input tối thiểu n=2.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô phỏng ba bước chính của optimized solution trên input <code>[10, 2, -5]</code>: đẩy vào stack, va chạm làm pop người yếu, rồi người còn lại chặn x.</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ stack mô phỏng va chạm thiên thạch">
+    <rect x="0" y="0" width="640" height="300" fill="#0f172a"/>
+    <text x="20" y="30" fill="#e2e8f0" font-size="16" font-family="sans-serif" font-weight="bold">Input: [10, 2, -5] — quét từ trái sang phải</text>
+
+    <text x="20" y="65" fill="#94a3b8" font-size="13" font-family="sans-serif">Bước 1: push 10, push 2 (cùng đi phải, không va)</text>
+    <rect x="330" y="75" width="70" height="36" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+    <text x="365" y="98" fill="#fff" font-size="15" font-family="monospace" text-anchor="middle">10</text>
+    <rect x="330" y="117" width="70" height="36" rx="6" fill="#2563eb" stroke="#60a5fa"/>
+    <text x="365" y="140" fill="#fff" font-size="15" font-family="monospace" text-anchor="middle">2</text>
+    <text x="415" y="140" fill="#fbbf24" font-size="12" font-family="sans-serif">← đỉnh</text>
+
+    <text x="20" y="185" fill="#94a3b8" font-size="13" font-family="sans-serif">Bước 2: x = -5 va đỉnh 2 (2 &lt; 5) → pop 2</text>
+    <rect x="330" y="195" width="70" height="36" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+    <text x="365" y="218" fill="#fff" font-size="15" font-family="monospace" text-anchor="middle">10</text>
+    <rect x="440" y="195" width="60" height="36" rx="6" fill="#7f1d1d" stroke="#f87171" opacity="0.9"/>
+    <text x="470" y="218" fill="#fca5a5" font-size="14" font-family="monospace" text-anchor="middle">2 ✕</text>
+
+    <text x="20" y="265" fill="#94a3b8" font-size="13" font-family="sans-serif">Bước 3: -5 va tiếp đỉnh 10 (10 &gt; 5) → -5 nổ → kết quả [10]</text>
+    <rect x="330" y="245" width="70" height="36" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+    <text x="365" y="268" fill="#fff" font-size="15" font-family="monospace" text-anchor="middle">10</text>
+    <rect x="440" y="245" width="60" height="36" rx="6" fill="#7f1d1d" stroke="#f87171" opacity="0.9"/>
+    <text x="470" y="268" fill="#fca5a5" font-size="14" font-family="monospace" text-anchor="middle">-5 ✕</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> input <code>[5,10,-5,8]</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>x</th><th>Thao tác với stack</th><th>Stack (bottom → top)</th></tr>
+    <tr><td>1</td><td>5</td><td>push</td><td>[5]</td></tr>
+    <tr><td>2</td><td>10</td><td>đỉnh 5&gt;0 nhưng x&gt;0 → không va, push</td><td>[5,10]</td></tr>
+    <tr><td>3</td><td>-5</td><td>đỉnh 10&gt;5 → x nổ, không push</td><td>[5,10]</td></tr>
+    <tr><td>4</td><td>8</td><td>đỉnh 10&gt;0, x&gt;0 → cùng chiều, push</td><td>[5,10,8]</td></tr>
+    <tr><td>Kết quả</td><td>—</td><td>—</td><td>[5,10,8]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(n)</strong> — mỗi thiên thạch được push đúng 1 lần; mỗi phần tử bị pop tối đa 1 lần. Tổng số thao tác push+pop ≤ 2n (amortized O(1)/phần tử). While bên trong không làm tăng tổng complexity vì mỗi lần chạy là một pop.</li>
+    <li><strong>Time (brute): O(n²)</strong> — mỗi vòng quét O(n), có tới O(n) vòng (mỗi vòng chỉ xóa ít nhất 1 phần tử).</li>
+    <li><strong>Space: O(n)</strong> cho stack — worst case không va chạm nào (vd toàn cùng hướng) thì stack giữ hết n phần tử. Không tính output array (bắt buộc n phần tử). Không có cấu trúc phụ khác.</li>
+    <li><strong>Best/Average/Worst:</strong> optimized đều O(n) — không phụ thuộc dữ liệu. Worst case nội bộ khi một thiên thạch gộp nhiều pop liên tiếp (vd [5,4,3,2,1,-10]: -10 ăn sạch 5 người — 5 lần pop cho 1 phần tử), nhưng mỗi phần tử chỉ bị pop đúng 1 lần nên tổng pops vẫn ≤ n.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét lặp lại)</th><th>Optimized (Stack một vòng)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst case</td><td>O(n) amortized</td></tr>
+    <tr><td>Space</td><td>O(n) ArrayList</td><td>O(n) stack</td></tr>
+    <tr><td>Số vòng quét</td><td>≤ n lần quét lại</td><td>1 lần quét input</td></tr>
+    <tr><td>Cấu trúc dữ liệu</td><td>List chèn/xóa giữa</td><td>Stack LIFO (ArrayDeque)</td></tr>
+    <tr><td>Khó chứng minh</td><td>cao (thứ tự quét lưng chừng)</td><td>thấp (invariant rõ ràng)</td></tr>
+    <tr><td>Đạt 10^4?</td><td>nguy cơ TLE</td><td>thoải mái</td></tr>
+  </table>
+  <p>Tại sao O(n) là "đúng mức"? Mỗi thiên thạch chỉ bị xử lý bởi vòng while khi gặp đối thủ đi trái — và mỗi vòng while tương ứng đúng một lần pop. Vì mỗi phần tử chỉ nằm trong stack một lần, tổng pops ≤ n → amortized O(1) mỗi phần tử. Đây là lý do <em>phải</em> dùng stack thay vì quét lại: biến "lặp lại việc đã kết luận" thành "ghi nhớ trạng thái sống sót".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> — vì thuật toán là một vòng lặp quét tuần tự, ta chứng minh trạng thái stack luôn đúng sau mỗi bước.</p>
+  <p><strong>Invariant I:</strong> sau khi xử lý xong i thiên thạch đầu tiên, stack chứa đúng danh sách những thiên thạch sống sót trong đoạn [0..i-1], giữ nguyên thứ tự gốc, và <em>không tồn tại cặp va chạm nào giữa các phần tử trong stack</em> (tức stack đã ổn định bên trong).</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> stack rỗng — danh sách sống sót của đoạn rỗng đúng, và không có cặp nào để va. I đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng trước khi xử lý <code>x = asteroids[i]</code>. Xét các trường hợp khi while chạy:
+      <ul>
+        <li>Không vào while (stack rỗng, hoặc đỉnh ≤ 0, hoặc x &gt; 0): không có va chạm nào liên quan x với đỉnh — theo phân tích điều kiện, x không va được với ai trong stack (nếu đỉnh ≤ 0 thì đỉnh đi trái cùng chiều với x hoặc cùng trái; nếu x &gt; 0 thì x đi phải, đỉnh nếu &gt; 0 cùng chiều, đỉnh nếu ≤ 0 thì đang đi trái ở phía sau x — chúng bay xa nhau). Push x → stack = sống sót đoạn [0..i] đúng thứ tự; x không va với đỉnh nên không tạo cặp mới; các cặp cũ không đổi → I giữ.</li>
+        <li>Vào while: đỉnh &gt; 0 và x &lt; 0 — đây là cặp va duy nhất có thể xảy ra (đúng hướng lao vào nhau).
+          <ul>
+            <li>|đỉnh| &lt; |x|: đỉnh nổ → pop. Bỏ đỉnh khỏi danh sách sống là đúng. X tiếp tục đi trái, quay lại kiểm đỉnh mới — đúng mô hình "ăn tiếp". Khi while dừng theo nhánh này, hoặc stack rỗng/x được push, hoặc điều kiện dừng khác được kiểm lại — lặp về trường hợp trên.</li>
+            <li>|đỉnh| &gt; |x|: x nổ → không push. Danh sách sống đúng (x bị loại, đỉnh giữ); các cặp cũ giữ → I.</li>
+            <li>Bằng nhau: cả hai nổ → pop đỉnh, không push x → I.</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau vòng lặp i = n, stack chứa đúng các thiên thạch sống sót của toàn bộ input theo thứ tự gốc — chính là output yêu cầu. □</li>
+  </ul>
+  <p><strong>Thứ tự va chạm đúng thực tế:</strong> ta cần thêm ý: khi x đi trái gặp chuỗi […, a, b] với a,b đi phải (b ở trên đỉnh), x va b TRƯỚC — đúng vì b nằm gần x hơn trong không gian. Quy tắc LIFO của stack mô phỏng đúng thứ tự không gian này.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Va chạm theo "trái dấu" sai:</strong> code <code>if (a * b &lt; 0)</code> coi [-2,1] là va — nhưng chúng đang bay XA nhau (người bên trái đi trái, người bên phải đi phải). Phải kiểm đúng cặp: <code>a &gt; 0 &amp;&amp; b &lt; 0</code> (điều kiện cần và đủ để lao vào nhau).</li>
+    <li><strong>Quên pop khi đỉnh nổ:</strong> trong khi |x| lớn hơn đỉnh mà không pop → vòng lặp vô hạn (điều kiện while vẫn đúng) hoặc kết quả sai (đỉnh "ma" còn trong stack). Luôn pop ở nhánh đỉnh nổ.</li>
+    <li><strong>Không tiếp tục vòng while sau khi pop:</strong> xử lý xong một va chạm rồi break — sai với [10,2,-5]: 2 nổ nhưng -5 phải va tiếp 10. Phải dùng <code>while</code> chứ không phải <code>if</code>.</li>
+    <li><strong>Sai nhánh so sánh độ lớn:</strong> dùng <code>top &lt; x</code> thay vì <code>top &lt; -x</code> khi x âm: với top=2, x=-5, ta phải so 2 với 5 (độ lớn của x), không phải 2 với -5. Nhầm dấu rất dễ xảy ra vì x đang âm.</li>
+    <li><strong>Trả stack theo thứ tự sai:</strong> duyệt ArrayDeque theo iterator (bottom→top) là đúng; nhưng nếu bạn pop dần ra một mảng rồi lật ngược… hoặc quên lật → output ngược. Kiểm kỹ thứ tự: [5,10] phải trả [5,10] không phải [10,5].</li>
+    <li><strong>Dùng java.util.Stack (lớp cũ):</strong> vẫn chạy được nhưng bị synchronize thừa; khuyến nghị ArrayDeque. Ngoài ra dùng <code>Stack&lt;Integer&gt;</code> rồi so sánh <code>stack.peek() &gt; 0</code> với Integer auto-unbox — OK, nhưng nếu so sánh hai Integer bằng <code>==</code> thì so đối tượng, không so giá trị (auto-unbox một bên thì may mắn đúng — vẫn nên viết rõ int).</li>
+    <li><strong>Bỏ qua edge toàn cùng hướng:</strong> code chỉ xét nhánh va chạm, quên push khi không va → mất dữ liệu. Luôn có nhánh <code>if (alive) push</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[5,10,-5]</td><td>[5,10]</td><td>đề bài, -5 chết bởi 10</td></tr>
+    <tr><td>Equal size</td><td>[8,-8]</td><td>[]</td><td>cùng kích thước → cả hai nổ</td></tr>
+    <tr><td>Chain</td><td>[10,2,-5]</td><td>[10]</td><td>2 nổ trước, rồi -5 va 10 — 10 lớn hơn nên -5 nổ</td></tr>
+    <tr><td>Win then continue</td><td>[10,-5,-6]</td><td>[10]</td><td>-5 nổ bởi 10, -6 nổ bởi 10</td></tr>
+    <tr><td>No collision</td><td>[-2,-1,1,2]</td><td>[-2,-1,1,2]</td><td>hai bên bay xa nhau</td></tr>
+    <tr><td>Single element (giả lập)</td><td>[7]</td><td>[7]</td><td>không ai va — n=2 tối thiểu theo constraints nhưng logic phải đúng</td></tr>
+    <tr><td>Duplicates</td><td>[5,-5,5]</td><td>[5]</td><td>đầu nổ đôi, phần tử 3 sống</td></tr>
+    <tr><td>Boundary values</td><td>[1000,-1000]</td><td>[]</td><td>giới hạn |value| = 1000, bằng nhau</td></tr>
+    <tr><td>Large input</td><td>10^4 phần tử xen kẽ 1,-1</td><td>[]</td><td>kiểm tra không TLE, toàn nổ đôi</td></tr>
+    <tr><td>Left then right survivors</td><td>[-10,-9,5,4]</td><td>[-10,-9,5,4]</td><td>không có cặp (dương,âm) tiếp giáp</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đề bài
+        check(s.asteroidCollision(new int[]{5, 10, -5}), new int[]{5, 10}, "normal");
+
+        // Equal size — cả hai nổ
+        check(s.asteroidCollision(new int[]{8, -8}), new int[0], "equal");
+
+        // Chain — 2 nổ, -5 nổ bởi 10
+        check(s.asteroidCollision(new int[]{10, 2, -5}), new int[]{10}, "chain");
+
+        // Mạnh hơn và va tiếp nhiều lần
+        check(s.asteroidCollision(new int[]{10, -5, -6}), new int[]{10}, "multi-pop");
+
+        // Không va — hai bên bay xa nhau
+        check(s.asteroidCollision(new int[]{-2, -1, 1, 2}), new int[]{-2, -1, 1, 2}, "no-coll");
+
+        // Đơn giản: chỉ một người
+        check(s.asteroidCollision(new int[]{7}), new int[]{7}, "single");
+
+        // Trùng giá trị: đầu nổ đôi, phần tử 3 sống
+        check(s.asteroidCollision(new int[]{5, -5, 5}), new int[]{5}, "dup");
+
+        // Boundary 1000
+        check(s.asteroidCollision(new int[]{1000, -1000}), new int[0], "bound");
+
+        // Người yếu chết, người mạnh sống: [2,-10,3] → -10 ăn 2; rồi 3 đi phải, -10 đi trái → bay xa nhau, cả hai sống
+        check(s.asteroidCollision(new int[]{2, -10, 3}), new int[]{-10, 3}, "weak-first");
+
+        // Toàn cùng chiều dương
+        check(s.asteroidCollision(new int[]{1, 2, 3}), new int[]{1, 2, 3}, "all-right");
+
+        // Large input: 10000 phần tử xen kẽ 1,-1 → tất cả nổ
+        int[] big = new int[10000];
+        for (int i = 0; i &lt; big.length; i++) big[i] = (i % 2 == 0) ? 1 : -1;
+        check(s.asteroidCollision(big), new int[0], "large");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề cho biết trước "chỉ va khi gặp người đi trái", nhưng cho phép giá trị 0 (thiên thạch đứng yên)?</strong> — Hướng suy nghĩ: 0 va với ai? Điều kiện while cần thêm gì? Liệu 0 có "chặn" được người khác không?</li>
+    <li><strong>Thay vì trả mảng sống sót, hãy trả số lượng va chạm xảy ra.</strong> — Hint: mỗi lần "cả hai nổ" hay "đỉnh nổ" có đếm được không? Có cần đếm cả khi x nổ không?</li>
+    <li><strong>Input là stream (không biết trước độ dài), bạn phải trả về danh sách sống sót mỗi khi có thiên thạch mới tới.</strong> — Hướng: state nào cần giữ giữa các lần gọi? Stack có phải đáp án không, hay cần data structure khác?</li>
+    <li><strong>Nếu vận tốc khác nhau tùy thiên thạch thì sao?</strong> — Suy nghĩ: thứ tự va chạm có còn được xác định đơn giản bằng vị trí không? Bài có còn mô hình LIFO được không? (Câu hỏi mở — không bắt buộc giải.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào hai thiên thạch trong bài 735 thực sự VA chạm?</div>
+    <div class="fc-back">Chỉ khi thiên thạch bên trái đi PHẢI (dương) và thiên thạch bên phải đi TRÁI (âm) — tức cặp tiếp giáp (dương ở trước, âm ở sau), chúng lao vào nhau. Hai âm, hai dương, hay cặp (âm trước, dương sau) đều bay xa nhau, không bao giờ gặp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao Stack là cấu trúc đúng cho bài này?</div>
+    <div class="fc-back">Người đi trái chỉ va với người sống sót GẦN NHẤT bên phải mình, theo thứ tự gần→xa — đúng tính chất LIFO. Stack lưu "dòng sống sót ổn định"; đỉnh = người cần đối mặt tiếp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong vòng while va chạm, khi nào ta POP và khi nào ta bỏ qua push?</div>
+    <div class="fc-back">|đỉnh| &lt; |x| → pop (đỉnh nổ), x sống tiếp; |đỉnh| &gt; |x| → không push (x nổ), đỉnh giữ; bằng nhau → pop + không push (cả hai nổ).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Stack? Vì sao O(n)?</div>
+    <div class="fc-back">Time O(n) amortized: mỗi phần tử push đúng 1 lần, pop tối đa 1 lần → tổng ≤ 2n thao tác. Space O(n) worst case khi không có va chạm nào.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi "phải pop rồi TIẾP TỤC while" thể hiện trên test nào?</div>
+    <div class="fc-back">[10,2,-5]: 2 nổ nhưng -5 phải va tiếp 10. Dùng if thay while chỉ xử lý đúng 1 va chạm: sau khi 2 nổ, -5 bị đẩy vào stack → kết quả [10,-5] sai (trong stack còn cặp va chưa xử lý). Luôn dùng while cho chuỗi va lan truyền.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với input [5,10,-5], kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[5]</button>
+    <button type="button" class="quiz-option" data-opt="B">[5,10]</button>
+    <button type="button" class="quiz-option" data-opt="C">[10]</button>
+    <button type="button" class="quiz-option" data-opt="D">[]</button>
+    <div class="quiz-explain">5 và 10 cùng đi phải, không va. -5 va 10: 10 lớn hơn → -5 nổ, 10 sống. Còn [5,10].</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Cặp nào KHÔNG thể va chạm trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">[5, -3] (5 trước, -3 sau)</button>
+    <button type="button" class="quiz-option" data-opt="B">[8, -8] (bằng nhau)</button>
+    <button type="button" class="quiz-option" data-opt="C">[-2, 1] (âm trước, dương sau)</button>
+    <button type="button" class="quiz-option" data-opt="D">[10, -1, -2] (10 ăn hết)</button>
+    <div class="quiz-explain">[-2,1]: -2 đi trái (sang trái), 1 đi phải (sang phải) — chúng đang bay XA nhau, không bao giờ gặp. Chỉ cặp (dương trước, âm sau) là lao vào nhau.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Input [10,2,-5,-6]. Khi xử lý -6, điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">-6 va 10, 10 lớn hơn → -6 nổ, kết quả [10]</button>
+    <button type="button" class="quiz-option" data-opt="B">-6 không va ai, push vào stack</button>
+    <button type="button" class="quiz-option" data-opt="C">-6 ăn 10 rồi đi tiếp</button>
+    <button type="button" class="quiz-option" data-opt="D">-6 và 10 cùng nổ</button>
+    <div class="quiz-explain">Sau khi -5 nổ bởi 10, stack = [10]. -6 đi trái va 10: 10 &gt; 6 → -6 nổ. Kết quả [10]. Đây là chuỗi va lan truyền — phải while tiếp chứ không dừng sau va đầu tiên.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Tại sao optimized solution đạt O(n) amortized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì chỉ dùng một vòng for, không có while</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì mỗi phần tử bị kiểm tra đúng 1 lần trong mọi trường hợp</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì stack luôn rỗng khi kết thúc</button>
+    <button type="button" class="quiz-option" data-opt="D">Mỗi phần tử push tối đa 1 lần và pop tối đa 1 lần → tổng thao tác ≤ 2n</button>
+    <div class="quiz-explain">While trong có thể chạy nhiều bước, nhưng mỗi bước tương ứng một POP. Mỗi phần tử chỉ được push một lần khi vào stack và bị pop tối đa một lần → tổng O(n). Đó là lý thuyết amortized.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Invariant của lời giải Stack là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Stack luôn sắp xếp tăng dần theo độ lớn</button>
+    <button type="button" class="quiz-option" data-opt="B">Sau khi xử lý i phần tử, stack = danh sách sống sót đúng thứ tự, không còn cặp va nào bên trong</button>
+    <button type="button" class="quiz-option" data-opt="C">Đỉnh stack luôn là thiên thạch lớn nhất</button>
+    <button type="button" class="quiz-option" data-opt="D">Số phần tử trong stack bằng số va chạm đã xảy ra</button>
+    <div class="quiz-explain">Invariant phải phản ánh đúng trạng thái: danh sách sống sót của đoạn đã xử lý, ổn định bên trong. Khi đó chỉ đỉnh có thể va với phần tử kế — cơ sở chứng minh đúng của thuật toán.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

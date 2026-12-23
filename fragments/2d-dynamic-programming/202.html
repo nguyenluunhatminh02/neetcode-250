@@ -1,0 +1,485 @@
+<article class="lesson" id="lesson-202"
+  data-global-index="202"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="12"
+  data-difficulty="Hard"
+  data-leetcode="329"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Array 2D; DFS/Recursion; Memoization; Đệ quy"
+  data-skills="Memoized DFS on grid; DAG on matrix; Optimal substructure; Top-down DP">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-increasing-path-in-a-matrix/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">329. Longest Increasing Path in a Matrix</h2>
+  <p class="lesson-summary">Tìm độ dài đường đi tăng nghiêm ngặt dài nhất trên ma trận, di chuyển 4 chiều (lên/xuống/trái/phải) — bài kinh điển biến DFS thuần thành Memoized DP trên đồ thị có hướng không chu trình.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Increasing Path in a Matrix</td></tr>
+    <tr><td>LeetCode</td><td>#329</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (top-down / memoized DFS trên grid)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-increasing-path-in-a-matrix/">leetcode.com/problems/longest-increasing-path-in-a-matrix</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2D; DFS/Recursion; Memoization; Đệ quy</td></tr>
+    <tr><td>Skills learned</td><td>Memoized DFS on grid; DAG on matrix; Optimal substructure; Top-down DP</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> mảng 2D <code>int[][] matrix</code> kích thước m × n, mỗi ô là một số nguyên. <strong>Output:</strong> <code>int</code> — độ dài đường đi tăng <em>nghiêm ngặt</em> dài nhất; mỗi bước được lên/xuống/trái/phải sang ô lân cận, giá trị ô sau phải lớn hơn ô trước.</p>
+    <p><strong>Constraints:</strong> m = matrix.length, n = matrix[0].length; 1 ≤ m, n ≤ 200; 0 ≤ matrix[i][j] ≤ 2³¹ − 1. Không có yêu cầu bắt đầu/kết thúc ở góc — đường đi có thể xuất phát ở bất kỳ ô nào.</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+class Solution {
+    public int longestIncreasingPath(int[][] matrix) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[9,9,4],[6,6,8],[2,1,1]]</td><td>4</td></tr>
+      <tr><td>normal</td><td>[[3,4,5],[3,2,6],[2,2,1]]</td><td>4</td></tr>
+      <tr><td>single</td><td>[[7]]</td><td>1</td></tr>
+      <tr><td>duplicates</td><td>[[1,1],[1,1]]</td><td>1</td></tr>
+      <tr><td>row</td><td>[[5,4,3,2,1]]</td><td>5</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một ma trận số nguyên m × n, hãy tìm độ dài (số ô) của đường đi <strong>tăng nghiêm ngặt</strong> dài nhất. Một đường đi là chuỗi các ô kề nhau theo 4 hướng (lên, xuống, trái, phải — <em>không</em> đi chéo), và giá trị mỗi ô tiếp theo phải <strong>lớn hơn</strong> ô trước (không được bằng). Đường đi có thể bắt đầu ở bất kỳ ô nào và kết thúc ở bất kỳ ô nào; mỗi ô chỉ được dùng tối đa một lần trong một đường (tự động đảm bảo vì giá trị tăng nghiêm ngặt).</p>
+  <ul>
+    <li><strong>Input:</strong> <code>int[][] matrix</code>, 1 ≤ m, n ≤ 200; giá trị ô có thể tới 2³¹ − 1 (cần kiểu <code>int</code> an toàn khi so sánh, không cộng giá trị).</li>
+    <li><strong>Output:</strong> một số nguyên ≥ 1 — độ dài đường tăng dài nhất (mảng luôn có ít nhất 1 ô).</li>
+    <li><strong>Constraints:</strong> tối đa 40 000 ô ⇒ lời giải O(m·n) hoặc O(m·n·log) là thoải mái; O(4^(m·n)) sẽ TLE ngay với ma trận 10×10 có cấu trúc tăng (vd hàng rắn snake 10×10 đã vượt 20 triệu lời gọi DFS).</li>
+    <li><strong>Edge cases:</strong> (1) 1×1 → luôn trả 1; (2) toàn bộ ô bằng nhau → mọi bước đều bị chặn, trả 1; (3) ma trận 1 hàng hoặc 1 cột → đường đi là chính hàng/cột đó nếu tăng; (4) giá trị 0 trộn với số lớn — vẫn chỉ dùng so sánh <code>&gt;</code>; (5) đường đi dài nhất phải "rẽ" ở góc chứ không chỉ đi thẳng.</li>
+    <li><strong>Điều khiến bài khó:</strong> đề bài cho phép di chuyển 4 chiều, nên ta không thể dùng thứ tự duyệt hàng/cột đơn giản như Unique Paths; và có vô số đường đi tiềm ẩn — nếu DFS "đi mù" từ mỗi ô mà không nhớ kết quả, độ phức tạp là số mũ.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>[[9,9,4],[6,6,8],[2,1,1]]</code> — một đường dài 4: 1 → 2 → 6 → 9 (từ ô (2,1)=1 đi trái sang (2,0)=2, lên (1,0)=6, lên (0,0)=9). Không có đường 5: các cặp ô bằng nhau (9,9), (6,6), (1,1) chặn mọi chuỗi tăng dài hơn — chuỗi dài nhất chỉ khép kín được 4 giá trị.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu bạn đứng ở ô (i, j), đường đi tăng dài nhất <em>bắt đầu từ ô này</em> phụ thuộc vào những ô nào? Tại sao chỉ cần xét các ô lân cận có giá trị lớn hơn?</li>
+    <li>Hãy định nghĩa rõ <code>dfs(i, j)</code> = "độ dài đường tăng dài nhất bắt đầu tại (i, j)". Khi đó giá trị trả về của một ô được tính từ những <code>dfs</code> nào của các ô kế?</li>
+    <li>Có bao nhiêu đường đi khác nhau có thể tồn tại trên ma trận n×n toàn số tăng dần? Với 200×200, bạn có thể duyệt "mọi đường" được không?</li>
+    <li>Nếu bạn đã từng tính <code>dfs</code> cho một ô, lần DFS tiếp theo đi qua ô đó — bạn có đang tính lại cùng một bài toán con không? Làm sao để biết đã tính rồi?</li>
+    <li>Giá trị tăng nghiêm ngặt có đảm bảo ta không bao giờ "lạc vòng" (cycle) khi đi theo hướng giá trị lớn hơn không? Điều đó nói gì về khả năng ghi nhớ kết quả?</li>
+    <li>Bài này thuộc top-down DP hay bottom-up? Vì sao "DFS + bảng nhớ" chính là DP mặc dù bạn không thấy vòng lặp hai chiều?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài yêu cầu "độ dài / số đường / tồn tại" trên lưới hoặc đồ thị + có quan hệ bài toán con trùng lặp (cùng một ô được nhiều đường đi "ghé qua") → <strong>memoized DFS (top-down DP)</strong>. Khi chuyển động 4 chiều và điều kiện tăng/giảm nghiêm ngặt, thứ tự duyệt cố định (hàng-trước-hàng-sau) không còn đúng — đây là lúc bảng <code>memo[i][j]</code> thay cho bảng DP truyền thống.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Định nghĩa đúng bài toán con: <code>dfs(i, j)</code> = đường tăng dài nhất <strong>bắt đầu tại ô (i, j)</strong> (không phải "kết thúc tại"). Kết quả cuối cùng là max trên mọi ô.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Từ một ô, chỉ đệ quy sang ô lân cận <em>lớn hơn</em>; giá trị trả về là <code>1 + max(dfs của các ô kế hợp lệ)</code>, mặc định là 1 (chính ô đó). Nhiều đường đi sẽ gọi lại cùng một ô → cần bảng <code>memo[m][n]</code> khởi tạo bằng mốc "chưa tính".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Vì giá trị luôn tăng khi đi, đồ thị "cạnh = đi sang ô lớn hơn" không có chu trình (DAG). Do đó <code>memo</code> không bao giờ bị đọc khi chưa ghi — đệ quy luôn kết thúc (depth-first đi theo giá trị lớn dần, không quay lại được). Đây chính là Top-down DP trên DAG.</div>
+  </div>
+  <div class="think-panel" data-modes="think">
+    <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+    <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+    <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+    <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+    <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+    <button type="button" data-reveal-toggle="code">Reveal Code</button>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát từ chính định nghĩa — với <em>mỗi</em> ô làm điểm bắt đầu, DFS khảo sát mọi hướng đi được (4 ô lân cận lớn hơn), ghi lại độ dài đường dài nhất thấy được. Không dùng bảng nhớ ở bước này.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> khi đề bài nói "độ dài đường đi … dài nhất" và ta chưa biết kỹ thuật DP, cách trực tiếp nhất là "thử mọi khả năng rồi lấy max" — đây là template brute force quen thuộc cho bài path trên graph.</p>
+  <p><strong>Các bước:</strong> (1) với mỗi ô (r, c): gọi <code>dfs(r, c)</code>; (2) trong <code>dfs</code>, khởi tạo best = 1 (đường gồm đúng ô hiện tại); (3) với 4 hướng, nếu ô kế lớn hơn thì đệ quy <code>1 + dfs(ô kế)</code> và lấy max; (4) trả best; (5) kết quả = max trên mọi điểm bắt đầu.</p>
+  <pre class="pseudo"><code>BRUTE(matrix):
+  rows, cols = kích thước ma trận
+  best = 0
+  for r = 0 .. rows-1:
+    for c = 0 .. cols-1:
+      best = max(best, DFS(r, c))
+  return best
+
+DFS(r, c):
+  best = 1
+  for each ô kế (nr, nc) in 4 hướng:
+    nếu (nr, nc) hợp lệ VÀ matrix[nr][nc] &gt; matrix[r][c]:
+      best = max(best, 1 + DFS(nr, nc))
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    private int rows, cols;
+    private int[][] mat;
+
+    public int longestIncreasingPath(int[][] matrix) {
+        this.mat = matrix;
+        this.rows = matrix.length;
+        this.cols = matrix[0].length;
+        int best = 0;
+        // Thử mỗi ô làm điểm bắt đầu
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                best = Math.max(best, dfs(r, c));
+            }
+        }
+        return best;
+    }
+
+    // Trả về độ dài đường tăng dài nhất BẮT ĐẦU tại (r, c) — chưa ghi nhớ
+    private int dfs(int r, int c) {
+        int longest = 1; // đường ngắn nhất: chính ô này
+        // 4 hướng: lên, xuống, trái, phải — chỉ đi sang ô LỚN HƠN
+        if (r &gt; 0 &amp;&amp; mat[r - 1][c] &gt; mat[r][c]) {
+            longest = Math.max(longest, 1 + dfs(r - 1, c));
+        }
+        if (r + 1 &lt; rows &amp;&amp; mat[r + 1][c] &gt; mat[r][c]) {
+            longest = Math.max(longest, 1 + dfs(r + 1, c));
+        }
+        if (c &gt; 0 &amp;&amp; mat[r][c - 1] &gt; mat[r][c]) {
+            longest = Math.max(longest, 1 + dfs(r, c - 1));
+        }
+        if (c + 1 &lt; cols &amp;&amp; mat[r][c + 1] &gt; mat[r][c]) {
+            longest = Math.max(longest, 1 + dfs(r, c + 1));
+        }
+        return longest;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ma trận nhỏ <code>[[1,2],[3,4]]</code> (nên nhớ: DFS bắt đầu từ mọi ô):</p>
+  <ul>
+    <li>dfs(0,0)=1: ô 1 có 2 ô kề lớn hơn là 2 và 3 → 1+max(dfs(0,1), dfs(1,0)).</li>
+    <li>dfs(0,1)=2: ô kề lớn hơn duy nhất là (1,1)=4 → 1+dfs(1,1)=1+1=2. (Lưu ý: (1,0)=3 <em>không</em> kề (0,1) — chỉ chéo.)</li>
+    <li>dfs(1,0)=2: 3→4 ⇒ 2. dfs(1,1)=1 (4 là lớn nhất cục bộ theo hướng lớn hơn — không có ô nào lớn hơn kề).</li>
+    <li>dfs(0,0)=1+max(2,2)=3. Max toàn bộ = 3? Đường dài nhất thực tế: 1→2→4 hoặc 1→3→4 = 3 ✓. (Nếu tính max từ mọi ô: 3.)</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(4^(m·n)) worst case — mỗi ô có tới 4 nhánh đệ quy, và không có gì ngăn việc một ô được thăm lại từ nhiều điểm bắt đầu. <strong>Space:</strong> O(m·n) cho stack đệ quy tối đa (độ sâu không vượt tổng số ô vì giá trị tăng nghiêm ngặt).</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, dễ viết, dễ kiểm chứng trên ví dụ nhỏ. <strong>Nhược điểm:</strong> TLE với m = n = 200; ngay ma trận 10×10 có cấu trúc tăng (vd hàng rắn snake) cũng đã vượt 20 triệu lời gọi DFS mà chưa xong — vì cùng một <code>dfs(i, j)</code> bị tính lại hàng triệu lần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải số ô khởi điểm (chỉ m·n lần gọi vòng ngoài), mà là <em>bên trong</em> DFS: mỗi lần xuất phát lại duyệt cây đệ quy gần như từ đầu. Hai điểm bắt đầu khác nhau thường đi qua cùng một "đuôi" đường đi — ví dụ bắt đầu ở 1 và bắt đầu ở 2 đều phải tính lại toàn bộ đoạn 2 → 6 → 9.</p>
+  <p><strong>Phép tính lặp lại:</strong> giá trị <code>dfs(i, j)</code> <strong>không phụ thuộc điểm bắt đầu ban đầu</strong> — nó chỉ phụ thuộc vào giá trị ma trận quanh (i, j). Vậy mà brute force tính lại nó mỗi lần chạm tới. Đây chính là <em>overlapping subproblems</em> — dấu hiệu vàng của DP.</p>
+  <p><strong>Cách lưu trung gian:</strong> một bảng <code>memo[r][c]</code> kích thước m×n, mốc <code>UNVISITED</code> (ví dụ −1). Trước khi đệ quy, kiểm tra memo; sau khi tính xong, ghi vào. Mỗi ô chỉ thực sự DFS đúng <strong>1 lần</strong>, các lần sau trả về ngay.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li>Brute: <code>dfs(i,j)</code> đúng đáp án cho ô (i,j), nhưng tính lại vô số lần.</li>
+    <li>Nhận ra <code>dfs(i,j)</code> là hàm thuần của (i,j) → có thể <em>lưu lại</em> kết quả sau lần tính đầu tiên.</li>
+    <li>Thêm mảng memo: đọc trước, ghi sau. Cấu trúc đệ quy 4 hướng <strong>giữ nguyên</strong> — ta chỉ "nhớ" kết quả, không đổi cách đi.</li>
+    <li>Vì mỗi ô được tính đúng 1 lần và mỗi lần xử lý O(1) trên 4 hướng → tổng thời gian O(m·n).</li>
+    <li><strong>Liệu có deadlock (đệ quy vô hạn) không?</strong> Giả sử có chu trình a → b → … → a theo hướng "lớn hơn". Giá trị phải tăng vô hạn dọc chu trình — mâu thuẫn với chu trình hữu hạn. ⇒ Đồ thị là DAG ⇒ đệ quy luôn dừng, memo không bao giờ đọc giá trị "nửa vời".</li>
+    <li><strong>Invariant:</strong> mọi ô đã ghi memo chứa đúng <code>dfs</code> của nó; mọi ô chưa ghi sẽ được tính hoàn toàn từ các ô đã ghi (hoặc từ ô lớn hơn sẽ tính trước khi cần — theo DFS post-order).</li>
+  </ol>
+  <p><strong>Alternative quan sát (bottom-up):</strong> sắp xếp các ô theo giá trị tăng dần, rồi <code>dp[r][c] = 1 + max(dp[ô lớn hơn đã xử lý])</code> — cùng công thức, khác thứ tự. Ta giữ phương án top-down vì code ngắn hơn và tự nhiên với đề bài 4 hướng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Top-down DP — DFS từ mỗi ô như brute force, nhưng ghi nhớ <code>dfs(r, c)</code> vào bảng <code>memo</code> để mỗi ô chỉ được giải đúng một lần.</p>
+  <p><strong>Key Observation:</strong> độ dài đường dài nhất <em>bắt đầu tại (r, c)</em> bằng <code>1 + max(dfs của các ô lân cận lớn hơn)</code>, mặc định 1. Giá trị tăng nghiêm ngặt ⇒ không có chu trình ⇒ memoization an toàn (không có trạng thái "đang tính dở" bị đọc sai).</p>
+  <pre class="pseudo"><code>OPTIMIZED(matrix):
+  rows, cols = kích thước; memo[][] = UNVISITED
+  best = 0
+  for mỗi ô (r, c):
+    best = max(best, DFS(r, c))
+  return best
+
+DFS(r, c):
+  nếu memo[r][c] != UNVISITED: trả memo[r][c]      // đã tính — dùng lại
+  best = 1
+  cho mỗi ô kế (nr, nc) hợp lệ và lớn hơn:
+    best = max(best, 1 + DFS(nr, nc))
+  memo[r][c] = best                                 // ghi nhớ
+  trả best</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    private static final int UNVISITED = -1;
+    private int[][] memo;
+    private int[][] mat;
+    private int rows, cols;
+
+    public int longestIncreasingPath(int[][] matrix) {
+        this.mat = matrix;
+        this.rows = matrix.length;
+        this.cols = matrix[0].length;
+        // memo[r][c] = độ dài đường tăng dài nhất bắt đầu tại (r, c); -1 = chưa tính
+        this.memo = new int[rows][cols];
+        for (int r = 0; r &lt; rows; r++) {
+            java.util.Arrays.fill(memo[r], UNVISITED);
+        }
+        int best = 0;
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                best = Math.max(best, dfs(r, c));
+            }
+        }
+        return best;
+    }
+
+    // Top-down DP: tính 1 lần, lưu lại, các lần sau trả về ngay
+    private int dfs(int r, int c) {
+        if (memo[r][c] != UNVISITED) {
+            return memo[r][c]; // overlap đã xảy ra — dùng kết quả cũ
+        }
+        int best = 1; // đường chỉ gồm ô hiện tại
+        // 4 hướng: chỉ đi sang ô có giá trị LỚN HƠN (tăng nghiêm ngặt)
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] d : dirs) {
+            int nr = r + d[0];
+            int nc = c + d[1];
+            if (nr &gt;= 0 &amp;&amp; nr &lt; rows &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; cols
+                    &amp;&amp; mat[nr][nc] &gt; mat[r][c]) {
+                best = Math.max(best, 1 + dfs(nr, nc));
+            }
+        }
+        memo[r][c] = best; // ghi nhớ trước khi trả — post-order
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[[9,9,4],[6,6,8],[2,1,1]]</code> (rút gọn, chú ý memo):</p>
+  <ul>
+    <li>Gọi dfs(2,1)=1 (ô 1): 2 ô kề lớn hơn là (2,0)=2 và (1,1)=6 → 1+max(dfs(2,0), dfs(1,1)).</li>
+    <li>dfs(1,1)=6: ô kề lớn hơn là (0,1)=9 và (1,2)=8; cả hai đều bằng 1 (không đi tiếp được) ⇒ dfs(1,1)=1+max(1,1)=2.</li>
+    <li>dfs(2,0)=2: ô kề lớn hơn là (1,0)=6 → 1+dfs(1,0). dfs(1,0)=6: ô kề lớn hơn là (0,0)=9 (dưới là 2, phải 6 bằng → không đi) → 1+dfs(0,0)=2. ⇒ dfs(2,0)=3.</li>
+    <li>Vậy dfs(2,1)=1+max(3, 2)=4. Các ô 6,6,8,9,4,1… khi bị gọi từ điểm khác sẽ <em>đọc memo</em> thay vì DFS lại. Tổng số lần tính thực tế = đúng 9 ô. Kết quả max = 4 ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> 1×1 → dfs trả 1; toàn ô bằng nhau → không hướng nào "lớn hơn", mọi memo = 1; ma trận 1×200 tăng dần → 200; giá trị 2³¹−1 chỉ so sánh, không cộng → không overflow; ô âm hoàn toàn được xử lý bình thường vì chỉ dùng <code>&gt;</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Ma trận 3×3 với các đường tăng — mũi tên thể hiện hướng đi hợp lệ (sang ô lớn hơn); bảng memo bên dưới cho thấy mỗi ô chỉ "sống" một lần:</p>
+  <div class="viz" data-viz="array" data-values="9,9,4,6,6,8,2,1,1" data-cursors="i:6" data-highlight="6,3,0" data-caption="Ma trận flatten: đường 1→2→6→9 chiếm các ô index 6,3,0 — độ dài 4"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước (minh họa đường dài nhất)</th><th>Đang ở</th><th>Đường tích lũy</th><th>memo sau khi ghi (post-order)</th></tr>
+    <tr><td>1</td><td>(2,1)=1</td><td>1</td><td>chưa ghi — chờ nhánh (2,0)</td></tr>
+    <tr><td>2</td><td>(2,0)=2</td><td>1→2</td><td>chưa ghi — chờ (1,0)</td></tr>
+    <tr><td>3</td><td>(1,0)=6</td><td>1→2→6</td><td>chưa ghi — chờ (0,0)</td></tr>
+    <tr><td>4</td><td>(0,0)=9</td><td>1→2→6→9</td><td>memo=1 (9 kề 9 bằng → không đi tiếp)</td></tr>
+    <tr><td>quay lui</td><td>(1,0)=6</td><td>1+1=2</td><td>memo[1][0]=2</td></tr>
+    <tr><td>quay lui</td><td>(2,0)=2</td><td>1+2=3</td><td>memo[2][0]=3</td></tr>
+    <tr><td>quay lui</td><td>(2,1)=1</td><td>1+max(3, dfs(1,1)=2)=4</td><td>memo[2][1]=4</td></tr>
+  </table>
+  <p><em>Lưu ý thứ tự DFS:</em> bảng trên <em>minh họa</em> nhánh tạo ra đường dài nhất 1→2→6→9. Trong code, <code>dirs</code> duyệt lên→xuống→trái→phải nên từ (2,1) nhánh (1,1)=6 được thăm trước; đáp án memo vẫn như nhau vì ta lấy max trên mọi nhánh.</p>
+  <table class="comparison-table">
+    <tr><th>Ô</th><th>memo[r][c]</th><th>Ý nghĩa</th></tr>
+    <tr><td>(2,1) = 1</td><td>4</td><td>đường 1→2→6→9</td></tr>
+    <tr><td>(2,0) = 2</td><td>3</td><td>đường 2→6→9</td></tr>
+    <tr><td>(1,0) = 6</td><td>2</td><td>đường 6→9</td></tr>
+    <tr><td>(0,0) = 9</td><td>1</td><td>đầu mút — không ô nào lớn hơn kề</td></tr>
+    <tr><td>các ô khác</td><td>1 hoặc 2</td><td>tính một lần, reuse khi DFS đi ngang qua</td></tr>
+  </table>
+  <p><em>Lý do không dùng data-viz widget:</em> đề bài là đồ thị 4 hướng trên lưới với trạng thái memo nhiều tầng — SVG/HTML tĩnh + bảng step-by-step minh họa rõ hơn con trỏ 1 chiều của widget array; widget array vẫn được dùng để thấy vị trí các ô trên đường đi.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(m·n):</strong> mỗi ô (có m·n ô) được DFS <em>thực sự</em> đúng 1 lần nhờ memo; mỗi lần xử lý O(1) trên tối đa 4 hướng ô kế. Vòng ngoài cũng gọi m·n lần nhưng các lần gọi thứ hai trở đi là O(1) tra memo. Không có phép sort nào (khác phương án bottom-up sort O(m·n·log(m·n))).</li>
+    <li><strong>Space — O(m·n):</strong> bảng memo m·n phần tử (bắt buộc cho DP này). Auxiliary thêm O(m·n) cho stack đệ quy worst-case (độ sâu ≤ số ô vì giá trị tăng nghiêm ngặt). Không tính input.</li>
+    <li><strong>Best / Average / Worst:</strong> cùng O(m·n) — mỗi ô luôn phải được "đánh dấu" ít nhất một lần; không có trường hợp input nào làm memo bị bỏ trống.</li>
+    <li><strong>Brute force để đối chiếu:</strong> O(4^(m·n)) time — số cây đệ quy tiềm ẩn là số đường tăng trên đồ thị; với ma trận tăng dần vuông, số đường đi có thể tăng theo cấp số nhân theo kích thước.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS thuần)</th><th>Optimized (DFS + memo)</th></tr>
+    <tr><td>Time</td><td>O(4^(m·n)) — tính lại subproblem</td><td>O(m·n) — mỗi ô 1 lần</td></tr>
+    <tr><td>Space</td><td>O(m·n) stack</td><td>O(m·n) memo + stack</td></tr>
+    <tr><td>Overlapping subproblems</td><td>không khai thác — phí phép tính</td><td>đọc memo O(1)</td></tr>
+    <tr><td>Thứ tự tính</td><td>DFS tự nhiên, không lưu</td><td>post-order trên DAG</td></tr>
+    <tr><td>Khả năng vượt test 200×200</td><td>TLE</td><td>≈ vài ms</td></tr>
+  </table>
+  <p><em>Tại sao không thể tốt hơn O(m·n) time?</em> Phải đọc ít nhất một lần toàn bộ m·n ô để biết giá trị — lower bound Ω(m·n); memoized DFS chạm đúng bound này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant + Induction trên DAG (topological order theo giá trị).</strong> Không dùng greedy — đề bài không có lựa chọn tham lam; optimal substructure thể hiện qua đệ quy max trên 4 hướng.</p>
+  <p><strong>Định nghĩa:</strong> <code>f(r, c)</code> = độ dài đường tăng dài nhất bắt đầu tại (r, c). Ta chứng minh <code>dfs(r, c)</code> trả về đúng <code>f(r, c)</code> cho mọi ô, và <code>max f</code> là đáp án.</p>
+  <ul>
+    <li><strong>Tính chất nền (well-founded):</strong> đồ thị có hướng G: đỉnh = ô, cạnh (u→v) nếu v kề u và value(v) &gt; value(u). Mọi chu trình trong G sẽ đòi hỏi value tăng dọc chu trình rồi quay về — mâu thuẫn. ⇒ G là DAG, có thứ tự topo (chính là sắp xếp theo giá trị tăng dần).</li>
+    <li><strong>Induction trên thứ tự topo (giá trị tăng dần):</strong>
+      <ul>
+        <li><em>Cơ sở:</em> ô có giá trị lớn nhất (hoặc không có cạnh ra) — <code>dfs</code> không đi thêm hướng nào, trả 1. Đúng vì mọi đường bắt đầu tại đó chỉ gồm chính nó: <code>f = 1</code>.</li>
+        <li><em>Giả thiết:</em> với mọi ô có giá trị &gt; value(r,c) (đã topo-trước), <code>dfs</code> đã trả đúng <code>f</code> (khi đệ quy chạm các ô này, nếu đã ghi memo thì đọc đúng; nếu chưa, đệ quy tiếp và kết thúc nhờ DAG).</li>
+        <li><em>Kết luận:</em> mọi đường bắt đầu tại (r,c) dài nhất phải bước tới một ô kề lớn hơn v đầu tiên; độ dài = 1 + max trên các nhánh đó = 1 + max <code>f(ô kế)</code> (theo giả thiết = max <code>dfs(ô kế)</code>), hoặc 1 nếu không có nhánh. Code của <code>dfs</code> tính đúng biểu thức này và ghi vào memo.</li>
+      </ul>
+    </li>
+    <li><strong>Loop invariant của vòng ngoài:</strong> sau khi xử lý xong ô theo thứ tự (r, c), biến <code>best</code> = max <code>f</code> trên các ô đã xét. Khởi tạo best=0; mỗi bước best = max(best, dfs đã đúng); kết thúc ⇒ best = max toàn bộ ✓.</li>
+    <li><strong>Memo không ghi sai:</strong> do DAG, khi ghi <code>memo[r][c]</code> không có lời gọi con nào đang sử dụng dở giá trị của (r,c) (không có edge quay lại) — không có race trong đệ quy tuần tự. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên khởi tạo memo là mốc "chưa tính":</strong> mảng <code>int[][]</code> mặc định toàn 0 — nếu dùng 0 làm "chưa visit" mà giá trị dfs luôn ≥ 1 thì ổn, nhưng nếu trộn lẫn cờ boolean sai cách (vd <code>visited</code> nhưng lại <code>return memo</code> khi chưa ghi) sẽ trả 0 sai. Dùng −1 hoặc mảng <code>boolean computed</code> rõ ràng.</li>
+    <li><strong>Định nghĩa dfs sai hướng ("kết thúc tại" thay vì "bắt đầu tại"):</strong> nếu <code>dfs(r,c)</code> nghĩa là đường <em>đến</em> (r,c), công thức phải tìm ô <em>nhỏ hơn</em> kề; viết nhầm &gt; thành &lt; (hoặc dùng sai hướng max) cho đáp án sai trên ví dụ 1→2→6→9.</li>
+    <li><strong>So sánh sai điều kiện tăng nghiêm ngặt:</strong> dùng <code>&gt;=</code> cho phép đi sang ô bằng nhau → chu trình vô hạn trên [[1,1],[1,1]] (stack overflow) hoặc độ dài sai. Bắt buộc <code>&gt;</code> thuần.</li>
+    <li><strong>Off-by-one biên mảng:</strong> thiếu kiểm tra <code>nr &gt;= 0 &amp;&amp; nr &lt; rows</code> → ArrayIndexOutOfBounds khi dfs ở cạnh; hoặc viết <code>nr &lt;= rows</code> (dấu ≤) → tràn mảng.</li>
+    <li><strong>Chỉ bắt đầu DFS từ một ô (ví dụ (0,0)):</strong> đường dài nhất có thể nằm hoàn toàn ở góc khác — ví dụ [[1,0],[0,0]] có đáp án 2 (đường 0→1 ở hàng trên) nhưng bắt đầu từ (0,0)=1 chỉ được 1; [[5,4],[3,6]] có đáp án 2 (vd 4→6) nhưng bắt đầu từ (0,0)=5 chỉ được 1 — tổng quát phải max trên <em>mọi</em> ô khởi điểm.</li>
+    <li><strong>Sửa input khi đang DFS:</strong> ghi đè <code>matrix[r][c]</code> để đánh dấu visited sẽ phá giá trị so sánh cho các ô khác — dùng memo riêng, không đụng vào input.</li>
+    <li><strong>Đệ quy không nhớ → TLE:</strong> bỏ quên memo và chỉ tối ưu "dừng sớm" — trên 200×200 vẫn TLE; memoization là cốt lõi, không phải tối ưu optional.</li>
+    <li><strong>Dùng BFS/queue không có thứ tự giá trị:</strong> thử duyệt top-down kiểu Kahn nhưng thêm nhầm cạnh khi giá trị bằng nhau → chu trình giả; nhớ chỉ thêm cạnh khi giá trị <em>lớn hơn</em>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[[9,9,4],[6,6,8],[2,1,1]]</td><td>4</td><td>đường 1→2→6→9</td></tr>
+    <tr><td>Normal (đề bài)</td><td>[[3,4,5],[3,2,6],[2,2,1]]</td><td>4</td><td>đường 3→4→5→6: (0,0)→(0,1)→(0,2)→(1,2)</td></tr>
+    <tr><td>Single element</td><td>[[7]]</td><td>1</td><td>m = n = 1</td></tr>
+    <tr><td>1×2 tăng</td><td>[[1,2]]</td><td>2</td><td>1 hàng</td></tr>
+    <tr><td>2×1 giảm</td><td>[[2],[1]]</td><td>2</td><td>1 cột, đi lên</td></tr>
+    <tr><td>Duplicates</td><td>[[1,1],[1,1]]</td><td>1</td><td>toàn bằng nhau — không đi được</td></tr>
+    <tr><td>Row giảm dần</td><td>[[5,4,3,2,1]]</td><td>5</td><td>đi ngược hàng</td></tr>
+    <tr><td>Boundary giá trị</td><td>[[0, 2^31−1]]</td><td>2</td><td>min/max int, không overflow vì chỉ so sánh</td></tr>
+    <tr><td>Ngoài constraints (robustness)</td><td>[[−5,−1,0]]</td><td>3</td><td>giá trị âm — đề bài giới hạn ≥0 nhưng code vẫn đúng vì chỉ dùng &gt;</td></tr>
+    <tr><td>Large input</td><td>200×200 xếp hình rắn (snake)</td><td>40000</td><td>một đường đi qua mọi ô — kiểm tra memo đủ nhanh</td></tr>
+    <tr><td>Large input</td><td>200×200 giá trị i·n+j</td><td>399</td><td>chỉ đi phải/xuống được ⇒ 2n−1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Ví dụ chính thức của đề
+        check(s.longestIncreasingPath(new int[][]{{9, 9, 4}, {6, 6, 8}, {2, 1, 1}}), 4, "example1");
+        check(s.longestIncreasingPath(new int[][]{{3, 4, 5}, {3, 2, 6}, {2, 2, 1}}), 4, "example2");
+
+        // Edge cases
+        check(s.longestIncreasingPath(new int[][]{{7}}), 1, "single");
+        check(s.longestIncreasingPath(new int[][]{{1, 2}}), 2, "row-1x2");
+        check(s.longestIncreasingPath(new int[][]{{2}, {1}}), 2, "col-2x1");
+        check(s.longestIncreasingPath(new int[][]{{1, 1}, {1, 1}}), 1, "duplicates");
+        check(s.longestIncreasingPath(new int[][]{{5, 4, 3, 2, 1}}), 5, "decreasing-row");
+        check(s.longestIncreasingPath(new int[][]{{0, Integer.MAX_VALUE}}), 2, "int-boundary");
+        check(s.longestIncreasingPath(new int[][]{{-5, -1, 0}}), 3, "negatives");
+
+        // Large: snake 200x200 — mỗi ô giá trị theo thứ tự rắn,
+        // đường đi đúng thứ tự rắn đi qua TẤT CẢ các ô ⇒ 40000
+        int n = 200;
+        int[][] snake = new int[n][n];
+        int v = 0;
+        for (int r = 0; r &lt; n; r++) {
+            if (r % 2 == 0) {
+                for (int c = 0; c &lt; n; c++) snake[r][c] = v++;
+            } else {
+                for (int c = n - 1; c &gt;= 0; c--) snake[r][c] = v++;
+            }
+        }
+        check(s.longestIncreasingPath(snake), n * n, "large-snake-200");
+
+        // Large: giá trị i*n+j — chỉ đi phải hoặc xuống tăng giá trị ⇒ 2n-1
+        int[][] grid = new int[n][n];
+        for (int r = 0; r &lt; n; r++) {
+            for (int c = 0; c &lt; n; c++) grid[r][c] = r * n + c;
+        }
+        check(s.longestIncreasingPath(grid), 2 * n - 1, "large-monotone-200");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về đường đi cụ thể (chuỗi ô), không chỉ độ dài?</strong> — Hướng suy luận: song song với memo, lưu "ô kế nào cho max"; DFS xong thì trace lại từ ô khởi điểm có <code>dp</code> bằng đáp án. Suy nghĩ: bao nhiêu ô cần thêm để reconstruct?</li>
+    <li><strong>Nếu mỗi bước được đi sang ô <em>khác</em> hoặc bằng (≥) thay vì &gt;?</strong> — Hint: điều kiện tăng không còn nghiêm ngặt → đồ thị có chu trình; bạn sẽ chuyển sang kỹ thuật nào? (Câu hỏi: memoization còn tự động an toàn không, hay cần xử lý trạng thái "đang trên đường đi"?)</li>
+    <li><strong>Đường đi tăng dài nhất bị giới hạn độ dài k, hoặc chỉ được di chuyển theo 2 hướng?</strong> — Suy nghĩ: công thức dfs có đổi không, hay chỉ đổi tập hướng / thêm chiều dp theo "độ dài còn lại"?</li>
+    <li><strong>Làm sao chứng minh lower bound Ω(m·n) và cách hiện thực bottom-up sort theo giá trị?</strong> — Hướng: sắp xếp m·n ô theo giá trị O(m·n log(m·n)), duyệt tăng dần, dp từ các ô đã có — so sánh với top-down về hằng số và độ sâu stack.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "độ dài đường tăng trên lưới, di chuyển 4 chiều" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Yêu cầu optimal path trên grid + nhiều điểm xuất phát + cùng ô bị tính lại bởi nhiều đường → Memoized DFS (top-down DP), không dùng 2-D DP table theo hàng/cột.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa đúng của dfs(r, c) trong lời giải này?</div>
+    <div class="fc-back">Độ dài đường tăng nghiêm ngặt dài nhất BẮT ĐẦU tại ô (r, c); trả về 1 + max(dfs của ô kề lớn hơn), mặc định 1. Kết quả bài = max trên mọi ô.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao memoization an toàn (không đọc giá trị đang tính dở) với điều kiện đi sang ô lớn hơn?</div>
+    <div class="fc-back">Giá trị tăng nghiêm ngặt ⇒ không có chu trình ⇒ đồ thị là DAG ⇒ đệ quy luôn kết thúc và mọi memo đã ghi là giá trị hoàn chỉnh.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của memoized DFS cho ma trận m×n?</div>
+    <div class="fc-back">Time O(m·n) — mỗi ô tính đúng 1 lần, mỗi lần O(4); Space O(m·n) cho memo (+ O(m·n) stack worst-case). Brute không memo là O(4^(m·n)).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi nào khiến [[1,1],[1,1]] bị stack overflow?</div>
+    <div class="fc-back">Dùng &gt;= thay vì &gt; — đi sang ô bằng nhau tạo chu trình vô hạn. Bắt buộc tăng nghiêm ngặt để DAG và memoization giữ đúng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với ma trận [[9,9,4],[6,6,8],[2,1,1]], đáp án là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">9</button>
+    <div class="quiz-explain">Đường tăng dài nhất: 1 → 2 → 6 → 9 (từ (2,1) lên (2,0), (1,0), (0,0)) = 4. Các cặp bằng nhau (9,9), (6,6), (1,1) chặn đường dài hơn.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Time complexity của lời giải DFS + memo trên ma trận m×n là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(4^(m·n))</button>
+    <button type="button" class="quiz-option" data-opt="B">O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(m·n·log(m·n))</button>
+    <button type="button" class="quiz-option" data-opt="D">O((m·n)²)</button>
+    <div class="quiz-explain">Mỗi ô được DFS thực sự đúng 1 lần nhờ memo; mỗi lần xử lý O(1) trên tối đa 4 hướng → tổng O(m·n). (O(4^(m·n)) là brute không memo; O(m·n log) là phương án sort bottom-up.)</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Vì sao trong dfs ta bắt buộc dùng điều kiện mat[nr][nc] &gt; mat[r][c] chứ không phải &gt;= ?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để code ngắn hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì đề bài cấm đi sang ô âm</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Java không so sánh được số bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="D">Đề bài yêu cầu tăng nghiêm ngặt; &gt;= tạo chu trình khi có ô bằng nhau</button>
+    <div class="quiz-explain">Đường đi phải tăng nghiêm ngặt. Với &gt;=, ma trận toàn 1 sẽ cho phép đi vòng vô hạn → stack overflow, và đáp án độ dài cũng sai. &gt; cũng đảm bảo đồ thị là DAG để memoization an toàn.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Câu nào ĐÚNG về quan hệ brute force và optimized trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cùng công thức đệ quy; optimized chỉ thêm bảng memo để loại phép tính lặp</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized đổi hoàn toàn sang duyệt hàng-trước-hàng-sau như Unique Paths</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute force đã đúng O(m·n), optimized chỉ giảm hằng số</button>
+    <button type="button" class="quiz-option" data-opt="D">Optimized dùng greedy chọn ô lớn nhất trước</button>
+    <div class="quiz-explain">Chuỗi chuyển tiếp: giữ nguyên DFS 4 hướng, nhận ra overlapping subproblems, thêm memo → O(m·n). Không thể duyệt 2-D DP theo hàng/cột cố định vì di chuyển 4 chiều; không có lựa chọn greedy ở đây.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Khi memo[r][c] != UNVISITED, ta làm gì và vì sao an toàn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tính lại rồi ghi đè — phòng khi giá trị cũ sai</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả ngay memo[r][c] — giá trị đó đã là đáp án đúng của bài toán con</button>
+    <button type="button" class="quiz-option" data-opt="C">Ném exception vì ma trận không hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="D">Đặt memo về UNVISITED rồi đệ quy tiếp</button>
+    <div class="quiz-explain">Memo chỉ được ghi sau khi dfs hoàn tất và đúng theo định nghĩa (induction trên DAG). Đọc lại là O(1) và loại toàn bộ phép tính lặp — đó là cốt lõi của top-down DP.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+</article>

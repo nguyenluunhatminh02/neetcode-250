@@ -1,0 +1,608 @@
+<article class="lesson" id="lesson-085"
+  data-global-index="85"
+  data-topic-slug="linked-list"
+  data-index-in-topic="13"
+  data-difficulty="Hard"
+  data-leetcode="23"
+  data-pattern="Heap"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; ListNode; Merge Two Sorted Lists (LC 21); PriorityQueue / Min-Heap"
+  data-skills="Min-Heap (k-way merge); Dummy node; Multi-pointer merge; Invariant thinking">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">85. Merge K Sorted Lists</h2>
+  <p class="lesson-summary">Gộp k danh sách liên kết đã sắp xếp thành một danh sách duy nhất đã sắp xếp — chuẩn bị cho kỹ thuật k-way merge bằng Min-Heap.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Merge K Sorted Lists</td></tr>
+    <tr><td>LeetCode</td><td>#23</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (Min-Heap k-way merge)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/merge-k-sorted-lists/">leetcode.com/problems/merge-k-sorted-lists</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; ListNode; Merge Two Sorted Lists (LC 21); PriorityQueue / Min-Heap</td></tr>
+    <tr><td>Skills learned</td><td>Min-Heap (k-way merge); Dummy node; Multi-pointer merge; Invariant thinking</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>ListNode[] lists</code> — mảng k danh sách liên kết đơn, mỗi danh sách đã sắp xếp tăng dần (k có thể bằng 0; tổng số node ≤ 10⁴). <strong>Output:</strong> <code>ListNode</code> — đầu một danh sách duy nhất chứa mọi node, sắp xếp tăng dần; nếu không có node nào thì trả <code>null</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1→4→5, 1→3→4, 2→6]</td><td>1→1→2→3→4→4→5→6</td></tr>
+      <tr><td>empty array</td><td>[]</td><td>null</td></tr>
+      <tr><td>all null</td><td>[null, null]</td><td>null</td></tr>
+      <tr><td>single list</td><td>[1→2→3]</td><td>1→2→3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một mảng gồm <code>k</code> singly linked list, mỗi list đã sắp xếp tăng dần theo <code>val</code>. Hãy gộp toàn bộ node của tất cả list thành <strong>một</strong> danh sách duy nhất, cũng sắp xếp tăng dần. Node được tái sử dụng (không bắt buộc tạo node mới), nhưng thứ tự giá trị phải đúng.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>ListNode[] lists</code> — độ dài k ∈ [0, 10⁴]; mỗi list dài ≤ 500; giá trị node ∈ [−10⁴, 10⁴]; mỗi list đã sorted tăng dần; tổng node toàn bộ ≤ 10⁴.</li>
+    <li><strong>Output:</strong> head của danh sách gộp; trả <code>null</code> nếu không có node nào (mảng rỗng, mọi list null, hoặc mọi list rỗng).</li>
+    <li><strong>Constraints:</strong> k có thể rất lớn (10⁴) nhưng tổng node chỉ 10⁴ — nghĩa là nhiều list có thể rỗng hoặc rất ngắn; giải pháp phải phụ thuộc vào <code>N</code> (tổng node) và <code>log k</code>, không phải <code>k²</code>.</li>
+    <li><strong>Edge cases:</strong> <code>lists == null</code> hoặc <code>lists.length == 0</code>; mọi phần tử null; đúng 1 list; 1 list chỉ 1 node; nhiều list cùng giá trị (duplicate); giá trị âm; list rỗng xen kẽ list có dữ liệu.</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn đã biết gộp 2 list (LC 21) — nhưng gộp k list thì "cái nào nhỏ nhất bây giờ?" không còn là so sánh 2 con trỏ mà là so sánh <code>k</code> con trỏ đầu list. Nếu mỗi bước linear scan <code>k</code> đầu list thì tổng O(N·k) — với k=10⁴ là quá chậm. Bài Hard nằm ở chỗ nhận ra cần một cấu trúc <code>extract-min</code> hiệu quả.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lists = [1→4→5, 1→3→4, 2→6]. Các đầu hiện tại: 1, 1, 2 → lấy 1 (list 0), đầu list 0 thành 4; heap/so sánh tiếp: 4, 1, 2 → lấy 1 (list 1)… kết quả 1→1→2→3→4→4→5→6.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Bạn đã gộp 2 list sorted bằng 2 con trỏ — với k list, tại sao "so sánh mọi đầu list rồi lấy nhỏ nhất" lại trở nên đắt khi k lớn?</li>
+    <li>Trong toàn bộ node chưa xuất ra, node nhỏ nhất <em>bắt buộc</em> nằm ở đâu — trong thân list hay ở một đầu list?</li>
+    <li>Sau khi xuất một node ra khỏi kết quả, thông tin nào cần đưa "vào sân chơi" để bước sau vẫn đúng?</li>
+    <li>Cấu trúc dữ liệu nào cho thao tác "lấy nhỏ nhất trong O(log n)" và "chèn phần tử mới O(log n)"?</li>
+    <li>Nếu dùng Min-Heap thì kích thước heap lớn nhất là bao nhiêu — và điều đó nói gì về Space?</li>
+    <li>Tại sao dummy node vẫn nên dùng khi nối kết quả, dù đã có heap?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài "merge k danh sách đã sắp xếp", "mỗi bước cần phần tử nhỏ nhất còn lại giữa k nguồn" → pattern <strong>Heap (k-way merge)</strong>. Khi thấy "k stream đã sorted, lấy theo thứ tự toàn cục" — đó là bài k-way merge cổ điển; Min-Heap giữ đúng k đầu list bất biến qua từng bước.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mỗi list đã sorted: node nhỏ nhất <em>chưa lấy</em> trong list đó chính là head hiện tại của list đó. Vậy "nhỏ nhất toàn bộ còn lại" = nhỏ nhất trong tập các head. Đừng quét toàn bộ node.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Bạn cần thao tác lặp: lấy min trong tập ~k phần tử, rồi thay phần tử đó bằng next của nó. PriorityQueue (Min-Heap) làm cả hai trong O(log k). Heap size ≤ k vì mỗi list đóng góp tối đa 1 head.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng dummy head + tail để nối output không phải nhánh riêng cho lần đầu. So sánh giá trị bằng <code>Integer.compare(a.val, b.val)</code> thay vì <code>a.val - b.val</code> (tránh overflow). Với list null / mảng rỗng: trả null ngay.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ thứ bạn đã biết — <em>Merge Two Sorted Lists</em>. Gộp dần: lấy kết quả = list[0], rồi lần lượt <code>merge(result, list[i])</code> cho i = 1..k−1. Đây là "brute" vì mỗi lần merge phải quét lại toàn bộ node đã gộp trước đó — không nhớ gì về thứ tự toàn cục giữa các list.</p>
+  <p><strong>Các bước:</strong> (1) nếu lists rỗng hoặc lists[0] null và mọi list null → xử lý boundary; (2) result = lists[0]; (3) for i = 1..k−1: result = mergeTwoSorted(result, lists[i]); (4) return result.</p>
+  <pre class="pseudo"><code>BRUTE(lists):
+  if lists is empty: return null
+  result = lists[0]
+  for i = 1 .. lists.length-1:
+    result = mergeTwo(result, lists[i])   // LC 21, 2 con trỏ
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>// ListNode chuẩn LeetCode (judge thường cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+// Brute: gộp dần pairwise — không dùng heap
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) {
+            return null;
+        }
+        // Gộp tuần tự: result ← merge(result, lists[i])
+        ListNode result = lists[0];
+        for (int i = 1; i &lt; lists.length; i++) {
+            result = mergeTwo(result, lists[i]);
+        }
+        return result;
+    }
+
+    // Hai con trỏ kinh điển của LC 21 — tái sử dụng node gốc
+    private ListNode mergeTwo(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) {
+                tail.next = a;
+                a = a.next;
+            } else {
+                tail.next = b;
+                b = b.next;
+            }
+            tail = tail.next;
+        }
+        // Nối phần còn lại (một trong hai đã null)
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lists = [1→4→5, 1→3→4, 2→6]:</p>
+  <ul>
+    <li>Bắt đầu: result = 1→4→5.</li>
+    <li>i=1: merge(1→4→5, 1→3→4) → 1→1→3→4→4→5. Đã quét 6 node.</li>
+    <li>i=2: merge(1→1→3→4→4→5, 2→6) → 1→1→2→3→4→4→5→6. Quét thêm 8 node (6+2).</li>
+    <li>Tổng công việc ≈ (n₁+n₂) + (n₁+n₂+n₃) + … — node "già" bị quét lại mỗi vòng.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(N·k) worst case — mỗi vòng merge quét toàn bộ kết quả tích lũy; với k list mỗi list ~N/k node, tổng ≈ N·(k−1)/2. Lý do: không có cấu trúc nào "nhớ" head nhỏ nhất — mỗi lần phải đi lại 2 con trỏ trên list dài dần. <strong>Space:</strong> O(1) auxiliary (merge in-place, dummy + vài reference; không đếm output).</p>
+  <p><strong>Ưu điểm:</strong> chỉ dùng kiến thức LC 21, code ngắn, dễ đúng với edge case 2 list. <strong>Nhược điểm:</strong> phụ thuộc k — k=10⁴ thì O(N·k) vượt budget; lặp lại cùng một việc: "tìm head nhỏ nhất trong các list còn lại".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> sau mỗi lần <code>mergeTwo</code>, list kết quả dài thêm, và vòng tiếp theo lại quét <em>từ đầu</em> kết quả đó. Các node đã "ứng cử" làm next min bị xét đi xét lại — đây là phép tính lặp lại vô ích: thông tin "head nào của list nào đang nhỏ nhất" đã thay đổi rất ít (chỉ 1 head di chuyển), nhưng ta tính lại từ đầu.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi bước, brute effectively lại đi tìm "nhỏ nhất trong tập head của các list còn lại". Tập này chỉ có ≤ k phần tử, và sau mỗi lần xuất 1 node thì tập chỉ thay đổi O(1) phần tử (một head bị thay bằng <code>head.next</code>). Quét lại O(k) mỗi bước → O(N·k). Nếu thay quét bằng cấu trúc <code>extract-min</code> thì mỗi bước là O(log k).</p>
+  <p><strong>Cách lưu trung gian:</strong> duy trì một <strong>Min-Heap</strong> chứa đúng các head còn lại của các list. Thao tác mỗi vòng: (1) <code>poll()</code> node nhỏ nhất — đây chính là phần tử kế tiếp của output vì <em>nhỏ nhất trong tập head = nhỏ nhất trong mọi node chưa xuất</em> (mỗi list sorted ⇒ mọi node chưa xuất ≥ head của list đó); (2) nếu node có <code>next</code> thì <code>offer(next)</code> vào heap. Heap size luôn ≤ k (mỗi list tối đa 1 head trong heap).</p>
+  <p><strong>Invariant (chuẩn bị cho Proof):</strong> đầu mỗi vòng while, (I1) heap chứa tập đúng các head của mọi list chưa hết node; (I2) <code>tail</code> trỏ node cuối của kết quả đã dựng, và kết quả đó chứa đúng |đã poll| giá trị nhỏ nhất đã xuất theo thứ tự đúng; (I3) mọi node chưa nằm trong kết quả vẫn giữ liên kết gốc trong list của nó.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> brute gộp pairwise (O(N·k)) → nhận ra bottleneck là "tìm min trong k head mỗi bước" → lưu head của mỗi list vào Min-Heap (trung gian O(k)) → mỗi node xuất ra 1 lần, mỗi lần heap ops O(log k) → total O(N log k). Không nhảy cóc: cùng một bài "gộp sorted", chỉ đổi cấu trúc trả lời truy vấn "min hiện tại".</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Min-Heap luôn chứa head của mỗi list còn node; mỗi bước lấy head nhỏ nhất làm node kế tiếp của output, rồi đẩy <code>next</code> của nó vào heap.</p>
+  <p><strong>Key Observation:</strong> với mọi list đã sorted, node nhỏ nhất chưa xuất trong list = head hiện tại. Suy ra: nhỏ nhất chưa xuất <em>toàn bộ</em> = min trong tập heads. Heap size ≤ k ⇒ mỗi poll/offer là O(log k); mỗi node vào/exit heap đúng 1 lần ⇒ O(N log k).</p>
+  <pre class="pseudo"><code>OPTIMIZED(lists):
+  if lists empty: return null
+  pq = Min-Heap by val   // PriorityQueue
+  for each head in lists:
+    if head != null: pq.offer(head)
+  dummy = ListNode(0); tail = dummy
+  while pq not empty:
+    node = pq.poll()          // head nhỏ nhất còn lại
+    tail.next = node
+    tail = tail.next
+    if node.next != null:
+      pq.offer(node.next)     // head mới của list đó
+  return dummy.next</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// ListNode chuẩn LeetCode (judge thường cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+// Optimized: k-way merge bằng Min-Heap — O(N log k) time, O(k) space
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) {
+            return null;
+        }
+        // Min-Heap theo val: mỗi list đóng góp tối đa 1 head ⇒ size ≤ k
+        java.util.PriorityQueue&lt;ListNode&gt; minHeap =
+            new java.util.PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a.val, b.val));
+
+        for (ListNode head : lists) {
+            if (head != null) {
+                minHeap.offer(head);
+            }
+        }
+
+        ListNode dummy = new ListNode(0); // node giả — tránh nhánh riêng cho head mới
+        ListNode tail = dummy;
+        while (!minHeap.isEmpty()) {
+            // Lấy head nhỏ nhất: đúng phần tử kế tiếp của kết quả toàn cục
+            ListNode node = minHeap.poll();
+            tail.next = node;
+            tail = tail.next;
+            // Đưa head mới của list vừa lấy vào sân chơi
+            if (node.next != null) {
+                minHeap.offer(node.next);
+            }
+        }
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lists = [1→4→5, 1→3→4, 2→6]:</p>
+  <ul>
+    <li>Init: heap = {1(list0), 1(list1), 2(list2)}; dummy→null.</li>
+    <li>poll 1(l0) → out: 1; offer 4 ⇒ heap {1(l1), 2, 4}.</li>
+    <li>poll 1(l1) → out: 1→1; offer 3 ⇒ heap {2, 3, 4}.</li>
+    <li>poll 2(l2) → out: 1→1→2; offer 6 ⇒ heap {3, 4, 6}.</li>
+    <li>poll 3(l1) → …→3; offer 4 ⇒ heap {4(l0), 4(l1), 6}.</li>
+    <li>poll 4(l0) → …→4; offer 5 ⇒ heap {4(l1), 5, 6}.</li>
+    <li>poll 4(l1) → …→4; list1 hết ⇒ heap {5, 6}.</li>
+    <li>poll 5 → …→5; list0 hết ⇒ heap {6}.</li>
+    <li>poll 6 → …→6; heap rỗng. Kết quả: 1→1→2→3→4→4→5→6 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>lists == null</code> / length 0 → return null; mọi list null → heap rỗng ngay, dummy.next = null ✓; 1 list → heap có 1 phần tử, vòng while effectively đi hết list đó ✓; duplicate giá trị → <code>Integer.compare</code> trả 0, PriorityQueue vẫn hoạt động (không cần stable) ✓; giá trị âm → so sánh int bình thường ✓; list rỗng xen list đầy → offer bỏ qua null, poll xử lý list đầy bình thường ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa static: 3 listSorted, Min-Heap giữ 3 head; mỗi bước poll min vào đuôi kết quả rồi offer next.</p>
+  <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Min-Heap gộp 3 sorted list">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+      </marker>
+      <marker id="arrg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#27ae60"/>
+      </marker>
+    </defs>
+    <text x="16" y="24" font-size="14" font-weight="bold" fill="#2c3e50">Init: heap = {1₀, 1₁, 2₂} — 3 head, mỗi list 1 phần tử trong heap</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="58" fill="#2980b9">list0:</text>
+      <rect x="70" y="40" width="44" height="30" fill="#d6eaf8" stroke="#2980b9" rx="4"/>
+      <text x="82" y="60">1</text>
+      <line x1="114" y1="55" x2="132" y2="55" stroke="#2980b9" marker-end="url(#arr)"/>
+      <rect x="134" y="40" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="60">4</text>
+      <line x1="178" y1="55" x2="196" y2="55" stroke="#7f8c8d" marker-end="url(#arr)"/>
+      <rect x="198" y="40" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="210" y="60">5</text>
+      <text x="20" y="100" fill="#8e44ad">list1:</text>
+      <rect x="70" y="82" width="44" height="30" fill="#e8daef" stroke="#8e44ad" rx="4"/>
+      <text x="82" y="102">1</text>
+      <line x1="114" y1="97" x2="132" y2="97" stroke="#8e44ad" marker-end="url(#arr)"/>
+      <rect x="134" y="82" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="102">3</text>
+      <line x1="178" y1="97" x2="196" y2="97" stroke="#7f8c8d" marker-end="url(#arr)"/>
+      <rect x="198" y="82" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="210" y="102">4</text>
+      <text x="20" y="142" fill="#16a085">list2:</text>
+      <rect x="70" y="124" width="44" height="30" fill="#d1f2eb" stroke="#16a085" rx="4"/>
+      <text x="82" y="144">2</text>
+      <line x1="114" y1="139" x2="132" y2="139" stroke="#16a085" marker-end="url(#arr)"/>
+      <rect x="134" y="124" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="144">6</text>
+      <text x="320" y="58" font-weight="bold" fill="#c0392b">Min-Heap (size ≤ k):</text>
+      <rect x="320" y="70" width="120" height="34" fill="#fadbd8" stroke="#c0392b" rx="6"/>
+      <text x="350" y="92">1₀ (poll)</text>
+      <rect x="320" y="112" width="56" height="30" fill="#f9ebe9" stroke="#c0392b" rx="4"/>
+      <text x="334" y="132">1₁</text>
+      <rect x="384" y="112" width="56" height="30" fill="#f9ebe9" stroke="#c0392b" rx="4"/>
+      <text x="400" y="132">2₂</text>
+      <text x="320" y="168" fill="#7f8c8d" font-size="12">chỉ head của mỗi list</text>
+      <text x="480" y="58" font-weight="bold" fill="#27ae60">Output (dummy → tail):</text>
+      <rect x="480" y="70" width="56" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="498" y="90">dummy</text>
+      <line x1="536" y1="85" x2="556" y2="85" stroke="#27ae60" marker-end="url(#arrg)"/>
+      <text x="560" y="90" fill="#27ae60">null</text>
+      <text x="480" y="130" fill="#27ae60">mỗi poll: tail.next = node;</text>
+      <text x="480" y="150" fill="#27ae60">offer(node.next) nếu còn</text>
+    </g>
+    <text x="16" y="210" font-size="14" font-weight="bold" fill="#2c3e50">Sau bước 1 (poll 1₀, offer 4) và bước 2 (poll 1₁, offer 3):</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="244" fill="#27ae60">out:</text>
+      <rect x="70" y="226" width="36" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="78" y="246">1</text>
+      <line x1="106" y1="241" x2="122" y2="241" stroke="#27ae60" marker-end="url(#arrg)"/>
+      <rect x="124" y="226" width="36" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="132" y="246">1</text>
+      <line x1="160" y1="241" x2="180" y2="241" stroke="#27ae60" stroke-dasharray="3"/>
+      <text x="186" y="246" fill="#7f8c8d">…</text>
+      <text x="280" y="244" fill="#c0392b">heap: {2₂, 3₁, 4₀}</text>
+      <text x="480" y="244" fill="#2c3e50">poll tiếp theo sẽ là 2₂</text>
+    </g>
+    <text x="16" y="290" font-size="14" font-weight="bold" fill="#2c3e50">Kết thúc: heap rỗng → return dummy.next</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="324" fill="#27ae60">1 → 1 → 2 → 3 → 4 → 4 → 5 → 6 → null</text>
+      <text x="20" y="356" fill="#7f8c8d">Mỗi node đúng 1 lần vào/ra heap: N poll + ≤N offer, mỗi cái O(log k)</text>
+      <text x="20" y="380" fill="#7f8c8d">Heap size ≤ k (mỗi list tối đa 1 head) ⇒ Space O(k)</text>
+    </g>
+  </svg>
+  <div class="viz" data-viz="array" data-values="1,1,2" data-cursors="poll:0" data-highlight="0" data-caption="Heap roots 1₀, 1₁, 2₂ — poll lấy 1₀ trước (tie: bất kỳ, cả hai đều đúng thứ tự giá trị)"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>poll</th><th>offer (nếu có)</th><th>Heap sau</th><th>Output nối tới</th></tr>
+    <tr><td>0 (init)</td><td>—</td><td>1₀, 1₁, 2₂</td><td>{1₀, 1₁, 2₂}</td><td>dummy</td></tr>
+    <tr><td>1</td><td>1₀</td><td>4₀</td><td>{1₁, 2₂, 4₀}</td><td>…→1</td></tr>
+    <tr><td>2</td><td>1₁</td><td>3₁</td><td>{2₂, 3₁, 4₀}</td><td>…→1→1</td></tr>
+    <tr><td>3</td><td>2₂</td><td>6₂</td><td>{3₁, 4₀, 6₂}</td><td>…→1→1→2</td></tr>
+    <tr><td>4</td><td>3₁</td><td>4₁</td><td>{4₀, 4₁, 6₂}</td><td>…→2→3</td></tr>
+    <tr><td>5</td><td>4₀</td><td>5₀</td><td>{4₁, 5₀, 6₂}</td><td>…→3→4</td></tr>
+    <tr><td>6</td><td>4₁</td><td>—</td><td>{5₀, 6₂}</td><td>…→4→4</td></tr>
+    <tr><td>7</td><td>5₀</td><td>—</td><td>{6₂}</td><td>…→4→5</td></tr>
+    <tr><td>8</td><td>6₂</td><td>—</td><td>{}</td><td>…→5→6→null</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(N log k) — mỗi node trong tổng N node được <code>offer</code> tối đa 1 lần và <code>poll</code> đúng 1 lần; mỗi thao tác heap trên heap size ≤ k tốn O(log k). Không thể tốt hơn thao tác sort thông thường trong mô hình comparison-based khi phải xuất đúng thứ tự từ k stream (lower bound Ω(N log k) cho k-way merge).</li>
+    <li><strong>Space (optimized):</strong> O(k) auxiliary cho PriorityQueue (tối đa k phần tử); dummy + tail O(1). Không đếm output (N node tái sử dụng). Heap size ≤ k vì mỗi list đóng góp tối đa một head tại mọi thời điểm.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(N log k) — số phép so sánh heap không phụ thuộc thứ tự giá trị cụ thể (mỗi node vẫn vào/ra heap đúng 1 lần).</li>
+    <li><strong>Brute pairwise:</strong> O(N·k) time — mỗi vòng merge quét list kết quả đang dài ra; với k=10⁴, N=10⁴ thì ~10⁸ thao tác, chậm hơn rõ rệt so với N·log k ≈ 10⁴·14.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (merge pairwise lần lượt)</th><th>Optimized (Min-Heap k-way)</th></tr>
+    <tr><td>Time</td><td>O(N·k) — node tích lũy bị quét lại mỗi vòng</td><td>O(N log k) — mỗi node 1 poll + 1 offer</td></tr>
+    <tr><td>Space</td><td>O(1) auxiliary</td><td>O(k) cho heap</td></tr>
+    <tr><td>Cấu trúc trung gian</td><td>không — chỉ 2 con trỏ mỗi merge</td><td>PriorityQueue giữ ≤ k head</td></tr>
+    <tr><td>Phụ thuộc k</td><td>k=10⁴ → dễ TLE</td><td>log₂(10⁴) ≈ 14 — thoải mái</td></tr>
+    <tr><td>Tính đúng (edge)</td><td>dễ — kế thừa LC 21</td><td>cần dummy + bỏ qua null head</td></tr>
+    <tr><td>Khi nào dùng</td><td>k rất nhỏ (2–3), code ngắn</td><td>k lớn / phỏng vấn chuẩn / production log merge</td></tr>
+  </table>
+  <p>Tradeoff điển hình: đổi O(1) → O(k) space để giảm O(N·k) → O(N log k) time — đúng hướng tối ưu khi k lớn, đúng như constraints của bài (k ≤ 10⁴, N ≤ 10⁴).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là vòng while xử lý từng node, không có optimal substructure dạng DP hay greedy choice cần chứng minh riêng (greedy "lấy min hiện tại" được bao bởi invariant).</p>
+  <p><strong>Invariant:</strong> tại <strong>đầu</strong> mỗi lần vào vòng lặp <code>while (!minHeap.isEmpty())</code>:</p>
+  <ul>
+    <li>(I1) Tập phần tử trong <code>minHeap</code> đúng bằng tập <code>head</code> hiện tại của mỗi list vẫn còn node chưa xuất (mỗi list đóng góp 0 hoặc 1 phần tử).</li>
+    <li>(I2) <code>dummy</code> → … → <code>tail</code> là dãy output đã dựng, chứa đúng các node đã poll, theo thứ tự không giảm, và bằng đúng tập node "đã xuất".</li>
+    <li>(I3) Mọi node chưa nằm trong output vẫn nằm trong list gốc của nó, giữ liên kết <code>next</code> đúng; tập node chưa xuất = mọi node "phía sau" các head trong heap (mọi list chưa hết node thì head nằm trong heap theo I1).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> sau khi offer mọi head ≠ null: (I1) đúng theo cách xây; (I2) output rỗng, chưa poll gì — đúng; (I3) chưa đổi liên kết nào — đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng. Body làm:
+      <ol>
+        <li><code>node = poll()</code> — lấy min của tập heads. Theo (I1)+(I3) và mỗi list sorted: mọi node chưa xuất ≥ head list của nó ≥ min heads ⇒ <code>node</code> là node nhỏ nhất chưa xuất toàn cục. Append vào output bằng <code>tail.next = node; tail = tail.next</code> → (I2) vẫn đúng (output dài đúng 1, vẫn sorted).</li>
+        <li>Nếu <code>node.next != null</code>: offer <code>node.next</code> — đây là head mới của list vừa lấy; list đó vẫn còn node ⇒ (I1) giữ. Nếu <code>node.next == null</code>: list đó hết node, không offer → không có head "ma" nào tồn tại trong heap → (I1) giữ.</li>
+        <li>Liên kết <code>node.next</code> không bị ghi đè trước khi offer — node được nối vào output bằng cách <code>tail.next = node</code>, giữ nguyên <code>node.next</code> trỏ phần còn lại của list → (I3) giữ cho các node chưa xuất (chúng vẫn reachable qua head trong heap).</li>
+      </ol>
+    </li>
+    <li><strong>Kết thúc:</strong> heap rỗng ⇒ theo (I1) không list nào còn node chưa xuất ⇒ theo (I3) mọi node đã nằm trong output. Theo (I2), output chứa mọi node đúng thứ tự không giảm. <code>return dummy.next</code> là head đúng (null nếu output rỗng — mọi list null / mảng rỗng). □</li>
+  </ul>
+  <p><strong>Key Observation dùng trong proof:</strong> "min chưa xuất ∈ tập heads" — đây là điều kiện cần để poll từ heap là greedy đúng; nếu có list không sorted thì observation sụp đổ (brute/optimized đều sai — đề bài guarantee sorted).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>So sánh bằng <code>a.val - b.val</code>:</strong> val ∈ [−10⁴, 10⁴] thì chưa tràn, nhưng thành habit xấu — khi constraints rộng hơn (val ~ 2³¹) thì overflow âm → comparator sai thứ tự. Dùng <code>Integer.compare(a.val, b.val)</code>.</li>
+    <li><strong>Quên bỏ qua <code>head == null</code> khi offer ban đầu:</strong> <code>lists = [null, 1→2]</code> — nếu offer null thì <code>poll()</code> trả null, <code>node.next</code> NPE. Luôn <code>if (head != null)</code>.</li>
+    <li><strong>Không kiểm <code>lists == null</code> hoặc <code>lists.length == 0</code>:</strong> vòng for không chạy, heap rỗng, vẫn return dummy.next = null — code optimized actually an toàn, nhưng nếu truy cập <code>lists[0]</code> (như brute) thì AIOOBE / NPE. Rõ ràng check sớm.</li>
+    <li><strong>Ghi đè <code>node.next</code> trước khi offer:</strong> nếu làm <code>node.next = null</code> "dọn list" trước <code>offer(node.next)</code> thì mất head kế tiếp — list bị đứt, output thiếu node. Thứ tự: offer next TRƯỚC hoặc không đụng next khi nối output (tail.next = node giữ nguyên node.next).</li>
+    <li><strong>Tạo node mới thay vì tái sử dụng:</strong> <code>tail.next = new ListNode(node.val)</code> vẫn đúng giá trị nhưng waste memory/GC; đề bài cho phép tái sử dụng — interviewer thường mong bạn nối node gốc.</li>
+    <li><strong>Quen dummy node — nhánh riêng cho node đầu:</strong> nếu không dummy, lần poll đầu tiên phải <code>result = node; tail = node;</code> với nhánh <code>if (result == null)</code>; dễ quên cập nhật tail. Dummy gộp mọi trường hợp về một đường code.</li>
+    <li><strong>Giả định k nhỏ / mọi list đều đầy:</strong> với 10⁴ list null và 1 list có data, code vẫn phải chạy nhanh — offer chỉ list non-null, heap size phản ánh list thật, không phải k thô.</li>
+    <li><strong>Đổi comparator sang max-heap nhầm:</strong> <code>(a,b) -&gt; b.val - a.val</code> sẽ lấy lớn nhất trước → output giảm dần — sai đề bài (cần tăng dần).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1→4→5, 1→3→4, 2→6]</td><td>1→1→2→3→4→4→5→6</td><td>3 list, có duplicate 1 và 4</td></tr>
+    <tr><td>Empty array</td><td>[]</td><td>null</td><td>k = 0</td></tr>
+    <tr><td>All null lists</td><td>[null, null]</td><td>null</td><td>heap rỗng ngay</td></tr>
+    <tr><td>Mixed null</td><td>[null, 1→2, null]</td><td>1→2</td><td>chỉ offer list non-null</td></tr>
+    <tr><td>Single list</td><td>[3→7→9]</td><td>3→7→9</td><td>k = 1 — giữ nguyên</td></tr>
+    <tr><td>Single node total</td><td>[42, null]</td><td>42</td><td>1 node duy nhất</td></tr>
+    <tr><td>Duplicates cross-list</td><td>[5→5, 5]</td><td>5→5→5</td><td>toàn trùng giá trị</td></tr>
+    <tr><td>Negative values</td><td>[-5→-1, -3]</td><td>-5→-3→-1</td><td>giá trị âm trong [-10⁴,10⁴]</td></tr>
+    <tr><td>Boundary k lớn, N nhỏ</td><td>10⁴ list, mỗi list 1 node 0..9999</td><td>sorted đủ 10⁴ node</td><td>heap size ~10⁴, kiểm O(N log k)</td></tr>
+    <tr><td>Large: 1 list dài</td><td>[1→2→…→500, null×k]</td><td>1→…→500</td><td>không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — build list, assert kết quả
+class Harness {
+    static ListNode build(int... vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    static int[] toArray(ListNode head) {
+        java.util.ArrayList&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+        while (head != null) {
+            list.add(head.val);
+            head = head.next;
+        }
+        int[] arr = new int[list.size()];
+        for (int i = 0; i &lt; arr.length; i++) {
+            arr[i] = list.get(i);
+        }
+        return arr;
+    }
+
+    static void check(ListNode got, int[] want, String name) {
+        int[] g = toArray(got);
+        if (!java.util.Arrays.equals(g, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(g)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đề bài mẫu
+        check(s.mergeKLists(new ListNode[]{
+            build(1, 4, 5), build(1, 3, 4), build(2, 6)
+        }), new int[]{1, 1, 2, 3, 4, 4, 5, 6}, "normal");
+
+        // Empty array
+        check(s.mergeKLists(new ListNode[]{}), new int[]{}, "empty-array");
+
+        // All null
+        check(s.mergeKLists(new ListNode[]{null, null}), new int[]{}, "all-null");
+
+        // Mixed null
+        check(s.mergeKLists(new ListNode[]{null, build(1, 2), null}),
+            new int[]{1, 2}, "mixed-null");
+
+        // Single list
+        check(s.mergeKLists(new ListNode[]{build(3, 7, 9)}),
+            new int[]{3, 7, 9}, "single-list");
+
+        // Single node total
+        check(s.mergeKLists(new ListNode[]{build(42), null}),
+            new int[]{42}, "single-node");
+
+        // Duplicates across lists
+        check(s.mergeKLists(new ListNode[]{build(5, 5), build(5)}),
+            new int[]{5, 5, 5}, "dups");
+
+        // Negatives
+        check(s.mergeKLists(new ListNode[]{build(-5, -1), build(-3)}),
+            new int[]{-5, -3, -1}, "negatives");
+
+        // Boundary: k = 10000 list, mỗi list đúng 1 node i (0..9999)
+        ListNode[] many = new ListNode[10000];
+        for (int i = 0; i &lt; many.length; i++) {
+            many[i] = new ListNode(i); // đã sorted theo i khi merge
+        }
+        ListNode merged = s.mergeKLists(many);
+        int count = 0;
+        int expect = 0;
+        while (merged != null) {
+            if (merged.val != expect) {
+                throw new AssertionError("k-large at pos " + count
+                    + " got " + merged.val + " want " + expect);
+            }
+            expect++;
+            count++;
+            merged = merged.next;
+        }
+        if (count != 10000) {
+            throw new AssertionError("k-large length " + count);
+        }
+
+        // Large: 1 list dài 500 node + nhiều null list
+        int[] vals500 = new int[500];
+        for (int i = 0; i &lt; 500; i++) {
+            vals500[i] = i + 1;
+        }
+        ListNode longList = build(vals500);
+        ListNode[] withNulls = new ListNode[200];
+        withNulls[137] = longList; // list khác null
+        ListNode one = s.mergeKLists(withNulls);
+        int n1 = 0;
+        int prev1 = Integer.MIN_VALUE;
+        while (one != null) {
+            if (one.val &lt; prev1) {
+                throw new AssertionError("long not sorted at " + n1);
+            }
+            prev1 = one.val;
+            n1++;
+            one = one.next;
+        }
+        if (n1 != 500) {
+            throw new AssertionError("long length " + n1);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Divide &amp; Conquer gộp cặp:</strong> — Suy nghĩ: merge pairwise theo cặp (list0+1, list2+3, …) rồi lặp — số vòng log k, mỗi vòng chạm N node → vẫn O(N log k). So sánh hằng số với heap: cách nào cache-friendlier? Hướng: chứng minh bằng cây nhị phân cao log k.</li>
+    <li><strong>K streaming từ file / iterator không load hết vào heap:</strong> — Hint: heap vẫn size k (chỉ head của mỗi stream); bạn chỉ cần <code>hasNext/next</code> từng phần tử — mở rộng API Solution thành interface MergeStream.</li>
+    <li><strong>Thay Min-Heap bằng SortedArray / TreeMap đếm tần suất giá trị:</strong> — Suy nghĩ: N ≤ 10⁴, value range hẹp — counting sort O(N + V) có beat O(N log k) không? Trade-off memory vs log.</li>
+    <li><strong>Merge k list nhưng chỉ lấy top-K nhỏ nhất (K &lt; N):</strong> — Hướng: dừng sớm khi output đủ K node; heap vẫn đúng, cần đếm số đã xuất — invariant mở rộng thế nào?</li>
+    <li><strong>Nếu mỗi list không sorted thì sao?</strong> — Suy nghĩ: quan sát "min ∈ heads" sụp — bạn quay về collect-all + sort O(N log N); nhận diện điều kiện nào cho phép k-way merge.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao node nhỏ nhất chưa xuất luôn nằm trong tập HEAD của các list?</div>
+    <div class="fc-back">Mỗi list đã sorted tăng dần ⇒ mọi node trong list ≥ head của list đó. Suy ra min toàn bộ chưa xuất = min trong tập heads (mỗi list đóng góp đúng 1 ứng viên).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Min-Heap trong Merge K Sorted Lists giữ gì, size tối đa bao nhiêu?</div>
+    <div class="fc-back">Giữ head (nếu non-null) của mỗi list còn node. Size ≤ k vì mỗi list đóng góp tối đa 1 phần tử tại mọi thời điểm → Space O(k).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi vòng while của optimized làm gì theo thứ tự?</div>
+    <div class="fc-back">poll min → tail.next = node; tail = node (giữ node.next) → nếu node.next != null thì offer(node.next). Thứ tự offer sau khi đã an toàn với liên kết output.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của Min-Heap k-way merge?</div>
+    <div class="fc-back">Time O(N log k): mỗi node 1 poll + ≤1 offer, mỗi cái O(log k). Space O(k) heap. Brute pairwise là O(N·k) time, O(1) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 edge case bắt buộc test với mergeKLists?</div>
+    <div class="fc-back">lists rỗng / mọi list null → null; list null xen list có data (chỉ offer non-null); duplicate giá trị cross-list (comparator bằng 0 vẫn OK). Thêm: giá trị âm.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Trong Min-Heap k-way merge, size lớn nhất của PriorityQueue là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">N (tổng số node)</button>
+    <button type="button" class="quiz-option" data-opt="B">N + k</button>
+    <button type="button" class="quiz-option" data-opt="C">k (số list)</button>
+    <button type="button" class="quiz-option" data-opt="D">k × 500</button>
+    <div class="quiz-explain">Mỗi list đóng góp tối đa 1 head vào heap tại một thời điểm (sau poll mới offer node.next của đúng list đó) ⇒ size ≤ k. Không phải N vì ta không đưa cả list vào heap.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Time complexity của optimized solution với N node tổng và k list?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(N log k)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(N log N)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(N · k)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(k log N)</button>
+    <div class="quiz-explain">Mỗi node vào/ra heap đúng 1 lần; heap size ≤ k ⇒ mỗi thao tác O(log k) ⇒ tổng O(N log k). Brute pairwise mới là O(N·k).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Tại sao <code>lists = [null, null]</code> không NPE với code optimized chuẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì PriorityQueue tự lọc null</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì ta chỉ offer head != null; heap rỗng → vòng while không chạy → dummy.next = null</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì có if xử lý null riêng trong mỗi vòng while</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ListNode hỗ trợ equals null</button>
+    <div class="quiz-explain">Chỉ non-null head được offer. Heap rỗng ⇒ while không vào body ⇒ return dummy.next = null. (Lưu ý: offer null rồi poll sẽ NPE — nên mới có if.)</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Comparator <code>(a, b) -&gt; a.val - b.val</code> có vấn đề gì tiềm ẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn sai thứ tự với list rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Không hoạt động với PriorityQueue của Java</button>
+    <button type="button" class="quiz-option" data-opt="C">Biến list thành max-heap</button>
+    <button type="button" class="quiz-option" data-opt="D">Trong phép trừ int có thể overflow khi |a.val - b.val| &gt; 2³¹−1, làm comparator sai</button>
+    <div class="quiz-explain">Với constraints của LC 23 (±10⁴) thì chưa tràn, nhưng đây là anti-pattern: giá trị lớn hơn sẽ overflow thành số âm → thứ tự heap sai. Integer.compare an toàn tuyệt đối.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Quan sát nào là then chốt khiến poll() từ Min-Heap là greedy ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi list sorted ⇒ min chưa xuất toàn cục luôn nằm trong tập head hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì PriorityQueue luôn trả về phần tử đúng thứ tự</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì tổng node ≤ 10⁴ nên mọi thứ đều O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì dummy node lưu giá trị nhỏ nhất</button>
+    <div class="quiz-explain">Đó là Key Observation: head của list sorted là lower bound cho mọi node còn lại trong list đó; thế nên min of heads = min of all remaining. Không có guarantee sorted thì quan sát sụp, thuật toán sai.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

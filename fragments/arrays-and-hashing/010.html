@@ -1,0 +1,553 @@
+<article class="lesson" id="lesson-010"
+  data-global-index="10"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="10"
+  data-difficulty="Easy"
+  data-leetcode="706"
+  data-pattern="Hashing"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Array; Linked List; Modulo arithmetic"
+  data-skills="Hash function design; Chaining collision handling; Class design; API implementation">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Hashing</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/design-hashmap/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">10. Design HashMap</h2>
+  <p class="lesson-summary">Tự dựng cấu trúc HashMap với 3 thao tác put/get/remove, xuất phát từ brute force quét tuyến tính rồi tiến tới mảng bucket + chaining để mọi thao tác chạy O(1) trung bình.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Design HashMap</td></tr>
+    <tr><td>LeetCode</td><td>#706</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Hashing (hash function + chaining)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/design-hashmap/">leetcode.com/problems/design-hashmap</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Linked List; Modulo arithmetic</td></tr>
+    <tr><td>Skills learned</td><td>Hash function design; Chaining collision handling; Class design; API implementation</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> thiết kế lớp HashMap tự thân với 3 thao tác — <code>put(key, value)</code> lưu (hoặc ghi đè) một cặp key/value, <code>get(key)</code> trả về value đã lưu hoặc <code>-1</code> nếu key chưa từng được put, <code>remove(key)</code> xóa key nếu có (không có thì bỏ qua). Cấm dùng thư viện hash table có sẵn của Java.</p>
+    <p><strong>Input:</strong> chuỗi lệnh thao tác lên một instance duy nhất. <strong>Output:</strong> các giá trị trả về của <code>get</code>.</p>
+    <p><strong>Constraints:</strong> 0 ≤ key, value ≤ 10<sup>6</sup>; tối đa 10<sup>4</sup> lệnh put/get/remove được gọi.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public Solution() {
+    }
+
+    public void put(int key, int value) {
+    }
+
+    public int get(int key) {
+        return -1;
+    }
+
+    public void remove(int key) {
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (các lệnh)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>put(1,10); put(2,20); get(1)</td><td>10</td></tr>
+      <tr><td>missing key</td><td>get(3)</td><td>-1</td></tr>
+      <tr><td>overwrite</td><td>put(2,30); get(2)</td><td>30</td></tr>
+      <tr><td>remove</td><td>remove(1); get(1)</td><td>-1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu bạn <strong>tự thiết kế và cài đặt một cấu trúc HashMap</strong> từ đầu — tức là một bảng tra cứu key → value — mà <strong>không được dùng</strong> các thư viện hash table có sẵn của Java (<code>HashMap</code>, <code>Hashtable</code>, <code>HashSet</code>…). Bạn phải tự lo mọi thứ: cách lưu, cách tìm, cách xóa.</p>
+  <ul>
+    <li><strong>Input:</strong> các lệnh rời rộc lên cùng một instance: <code>put(key, value)</code>, <code>get(key)</code>, <code>remove(key)</code>; key và value là số nguyên trong [0, 10<sup>6</sup>].</li>
+    <li><strong>Output:</strong> <code>get(key)</code> trả value nếu key đã từng được put; trả <code>-1</code> nếu chưa. <code>put</code> và <code>remove</code> không trả gì.</li>
+    <li><strong>Constraints:</strong> tối đa 10<sup>4</sup> lệnh tổng cộng; key/value không vượt 10<sup>6</sup>.</li>
+    <li><strong>Edge cases:</strong> key chưa từng put khi <code>get</code>/<code>remove</code>; <code>put</code> trùng key phải <strong>ghi đè</strong> value cũ (không tạo bản ghi trùng); value = 0 là giá trị hợp lệ nên không được nhầm với "không tồn tại"; key = 0; xóa một key đã xóa trước đó không được lỗi.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về kỹ thuật Java, mà khó ở chỗ bạn phải <strong>tự khám phá lý do người ta phát minh ra HashMap</strong> — tại sao quét mảng là chưa đủ, và hàm hash + bucket + chaining giải quyết gì.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>put(1,10)</code> → <code>put(2,20)</code> → <code>get(1)</code> trả <strong>10</strong>; <code>put(2,30)</code> → <code>get(2)</code> trả <strong>30</strong> (ghi đè); <code>remove(2)</code> → <code>get(2)</code> trả <strong>-1</strong>; <code>get(99)</code> chưa từng put → trả <strong>-1</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Cả 3 thao tác put/get/remove đều phải trả lời câu hỏi giống nhau trước tiên — đó là câu hỏi gì?</strong> (Gợi ý: "key này nằm ở đâu trong cấu trúc của tôi?")</li>
+    <li><strong>Brute force lưu key vào một danh sách phẳng thì mỗi lần trả lời câu hỏi trên tốn bao nhiêu thời gian, và điều đó tích lũy thế nào sau 10<sup>4</sup> lệnh?</strong></li>
+    <li><strong>Key bị giới hạn trong [0, 10<sup>6</sup>] — bạn có thể dùng chính giá trị key làm "địa chỉ" để nhảy thẳng tới ô cần tra không? Cách đó tốn không gian bao nhiêu khi map chỉ có 5 phần tử?</strong></li>
+    <li><strong>Nếu 2 key khác nhau cùng "địa chỉ", bạn giữ được cả hai bằng cách nào mà vẫn tra cứu được từng cái?</strong></li>
+    <li><strong>Trong <code>remove</code>, bạn sẽ nối lại danh sách như thế để không làm đứt chuỗi node còn lại?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài dùng từ "design/implement HashMap", yêu cầu put/get/remove theo key → đây là bài <strong>Hashing</strong> kinh điển: một hàm ánh xạ key → vị trí (hash function), mảng các bucket, và cơ chế xử lý va chạm (collision handling).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Tập trung vào "câu hỏi chung" của cả 3 thao tác: mỗi lệnh đều cần <em>tìm key trước</em>. Hãy viết ra chính xác bạn đang tìm bằng cách nào trong hướng brute force, và sau bao nhiêu lệnh thì chi phí đó trở thành vấn đề.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Key ≤ 10<sup>6</sup> — một mảng có 10<sup>6</sup>+1 ô thì key nào cũng dùng chính giá trị của nó làm chỉ số, tra cứu O(1) ngay. Nhưng nếu map chỉ chứa 3 key thì sao? Không gian cố định 10<sup>6</sup> ô có xứng đáng không, và cách này còn hoạt động nếu key ≤ 10<sup>9</sup>?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ ý tưởng "tính địa chỉ từ key bằng O(1)", nhưng nén miền key về một mảng <code>buckets</code> cố định bằng <code>h(key) = key mod N</code>. Hai key khác nhau có thể cùng <code>h(key)</code> — để không mất key nào, mỗi bucket là một <strong>danh sách liên kết</strong>: key cùng hash "sống chung" trong cùng bucket (chaining).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất để bắt chước HashMap là giữ hai mảng song song — <code>keys[]</code> và <code>values[]</code> — cùng một <code>size</code> cho biết bao nhiêu cặp đã lưu. Muốn làm gì với key K thì quét <code>keys[]</code> từ đầu tới <code>size</code> để tìm K. Đây là cách nghĩ "một cặp key/value = một dòng trong bảng", và bảng lưu bằng mảng là cấu trúc đơn giản nhất mà ai cũng nghĩ tới đầu tiên.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo mảng dung lượng tối đa 10<sup>4</sup> (theo constraints, tối đa 10<sup>4</sup> key khác nhau) và <code>size = 0</code>; (2) <code>put</code>: quét tìm key — nếu thấy thì ghi đè value, chưa thấy thì thêm vào vị trí <code>size</code> rồi tăng <code>size</code>; (3) <code>get</code>: quét tìm key — thấy thì trả value, hết danh sách thì trả <code>-1</code>; (4) <code>remove</code>: quét tìm key — khi thấy thì dồn các phần tử phía sau lên một vị trí và giảm <code>size</code>.</p>
+  <pre class="pseudo"><code>BRUTE:
+  size = 0
+  keys = new int[MAX]      // MAX = 10000
+  values = new int[MAX]
+
+  put(key, value):
+    for i = 0 .. size-1:
+      if keys[i] == key:
+        values[i] = value   // đã có → ghi đè
+        return
+    keys[size] = key        // chưa có → thêm vào cuối
+    values[size] = value
+    size = size + 1
+
+  get(key):
+    for i = 0 .. size-1:
+      if keys[i] == key:
+        return values[i]
+    return -1               // không tìm thấy
+
+  remove(key):
+    for i = 0 .. size-1:
+      if keys[i] == key:
+        for j = i .. size-2:
+          keys[j] = keys[j+1]; values[j] = values[j+1]
+        size = size - 1     // dồn lên, bỏ ô cuối
+        return</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: 2 mảng song song, mỗi thao tác quét tuyến tính để tìm key
+    private static final int MAX = 10000; // theo constraints: tối đa 10^4 key khác nhau
+    private final int[] keys = new int[MAX];
+    private final int[] values = new int[MAX];
+    private int size = 0;
+
+    public Solution() {}
+
+    public void put(int key, int value) {
+        // Quét xem key đã tồn tại chưa
+        for (int i = 0; i &lt; size; i++) {
+            if (keys[i] == key) {
+                values[i] = value; // đã có → ghi đè value cũ
+                return;
+            }
+        }
+        // Chưa có → thêm vào cuối danh sách
+        keys[size] = key;
+        values[size] = value;
+        size++;
+    }
+
+    public int get(int key) {
+        for (int i = 0; i &lt; size; i++) {
+            if (keys[i] == key) {
+                return values[i];
+            }
+        }
+        return -1; // không tìm thấy key
+    }
+
+    public void remove(int key) {
+        for (int i = 0; i &lt; size; i++) {
+            if (keys[i] == key) {
+                // Dồn toàn bộ phần tử phía sau lên 1 vị trí để giữ mảng đặc
+                for (int j = i; j &lt; size - 1; j++) {
+                    keys[j] = keys[j + 1];
+                    values[j] = values[j + 1];
+                }
+                size--;
+                return;
+            }
+        }
+        // Key không tồn tại → không làm gì (không báo lỗi)
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> (brute chưa có bucket — chỉ dùng mảng phẳng): <code>put(1,10)</code> → quét size=0, thêm: keys=[1], values=[10], size=1. <code>put(2,20)</code> → quét keys[0]=1 ≠ 2, thêm: keys=[1,2], values=[10,20], size=2. <code>get(1)</code> → i=0 khớp → trả 10. <code>put(2,30)</code> → i=1 khớp → values[1]=30 (ghi đè, size vẫn 2). <code>remove(1)</code> → i=0 khớp → dồn: keys=[2], values=[30], size=1. <code>get(2)</code> → 30; <code>get(1)</code> → quét hết, không thấy → -1 ✓.</p>
+  <p><strong>Time Complexity:</strong> <code>get</code> và <code>put</code> là <strong>O(n)</strong> trung bình (n = số key đã lưu) vì mỗi lệnh quét tối đa n phần tử; <code>remove</code> là <strong>O(n)</strong> — quét O(n) để tìm cộng dồn O(n) để xóa. Worst case 10<sup>4</sup> lệnh × 10<sup>4</sup> phần tử ≈ 10<sup>8</sup> phép so sánh — chạm ngưỡng chậm của judged problems.</p>
+  <p><strong>Space Complexity:</strong> <strong>O(MAX) = O(10<sup>4</sup>)</strong> cho hai mảng — cố định, bất kể số key thực dùng.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ hiểu, dễ cài, không cần hàm hash, không có khái niệm va chạm. <strong>Nhược điểm:</strong> mỗi lệnh phải quét tuyến tính — chính "câu hỏi tìm key" bị lặp lại sau <em>mọi</em> lệnh; dồn mảng khi remove lại càng thêm chi phí. Đây là điểm nghẽn phải xử lý.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> nhìn lại cả 3 thao tác put/get/remove của brute — cả 3 đều mở đầu bằng <em>cùng một phép tính</em>: quét <code>keys[]</code> để trả lời "key K nằm ở đâu?". Thời gian sống của cấu trúc bị quyết định bởi phép tìm này: O(n) mỗi lệnh, lặp lại tới 10<sup>4</sup> lần. Phần còn lại của mỗi method (ghi đè, trả value, dồn mảng) đều O(1) — <strong>chỉ việc TÌM là vấn đề</strong>.</p>
+  <p><strong>Phép tính lặp lại:</strong> "kiểm tra keys[i] == key cho i = 0..size-1" xuất hiện nguyên văn ở cả put, get, remove. Cứ mỗi lệnh là một lần quét lại y hệt.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — nhận ra ràng buộc):</strong> constraints cho biết key ∈ [0, 10<sup>6</sup>] — một miền <em>biết trước và hữu hạn</em>. Nếu dùng chính key làm chỉ số mảng (<code>arr[key]</code>), ta <strong>nhảy thẳng</strong> tới ô chứa key, không cần quét: put/get/remove đều O(1). Đây là <em>direct addressing</em>.</p>
+  <p><strong>Vấn đề của direct addressing (bước 2 — trade-off):</strong> mảng phải có 10<sup>6</sup>+1 ô <em>luôn luôn</em>, dù map chỉ chứa 1 phần tử — lãng phí ~10<sup>6</sup> ô. Tệ hơn: nếu key ≤ 10<sup>9</sup> (bài khác, bài phỏng vấn) thì mảng đó không còn khai thác được nữa. Ý tưởng "truy cập O(1)" tốt; ý tưởng "chiếm không gian theo toàn bộ miền key" xấu.</p>
+  <p><strong>Giữ cái tốt, bỏ cái xấu (bước 3 — nén miền key):</strong> thay vì để key tự làm chỉ số, hãy <strong>tính một chỉ số nhỏ từ key</strong> bằng phép chia lấy dư: <code>h(key) = key mod N</code> với N = số bucket (ví dụ 1000). <code>h(key)</code> luôn nằm trong [0, N-1] nên mảng <code>buckets[]</code> chỉ cần N ô, bất kể key lớn thế nào. Quá trình tính h là O(1) → vẫn giữ được "nhảy thẳng không quét".</p>
+  <p><strong>Vấn đề mới &amp; cách xử lý (bước 4 — va chạm):</strong> h là hàm nhiều → 1 (10<sup>6</sup>+1 key gộp về N bucket, N ≪ số key), theo pigeonhole chắc chắn có hai key khác nhau cùng h(key) — gọi là <strong>collision</strong>. Không được ghi đè key này lên key kia (mất dữ liệu). Giải pháp: mỗi ô <code>buckets[i]</code> không chứa một value đơn lẻ mà chứa <strong>đầu một danh sách liên kết</strong> các node (key, value, next) — key cùng hash "sống chung" trong cùng bucket. Quá trình chèn/xóa/duyệt trong danh sách này O(độ dài bucket).</p>
+  <p><strong>Invariant (điều luôn đúng để chứng minh về sau):</strong> với mọi key K đang được lưu, K nằm <em>chính xác</em> trong <code>buckets[h(K)]</em> (và không nằm ở bucket nào khác); K chưa từng put thì không nằm trong bucket nào. Nhờ invariant, mỗi lệnh chỉ cần duyệt đúng bucket h(key) thay vì toàn bộ map — đó là toàn bộ bí mật của optimized solution.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mảng <code>buckets[]</code> cố định N ô; mỗi ô là danh sách liên kết các node (key, value). Hàm hash <code>h(key) = floorMod(key, N)</code> ánh xạ key → bucket; mọi thao tác chỉ làm việc với bucket tương ứng.</p>
+  <p><strong>Key Observation:</strong> (1) tính h(key) là O(1) nên ta "nhảy thẳng" tới vùng chứa key mà không quét toàn bộ map — giữ được thành quả của direct addressing; (2) danh sách liên kết xử lý va chạm mà không mất key nào; (3) invariant "key nằm đúng bucket h(key)" đảm bảo duyệt 1 bucket là đủ.</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  B = 1000                         // số bucket
+  buckets[0..B-1] = danh sách rỗng
+
+  put(key, value):
+    idx = floorMod(key, B)
+    for node in buckets[idx]:      // chỉ duyệt 1 bucket
+      if node.key == key:
+        node.value = value         // đã có → ghi đè, KHÔNG thêm node
+        return
+    buckets[idx].insertFront(Node(key, value))  // chèn đầu O(1)
+
+  get(key):
+    idx = floorMod(key, B)
+    for node in buckets[idx]:
+      if node.key == key: return node.value
+    return -1                      // không có trong bucket → chưa từng put
+
+  remove(key):
+    idx = floorMod(key, B)
+    // tìm node có key trong buckets[idx], gỡ nó khỏi danh sách
+    // (node đầu → cập nhật buckets[idx]; node giữa → nối prev.next = cur.next)
+    // không thấy thì bỏ qua</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Mỗi bucket là 1 danh sách liên kết — key trùng hash dùng chung danh sách (chaining)
+    static class Node {
+        int key, value;
+        Node next;
+        Node(int key, int value, Node next) {
+            this.key = key;
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    // Tối đa 10^4 key / 10^3 bucket ≈ load factor ~10 — đủ phân tán, vẫn gọn
+    private static final int BUCKETS = 1000;
+    private final Node[] buckets = new Node[BUCKETS];
+
+    public Solution() {}
+
+    // Trên LeetCode 706 bạn đổi tên class này thành MyHashMap — signature các method giữ nguyên
+    public void put(int key, int value) {
+        // floorMod luôn trả [0, BUCKETS-1] kể cả khi key âm (an toàn hơn %
+        int idx = Math.floorMod(key, BUCKETS);
+        for (Node cur = buckets[idx]; cur != null; cur = cur.next) {
+            if (cur.key == key) {
+                cur.value = value; // key đã có → ghi đè, không thêm node trùng
+                return;
+            }
+        }
+        // Chưa có → chèn vào ĐẦU danh sách bucket: O(1), không cần duyệt hết
+        buckets[idx] = new Node(key, value, buckets[idx]);
+    }
+
+    public int get(int key) {
+        int idx = Math.floorMod(key, BUCKETS);
+        // Invariant: key (nếu có) nằm đúng trong bucket này → duyệt đây là đủ
+        for (Node cur = buckets[idx]; cur != null; cur = cur.next) {
+            if (cur.key == key) {
+                return cur.value;
+            }
+        }
+        return -1; // bucket không chứa key → chưa từng put
+    }
+
+    public void remove(int key) {
+        int idx = Math.floorMod(key, BUCKETS);
+        Node prev = null;
+        Node cur = buckets[idx];
+        while (cur != null) {
+            if (cur.key == key) {
+                if (prev == null) {
+                    buckets[idx] = cur.next; // node bị xóa là đầu danh sách
+                } else {
+                    prev.next = cur.next;    // nối liền qua node bị xóa
+                }
+                return;
+            }
+            prev = cur;
+            cur = cur.next;
+        }
+        // Key không tồn tại → không làm gì (đúng hành vi đề bài)
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với N=4 (để dễ nhìn; code dùng 1000): <code>put(1,10)</code> → idx=1, bucket1 rỗng → b1: [1:10]. <code>put(5,50)</code> → idx=1, không thấy 5 → chèn đầu: b1: [5:50]→[1:10]. <code>put(2,20)</code> → idx=2 → b2: [2:20]. <code>get(5)</code> → idx=1, node đầu key=5 → trả 50. <code>put(1,99)</code> → idx=1, duyệt: 5≠1, 1==1 → ghi đè → b1: [5:50]→[1:99] (không thêm node mới). <code>remove(5)</code> → 5 là head → b1 = 5.next → [1:99]. <code>get(5)</code> → duyệt [1:99], không thấy → -1 ✓. <code>get(1)</code> → 99 ✓.</p>
+  <p><strong>Edge cases:</strong> key=0 → <code>floorMod(0,N)=0</code>, bucket 0 hoạt động bình thường; value=0 → get trả 0 (khác -1 nên không nhầm); put trùng key → ghi đè, không thêm node; remove key không tồn tại → vòng lặp hết mà không khớp, thoát êm; hai key cùng bucket (vd 5 và 1005 với N=1000) → cùng danh sách, vẫn tra được riêng từng cái; key = 10<sup>6</sup> (max) → floorMod vẫn ra chỉ số hợp lệ.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa tĩnh bên dưới thể hiện trạng thái của <code>buckets[]</code> (N=4 cho dễ nhìn) sau khi thực hiện các lệnh <code>put</code>; mũi tên "→" là liên kết <code>next</code> trong danh sách bucket, put luôn <strong>chèn vào đầu</strong> bucket.</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mảng bucket với chaining: bucket 1 chứa 9-5-1, bucket 2 chứa 6-2, bucket 3 chứa 3, bucket 0 rỗng">
+    <defs>
+      <marker id="arrow010" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#8ab4f8"/>
+      </marker>
+    </defs>
+    <text x="20" y="24" font-size="14" font-weight="bold" fill="currentColor">buckets[] — h(key) = key mod 4 (chèn đầu mỗi bucket)</text>
+    <!-- bucket 0 -->
+    <rect x="20" y="40" width="80" height="40" rx="6" fill="none" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="60" y="65" text-anchor="middle" font-size="13" fill="currentColor">idx 0</text>
+    <text x="120" y="65" font-size="13" fill="#9aa0a6">(rỗng)</text>
+    <!-- bucket 1 -->
+    <rect x="20" y="100" width="80" height="40" rx="6" fill="none" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="60" y="125" text-anchor="middle" font-size="13" fill="currentColor">idx 1</text>
+    <line x1="102" y1="120" x2="134" y2="120" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="156" cy="120" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="156" y="125" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <line x1="178" y1="120" x2="210" y2="120" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="232" cy="120" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="232" y="125" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <line x1="254" y1="120" x2="286" y2="120" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="308" cy="120" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="308" y="125" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <text x="340" y="125" font-size="12" fill="#9aa0a6">null</text>
+    <text x="430" y="125" font-size="12" fill="#9aa0a6">9,5,1 cùng h=key mod 4 = 1</text>
+    <!-- bucket 2 -->
+    <rect x="20" y="160" width="80" height="40" rx="6" fill="none" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="60" y="185" text-anchor="middle" font-size="13" fill="currentColor">idx 2</text>
+    <line x1="102" y1="180" x2="134" y2="180" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="156" cy="180" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="156" y="185" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <line x1="178" y1="180" x2="210" y2="180" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="232" cy="180" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="232" y="185" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="264" y="185" font-size="12" fill="#9aa0a6">null</text>
+    <text x="430" y="185" font-size="12" fill="#9aa0a6">6,2 cùng bucket 2</text>
+    <!-- bucket 3 -->
+    <rect x="20" y="220" width="80" height="40" rx="6" fill="none" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="60" y="245" text-anchor="middle" font-size="13" fill="currentColor">idx 3</text>
+    <line x1="102" y1="240" x2="134" y2="240" stroke="#8ab4f8" stroke-width="2" marker-end="url(#arrow010)"/>
+    <circle cx="156" cy="240" r="20" fill="#2d3a4f" stroke="#8ab4f8" stroke-width="2"/>
+    <text x="156" y="245" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="188" y="245" font-size="12" fill="#9aa0a6">null</text>
+    <text x="430" y="245" font-size="12" fill="#9aa0a6">bucket chỉ có 1 node</text>
+    <text x="20" y="288" font-size="12" fill="#9aa0a6">put(key,v) = tìm bucket h(key) → quét danh sách (ghi đè nếu trùng) → chưa có thì chèn đầu</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — cùng trạng thái trên, theo từng lệnh:</p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>Lệnh</th><th>idx = key mod 4</th><th>Bucket sau lệnh</th></tr>
+    <tr><td>1</td><td>put(1,10)</td><td>1</td><td>b1: [1:10]</td></tr>
+    <tr><td>2</td><td>put(5,50)</td><td>1</td><td>b1: [5:50]→[1:10] (chèn đầu)</td></tr>
+    <tr><td>3</td><td>put(9,90)</td><td>1</td><td>b1: [9:90]→[5:50]→[1:10]</td></tr>
+    <tr><td>4</td><td>put(2,20)</td><td>2</td><td>b2: [2:20]</td></tr>
+    <tr><td>5</td><td>put(6,60)</td><td>2</td><td>b2: [6:60]→[2:20]</td></tr>
+    <tr><td>6</td><td>put(3,30)</td><td>3</td><td>b3: [3:30]</td></tr>
+    <tr><td>7</td><td>get(9)</td><td>1</td><td>duyệt b1: node đầu key=9 → trả 90</td></tr>
+    <tr><td>8</td><td>remove(5)</td><td>1</td><td>5 ở giữa: 9.next = 1 → b1: [9:90]→[1:10]</td></tr>
+    <tr><td>9</td><td>get(5)</td><td>1</td><td>duyệt b1, không gặp 5 → -1</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> put/get/remove đều <strong>O(1) trung bình</strong> — mỗi lệnh chỉ tính <code>floorMod</code> O(1) rồi duyệt <em>một</em> bucket có trung bình <code>n/B</code> node (n = số key, B = 1000, n/B ≈ 10 với tối đa 10<sup>4</sup> key). Worst case <strong>O(n)</strong> khi mọi key cùng rơi vào một bucket (hash phân tán kém) — lý do: duyệt danh sách liên kết dài n node, từng node O(1).</li>
+    <li><strong>Space (optimized):</strong> <strong>O(n + B)</strong> — n node cho các cặp key/value đã lưu + B ô cho mảng bucket. B = 1000 là hằng số nên thực chất O(n).</li>
+    <li><strong>Best/Average/Worst:</strong> best O(1) (key nằm ngay đầu bucket), average O(1) (bucket ngắn, ~n/B), worst O(n) (toàn bộ key cùng bucket).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2 mảng + quét)</th><th>Optimized (bucket + chaining)</th></tr>
+    <tr><td>Time put/get</td><td>O(n) — quét toàn bộ</td><td>O(1) avg — chỉ 1 bucket</td></tr>
+    <tr><td>Time remove</td><td>O(n) — quét + dồn mảng</td><td>O(1) avg — gỡ 1 node</td></tr>
+    <tr><td>Space</td><td>O(10<sup>4</sup>) cố định 2 mảng</td><td>O(n + B) — theo dữ liệu thật</td></tr>
+    <tr><td>10<sup>4</sup> lệnh</td><td>≈10<sup>8</sup> phép so sánh (worst: mỗi lệnh quét hết n)</td><td>≈10<sup>5</sup> phép (trung bình: 10<sup>4</sup>×~10) — nhanh hơn ~10<sup>3</sup> lần</td></tr>
+    <tr><td>Tính tổng quát</td><td>không phụ thuộc hash</td><td>cần chọn B tốt, lo collision</td></tr>
+  </table>
+  <p>Tại sao optimized tốt hơn: brute trả lời "key ở đâu" bằng cách <em>hỏi từng ô một</em> (O(n)); optimized <em>tính</em> vị trí từ key (O(1)) rồi chỉ hỏi các ô <em>có thể</em> chứa key — đó là toàn bộ bản chất của Hashing. Không gian cũng thông minh hơn: chỉ trả node thực dùng thay vì đóng khung 10<sup>4</sup> ô.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant</strong> — phù hợp vì cả 3 method đều là vòng lặp duyệt danh sách, và ta cần chứng minh chúng tìm đúng key (hoặc không tìm thấy key đúng).</p>
+  <p><strong>Invariant I:</strong> với mọi key K đang được lưu trong map, K nằm <em>chính xác</em> trong <code>buckets[h(K)]</em> và K xuất hiện <em>đúng một lần</em> trong danh sách đó; K chưa từng put thì không nằm trong bucket nào.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> ban đầu mọi bucket rỗng, chưa key nào được lưu → I đúng (vô nghiệm).</li>
+    <li><strong>Bảo toàn — put:</strong> tìm thấy key K đã có trong <code>buckets[h(K)]</code> → chỉ đổi <code>value</code>, vị trí K không đổi → I giữ. Không tìm thấy → K chưa lưu (theo I) → chèn node mới vào đầu <code>buckets[h(K)]</code> → K nằm đúng bucket h(K), đúng 1 lần → I giữ.</li>
+    <li><strong>Bảo toàn — remove:</strong> nếu tìm thấy K trong <code>buckets[h(K)]</code> (phải tìm thấy ở đó nếu K tồn tại — theo I), gỡ node K: head thì cập nhật <code>buckets[idx]</code>, giữa thì <code>prev.next = cur.next</code> — thao tác chuẩn của singly linked list, các node khác vẫn liên kết đúng → K biến mất, các key khác giữ nguyên vị trí → I giữ. Không tìm thấy → không thay đổi gì → I giữ.</li>
+    <li><strong>Kết luận — get:</strong> nếu K tồn tại thì theo I nằm trong <code>buckets[h(K)]</code>; duyệt đúng bucket đó chắc chắn gặp K đúng 1 lần → trả value đúng. Không gặp → theo I, K chưa từng put → trả -1 đúng. Tương tự remove đúng hành vi "không có thì bỏ qua". □</li>
+  </ul>
+  <p><strong>Phụ đề về index:</strong> <code>Math.floorMod(key, B)</code> ∈ [0, B-1] với mọi int key → index luôn hợp lệ, không ArrayIndexOutOfBounds (kể cả key âm ngoài constraints).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên ghi đè khi put key đã tồn tại:</strong> code cứ <code>insertFront</code> mãi → cùng key nhiều node; <code>get</code> lần đầu vẫn ra value mới (node mới nhất ở đầu) nhưng <code>remove</code> chỉ gỡ được 1 node → sau remove, key vẫn "sống" ở node trùng phía sau và <code>get</code> trả sai (không ra -1); bộ nhớ cũng phình to. Nguyên nhân: không tách 2 trường hợp "có rồi" vs "chưa có" trong put — đây là lỗi số 1 của bài này.</li>
+    <li><strong>Dùng 0 làm sentinel cho "không tồn tại":</strong> theo constraints value có thể bằng 0, nên <code>get</code> phải trả <code>-1</code> khi không thấy. Trả 0 sẽ khiến tester không phân biệt được "key value=0" với "key chưa put".</li>
+    <li><strong>remove node đầu quên cập nhật <code>buckets[idx]</code>:</strong> chỉ làm <code>cur.next = ...</code> hoặc không làm gì → hoặc mất trắng cả danh sách bucket, hoặc key vẫn "sống" (vẫn get được dù đã remove). Đúng: <code>buckets[idx] = cur.next</code> khi prev == null.</li>
+    <li><strong>remove ở giữa quên nối <code>prev.next = cur.next</code>:</strong> nối sai (vd gán <code>prev = cur.next</code>) → đứt danh sách, mất mọi node phía sau → các key khác bỗng dưng get = -1. Nguyên nhân: thao tác gỡ node singly-linked cần chính xác 2 nhánh (head vs giữa).</li>
+    <li><strong>Dùng <code>key % N</code> thay vì <code>Math.floorMod</code>:</strong> với key âm, <code>%</code> Java trả số âm → index âm → crash. Constraints hiện tại key ≥ 0 nên khó lộ, nhưng là bẫy kinh điển khi đề bài đổi (vd key ∈ [-10<sup>6</sup>, 10<sup>6</sup>]).</li>
+    <li><strong>Chọn sai số bucket:</strong> <code>BUCKETS = 0</code> → chia cho 0; hoặc <code>BUCKETS = 1</code> → mọi key cùng bucket, O(1) avg biến thành O(n) — đúng invariant nhưng sai complexity. Chọn B ≈ kỳ vọng số key để load factor hợp lý.</li>
+    <li><strong>Trong brute: quên cập nhật <code>size</code>:</strong> không tăng size sau put → key mới "biến mất"; không giảm sau remove → get đọc ô rác (giá trị cũ còn trong mảng). Nguyên nhân: size là "độ dài thật" của log — mọi thay đổi cấu hình phải đồng bộ.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (các lệnh)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>put(1,10); get(1)</td><td>10</td><td>put rồi get cơ bản</td></tr>
+    <tr><td>Missing key</td><td>get(3) (chưa put)</td><td>-1</td><td>key chưa từng lưu</td></tr>
+    <tr><td>Overwrite</td><td>put(2,20); put(2,30); get(2)</td><td>30</td><td>ghi đè value cũ</td></tr>
+    <tr><td>Remove + remove lần 2</td><td>remove(1); get(1); remove(1)</td><td>-1; không lỗi</td><td>xóa key không tồn tại phải êm</td></tr>
+    <tr><td>Boundary: key/value = 0</td><td>put(0,0); get(0)</td><td>0</td><td>0 là value hợp lệ, khác -1</td></tr>
+    <tr><td>Boundary: key max</td><td>put(10<sup>6</sup>, 999999); get(10<sup>6</sup>)</td><td>999999</td><td>key lớn nhất theo constraints</td></tr>
+    <tr><td>Duplicates/collision</td><td>put(5,55); put(1005,1010); get(5); get(1005)</td><td>55; 1010</td><td>5 và 1005 cùng bucket (N=1000)</td></tr>
+    <tr><td>Large input</td><td>mỗi loại 10<sup>4</sup> lệnh put/get/remove liên tiếp (tổng 4×10<sup>4</sup>)</td><td>mọi get đúng, không timeout</td><td>stress test local — cố ý vượt giới hạn 10<sup>4</sup> lệnh của judge để tạo áp lực</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal: put/get cơ bản
+        s.put(1, 10);
+        s.put(2, 20);
+        check(s.get(1), 10, "get existing");
+        check(s.get(3), -1, "get missing");
+
+        // Overwrite: put key đã tồn tại phải ghi đè
+        s.put(2, 30);
+        check(s.get(2), 30, "overwrite");
+
+        // Remove + remove lần 2 (không được crash)
+        s.remove(1);
+        check(s.get(1), -1, "after remove");
+        s.remove(1);
+        check(s.get(1), -1, "remove absent");
+
+        // Edge: key = 0, value = 0 — 0 phải khác -1
+        s.put(0, 0);
+        check(s.get(0), 0, "key/value zero");
+
+        // Edge: key lớn nhất theo constraints
+        s.put(1000000, 999999);
+        check(s.get(1000000), 999999, "max key");
+
+        // Collision: 5 và 1005 cùng bucket với BUCKETS = 1000
+        s.put(5, 55);
+        s.put(1005, 1010);
+        check(s.get(5), 55, "collision A");
+        check(s.get(1005), 1010, "collision B");
+
+        // Large input: đúng 10^4 lệnh put (đúng constraints)
+        for (int i = 0; i &lt; 10000; i++) {
+            s.put(i, i * 2);
+        }
+        for (int i = 0; i &lt; 10000; i++) {
+            check(s.get(i), i * 2, "bulk get " + i);
+        }
+        for (int i = 0; i &lt; 10000; i++) {
+            s.remove(i);
+        }
+        for (int i = 0; i &lt; 10000; i++) {
+            check(s.get(i), -1, "bulk removed " + i);
+        }
+        check(s.get(1000000), 999999, "max key survives bulk");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu số lệnh tăng lên 10<sup>6</sup> và key có thể tới 10<sup>9</sup>, bạn chọn lại <code>BUCKETS</code> thế nào?</strong> — Hướng suy luận: direct addressing (key làm chỉ số) đã hết tác dụng vì mảng quá lớn; hãy nghĩ tới load factor (số key / số bucket) mục tiêu và trade-off giữa thời gian duyệt bucket vs không gian mảng bucket.</li>
+    <li><strong>Làm sao để worst case không còn O(n) khi mọi key cùng rơi vào một bucket?</strong> — Hướng suy luận: danh sách liên kết trong bucket là điểm yếu; cấu trúc nào "sống được" khi chèn/xóa nhiều mà vẫn giữ tìm kiếm nhanh? (Java 8 dùng gì trong mỗi bucket?)</li>
+    <li><strong>Bổ sung thao tác <code>int size()</code> trả về số key đang lưu — bạn phải thay đổi gì?</strong> — Hướng suy luận: bạn có đang duy trì một biến đếm ở đâu không? put thêm / put ghi đè / remove thành công / remove key không tồn tại — mỗi trường hợp đếm tăng hay giữ nguyên?</li>
+    <li><strong>Nếu key là <code>String</code> thay vì <code>int</code>, phần nào của thiết kế đổi và phần nào giữ nguyên?</strong> — Hướng suy luận: hàm hash <code>key mod N</code> không còn áp dụng trực tiếp; hãy nghĩ cách gộp các ký tự thành một số rồi mod N, và vì sao so sánh key cũng phải đổi sang <code>equals</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Design HashMap" bị cấm dùng gì, và ta tự dựng bằng gì?</div>
+    <div class="fc-back">Cấm thư viện hash table có sẵn (HashMap/HashSet/Hashtable). Tự dựng bằng: mảng buckets cố định + hàm hash h(key) = key mod N + danh sách liên kết xử lý va chạm (chaining).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">put key đã tồn tại thì phải làm gì?</div>
+    <div class="fc-back">Ghi đè value tại node đang có, KHÔNG thêm node mới — nếu không, map bị trùng key nhiều node: remove chỉ gỡ được 1 node nên key vẫn "sống" (get sau remove trả sai), bộ nhớ phình to.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao get trả về -1 thay vì 0 khi key không tồn tại?</div>
+    <div class="fc-back">Theo constraints value ∈ [0, 10^6] nên 0 là value hợp lệ — dùng 0 làm "không tìm thấy" sẽ không phân biệt được. -1 nằm ngoài miền value nên an toàn làm sentinel.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity trung bình và worst của optimized, vì sao?</div>
+    <div class="fc-back">Trung bình O(1): chỉ duyệt 1 bucket ~ n/N node. Worst O(n): mọi key cùng 1 bucket (hash kém) → duyệt danh sách dài n. Space O(n + N).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Sau <code>put(2,10)</code> rồi <code>put(2,20)</code>, <code>get(2)</code> trả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">10</button>
+    <button type="button" class="quiz-option" data-opt="B">20</button>
+    <button type="button" class="quiz-option" data-opt="C">-1</button>
+    <button type="button" class="quiz-option" data-opt="D">30</button>
+    <div class="quiz-explain">put key đã tồn tại phải ghi đè value: node giữ value 20. 10 là giá trị cũ đã bị thay; -1 chỉ dùng khi key chưa từng put.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. <code>get(key)</code> với key chưa từng được put phải trả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">0</button>
+    <button type="button" class="quiz-option" data-opt="B">throw exception</button>
+    <button type="button" class="quiz-option" data-opt="C">-1</button>
+    <button type="button" class="quiz-option" data-opt="D">null</button>
+    <div class="quiz-explain">Đề bài quy định trả -1. 0 sai vì 0 là value hợp lệ (không phân biệt được với "có key value=0"); exception sai vì đề không yêu cầu; get trả primitive int nên không có null.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với N bucket, hai key khác nhau cùng h(key) = key mod N. Điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cùng nằm trong danh sách liên kết của bucket đó, duyệt để tìm riêng từng cái</button>
+    <button type="button" class="quiz-option" data-opt="B">Key sau ghi đè key trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Chương trình ném lỗi collision</button>
+    <button type="button" class="quiz-option" data-opt="D">Key thứ hai bị bỏ vào bucket ngẫu nhiên khác</button>
+    <div class="quiz-explain">Đây là va chạm (collision) — chaining giữ cả hai key trong cùng bucket dưới dạng danh sách; get/put/remove duyệt danh sách đó để phân biệt bằng key. Không ghi đè, không lỗi, không chọn bucket khác (chọn bucket khác sẽ vi phạm invariant).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time complexity trung bình của get trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) — luôn quét toàn bộ key</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n) — bucket được sắp xếp</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1) — chỉ tính h(key) rồi duyệt bucket ngắn ~ n/N node</button>
+    <div class="quiz-explain">floorMod O(1); bucket trung bình chỉ n/N node (N=1000, n ≤ 10^4 → ~10 node) nên coi là hằng → O(1) trung bình. Worst case (mọi key cùng bucket) mới là O(n). Bucket không sắp xếp nên không có O(log n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

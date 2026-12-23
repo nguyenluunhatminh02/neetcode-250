@@ -1,0 +1,531 @@
+<article class="lesson" id="lesson-120"
+  data-global-index="120"
+  data-topic-slug="backtracking"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="131"
+  data-pattern="Backtracking"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Recursion; String; Palindrome check; List"
+  data-skills="Backtracking; Palindrome detection; State-space tree; Pruning by prefix validity">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/palindrome-partitioning/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">120. Palindrome Partitioning</h2>
+  <p class="lesson-summary">Cho một chuỗi s, hãy chia s thành các phần con sao cho <strong>mọi phần con đều là palindrome</strong>. Trả về <em>tất cả</em> các cách chia hợp lệ — bài kinh điển kết hợp backtracking với kiểm tra palindrome.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Palindrome Partitioning</td></tr>
+    <tr><td>LeetCode</td><td>#131</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking / DFS trên không gian cắt chuỗi + Palindrome check</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/palindrome-partitioning/">leetcode.com/problems/palindrome-partitioning</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; String; Palindrome check; List</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; Palindrome detection; State-space tree; Pruning by prefix validity</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String s (1 ≤ s.length ≤ 16, chỉ chứa ký tự ASCII thường). <strong>Output:</strong> <code>List&lt;List&lt;String&gt;&gt;</code> chứa mọi cách chia s thành các phần con palindrome.</p>
+    <p><strong>Constraints:</strong> s.length ≤ 16 — số cách chia tối đa là 2^(n-1) = 2^15 = 32768, vừa sức backtrack.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; partition(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"aab"</td><td>[["a","a","b"],["aa","b"]]</td></tr>
+      <tr><td>single-char</td><td>"a"</td><td>[["a"]]</td></tr>
+      <tr><td>palindrome</td><td>"aabba"</td><td>5 cách: [["a","a","b","b","a"],["a","a","bb","a"],["a","abba"],["aa","b","b","a"],["aa","bb","a"]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho chuỗi <code>s</code>, tìm <strong>tất cả</strong> các cách cắt <code>s</code> thành một dãy các phần con (substring) liên tiếp, sao cho <em>mỗi phần con đều là palindrome</em> (đọc xuôi hay ngược đều giống nhau).</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code> độ dài 1–16, chỉ chứa ký tự thường.</li>
+    <li><strong>Output:</strong> danh sách mọi cách chia hợp lệ. Mỗi cách chia là một <code>List&lt;String&gt;</code>; thứ tự các cách trong output không quan trọng.</li>
+    <li><strong>Constraints:</strong> n ≤ 16 — số cách cắt tối đa là 2^(n-1) (mỗi vị trí giữa 2 ký tự có thể cắt hoặc không). Với n=16, 2^15 = 32768, đủ nhỏ để backtrack.</li>
+    <li><strong>Edge cases:</strong> s có 1 ký tự (chỉ 1 cách: chính nó); s là palindrome (có cách chia là chính nó + các cách chia nhỏ hơn); s không có palindrome dài hơn 1 (chỉ có 1 cách: cắt từng ký tự).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải tìm 1 cách chia, mà là <em>tất cả</em>. Và không phải cắt đại rồi kiểm tra — ta cần cắt <strong>thông minh</strong>: chỉ cắt tại những vị trí mà phần con lấy ra <strong>thực sự là palindrome</strong>, rồi đệ quy trên phần còn lại.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> s = "aab". Các cách cắt có thể: ["a","a","b"] — cả 3 đều palindrome ✓; ["aa","b"] — "aa" palindrome, "b" palindrome ✓; ["a","ab"] — "ab" KHÔNG palindrome ✗; ["aab"] — "aab" KHÔNG palindrome ✗. Kết quả: [["a","a","b"],["aa","b"]].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Tại vị trí bắt đầu <code>start</code>, phần con palindrome có thể kết thúc ở những vị trí nào — làm sao biết một vị trí kết thúc có cho phần con hợp lệ?</strong></li>
+    <li><strong>Sau khi đã chọn được một phần con palindrome hợp lệ ở đầu, bạn còn lại việc gì phải làm — việc đó giống hay khác bài toán ban đầu?</strong></li>
+    <li><strong>Nếu tại vị trí hiện tại, mọi phần con <code>s[start..end]</code> đang thử đều KHÔNG palindrome thì sao — ta nên tiếp tục hay làm gì?</strong></li>
+    <li><strong>Cấu trúc dữ liệu nào phù hợp để xây dựng từng cách chia rồi quay lui (backtrack)?</strong></li>
+    <li><strong>Điều kiện dừng (base case) của đệ quy là khi nào — làm sao biết một cách chia đã hoàn chỉnh?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu <em>liệt kê tất cả</em> cấu hình thỏa điều kiện → Backtracking. Điều kiện có tính chất <strong>prefix</strong>: mỗi phần con lấy ra phải palindrome → chỉ cần kiểm tra cục bộ tại mỗi bước, không cần nhìn toàn bộ cách chia.</p>
+  <p><strong>Trạng thái cần theo dõi:</strong> (1) vị trí bắt đầu hiện tại <code>start</code> trong chuỗi, (2) danh sách các phần con đã chọn <code>current</code>, (3) danh sách kết quả <code>result</code>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng bạn đang đứng ở vị trí <code>start</code> trong chuỗi. Bạn cần chọn một phần con bắt đầu tại <code>start</code> và kết thúc tại <code>end</code> (start ≤ end &lt; n). Phần con đó phải là palindrome. Sau khi chọn, bài toán trở về chính nó trên phần chuỗi từ <code>end+1</code> trở đi.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với mỗi <code>end</code> từ <code>start</code> đến <code>n-1</code>, kiểm tra <code>s[start..end]</code> có palindrome không. Nếu có: thêm vào <code>current</code>, gọi đệ quy với <code>start = end + 1</code>, rồi xóa phần tử cuối khỏi <code>current</code> (backtrack). Nếu không: thử <code>end</code> lớn hơn.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Base case: khi <code>start == n</code> (đã xử lý hết chuỗi), thêm một bản sao của <code>current</code> vào <code>result</code>. Hàm kiểm tra palindrome: so sánh <code>s[i]</code> và <code>s[j]</code> với hai con trỏ từ hai đầu, gặp khác biệt → false.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> sinh <strong>tất cả</strong> 2^(n-1) cách cắt chuỗi (mỗi vị trí giữa 2 ký tự có thể cắt hoặc không), sau đó với mỗi cách cắt, kiểm tra xem mọi phần con có phải palindrome không. Cách này không dùng backtracking — chỉ đơn thuần là vét cạn rồi lọc.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách tiếp cận "định nghĩa thẳng": đề yêu cầu mọi cách chia thỏa điều kiện X, ta sinh mọi ứng viên rồi lọc theo X. Đơn giản, dễ cài đặt, nhưng lãng phí khủng khiếp.</p>
+  <p><strong>Các bước:</strong> (1) duyệt mọi mask từ 0 đến 2^(n-1)-1, mỗi bit biểu diễn việc có cắt tại vị trí đó hay không; (2) với mỗi mask, tách chuỗi thành các phần con; (3) kiểm tra mọi phần con có palindrome không; (4) nếu tất cả palindrome, thêm vào kết quả.</p>
+  <pre class="pseudo"><code>BRUTE(s):
+  n = s.length
+  result = []
+  for mask = 0 .. 2^(n-1) - 1:
+    parts = tách s theo mask
+    if all parts are palindrome:
+      result.add(parts)
+  return result
+
+isPalindrome(s, i, j):
+  while i &lt; j:
+    if s[i] != s[j]: return false
+    i++; j--
+  return true</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.List;
+import java.util.ArrayList;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; partition(String s) {
+        List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+        int n = s.length();
+        int total = 1 &lt;&lt; (n - 1); // 2^(n-1) cách cắt
+        for (int mask = 0; mask &lt; total; mask++) {
+            List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+            int start = 0;
+            for (int i = 0; i &lt; n - 1; i++) {
+                if (((mask &gt;&gt; i) &amp; 1) == 1) {
+                    parts.add(s.substring(start, i + 1));
+                    start = i + 1;
+                }
+            }
+            parts.add(s.substring(start)); // phần cuối cùng
+            if (allPalindrome(parts)) {
+                result.add(parts);
+            }
+        }
+        return result;
+    }
+
+    private boolean allPalindrome(List&lt;String&gt; parts) {
+        for (String p : parts) {
+            if (!isPalindrome(p, 0, p.length() - 1)) return false;
+        }
+        return true;
+    }
+
+    private boolean isPalindrome(String s, int i, int j) {
+        while (i &lt; j) {
+            if (s.charAt(i) != s.charAt(j)) return false;
+            i++;
+            j--;
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aab" (n=3, 2^2=4 mask):</p>
+  <ul>
+    <li>mask=0 (00): không cắt → ["aab"]. "aab" palindrome? a≠b → false.</li>
+    <li>mask=1 (01): cắt vị trí 0 → ["a","ab"]. "ab" palindrome? a≠b → false.</li>
+    <li>mask=2 (10): cắt vị trí 1 → ["aa","b"]. "aa" ✓, "b" ✓ → thêm vào result.</li>
+    <li>mask=3 (11): cắt vị trí 0,1 → ["a","a","b"]. Cả 3 ✓ → thêm vào result.</li>
+  </ul>
+  <p>Kết quả: [["aa","b"],["a","a","b"]] ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2^(n-1) · n) — sinh 2^(n-1) cách cắt, mỗi cách kiểm tra palindrome tốn O(n). Với n=16, 2^15 = 32768, mỗi cách kiểm tra 16 ký tự → khoảng 500,000 phép tính, vẫn chạy được nhưng rất lãng phí vì phần lớn cách cắt không hợp lệ.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho danh sách parts + O(k · n) cho kết quả (k là số cách chia hợp lệ).</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ đơn giản, dễ chứng minh đúng. <strong>Nhược điểm:</strong> sinh ra vô số ứng viên vô ích — không tận dụng được tính chất "prefix" của palindrome.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta sinh <strong>mù quáng</strong> mọi cách cắt rồi mới lọc. Trong khi đó, tính chất "palindrome" có thể kiểm tra <em>từng bước</em>: ngay khi phần con hiện tại KHÔNG palindrome, mọi cách cắt kéo dài từ đây đều vô vọng. Brute force vẫn đi sâu vào những nhánh chết này — đó là sự lãng phí cốt lõi.</p>
+  <p><strong>Phép tính lặp lại:</strong> trong brute, với mỗi mask ta phải tách lại toàn bộ chuỗi và kiểm tra palindrome từ đầu. Nếu ta xây cách chia <em>từ trái sang phải</em> và duy trì danh sách parts, ta không cần tách lại — chỉ cần kiểm tra palindrome cho phần con mới thêm.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì sinh xong rồi lọc, ta <strong>duy trì trạng thái</strong> (danh sách parts đã chọn) trong quá trình xây cách chia. Khi thêm một phần con, kiểm tra palindrome; khi backtrack, hoàn tác. Đây chính là ý tưởng của backtracking.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li><strong>Nhận ra cấu trúc cây:</strong> tại mỗi vị trí <code>start</code>, ta có nhiều lựa chọn (độ dài phần con palindrome từ 1 đến n-start). Mỗi lựa chọn là một nhánh → không gian tìm kiếm là cây.</li>
+    <li><strong>Phát hiện pruning:</strong> tại bất kỳ nút nào, nếu phần con <code>s[start..end]</code> KHÔNG palindrome → cắt toàn bộ nhánh con (vì mọi extension đều bắt đầu bằng phần con không hợp lệ).</li>
+    <li><strong>Cấu trúc con (optimal substructure):</strong> sau khi chọn <code>s[start..end]</code> là palindrome, bài toán trở về chính nó trên <code>s[end+1..n-1]</code>. Đây là dấu hiệu của đệ quy/backtracking.</li>
+    <li><strong>Base case rõ ràng:</strong> khi <code>start == n</code> (đã xử lý hết chuỗi), cách chia hiện tại hợp lệ → thêm vào kết quả.</li>
+    <li><strong>Invariant:</strong> tại mọi nút của cây backtracking, mọi phần con trong <code>current</code> đều là palindrome. Invariant này được bảo toàn nhờ pruning.</li>
+  </ol>
+  <p>Từ brute force sang optimized, ta không thay đổi <em>độ phức tạp lý thuyết</em> (cùng bậc Θ(n · 2^(n-1)) ở worst case — vẫn phải liệt kê tất cả cách chia hợp lệ), nhưng giảm <strong>hằng số</strong> bằng cách loại bỏ ứng viên vô ích ngay từ đầu. Với chuỗi điển hình ít palindrome dài (n = 16), brute luôn duyệt đủ 32768 mask, trong khi backtracking chỉ thăm vài trăm nút — nhanh hơn hàng trăm lần. Lưu ý trung thực: với chuỗi toàn ký tự giống nhau (vd 16 chữ "a"), prune vô hiệu vì mọi phần con đều palindrome — số nút ~2^n, chi phí tương đương brute.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Backtracking — tại mỗi vị trí <code>start</code>, thử mọi độ dài <code>end</code> từ <code>start</code> đến <code>n-1</code>. Nếu <code>s[start..end]</code> là palindrome, thêm vào <code>current</code>, gọi đệ quy với <code>start = end + 1</code>, rồi xóa phần tử cuối (backtrack).</p>
+  <p><strong>Key Observation:</strong> điều kiện "mọi phần con đều palindrome" có tính chất <strong>prefix</strong>: nếu tại bất kỳ bước nào mà phần con lấy ra KHÔNG palindrome, mọi cách chia kéo dài từ đây đều vô vọng. Điều này cho phép ta <strong>prune</strong> nhánh chết ngay khi phát hiện, thay vì sinh xong mới lọc.</p>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Khởi tạo <code>result = []</code>, <code>current = []</code>.</li>
+    <li>Gọi <code>backtrack(start=0)</code>.</li>
+    <li>Trong <code>backtrack(start)</code>:
+      <ul>
+        <li>Nếu <code>start == n</code>: thêm bản sao của <code>current</code> vào <code>result</code>, return.</li>
+        <li>Với <code>end</code> từ <code>start</code> đến <code>n-1</code>:
+          <ul>
+            <li>Nếu <code>isPalindrome(s, start, end)</code>:
+              <ul>
+                <li>Thêm <code>s.substring(start, end+1)</code> vào <code>current</code>.</li>
+                <li>Gọi <code>backtrack(end + 1)</code>.</li>
+                <li>Xóa phần tử cuối khỏi <code>current</code> (backtrack).</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ol>
+  <pre class="pseudo"><code>BACKTRACK(start):
+  if start == n:
+    result.add(copy of current)
+    return
+  for end = start .. n-1:
+    if isPalindrome(s, start, end):
+      current.add(s.substring(start, end+1))
+      BACKTRACK(end + 1)
+      current.removeLast()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.List;
+import java.util.ArrayList;
+
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; partition(String s) {
+        List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+        List&lt;String&gt; current = new ArrayList&lt;&gt;();
+        backtrack(s, 0, current, result);
+        return result;
+    }
+
+    private void backtrack(String s, int start, List&lt;String&gt; current, List&lt;List&lt;String&gt;&gt; result) {
+        // Base case: đã xử lý hết chuỗi → thêm cách chia hiện tại vào kết quả
+        if (start == s.length()) {
+            result.add(new ArrayList&lt;&gt;(current)); // phải copy vì current sẽ thay đổi
+            return;
+        }
+        // Thử mọi độ dài phần con bắt đầu tại 'start'
+        for (int end = start; end &lt; s.length(); end++) {
+            if (isPalindrome(s, start, end)) {
+                current.add(s.substring(start, end + 1)); // chọn phần con palindrome
+                backtrack(s, end + 1, current, result);   // đệ quy trên phần còn lại
+                current.remove(current.size() - 1);       // backtrack: xóa để thử độ dài khác
+            }
+        }
+    }
+
+    private boolean isPalindrome(String s, int i, int j) {
+        while (i &lt; j) {
+            if (s.charAt(i) != s.charAt(j)) return false;
+            i++;
+            j--;
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aab" (n=3):</p>
+  <ul>
+    <li><code>backtrack(0)</code>: thử end=0: s[0..0]="a" palindrome ✓ → current=["a"], gọi <code>backtrack(1)</code>.</li>
+    <li><code>backtrack(1)</code>: thử end=1: s[1..1]="a" palindrome ✓ → current=["a","a"], gọi <code>backtrack(2)</code>.</li>
+    <li><code>backtrack(2)</code>: thử end=2: s[2..2]="b" palindrome ✓ → current=["a","a","b"], gọi <code>backtrack(3)</code>.</li>
+    <li><code>backtrack(3)</code>: start=3=n → thêm ["a","a","b"] vào result, return.</li>
+    <li>Backtrack lên <code>backtrack(2)</code>, xóa "b"; không còn end nào → return.</li>
+    <li>Backtrack lên <code>backtrack(1)</code>, xóa "a"; thử end=2: s[1..2]="ab" palindrome? a≠b → false.</li>
+    <li>Backtrack lên <code>backtrack(0)</code>, xóa "a"; thử end=1: s[0..1]="aa" palindrome ✓ → current=["aa"], gọi <code>backtrack(2)</code>.</li>
+    <li><code>backtrack(2)</code>: thử end=2: s[2..2]="b" palindrome ✓ → current=["aa","b"], gọi <code>backtrack(3)</code>.</li>
+    <li><code>backtrack(3)</code>: start=3=n → thêm ["aa","b"] vào result, return.</li>
+    <li>Backtrack lên <code>backtrack(2)</code>, xóa "b"; không còn end nào → return.</li>
+    <li>Backtrack lên <code>backtrack(0)</code>, xóa "aa"; thử end=2: s[0..2]="aab" palindrome? a≠b → false.</li>
+    <li>Kết quả: [["a","a","b"],["aa","b"]] ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>s = "a" (n=1): chỉ có 1 cách ["a"] — đúng.</li>
+    <li>s = "aa" (n=2): 2 cách [["a","a"],["aa"]] — đúng.</li>
+    <li>s = "abc" (n=3): chỉ có 1 cách [["a","b","c"]] vì không có palindrome dài hơn 1 — đúng.</li>
+    <li>s.length = 16: chạy nhanh vì pruning hiệu quả, chỉ thăm những nhánh có phần con palindrome.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Với bài liệt kê, minh họa tốt nhất là <strong>cây trạng thái</strong> (state-space tree). Dưới đây là cây backtracking cho s = "aab", với các nhánh bị prune đánh dấu ×:</p>
+  <svg viewBox="0 0 700 450" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:sans-serif;font-size:12px;">
+    <!-- Level 0: start=0 -->
+    <circle cx="350" cy="30" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="350" y="35" text-anchor="middle" fill="white" font-weight="bold">start=0</text>
+    <!-- Level 1: end=0 ("a"), end=1 ("aa"), end=2 ("aab" ×) -->
+    <line x1="350" y1="50" x2="150" y2="120" stroke="#64748b" stroke-width="2"/>
+    <line x1="350" y1="50" x2="350" y2="120" stroke="#64748b" stroke-width="2"/>
+    <line x1="350" y1="50" x2="550" y2="120" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/>
+    <circle cx="150" cy="140" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="150" y="145" text-anchor="middle" fill="white" font-weight="bold">"a"</text>
+    <text x="150" y="175" text-anchor="middle" fill="#64748b" font-size="10">start=1</text>
+    <circle cx="350" cy="140" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="350" y="145" text-anchor="middle" fill="white" font-weight="bold">"aa"</text>
+    <text x="350" y="175" text-anchor="middle" fill="#64748b" font-size="10">start=2</text>
+    <circle cx="550" cy="140" r="20" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+    <text x="550" y="145" text-anchor="middle" fill="white" font-weight="bold">"aab"</text>
+    <text x="580" y="145" fill="#ef4444" font-weight="bold">× not palindrome</text>
+    <!-- Level 2 from "a" -->
+    <line x1="150" y1="160" x2="80" y2="230" stroke="#64748b" stroke-width="2"/>
+    <line x1="150" y1="160" x2="220" y2="230" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/>
+    <circle cx="80" cy="250" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="80" y="255" text-anchor="middle" fill="white" font-weight="bold">"a"</text>
+    <text x="80" y="285" text-anchor="middle" fill="#64748b" font-size="10">start=2</text>
+    <circle cx="220" cy="250" r="20" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+    <text x="220" y="255" text-anchor="middle" fill="white" font-weight="bold">"ab"</text>
+    <text x="250" y="255" fill="#ef4444" font-weight="bold">× not palindrome</text>
+    <!-- Level 3 from "a" (start=2): chỉ còn "b" -->
+    <line x1="80" y1="270" x2="80" y2="315" stroke="#64748b" stroke-width="2"/>
+    <circle cx="80" cy="335" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="80" y="340" text-anchor="middle" fill="white" font-weight="bold">"b"</text>
+    <text x="103" y="339" fill="#64748b" font-size="10">start=3</text>
+    <!-- Level 4: cách chia hoàn chỉnh -->
+    <line x1="80" y1="353" x2="80" y2="383" stroke="#10b981" stroke-width="2"/>
+    <rect x="35" y="383" width="90" height="28" rx="4" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+    <text x="80" y="401" text-anchor="middle" fill="white" font-weight="bold">["a","a","b"]</text>
+    <!-- Level 2 from "aa" -->
+    <line x1="350" y1="160" x2="350" y2="230" stroke="#64748b" stroke-width="2"/>
+    <circle cx="350" cy="250" r="20" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="350" y="255" text-anchor="middle" fill="white" font-weight="bold">"b"</text>
+    <text x="376" y="254" fill="#64748b" font-size="10">start=3</text>
+    <!-- Level 3 from "b": cách chia hoàn chỉnh -->
+    <line x1="350" y1="270" x2="350" y2="383" stroke="#10b981" stroke-width="2"/>
+    <rect x="305" y="383" width="90" height="28" rx="4" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+    <text x="350" y="401" text-anchor="middle" fill="white" font-weight="bold">["aa","b"]</text>
+    <!-- Legend -->
+    <text x="50" y="430" fill="#64748b" font-size="10">Cây backtracking: nút tròn = phần con palindrome; hộp xanh = cách chia hoàn chỉnh;</text>
+    <text x="50" y="445" fill="#64748b" font-size="10">nhánh đỏ = prune vì không palindrome.</text>
+  </svg>
+  <p><strong>Giải thích:</strong> gốc là <code>start=0</code>. Mỗi nhánh là một lựa chọn độ dài phần con. Nhánh "aab" bị prune vì không palindrome. Cây chỉ sinh ra 2 cách chia hợp lệ: ["a","a","b"] và ["aa","b"].</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time Complexity:</strong> O(n · 2^n) trong trường hợp xấu nhất (khi mọi phần con đều palindrome, ví dụ s = "aaa...a"). Với mỗi cách chia hợp lệ, ta tốn O(n) để copy vào result; tổng số cách chia tối đa 2^(n-1) → Θ(n · 2^(n-1)). Tuy nhiên đây là worst case: prune chỉ phát huy tác dụng khi chuỗi có ít palindrome dài — với chuỗi điển hình, số nút thăm giảm từ 2^(n-1) xuống vài trăm.</li>
+    <li><strong>Space Complexity:</strong> O(n) cho recursion stack (độ sâu tối đa n) + O(k · n) cho kết quả (k là số cách chia hợp lệ). Nếu không tính output, auxiliary space là O(n).</li>
+    <li><strong>Best/Average/Worst:</strong> Worst case Θ(n · 2^(n-1)) khi mọi phần con đều palindrome (prune vô hiệu); Best case O(n) khi chuỗi không có palindrome dài hơn 1 (chỉ 1 nhánh duy nhất — mỗi vị trí chỉ có 1 lựa chọn độ dài 1, tổng n nút); average nằm giữa, phụ thuộc mật độ palindrome. Thực nghiệm với n=16: chuỗi ngẫu nhiên thường ~30-50 nút, chuỗi nhiều palindrome lặp có thể lên đến ~1000 nút.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force (sinh + lọc)</th><th>Backtracking (pruning)</th></tr>
+    <tr><td>Time</td><td>Θ(n · 2^(n-1)) — luôn duyệt đủ mọi mask</td><td>Θ(n · 2^(n-1)) worst case (cùng bậc!); thực tế ít hằng số hơn nhờ prune</td></tr>
+    <tr><td>Space</td><td>O(n) + output</td><td>O(n) + output</td></tr>
+    <tr><td>Số ứng viên sinh ra</td><td>2^(n-1) (với n=16: 32768) — luôn luôn</td><td>Tùy input: vài trăm (chuỗi ít palindrome) đến ~2^n (chuỗi toàn palindrome)</td></tr>
+    <tr><td>Pruning</td><td>Không</td><td>Có — cắt nhánh không palindrome</td></tr>
+    <tr><td>Tính thực tế</td><td>n = 16: ~5·10⁵ phép — chạy được, luôn làm đủ</td><td>n = 16: thường vài nghìn phép; worst case tương đương brute</td></tr>
+  </table>
+  <p>Điểm cải tiến không phải là giảm <em>bậc</em> độ phức tạp (cả hai đều exponential trong worst case), mà là giảm <strong>hằng số</strong> bằng cách loại bỏ ứng viên vô ích ngay từ đầu. Đây chính là sức mạnh của backtracking có pruning.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Induction trên độ sâu của cây backtracking + Loop Invariant trên trạng thái (<code>current</code>).</p>
+  <p><strong>Loop Invariant:</strong> Tại mọi lời gọi <code>backtrack(start)</code>, danh sách <code>current</code> thỏa mãn:</p>
+  <ul>
+    <li>Mọi phần con trong <code>current</code> đều là palindrome</li>
+    <li>Các phần con trong <code>current</code> ghép lại bằng <code>s[0..start-1]</code></li>
+  </ul>
+  <p><strong>Chứng minh invariant:</strong></p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>backtrack(0)</code> với <code>current = []</code> — invariant đúng (không có phần con nào, chuỗi rỗng thỏa mãn).</li>
+    <li><strong>Bảo toàn:</strong> Giả sử invariant đúng tại <code>backtrack(start)</code>. Khi ta chọn <code>s[start..end]</code> là palindrome và thêm vào <code>current</code>:
+      <ul>
+        <li>Phần con mới <code>s[start..end]</code> là palindrome (theo điều kiện <code>if</code>).</li>
+        <li>Các phần con cũ ghép lại bằng <code>s[0..start-1]</code> (theo giả thiết induction).</li>
+        <li>Thêm <code>s[start..end]</code> → các phần con ghép lại bằng <code>s[0..end]</code>.</li>
+        <li>Gọi <code>backtrack(end+1)</code> → invariant được bảo toàn.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> invariant được bảo toàn qua mọi bước.</li>
+  </ul>
+  <p><strong>Tính đầy đủ (completeness):</strong> Mọi cách chia hợp lệ đều được sinh ra. Chứng minh bằng <strong>strong induction</strong> trên độ dài chuỗi:</p>
+  <ul>
+    <li>Cơ sở n = 1: chỉ có 1 cách [s] — được sinh (start=0, end=0, palindrome ✓, backtrack(1) thêm vào result).</li>
+    <li>Giả sử mệnh đề đúng với <em>mọi chuỗi ngắn hơn n</em>. Với chuỗi độ dài n: mọi cách chia hợp lệ bắt đầu bằng phần con palindrome <code>s[0..end]</code> với một <code>end</code> nào đó. Với mỗi <code>end</code> như vậy, lời gọi <code>backtrack(end+1)</code> xử lý chuỗi con <code>s[end+1..n-1]</code> có độ dài &lt; n — theo giả thiết induction, mọi cách chia hợp lệ của phần còn lại đều được sinh. Vậy mọi cách chia của chuỗi gốc đều được sinh (mỗi cách chia rơi vào đúng một nhánh <code>end</code> của nó).</li>
+  </ul>
+  <p><strong>Tính đúng đắn (soundness):</strong> Mọi cách chia được thêm vào <code>result</code> đều hợp lệ. Tại base case <code>start == n</code>, invariant cho ta mọi phần con trong <code>current</code> đều palindrome và ghép lại bằng <code>s[0..n-1]</code> → cách chia hợp lệ. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên backtrack (không xóa phần tử sau khi gọi đệ quy):</strong> <code>current.add(...); backtrack(...);</code> mà không có <code>current.remove(...)</code> → danh sách bị "dính" phần tử cũ, sinh ra kết quả sai. Đây là lỗi phổ biến nhất khi mới học backtracking.</li>
+    <li><strong>Thêm <code>current</code> trực tiếp vào result thay vì copy:</strong> <code>result.add(current)</code> thay vì <code>result.add(new ArrayList&lt;&gt;(current))</code> → khi <code>current</code> thay đổi, các cách chia trong result cũng thay đổi theo → kết quả sai.</li>
+    <li><strong>Đệ quy sai điểm bắt đầu:</strong> gọi <code>backtrack(end)</code> thay vì <code>backtrack(end + 1)</code> → phần con vừa chọn lại bị xét tiếp → đệ quy vô hạn (<code>StackOverflowError</code>) hoặc sinh trùng. Phải tiến con trỏ tới <code>end + 1</code>.</li>
+    <li><strong>Không kiểm tra palindrome trước khi đệ quy:</strong> gọi <code>backtrack(end+1)</code> mà không kiểm tra <code>isPalindrome(s, start, end)</code> → sinh ra các cách chia có phần con không palindrome → kết quả sai.</li>
+    <li><strong>Thêm vào result quá sớm:</strong> thêm khi <code>current</code> không rỗng mà chưa đợi <code>start == n</code> → cách chia chưa xử lý hết chuỗi, thiếu phần con cuối.</li>
+    <li><strong>Dùng <code>substring</code> sai chỉ số:</strong> <code>s.substring(start, end)</code> thay vì <code>s.substring(start, end+1)</code> → phần con thiếu 1 ký tự → palindrome check sai.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"aab"</td><td>[["a","a","b"],["aa","b"]]</td><td>đề bài cho</td></tr>
+    <tr><td>Single</td><td>"a"</td><td>[["a"]]</td><td>1 ký tự</td></tr>
+    <tr><td>Palindrome</td><td>"aa"</td><td>[["a","a"],["aa"]]</td><td>2 cách</td></tr>
+    <tr><td>No-palindrome</td><td>"abc"</td><td>[["a","b","c"]]</td><td>chỉ 1 cách</td></tr>
+    <tr><td>All-palindrome</td><td>"aaa"</td><td>[["a","a","a"],["a","aa"],["aa","a"],["aaa"]]</td><td>4 cách</td></tr>
+    <tr><td>Large</td><td>"aaaaaaaaaaaaaaaa" (16 'a')</td><td>2^15 = 32768 cách</td><td>kiểm tra performance</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: tự động ghép với block Solution optimized của bài — extract_java nối sẵn.
+// Không import ở đây (import phải đứng đầu file khi ghép) — List/ArrayList đã
+// được import sẵn trong block Solution phía trên; Collections dùng FQN.
+class Harness {
+    static void check(List&lt;List&lt;String&gt;&gt; got, List&lt;List&lt;String&gt;&gt; want, String name) {
+        // Sắp xếp để so sánh không phụ thuộc thứ tự
+        List&lt;String&gt; gs = new ArrayList&lt;&gt;();
+        for (List&lt;String&gt; l : got) gs.add(String.join(",", l));
+        List&lt;String&gt; ws = new ArrayList&lt;&gt;();
+        for (List&lt;String&gt; l : want) ws.add(String.join(",", l));
+        java.util.Collections.sort(gs);
+        java.util.Collections.sort(ws);
+        if (!gs.equals(ws)) {
+            throw new AssertionError(name + ": got " + gs + " want " + ws);
+        }
+    }
+    public static void main(String[] args) {
+        new Harness().runTests();
+    }
+    // Instance method để bài test chạy được qua main; giữ tên runTests theo SPEC §5
+    public void runTests() {
+        Solution s = new Solution();
+        check(s.partition("aab"),
+              List.of(List.of("a","a","b"), List.of("aa","b")),
+              "normal");
+        check(s.partition("a"),
+              List.of(List.of("a")),
+              "single");
+        check(s.partition("aa"),
+              List.of(List.of("a","a"), List.of("aa")),
+              "palindrome-2");
+        check(s.partition("abc"),
+              List.of(List.of("a","b","c")),
+              "no-palindrome");
+        check(s.partition("aaa"),
+              List.of(List.of("a","a","a"), List.of("a","aa"), List.of("aa","a"), List.of("aaa")),
+              "all-palindrome");
+        List&lt;List&lt;String&gt;&gt; big = s.partition("aaaaaaaaaaaaaaaa");
+        if (big.size() != 32768) {
+            throw new AssertionError("large size: got " + big.size() + " want 32768");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề yêu cầu tìm cách chia với <em>ít phần con nhất</em>?</strong> — Hint: đây là bài toán tối ưu, không phải liệt kê. Có thể dùng DP: <code>dp[i]</code> = số phần con ít nhất để chia <code>s[0..i-1]</code>. Chuyển tiếp: <code>dp[i] = min(dp[j] + 1)</code> với mọi <code>j &lt; i</code> sao cho <code>s[j..i-1]</code> palindrome.</li>
+    <li><strong>Nếu muốn kiểm tra nhanh <code>s[i..j]</code> có palindrome không (không cần O(n) mỗi lần)?</strong> — Hint: dùng DP hoặc Manacher's algorithm để tiền xử lý, xây bảng <code>isPalin[i][j]</code> trong O(n²), sau đó mỗi truy vấn O(1). Tối ưu hằng số cho backtracking.</li>
+    <li><strong>Nếu chỉ cần đếm số cách chia hợp lệ (không liệt kê)?</strong> — Hint: dùng DP: <code>dp[0] = 1</code> (chuỗi rỗng có 1 cách), <code>dp[i]</code> = số cách chia <code>s[0..i-1]</code>. Chuyển tiếp: <code>dp[i] = sum(dp[j])</code> với mọi <code>j &lt; i</code> sao cho <code>s[j..i-1]</code> palindrome (cần bảng <code>isPalin</code> O(n²) để check O(1) → tổng Time O(n²)), nhanh hơn backtrack O(n · 2^n).</li>
+    <li><strong>Nếu chuỗi rất dài (n = 10^5) và chỉ cần đếm modulo 10^9+7?</strong> — Hint: DP O(n²) vẫn quá chậm. Có thể dùng Eertree (palindromic tree) kết hợp suffix links để giảm xuống O(n log n) hoặc O(n) với optimization. Đây là bài nghiên cứu nâng cao.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "liệt kê mọi cách chia/cắt chuỗi thỏa điều kiện" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu "generate all", "find all", "list all" cách chia → Backtracking. Nếu điều kiện có tính chất prefix (kiểm tra từng phần con) → có thể prune.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc đệ quy cho bài Palindrome Partitioning?</div>
+    <div class="fc-back"><code>backtrack(start)</code>: thử mọi <code>end</code> từ <code>start</code> đến <code>n-1</code>. Nếu <code>s[start..end]</code> palindrome → thêm vào current, gọi <code>backtrack(end+1)</code>, rồi xóa (backtrack). Base case: <code>start == n</code>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải copy <code>current</code> khi thêm vào result?</div>
+    <div class="fc-back">Vì <code>current</code> là mutable (ArrayList), nếu thêm trực tiếp → khi <code>current</code> thay đổi (backtrack), các cách chia trong result cũng thay đổi theo → kết quả sai. Phải copy: <code>new ArrayList&lt;&gt;(current)</code>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cách kiểm tra palindrome nhanh cho một substring?</div>
+    <div class="fc-back">Dùng hai con trỏ <code>i</code>, <code>j</code> từ hai đầu, so sánh <code>s[i]</code> và <code>s[j]</code>, gặp khác biệt → false. Time O(j-i+1). Có thể tiền xử lý bằng DP để trả lời O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi phổ biến nhất khi cài đặt backtracking cho bài này?</div>
+    <div class="fc-back">Quên xóa phần tử sau khi gọi đệ quy (không backtrack) → danh sách bị "dính" phần tử cũ, sinh kết quả sai. Luôn nhớ <code>current.remove(current.size() - 1)</code> sau mỗi lời gọi.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với s = "aab", có bao nhiêu cách chia hợp lệ?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Có 2 cách: ["a","a","b"] và ["aa","b"]. Các cách khác như ["a","ab"] hay ["aab"] đều có phần con không palindrome.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điều kiện để thêm phần con <code>s[start..end]</code> vào <code>current</code> và gọi đệ quy?</p>
+    <button type="button" class="quiz-option" data-opt="A"><code>end &lt; n</code></button>
+    <button type="button" class="quiz-option" data-opt="B"><code>start &lt; end</code></button>
+    <button type="button" class="quiz-option" data-opt="C"><code>isPalindrome(s, start, end)</code></button>
+    <button type="button" class="quiz-option" data-opt="D"><code>current.size() &lt; n</code></button>
+    <div class="quiz-explain">Chỉ thêm phần con nếu nó là palindrome — đây là điều kiện prune, đảm bảo mọi phần con trong <code>current</code> đều hợp lệ. Các điều kiện khác không đủ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Tại sao phải copy <code>current</code> khi thêm vào result?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì <code>current</code> là mutable, sẽ thay đổi khi backtrack</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì <code>current</code> quá lớn</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì <code>current</code> là String (immutable)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì result cần sắp xếp</button>
+    <div class="quiz-explain"><code>current</code> là ArrayList (mutable), nếu thêm trực tiếp → khi backtrack (xóa phần tử), các cách chia trong result cũng thay đổi theo → kết quả sai. Phải copy: <code>new ArrayList&lt;&gt;(current)</code>.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Base case của đệ quy là khi nào?</p>
+    <button type="button" class="quiz-option" data-opt="A"><code>current.size() == n</code></button>
+    <button type="button" class="quiz-option" data-opt="B"><code>start == n - 1</code></button>
+    <button type="button" class="quiz-option" data-opt="C"><code>isPalindrome(s, start, n-1)</code></button>
+    <button type="button" class="quiz-option" data-opt="D"><code>start == n</code></button>
+    <div class="quiz-explain">Base case là <code>start == n</code> — đã xử lý hết chuỗi, cách chia hiện tại hợp lệ. Các điều kiện khác không đúng: <code>current.size() == n</code> không đảm bảo đã xử lý hết; <code>start == n-1</code> vẫn còn 1 ký tự chưa xử lý.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

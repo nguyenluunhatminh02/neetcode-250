@@ -1,0 +1,616 @@
+<article class="lesson" id="lesson-109"
+  data-global-index="109"
+  data-topic-slug="trees"
+  data-index-in-topic="23"
+  data-difficulty="Hard"
+  data-leetcode="297"
+  data-pattern="Tree DFS"
+  data-estimated-min="90"
+  data-prerequisites="Binary Tree; DFS/BFS; Recursion; String building"
+  data-skills="Tree traversal; Serialization; Preorder/Level-order">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~90 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">109. Serialize and Deserialize Binary Tree</h2>
+  <p class="lesson-summary">Thiết kế thuật toán mã hóa cây nhị phân thành chuỗi và giải mã chuỗi trở lại cây gốc — bài foundational cho system design, lưu trữ và truyền tải cây.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Serialize and Deserialize Binary Tree</td></tr>
+    <tr><td>LeetCode</td><td>#297</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (Preorder + null marker)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/">leetcode.com/problems/serialize-and-deserialize-binary-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~90 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Tree; DFS/BFS; Recursion; String building</td></tr>
+    <tr><td>Skills learned</td><td>Tree traversal; Serialization; Preorder/Level-order</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> hàm <code>serialize(root)</code> nhận TreeNode (có thể null); hàm <code>deserialize(data)</code> nhận chuỗi do serialize sinh ra. <strong>Output:</strong> serialize trả String; deserialize trả TreeNode dựng lại.</p>
+    <p><strong>Constraints:</strong> ≤ 10⁴ nút; -1000 ≤ Node.val ≤ 1000. Bắt buộc round-trip: <code>deserialize(serialize(root))</code> phải trả về cây y hệt. Không dùng biến global để lưu trạng thái giữa các lần gọi.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+// (LeetCode 297 dùng class Codec; method serialize/deserialize đúng signature chuẩn)
+class Solution {
+    // Encodes a tree to a single string.
+    public String serialize(TreeNode root) {
+
+    }
+
+    // Decodes your encoded data to tree.
+    public TreeNode deserialize(String data) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3,null,null,4,5]</td><td>deserialize(serialize(root)) == root</td></tr>
+      <tr><td>empty</td><td>[]</td><td>null</td></tr>
+      <tr><td>single</td><td>[1]</td><td>TreeNode(1)</td></tr>
+      <tr><td>left-skewed</td><td>[1,2,null,3]</td><td>cây lệch trái dựng lại đúng</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế hai hàm như một cặp: <code>serialize(root)</code> biến cây nhị phân thành chuỗi, <code>deserialize(data)</code> dựng lại cây y hệt từ chuỗi đó. Đề bài <em>không</em> quy định format chuỗi — chỉ yêu cầu round-trip đúng, nên ta tự do chọn traversal và cách mã hóa.</p>
+  <ul>
+    <li><strong>Input:</strong> cây nhị phân (có thể rỗng), giá trị nút từ -1000 đến 1000, tối đa 10⁴ nút.</li>
+    <li><strong>Output:</strong> serialize → String; deserialize → TreeNode (root của cây dựng lại, null nếu chuỗi là cây rỗng).</li>
+    <li><strong>Constraints:</strong> O(n) là bắt buộc vì phải đọc/ghi từng nút; không giới hạn độ dài chuỗi nhưng nên compact.</li>
+    <li><strong>Edge cases:</strong> cây rỗng (null); cây chỉ có 1 nút; cây lệch hoàn toàn (giống linked list, chiều cao = n); nút giá trị âm; nhiều nút trùng giá trị; cây đầy đủ (full binary tree).</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) phải chọn traversal + format sao cho cấu trúc cây phục hồi <em>duy nhất</em>; (2) phải mã hóa cả vị trí nút rỗng (null) — thiếu là mất cấu trúc; (3) phải parse chuỗi hiệu quả, không split toàn bộ rồi mới duyệt.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây [1,2,3,null,null,4,5] (1 có con trái 2, con phải 3; 3 có con trái 4, con phải 5). Nếu chỉ ghi "1 2 3" thì ta không biết 2 là con trái hay con phải, cũng không biết 4,5 treo dưới ai — đó chính là lý do cần marker null.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu chỉ lưu dãy giá trị theo thứ tự duyệt mà không lưu vị trí nút rỗng, có dựng lại được cây <em>duy nhất</em> không? Ví dụ cây [1,2] (2 là trái) và [1,null,2] (2 là phải) đều cho dãy "1,2" — bạn phân biệt bằng cách nào?</li>
+    <li>Preorder, inorder, postorder, level-order — traversal nào cho phép dựng cây chỉ từ <em>một</em> dãy token, miễn là có marker cho null?</li>
+    <li>Trong <code>deserialize</code>, khi đọc thấy "null", bạn nên làm gì với con trỏ đang treo: gán node = 0, bỏ qua token, hay trả về null?</li>
+    <li><code>data.split(",")</code> với chuỗi 10⁴ nút tạo mảng ~10⁴ String — có cách nào đọc token tuần tự, dừng đúng lúc, và không cần mảng phụ không?</li>
+    <li>Với cây lệch hoàn toàn (10⁴ nút thành chuỗi), recursion depth = 10⁴ — stack Java có vượt không, và bạn xử lý bằng cách nào?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "mã hóa / giải mã / serialize / deserialize cây" → ngay lập tức nghĩ đến tree traversal có marker cho null. Trong các traversal, preorder (root → trái → phải) là lựa chọn tự nhiên nhất: token đầu tiên của mọi subtree luôn là root của subtree đó, nên parse đệ quy rất gọn.</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> StringBuilder để đóng chuỗi (không nối String += vì O(n²)); một con trỏ index (cursor) chạy tuần tự trên chính chuỗi để đọc từng token — hoặc Iterator&lt;String&gt; nếu đã split; Queue nếu chọn BFS level-order.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Câu hỏi then chốt: bạn có phân biệt được cây "1→trái=2" với cây "1→phải=2" chỉ từ dãy giá trị không? Nếu không, format của bạn phải ghi lại <em>vị trí</em> nút rỗng — tức là phải có một token đặc biệt cho null.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thử preorder + marker: serialize ghi "val," rồi đệ quy trái, đệ quy phải; gặp null ghi "null,". Khi deserialize, token đầu tiên luôn là root của subtree hiện tại: nếu là "null" thì trả null, ngược lại tạo node rồi đệ quy gán left rồi right. Thứ tự đọc khớp thứ tự ghi — reconstruction tự động khớp.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đừng <code>split(",")</code> rồi dùng index toàn cục (dễ off-by-one, tốn O(n) mảng). Giữ một con trỏ cursor chạy tuần tự trên chính chuỗi: mỗi lần <code>indexOf(',', cursor)</code> lấy đúng 1 token rồi nhích cursor lên — đệ quy tự dừng khi subtree hoàn tất. Nhớ check <code>"null"</code> <em>trước</em> khi <code>Integer.parseInt</code>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> BFS level-order, ghi mọi node theo từng tầng — kể cả node null — rồi khi deserialize cũng dựng lại theo đúng thứ tự BFS. Đây là cách "thẳng tay nhất" vì level-order chính là thứ tự ta thấy khi nhìn cây theo tầng, và hàng đợi là công cụ quen thuộc.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> bài serialize cây gợi nhớ đến cách ta duyệt cây bằng BFS ở các bài cơ bản; BFS sinh ra một dãy giá trị theo tầng, và ta chỉ cần thêm marker "null" để biết con trỏ nào trống là đủ để dựng lại.</p>
+  <p><strong>Các bước (serialize):</strong> (1) nếu root null trả ""; (2) enqueue root; (3) deque node — null thì ghi "null,", không null thì ghi "val," và enqueue cả hai con (kể cả null); (4) lặp tới khi queue rỗng.</p>
+  <p><strong>Các bước (deserialize):</strong> (1) nếu data rỗng trả null; (2) split thành mảng token; (3) tạo root từ token[0]; (4) enqueue root; (5) deque node, đọc 2 token tiếp theo để gán left/right (null thì không tạo node, có giá trị thì tạo và enqueue); (6) lặp tới khi queue rỗng.</p>
+  <pre class="pseudo"><code>BRUTE_SERIALIZE(root):
+  if root == null: return ""
+  queue = [root]; sb = ""
+  while queue not empty:
+    node = queue.dequeue()
+    if node == null:
+      sb += "null,"
+    else:
+      sb += node.val + ","
+      queue.enqueue(node.left)
+      queue.enqueue(node.right)
+  return sb
+
+BRUTE_DESERIALIZE(data):
+  if data == "": return null
+  tokens = data.split(",")
+  root = new TreeNode(parse(tokens[0]))
+  queue = [root]; i = 1
+  while queue not empty:
+    node = queue.dequeue()
+    if tokens[i] != "null":
+      node.left = new TreeNode(parse(tokens[i]))
+      queue.enqueue(node.left)
+    i += 1
+    if tokens[i] != "null":
+      node.right = new TreeNode(parse(tokens[i]))
+      queue.enqueue(node.right)
+    i += 1
+  return root</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute force — BFS level-order: ghi mọi node kể cả null để giữ cấu trúc theo tầng.
+// (LeetCode 297 dùng class Codec; ta giữ tên Solution làm lõi cho harness bài học,
+//  method serialize/deserialize đúng signature chuẩn của đề.)
+class Solution {
+    public String serialize(TreeNode root) {
+        if (root == null) return "";
+        java.util.Queue&lt;TreeNode&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(root);
+        StringBuilder sb = new StringBuilder();
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            if (node == null) {
+                sb.append("null,");
+            } else {
+                sb.append(node.val).append(",");
+                // Enqueue cả hai con kể cả null — BFS cần biết vị trí trống
+                queue.add(node.left);
+                queue.add(node.right);
+            }
+        }
+        return sb.toString();
+    }
+
+    public TreeNode deserialize(String data) {
+        if (data.isEmpty()) return null;
+        String[] tokens = data.split(",");
+        TreeNode root = new TreeNode(Integer.parseInt(tokens[0]));
+        java.util.Queue&lt;TreeNode&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(root);
+        int i = 1; // token tiếp theo cần đọc
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            // Hai token kế tiếp lần lượt là left và right của node
+            if (!tokens[i].equals("null")) {
+                node.left = new TreeNode(Integer.parseInt(tokens[i]));
+                queue.add(node.left);
+            }
+            i++;
+            if (!tokens[i].equals("null")) {
+                node.right = new TreeNode(Integer.parseInt(tokens[i]));
+                queue.add(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [1,2,3,null,null,4,5] (1: trái=2, phải=3; 3: trái=4, phải=5):</p>
+  <ul>
+    <li>Serialize: queue=[1] → ghi "1," enqueue 2,3; queue=[2,3] → ghi "2," enqueue null,null; ghi "3," enqueue 4,5; ghi "null," (left of 2); ghi "null," (right of 2); ghi "4," enqueue null,null; ghi "5," enqueue null,null; ghi 4 lần "null," cuối → chuỗi "1,2,3,null,null,4,5,null,null,null,null,".</li>
+    <li>Deserialize: root=1, queue=[1], i=1: deque 1 → left=2 (i=2), right=3 (i=3); deque 2 → tokens[3]="null" left=null, tokens[4]="null" right=null (i=5); deque 3 → left=4 (i=6), right=5 (i=7); deque 4 → left=null, right=null; deque 5 → left=null, right=null; queue rỗng → cây dựng đúng ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi nút (kể cả null được enqueue tối đa 1 lần) xử lý O(1); split cũng O(n). <strong>Space Complexity:</strong> O(n) — queue tối đa ~n phần tử, mảng token ~n phần tử, StringBuilder ~n token.</p>
+  <p><strong>Ưu điểm:</strong> dễ hình dung theo tầng, logic gán left/right rõ ràng (mỗi node 2 token), không cần đệ quy. <strong>Nhược điểm:</strong> (1) <code>split(",")</code> tạo mảng O(n) String — thừa thãi vì ta chỉ đọc tuần tự; (2) BFS ghi null của <em>mọi</em> tầng kể cả tầng lá → chuỗi dài hơn cần thiết; (3) queue + mảng token cộng dồn auxiliary space.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không phải độ phức tạp Big-O (O(n) là tối ưu vì phải đọc từng nút), mà là <em>dư thừa trong biểu diễn</em> và <em>dư thừa trong bộ nhớ</em>. Cụ thể:</p>
+  <ul>
+    <li><strong>Null thừa ở tầng cuối:</strong> BFS phải enqueue con của mọi nút lá → ghi "null," cho từng nút lá dù ta đã biết lá thì con đều trống. Cây đầy đủ n nút thì ~n/2 token là null thừa ở tầng cuối.</li>
+    <li><strong>Phép tính / thao tác lặp lại:</strong> <code>split(",")</code> duyệt toàn bộ chuỗi và tạo mảng String[] dù ta chỉ cần đọc token theo thứ tự — cùng một vòng lặp đọc lặp lại hai lần (một lần split, một lần duyệt).</li>
+    <li><strong>Queue trong deserialize:</strong> BFS dựng cây theo tầng nhưng cấu trúc cây sinh ra từ preorder đã được định trước — queue là phương tiện trung gian không cần thiết nếu dùng đệ quy.</li>
+  </ul>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì mảng token từ <code>split(",")</code>, giữ một con trỏ cursor chạy trên chính chuỗi — mỗi lần <code>indexOf(',', cursor)</code> lấy đúng 1 token, không cấp phát mảng. Thay vì queue, để đệ quy tự quản lý trạng thái: mỗi lời gọi build() "tiêu thụ" đúng số token của một subtree.</p>
+  <p><strong>Chuỗi suy luận liên tục brute → optimized:</strong></p>
+  <ol>
+    <li>BFS ghi token theo tầng và cần null ở mọi tầng → nhưng mục tiêu duy nhất là <em>phục hồi cấu trúc</em>; cấu trúc được xác định bởi vị trí nút rỗng, không quan trọng thứ tự theo tầng hay theo gì — miễn là <em>ghi và đọc cùng một thứ tự</em>.</li>
+    <li>Preorder (root → trái → phải) có tính chất đẹp: token đầu tiên của mỗi subtree luôn là root subtree đó. Điều này cho phép parse <em>đệ quy tự nhiên</em>: đọc 1 token → nếu null trả null; nếu là giá trị → tạo node, đệ quy dựng left, đệ quy dựng right.</li>
+    <li>Với đệ quy, ta không cần queue; với việc chỉ ghi null khi gặp node null thật (thay vì enqueue con lá), chuỗi ngắn hơn — ta chỉ ghi "null," khi một pointer thật sự trống, không ghi thừa ở tầng cuối.</li>
+    <li>Thay split bằng con trỏ cursor trên chuỗi: mỗi lần <code>indexOf(',', cursor)</code> lấy đúng 1 token rồi nhích cursor, không mảng trung gian. Đệ quy tự dừng khi subtree hoàn tất (hết token của subtree đó).</li>
+  </ol>
+  <p><strong>Invariant của optimized:</strong> khi <code>readPreorder</code> được gọi, con trỏ cursor đứng <em>đúng tại đầu</em> của chuỗi con (subtree string) của node cần dựng; lời gọi trả về khi con trỏ trỏ <em>ngay sau</em> cuối chuỗi con đó. Nhờ invariant này, các subtree anh em được parse nối tiếp nhau mà không chồng chéo.</p>
+  <p><strong>Lưu ý cuối:</strong> đệ quy sâu O(h) — với n ≤ 10⁴ thì cây lệch cho depth 10⁴ vẫn an toàn với stack mặc định (thường ~5000–10000 frame tùy JVM); nếu lo, có thể chuyển sang iterative DFS bằng explicit Stack, nhưng ta giữ đệ quy cho rõ ràng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS Preorder + token "null" marker; serialize bằng StringBuilder đệ quy, deserialize bằng đệ quy với con trỏ cursor đọc token tuần tự ngay trên chuỗi.</p>
+  <p><strong>Key Observation:</strong> trong preorder có marker null, mỗi subtree chiếm một đoạn token liên tiếp và luôn bắt đầu bằng root của nó. Do đó parse đệ quy "ăn" đúng số token của từng subtree rồi trả lại — reconstruction là duy nhất và khớp y hệt cây gốc.</p>
+  <pre class="pseudo"><code>OPTIMIZED_SERIALIZE(root):
+  sb = ""
+  function dfs(node):
+    if node == null:
+      sb += "null,"
+      return
+    sb += node.val + ","
+    dfs(node.left)
+    dfs(node.right)
+  dfs(root)
+  return sb
+
+OPTIMIZED_DESERIALIZE(data):
+  if data == "": return null
+  cursor = 0          // con trỏ đọc tuần tự trên chính chuỗi data — không split
+  function build():
+    end = data.indexOf(",", cursor)
+    token = data[cursor .. end)          // đúng 1 token
+    cursor = end + 1                     // trỏ ngay sau dấu phẩy
+    if token == "null": return null
+    node = new TreeNode(parse(token))
+    node.left  = build()
+    node.right = build()
+    return node
+  return build()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized — DFS Preorder + token "null" marker.
+// Deserialize đọc token tuần tự ngay trên chuỗi bằng con trỏ cursor
+// (indexOf(',')) — không split, không mảng token O(n).
+// (LeetCode 297 dùng class Codec; method serialize/deserialize đúng signature chuẩn.)
+class Solution {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        writePreorder(root, sb);
+        return sb.toString();
+    }
+
+    private void writePreorder(TreeNode node, StringBuilder sb) {
+        if (node == null) {
+            sb.append("null,"); // marker cho pointer trống — thiếu là mất cấu trúc
+            return;
+        }
+        sb.append(node.val).append(",");
+        writePreorder(node.left, sb);  // đệ quy trái trước — đúng thứ tự preorder
+        writePreorder(node.right, sb);
+    }
+
+    public TreeNode deserialize(String data) {
+        if (data.isEmpty()) return null;
+        // Con trỏ cursor đọc tuần tự trên chuỗi: mỗi lần lấy đúng 1 token.
+        // int[] chỉ là wrapper 1 phần tử vì Java truyền giá trị, không truyền tham chiếu.
+        int[] cursor = {0};
+        return readPreorder(data, cursor);
+    }
+
+    private TreeNode readPreorder(String data, int[] cursor) {
+        int start = cursor[0];
+        int end = data.indexOf(',', start);
+        if (end &lt; 0) end = data.length(); // token cuối (phòng trường hợp thiếu dấu phẩy)
+        String token = data.substring(start, end);
+        cursor[0] = end + 1; // trỏ ngay sau dấu phẩy — lời gọi sau đọc tiếp đúng vị trí
+        if (token.equals("null")) {
+            return null; // subtree rỗng
+        }
+        TreeNode node = new TreeNode(Integer.parseInt(token));
+        // Đúng thứ tự với serialize: dựng xong toàn bộ subtree trái rồi sang phải
+        node.left = readPreorder(data, cursor);
+        node.right = readPreorder(data, cursor);
+        return node;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [1,2,3,null,null,4,5]:</p>
+  <ul>
+    <li><strong>Serialize:</strong> dfs(1)→"1," ; dfs(2)→"2," ; dfs(null)→"null," ; dfs(null)→"null," ; dfs(3)→"3," ; dfs(4)→"4," ; dfs(null)→"null," ; dfs(null)→"null," ; dfs(5)→"5," ; dfs(null)→"null," ; dfs(null)→"null," ⇒ <code>"1,2,null,null,3,4,null,null,5,null,null,"</code>.</li>
+    <li><strong>Deserialize:</strong> cursor=0 đọc "1"→node(1); left=build: đọc "2"→node(2); left=build: đọc "null"→null; right=build: đọc "null"→null; node(2) xong, quay về node(1); right=build: đọc "3"→node(3); left=build: đọc "4"→node(4); left=đọc "null"→null; right=đọc "null"→null; node(4) xong; right=build: đọc "5"→node(5); left/right=null ⇒ cây [1,2,3,null,null,4,5] y hệt ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>Cây rỗng: serialize(null) ghi "null," → deserialize đọc "null" ngay → trả null ✓ (không cần early-return "empty" nhưng giữ cho gọn).</li>
+    <li>Cây 1 nút: "1,null,null," → node(1) với hai con null ✓.</li>
+    <li>Giá trị âm: <code>Integer.parseInt("-500")</code> hoạt động bình thường ✓.</li>
+    <li>Cây lệch hoàn toàn: preorder vẫn đúng; depth n — kiểm tra stack với n ≤ 10⁴ ✓.</li>
+    <li>Trùng giá trị: mỗi nút có token riêng nên phân biệt được theo vị trí trong chuỗi ✓.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa cây [1,2,3,null,null,4,5] với preorder + null marker — mũi tên thể hiện thứ tự serialize:</p>
+  <svg viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:monospace;font-size:12px;">
+    <!-- Tree -->
+    <circle cx="310" cy="40" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="310" y="45" text-anchor="middle" fill="white" font-weight="bold">1</text>
+    <line x1="295" y1="54" x2="200" y2="100" stroke="#64748b" stroke-width="2"/>
+    <line x1="325" y1="54" x2="420" y2="100" stroke="#64748b" stroke-width="2"/>
+    <circle cx="185" cy="118" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="185" y="123" text-anchor="middle" fill="white" font-weight="bold">2</text>
+    <circle cx="435" cy="118" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="435" y="123" text-anchor="middle" fill="white" font-weight="bold">3</text>
+    <!-- null children of 2 -->
+    <line x1="171" y1="132" x2="120" y2="180" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="199" y1="132" x2="250" y2="180" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="105" y="196" fill="#94a3b8">null</text>
+    <text x="255" y="196" fill="#94a3b8">null</text>
+    <!-- children of 3 -->
+    <line x1="421" y1="132" x2="365" y2="180" stroke="#64748b" stroke-width="2"/>
+    <line x1="449" y1="132" x2="510" y2="180" stroke="#64748b" stroke-width="2"/>
+    <circle cx="350" cy="198" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="350" y="203" text-anchor="middle" fill="white" font-weight="bold">4</text>
+    <circle cx="525" cy="198" r="18" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+    <text x="525" y="203" text-anchor="middle" fill="white" font-weight="bold">5</text>
+    <!-- null children of 4 and 5 -->
+    <line x1="336" y1="212" x2="300" y2="255" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="364" y1="212" x2="400" y2="255" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="511" y1="212" x2="480" y2="255" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="539" y1="212" x2="575" y2="255" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="283" y="271" fill="#94a3b8">null</text>
+    <text x="405" y="271" fill="#94a3b8">null</text>
+    <text x="463" y="271" fill="#94a3b8">null</text>
+    <text x="580" y="271" fill="#94a3b8">null</text>
+    <!-- Order legend -->
+    <text x="30" y="305" fill="#1e293b" font-weight="bold">Preorder (root→trái→phải) + marker null:</text>
+    <text x="30" y="323" fill="#059669">1 → 2 → null → null → 3 → 4 → null → null → 5 → null → null</text>
+  </svg>
+  <p><strong>Bảng step-by-step — serialize:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Node</th><th>Hành động</th><th>Chuỗi tích lũy</th></tr>
+    <tr><td>1</td><td>1</td><td>ghi "1," → dfs(trái)</td><td>"1,"</td></tr>
+    <tr><td>2</td><td>2</td><td>ghi "2," → dfs(trái)</td><td>"1,2,"</td></tr>
+    <tr><td>3</td><td>null (trái của 2)</td><td>ghi "null," → return</td><td>"1,2,null,"</td></tr>
+    <tr><td>4</td><td>null (phải của 2)</td><td>ghi "null," → return</td><td>"1,2,null,null,"</td></tr>
+    <tr><td>5</td><td>3</td><td>ghi "3," → dfs(trái)</td><td>"1,2,null,null,3,"</td></tr>
+    <tr><td>6</td><td>4</td><td>ghi "4," + 2 lần "null,"</td><td>"1,2,null,null,3,4,null,null,"</td></tr>
+    <tr><td>7</td><td>5</td><td>ghi "5," + 2 lần "null,"</td><td>"1,2,null,null,3,4,null,null,5,null,null,"</td></tr>
+  </table>
+  <p><strong>Bảng step-by-step — deserialize (đọc tuần tự):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Lời gọi</th><th>Token đọc</th><th>Thao tác</th><th>Trả về</th></tr>
+    <tr><td>build() #1</td><td>1</td><td>node(1); left=build()</td><td>chờ subtree trái</td></tr>
+    <tr><td>build() #2</td><td>2</td><td>node(2); left=build()</td><td>chờ subtree trái</td></tr>
+    <tr><td>build() #3</td><td>null</td><td>trả null ngay</td><td>null (trái của 2)</td></tr>
+    <tr><td>build() #4</td><td>null</td><td>trả null ngay</td><td>null (phải của 2) → node(2) xong</td></tr>
+    <tr><td>build() #5</td><td>3</td><td>node(3); left=build()</td><td>chờ subtree trái</td></tr>
+    <tr><td>build() #6–11</td><td>4,null,null,5,null,null</td><td>dựng 4 và 5 với con null</td><td>node(3) xong → node(1) xong</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (serialize):</strong> O(n) — mỗi nút (kể cả null marker được ghi đúng 1 lần cho mỗi pointer trống) được thăm đúng 1 lần, mỗi lần append O(1) amortized. Không thể tốt hơn vì phải ghi thông tin của từng nút.</li>
+    <li><strong>Time (deserialize):</strong> O(n) — mỗi token được cursor đọc đúng 1 lần (<code>indexOf</code> + <code>substring</code> trên đoạn ngắn), mỗi <code>parseInt</code> O(1). Tổng số token = 2n+1 (n node + n+1 pointer) → O(n).</li>
+    <li><strong>Space (serialize):</strong> O(n) cho StringBuilder (chuỗi output bắt buộc ~2n token) + O(h) stack đệ quy. Không tính output là O(h).</li>
+    <li><strong>Space (deserialize):</strong> O(h) cho stack đệ quy (h = chiều cao cây) + O(1) cho con trỏ cursor. Không có mảng token (không split) nên auxiliary thực sự chỉ O(h); chuỗi data là input.</li>
+    <li><strong>Best/Average/Worst:</strong> Time luôn O(n) (không phụ thuộc dữ liệu). Space auxiliary: best/avg O(log n) với cây cân bằng (h ≈ log n); worst O(n) với cây lệch (h = n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS level-order)</th><th>Optimized (DFS preorder + cursor)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space auxiliary</td><td>O(n): queue + mảng split</td><td>O(h): stack đệ quy + O(1) cursor</td></tr>
+    <tr><td>Độ dài chuỗi</td><td>Dài hơn — ghi null thừa ở tầng lá</td><td>Compact hơn — chỉ ghi null khi pointer trống thật</td></tr>
+    <tr><td>Cách parse</td><td>split(",") toàn bộ + index i</td><td>Con trỏ cursor đọc token tuần tự trên chuỗi, không mảng</td></tr>
+    <tr><td>Phụ thuộc chiều cao</td><td>Không (queue level-order)</td><td>Có — depth = h, worst O(n)</td></tr>
+    <tr><td>Tính tự nhiên với đệ quy</td><td>Thấp — BFS thường viết bằng loop</td><td>Cao — serialize/deserialize cùng một recursive shape</td></tr>
+  </table>
+  <p><strong>Vì sao O(n) là chặn trên:</strong> mỗi nút phải được ghi ít nhất 1 token và đọc lại ít nhất 1 token — không có thuật toán nào đọc thông tin n nút với ít hơn O(n) thao tác. Cải tiến nằm ở auxiliary space và độ dài chuỗi, không phải Big-O time.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Structural Induction</strong> (quy nạp cấu trúc trên cây nhị phân) — vì định nghĩa serialize/deserialize đệ quy theo cấu trúc cây (root + trái + phải), đây là phương pháp tự nhiên nhất. (Loop invariant áp dụng cho BFS nhưng chứng minh ngắn gọn hơn nhiều với induction theo đệ quy.)</p>
+  <p><strong>Claim:</strong> với mọi cây nhị phân T, <code>deserialize(serialize(T)) = T</code>.</p>
+  <ul>
+    <li><strong>Base case:</strong> T = null. <code>writePreorder(null)</code> ghi đúng 1 token "null,"; <code>readPreorder</code> đọc "null" và trả về null = T ✓.</li>
+    <li><strong>Inductive step:</strong> Giả sử claim đúng với mọi cây có ít hơn n nút. Xét cây T có đúng n nút với root = r, subtree trái = L, subtree phải = R (số nút của L, R đều &lt; n).</li>
+    <li><em>Bước serialize:</em> theo code, <code>serialize(T) = "r," + serialize(L) + serialize(R)</code> (vì writePreorder ghi r rồi đệ quy trái rồi phải). Gọi chuỗi này S = S₀ ++ S_L ++ S_R.</li>
+    <li><em>Bước deserialize:</em> <code>readPreorder</code> đọc token đầu tiên của S là "r" (≠ "null") → tạo node(r); rồi gọi <code>readPreorder</code> trên phần còn lại — lời gọi đầu tiên xử lý đúng S_L (theo định nghĩa đệ quy, nó dừng khi subtree L tiêu thụ hết token). Theo hypothesis quy nạp (|L| &lt; n), nó trả về cây dựng lại đúng L. Tương tự, lời gọi tiếp theo xử lý S_R và trả về đúng R.</li>
+    <li>Kết quả: node với val=r, left=L', right=R' — theo hypothesis L'=L và R'=R — nên kết quả = T ✓.</li>
+  </ul>
+  <p><strong>Tính duy nhất của parsing:</strong> nhờ invariant: mỗi lời gọi <code>readPreorder</code> tiêu thụ <em>đúng</em> số token của một subtree (1 token root + toàn bộ token của L + toàn bộ token của R, hoặc 1 token "null"), các subtree anh em được parse nối tiếp không chồng lấn. Số token của subtree rỗng luôn đúng 1 nên ranh giới giữa L và R được xác định tự động — không cần marker đóng.</p>
+  <p><strong>Kết luận:</strong> serialize là hàm đơn ánh (mỗi cây → một chuỗi), deserialize là nghịch đảo của nó trên tập chuỗi hợp lệ. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Không ghi marker null:</strong> chỉ lưu giá trị nút theo thứ tự duyệt → mất vị trí con trỏ trống. Hai cây [1,2] và [1,null,2] đều cho "1,2" → không phân biệt được, reconstruction sai cấu trúc. <em>Luôn</em> cần token đặc biệt cho null.</li>
+    <li><strong>Check "null" SAU khi parseInt:</strong> <code>Integer.parseInt("null")</code> ném NumberFormatException. Phải so sánh chuỗi "null" trước, mới parseInt khi chắc chắn là số.</li>
+    <li><strong>Không xử lý cây rỗng ở deserialize:</strong> serialize(null) có thể trả "" (hoặc "null,"), nhưng deserialize("") nếu không check <code>isEmpty()</code> sẽ đọc token trên chuỗi rỗng → substring/indexOf lỗi hoặc NoSuchElementException (với iterator). Luôn early-return null cho input rỗng.</li>
+    <li><strong>Quên dấu phẩy phân cách:</strong> ghi "null" mà thiếu "," → token bị dính vào nhau ("null2" khi ghi tiếp "2") → parse sai. Mọi token phải kết thúc bằng separator.</li>
+    <li><strong>Dùng index toàn cục mà quên tăng / tăng sai:</strong> lỗi kinh điển của BFS parse — đọc left rồi quên i++, hoặc i++ 2 lần, hoặc tăng trước khi check null → lệch ranh giới, gán sai left/right cho node khác. Con trỏ cursor cục bộ (chỉ sống trong 1 lần deserialize, luôn được nhích ngay sau khi đọc token) tránh được hầu hết lỗi này.</li>
+    <li><strong>Đảo thứ tự left/right khi deserialize:</strong> serialize ghi trái trước nhưng deserialize gán phải trước → cây bị lật. Phải ghi và đọc <em>cùng một thứ tự</em> (preorder: root, left, right).</li>
+    <li><strong>Stack overflow với cây lệch:</strong> đệ quy depth = chiều cao. Với n = 10⁴ cây lệch thì depth 10⁴ — vẫn thường ổn với stack mặc định nhưng cần biết giới hạn; nếu environment stack nhỏ, chuyển sang explicit Stack (iterative preorder) hoặc BFS.</li>
+    <li><strong>Phụ thuộc vào state giữa các lần gọi (biến instance/global):</strong> LeetCode tạo 1 đối tượng rồi gọi serialize nhiều lần / deserialize nhiều lần — nếu lưu index hoặc queue trong field mà không reset, lần gọi thứ hai sẽ sai. Cursor/đệ quy local (tạo mới mỗi lần gọi) thì an toàn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (mảng level-order)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,2,3,null,null,4,5]</td><td>round-trip == gốc</td><td>đề bài, cây có 2 tầng lá</td></tr>
+    <tr><td>Empty</td><td>[]</td><td>deserialize trả null</td><td>cây rỗng</td></tr>
+    <tr><td>Single</td><td>[1]</td><td>TreeNode(1) với 2 con null</td><td>nhỏ nhất</td></tr>
+    <tr><td>Left-skewed</td><td>[1,2,null,3]</td><td>round-trip == gốc</td><td>liên kết list lệch trái</td></tr>
+    <tr><td>Right-skewed</td><td>[1,null,2,null,3]</td><td>round-trip == gốc</td><td>liên kết list lệch phải</td></tr>
+    <tr><td>Negative values</td><td>[-1,-2,-3]</td><td>giá trị âm giữ nguyên</td><td>parseInt số âm</td></tr>
+    <tr><td>Duplicates</td><td>[5,5,5,5,5]</td><td>round-trip == gốc</td><td>nút trùng giá trị, phân biệt theo vị trí</td></tr>
+    <tr><td>Boundary values</td><td>[1000,-1000,0]</td><td>round-trip == gốc</td><td>giới hạn min/max của constraints</td></tr>
+    <tr><td>Large input</td><td>2047 nút (cây đầy đủ 11 cấp)</td><td>round-trip == gốc, không timeout</td><td>kiểm tra O(n) thực tế</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // So sánh 2 cây đệ quy — dùng để kiểm tra round-trip
+    static boolean sameTree(TreeNode a, TreeNode b) {
+        if (a == null &amp;&amp; b == null) return true;
+        if (a == null || b == null) return false;
+        return a.val == b.val
+            &amp;&amp; sameTree(a.left, b.left)
+            &amp;&amp; sameTree(a.right, b.right);
+    }
+
+    // Dựng cây từ mảng level-order kiểu LeetCode (null = nút trống)
+    static TreeNode fromArray(Integer[] arr) {
+        if (arr.length == 0 || arr[0] == null) return null;
+        TreeNode root = new TreeNode(arr[0]);
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.LinkedList&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; arr.length) {
+            TreeNode node = q.poll();
+            if (i &lt; arr.length &amp;&amp; arr[i] != null) {
+                node.left = new TreeNode(arr[i]);
+                q.add(node.left);
+            }
+            i++;
+            if (i &lt; arr.length &amp;&amp; arr[i] != null) {
+                node.right = new TreeNode(arr[i]);
+                q.add(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void checkRoundTrip(Integer[] arr, String name) {
+        Solution codec = new Solution();
+        TreeNode original = fromArray(arr);
+        TreeNode restored = codec.deserialize(codec.serialize(original));
+        if (!sameTree(original, restored)) {
+            throw new AssertionError(name + ": round-trip sai");
+        }
+    }
+
+    public static void main(String[] args) {
+        // Normal — ví dụ đề bài
+        checkRoundTrip(new Integer[]{1, 2, 3, null, null, 4, 5}, "normal");
+        // Empty
+        Solution codec = new Solution();
+        if (codec.deserialize(codec.serialize(null)) != null) {
+            throw new AssertionError("empty: phải trả null");
+        }
+        // Single node
+        checkRoundTrip(new Integer[]{1}, "single");
+        // Left-skewed
+        checkRoundTrip(new Integer[]{1, 2, null, 3}, "left-skewed");
+        // Right-skewed
+        checkRoundTrip(new Integer[]{1, null, 2, null, 3}, "right-skewed");
+        // Negative values
+        checkRoundTrip(new Integer[]{-1, -2, -3}, "negatives");
+        // Duplicates
+        checkRoundTrip(new Integer[]{5, 5, 5, 5, 5}, "duplicates");
+        // Boundary min/max
+        checkRoundTrip(new Integer[]{1000, -1000, 0}, "boundary");
+        // Large input: cây đầy đủ 2047 nút (11 cấp, 2^11 - 1)
+        Integer[] big = new Integer[2047];
+        for (int i = 0; i &lt; big.length; i++) {
+            big[i] = (i + 1) % 1000; // giá trị trong [-1000,1000]
+        }
+        // fromArray đọc level-order: 2047 phần tử không-null → cây đầy đủ 11 cấp
+        checkRoundTrip(big, "large");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if output phải là binary (không phải text)?</strong> — Hướng suy luận: mỗi giá trị trong [-1000,1000] vừa 12 bit; nghĩ cách đóng gói token thành bit, và format nào cho phép parse stream từng bit một. So sánh kích thước với text "123,".</li>
+    <li><strong>What if ta serialize một <em>cây vô hướng</em> (graph) thay vì cây có hướng?</strong> — Hint: cây vô hướng thì mỗi nút có thể "gốc" tùy cách nhìn → cần đánh dấu nút đã thăm (visited) và mã hóa cạnh, không chỉ preorder đơn thuần.</li>
+    <li><strong>Nếu format là JSON thì sao — trade-off giữa compact và dễ parse?</strong> — Suy nghĩ: JSON có parser sẵn, dễ kiểm thử với tool khác nhưng dài hơn (quotes, braces); format custom ngắn hơn nhưng phải tự viết parser + test kỹ. Khi nào nên chọn cái nào?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao serialize cây BẮT BUỘC có marker cho nút null?</div>
+    <div class="fc-back">Không có marker thì mất vị trí con trỏ trống: cây [1,2] (2 là trái) và [1,null,2] (2 là phải) đều thành "1,2" — không phân biệt được cấu trúc, không dựng lại được cây duy nhất.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao Preorder + null marker cho phép parse đệ quy tự nhiên?</div>
+    <div class="fc-back">Token đầu tiên của mỗi subtree luôn là root subtree đó. Đọc token → null thì trả null; không thì tạo node rồi đệ quy left rồi right. Mỗi lời gọi tiêu thụ đúng số token của subtree mình (invariant).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">So sánh BFS level-order và DFS preorder cho serialization.</div>
+    <div class="fc-back">Cùng O(n) time. BFS: dài hơn (ghi null thừa tầng lá), parse cần queue + index. DFS preorder: compact hơn, parse bằng đệ quy + cursor, auxiliary O(h). Nhược DFS: depth = h — cây lệch depth n.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao đọc token bằng con trỏ cursor trên chuỗi thay vì split(",") + index toàn cục?</div>
+    <div class="fc-back">split(",") tạo mảng String[] O(n) thừa thãi — trong khi chỉ cần đọc tuần tự. Cursor (indexOf(',', cursor)) lấy 1 token mỗi lần, không cấp mảng, và là biến cục bộ mỗi lần deserialize nên tránh lỗi off-by-one của index toàn cục. Check "null" trước khi parseInt để tránh NumberFormatException.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution (preorder + cursor)?</div>
+    <div class="fc-back">Time O(n) cả serialize/deserialize (mỗi nút/token xử lý 1 lần). Space auxiliary O(h) cho stack đệ quy + O(1) cursor; output O(n). Best/avg O(log n) auxiliary với cây cân bằng, worst O(n) cây lệch.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Chuỗi serialize nào đúng cho cây [1,2,3,null,null,4,5] bằng preorder + marker "null"?</p>
+    <button type="button" class="quiz-option" data-opt="A">1,2,3,4,5,null,null,null,null,null,null</button>
+    <button type="button" class="quiz-option" data-opt="B">1,2,null,null,3,4,null,null,5,null,null</button>
+    <button type="button" class="quiz-option" data-opt="C">1,2,3,null,null,4,null,null,5,null,null</button>
+    <button type="button" class="quiz-option" data-opt="D">null,1,null,2,null,3,null,4,null,5,null</button>
+    <div class="quiz-explain">Preorder: root 1 → subtree trái (2 với 2 con null) → subtree phải (3 có trái 4 phải 5). Node 2 ghi "2,null,null", node 3 ghi "3," + subtree 4 + subtree 5. Đáp án B khớp: 1,2,null,null,3,4,null,null,5,null,null. A gần như chỉ ghi giá trị, marker null bị dồn hết về cuối. C trộn thứ tự level-order: sau khi ghi "2", preorder PHẢI ghi ngay 2 con null của 2 rồi mới quay lại ghi "3" — C lại để "3" lên ngay. D đặt null trước node, không phải format "node rồi tới con" của preorder.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong deserialize, token đầu tiên đọc được là "null". Kết quả đúng là:</p>
+    <button type="button" class="quiz-option" data-opt="A">Tạo TreeNode với val = 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Bỏ qua token và đọc tiếp token kế</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả về null (subtree rỗng), không tạo node</button>
+    <button type="button" class="quiz-option" data-opt="D">Ném NumberFormatException</button>
+    <div class="quiz-explain">"null" là marker cho pointer trống → trả null ngay, không parseInt (parseInt("null") sẽ ném NumberFormatException — nên check "null" TRƯỚC). B sai vì sẽ làm lệch ranh giới subtree; A vô lý vì null ≠ 0.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Tối ưu chính của optimized so với brute (BFS) là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giảm auxiliary space từ O(n) xuống O(h) và chuỗi ngắn hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Giảm time complexity từ O(n²) xuống O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Không cần marker null nữa</button>
+    <button type="button" class="quiz-option" data-opt="D">Cho phép serialize cây có nút trùng giá trị</button>
+    <div class="quiz-explain">Brute và optimized đều O(n) time — không thể tốt hơn vì phải đọc từng nút (B sai). C sai vì vẫn cần marker null. D sai vì cả hai đều xử lý được nút trùng. Đúng: BFS cần queue + mảng split O(n), còn DFS preorder auxiliary chỉ O(h) + ghi null thừa ít hơn (chuỗi ngắn hơn).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với cây lệch hoàn toàn 10⁴ nút, complexity nào ĐÚNG cho optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(log n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(1) auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(log n) auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(n) auxiliary</button>
+    <div class="quiz-explain">Time luôn O(n). Cây lệch → chiều cao h = n = 10⁴ → stack đệ quy O(h) = O(n). C chỉ đúng với cây CÂN BẰNG (h = log n). A, B sai vì stack đệ quy không phải O(1) và time không là log n.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Lỗi nào thường gặp nhất làm round-trip sai (serialize xong, deserialize ra cây khác)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng StringBuilder thay vì String concatenate</button>
+    <button type="button" class="quiz-option" data-opt="B">Ghi left/right một thứ tự nhưng đọc theo thứ tự khác (đảo trái phải)</button>
+    <button type="button" class="quiz-option" data-opt="C">Giá trị nút vượt 1000</button>
+    <button type="button" class="quiz-option" data-opt="D">Không xử lý cây có 1 nút</button>
+    <div class="quiz-explain">Đúng: phải ghi và đọc CÙNG thứ tự (preorder: root → left → right). Nếu serialize ghi trái trước mà deserialize gán phải trước → cây bị lật. A tốt hơn chứ không phải lỗi (+= mới là chậm). C sai vì parseInt xử lý được; D đã có base case "null" ở root.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

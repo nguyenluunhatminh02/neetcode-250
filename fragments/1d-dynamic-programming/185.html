@@ -1,0 +1,468 @@
+<article class="lesson" id="lesson-185"
+  data-global-index="185"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="12"
+  data-difficulty="Medium"
+  data-leetcode="300"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; Dynamic Programming 1 chiều; Binary Search"
+  data-skills="DP kết thúc tại i; Patience Sorting; Binary Search trên mảng tail; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-increasing-subsequence/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">185. Longest Increasing Subsequence</h2>
+  <p class="lesson-summary">Tìm độ dài dãy con tăng dần dài nhất trong mảng — từ đệ quy 2ⁿ qua DP O(n²) đến "patience sorting" O(n log n) bằng Binary Search trên mảng tail.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Increasing Subsequence</td></tr>
+    <tr><td>LeetCode</td><td>#300</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (kết thúc tại i) + Patience Sorting / Binary Search</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-increasing-subsequence/">leetcode.com/problems/longest-increasing-subsequence</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Dynamic Programming 1 chiều; Binary Search</td></tr>
+    <tr><td>Skills learned</td><td>DP "kết thúc tại i"; Patience Sorting; Binary Search trên mảng tail; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ n ≤ 2500, −10⁴ ≤ nums[i] ≤ 10⁴). <strong>Output:</strong> int — độ dài dãy con tăng dần <em>chặt</em> dài nhất (không cần liệt kê dãy đó). <strong>Constraints:</strong> "subsequence" nghĩa là chọn các phần tử theo đúng thứ tự gốc nhưng KHÔNG cần liên tục; "increasing" nghĩa là tăng chặt (nums[i] &lt; nums[j] với i &lt; j trong dãy).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[10,9,2,5,3,7,101,18]</td><td>4</td></tr>
+      <tr><td>normal</td><td>[0,1,0,3,2,3]</td><td>4</td></tr>
+      <tr><td>duplicates</td><td>[7,7,7,7]</td><td>1</td></tr>
+      <tr><td>single</td><td>[42]</td><td>1</td></tr>
+      <tr><td>boundary</td><td>2500 phần tử tăng dần</td><td>2500</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một mảng nguyên <code>nums</code> độ dài n, hãy tìm <strong>độ dài</strong> lớn nhất của một <em>dãy con tăng dần</em>. Dãy con (subsequence) được tạo bằng cách lấy một số phần tử của mảng theo đúng thứ tự gốc, nhưng <strong>không bắt buộc liên tiếp</strong> — ví dụ từ [10,9,2,5,3,7,101,18] ta có thể lấy các phần tử ở vị trí 2,4,5,6 (giá trị 2,3,7,101) thành dãy [2,3,7,101] vì chúng tăng dần và giữ đúng thứ tự.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums, n ≥ 1, giá trị có thể âm và có thể trùng nhau.</li>
+    <li><strong>Output:</strong> một số nguyên — độ dài; KHÔNG cần trả về dãy con đó.</li>
+    <li><strong>Constraints:</strong> n ≤ 2500 (vừa sức O(n²), "quá chậm" với O(2ⁿ)); nums[i] ∈ [−10⁴, 10⁴] — số âm bình thường, đừng giả định không âm.</li>
+    <li><strong>Edge cases:</strong> n = 1 (đáp án luôn 1); toàn mảng bằng nhau ([7,7,7] → 1, vì tăng <em>chặt</em>); mảng giảm dần ([5,4,3,2,1] → 1); mảng tăng dần hoàn toàn (đáp án = n); có số âm trộn số dương.</li>
+    <li><strong>Điều khiến bài khó:</strong> "dãy con" có 2ⁿ tập con khác nhau — liệt kê là không khả thi; và dãy con tăng dần không cần liên tục nên kỹ thuật Sliding Window/Two Pointers quen thuộc không áp dụng trực tiếp. Cái khó thật sự là tìm được cách đếm <em>không xét lại</em> mọi tập con.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [0,1,0,3,2,3] → dãy [0,1,2,3] có độ dài 4 (lấy vị trí 0,1,4,5; bỏ phần tử 0 ở vị trí 2) → đáp án 4. nums = [7,7,7,7] → mọi dãy con có phần tử bằng nhau nên không tăng chặt → đáp án 1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu bạn biết <strong>độ dài dãy con tăng dần dài nhất kết thúc CHÍNH TẠI vị trí i</strong> (gọi là f(i)), bạn có thể lấy đáp án cuối cùng bằng cách nào?</li>
+    <li>Để tính f(i), mọi phần tử đứng trước i có vai trò gì — bạn cần quét <em>tất cả</em> chúng, hay chỉ cần biết điều gì đó về chúng?</li>
+    <li>Với các dãy tăng dần khác nhau, dãy nào "mắc nợ" nhất với phần tử tiếp theo — dãy kết thúc bằng giá trị lớn hay giá trị nhỏ? Vì sao?</li>
+    <li>Nếu với mỗi độ dài L bạn chỉ giữ đúng MỘT đại diện (dãy kết thúc bằng giá trị nhỏ nhất), tập giá trị đó có tính chất gì, và tính chất đó cho phép tra cứu bằng thuật toán nào?</li>
+    <li>Bạn chứng minh được như thế nào rằng việc "ném đi" các dãy không phải đại diện không làm mất đáp án?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi về "dãy con" + "tăng/giảm" + chỉ cần <em>độ dài</em> → nghi ngờ <strong>Dynamic Programming</strong> với trạng thái gắn với vị trí. Dấu hiệu nhận DP 1 chiều kinh điển: đáp án tại i phụ thuộc các câu trả lời tại j &lt; i. Dấu hiệu nhận ra bước nhảy O(n²) → O(n log n): bạn thấy mình quét lặp lại một dải j &lt; i chỉ để tìm "cái tốt nhất đủ điều kiện" — đó là bài toán <em>tra cứu min/max trong dải</em>, ứng viên Binary Search nếu cấu trúc tra cứu có thứ tự.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa trạng thái theo "nơi kết thúc": f(i) = độ dài dãy con tăng dần dài nhất <em>kết thúc đúng tại nums[i]</em> (nums[i] bắt buộc nằm trong dãy). Khi đó đáp án cuối cùng là gì? Và để nums[i] được nối vào, nó phải nối sau phần tử nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với f(i): nums[i] có thể tự đứng một mình (f(i) ≥ 1), hoặc nối sau bất kỳ j &lt; i nào có nums[j] &lt; nums[i], khi đó f(i) = f(j) + 1. Lấy max qua tất cả j như vậy → mỗi f(i) mất O(i), tổng O(n²). Bạn đã có lời giải đúng ở đây — giờ hãy tự hỏi: vòng trong j thực sự đang tìm cái gì, và bạn có thể "trả lời trước" câu hỏi đó không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với mỗi độ dài L, giữ một đại diện duy nhất: dãy tăng dần độ dài L có <em>giá trị kết thúc nhỏ nhất</em> trong các phần tử đã xét — kết thúc càng nhỏ thì càng dễ được nối tiếp bởi phần tử sau. Chứng minh được các đại diện này có giá trị tăng dần theo L → mảng đại diện luôn tăng chặt → với phần tử mới, chỉ cần Binary Search tìm chỗ chèn (đầu tiên ≥ x). Đây chính là Patience Sorting.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát thẳng từ định nghĩa — "dãy con" = chọn hoặc bỏ từng phần tử. Với mỗi phần tử nums[i] bạn có hai lựa chọn: bỏ nó, hoặc lấy nó (nếu lấy thì phải lớn hơn phần tử cuối cùng đã chọn). Đi hết mảng là bạn đã lần qua <em>mọi</em> tập con hợp lệ; giữ lại độ dài lớn nhất. Đây là cách nghĩ ra được ngay mà không cần kỹ thuật nào — và đó chính là lý do nó là brute force.</p>
+  <p><strong>Các bước:</strong> (1) dfs(i, prev) duyệt vị trí i với "giá trị phần tử cuối cùng đã chọn" = prev; (2) nhánh bỏ nums[i] → dfs(i+1, prev); (3) nếu nums[i] &gt; prev thì nhánh lấy → 1 + dfs(i+1, nums[i]); (4) trả max của hai nhánh; (5) hết mảng → trả 0 (dãy rỗng).</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  return DFS(0, -∞)   // chưa chọn phần tử nào
+
+DFS(i, prev):
+  if i == n: return 0
+  skip = DFS(i+1, prev)              // bỏ nums[i]
+  take = 0
+  if nums[i] &gt; prev:                 // giữ được tính tăng chặt
+    take = 1 + DFS(i+1, nums[i])     // lấy nums[i]
+  return max(skip, take)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: duyệt MỌI tập con bằng đệ quy chọn/bỏ.
+    // prev = giá trị phần tử cuối cùng đã chọn (Integer.MIN_VALUE = chưa chọn gì).
+    public int lengthOfLIS(int[] nums) {
+        return dfs(nums, 0, Integer.MIN_VALUE);
+    }
+
+    // Trả về độ dài LIS dài nhất có thể đạt được khi xét từ vị trí i,
+    // với ràng buộc mọi phần tử đã chọn phải &lt; prev.
+    private int dfs(int[] nums, int i, int prev) {
+        if (i == nums.length) {
+            return 0; // hết mảng: dãy hiện tại (đã được tính qua các lần take) đóng lại
+        }
+        // Nhánh 1: bỏ nums[i], trạng thái không đổi
+        int skip = dfs(nums, i + 1, prev);
+        // Nhánh 2: lấy nums[i] nếu vẫn tăng chặt so với phần tử cuối đã chọn
+        int take = 0;
+        if (nums[i] &gt; prev) {
+            take = 1 + dfs(nums, i + 1, nums[i]);
+        }
+        return Math.max(skip, take);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [2,1]: dfs(0, −∞) → bỏ 2: dfs(1,−∞) → bỏ 1: dfs(2,−∞)=0, lấy 1: 1+dfs(2,1)=1 → max=1; lấy 2: 1+dfs(1,2) → bỏ 1: 0, lấy 1 nhưng 1≯2 → 0 → max=1. Tổng: max(1,1) = <strong>1</strong> ✓ (các dãy con: [2], [1], [2,1] không tăng). Với nums = [2,7,1]: nhánh lấy 2 rồi lấy 7 cho 2 → đáp án 2 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2ⁿ) — mỗi vị trí có 2 nhánh chọn/bỏ, độ sâu n, tổng 2ⁿ lời gọi; không có gì ngăn việc xét lại. <strong>Space:</strong> O(n) cho chiều sâu stack đệ quy (không tính tham số).</p>
+  <p><strong>Ưu điểm:</strong> đúng với định nghĩa, ngắn, không cần sáng tạo gì. <strong>Nhược điểm:</strong> phình tổn — với n = 2500 (theo constraints) thì 2²⁵⁰⁰ là con số không tưởng; kể cả n = 40 cũng đã không chạy nổi. Phải bỏ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> O(2ⁿ) không phải vì có 2ⁿ <em>đáp án khác nhau thật sự</em>, mà vì cùng một "tình huống" bị xử lý lặp lại vô số lần. Hai nhánh khác nhau thường gặp nhau ở cùng cặp (i, prev) — hoặc chí ít, ở cùng câu hỏi "từ vị trí i với ràng buộc prev thì được bao nhiêu?". Cây đệ quy đốt thời gian để phát hiện ra các dãy con gần giống nhau.</p>
+  <p><strong>Bước 1 — lưu trung gian bằng trạng thái "kết thúc tại i":</strong> đổi góc nhìn. Thay vì hỏi "dãy con tốt nhất nhìn chung", hỏi f(i) = độ dài dãy con tăng dần dài nhất <em>kết thúc đúng tại nums[i]</em>. Khi đó: (a) f(i) ≥ 1 (dãy một phần tử); (b) nếu chọn j &lt; i với nums[j] &lt; nums[i] làm phần tử đứng trước cuối cùng, ta nối được f(j) + 1; (c) nên f(i) = max(1, max{f(j) + 1 : j &lt; i và nums[j] &lt; nums[i]}). Đáp án tổng = max f(i) qua mọi i. Vòng ngoài i tăng dần, mọi f(j) với j &lt; i đã biết → <strong>bottom-up DP O(n²)</strong>. Đây là lời giải ĐÚNG đầu tiên, hết điểm nghẽn 2ⁿ.</p>
+  <p><strong>Bước 2 — điểm nghẽn còn lại của O(n²):</strong> nhìn kỹ vòng trong: với mỗi i, bạn quét toàn bộ j &lt; i chỉ để trả lời một câu hỏi — "trong các nums[j] &lt; nums[i] với j &lt; i, f(j) lớn nhất là bao nhiêu?". Hai việc lặp lại: (1) mỗi cặp (i,j) bị so sánh đúng một lần → n²/2 phép so sánh; (2) bạn đang lưu f(0..i−1) <em>tất cả</em>, dù nhiều f(j) trong đó không bao giờ đóng góp vào đáp án.</p>
+  <p><strong>Bước 3 — chọn cái gì để lưu (thay vì lưu tất cả):</strong> tự hỏi: với mỗi độ dài L, trong các dãy tăng dần độ dài L đã xét, dãy nào "dễ được nối tiếp nhất"? Dãy có <em>giá trị kết thúc nhỏ nhất</em> — phần tử sau chỉ cần &gt; giá trị đó là nối được, và nhỏ nhất thì điều kiện dễ thỏa nhất. Vậy chỉ cần giữ tail[L] = giá trị kết thúc nhỏ nhất của mọi dãy tăng dần độ dài L+1 xét trên các phần tử đã xử lý. Giữ mỗi độ dài đúng một đại diện → kích thước tối đa = đáp án, chỉ O(n).</p>
+  <p><strong>Bước 4 — phát biểu invariant để khai thác cấu trúc:</strong> các tail[L] được giữ luôn <em>tăng chặt</em>: giả sử có L với tail[L] ≥ tail[L+1]. Theo định nghĩa tail, tồn tại dãy độ dài L+2 kết thúc tại tail[L+1]; cắt bỏ phần tử cuối của dãy đó ta được dãy độ dài L+1 kết thúc tại giá trị a &lt; tail[L+1] ≤ tail[L]. Nhưng tail[L] là giá trị kết thúc nhỏ nhất nhóm L+1 → tail[L] ≤ a &lt; tail[L+1] ≤ tail[L] → tail[L] &lt; tail[L], mâu thuẫn. Vậy tail luôn tăng chặt ⇒ tra cứu vị trí chèn cho phần tử mới bằng <strong>Binary Search</strong> O(log n).</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> 2ⁿ (liệt kê, tính lại) → nhận ra bài con trùng lặp và đổi trạng thái thành "kết thúc tại i" → O(n²) DP (đúng, nhưng quét lặp mọi cặp) → nhận ra chỉ cần "đại diện tốt nhất theo độ dài" → mảng tail tăng chặt → Binary Search chèn O(log n)/phần tử → <strong>O(n log n)</strong>. Không có bước nhảy cóc: mỗi bước chỉ trả lời đúng một điểm nghẽn của bước trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duy trì mảng <code>tail</code> trong đó <code>tail[k]</code> = giá trị kết thúc <em>nhỏ nhất</em> của mọi dãy con tăng dần độ dài k+1 xét trên các phần tử đã duyệt. <code>tail</code> luôn tăng chặt, nên với phần tử mới x ta Binary Search vị trí đầu tiên <code>tail[pos] ≥ x</code> và ghi x vào đó (đại diện mới tốt hơn cho độ dài pos+1); nếu không có (pos = size) thì x mở rộng được dãy dài nhất → size++.</p>
+  <p><strong>Key Observation:</strong> ta không cần toàn bộ tập dãy con — với mỗi độ dài, chỉ cần dãy "dễ mở rộng nhất" (kết thúc nhỏ nhất). Thay tail[pos] = x không bao giờ làm mất độ dài đạt được, vì mọi dãy độ dài pos+1 cũ kết thúc ≥ tail[pos] ≥ x đều vẫn tồn tại (nó không bị xóa khỏi mảng, chỉ bị thay đại diện), và dãy mới kết thúc tại x ≤ giá trị cũ nên hữu ích hơn cho tương lai.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  size = 0
+  for x in nums:                       // duyệt trái sang phải
+    // Binary Search: vị trí đầu tiên tail[pos] ≥ x  (0 ≤ pos ≤ size)
+    lo = 0, hi = size
+    while lo &lt; hi:
+      mid = (lo + hi) / 2
+      if tail[mid] &lt; x: lo = mid + 1
+      else: hi = mid
+    tail[lo] = x                       // chèn/ghi đè đại diện mới
+    if lo == size: size += 1           // x lớn hơn mọi tail → tăng độ dài lớn nhất
+  return size</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // O(n log n) — Patience Sorting: tail[k] = giá trị kết thúc nhỏ nhất
+    // của mọi dãy con tăng dần có độ dài k+1 (trên các phần tử đã duyệt).
+    public int lengthOfLIS(int[] nums) {
+        int[] tail = new int[nums.length];
+        int size = 0; // số phần tử có nghĩa trong tail = độ dài LIS lớn nhất hiện tại
+
+        for (int x : nums) {
+            // Tìm vị trí đầu tiên trong tail[0..size-1] có giá trị &gt;= x.
+            // Quy ước nhị phân tìm bên trái (lower_bound): [lo, hi) là vùng ứng viên.
+            int lo = 0, hi = size;
+            while (lo &lt; hi) {
+                int mid = lo + (hi - lo) / 2; // tránh tràn với giá trị lớn
+                if (tail[mid] &lt; x) {
+                    lo = mid + 1; // tail[mid] còn nhỏ hơn x → đáp án nằm bên phải
+                } else {
+                    hi = mid;     // tail[mid] ≥ x → có thể là đáp án, thu hẹp về trái
+                }
+            }
+            // lo = vị trí chèn: đầu tiên ≥ x, hoặc lo == size nếu x lớn hơn tất cả
+            tail[lo] = x;
+            if (lo == size) {
+                size++; // x mở rộng được dãy dài nhất → độ dài lớn nhất tăng 1
+            }
+            // Nếu lo &lt; size: ta chỉ thay đại diện — dãy cũ không bị mất,
+            // mà dãy kết thúc tại x ngắn/đứng tốt hơn cho các phần tử sau.
+        }
+        return size;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [10,9,2,5,3,7,101,18]:
+    <br>x=10 → tail=[], chèn ở 0 → tail=[10], size=1;
+    x=9 → đầu tiên ≥9 là vị trí 0 (10≥9) → tail=[9], size=1;
+    x=2 → vị trí 0 → tail=[2], size=1;
+    x=5 → tail[0]=2&lt;5, lo=1=size → tail=[2,5], size=2;
+    x=3 → 2&lt;3, 5≥3 → vị trí 1 → tail=[2,3], size=2;
+    x=7 → 2,3 &lt;7 → vị trí 2 → tail=[2,3,7], size=3;
+    x=101 → vị trí 3 → tail=[2,3,7,101], size=4;
+    x=18 → 2,3,7&lt;18, 101≥18 → vị trí 3 → tail=[2,3,7,18], size=4.
+    Trả <strong>4</strong> ✓ (một LIS: [2,3,7,18]).</p>
+  <p><strong>Edge cases:</strong> n = 1 → vòng chạy một lần, lo=0=size → size=1 ✓; toàn bằng nhau [7,7,7] → mọi x chèn vào vị trí 0 (tail[0]≥x) → size=1 ✓; giảm dần hoàn toàn → luôn ghi đè vị trí 0 → size=1 ✓; tăng dần hoàn toàn → luôn lo=size → size=n ✓; số âm (nums[i] = −10⁴) → so sánh &gt; bình thường, không có overflow (mid tính bằng lo+(hi−lo)/2); nums rỗng (ngoài constraints) → size=0, return 0 ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình 1 — dãy con [2,3,7,18] (xanh) là một LIS của mảng, các phần tử khác (xám) bị "bỏ qua" nhưng vẫn giữ đúng thứ tự:</p>
+  <svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mảng 10,9,2,5,3,7,101,18 với dãy con 2,3,7,18 được tô sáng">
+    <rect x="0" y="0" width="720" height="150" fill="transparent"></rect>
+    <g font-family="monospace" font-size="16" text-anchor="middle">
+      <!-- boxes -->
+      <rect x="20"  y="30" width="70" height="46" rx="6" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="100" y="30" width="70" height="46" rx="6" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="180" y="30" width="70" height="46" rx="6" fill="#1f6f4a" stroke="#34d399"></rect>
+      <rect x="260" y="30" width="70" height="46" rx="6" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="340" y="30" width="70" height="46" rx="6" fill="#1f6f4a" stroke="#34d399"></rect>
+      <rect x="420" y="30" width="70" height="46" rx="6" fill="#1f6f4a" stroke="#34d399"></rect>
+      <rect x="500" y="30" width="70" height="46" rx="6" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="580" y="30" width="70" height="46" rx="6" fill="#1f6f4a" stroke="#34d399"></rect>
+      <text x="55"  y="60" fill="#e5e7eb">10</text>
+      <text x="135" y="60" fill="#e5e7eb">9</text>
+      <text x="215" y="60" fill="#ffffff">2</text>
+      <text x="295" y="60" fill="#e5e7eb">5</text>
+      <text x="375" y="60" fill="#ffffff">3</text>
+      <text x="455" y="60" fill="#ffffff">7</text>
+      <text x="535" y="60" fill="#e5e7eb">101</text>
+      <text x="615" y="60" fill="#ffffff">18</text>
+      <!-- index labels -->
+      <g font-size="12" fill="#9ca3af">
+        <text x="55"  y="96">i=0</text>
+        <text x="135" y="96">i=1</text>
+        <text x="215" y="96">i=2</text>
+        <text x="295" y="96">i=3</text>
+        <text x="375" y="96">i=4</text>
+        <text x="455" y="96">i=5</text>
+        <text x="535" y="96">i=6</text>
+        <text x="615" y="96">i=7</text>
+      </g>
+      <text x="360" y="130" font-size="14" fill="#9ca3af">xanh = một LIS độ dài 4: [2, 3, 7, 18] — không cần liên tục</text>
+    </g>
+  </svg>
+  <p>Hình 2 — tiến trình mảng <code>tail</code> (chỉ lưu đại diện tốt nhất theo từng độ dài):</p>
+  <div class="viz" data-viz="array" data-values="10,9,2,5,3,7,101,18" data-cursors="i:0" data-highlight="0,1,2,3,4,5,6,7" data-caption="Input — duyệt trái sang phải, mỗi x một lần Binary Search"></div>
+  <table class="dryrun-table">
+    <tr><th>Sau x</th><th>tail (đại diện theo độ dài)</th><th>size</th><th>Ghi chú</th></tr>
+    <tr><td>10</td><td>[10]</td><td>1</td><td>chèn mới (lo = 0 = size)</td></tr>
+    <tr><td>9</td><td>[9]</td><td>1</td><td>thay thế 10 tại pos 0 — 9 dễ mở rộng hơn</td></tr>
+    <tr><td>2</td><td>[2]</td><td>1</td><td>thay thế tại pos 0</td></tr>
+    <tr><td>5</td><td>[2, 5]</td><td>2</td><td>lo = size → mở rộng</td></tr>
+    <tr><td>3</td><td>[2, 3]</td><td>2</td><td>thay 5 tại pos 1</td></tr>
+    <tr><td>7</td><td>[2, 3, 7]</td><td>3</td><td>mở rộng</td></tr>
+    <tr><td>101</td><td>[2, 3, 7, 101]</td><td>4</td><td>mở rộng</td></tr>
+    <tr><td>18</td><td>[2, 3, 7, 18]</td><td>4</td><td>thay 101 tại pos 3 — size không đổi</td></tr>
+  </table>
+  <p>Tính chất quan trọng thấy được bằng mắt: mỗi cột <code>tail</code> luôn tăng chặt từ trái sang phải — chính tính chất này (loop invariant) cho phép dùng Binary Search và là cơ sở của chứng minh ở mục I.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Brute (chọn/bỏ):</strong> Time O(2ⁿ) — mỗi vị trí 2 nhánh, tổng 2ⁿ lời gọi, không ghi nhớ nên tính lại; Space O(n) chiều sâu stack. Không khả thi với n = 2500.</li>
+    <li><strong>DP O(n²):</strong> Time O(n²) — vòng ngoài n lần, vòng trong tối đa i ≤ n lần, mỗi bước O(1) so sánh; Space O(n) cho mảng dp + O(1) biến phụ. Chạy được với n = 2500 (tổng phép so sánh = 0+1+…+2499 = n(n−1)/2 ≈ 3,1 triệu).</li>
+    <li><strong>Optimized O(n log n):</strong> Time O(n log n) — mỗi phần tử một Binary Search O(log n) trên dải kích thước ≤ n (tổng log 1 + log 2 + … ≤ n·log n); Space O(n) cho mảng tail (kích thước ≤ n, thường là chính độ dài LIS). Best case O(n): với mảng giảm dần hoặc toàn bằng nhau thì size gần như không tăng — mỗi Binary Search chạy trên tail kích thước 1 nên chỉ tốn O(1)/phần tử. Average/Worst O(n log n): worst đạt khi tăng dần, size tăng tới n và tổng log 1 + … + log n = Θ(n log n). (Tính chất tail tăng chặt là điều kiện để Binary Search áp dụng được; số bước mỗi lần tra cứu phụ thuộc kích thước tail hiện tại, không phải luôn đủ log n bước.)</li>
+    <li><strong>Tại sao không tốt hơn O(n log n) được nói đến:</strong> với mô hình "mỗi phần tử một lần tra cứu có thứ tự" thì log n mỗi phần tử là chuẩn; các kỹ thuật khác (Segment Tree trên dải giá trị đã rời-rạc-hóa) cũng cho O(n log n). Câu trả lời thường gặp ở phỏng vấn: O(n log n) là đích đến thực dụng cho n = 10⁵ trở xuống.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (chọn/bỏ)</th><th>DP O(n²)</th><th>Optimized (tail + Binary Search)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ)</td><td>O(n²)</td><td>O(n log n)</td></tr>
+    <tr><td>Space</td><td>O(n) (stack)</td><td>O(n) (dp[])</td><td>O(n) (tail[])</td></tr>
+    <tr><td>n = 2500</td><td>không tưởng</td><td>~3,1·10⁶ so sánh (n(n−1)/2) — chạy được</td><td>~2500·12 ≈ 3·10⁴ — rất nhanh</td></tr>
+    <tr><td>Tính chất khai thác</td><td>liệt kê mọi tập con</td><td>bài con trùng lặp → ghi nhớ</td><td>đại diện tốt nhất mỗi độ dài + tail tăng chặt</td></tr>
+    <tr><td>Khó nằm ở đâu</td><td>hiển nhiên nhưng chậm</td><td>định nghĩa trạng thái f(i)</td><td>chứng minh thay đại diện không mất đáp án</td></tr>
+  </table>
+  <p><strong>Đọc bảng:</strong> cả ba cùng trả một đáp án — khác biệt nằm ở <em>thông tin bị vứt đi</em>. Brute giữ tất cả đường đi; DP giữ một số cho mỗi vị trí; optimized chỉ giữ n "đại diện" — và chính việc vứt đi có chứng minh (mục I) là điểm sáng của bài.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (bảo toàn qua từng lần cập nhật mảng <code>tail</code>) — phù hợp vì thuật toán là một vòng lặp duy nhất với thao tác ghi đè có chủ đích. Chứng minh trên <code>size</code> phần tử có nghĩa <code>tail[0..size−1]</code> tại thời điểm sau khi xử lý xong i phần tử đầu tiên của nums.</p>
+  <p><strong>Invariant I:</strong></p>
+  <ul>
+    <li><strong>(a)</strong> tail[0] &lt; tail[1] &lt; … &lt; tail[size−1] (tăng chặt);</li>
+    <li><strong>(b)</strong> với mỗi L ∈ [1, size], tồn tại một dãy con tăng dần độ dài L kết thúc đúng bằng tail[L−1], và tail[L−1] là <em>giá trị kết thúc nhỏ nhất</em> trong mọi dãy con tăng dần độ dài L hình thành từ các phần tử đã xử lý;</li>
+    <li><strong>(c)</strong> độ dài dãy con tăng dần lớn nhất trong các phần tử đã xử lý bằng đúng size.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> chưa xử lý phần tử nào → size = 0, (a) rỗng đúng (vô nghiệm), (b) rỗng đúng, (c) dãy rỗng có thể coi là độ dài 0 — hoặc trực tiếp: sau phần tử đầu sẽ có size = 1. Trạng thái đầu khớp định nghĩa.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng sau i phần tử, xét x = nums[i]. Gọi pos = vị trí đầu tiên trong [0, size) có tail[pos] ≥ x (nếu không có thì pos = size).
+      <br>• <em>Trường hợp pos = size:</em> x &gt; tail[size−1] (vì tất cả đều &lt; x). Theo (b), có dãy độ dài size kết thúc tại tail[size−1]; nối x vào được (x &gt; tail[size−1]) → có dãy độ dài size+1 kết thúc tại x. tail mới = x tại vị trí size, size++ → (a) vẫn tăng (x lớn hơn mọi phần tử trước). Về (b): theo (c), trước khi xử lý x thì dãy con tăng dần dài nhất trong các phần tử đã có chỉ bằng size — nên <em>chưa từng tồn tại</em> dãy độ dài size+1 nào chỉ dùng phần tử cũ; mọi dãy độ dài size+1 hình thành sau bước này bắt buộc chứa x, mà x là phần tử mới nhất nên luôn đứng cuối dãy → mọi dãy nhóm mới đều kết thúc đúng bằng x → x tự nó là kết thúc nhỏ nhất nhóm. Về (c): size mới = size+1 bằng đúng độ dài dãy vừa dựng, và (c) của trạng thái cũ bảo đảm không có dãy cũ nào dài hơn size → size++ cho đúng đáp án mới.
+      <br>• <em>Trường hợp 0 ≤ pos &lt; size:</em> theo định nghĩa của Binary Search, tail[pos−1] &lt; x ≤ tail[pos] (với pos = 0 thì điều kiện bên trái không áp dụng). Ghi tail[pos] = x:
+      (a) — x &gt; tail[pos−1] (nếu pos &gt; 0) và x ≤ tail[pos] &lt; tail[pos+1] (nếu có) → giữ tăng chặt;
+      (b) — nhóm độ dài pos+1: dãy mới kết thúc tại x tồn tại — nếu pos ≥ 1 thì theo (b) có dãy độ dài pos kết thúc tại tail[pos−1] &lt; x, nối x vào; nếu pos = 0 thì chính [x] là dãy độ dài 1 kết thúc tại x. Mọi dãy nhóm này cũ kết thúc ≥ tail[pos] ≥ x nên tail[pos] mới = x vẫn là nhỏ nhất. Các nhóm khác không đổi;
+      (c) — size không đổi, và dãy dài nhất không bị mất: mọi dãy cũ vẫn tồn tại (chỉ thay "đại diện", không xóa dãy), đồng thời không có dãy mới nào dài hơn size (chỉ thay thế tại cùng độ dài) → size vẫn bằng đáp án.
+    </li>
+    <li><strong>Kết luận:</strong> sau khi xử lý toàn bộ n phần tử, theo (c) size = độ dài dãy con tăng dần dài nhất của cả mảng. Thuật toán <code>return size</code> đúng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Nhầm subsequence với substring (bắt buộc liên tục):</strong> nhiều bạn viết Sliding Window coi như dãy phải liền kề → với [10,9,2,5,3,7,101,18] trả lời sai (dãy tăng liền kề dài nhất chỉ là [2,5] hay [7,101]… độ dài 2–3 thay vì 4). Nguyên nhân: từ "subsequence" bị đọc lướt thành "subarray". Luôn kiểm tra: đề có cho phép <em>bỏ qua</em> phần tử không?</li>
+    <li><strong>Khởi tạo dp[i] = 0 thay vì 1 (với phương án DP O(n²)):</strong> mỗi phần tử tự nó là một dãy con tăng dần độ dài 1 — nếu bắt đầu từ 0 và chỉ cộng khi tìm được j phù hợp, các mảng giảm dần hoàn toàn sẽ trả 0 (sai, phải là 1). Phải đặt dp[i] = 1 (hoặc Math.max với 1) ngay từ đầu.</li>
+    <li><strong>So sánh sai chiều hoặc dùng ≤:</strong> dãy <em>tăng chặt</em> yêu cầu nums[j] &lt; nums[i]. Dùng nums[j] ≤ nums[i] sẽ cho [7,7,7] đáp án 3 (sai, đúng là 1); dùng chiều ngược (nums[j] &gt; nums[i]) thì đếm dãy giảm dần. Test với mảng toàn phần tử bằng nhau để bắt lỗi này ngay.</li>
+    <li><strong>Binary Search sai biên (upper_bound thay lower_bound):</strong> với tail = [2,3,7] và x = 3, nếu tìm vị trí đầu tiên <em>lớn hơn</em> x (upper bound) ta chèn vào vị trí 2 → tail = [2,3,3] → mất tính tăng chặt và có thể đếm sai độ dài. Phải tìm đầu tiên <code>≥ x</code> (lower bound) — đúng như trong code. Mẹo kiểm chứng: với dãy toàn bằng nhau, mọi phần tử phải rơi về đúng một vị trí.</li>
+    <li><strong>Trả về tail.length thay vì size:</strong> tail được cấp phát độ dài n nhưng chỉ có size phần tử có nghĩa; trả tail.length luôn bằng n → sai với mọi input có LIS &lt; n. Phải theo dõi biến size (hoặc dùng ArrayList và .size()).</li>
+    <li><strong>Quên xử lý phần tử mới lớn hơn tất cả (pos = size):</strong> nếu chỉ có nhánh ghi đè mà không có nhánh size++ khi Binary Search trả về hết dải, thì mảng tăng dần hoàn toàn sẽ luôn trả 1. Ngược lại, ghi size++ cả khi pos &lt; size thì độ dài bị thổi phồng. Phải phân biệt rõ hai trường hợp.</li>
+    <li><strong>Giả định nums[i] ≥ 0:</strong> constraints cho phép nums[i] = −10⁴. Đặt "prev = 0" làm sentinel ban đầu trong brute sẽ loại nhầm dãy toàn số âm. Dùng Integer.MIN_VALUE (hoặc cờ "chưa chọn gì") cho an toàn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[10,9,2,5,3,7,101,18]</td><td>4</td><td>[2,3,7,18] hoặc [2,3,7,101]</td></tr>
+    <tr><td>Normal</td><td>[0,1,0,3,2,3]</td><td>4</td><td>[0,1,2,3]</td></tr>
+    <tr><td>Duplicates</td><td>[7,7,7,7]</td><td>1</td><td>tăng chặt → không lấy được 2 phần tử bằng nhau</td></tr>
+    <tr><td>Single element</td><td>[42]</td><td>1</td><td>n nhỏ nhất</td></tr>
+    <tr><td>Decreasing</td><td>[5,4,3,2,1]</td><td>1</td><td>mọi cặp sai điều kiện tăng</td></tr>
+    <tr><td>Increasing</td><td>[1,2,3,4,5]</td><td>5</td><td>đáp án = n</td></tr>
+    <tr><td>Negatives</td><td>[-3,-2,-1,0]</td><td>4</td><td>số âm vẫn tăng được</td></tr>
+    <tr><td>Mixed sign</td><td>[-2,11,-3,7,0]</td><td>2</td><td>các dãy dài nhất dạng [−2,11], [−2,7], [−3,7]… đều độ dài 2</td></tr>
+    <tr><td>Boundary</td><td>2500 phần tử tăng dần 1..2500</td><td>2500</td><td>kiểm tra không timeout, size = n</td></tr>
+    <tr><td>Boundary</td><td>2500 phần tử bằng nhau</td><td>1</td><td>kiểm tra nhánh ghi đè</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    static int[] range(int n, boolean asc) {
+        int[] a = new int[n];
+        for (int i = 0; i &lt; n; i++) a[i] = asc ? i + 1 : n - i;
+        return a;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — ví dụ chính thức của đề
+        check(s.lengthOfLIS(new int[]{10, 9, 2, 5, 3, 7, 101, 18}), 4, "example1");
+        check(s.lengthOfLIS(new int[]{0, 1, 0, 3, 2, 3}), 4, "example2");
+
+        // Duplicates — tăng chặt nên toàn bằng nhau → 1
+        check(s.lengthOfLIS(new int[]{7, 7, 7, 7}), 1, "duplicates");
+
+        // Single element
+        check(s.lengthOfLIS(new int[]{42}), 1, "single");
+
+        // Decreasing / increasing
+        check(s.lengthOfLIS(new int[]{5, 4, 3, 2, 1}), 1, "decreasing");
+        check(s.lengthOfLIS(new int[]{1, 2, 3, 4, 5}), 5, "increasing");
+
+        // Negatives &amp; mixed
+        check(s.lengthOfLIS(new int[]{-3, -2, -1, 0}), 4, "negatives");
+        check(s.lengthOfLIS(new int[]{-2, 11, -3, 7, 0}), 2, "mixed-sign");
+
+        // Two elements
+        check(s.lengthOfLIS(new int[]{2, 1}), 1, "two-dec");
+        check(s.lengthOfLIS(new int[]{1, 2}), 2, "two-asc");
+
+        // Large: n = 2500 tăng dần → 2500
+        check(s.lengthOfLIS(range(2500, true)), 2500, "large-asc");
+        // Large: n = 2500 giảm dần → 1
+        check(s.lengthOfLIS(range(2500, false)), 1, "large-desc");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Ghi chú:</strong> case "mixed-sign" [-2,11,-3,7,0] có đáp án <strong>2</strong> — các dãy tăng dài nhất dạng [−2,11], [−2,7], [−2,0], [−3,7], [−3,0] đều độ dài 2; kiểm tra kỹ để khỏi đoán mò khi tự viết test.</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về chính dãy con (không chỉ độ dài):</strong> — Hướng suy luận: với phương án DP O(n²), mỗi dp[i] ghi lại "cha" (vị trí j nối vào) rồi truy ngược từ argmax; với phương án tail, bạn có thể ghi lại cho mỗi (giá trị, vị trí) nó "thay thế" ai, rồi dựng ngược. Hỏi phỏng vấn viên: cho phép O(n) extra space không?</li>
+    <li><strong>Đếm TỔNG SỐ dãy con tăng dần dài nhất:</strong> — Hướng suy luận: ngoài dp[i] (độ dài kết thúc tại i), thêm cnt[i] (số dãy kết thúc tại i có độ dài dp[i]); khi tìm j nối vào, nếu dp[j]+1 &gt; dp[i] thì reset cnt, nếu bằng thì cộng dồn. Chú ý tránh đếm trùng dãy.</li>
+    <li><strong>Biến thể "tăng dần KHÔNG chặt" (≤ thay vì &lt;):</strong> — Hướng suy luận: thay đổi gì trong so sánh của DP? Trong Binary Search trên tail, bạn cần upper_bound (đầu tiên &gt; x) thay vì lower_bound — tự giải thích vì sao.</li>
+    <li><strong>Nếu n lên tới 10⁵ hay 10⁶ thì sao?</strong> — Hướng suy luận: O(n²) chết ngay, O(n log n) vẫn ổn; nếu giá trị bị giới hạn trong [1, 10⁵] có thể nghĩ tới cấu trúc nào tra cứu "max dp trong dải giá trị &lt; x" (Segment Tree / Fenwick Tree) — cùng đẳng cấp log n nhưng xử lý bài toán tổng quát hơn (ví dụ bài "Russian Doll Envelopes" 2D).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa trạng thái DP cho LIS kiểu "kết thúc tại i"?</div>
+    <div class="fc-back">f(i) = độ dài dãy con tăng dần dài nhất kết thúc ĐÚNG tại nums[i]. f(i) = 1 + max{f(j) : j &lt; i và nums[j] &lt; nums[i]} (hoặc 1 nếu không có j nào). Đáp án = max f(i).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao mảng tail trong O(n log n) luôn tăng chặt?</div>
+    <div class="fc-back">tail[k] là giá trị kết thúc NHỎ NHẤT của mọi dãy độ dài k+1. Nếu tail[k] ≥ tail[k+1] thì lấy dãy độ dài k+2 kết thúc tại tail[k+1], cắt bỏ phần tử cuối → dãy độ dài k+1 kết thúc tại a &lt; tail[k+1] ≤ tail[k]; tối tiểu cho tail[k] ≤ a → tail[k] ≤ a &lt; tail[k], mâu thuẫn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thao tác với phần tử x mới trong thuật toán patience sorting?</div>
+    <div class="fc-back">Binary Search lower_bound: tìm pos đầu tiên tail[pos] ≥ x; ghi tail[pos] = x; nếu pos = size (x lớn hơn tất cả) thì size++. Mỗi phần tử O(log n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute / DP / optimized của bài LIS?</div>
+    <div class="fc-back">Brute chọn/bỏ: O(2ⁿ) time, O(n) stack. DP O(n²) time, O(n) space. Optimized tail + Binary Search: O(n log n) time, O(n) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi test nhanh nhất để bắt lỗi Binary Search trong LIS?</div>
+    <div class="fc-back">Mảng toàn phần tử bằng nhau [7,7,7]: đáp án phải là 1. Nếu code trả &gt; 1 thì bạn đang dùng sai biên (upper bound) hoặc đếm nhầm size++.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với nums = [10,9,2,5,3,7,101,18], mảng tail sau khi xử lý xong toàn bộ có dạng nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[10, 9, 5, 7, 18, 101]</button>
+    <button type="button" class="quiz-option" data-opt="B">[2, 5, 7, 101, 18]</button>
+    <button type="button" class="quiz-option" data-opt="C">[2, 3, 7, 18]</button>
+    <button type="button" class="quiz-option" data-opt="D">[9, 5, 3, 18]</button>
+    <div class="quiz-explain">C đúng: tail luôn tăng chặt và chỉ chứa "đại diện nhỏ nhất" từng độ dài — sau x=18 thì 101 bị thay ở vị trí 3 → [2,3,7,18]. A sai (không tăng chặt). B sai vì độ dài phải đúng bằng size = 4 nhưng vị trí 1 phải là 3 (đại diện nhỏ nhất độ dài 2), không phải 5 — và [2,5,7,101,18] cũng không tăng chặt (101 &gt; 18). D sai: [9,5,3,18] không tăng chặt (9 &gt; 5) và không phải chuỗi đại diện nào thuật toán tạo ra (đúng phải là [2,3,7,18]).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Time complexity của lời giải optimized (tail + Binary Search)?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(2ⁿ)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n)</button>
+    <div class="quiz-explain">B đúng: mỗi phần tử một lần Binary Search O(log n) trên dải ≤ n → tổng O(n log n). O(n²) là phương án DP trung gian; O(2ⁿ) là brute; O(n) không đạt được vì mỗi phần tử phải tra có thứ tự.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. nums = [7,7,7,7]. Đáp án là bao nhiêu, và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — vì "increasing" là tăng CHẶT nên hai phần tử bằng nhau không nối được</button>
+    <button type="button" class="quiz-option" data-opt="B">4 — vì mọi phần tử đều cùng giá trị nên cả mảng là dãy con</button>
+    <button type="button" class="quiz-option" data-opt="C">0 — vì không có phần tử nào lớn hơn phần tử khác</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — vì lấy được hai phần tử bất kỳ</button>
+    <div class="quiz-explain">A đúng. Dãy con một phần tử luôn hợp lệ nên tối thiểu là 1 (C sai). Tăng chặt yêu cầu &lt; nghiêm ngặt nên không nối được phần tử bằng (B, D sai). Đây là test case kinh điển bắt lỗi dùng ≤.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Khi ghi tail[pos] = x với pos &lt; size (x thay thế một đại diện), điều nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Độ dài LIS lớn nhất bị giảm vì đại diện cũ bị xóa</button>
+    <button type="button" class="quiz-option" data-opt="B">size phải được tăng thêm 1</button>
+    <button type="button" class="quiz-option" data-opt="C">Mảng tail mất tính tăng chặt vì x có thể bằng tail[pos]</button>
+    <button type="button" class="quiz-option" data-opt="D">Không mất dãy nào — dãy cũ vẫn tồn tại trong input, ta chỉ thay "đại diện dễ mở rộng hơn" cho độ dài đó; size không đổi</button>
+    <div class="quiz-explain">D đúng — đây chính là nội dung nhánh bảo toàn của Loop Invariant: thay đại diện không xóa dãy thật, và x ≤ tail[pos] cũ nên hữu ích hơn cho tương lai. A sai (không mất dãy), B sai (chỉ size++ khi pos = size), C sai (x ≤ tail[pos] và &gt; tail[pos−1] nên giữ tăng chặt, kể cả khi x = tail[pos]).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Với phương án DP O(n²), trạng thái f(i) nên được định nghĩa thế nào để luôn đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">f(i) = độ dài dãy con tăng dần dài nhất trong nums[0..i] (không ràng buộc vị trí kết thúc)</button>
+    <button type="button" class="quiz-option" data-opt="B">f(i) = độ dài dãy con tăng dần dài nhất bắt buộc bắt đầu tại nums[i]</button>
+    <button type="button" class="quiz-option" data-opt="C">f(i) = độ dài dãy con tăng dần dài nhất kết thúc CHÍNH TẠI nums[i]</button>
+    <button type="button" class="quiz-option" data-opt="D">f(i) = số dãy con tăng dần kết thúc tại nums[i]</button>
+    <div class="quiz-explain">C đúng — chỉ trạng thái "kết thúc tại i" mới cho phép chuyển tiếp f(i) = max(f(j)+1) với nums[j] &lt; nums[i] một cách xác định. A (chỉ "trong tiền tố") không cho biết dãy dài nhất đó kết thúc ở đâu — nums[i] có nằm trong dãy hay không — nên không xác định được cách nối tiếp; B khó chuyển tiếp hơn (phải xét dãy sau); D đếm số lượng chứ không phải độ dài.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

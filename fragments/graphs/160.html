@@ -1,0 +1,687 @@
+<article class="lesson" id="lesson-160"
+  data-global-index="160"
+  data-topic-slug="graphs"
+  data-index-in-topic="18"
+  data-difficulty="Medium"
+  data-leetcode="721"
+  data-pattern="Union Find"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; HashMap; Array; Đồ thị vô hướng cơ bản"
+  data-skills="Union Find (DSU); Path compression; Union by rank; HashMap email→account; TreeSet sort + khử trùng">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Union Find</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/accounts-merge/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">160. Accounts Merge</h2>
+  <p class="lesson-summary">Gộp các tài khoản có email trùng nhau (kể cả gián tiếp qua nhiều tài khoản) thành từng nhóm, rồi xuất mỗi nhóm với email đã sắp xếp tăng dần — bài kinh điển của Union Find trên đồ thị ẩn.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Accounts Merge</td></tr>
+    <tr><td>LeetCode</td><td>#721</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Union Find (Disjoint Set Union) trên chỉ số account</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/accounts-merge/">leetcode.com/problems/accounts-merge</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; Array; Đồ thị vô hướng cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Union Find (DSU); Path compression; Union by rank; HashMap email→account; TreeSet (sort + khử trùng)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> bạn có danh sách <code>accounts</code>, mỗi phần tử <code>accounts[i] = [name, email1, email2, …]</code> — phần tử đầu là tên người, các phần tử còn lại là các email thuộc tài khoản đó. Hai tài khoản thuộc về cùng một người nếu chúng chia sẻ ít nhất một email; quan hệ này còn <em>lan truyền</em>: A chung email với B, B chung email với C thì A, B, C cùng một người. Hãy gộp mọi tài khoản cùng người thành một nhóm và trả về danh sách nhóm, mỗi nhóm là <code>[name, các email đã sắp xếp tăng dần]</code>. Thứ tự các nhóm trong kết quả không quan trọng.</p>
+    <p><strong>Input:</strong> <code>List&lt;List&lt;String&gt;&gt; accounts</code> — 1 ≤ accounts.length ≤ 1000; mỗi account có 2–10 phần tử (tên + 1..9 email); email có 1–30 ký tự, viết thường; tên gồm chữ cái tiếng Anh.</p>
+    <p><strong>Output:</strong> <code>List&lt;List&lt;String&gt;&gt;</code> đã gộp — mỗi nhóm có dạng <code>[name, email đã sort]</code>, email không trùng lặp.</p>
+    <p><strong>Constraints / lưu ý:</strong> hai account cùng <em>tên</em> chưa chắc cùng người; hai account khác tên mà chung email thì chắc chắn cùng người (mọi account của một người đều có chung tên). Mỗi account luôn có ít nhất 1 email.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; accountsMerge(List&lt;List&lt;String&gt;&gt; accounts) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>4 account (John ×3 + Mary), John0 và John1 chung johnsmith@mail.com</td><td>3 nhóm: John(3 email), Mary(1), John(1)</td></tr>
+      <tr><td>chain</td><td>John[a@x], John[a@x, b@x], John[b@x]</td><td>1 nhóm: John(a@x, b@x)</td></tr>
+      <tr><td>same name</td><td>John[a@x], John[b@x]</td><td>2 nhóm riêng (không chung email)</td></tr>
+      <tr><td>single</td><td>Mary[m@y]</td><td>1 nhóm: Mary(m@y)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Bạn nhận một danh sách tài khoản ngân hàng/mạng xã hội. Mỗi tài khoản gồm một <em>tên người</em> và một loạt <em>email</em> thuộc tài khoản đó. Hệ thống nghi ngờ có tài khoản trùng lặp: cùng một người đã đăng ký nhiều tài khoản bằng các email khác nhau. Quy tắc gộp: hai tài khoản thuộc cùng người nếu chúng có ít nhất một email giống nhau — và vì "cùng người" là quan hệ bắc cầu (A≈B, B≈C ⇒ A≈C), bạn phải gộp theo <em>thành phần liên thông</em>, không chỉ gộp từng cặp nhìn thấy trực tiếp. Sau khi gộp xong, mỗi nhóm xuất ra một dòng <code>[tên, danh sách email đã sắp xếp tăng dần]</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>List&lt;List&lt;String&gt;&gt;</code> — tối đa 1000 account, mỗi account 2–10 phần tử (name + 1..9 email), email tối đa 30 ký tự, viết thường.</li>
+    <li><strong>Output:</strong> danh sách nhóm đã gộp; email trong mỗi nhóm phải <strong>tăng dần</strong> và không trùng; thứ tự các nhóm tùy ý.</li>
+    <li><strong>Constraints:</strong> 1 ≤ accounts.length ≤ 1000; 2 ≤ accounts[i].length ≤ 10; 1 ≤ email.length ≤ 30; mọi account đều có ít nhất một email.</li>
+    <li><strong>Edge cases:</strong> đúng 1 account (không gộp gì); account chỉ có 1 email; email lặp ngay trong cùng một account (phải khử trùng); chuỗi gộp gián tiếp A–B–C; hai người cùng tên "John" nhưng không chung email (PHẢI để tách riêng); 1000 account cùng một email chung (tất cả thành 1 nhóm); email cùng xuất hiện ở nhiều account thuộc 2 nhóm khác nhau thì 2 nhóm đó thực ra là một.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) không được gộp theo <em>tên</em> — tên chỉ là nhãn, cùng tên có thể là hai người khác nhau; (2) quan hệ gộp <em>lan truyền</em> — xử lý từng cặp trực tiếp là chưa đủ, phải giữ lại "ai đã cùng nhóm với ai" qua nhiều bước; (3) output yêu cầu email sort + khử trùng, nên cấu trúc gom email phải hỗ trợ việc này.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (ví dụ mẫu của đề):</strong></p>
+  <ul>
+    <li><code>accounts = [John[johnsmith@mail.com, john_newyork@mail.com], John[johnsmith@mail.com, john00@mail.com], Mary[mary@mail.com], John[johnnybravo@mail.com]]</code></li>
+    <li>Account 0 và 1 chung <code>johnsmith@mail.com</code> → cùng người → gộp: <code>John[john00@mail.com, john_newyork@mail.com, johnsmith@mail.com]</code> (email đã sort).</li>
+    <li>Mary không chung email với ai → giữ riêng. John (johnnybravo) cũng không chung email với nhóm John kia dù cùng tên → giữ riêng. Kết quả 3 nhóm.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Hai account cùng tên có chắc thuộc cùng một người không — và điều gì mới là "chứng cứ" thật sự để kết luận hai account cùng người?</strong> Hãy nghĩ tại sao đề bài lại cảnh báo riêng về chuyện cùng tên.</li>
+    <li><strong>Quan hệ "chia sẻ ít nhất 1 email" có tính lan truyền không: A chung với B, B chung với C thì A và C thế nào?</strong> Bạn sẽ biểu diễn sự lan truyền này bằng cấu trúc gì để không phải kiểm tra lại mọi cặp?</li>
+    <li><strong>Khi duyệt account thứ i, nếu một email của i đã từng xuất hiện ở account p trước đó, bạn cần so sánh i với TẤT CẢ account trước, hay chỉ cần một thao tác với "chủ cũ" của email đó?</strong></li>
+    <li><strong>Sau khi biết các cặp phải gộp, làm sao trả lời nhanh "2 account này có cùng nhóm không" mà không phải chạy lại BFS/DFS mỗi lần?</strong></li>
+    <li><strong>Output yêu cầu email tăng dần — chỗ nào trong thuật toán bạn trả nợ việc sort này, và nó ảnh hưởng Big-O tổng ra sao?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "merge accounts/groups qua quan hệ chung", "cùng email ⇒ cùng người", "gộp nhóm lặp đi lặp lại theo quan hệ bắc cầu", đồng thời dữ liệu là chuỗi (email) làm khóa tra cứu → nghĩ ngay đến <strong>Union Find (DSU)</strong> hoặc DFS tìm thành phần liên thông trên "đồ thị ẩn" mà đỉnh là account. Các bài anh em trong topic: Number of Connected Components, Redundant Connection, Graph Valid Tree — cùng bộ find/union.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa quan hệ "đồng nhất": hai account liên quan nếu chung ít nhất 1 email, và liên quan có tính lan truyền (A≈B, B≈C ⇒ A≈C). Trước khi chọn thuật toán, thử vẽ 3 account A[a@x], B[a@x, b@x], C[b@x] — A và C không chung email trực tiếp, nhưng cuối cùng phải nằm cùng nhóm. Cấu trúc dữ liệu nào duy trì được "ai cùng nhóm với ai" khi bạn thêm từng account một?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thử nghĩ về "đồ thị ẩn": mỗi account là đỉnh; hai đỉnh có cạnh nếu chia sẻ email. Các account cùng nhóm chính là các đỉnh trong cùng một thành phần liên thông. Thay vì dựng toàn bộ đồ thị rồi DFS, hãy tự hỏi: khi xử lý account i và gặp email đã thấy ở account p, bạn chỉ cần "nối" i với p — nhưng nối xong làm sao cho i tự động cùng nhóm với mọi account mà p đã cùng nhóm từ trước?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đó chính là Union Find: duy trì mảng parent, <code>find(x)</code> trả về đại diện (root) của nhóm chứa x, <code>union(a, b)</code> gộp hai nhóm. Với mỗi email, nhớ "account đầu tiên sở hữu email đó" bằng HashMap; khi gặp lại email → union(account cũ, account hiện tại). Sau đó gom email theo root của từng account — TreeSet vừa khử trùng vừa tự sort, đúng yêu cầu output.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bám đúng định nghĩa đề bài theo cách thủ công nhất — "hai account chung email thì gộp". Ta duy trì một danh sách <em>nhóm</em> đã gộp; với mỗi account mới, quét <strong>mọi nhóm hiện có</strong>, so sánh từng email của account với từng email của nhóm (dùng <code>String.equals</code>). Nếu trùng với nhiều nhóm thì gộp tất cả các nhóm đó lại (vì quan hệ lan truyền), rồi gộp account vào. Nếu không nhóm nào trùng → tạo nhóm mới. Đây là cách nghĩ "định nghĩa → quét → gộp", chưa cần đồ thị hay thuật toán nào.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề bài cho quan hệ "chung email ⇒ gộp" — phản xạ đầu tiên là với mỗi account, so sánh nó với mọi thứ đã có. Không cần Union Find để <em>hiểu</em> đề, chỉ cần hai vòng lặp lồng nhau và một hàm kiểm tra trùng email.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo danh sách nhóm rỗng; (2) với mỗi account: tìm tập <code>hits</code> = mọi nhóm chia sẻ ≥1 email với account; (3) nếu <code>hits</code> rỗng → thêm account như một nhóm mới; (4) nếu không: chọn <code>hits[0]</code> làm nhóm đích, gộp vào nó mọi email của các nhóm còn lại trong <code>hits</code> rồi xóa chúng, và gộp cả email của account vào nhóm đích; (5) sau khi xử lý hết account, sort + khử trùng email trong từng nhóm rồi ghép name lên đầu (email lặp ngay trong cùng account phải về đúng 1 phần tử ở output).</p>
+  <pre class="pseudo"><code>BRUTE(accounts):
+  groups = []                      // mỗi nhóm: [name, email...]
+  for account in accounts:
+    hits = []                      // nhóm trùng email với account
+    for g in groups:
+      if sharesEmail(g, account): hits.append(g)
+    if hits is empty:
+      groups.append(copy(account))
+      continue
+    target = hits[0]
+    for other in hits[1:]:
+      for e in other.emails:
+        if e not in target: target.add(e)
+      remove other from groups
+    for e in account.emails:
+      if e not in target: target.add(e)
+  for g in groups:
+    sort + dedup g.emails          // output: tăng dần, không trùng
+  return groups</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: với mỗi account, quét MỌI nhóm đã có và so sánh từng email (String.equals).
+// Gộp mọi nhóm trùng vào nhóm đầu tiên khớp. Dễ nghĩ, dễ đúng — nhưng so sánh lặp lại rất nhiều.
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; accountsMerge(List&lt;List&lt;String&gt;&gt; accounts) {
+        List&lt;List&lt;String&gt;&gt; groups = new ArrayList&lt;&gt;(); // mỗi nhóm: [name, email1, email2, ...]
+        for (List&lt;String&gt; account : accounts) {
+            // Bước 1: tìm MỌI nhóm hiện có chia sẻ ít nhất 1 email với account này
+            List&lt;List&lt;String&gt;&gt; hits = new ArrayList&lt;&gt;();
+            for (List&lt;String&gt; g : groups) {
+                if (sharesEmail(g, account)) hits.add(g);
+            }
+            if (hits.isEmpty()) {
+                groups.add(new ArrayList&lt;&gt;(account)); // chưa nhóm nào trùng → tạo nhóm mới
+                continue;
+            }
+            // Bước 2: gộp các nhóm trùng (có thể nhiều — quan hệ lan truyền) vào nhóm đầu tiên
+            List&lt;String&gt; target = hits.get(0);
+            for (int k = 1; k &lt; hits.size(); k++) {
+                List&lt;String&gt; other = hits.get(k);
+                for (int e = 1; e &lt; other.size(); e++) {
+                    if (!containsEmail(target, other.get(e))) target.add(other.get(e));
+                }
+                groups.remove(other); // nhóm other đã nằm gọn trong target
+            }
+            // Bước 3: gộp chính account vào target
+            for (int e = 1; e &lt; account.size(); e++) {
+                if (!containsEmail(target, account.get(e))) target.add(account.get(e));
+            }
+        }
+        // Bước 4: mỗi nhóm xuất ra [name + email đã sort + khử trùng] (yêu cầu đề bài)
+        List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+        for (List&lt;String&gt; g : groups) {
+            List&lt;String&gt; merged = new ArrayList&lt;&gt;();
+            merged.add(g.get(0)); // name — phần tử đầu của nhóm
+            List&lt;String&gt; emails = new ArrayList&lt;&gt;(g.subList(1, g.size()));
+            Collections.sort(emails);
+            // Email có thể lặp ngay trong account khi tạo nhóm mới (copy nguyên xi)
+            // → sort xong bỏ bản sao kề nhau; các đường gộp khác đã chặn bằng containsEmail
+            List&lt;String&gt; uniq = new ArrayList&lt;&gt;();
+            for (String em : emails) {
+                if (uniq.isEmpty() || !uniq.get(uniq.size() - 1).equals(em)) uniq.add(em);
+            }
+            merged.addAll(uniq);
+            result.add(merged);
+        }
+        return result;
+    }
+
+    // Có email nào của account nằm trong group không? (phần tử 0 là name nên bắt đầu từ 1)
+    // Để public cho gọn — trong production có thể là private helper
+    public boolean sharesEmail(List&lt;String&gt; group, List&lt;String&gt; account) {
+        for (int i = 1; i &lt; account.size(); i++) {
+            if (containsEmail(group, account.get(i))) return true;
+        }
+        return false;
+    }
+
+    // Quét linear các email của group bằng String.equals
+    public boolean containsEmail(List&lt;String&gt; group, String email) {
+        for (int i = 1; i &lt; group.size(); i++) {
+            if (group.get(i).equals(email)) return true;
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với ví dụ đề (rút gọn email: Jms = johnsmith, Jny = john_newyork, J00 = john00, Mb = mary, Jb = johnnybravo):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Account xử lý</th><th>hits tìm được</th><th>Thao tác</th><th>groups sau đó</th></tr>
+    <tr><td>1</td><td>0: John[Jms, Jny]</td><td>[]</td><td>nhóm mới</td><td>G0=[John, Jms, Jny]</td></tr>
+    <tr><td>2</td><td>1: John[Jms, J00]</td><td>[G0] (Jms trùng)</td><td>gộp J00 vào G0</td><td>G0=[John, Jms, Jny, J00]</td></tr>
+    <tr><td>3</td><td>2: Mary[Mb]</td><td>[]</td><td>nhóm mới</td><td>G0, G1=[Mary, Mb]</td></tr>
+    <tr><td>4</td><td>3: John[Jb]</td><td>[] (Jb không ở nhóm nào)</td><td>nhóm mới — cùng tên G0 nhưng khác người</td><td>G0, G1, G2=[John, Jb]</td></tr>
+  </table>
+  <p>Sau sort email từng nhóm → kết quả 3 nhóm như expected. Lưu ý bước 4: <code>sharesEmail</code> chỉ trả true khi email thật sự trùng — tên "John" không tham gia so sánh, nên G2 tách khỏi G0 đúng như yêu cầu.</p>
+  <p><strong>Time Complexity:</strong> mỗi account mới quét mọi nhóm đã tích lũy, mỗi nhóm quét email của account × email của nhóm → trường hợp xấu <code>O(N·M·E)</code> với N = số account, M = email/account, E ≤ N·M = tổng email đã gom (tức ~<code>O(N²·M²)</code> phép so sánh chuỗi). Với N=1000, M=9: khoảng 81 triệu <code>String.equals</code>, mỗi chuỗi tới 30 ký tự — chậm và phình theo bình phương.</p>
+  <p><strong>Space Complexity:</strong> <code>O(E)</code> cho các nhóm tích lũy (mỗi email sống đúng một nhóm — invariant disjoint), cộng <code>O(M)</code> cho <code>hits</code>.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, xử lý được cả gộp chuỗi (vì mỗi lượt gộp <em>mọi</em> nhóm trùng), không cần nhớ thuật toán nào. <strong>Nhược điểm:</strong> mỗi email bị so sánh lại hàng loạt với email của nhóm khác — thông tin "email e đã thấy ở đâu" bị vứt đi rồi tìm lại từ đầu; đây chính là điểm nghẽn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> với mỗi account, ta so sánh email của nó với email của <em>mọi</em> nhóm — dù khi gặp email <code>e</code> đã thấy ở account <code>p</code>, ta đã có đủ căn cứ để gộp (chỉ cần nối <code>i</code> với <code>p</code>), không cần so sánh tiếp <code>e</code> với các email khác của các nhóm khác. Việc tra lại "nhóm nào chứa email này" bị lặp lại O(N·M) lần trong khi mỗi email chỉ cần tra một lần.</p>
+  <p><strong>Phép tính lặp lại:</strong> hai thứ bị lặp vô ích: (1) <code>containsEmail</code> quét linear email của nhóm — mỗi email của account mới quét lại toàn bộ email đã gom; (2) việc gộp list chép lại email của các nhóm trùng nhiều lần khi chain A–B–C. Cả hai đều xuất phát từ việc <em>không lưu chứng cứ trung gian</em>.</p>
+  <p><strong>Cách lưu trung gian:</strong> đổi góc nhìn — không cần so sánh account với account, mà so sánh <em>email với lịch sử xuất hiện</em>. Dùng <code>HashMap&lt;String, Integer&gt; emailToAcct</code>: với mỗi email, ghi lại <strong>account đầu tiên</strong> sở hữu nó. Khi duyệt account <code>i</code> và gặp email <code>e</code>:</p>
+  <ol>
+    <li><code>e</code> chưa có trong map → ghi <code>emailToAcct[e] = i</code> (chứng cứ mới, O(1) với HashMap, không so chuỗi với ai).</li>
+    <li><code>e</code> đã có, trỏ về account <code>p</code> → <code>p</code> và <code>i</code> chung email → <strong>union(p, i)</strong>. Không cần quét thêm: mọi so sánh khác với <code>e</code> đều đã được "tóm tắt" bằng giá trị <code>p</code>.</li>
+  </ol>
+  <p><strong>Nhưng union(p, i) đơn lẻ chưa đủ cho tính lan truyền:</strong> nếu <code>p</code> đã cùng nhóm với <code>q</code> từ trước (qua email khác), thì <code>i</code> phải tự động cùng nhóm <code>q</code> mà không cần gặp <code>q</code> lần nào. Ta cần một cấu trúc trả lời "cùng nhóm?" và duy trì nó khi thêm nút — đó chính là <strong>Union Find</strong>: <code>find(x)</code> trả về đại diện nhóm, <code>union(a, b)</code> gộp hai nhóm; sau mỗi lần union, bất kỳ cặp nào đi tới cùng root đều được coi là cùng nhóm. Quan hệ bắc cầu được xử lý <em>ngầm</em> qua việc chung root, không cần liệt kê trước mọi cặp.</p>
+  <p><strong>Chuỗi suy luận (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute quét lại email đã gom cho mỗi account → điểm nghẽn là tra cứu lặp và so chuỗi lặp.</li>
+    <li>Thay vì so account↔nhóm, lưu "email đã thấy ở account nào" bằng HashMap → mỗi email chỉ xử lý 1 lần, O(1) tra.</li>
+    <li>Gặp email đã thấy → kết luận trực tiếp "2 account cùng người" → union hai chỉ số account. Nhưng union từng cặp chưa lan truyền được quan hệ qua trung gian.</li>
+    <li>Dùng Union Find (parent + find với path compression + union with rank) để mọi account cùng thành phần share chung một root — quan hệ bắc cầu tự động đúng.</li>
+    <li>Sau khi xử lý hết: với mỗi account, <code>find(root)</code> cho biết nhóm của nó; gom email của mọi account cùng root vào một <code>TreeSet</code> — TreeSet vừa khử trùng (email có thể lặp, có thể nằm ở 2 account cùng nhóm) vừa tự sắp xếp tăng dần, đúng yêu cầu output. Name lấy từ account root (đề bài đảm bảo mọi account cùng người có chung tên).</li>
+    <li>Việc sort là bắt buộc vì đề yêu cầu email tăng dần → Big-O tổng bị chi phối bởi <code>O(E log E)</code> sort, phần Union Find chỉ <code>O(E·α(N))</code> — gần như tuyến tính.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm, (1) <code>emailToAcct[e]</code> = account đầu tiên sở hữu <code>e</code> (chỉ ghi lần đầu, không ghi đè); (2) hai account có cùng root <code>find</code> ⟺ chúng nằm trong cùng thành phần của đồ thị "chung email" xét trên các account đã duyệt. Union Find giữ invariant (2) đúng sau mỗi lần union; HashMap giữ (1) đúng bằng <code>putIfAbsent</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> biến quan hệ "chung email" thành các thao tác <code>union</code> trên chỉ số account, dùng Union Find để duy trì "ai cùng nhóm"; cuối cùng gom email theo root và xuất ra (TreeSet tự sort + khử trùng).</p>
+  <p><strong>Key Observation:</strong> mỗi email chỉ cần được "ghi nhớ" <em>một lần</em> — lần gặp đầu tiên ghi chủ sở hữu, mọi lần gặp sau là tín hiệu <code>union(owner, current)</code>. Không cần so sánh chuỗi với nhóm nào cả; chuỗi chỉ được dùng làm <em>khóa</em> tra cứu HashMap. Tính bắc cầu của quan hệ do root của Union Find đảm nhiệm.</p>
+  <pre class="pseudo"><code>OPTIMIZED(accounts):
+  n = accounts.length
+  parent[0..n-1] = chính nó; rank = 0
+  emailToAcct = {} // email → account đầu tiên sở hữu
+  for i = 0 .. n-1:
+    for email in accounts[i].emails:
+      if email in emailToAcct:
+        union(emailToAcct[email], i)     // email chung → cùng người
+      else:
+        emailToAcct[email] = i           // ghi chủ sở hữu đầu tiên
+  merged = {} // root → TreeSet email
+  for i = 0 .. n-1:
+    root = find(i)
+    for email in accounts[i].emails:
+      merged[root].add(email)            // TreeSet: sort + khử trùng
+  result = []
+  for (root, emails) in merged:
+    result.append( [accounts[root].name] + sorted(emails) )
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// Optimized: Union Find (DSU) trên chỉ số account.
+// Email là "chứng cứ liên kết": lần đầu thấy ghi lại owner;
+// gặp lại nghĩa là 2 account cùng một người → union.
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; accountsMerge(List&lt;List&lt;String&gt;&gt; accounts) {
+        int n = accounts.size();
+        int[] parent = new int[n]; // UF: cha của mỗi account
+        int[] rank = new int[n];   // chiều cao cây (union by rank)
+        for (int i = 0; i &lt; n; i++) parent[i] = i; // mỗi account là 1 nhóm riêng
+
+        // email → chỉ số account ĐẦU TIÊN sở hữu email đó
+        Map&lt;String, Integer&gt; emailToAcct = new HashMap&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 1; j &lt; accounts.get(i).size(); j++) {
+                String email = accounts.get(i).get(j);
+                // putIfAbsent: trả về owner cũ nếu email đã thấy, null nếu mới
+                Integer first = emailToAcct.putIfAbsent(email, i);
+                if (first != null) {
+                    union(parent, rank, first, i); // email chung → 2 account cùng nhóm
+                }
+            }
+        }
+
+        // Gom email theo root của account; TreeSet: tự sort + khử trùng
+        Map&lt;Integer, TreeSet&lt;String&gt;&gt; merged = new HashMap&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            int root = find(parent, i);
+            for (int j = 1; j &lt; accounts.get(i).size(); j++) {
+                merged.computeIfAbsent(root, k -&gt; new TreeSet&lt;&gt;())
+                      .add(accounts.get(i).get(j));
+            }
+        }
+
+        // Ghép [name + email sort] cho từng nhóm
+        List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+        for (Map.Entry&lt;Integer, TreeSet&lt;String&gt;&gt; entry : merged.entrySet()) {
+            int root = entry.getKey();
+            List&lt;String&gt; account = new ArrayList&lt;&gt;();
+            // Đề bài đảm bảo mọi account cùng một người có chung name
+            account.add(accounts.get(root).get(0));
+            account.addAll(entry.getValue()); // TreeSet đã tăng dần
+            result.add(account);
+        }
+        return result;
+    }
+
+    // Find với path compression (path halving): node trên đường → trỏ gần root hơn
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]]; // gập 1 bước mỗi lần đi lên
+            x = parent[x];
+        }
+        return x;
+    }
+
+    // Union by rank: cây thấp gắn dưới cây cao → chiều cao gần như luôn O(log n)
+    private void union(int[] parent, int[] rank, int a, int b) {
+        int ra = find(parent, a), rb = find(parent, b);
+        if (ra == rb) return; // đã cùng nhóm — không làm gì
+        if (rank[ra] &lt; rank[rb]) {
+            parent[ra] = rb;
+        } else if (rank[ra] &gt; rank[rb]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++; // 2 cây cùng chiều cao → cao thêm 1 khi ghép
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ví dụ đề (Jms = johnsmith@mail.com, Jny = john_newyork@mail.com, J00 = john00@mail.com, Mb = mary@mail.com, Jb = johnnybravo@mail.com):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>i</th><th>Email xử lý</th><th>emailToAcct trước</th><th>Thao tác</th><th>parent[] sau</th></tr>
+    <tr><td>0</td><td>—</td><td>—</td><td>{}</td><td>khởi tạo</td><td>[0,1,2,3]</td></tr>
+    <tr><td>1</td><td>0</td><td>Jms</td><td>{}</td><td>mới → ghi Jms:0</td><td>[0,1,2,3]</td></tr>
+    <tr><td>2</td><td>0</td><td>Jny</td><td>{Jms:0}</td><td>mới → ghi Jny:0</td><td>[0,1,2,3]</td></tr>
+    <tr><td>3</td><td>1</td><td>Jms</td><td>{Jms:0, Jny:0}</td><td>first=0 → <strong>union(0,1)</strong>: rank bằng → parent[1]=0, rank[0]=1</td><td><strong>[0,0,2,3]</strong></td></tr>
+    <tr><td>4</td><td>1</td><td>J00</td><td>{…, J00 chưa}</td><td>mới → ghi J00:1</td><td>[0,0,2,3]</td></tr>
+    <tr><td>5</td><td>2</td><td>Mb</td><td>{…}</td><td>mới → ghi Mb:2 (không union)</td><td>[0,0,2,3]</td></tr>
+    <tr><td>6</td><td>3</td><td>Jb</td><td>{…}</td><td>mới → ghi Jb:3 (không union)</td><td>[0,0,2,3]</td></tr>
+    <tr><td>7</td><td>gom</td><td>—</td><td>—</td><td>root(0)=root(1)=0, root(2)=2, root(3)=3 → 3 TreeSet</td><td>—</td></tr>
+  </table>
+  <p>Kết quả: nhóm root 0 = {Jms, Jny, J00} sort → <code>[John, john00@mail.com, john_newyork@mail.com, johnsmith@mail.com]</code> ✓; nhóm 2 = <code>[Mary, mary@mail.com]</code>; nhóm 3 = <code>[John, johnnybravo@mail.com]</code> ✓ — 3 nhóm như expected, John cùng tên nhưng tách vì không union với ai.</p>
+  <p><strong>Edge cases:</strong> 1 account, 1 email → không union nào, 1 nhóm giữ nguyên; email lặp trong cùng account → <code>putIfAbsent</code> trả <code>i</code> chính nó → <code>union(i, i)</code> sớm return (ra == rb) → không hại gì, TreeSet vẫn khử trùng; chuỗi A–B–C → union(A,B) rồi union(B,C) → find(A) == find(C) nhờ chung root; 1000 account cùng 1 email chung → mọi account union vào cùng root, TreeSet chứa 1000+ email; account name khác nhau nhưng chung email — không xảy ra theo guarantee của đề, code vẫn an toàn vì name lấy từ root.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa "đồ thị ẩn" của ví dụ đề: 4 account là 4 đỉnh; mép xanh lá nối hai đỉnh chia sẻ ít nhất một email. Các nét đứt bao quanh = thành phần liên thông = nhóm cần gộp. Lưu ý ba "John" nằm rải rác ở ba nhóm khác nhau — name không nối ai cả, chỉ email mới nối.</p>
+  <svg viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Accounts Merge: 4 account và 3 thành phần sau khi gộp theo email chung">
+    <!-- Thành phần 1 -->
+    <rect x="10" y="34" width="640" height="146" rx="12" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="330" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#3b82f6">Thành phần 1 — UF root = account 0 (chung johnsmith@mail.com)</text>
+    <rect x="30" y="52" width="240" height="96" rx="8" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-width="2"/>
+    <text x="150" y="76" text-anchor="middle" font-size="14" font-weight="bold" fill="#3b82f6">Account 0 — John</text>
+    <text x="150" y="100" text-anchor="middle" font-size="11" fill="currentColor">johnsmith@mail.com</text>
+    <text x="150" y="120" text-anchor="middle" font-size="11" fill="currentColor">john_newyork@mail.com</text>
+    <text x="150" y="138" text-anchor="middle" font-size="10" fill="#3b82f6">index 0</text>
+    <rect x="390" y="52" width="240" height="96" rx="8" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-width="2"/>
+    <text x="510" y="76" text-anchor="middle" font-size="14" font-weight="bold" fill="#3b82f6">Account 1 — John</text>
+    <text x="510" y="100" text-anchor="middle" font-size="11" fill="currentColor">johnsmith@mail.com</text>
+    <text x="510" y="120" text-anchor="middle" font-size="11" fill="currentColor">john00@mail.com</text>
+    <text x="510" y="138" text-anchor="middle" font-size="10" fill="#3b82f6">index 1</text>
+    <line x1="270" y1="98" x2="390" y2="98" stroke="#22c55e" stroke-width="3"/>
+    <circle cx="330" cy="98" r="4" fill="#22c55e"/>
+    <text x="330" y="88" text-anchor="middle" font-size="9" fill="#22c55e">chung email</text>
+    <text x="330" y="172" text-anchor="middle" font-size="12" fill="currentColor">→ [John, john00@mail.com, john_newyork@mail.com, johnsmith@mail.com]</text>
+    <!-- Thành phần 2 -->
+    <rect x="10" y="204" width="310" height="132" rx="12" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="165" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#22c55e">Thành phần 2 — root = 2</text>
+    <rect x="30" y="218" width="270" height="76" rx="8" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="2"/>
+    <text x="165" y="244" text-anchor="middle" font-size="14" font-weight="bold" fill="#22c55e">Account 2 — Mary</text>
+    <text x="165" y="268" text-anchor="middle" font-size="11" fill="currentColor">mary@mail.com</text>
+    <text x="165" y="286" text-anchor="middle" font-size="10" fill="#22c55e">index 2</text>
+    <text x="165" y="324" text-anchor="middle" font-size="12" fill="currentColor">→ [Mary, mary@mail.com]</text>
+    <!-- Thành phần 3 -->
+    <rect x="340" y="204" width="310" height="132" rx="12" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="495" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#f59e0b">Thành phần 3 — root = 3</text>
+    <rect x="360" y="218" width="270" height="76" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+    <text x="495" y="244" text-anchor="middle" font-size="14" font-weight="bold" fill="#f59e0b">Account 3 — John</text>
+    <text x="495" y="268" text-anchor="middle" font-size="11" fill="currentColor">johnnybravo@mail.com</text>
+    <text x="495" y="286" text-anchor="middle" font-size="10" fill="#f59e0b">index 3</text>
+    <text x="495" y="324" text-anchor="middle" font-size="12" fill="currentColor">→ [John, johnnybravo@mail.com]</text>
+    <text x="10" y="360" font-size="11" fill="currentColor">Nét xanh lá: hai account chung ≥1 email → luôn cùng thành phần (kể cả gián tiếp). Ba "John" ở ba nhóm khác nhau — name KHÔNG phải căn cứ gộp.</text>
+    <text x="10" y="376" font-size="11" fill="currentColor">Union Find ghi nhớ: email johnsmith đã thấy ở account 0 → khi account 1 xuất hiện → union(0, 1). Các email khác chỉ ghi owner một lần.</text>
+  </svg>
+  <p><strong>Trạng thái Union Find sau khi quét hết email</strong> — mỗi vòng tròn là một account, mũi tên trỏ về parent; root (vòng đậm) là đại diện nhóm:</p>
+  <svg viewBox="0 0 560 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mảng parent của Union Find sau khi xử lý ví dụ">
+    <defs>
+      <marker id="arr160" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+        <path d="M0,0 L9,3.5 L0,7 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <text x="20" y="24" font-size="12" font-weight="bold" fill="currentColor">parent[] = [0, 0, 2, 3] · rank[] = [1, 0, 0, 0]</text>
+    <!-- node 1 → 0 -->
+    <circle cx="60" cy="85" r="24" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="60" y="91" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">0</text>
+    <text x="60" y="128" text-anchor="middle" fill="#3b82f6" font-size="10" font-weight="bold">root</text>
+    <circle cx="170" cy="85" r="24" fill="#3b82f6" fill-opacity="0.35" stroke="#3b82f6" stroke-width="2"/>
+    <text x="170" y="91" text-anchor="middle" fill="currentColor" font-size="15" font-weight="bold">1</text>
+    <line x1="144" y1="85" x2="89" y2="85" stroke="#64748b" stroke-width="2" marker-end="url(#arr160)"/>
+    <text x="117" y="76" text-anchor="middle" fill="currentColor" font-size="10">parent[1]=0</text>
+    <!-- node 2 -->
+    <circle cx="300" cy="85" r="24" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <text x="300" y="91" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">2</text>
+    <text x="300" y="128" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="bold">root (tự trỏ)</text>
+    <!-- node 3 -->
+    <circle cx="430" cy="85" r="24" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <text x="430" y="91" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">3</text>
+    <text x="430" y="128" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">root (tự trỏ)</text>
+    <text x="20" y="146" font-size="11" fill="currentColor">union(0,1) xảy ra nhờ email johnsmith thấy ở cả 2; account 2 và 3 không email chung với ai → tự thành nhóm.</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — cách gom email theo root và dựng output:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Account</th><th>find(root)</th><th>Email thêm vào TreeSet</th><th>TreeSet tại root sau đó</th></tr>
+    <tr><td>1</td><td>0 (John)</td><td>0</td><td>Jms, Jny</td><td>{Jms, Jny}</td></tr>
+    <tr><td>2</td><td>1 (John)</td><td>0 (đã union)</td><td>Jms (bị khử trùng), J00</td><td>{Jms, Jny, J00}</td></tr>
+    <tr><td>3</td><td>2 (Mary)</td><td>2</td><td>Mb</td><td>{Mb}</td></tr>
+    <tr><td>4</td><td>3 (John)</td><td>3</td><td>Jb</td><td>{Jb}</td></tr>
+    <tr><td>Xuất</td><td>—</td><td>—</td><td>TreeSet tự sort tăng dần + ghép name từ root</td><td>3 danh sách kết quả</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (brute):</strong> <code>O(N·M·E)</code> ≈ <code>O(N²·M²)</code> trường hợp xấu — mỗi account quét mọi nhóm, mỗi nhóm so <code>M</code> email của account với tới <code>E</code> email đã gom bằng <code>String.equals</code> (chuỗi tới 30 ký tự). Với N=1000, M=9 → ~81 triệu phép so chuỗi; cộng chi phí chép email mỗi lần gộp list. Lý do lớn: thông tin "email đã thấy ở đâu" bị quên và tìm lại mỗi lượt.</li>
+    <li><strong>Time (optimized):</strong> <code>O(E·α(N) + E log E)</code> — mỗi email xử lý đúng 1 lần: 1 <code>putIfAbsent</code> HashMap O(1) kỳ vọng, cộng tối đa 1 <code>union</code> với find/union có path compression + union by rank → amortized <code>O(α(N))</code> (inverse Ackermann, thực tế ≈ 4, coi như hằng số). Phần gom email vào TreeSet: mỗi <code>add</code> là <code>O(log</code> kích thước nhóm<code>)</code> → tổng <code>O(E log E)</code>. Sort là <em>bắt buộc</em> vì đề yêu cầu email tăng dần → chi phối Big-O.</li>
+    <li><strong>Space:</strong> brute <code>O(E)</code> cho các nhóm + <code>O(M)</code> tạm; optimized <code>O(N + E)</code> — parent/rank <code>O(N)</code>, HashMap ≤ <code>E</code> khóa, TreeSet gom ≤ <code>E</code> email, output cũng <code>O(E)</code> (bắt buộc).</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> gần bằng nhau — mọi trường hợp phải đọc hết email; khác biệt chỉ ở α(N) và kích thước từng nhóm khi sort. Không phụ thuộc cấu trúc dữ liệu input.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét nhóm, so chuỗi)</th><th>Optimized (Union Find + TreeSet)</th></tr>
+    <tr><td>Time</td><td>O(N·M·E) ≈ O(N²·M²) — email bị so lại nhiều lần</td><td>O(E·α(N) + E log E) — mỗi email xử lý 1 lần, sort chi phối</td></tr>
+    <tr><td>Space</td><td>O(E) danh sách nhóm</td><td>O(N + E) parent/map/TreeSet</td></tr>
+    <tr><td>Cơ chế gộp</td><td>so trực tiếp account ↔ mọi nhóm, gộp list nhiều lần</td><td>union chỉ số qua "email đã thấy ở đâu" (HashMap)</td></tr>
+    <tr><td>Quan hệ bắc cầu A–B–C</td><td>phải quét và gộp lại nhóm mỗi lượt trung gian</td><td>tự động qua chung root — find trả về cùng đại diện</td></tr>
+    <tr><td>Email sort + khử trùng</td><td>Collections.sort từng nhóm ở cuối</td><td>TreeSet trong lúc gom (sort + dedup trúng 1 chỗ)</td></tr>
+    <tr><td>Với N=1000, M=9, E=9000</td><td>~81 triệu String.equals</td><td>~9000 HashMap + ≤9000 union + sort 9000 phần tử</td></tr>
+    <tr><td>Mở rộng 10^5 account</td><td>không chạy nổi (O(N²))</td><td>vẫn ~O(E log E) — chỉ bị giới hạn bởi output</td></tr>
+  </table>
+  <p>Kết luận: bottleneck thật của brute không phải "chưa đủ cấu trúc dữ liệu đẹp" mà là <em>tra cứu lặp</em> — mỗi email phải được đối chiếu lại từ đầu. Việc lưu <code>email → account đầu tiên</code> biến "so sánh chuỗi với mọi thứ" thành "tra HashMap O(1)", còn Union Find biến "liệt kê mọi cặp phải gộp" thành "cùng root hay không". Đây là template chuẩn cho mọi bài "merge theo quan hệ chung, tính bắc cầu".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant (chứng minh quy nạp theo số account đã xử lý)</strong> — phù hợp vì thuật toán là vòng <code>for</code> duyệt từng account, tích lũy trạng thái Union Find và HashMap; không phải Greedy (không chọn lựa cục bộ tối ưu), không phải Optimal Substructure (không có bài toán con con cần lời giải tối ưu riêng). Bài anh em "Graph Valid Tree" cũng chứng minh theo hướng thành phần liên thông.</p>
+  <p><strong>Định nghĩa:</strong> với k ≥ 0, gọi <code>G_k</code> là đồ thị vô hướng gồm các đỉnh <code>0..k−1</code>, trong đó hai đỉnh có cạnh khi chia sẻ ít nhất 1 email (xét trong nguyên bộ account). Gọi <code>find_k(x)</code> là trạng thái Union Find <em>sau khi</em> xử lý xong account <code>k−1</code>.</p>
+  <p><strong>Invariant I(k):</strong> với mọi cặp <code>i, j &lt; k</code>: <code>find_k(i) = find_k(j)</code> ⟺ <code>i</code> và <code>j</code> nằm trong cùng thành phần liên thông của <code>G_k</code>. Ngoài ra: với mọi email <code>e</code> đã xuất hiện trong account <code>0..k−1</code>, <code>emailToAcct[e]</code> = chỉ số account đầu tiên (nhỏ nhất đã duyệt) sở hữu <code>e</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo (k = 0):</strong> không có cặp nào để xét (vô nghiệm đúng); map rỗng — điều kiện thứ hai cũng đúng. ⇒ I(0) đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I(k) đúng, chứng minh I(k+1). Xét account <code>k</code> với các email <code>e₁, e₂, …</code>:<br>
+      • Nếu <code>e</code> chưa có trong map: ta ghi <code>emailToAcct[e] = k</code> — đúng vì <code>k</code> là account đầu tiên (trong dãy đã duyệt) sở hữu <code>e</code> (các account trước không có <code>e</code>, nếu có thì map đã trỏ về chúng). Không có cạnh mới với tập <code>0..k−1</code> qua <code>e</code>.<br>
+      • Nếu <code>emailToAcct[e] = p</code> với <code>p &lt; k</code>: <code>p</code> sở hữu <code>e</code> và <code>k</code> cũng sở hữu <code>e</code> → trong <code>G_{k+1}</code> có cạnh <code>(p, k)</code>. Code gọi <code>union(p, k)</code> — <code>k</code> là đỉnh mới (các bước trước chỉ union chỉ số &lt; k nên <code>k</code> chưa từng nằm trong nhóm nào, tự thành nhóm riêng) và được gộp đúng vào thành phần chứa <code>p</code>. Với mọi <code>q &lt; k</code> khác cùng sở hữu <code>e</code>: <code>p</code> và <code>q</code> chia sẻ <code>e</code> → cạnh <code>(p, q) ∈ G_k</code> → theo I(k) đã cùng root từ trước, nên một lần <code>union(p, k)</code> là đủ đưa <code>k</code> vào đúng thành phần của tất cả họ (các cạnh mới <code>(q, k)</code> không cần union riêng). Với cặp <code>i, j &lt; k</code>: chúng chỉ thành cùng nhóm mới khi đường đi trong <code>G_{k+1}</code> đi qua đỉnh <code>k</code> (cạnh mới duy nhất liên quan <code>k</code> đều incident tới <code>k</code>) — khi đó cả hai thành phần được nối vào <code>k</code> qua các union ở bước này; các cặp đã cùng nhóm vẫn cùng nhóm (union không tách nhóm).<br>
+      • Kiểu chứng minh giống quy nạp: từ I(k) + việc xử lý đúng account <code>k</code> → I(k+1). ⇒ I được bảo toàn.</li>
+    <li><strong>Kết luận (k = n):</strong> mọi cặp account đều được <code>find</code> trả cùng root đúng khi và chỉ khi cùng thành phần liên thông của <code>G_n</code> (đồ thị đầy đủ). Bước gom email: mọi account cùng root đưa email vào chung một <code>TreeSet</code> — tập email của nhóm = đúng tập email của các account trong thành phần (TreeSet khử trùng). Name lấy từ <code>accounts[root]</code>: đề bài đảm bảo mọi account của cùng một người có chung name, và mỗi thành phần = đúng một người (định nghĩa "chung email ⇒ cùng người" với tính bắc cầu). TreeSet trả email tăng dần theo yêu cầu. Vậy output đúng. □</li>
+  </ul>
+  <p><strong>Phụ đề nhỏ (brute cũng đúng):</strong> invariant "mỗi email nằm trong đúng một nhóm tại mọi thời điểm" được bảo toàn vì khi tạo nhóm mới thì account không trùng email nào với nhóm hiện có; khi gộp thì mọi email của nhóm trùng được chuyển vào <code>target</code> rồi nhóm đó bị xóa — không email nào bị nhân bản ở hai nhóm. Nhờ đó việc gộp <em>mọi</em> nhóm trong <code>hits</code> mỗi lượt xử lý account là đủ để duy trì đúng thành phần (không bỏ sót chuỗi A–B–C).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Gộp theo NAME thay vì theo email:</strong> dùng <code>Map&lt;String, List&lt;String&gt;&gt;</code> key = tên rồi gộp mọi "John" vào một nhóm. Đề bài <em>cảnh báo</em> rõ: cùng tên chưa chắc cùng người — ví dụ "John[johnsmith…]" và "John[johnnybravo…]" phải tách riêng. Tên chỉ là nhãn output, không phải khóa gộp. Sai này cho kết quả gộp thừa, không bao giờ pass test cùng-tên-khác-người.</li>
+    <li><strong>Quên tính bắc cầu (chỉ gộp cặp trực tiếp):</strong> với A[a@x], B[a@x, b@x], C[b@x], nếu code chỉ gộp A–B khi thấy a@x rồi "xong", mà không duy trì quan hệ "B đã cùng nhóm với A" khi sau đó xử lý C (chỉ union C với B nhưng không biết A) → C và A bị tách sai. Brute phải gộp <em>mọi</em> nhóm trong <code>hits</code> mỗi lượt; optimized phải dùng Union Find để find(A) == find(C) sau hai lần union.</li>
+    <li><strong>Output email không sort / không khử trùng:</strong> đề bắt buộc email tăng dần và không trùng. Gom bằng <code>List</code> rồi quên <code>Collections.sort</code>, hoặc dùng <code>HashSet</code> rồi quên sort → sai output. Email cũng có thể lặp ngay trong một account (input không cấm) và lặp ở hai account cùng nhóm — cả hai đều phải về đúng 1 phần tử. Dùng <code>TreeSet</code> gom tại chỗ thì xử lý được cả hai, hoặc <code>List + sort + khử trùng</code> ở cuối.</li>
+    <li><strong>Dùng sai <code>putIfAbsent</code> (hoặc ghi đè owner):</strong> nếu viết <code>emailToAcct.put(email, i)</code> (ghi đè), thì owner cũ bị mất — <code>union</code> sẽ nối sai (chỉ nối với lần thấy gần nhất, có thể bỏ sót hoặc lệch nhóm); hoặc nếu <code>union</code> cả khi email mới thêm (không kiểm tra trả về null) thì <code>union(i, i)</code> tuy vô hại nhưng làm code rối, và với <code>put</code> sai thì mất chứng cứ. Đúng: chỉ <code>union</code> khi <code>putIfAbsent</code> trả về owner <em>cũ</em> khác null.</li>
+    <li><strong>Union sai / thiếu optimization của Union Find:</strong> ghi <code>parent[b] = a</code> thẳng mà không <code>find</code> root trước → hai node cùng nhóm có thể trỏ nhầm, nhóm không đóng lại; quên path compression thì chuỗi parent dài (worst case O(N) mỗi find, 1000 account×nhiều find vẫn chạy nhưng thành bài tập xấu); quên kiểm tra <code>ra == rb</code> thì rank tăng vô nghĩa. Luôn: <code>ra = find(a), rb = find(b); if (ra == rb) return;</code> rồi mới gắn cây theo rank.</li>
+    <li><strong>Lấy name sai khi dựng output:</strong> duyệt account theo thứ tự rồi ghép <code>accounts.get(i).get(0)</code> cho mọi email của account — nếu email của account 0 và 1 nằm cùng nhóm mà ghép name theo từng account riêng, có thể tạo nhiều dòng cùng một nhóm (phải gộp theo root). Name đúng: lấy <strong>một lần</strong> từ <code>accounts.get(root)</code> khi dựng dòng output cho nhóm root đó (đề đảm bảo mọi account cùng người cùng tên nên root nào cũng được).</li>
+    <li><strong>Bỏ qua account "không union với ai":</strong> chỉ duyệt các email đã từng thấy và quên account hoàn toàn độc lập (1 email duy nhất, không chung với ai) → nhóm đó biến mất khỏi output. Phải duyệt <em>tất cả</em> account ở bước gom (mỗi account đều có ≥1 email theo constraints, mọi account đều góp ít nhất một TreeSet).</li>
+    <li><strong>So sánh kết quả theo thứ tự outer list:</strong> khi tự test, dùng <code>equals</code> trực tiếp trên <code>List&lt;List&lt;String&gt;&gt;</code> rồi "fail" vì LeetCode cho phép thứ tự nhóm tùy ý. Khi kiểm thử phải chuẩn hóa (sort outer list, hoặc so sánh dạng set các dòng đã join) — như harness trong mục K.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (ví dụ đề)</td><td>4 account John×3 + Mary, John0↔John1 chung johnsmith</td><td>3 nhóm: John(3 email sort), Mary(1), John(1)</td><td>gộp 1 cặp, 2 nhóm tách</td></tr>
+    <tr><td>Single element</td><td>Mary[m@y.com]</td><td>[Mary, m@y.com]</td><td>1 account, không union nào</td></tr>
+    <tr><td>Chain (bắc cầu)</td><td>John[a@x], John[a@x, b@x], John[b@x]</td><td>1 nhóm: John(a@x, b@x)</td><td>account đầu và cuối không chung trực tiếp nhưng phải gộp</td></tr>
+    <tr><td>Same name, khác người</td><td>John[a@x.com], John[b@x.com]</td><td>2 nhóm riêng</td><td>cùng tên nhưng không chung email</td></tr>
+    <tr><td>Duplicates</td><td>John[a@x, a@x, b@x]</td><td>[John, a@x, b@x]</td><td>email lặp trong 1 account → khử trùng</td></tr>
+    <tr><td>2+1 (gộp một phần)</td><td>Alex[p,q], Alex[q,r], Bob[bob@y]</td><td>Alex(p,q,r) + Bob(bob@y)</td><td>1 nhóm 2 account, 1 nhóm riêng</td></tr>
+    <tr><td>Boundary (9 email/account)</td><td>1 account name + 9 email (độ dài tối đa theo constraints)</td><td>1 nhóm 9 email sort</td><td>accounts[i].length = 10 (max)</td></tr>
+    <tr><td>Large input</td><td>1000 account, 500 cặp (mỗi cặp chung 1 email) + 1 email riêng</td><td>500 nhóm, mỗi nhóm 3 email</td><td>kiểm tra không timeout, đúng số nhóm</td></tr>
+    <tr><td>Large — all shared</td><td>1000 account cùng 1 email chung (kèm email riêng)</td><td>1000+ email trong 1 nhóm</td><td>TreeSet sort đúng, không khuyết nhóm</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness này được extract_java ghép cùng block Solution optimized phía trên —
+// dùng chung import java.util.* của Solution, không import lại ở đây.
+class Harness {
+    // Chuẩn hóa để so sánh: outer list sort (thứ tự nhóm trong output KHÔNG quan trọng)
+    static String norm(List&lt;List&lt;String&gt;&gt; accounts) {
+        List&lt;String&gt; parts = new ArrayList&lt;&gt;();
+        for (List&lt;String&gt; a : accounts) parts.add(String.join("|", a));
+        Collections.sort(parts);
+        return String.join("#", parts);
+    }
+
+    static void check(List&lt;List&lt;String&gt;&gt; got, List&lt;List&lt;String&gt;&gt; want, String name) {
+        String g = norm(got), w = norm(want);
+        if (!g.equals(w)) {
+            throw new AssertionError(name + ":\n  got  " + g + "\n  want " + w);
+        }
+    }
+
+    static List&lt;String&gt; row(String... xs) {
+        return new ArrayList&lt;&gt;(Arrays.asList(xs));
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Ví dụ mẫu của đề bài
+        check(s.accountsMerge(Arrays.asList(
+            row("John", "johnsmith@mail.com", "john_newyork@mail.com"),
+            row("John", "johnsmith@mail.com", "john00@mail.com"),
+            row("Mary", "mary@mail.com"),
+            row("John", "johnnybravo@mail.com")
+        )), Arrays.asList(
+            row("John", "john00@mail.com", "john_newyork@mail.com", "johnsmith@mail.com"),
+            row("Mary", "mary@mail.com"),
+            row("John", "johnnybravo@mail.com")
+        ), "example");
+
+        // 2) Single account, 1 email
+        check(s.accountsMerge(Arrays.asList(
+            row("Mary", "m@y.com")
+        )), Arrays.asList(
+            row("Mary", "m@y.com")
+        ), "single");
+
+        // 3) Chuỗi bắc cầu: A chung với B qua a@x, B chung với C qua b@x
+        check(s.accountsMerge(Arrays.asList(
+            row("John", "a@x.com"),
+            row("John", "a@x.com", "b@x.com"),
+            row("John", "b@x.com")
+        )), Arrays.asList(
+            row("John", "a@x.com", "b@x.com")
+        ), "chain");
+
+        // 4) Cùng tên nhưng KHÔNG chung email → 2 người khác nhau
+        check(s.accountsMerge(Arrays.asList(
+            row("John", "a@x.com"),
+            row("John", "b@x.com")
+        )), Arrays.asList(
+            row("John", "a@x.com"),
+            row("John", "b@x.com")
+        ), "same-name-diff-person");
+
+        // 5) Email trùng trong cùng 1 account → khử trùng
+        check(s.accountsMerge(Arrays.asList(
+            row("John", "a@x.com", "a@x.com", "b@x.com")
+        )), Arrays.asList(
+            row("John", "a@x.com", "b@x.com")
+        ), "dup-email");
+
+        // 6) Gộp 2 account qua 1 email chung, còn 1 account tách riêng
+        check(s.accountsMerge(Arrays.asList(
+            row("Alex", "p@x.com", "q@x.com"),
+            row("Alex", "q@x.com", "r@x.com"),
+            row("Bob", "bob@y.com")
+        )), Arrays.asList(
+            row("Alex", "p@x.com", "q@x.com", "r@x.com"),
+            row("Bob", "bob@y.com")
+        ), "two-plus-one");
+
+        // 7) Large: 1000 account, 500 cặp — cặp k (2k, 2k+1) chung pair{k}@c.com
+        List&lt;List&lt;String&gt;&gt; big = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; 1000; i++) {
+            big.add(row("U" + (i / 2), "pair" + (i / 2) + "@c.com", "u" + i + "@u.com"));
+        }
+        List&lt;List&lt;String&gt;&gt; wantBig = new ArrayList&lt;&gt;();
+        for (int k = 0; k &lt; 500; k++) {
+            // sort: "pair..." &lt; "u..." vì 'p' &lt; 'u'; trong cặp, 2k và 2k+1 cùng số digits
+            wantBig.add(row("U" + k,
+                "pair" + k + "@c.com",
+                "u" + (2 * k) + "@u.com",
+                "u" + (2 * k + 1) + "@u.com"));
+        }
+        check(s.accountsMerge(big), wantBig, "large-pairs");
+
+        // 8) Large — 1000 account cùng 1 email chung → 1 nhóm với mọi email
+        List&lt;List&lt;String&gt;&gt; all = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; 1000; i++) {
+            all.add(row("All", "common@c.com", "e" + i + "@z.com"));
+        }
+        List&lt;String&gt; allEmails = new ArrayList&lt;&gt;();
+        allEmails.add("common@c.com");
+        for (int i = 0; i &lt; 1000; i++) allEmails.add("e" + i + "@z.com");
+        Collections.sort(allEmails); // sort theo đúng yêu cầu (lexicographic)
+        List&lt;String&gt; oneRow = new ArrayList&lt;&gt;();
+        oneRow.add("All");
+        oneRow.addAll(allEmails);
+        check(s.accountsMerge(all), Arrays.asList(oneRow), "all-shared");
+
+        // 9) Boundary: 1 account max 9 email (accounts[i].length = 10 gồm name)
+        List&lt;String&gt; maxRow = new ArrayList&lt;&gt;();
+        maxRow.add("Max");
+        for (int e = 0; e &lt; 9; e++) maxRow.add("e" + e + "@boundary-email-test.com");
+        List&lt;String&gt; sortedMax = new ArrayList&lt;&gt;(maxRow);
+        Collections.sort(sortedMax.subList(1, sortedMax.size()));
+        check(s.accountsMerge(Arrays.asList(maxRow)),
+            Arrays.asList(sortedMax), "max-emails-per-account");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p>Ghi chú: test 3 (chain) là quan trọng nhất — nó bắt lỗi "chỉ gộp cặp trực tiếp"; test 4 bắt lỗi "gộp theo tên"; test 5 bắt lỗi không khử trùng; test 7 và 8 kiểm tra quy mô 1000 account (constraints tối đa) — nếu bạn dùng brute O(N²·M²) thuần túy vẫn có thể chạy được với dữ liệu nhỏ, nhưng test 7 với 500 nhóm là nơi thấy rõ chi phí quét nhóm tích lũy.</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu output yêu cầu sắp xếp theo tên người rồi mới email (thứ tự outer list cũng cố định)?</strong> — Hướng suy luận: phần gộp không đổi; bạn chỉ cần sort danh sách kết quả theo key <code>(name, email đầu tiên)</code> sau khi dựng xong — O(g log g) với g = số nhóm. Câu hỏi phụ: nếu hai nhóm cùng tên thì so sánh tiếp bằng gì để ổn định?</li>
+    <li><strong>Nếu bỏ ràng buộc "email tăng dần" — bạn có thể bỏ TreeSet được không, và Big-O cải thiện bao nhiêu?</strong> — Hướng: thay TreeSet bằng ArrayList rồi gộp + sort một lần cuối, hoặc HashMap đếm… nhưng lưu ý email vẫn cần khử trùng; hãy cân bằng giữa "sort từng nhóm nhỏ" vs "sort một mảnh lớn" — tổng chi phí sort thực ra cùng O(E log E) ở trường hợp xấu, khác ở hằng số và việc dedup.</li>
+    <li><strong>Thay vì Union Find, bạn có DFS/BFS trên đồ thị email (hoặc account) được không? Khi nào chọn cách nào?</strong> — Hướng: dựng adjacency từ "account ↔ email" (mỗi account nối các email của nó), DFS từng connected component = đúng kết quả, cùng O(E). Union Find ngắn hơn, không đệ quy (an toàn với 10^5 node), và naturally hỗ trợ "thêm account mới rồi hỏi ngay" (online); DFS cần dựng lại đồ thị nếu dữ liệu đến stream.</li>
+    <li><strong>Nếu mỗi account có thể có 100k email và tổng email 10^7 — code hiện tại còn ổn không, bottleneck chuyển sang đâu?</strong> — Hướng: Union Find vẫn O(α); bottleneck là sort O(E log E) và bộ nhớ output. Phải nghĩ: sort theo từng nhóm rồi gộp, có tận dụng được email đã sort từ input không? (input không sort sẵn — nên vẫn phải trả tiền sort; đây là lý do Big-O bị chi phối bởi yêu cầu output.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài Accounts Merge / Union Find là gì?</div>
+    <div class="fc-back">Đề yêu cầu "merge/gộp nhóm" theo quan hệ chung (chung email, chung cạnh, chung vùng…) với tính bắc cầu A≈B, B≈C ⇒ A≈C; cần trả lời "cùng nhóm không" nhiều lần hoặc gom thành phần liên thông. Khóa tra cứu là chuỗi (email) → HashMap làm "chứng cứ", Union Find duy trì quan hệ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai bước chính của optimized solution (brute → optimized mất gì, được gì)?</div>
+    <div class="fc-back">Bước 1: thay so sánh email ↔ mọi nhóm bằng HashMap email→account đầu tiên; mỗi email xử lý 1 lần, gặp lại là union(owner, current). Bước 2: gom email theo find(root) vào TreeSet (sort + dedup), name lấy từ account root. Mất: chi phí sort O(E log E) — bắt buộc vì output yêu cầu. Được: bỏ O(N²·M²) so chuỗi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao union theo CHỈ SỐ account thay vì làm node bằng chuỗi email?</div>
+    <div class="fc-back">Chỉ số 0..n−1 dùng được mảng primitive (parent/rank) — O(1) thật sự, không boxing; find/union nhẹ. Email chỉ làm khóa HashMap để tìm "owner đầu tiên". Làm UF trên chuỗi email cũng đúng nhưng mỗi thao tác qua HashMap boxing, code dài hơn, và rank/size khó quản lý hơn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution và thứ tự các thành phần lớn nhất?</div>
+    <div class="fc-back">Time O(E·α(N) + E log E) — Union Find gần như tuyến tính, sort email (bắt buộc theo đề) chi phối. Space O(N + E) cho parent/map/TreeSet + output. So brute O(N·M·E) ≈ O(N²·M²) — với N=1000, M=9: ~81 triệu so chuỗi vs ~9000 thao tác + sort.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Name của nhóm output lấy từ đâu, và vì sao an toàn?</div>
+    <div class="fc-back">Lấy MỘT lần từ accounts.get(root).get(0) khi dựng dòng cho nhóm root. An toàn vì đề bài đảm bảo: hai account chung email ⇒ cùng người, và mọi account của cùng người chắc chắn có chung name. Không được gộp nhóm theo name (cùng tên chưa chắc cùng người).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong ví dụ đề, sau khi gộp, nhóm của John (gồm johnsmith + john_newyork + john00) có bao nhiêu email?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">5</button>
+    <div class="quiz-explain">John có 2 account chung johnsmith → gộp: johnsmith, john_newyork, john00 = 3 email. John thứ ba (johnnybravo) không chung email với ai nên tách thành nhóm riêng — câu này kiểm tra việc không gộp thừa theo tên. A sai vì quên 1 email của account 0; C và D đếm nhầm John tách hay cộng dồn cả nhóm khác.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điều kiện nào KHÔNG được dùng làm căn cứ để gộp hai account?</p>
+    <button type="button" class="quiz-option" data-opt="A">Hai account có chung ít nhất 1 email</button>
+    <button type="button" class="quiz-option" data-opt="B">A chung email với B, B chung email với C → A và C cùng nhóm</button>
+    <button type="button" class="quiz-option" data-opt="C">Hai account cùng họ tên "John"</button>
+    <button type="button" class="quiz-option" data-opt="D">Một email xuất hiện ở cả hai account</button>
+    <div class="quiz-explain">C đúng — cùng tên KHÔNG phải căn cứ: đề bài cảnh báo "cùng tên chưa chắc cùng người". A và D về bản chất cùng một điều kiện (chung email) — đúng. B là tính bắc cầu của quan hệ cùng người — đúng, và chính là lý do cần Union Find/DFS chứ không gộp từng cặp đơn thuần.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong optimized, <code>emailToAcct.putIfAbsent(email, i)</code> trả về giá trị khác <code>null</code> thì nên làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">union(owner cũ, i) — hai account chung email nên cùng nhóm</button>
+    <button type="button" class="quiz-option" data-opt="B">Ghi đè map bằng i để owner luôn là account gần nhất</button>
+    <button type="button" class="quiz-option" data-opt="C">Sort email rồi thêm vào danh sách kết quả</button>
+    <button type="button" class="quiz-option" data-opt="D">Bỏ qua — email đã thấy thì không cần xử lý</button>
+    <div class="quiz-explain">putIfAbsent trả về owner cũ khi email đã tồn tại → đó chính là bằng chứng hai account cùng người → union. B sai: ghi đè làm mất owner đầu tiên, các union sau nối sai (mất chứng cứ lịch sử). C không liên quan đến bước này (sort ở cuối). D sai: lần gặp thứ hai mới là lúc cần union — bỏ qua thì chain A–B–C không đóng lại.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Big-O của optimized solution bị chi phối chủ yếu bởi thành phần nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(N²·M²) — vẫn phải so email với mọi nhóm</button>
+    <button type="button" class="quiz-option" data-opt="B">O(N·M) — số lần union bằng tổng email</button>
+    <button type="button" class="quiz-option" data-opt="C">O(E·α(N)) — find/union là đắt nhất</button>
+    <button type="button" class="quiz-option" data-opt="D">O(E log E) — sort email cho output tăng dần</button>
+    <div class="quiz-explain">Union Find chỉ O(E·α(N)) với α ≈ 4 (gần như hằng số); phần sort trong TreeSet/list là O(E log E) và bị chi phối vì đề BẮT BUỘC email tăng dần — mọi lời giải đúng đều phải trả khoản này. A là của brute (đã bị loại). B là số union, nhỏ hơn sort (E log E &gt; E·α). C α(N) ≈ 4 nên không phải thành phần lớn nhất.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,526 @@
+<article class="lesson" id="lesson-157"
+  data-global-index="157"
+  data-topic-slug="graphs"
+  data-index-in-topic="15"
+  data-difficulty="Medium"
+  data-leetcode="1462"
+  data-pattern="Topological Sort"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Graph có hướng; BFS/DFS; Course Schedule I &amp; II (Topological Sort)"
+  data-skills="Transitive closure; Reachability propagation; Kahn's Topological Sort; Boolean matrix">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Topological Sort</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/course-schedule-iv/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">157. Course Schedule IV</h2>
+  <p class="lesson-summary">Cho danh sách tiên quyết của các khóa học và hàng loạt câu hỏi "u có phải tiên quyết của v không" — trả lời tất cả bằng cách tính trước bảng reachability theo thứ tự topo, thay vì đi tìm đường lại từ đầu cho từng câu hỏi.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Course Schedule IV</td></tr>
+    <tr><td>LeetCode</td><td>#1462</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Topological Sort + Transitive Closure (reachability)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/course-schedule-iv/">leetcode.com/problems/course-schedule-iv</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Graph có hướng; BFS/DFS; Course Schedule I &amp; II</td></tr>
+    <tr><td>Skills learned</td><td>Transitive closure; Reachability propagation; Kahn's Topological Sort; Boolean matrix</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> có <code>numCourses</code> khóa học đánh số 0..n-1. Mảng <code>prerequisites</code> gồm các cặp <code>[a, b]</code> nghĩa là <code>a</code> phải học <code>trước</code> <code>b</code> (a là tiên quyết của b). Với mỗi câu hỏi <code>[u, v]</code>, trả về <code>true</code> nếu <code>u</code> là tiên quyết của <code>v</code> — tức tồn tại đường đi từ <code>u</code> tới <code>v</code> trong đồ thị tiên quyết.</p>
+    <p><strong>Input:</strong> int numCourses (2 ≤ n ≤ 100), int[][] prerequisites (0 ≤ length ≤ n(n-1)/2, các cặp đôi một, a ≠ b), int[][] queries (1 ≤ length ≤ 10⁴, mỗi cặp 2 phần tử, u ≠ v). <strong>Output:</strong> boolean[] answer, answer[i] trả lời queries[i].</p>
+    <p><strong>Constraints:</strong> nhãn liên tục 0..n-1; tiên quyết không trùng; đồ thị tiên quyết là DAG (không có vòng — học tiên quyết không thể có vòng).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean[] checkIfPrerequisite(int numCourses, int[][] prerequisites, int[][] queries) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (đa hop)</td><td>n=4, pre=[[1,0],[2,1],[3,2]], q=[[3,0]]</td><td>[true]</td></tr>
+      <tr><td>không có đường</td><td>n=6, pre=[[3,0],[3,1],[4,1],[4,2],[5,3],[5,4]], q=[[0,4]]</td><td>[false]</td></tr>
+      <tr><td>no edges</td><td>n=2, pre=[], q=[[1,0],[0,1]]</td><td>[false, false]</td></tr>
+      <tr><td>single edge</td><td>n=2, pre=[[1,0]], q=[[1,0],[0,1]]</td><td>[true, false]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một kế hoạch học tập: <code>numCourses</code> khóa học đánh số 0 đến n-1, và danh sách <code>prerequisites</code> — mỗi phần tử <code>prerequisites[i] = [a, b]</code> đọc là "muốn học <code>b</code> thì phải học <code>a</code> trước" (a là tiên quyết của b). Diễn sang ngôn ngữ đồ thị: đây là một <strong>đồ thị có hướng</strong>, mỗi cặp là một cạnh <code>a → b</code> (hướng của cạnh trỏ từ tiên quyết sang khóa học bị phụ thuộc).</p>
+  <p>Yêu cầu: với mỗi câu hỏi <code>queries[i] = [u, v]</code>, trả về <code>true</code> nếu <code>u</code> là tiên quyết (trực tiếp hoặc gián tiếp) của <code>v</code>. Điều này đúng khi và chỉ khi tồn tại <strong>đường đi có hướng từ u tới v</strong>. Một chuỗi tiên quyết dài <code>u → x → y → v</code> cũng cho <code>true</code>, vì học u kéo theo việc học x, y trước v.</p>
+  <ul>
+    <li><strong>Input:</strong> số nguyên n, mảng 2 chiều prerequisites, mảng 2 chiều queries — cả hai mảng có thể rỗng.</li>
+    <li><strong>Output:</strong> mảng boolean cùng độ dài queries; KHÔNG sửa input.</li>
+    <li><strong>Constraints:</strong> n ≤ 100 (nhỏ!), nhưng queries.length có thể tới 10⁴ — chênh lệch này chính là chìa khóa tối ưu; prerequisites ≤ n(n-1)/2 cạnh, các cặp đôi một.</li>
+    <li><strong>Edge cases:</strong> không có tiên quyết nào (pre = rỗng → mọi query false, vì u ≠ v nên không bao giờ có đường tự); chuỗi dài n đỉnh (đường đi đa hop); "hỏi ngược chiều" — có u → v nhưng query hỏi v → u (false); n = 2 nhỏ nhất; 2 query đối xứng [[u,v],[v,u]] KHÔNG BAO GIỜ cùng true (DAG không cho phép có đường cả hai chiều) — đúng một true khi tồn tại đường một chiều, cả hai false khi hai đỉnh không nối nhau.</li>
+    <li><strong>Điều khiến bài khó:</strong> kỹ thuật BFS/DFS bạn đã biết, nhưng số câu hỏi lớn hơn số đỉnh rất nhiều — khó nằm ở việc nhận ra đại lượng cần trả lời là <em>tính chất của đồ thị</em>, không phải tính chất của từng query, nên phải tính một lần dùng cho tất cả.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> n = 4, prerequisites = [[1,0],[2,1],[3,2]] (cạnh 3→2→1→0: 3 trước 2 trước 1 trước 0). Query [3,0]: từ 3 đi được 3→2→1→0, chạm 0 → <code>true</code>. Query [0,3]: từ 0 không đi được đâu (0 là đỉnh cuối) → <code>false</code>. Query [2,0]: 2→1→0 → <code>true</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đề bài hỏi "u có phải tiên quyết của v" — tức "học u trước v" — trên đồ thị có hướng, điều này tương ứng với tồn tại đường đi theo chiều nào?</strong> — Hãy vẽ mũi tên theo hướng "tiền tố → khóa học bị phụ thuộc" rồi tự trả lời: query [u, v] cần tìm đường từ đỉnh nào tới đỉnh nào?</li>
+    <li><strong>prerequisites[i] = [a, b] — a và b cái nào phải học trước, và cạnh nên đi từ ai tới ai?</strong> — Chỉ một chữ sai trong câu này là toàn bộ lời giải đảo chiều; viết ra 2 câu "đọc theo lời đề" trước khi code.</li>
+    <li><strong>Nếu bạn BFS cho từng query, đồ thị có bị thay đổi giữa các query không?</strong> — Nếu không, bạn có đang đi lại cùng những con đường giống nhau hàng nghìn lần không? Câu trả lời phụ thuộc vào query hay phụ thuộc vào đồ thị?</li>
+    <li><strong>Số query có thể 10⁴ nhưng số đỉnh chỉ ≤ 100 — nên "trả tiền" tính toán cho phía nào: mỗi query hay mỗi cặp đỉnh?</strong> — Có bao nhiêu cặp (u, v) tối đa? Một bảng n×n nhỏ hơn hay Q lần BFS?</li>
+    <li><strong>Trong Kahn's Topological Sort, khi một đỉnh rời hàng đợi, bạn biết chắc điều gì về các đường đi VÀO đỉnh đó?</strong> — Tất cả tiên quyết của nó đã được xử lý xong hay chưa? Điều đó cho phép bạn làm gì an toàn với chúng?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có danh sách tiên quyết / quan hệ có hướng (đồ thị DAG) + truy vấn lặp lại "có đường từ a tới b không" (hoặc "a có trước b không") → đây là bài <strong>transitive closure / reachability</strong>. Nếu đồ thị là DAG, cách chuẩn là topo sort (Kahn) rồi <em>lan truyền tập tiên quyết</em> theo thứ tự topo; Floyd-Warshall O(n³) là phương án thay thế khi n nhỏ hoặc đồ thị có thể có vòng. Không phải bài BFS từng truy vấn vì số truy vấn lớn hơn số đỉnh.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mỗi query là một câu hỏi về đường đi trong đồ thị có hướng. Trước khi nghĩ tối ưu, hãy viết cách "sai nhưng đúng": BFS/DFS từ u xem có chạm được v không — bạn đã làm điều này ở Course Schedule I. Chú ý diễn giải đúng chiều: [a, b] nghĩa là cạnh a → b (khác Course Schedule I — đừng bê nguyên diễn giải sang đây).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">BFS cho từng query sẽ đi lại những đường giống nhau rất nhiều lần: đồ thị và danh sách tiên quyết KHÔNG đổi giữa các query. Vậy câu trả lời cho [u, v] chỉ là một thuộc tính cố định của cặp đỉnh trên cùng đồ thị — bạn nên tính nó một lần rồi tra cứu, hay tính lại mỗi lần bị hỏi?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Lưu trước bảng boolean anc[n][n], anc[t][s] = "có đường s → t". Điền bảng MỘT lần theo thứ tự topo (Kahn): khi đỉnh x rời hàng đợi, tập tổ tiên của x đã đầy đủ — hãy gán anc[x][*] vào mọi hậu duệ y qua từng cạnh x → y. Query [u, v] còn lại là tra anc[v][u] — O(1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> trả lời từng câu hỏi một cách độc lập, bám đúng định nghĩa: query [u, v] hỏi "có đường từ u tới v không?" → chạy BFS từ <code>u</code>, nếu chạm <code>v</code> thì true, hết hàng đợi mà chưa chạm thì false. Đây là cách trực tiếp nhất, tận dụng đúng kỹ năng BFS đã có từ Course Schedule I, không cần cấu trúc gì thêm.</p>
+  <p><strong>Các bước:</strong> (1) xây adjacency list: với mỗi cặp [a, b] thêm cạnh a → b; (2) với mỗi query [u, v]: BFS từ u với mảng seen; (3) gặp v → true, không gặp → false; (4) gom kết quả theo thứ tự query.</p>
+  <pre class="pseudo"><code>BRUTE(n, prerequisites, queries):
+  adj = adjacency list từ prerequisites   // [a,b] ⇒ cạnh a → b
+  for i = 0 .. queries.length-1:
+    (u, v) = queries[i]
+    answer[i] = BFS-reach(adj, start=u, target=v)
+  return answer
+
+BFS-reach(adj, start, target):
+  seen = false[n]; queue = {start}; seen[start] = true
+  while queue không rỗng:
+    x = dequeue
+    if x == target: return true
+    for y in adj[x]:
+      if not seen[y]: seen[y] = true; enqueue y
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public boolean[] checkIfPrerequisite(int numCourses, int[][] prerequisites, int[][] queries) {
+        // Bước 1: xây đồ thị có hướng — [a, b] nghĩa là học a trước b ⇒ cạnh a → b
+        List&lt;Integer&gt;[] adj = new ArrayList[numCourses];
+        for (int i = 0; i &lt; numCourses; i++) {
+            adj[i] = new ArrayList&lt;&gt;();
+        }
+        for (int[] p : prerequisites) {
+            adj[p[0]].add(p[1]); // p = [a, b]: từ a trỏ tới b
+        }
+
+        // Bước 2: mỗi query một BFS độc lập
+        boolean[] answer = new boolean[queries.length];
+        for (int i = 0; i &lt; queries.length; i++) {
+            int start = queries[i][0];   // u — đỉnh xuất phát (phải học trước)
+            int target = queries[i][1];  // v — đỉnh cần chạm (học sau)
+            answer[i] = canReach(adj, start, target);
+        }
+        return answer;
+    }
+
+    // BFS từ start, trả về true nếu gặp target trên đường đi
+    private boolean canReach(List&lt;Integer&gt;[] adj, int start, int target) {
+        boolean[] seen = new boolean[adj.length];
+        ArrayDeque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        seen[start] = true;
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            int node = queue.poll();
+            if (node == target) {
+                return true; // chạm target là đủ, không cần đi hết
+            }
+            for (int next : adj[node]) {
+                if (!seen[next]) {
+                    seen[next] = true;
+                    queue.add(next);
+                }
+            }
+        }
+        return false; // hết reachable set mà chưa thấy target
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n=4, pre=[[1,0],[2,1],[3,2]] (cạnh 3→2→1→0), query [3,0]: BFS từ 3 → queue [3] → thấy 2 → thấy 1 → thấy 0 = target → <code>true</code>. Query [0,3]: BFS từ 0, adj[0] rỗng → hết queue → <code>false</code>.</p>
+  <p><strong>Time Complexity:</strong> O(Q · (V + E)) — mỗi query một BFS quét tối đa toàn bộ reachable set, và có Q query; với Q = 10⁴, V = 100, E ≤ ~5·10³ thì worst-case khoảng 5·10⁷ thao tác. <strong>Space:</strong> O(V + E) cho adjacency list + O(V) cho mảng seen của từng BFS (tái sử dụng) → O(V + E).</p>
+  <p><strong>Ưu điểm:</strong> đơn giản, đúng theo định nghĩa, không cần biết gì về topo sort, dễ chứng minh. <strong>Nhược điểm:</strong> đếm được — mỗi query đi lại những con đường mà query trước đã đi; đồ thị cố định nhưng bị "đi tuần" Q lần; Q lớn (10⁴) thì lãng phí lớn, và câu trả lời lẽ ra chỉ có n² = 10⁴ giá trị khác nhau tối đa.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> BFS-per-query tốn O(Q·(V+E)) — chi phí nhân với Q. Nhưng Q chỉ là số lần bị <em>hỏi</em>; dữ liệu (đồ thị) không đổi. Bạn đang trả tiền đi lại đường đi cho mỗi câu hỏi, dù những câu hỏi trước đã đi qua đúng những con đường đó.</p>
+  <p><strong>Phép tính lặp lại:</strong> xét 2 query [u, v₁] và [u, v₂] cùng nguồn u — BFS thứ hai đi lại toàn bộ reachable set của u, trong khi chỉ cần biết "v₂ có nằm trong đó không". Hàng nghìn query chia sẻ vài chục nguồn; mọi đường đi đều bị tính lại nhiều lần.</p>
+  <p><strong>Cách lưu trung gian:</strong> câu trả lời cho mọi query chỉ là một thuộc tính của cặp đỉnh trên MỘT đồ thị cố định — có tối đa n² = 10⁴ cặp (u, v), bằng đúng độ lớn số query cho phép, nhưng một lần tính dùng chung cho mọi query. Lưu thành bảng boolean <code>anc[t][s] = "có đường s → t"</code> (transitive closure), kích thước 100×100 = 10⁴ ô — rẻ hơn nhiều so với Q lần BFS.</p>
+  <p><strong>Chuỗi suy luận (không nhảy cóc):</strong> (1) BFS/query lặp lại đường đi → (2) nhận ra đồ thị không đổi, câu trả lời chỉ phụ thuộc (u, v) → (3) tính trước bảng n×n, mỗi query O(1) → (4) vấn đề còn lại: điền bảng n×n bằng cách nào? Cách ngây thơ là BFS từ mỗi đỉnh (n lần BFS = O(n(V+E)) — đã tốt hơn), cách tinh vi hơn là tận dụng DAG: chạy Kahn's Topological Sort một lần, tại mỗi đỉnh x khi x rời hàng đợi thì tập tiên quyết của x đã ĐẦY ĐỦ (mọi đường vào x đã xử lý xong) → gán tập đó vào mọi hậu duệ y qua cạnh x → y. Phép tính lặp ở đây là "union tổ tiên" theo từng cạnh, nhưng mỗi đỉnh chỉ rời hàng đợi đúng một lần → tổng O(E·V) với V ≤ 100.</p>
+  <p><strong>Invariant:</strong> tại thời điểm đỉnh x rời hàng đợi trong Kahn's, <code>anc[x]</code> chứa đúng tập mọi tổ tiên (trực tiếp + gián tiếp) của x — vì x chỉ rời hàng đợi khi in-degree về 0, tức mọi cạnh vào x đã được xử lý, mỗi lần xử lý cạnh p → x lại copy thêm <code>anc[p]</code> (đã đúng theo giả định topo order). Khi đó copy <code>anc[x]</code> sang hậu duệ là an toàn và đầy đủ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> thay vì trả lời Q câu hỏi bằng Q lần tìm đường, tính trước bảng transitive closure <code>anc[][]</code> MỘT lần theo thứ tự topo, rồi mỗi query chỉ là một phép tra bảng O(1).</p>
+  <p><strong>Key Observation:</strong> khi đỉnh x rời hàng đợi trong Kahn's, mọi tiên quyết của x (cả trực tiếp lẫn gián tiếp) đã được gán vào <code>anc[x]</code> — đúng vào lúc đó ta lan truyền <code>anc[x]</code> sang mọi hậu duệ. Thứ tự topo đảm bảo tổ tiên luôn được xử lý trước hậu duệ, nên không bao giờ thiếu đường đi.</p>
+  <pre class="pseudo"><code>OPTIMIZED(n, prerequisites, queries):
+  adj, indegree ← xây từ prerequisites        // [a,b] ⇒ cạnh a → b
+  anc = false[n][n]                           // anc[t][s]: có đường s → t
+  queue = mọi đỉnh indegree == 0
+  while queue không rỗng:
+    x = dequeue                               // anc[x] đã đủ mọi tổ tiên
+    for y in adj[x]:
+      anc[y][x] = true                        // x là tiên quyết trực tiếp của y
+      for z = 0 .. n-1:
+        if anc[x][z]: anc[y][z] = true        // tổ tiên của x cũng là của y
+      indegree[y]--
+      if indegree[y] == 0: enqueue y
+  for i = 0 .. queries.length-1:
+    (u, v) = queries[i]
+    answer[i] = anc[v][u]                     // hàng = đích v, cột = xuất phát u
+  return answer</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public boolean[] checkIfPrerequisite(int numCourses, int[][] prerequisites, int[][] queries) {
+        // Xây đồ thị + in-degree cho Kahn's — [a, b] nghĩa là cạnh a → b
+        List&lt;Integer&gt;[] adj = new ArrayList[numCourses];
+        int[] indegree = new int[numCourses];
+        for (int i = 0; i &lt; numCourses; i++) {
+            adj[i] = new ArrayList&lt;&gt;();
+        }
+        for (int[] p : prerequisites) {
+            adj[p[0]].add(p[1]); // p = [a, b]: học a trước b
+            indegree[p[1]]++;
+        }
+
+        // anc[t][s] = true đúng khi tồn tại đường đi s → ... → t
+        boolean[][] anc = new boolean[numCourses][numCourses];
+
+        // Kahn: đỉnh rời hàng đợi khi mọi cạnh vào đã xử lý ⇒ anc[đỉnh] đã đầy đủ
+        ArrayDeque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        for (int i = 0; i &lt; numCourses; i++) {
+            if (indegree[i] == 0) {
+                queue.add(i);
+            }
+        }
+        while (!queue.isEmpty()) {
+            int x = queue.poll(); // tại đây anc[x] chứa ĐÚNG mọi tổ tiên của x
+            for (int y : adj[x]) {
+                anc[y][x] = true; // x là tiên quyết trực tiếp của y
+                // mọi tổ tiên của x cũng là tổ tiên gián tiếp của y
+                for (int z = 0; z &lt; numCourses; z++) {
+                    if (anc[x][z]) {
+                        anc[y][z] = true;
+                    }
+                }
+                if (--indegree[y] == 0) {
+                    queue.add(y);
+                }
+            }
+        }
+
+        // Mỗi query chỉ tra bảng — O(1)
+        boolean[] answer = new boolean[queries.length];
+        for (int i = 0; i &lt; queries.length; i++) {
+            int u = queries[i][0]; // u là ứng viên tiên quyết
+            int v = queries[i][1]; // v là khóa học bị hỏi
+            answer[i] = anc[v][u]; // hàng = đích v, cột = xuất phát u: có đường u → v?
+        }
+        return answer;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n=6, pre=[[3,0],[3,1],[4,1],[4,2],[5,3],[5,4]] (cạnh 3→0, 3→1, 4→1, 4→2, 5→3, 5→4): hàng đợi ban đầu [5] (duy nhất in-degree 0). Xử lý 5: anc[3][5]=true → enqueue 3 (indeg[3]=0); anc[4][5]=true → enqueue 4 (indeg[4]=0). Xử lý 3: anc[0][3]=true + copy anc[3]={5} → anc[0][5]=true (enqueue 0); anc[1][3]=true + copy → anc[1][5]=true (indeg[1]: 2→1). Xử lý 4: anc[1][4]=true (indeg[1]=0 → enqueue 1); anc[2][4]=true + copy anc[4]={5} → anc[2][5]=true (enqueue 2). Xử lý 0, 1, 2: không có hậu duệ. Hỏi [3,0] → anc[0][3]=true ✓ (đường 3→0 trực tiếp); [5,1] → anc[1][5]=true ✓ (đường 5→4→1); [0,4] → anc[4][0]=false ✓ (0 là đỉnh cuối, không đi tới 4).</p>
+  <p><strong>Edge cases:</strong> pre rỗng → không có cạnh nào, anc toàn false, mọi query false (đúng vì u ≠ v); chuỗi dài n đỉnh → tổ tiên lan truyền dọc chuỗi, query hai đầu true; 2 query đối xứng [[u,v],[v,u]] → không bao giờ cả hai true (có đường một chiều thì đúng một ô true; không có đường thì cả hai false); n = 2 (nhỏ nhất); đỉnh nguồn không có in-edge vẫn được enqueue từ đầu; DAG không liên thông (nhiều thành phần) — Kahn xử lý từng thành phần tự nhiên.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đồ thị của ví dụ n = 6, prerequisites = [[3,0],[3,1],[4,1],[4,2],[5,3],[5,4]] — mũi tên theo hướng "học trước → học sau" (a → b): 5 → {3, 4}, 3 → {0, 1}, 4 → {1, 2}. Đỉnh 5 (xanh) không có tiên quyết nên vào hàng đợi trước; đỉnh 0, 1, 2 (cam) là các khóa học cuối, nhận tổ tiên qua nhiều nhánh:</p>
+  <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị 6 đỉnh: 5 trỏ tới 3,4 trỏ tới 0,1,2">
+    <defs>
+      <marker id="arr157" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <!-- edges: 5→3, 5→4, 3→0, 3→1, 4→1, 4→2 -->
+    <line x1="255" y1="74" x2="207" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <line x1="285" y1="74" x2="333" y2="136" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <line x1="173" y1="180" x2="92" y2="246" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <line x1="207" y1="180" x2="248" y2="246" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <line x1="333" y1="180" x2="292" y2="246" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <line x1="367" y1="180" x2="448" y2="246" stroke="#64748b" stroke-width="2" marker-end="url(#arr157)"/>
+    <!-- level 1: source -->
+    <circle cx="270" cy="50" r="26" fill="#3b82f6"/>
+    <text x="270" y="57" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">5</text>
+    <!-- level 2 -->
+    <circle cx="190" cy="158" r="26" fill="#8b5cf6"/>
+    <text x="190" y="165" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">3</text>
+    <circle cx="350" cy="158" r="26" fill="#8b5cf6"/>
+    <text x="350" y="165" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">4</text>
+    <!-- level 3: sinks -->
+    <circle cx="70" cy="268" r="26" fill="#f59e0b"/>
+    <text x="70" y="275" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">0</text>
+    <circle cx="270" cy="268" r="26" fill="#f59e0b"/>
+    <text x="270" y="275" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">1</text>
+    <circle cx="440" cy="268" r="26" fill="#f59e0b"/>
+    <text x="440" y="275" text-anchor="middle" fill="#ffffff" font-size="18" font-family="sans-serif">2</text>
+    <!-- labels -->
+    <text x="270" y="98" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="sans-serif">in=0</text>
+    <text x="190" y="206" text-anchor="middle" fill="#8b5cf6" font-size="12" font-family="sans-serif">tổ tiên: 5</text>
+    <text x="350" y="206" text-anchor="middle" fill="#8b5cf6" font-size="12" font-family="sans-serif">tổ tiên: 5</text>
+    <text x="70" y="314" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="sans-serif">in=1</text>
+    <text x="270" y="314" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="sans-serif">in=2</text>
+    <text x="440" y="314" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="sans-serif">in=1</text>
+    <text x="20" y="325" fill="#94a3b8" font-size="12" font-family="sans-serif">Topo order: 5 → 3,4 → 0,1,2 — tổ tiên luôn lan truyền trước hậu duệ</text>
+  </svg>
+  <p><strong>Bảng state khi topo-sort lan truyền tập tổ tiên</strong> (mỗi dòng: đỉnh x rời hàng đợi, gán vào hậu duệ y):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>x (rời queue)</th><th>Cạnh x → y</th><th>Cập nhật anc[y]</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>5</td><td>5 → 3</td><td>anc[3][5] = T</td><td>indeg[3]=0 → enqueue 3</td></tr>
+    <tr><td>2</td><td>5</td><td>5 → 4</td><td>anc[4][5] = T</td><td>indeg[4]=0 → enqueue 4</td></tr>
+    <tr><td>3</td><td>3</td><td>3 → 0</td><td>anc[0][3] = T; copy anc[3] → anc[0][5]</td><td>anc[3] đã đủ (5); enqueue 0</td></tr>
+    <tr><td>4</td><td>3</td><td>3 → 1</td><td>anc[1][3] = T; copy anc[3] → anc[1][5]</td><td>indeg[1]: 2→1</td></tr>
+    <tr><td>5</td><td>4</td><td>4 → 1</td><td>anc[1][4] = T; copy anc[4] → anc[1][5] (đã có)</td><td>indeg[1]=0 → enqueue 1</td></tr>
+    <tr><td>6</td><td>4</td><td>4 → 2</td><td>anc[2][4] = T; copy anc[4] → anc[2][5]</td><td>anc[4] đã đủ (5); enqueue 2</td></tr>
+    <tr><td>7</td><td>0, 1, 2</td><td>—</td><td>—</td><td>không có hậu duệ</td></tr>
+  </table>
+  <p><strong>Kết quả bảng anc</strong> (hàng = đích, cột = xuất phát; T = có đường cột → hàng) — mọi query tra đúng 1 ô:</p>
+  <table class="dryrun-table">
+    <tr><th>u \ v</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td>0</td><td>F</td><td>F</td><td>F</td><td><strong>T</strong></td><td>F</td><td><strong>T</strong></td></tr>
+    <tr><td>1</td><td>F</td><td>F</td><td>F</td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+    <tr><td>2</td><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+    <tr><td>3</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>T</strong></td></tr>
+    <tr><td>4</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>T</strong></td></tr>
+    <tr><td>5</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+  </table>
+  <p>Đọc bảng (query [u, v] → tra ô hàng v, cột u): query [3,0] → ô (0,3)=T (đường 3→0); query [0,4] → ô (4,0)=F (0 là đỉnh cuối); query [5,1] → ô (1,5)=T (đường 5→4→1). Đường chéo F vì thuật toán chỉ gán qua cạnh (và query luôn u ≠ v).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (brute):</strong> O(Q · (V + E)) — mỗi query một BFS quét tối đa toàn bộ đồ thị; lý do: BFS mỗi đỉnh/đỉnh kề xử lý O(1), và lặp lại Q lần không có gì chia sẻ.</li>
+    <li><strong>Time (optimized):</strong> O(V + E) xây đồ thị + O(E · V) lan truyền (mỗi trong E cạnh copy mảng n phần tử) + O(Q) trả lời = <strong>O(V + E·V + Q)</strong>. Với V ≤ 100, E ≤ n(n-1)/2 ≈ 5·10³, Q ≤ 10⁴: ≈ 5·10⁵ + 10⁴ thao tác — nhỏ hơn brute worst-case ~5·10⁷ khoảng 100 lần, và không phụ thuộc việc query trùng nguồn.</li>
+    <li><strong>Space (brute):</strong> O(V + E) adjacency list + O(V) mảng seen tái sử dụng mỗi BFS.</li>
+    <li><strong>Space (optimized):</strong> O(V + E) adjacency list + <strong>O(V²)</strong> cho anc[][] (10⁴ ô boolean với n=100) + O(V) queue — tốn hơn brute một chút O(V²), đổi lấy O(1) mỗi query; V² = 10⁴ nên rất rẻ.</li>
+    <li><strong>Best/Average/Worst:</strong> optimized gần như không phụ thuộc dữ liệu (topo sort xử lý mọi DAG cùng cách); brute worst-case xảy ra khi reachable set lớn (đồ thị đặc, nhiều đường) còn best-case khi target gần nguồn hoặc không reachable sớm.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS mỗi query)</th><th>Optimized (Kahn + anc[][])</th></tr>
+    <tr><td>Time</td><td>O(Q · (V+E))</td><td>O(V + E·V + Q)</td></tr>
+    <tr><td>Space</td><td>O(V+E)</td><td>O(V+E+V²)</td></tr>
+    <tr><td>Chi phí mỗi query</td><td>O(V+E) — đi lại đồ thị</td><td>O(1) — tra bảng</td></tr>
+    <tr><td>Chia sẻ giữa các query</td><td>không — tính lại từ đầu</td><td>toàn bộ — tính một lần</td></tr>
+    <tr><td>Phụ thuộc Q</td><td>tuyến tính với Q (nhân)</td><td chỉ O(Q) đọc kết quả</td></tr>
+    <tr><td>Phù hợp khi</td><td>Q nhỏ, đồ thị thay đổi mỗi query</td><td>Q lớn, đồ thị cố định, n ≤ 100</td></tr>
+  </table>
+  <p>Lý do optimized tốt: bottleneck của brute là <em>số lần đi lại</em> chứ không phải độ sâu từng đường đi — gom toàn bộ trả lời vào một bảng n×n tính theo topo order biến "Q lần BFS" thành "1 lần lan truyền + Q lần tra ô". Đây là pattern <strong>precompute once, answer many</strong> kinh điển (giống range-query với prefix sum).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant + Induction trên thứ tự topo (Kahn's) — phù hợp vì thuật toán là vòng lặp trên hàng đợi topological với phép lan truyền tích lũy.</p>
+  <p><strong>Định nghĩa:</strong> <code>anc[u][v] = true</code> đúng nghĩa là tồn tại đường đi có hướng v → ... → u. Gọi T(x) = tập mọi tổ tiên (đỉnh có đường tới x) của x.</p>
+  <p><strong>Loop Invariant I:</strong> tại thời điểm mỗi đỉnh x bị dequeue, <code>anc[x]</code> = đúng T(x) (đầy đủ và không sai).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> đỉnh có in-degree 0 được enqueue từ đầu; T(x) = ∅ và anc[x] cũng rỗng (chưa gán gì) → invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử mọi đỉnh đã dequeue thỏa invariant. Xét x bị dequeue: mọi cạnh vào x đã được xử lý (điều kiện in-degree = 0), mỗi cạnh p → x trước đó đã chạy <code>anc[x][p] = true</code> và copy toàn bộ <code>anc[p]</code> vào <code>anc[x]</code>. Theo IH, anc[p] = T(p) → sau khi xử lý mọi p, anc[x] = ∪ T(p) ∪ {p} = T(x) (đúng vì mọi tổ tiên của x đều đi qua một tiên quyết trực tiếp p). Khi x xử lý cạnh x → y: gán anc[y][x] = true và copy anc[x] = T(x) vào anc[y] → y nhận đúng T(x) ∪ {x} ⊆ T(y). Các cạnh vào y khác xử lý tương tự, phép union giữ tính đúng. → invariant giữ cho mọi lần dequeue sau.</li>
+    <li><strong>Kết luận:</strong> DAG có đỉnh cuối được dequeue (topo sort hoàn tất cho mọi đỉnh khi không có vòng). Với mọi query [u, v] có đường u → v: theo I, anc[v] chứa đúng T(v) ∋ u → answer = anc[v][u] = true. Ngược lại, anc[v][u] chỉ được gán true khi tồn tại chuỗi cạnh chứng tỏ đường u → v (mỗi lần gán đều kèm bằng chứng đường đi thật) → không bao giờ gán sai → answer = false khi không có đường. □</li>
+  </ul>
+  <p><strong>Lưu ý về chuỗi trung gian:</strong> nếu không có vòng (DAG theo định nghĩa tiên quyết học tập), Kahn xử lý hết mọi đỉnh; giả định này là chính đáng với đề bài — nếu có vòng thì các khóa học trong vòng không bao giờ hoàn thành được, và lời giải nên chủ động xử lý (xem Follow-up).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đảo chiều cạnh:</strong> viết <code>adj[p[1]].add(p[0])</code> — quen kiểu diễn giải của Course Schedule I (đọc "[a, b]" thành "học b trước a") — nhưng ở đây [a, b] nghĩa là <strong>"học a trước b"</strong> nên cạnh phải là <code>adj[p[0]].add(p[1])</code> (a → b). Đảo một lần này làm mọi truy vấn trả ngược: query dễ trả thành answer của query đối xứng. <em>Tại sao mắc:</em> hai bài Course Schedule dùng diễn giải trái ngược nhau cho cùng một cặp [a, b]; đọc theo phản xạ mà không kiểm tra lại ngữ nghĩa đề bài.</li>
+    <li><strong>Đảo chiều truy vấn:</strong> query <code>[u, v]</code> hỏi "u có là tiên quyết của v không" → cần đường <code>u → v</code> → tra <code>anc[v][u]</code>. Viết <code>anc[u][v]</code> là sai. <em>Tại sao mắc:</em> hai tham số trông đối xứng; nhớ quy tắc: <em>hàng = đỉnh đích (cần tới), cột = đỉnh xuất phát</em> — query [u, v] xuất phát từ u, đích là v.</li>
+    <li><strong>Lan truyền trước khi tổ tiên đầy đủ:</strong> xử lý hàng đợi không theo Kahn mà theo thứ tự DFS/preorder (hoặc queue nhưng enqueue y ngay khi thấy, không chờ in-degree về 0) → copy <code>anc[x]</code> khi x chưa nhận đủ tổ tiên từ các tiên quyết khác → bảng thiếu đường đi đa hop. <em>Tại sao mắc:</em> quen BFS thường mà quên rằng invariant của bài này phụ thuộc việc "x rời hàng đợi ⟺ mọi cạnh vào đã xử lý".</li>
+    <li><strong>Quên giảm in-degree / enqueue nhầm:</strong> quên <code>indegree[y]--</code> hoặc không enqueue khi về 0 → topo sort dừng sớm, nhiều đỉnh không được xử lý, anc[][] phần còn lại toàn false âm thầm (không crash — khó phát hiện!). <em>Tại sao mắc:</em> tập trung vào phần "lan truyền" mà bỏ sót phần "điều phối Kahn" vốn là template quen thuộc.</li>
+    <li><strong>Vẫn BFS mỗi query trong bản "optimized":</strong> xây xong adjacency rồi vẫn gọi BFS cho từng query vì "nhanh mà" → không tận dụng bảng anc, complexity vẫn O(Q·(V+E)). <em>Tại sao mắc:</em> trộn hai lời giải; phần xây đồ thị giống nhau nên dễ tưởng đã tối ưu.</li>
+    <li><strong>Không xử lý DAG / vòng:</strong> Kahn im lặng bỏ qua đỉnh trong vòng (không bao giờ in-degree 0) → anc sai mà không báo lỗi. Nếu input có thể có vòng, cần phát hiện (đếm số đỉnh dequeue &lt; n) hoặc dùng Floyd-Warshall O(n³) không phụ thuộc topo. <em>Tại sao mắc:</em> tin tưởng mù quáng vào template.</li>
+    <li><strong>Mảng seen bị dùng lại giữa các query (brute):</strong> khai báo <code>seen</code> ngoài vòng query rồi không reset → BFS query sau bị chặn bởi visited của query trước, trả false sai. <em>Tại sao mắc:</em> tối ưu hóa sớm (tái sử dụng mảng) nhưng quên reset.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đa hop)</td><td>n=6, pre=[[3,0],[3,1],[4,1],[4,2],[5,3],[5,4]], q=[[3,0],[5,1]]</td><td>[true, true]</td><td>3→0; 5→4→1 — chuỗi 2 cạnh</td></tr>
+    <tr><td>Không có đường</td><td>cùng pre, q=[[0,4],[1,3],[2,4]]</td><td>[false, false, false]</td><td>hỏi ngược chiều DAG</td></tr>
+    <tr><td>No edges</td><td>n=2, pre=[], q=[[1,0],[0,1]]</td><td>[false, false]</td><td>pre rỗng, không có đường nào</td></tr>
+    <tr><td>Single edge</td><td>n=2, pre=[[1,0]], q=[[1,0],[0,1]]</td><td>[true, false]</td><td>n nhỏ nhất, đúng một chiều</td></tr>
+    <tr><td>Chuỗi dài (boundary hop)</td><td>n=4, pre=[[1,0],[2,1],[3,2]], q=[[3,0],[0,3],[2,0],[1,3]]</td><td>[true, false, true, false]</td><td>đường dài 3 cạnh + truy vấn ngược</td></tr>
+    <tr><td>Đối xứng</td><td>n=3, pre=[[1,0],[2,1]], q=[[2,0],[0,2]]</td><td>[true, false]</td><td>đúng một true trong cặp đối xứng</td></tr>
+    <tr><td>Large input</td><td>n=100, pre = mọi cặp i&lt;j (DAG đặc ~4950 cạnh), q=10⁴ truy vấn</td><td>đúng 10⁴ boolean</td><td>kiểm tra không timeout; Q lớn nhất theo constraints</td></tr>
+    <tr><td>Nhiều thành phần</td><td>n=6, pre=[[1,0],[4,3]], q=[[1,0],[4,3],[1,3]]</td><td>[true, true, false]</td><td>DAG không liên thông; query [1,3] giao hai thành phần → false</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Nạp cùng file với Solution (optimized) — không cần import riêng
+class Harness {
+    static void check(boolean[] got, boolean[] want, String name) {
+        if (got.length != want.length) {
+            throw new AssertionError(name + ": length got " + got.length + " want " + want.length);
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (got[i] != want[i]) {
+                throw new AssertionError(name + ": index " + i + " got " + got[i] + " want " + want[i]);
+            }
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[][] pre = {{3,0},{3,1},{4,1},{4,2},{5,3},{5,4}};
+        // Ví dụ chính: đa hop true + truy vấn ngược false
+        check(s.checkIfPrerequisite(6, pre, new int[][]{{3,0},{5,1},{0,4},{1,3}}),
+              new boolean[]{true, true, false, false}, "example");
+        check(s.checkIfPrerequisite(6, pre, new int[][]{{2,4},{3,5},{1,0},{2,3}}),
+              new boolean[]{false, false, false, false}, "example-all-false");
+        // Không có tiên quyết nào
+        check(s.checkIfPrerequisite(2, new int[][]{}, new int[][]{{1,0},{0,1}}),
+              new boolean[]{false, false}, "no-edges");
+        // Một cạnh duy nhất — đúng một chiều true
+        check(s.checkIfPrerequisite(2, new int[][]{{1,0}}, new int[][]{{1,0},{0,1}}),
+              new boolean[]{true, false}, "single-edge");
+        // Chuỗi 3→2→1→0: đường dài 3 hop
+        int[][] chain = {{1,0},{2,1},{3,2}};
+        check(s.checkIfPrerequisite(4, chain, new int[][]{{3,0},{0,3},{2,0},{1,3}}),
+              new boolean[]{true, false, true, false}, "chain");
+        // Hai thành phần liên thông riêng biệt (cạnh 1→0 và 4→3)
+        check(s.checkIfPrerequisite(6, new int[][]{{1,0},{4,3}},
+              new int[][]{{1,0},{4,3},{1,3}}),
+              new boolean[]{true, true, false}, "two-components");
+        // Large input: n=100, DAG đặc (cạnh i → j với mọi i &gt; j), 10000 query
+        int n = 100;
+        int[][] dense = new int[n * (n - 1) / 2][2];
+        int idx = 0;
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                dense[idx][0] = j;
+                dense[idx][1] = i; // [j, i]: học j trước i ⇒ cạnh j → i
+                idx++;
+            }
+        }
+        int[][] bigQ = new int[10000][2];
+        for (int i = 0; i &lt; 10000; i++) {
+            bigQ[i][0] = (i * 37) % n;      // u
+            bigQ[i][1] = (i * 53) % n;      // v
+            if (bigQ[i][0] == bigQ[i][1]) {
+                bigQ[i][0] = (bigQ[i][0] + 1) % n; // đảm bảo u ≠ v
+            }
+        }
+        boolean[] bigGot = s.checkIfPrerequisite(n, dense, bigQ);
+        if (bigGot.length != 10000) {
+            throw new AssertionError("large: wrong length " + bigGot.length);
+        }
+        // DAG đặc (cạnh j → i với mọi j &gt; i): đường u → v đúng khi u &gt; v (tức v &lt; u)
+        for (int i = 0; i &lt; 10000; i++) {
+            boolean want = bigQ[i][1] &lt; bigQ[i][0];
+            if (bigGot[i] != want) {
+                throw new AssertionError("large: index " + i + " u=" + bigQ[i][0]
+                    + " v=" + bigQ[i][1] + " got " + bigGot[i] + " want " + want);
+            }
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu prerequisites có thể chứa vòng (không còn là DAG) thì sao?</strong> — Hướng suy luận: Kahn sẽ bỏ qua đỉnh trong vòng mà không báo lỗi. Bạn có thể đếm số đỉnh được dequeue để phát hiện vòng, hoặc chuyển sang phương án không phụ thuộc topo: Floyd-Warshall O(n³) — tại sao n ≤ 100 làm phương án này khả thi?</li>
+    <li><strong>Nếu số đỉnh lớn hơn (n ≤ 10⁵) nhưng đồ thị rất thưa (sparse)?</strong> — Hướng: O(E·V) của việc copy mảng n phần tử cho mỗi cạnh sẽ không còn ổn. Bitset (mỗi đỉnh một word-bitmask) giúp gì cho việc union tổ tiên? DFS có memo từ từng đỉnh thì complexity là bao nhiêu?</li>
+    <li><strong>Nếu ngoài "u học sau v", ta còn hỏi "u học TRƯỚC v" (đường u → v)?</strong> — Hướng: bảng anc hiện tại đã chứa cả hai chiều thông tin nào? Bạn cần thêm bảng nào, hay đối xứng anc[][] là đủ?</li>
+    <li><strong>Nếu tiên quyết bị thêm vào theo thời gian (queries và prerequisites đan xen) thì lời giải nào giữ được?</strong> — Hướng: tính trước toàn bộ trước queries còn đúng khi nào; incremental update của transitive closure khó đến mức nào so với tính lại?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">prerequisites[i] = [a, b] biểu thị gì trên đồ thị? Hướng cạnh nào?</div>
+    <div class="fc-back">"Học a trước b" ⇒ đồ thị có hướng, cạnh a → b (từ tiên quyết tới khóa học bị phụ thuộc). Lưu ý: Course Schedule I dùng diễn giải trái ngược cho cùng cặp [a, b] — đảo chiều là lỗi phổ biến nhất.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">queries[i] = [u, v] cần trả lời câu hỏi gì, và tra ô nào?</div>
+    <div class="fc-back">"Có đường u → v không?" (u có là tiên quyết của v không) ⇒ tra anc[v][u]: hàng = đỉnh đích v, cột = đỉnh xuất phát u.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bottleneck của BFS-per-query và cách gom lại?</div>
+    <div class="fc-back">Đồ thị cố định nhưng bị đi lại Q lần → O(Q·(V+E)). Gom: tính trước bảng transitive closure n×n MỘT lần, mỗi query O(1) — pattern "precompute once, answer many".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant cốt lõi khi dùng Kahn + lan truyền tổ tiên?</div>
+    <div class="fc-back">Đỉnh x rời hàng đợi khi in-degree về 0 = mọi cạnh vào đã xử lý ⇒ anc[x] đã đúng T(x) — chỉ khi đó mới copy anc[x] sang hậu duệ qua cạnh x → y.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized (Kahn + anc[n][n])?</div>
+    <div class="fc-back">Time O(V + E·V + Q) (mỗi cạnh copy n ô), Space O(V+E+n²). Với n ≤ 100, Q ≤ 10⁴: ~5·10⁵ thao tác, mỗi query O(1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với prerequisites = [[1,0],[2,1],[3,2]] (cạnh 3→2→1→0), query [3,0] trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">false — vì 0 không thấy 3 trực tiếp</button>
+    <button type="button" class="quiz-option" data-opt="B">true — có đường 3→2→1→0</button>
+    <button type="button" class="quiz-option" data-opt="C">false — phải hỏi [0,3] mới đúng</button>
+    <button type="button" class="quiz-option" data-opt="D">true — vì mọi query về chuỗi đều true</button>
+    <div class="quiz-explain">Query [3,0] hỏi "có đường u=3 → v=0 không?". Chuỗi 3→2→1→0 tồn tại nên 3 là tiên quyết (xa) của 0 → true. Câu C sai vì [0,3] hỏi chiều ngược (0→3, không có) sẽ là false.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong ví dụ n=6 với cạnh 3→0, 3→1, 4→1, 4→2, 5→3, 5→4, query [0,4] trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì 0 và 4 cùng thành phần liên thông</button>
+    <button type="button" class="quiz-option" data-opt="B">false — không có đường 0→4</button>
+    <button type="button" class="quiz-option" data-opt="C">true — vì 4 có đường tới 5</button>
+    <button type="button" class="quiz-option" data-opt="D">false — vì 0 có in-degree 1</button>
+    <div class="quiz-explain">Query [0,4] cần đường u=0 → v=4. Nhìn đồ thị: 0 là đỉnh cuối, không có cạnh nào đi ra khỏi 0 nên không tới được 4 → false. C sai: việc 4→…→5 không liên quan khi hỏi chiều 0→4. D nêu một sự thật (0 nhận cạnh từ 3) nhưng không phải lý do trả lời; A sai vì cùng thành phần không có nghĩa tồn tại đường đi có hướng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Complexity của brute force BFS-mỗi-query là bao nhiêu, và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(Q·(V+E)) — mỗi query quét tối đa một lần BFS toàn đồ thị</button>
+    <button type="button" class="quiz-option" data-opt="B">O(Q + V + E) — BFS dùng chung seen cho mọi query</button>
+    <button type="button" class="quiz-option" data-opt="C">O(V·E) — không phụ thuộc số query</button>
+    <button type="button" class="quiz-option" data-opt="D">O(Q·V²) — BFS luôn xét mọi cặp đỉnh</button>
+    <div class="quiz-explain">Mỗi BFS xử lý mỗi đỉnh/đỉnh kề trong reachable set đúng một lần = O(V+E), và lặp lại độc lập Q lần vì không chia sẻ kết quả → O(Q·(V+E)). Seen phải reset mỗi query nên không gộp được (B sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">4. Trong Kahn's với lan truyền anc[][], tại thời điểm đỉnh x rời hàng đợi, điều nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">anc[x] chỉ chứa tiên quyết trực tiếp của x</button>
+    <button type="button" class="quiz-option" data-opt="B">anc[x] có thể chưa đủ nếu còn tiên quyết chưa dequeue</button>
+    <button type="button" class="quiz-option" data-opt="C">anc[x] đã chứa ĐÚNG mọi tổ tiên của x — nên copy sang hậu duệ là an toàn</button>
+    <button type="button" class="quiz-option" data-opt="D">anc[x] phải chờ x xử lý hết hậu duệ mới đúng</button>
+    <div class="quiz-explain">x chỉ rời hàng đợi khi in-degree về 0, tức mọi cạnh vào x đã xử lý; mỗi lần xử lý cạnh p→x đã copy anc[p] (đúng theo giả định topo) vào anc[x] → anc[x] = T(x) đầy đủ. Tổ tiên xử lý TRƯỚC hậu duệ, không phải ngược lại (D sai).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

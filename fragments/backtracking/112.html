@@ -1,0 +1,528 @@
+<article class="lesson" id="lesson-112"
+  data-global-index="112"
+  data-topic-slug="backtracking"
+  data-index-in-topic="3"
+  data-difficulty="Medium"
+  data-leetcode="39"
+  data-pattern="Backtracking"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Recursion; ArrayList; HashSet"
+  data-skills="Backtracking; Pruning; Start-index trick; State restore">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/combination-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">112. Combination Sum</h2>
+  <p class="lesson-summary">Liệt kê mọi tổ hợp từ mảng candidates sao cho tổng bằng target, mỗi phần tử được dùng lại vô số lần — bài kinh điển để hiểu cấu trúc đệ quy backtracking.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Combination Sum</td></tr>
+    <tr><td>LeetCode</td><td>#39</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking (unlimited reuse)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/combination-sum/">leetcode.com/problems/combination-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; ArrayList; HashSet</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; Pruning; Start-index trick; State restore</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho mảng số nguyên dương <code>candidates</code> (giá trị phân biệt) và số nguyên <code>target</code>. Trả về <em>mọi</em> tổ hợp các phần tử (dạng danh sách danh sách) mà tổng bằng <code>target</code>; mỗi phần tử trong <code>candidates</code> có thể được chọn <strong>vô số lần</strong>. Thứ tự trong một tổ hợp không quan trọng — <code>[2,2,3]</code> và <code>[3,2,2]</code> là cùng một đáp án, chỉ xuất hiện một lần.</p>
+    <p><strong>Input:</strong> <code>int[] candidates</code> (2 ≤ length ≤ 30, 1 ≤ candidates[i] ≤ 200, các giá trị phân biệt), <code>int target</code> (1 ≤ target ≤ 500).</p>
+    <p><strong>Output:</strong> <code>List&lt;List&lt;Integer&gt;&gt;</code> — tập các tổ hợp thỏa mãn; không có thì trả về list rỗng.</p>
+    <p><strong>Constraints ý nghĩa:</strong> target ≤ 500 và candidates[i] ≥ 1 nên độ sâu đệ quy tối đa = target / min(candidates) ≤ 500 — vẫn "chạy được" nhưng nhánh có thể bùng nổ; bắt buộc phải prune.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>candidates=[2,3,6,7], target=7</td><td>[[2,2,3],[7]]</td></tr>
+      <tr><td>normal</td><td>candidates=[2,3,5], target=8</td><td>[[2,2,2,2],[2,3,3],[3,5]]</td></tr>
+      <tr><td>reuse</td><td>candidates=[2,4], target=6</td><td>[[2,2,2],[2,4]]</td></tr>
+      <tr><td>impossible</td><td>candidates=[2,4,6], target=7</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài yêu cầu:</strong> với mảng <code>candidates</code> gồm các số nguyên dương phân biệt và một <code>target</code>, hãy tìm <em>toàn bộ</em> các cách chọn phần tử sao cho tổng đúng bằng target. Khác với Subset Sum cổ điển ở chỗ: <strong>mỗi phần tử được dùng lại thoải mái</strong> — chọn 2 rồi vẫn chọn tiếp 2 được. Kết quả là một danh sách các tổ hợp; mỗi tổ hợp là một danh sách con, và <em>thứ tự bên trong tổ hợp không được coi là khác nhau</em>.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>candidates</code> (2–30 phần tử, giá trị 1–200, phân biệt) và <code>target</code> (1–500).</li>
+    <li><strong>Output:</strong> <code>List&lt;List&lt;Integer&gt;&gt;</code> — kết quả là list mới, không dùng input làm chỗ chứa; mỗi tổ hợp là một list độc lập (không dùng chung). Lưu ý: optimized sort <code>candidates</code> tại chỗ để prune — chỉ đổi thứ tự, không đổi giá trị (LeetCode chấp nhận; nếu caller cần giữ nguyên thứ tự, hãy clone trước khi sort).</li>
+    <li><strong>Constraints:</strong> độ dài nhỏ (≤30) nhưng target vừa (≤500) — số tổ hợp có thể rất lớn, nên không thể "đếm bừa", phải sinh có kiểm soát.</li>
+    <li><strong>Edge cases:</strong> target nhỏ hơn mọi candidate (→ rỗng); target bằng đúng một candidate (→ [[target]]); target lẻ trong khi mọi candidate chẵn (→ rỗng); một phần tử lặp lại nhiều lần (ví dụ 2+2+2+…).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải "có tìm được không" mà là <em>làm sao liệt kê ĐỦ mà KHÔNG TRÙNG</em> — sinh trùng hoán vị của cùng một tập là cạm bẫy lớn nhất.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>candidates=[2,3,6,7], target=7</code> → 2+2+3=7 và 7=7 → <code>[[2,2,3],[7]]</code>. Lưu ý 3+2+2 là cách khác của cùng tổ hợp — không được xuất thêm lần nữa.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Đề bài yêu cầu <em>liệt kê tất cả</em> nghiệm — đây là chữ ký kinh điển của <strong>generate &amp; test</strong>: sinh ra lời giải ứng viên rồi kiểm tra, hoặc sinh ra có kiểm soát để không bao giờ sai. Bạn không thể "nhìn ra" đáp án bằng công thức đóng; bạn cần một quy trình duyệt có trật tự.</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Trạng thái của bạn tại bất kỳ thời điểm nào là gì?</strong> — Ngoài tổng còn thiếu, bạn còn cần nhớ gì để quyết định bước kế tiếp?</li>
+    <li><strong>Sau khi "mượn" một phần tử, bài toán con còn lại trông như thế nào?</strong> — target thu nhỏ theo cách nào, và bài toán con có cùng cấu trúc với bài gốc không?</li>
+    <li><strong>Nếu sinh [2,3] rồi sinh [3,2], cái nào "đẹp" hơn để giữ lại?</strong> — Bạn có thể đặt một quy ước thứ tự để mỗi tập chỉ có đúng một dạng chuẩn không?</li>
+    <li><strong>Quay lui (backtrack) đúng nghĩa là làm gì với phần tử vừa chọn?</strong> — Nếu không "tháo" nó ra, trạng thái kế tiếp sẽ sai theo cách nào?</li>
+    <li><strong>Khi nào biết chắc chắn không còn nhánh nào worth exploring?</strong> — Tổng còn thiếu đã nhỏ hơn phần tử nhỏ nhất thì sao?</li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> một <code>ArrayList&lt;Integer&gt; path</code> làm "đường đi" hiện tại (add/remove để lui), một <code>List&lt;List&lt;Integer&gt;&gt;</code> kết quả, và (ở brute force) một <code>HashSet&lt;String&gt;</code> để khử trùng. Không cần HashMap — bài này không tra cứu, chỉ sinh.</p>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài nói "tất cả tổ hợp / combinations", "mỗi phần tử dùng lại được nhiều lần", "tổng bằng target", và độ dài input nhỏ (≤30) trong khi số nghiệm có thể khổng lồ → <strong>Backtracking trên cây đệ quy</strong>, với kỹ thuật <em>start index</em> để khử trùng ngay khi sinh. Đây là bài gốc của họ Combination Sum II (dùng lại 1 lần) và Combination Sum III; cùng pattern backtracking với Permutations, Subsets…</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy hình dung một cây: gốc là target ban đầu, mỗi nhánh là việc chọn một phần tử, nút con mang tổng đã trừ đi phần tử đó. Câu hỏi đầu tiên: làm sao để duyệt cây này mà không bao giờ rơi vào vòng lặp vô hạn (vì dùng lại thoải mái)?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ở mỗi nút bạn cần hai thứ: tổng còn lại (<code>remain</code>) và tập phần tử được phép chọn tiếp. Khi remain = 0 thì đường đi hiện tại là một nghiệm — nhưng khi sinh [2,3] rồi [3,2], bạn sẽ ghi nhận cùng một tập hai lần. Làm sao để hai thứ tự đó không cùng được sinh?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Thử sắp xếp candidates, rồi đặt quy ước: tổ hợp phải được sinh theo thứ tự <em>không giảm</em>. Khi đó, sau khi chọn phần tử ở vị trí i, mọi lựa chọn tiếp theo chỉ được lấy từ i trở đi (dùng lại bằng cách giữ nguyên i, không phải i+1). Phần tử nào lớn hơn remain thì cắt luôn — khỏi cần xét tiếp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng — tại sao nghĩ ra cách này:</strong> cách trung thực nhất với định nghĩa "mỗi phần tử dùng được thoải mái" là: tại mỗi bước, <strong>thử MỌI phần tử trong candidates</strong>, trừ vào tổng còn lại, rồi đệ quy. Khi tổng về 0 thì ghi nhận. Đây là "sinh tất cả rồi lọc" — đúng như một người làm bài bằng cách liệt kê hết sức mình trước khi nghĩ tới tối ưu.</p>
+  <p><strong>Các bước:</strong> (1) nếu <code>remain == 0</code> — sắp xếp đường đi hiện tại, dùng chuỗi làm khóa vào HashSet; nếu khóa mới thì thêm vào kết quả; (2) nếu <code>remain &lt; 0</code> — nhánh chết, trả về; (3) với mỗi <code>c ∈ candidates</code> nếu <code>c ≤ remain</code>: thêm c vào path, đệ quy với <code>remain − c</code>, rồi gỡ c ra (backtrack).</p>
+  <pre class="pseudo"><code>BRUTE(candidates, target):
+  seen = empty HashSet      // khử trùng bằng khóa chuỗi
+  res  = empty list
+  DFS(remain, path):
+    if remain == 0:
+      key = sort(path)                    // dạng chuẩn của tập
+      if key not in seen:
+        seen.add(key); res.add(key)
+      return
+    if remain &lt; 0: return                 // nhánh chết
+    for c in candidates:                  // thử MỌI phần tử
+      if c &gt; remain: continue
+      path.add(c)
+      DFS(remain - c, path)               // dùng lại thoải mái
+      path.remove(last)                   // quay lui
+  DFS(target, empty path)
+  return res</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: sinh mọi dãy con CÓ LẶP (thử mọi candidate mỗi bước),
+// rồi khử trùng bằng cách sắp xếp mỗi dãy và dùng HashSet khóa chuỗi.
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        Set&lt;String&gt; seen = new HashSet&lt;&gt;();   // khóa dạng "[2, 2, 3]"
+        List&lt;Integer&gt; path = new ArrayList&lt;&gt;();
+        dfs(candidates, target, path, result, seen);
+        return result;
+    }
+
+    private void dfs(int[] candidates, int remain, List&lt;Integer&gt; path,
+                     List&lt;List&lt;Integer&gt;&gt; result, Set&lt;String&gt; seen) {
+        if (remain == 0) {
+            // Tập hiện tại: sắp xếp để [2,3,2] và [2,2,3] thành cùng khóa
+            List&lt;Integer&gt; canonical = new ArrayList&lt;&gt;(path);
+            Collections.sort(canonical);
+            String key = canonical.toString();          // "[2, 2, 3]"
+            if (seen.add(key)) {                        // lần đầu gặp mới lưu
+                result.add(canonical);
+            }
+            return;
+        }
+        if (remain &lt; 0) {
+            return;                                     // tổng âm → nhánh chết
+        }
+        for (int c : candidates) {
+            if (c &gt; remain) continue;                   // chọn nữa chắc chắn lố
+            path.add(c);
+            dfs(candidates, remain - c, path, result, seen);
+            path.remove(path.size() - 1);               // backtracking: tháo c ra
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>candidates=[2,3,6,7], target=7</code> (rút gọn): nhánh đầu chọn 2 → remain 5 → chọn 2 → remain 3 → chọn 3 → remain 0 → ghi <code>[2,2,3]</code>; cùng cây này còn sinh <code>[2,3,2]</code> và <code>[3,2,2]</code> nhưng đều bị HashSet chặn vì khóa trùng. Chọn 7 ngay từ đầu → remain 0 → ghi <code>[7]</code>. Chọn 6 → remain 1 → mọi candidate ≥ 2 đều &gt; 1 → nhánh chết. Kết quả: <code>[[2,2,3],[7]]</code> ✓</p>
+  <p><strong>Time Complexity:</strong> O(n<sup>d</sup> · d log d) với d = target / min(candidates) là độ sâu tối đa, n = candidates.length — mỗi nhánh thử n phần tử, mỗi nghiệm còn tốn O(d log d) để sort. <strong>Space:</strong> O(d) cho stack đệ quy + path, cộng O( số nghiệm · d ) cho HashSet và kết quả.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, không cần sáng kiến, chứng minh được ngay "sinh hết rồi lọc". <strong>Nhược điểm:</strong> sinh hoán vị trùng rồi mới vứt đi — công việc lặp vô ích, HashSet tốn bộ nhớ, và với target lớn thì không chạy nổi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không phải phần kiểm tra <code>remain == 0</code> (rẻ), mà là <strong>việc sinh ra những thứ ta biết trước là trùng lặp</strong>. Cây brute force sinh [2,3,2] và [3,2,2] — cùng một tập với [2,2,3] — tức là nhánh sinh trùng ăn hết phần lớn thời gian, rồi ta lại phải trả tiền sort + HashSet để dọn rác.</p>
+  <p><strong>Phép tính lặp lại:</strong> mọi hoán vị của cùng một multiset đều đi qua đúng các bước "trừ đi một phần tử" như nhau, chỉ khác <em>thứ tự</em>. Nếu ta có một quy ước thứ tự ngay từ khi sinh thì mỗi tập chỉ đi qua cây đúng một lần — HashSet biến mất, sort biến mất.</p>
+  <p><strong>Cách lưu trung gian:</strong> trạng thái đệ quy cần đúng hai thứ — <code>remain</code> (tổng còn phải đạt) và <code>start</code> (vị trí nhỏ nhất được phép chọn tiếp trong candidates đã sắp xếp). Path hiện tại được lưu bằng ArrayList và <em>tháo ra</em> khi lui, nên không cần copy cho từng nhánh.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute thử mọi <code>c ∈ candidates</code> mỗi bước → sinh trùng hoán vị.</li>
+    <li>Thay vì sinh trùng rồi lọc, hãy <em>chặn ngay từ đầu</em>: sắp xếp candidates và yêu cầu mỗi tổ hợp được sinh theo thứ tự <strong>không giảm</strong> — mọi tập đều có đúng một dạng không giảm, nên dạng đó là đại diện duy nhất.</li>
+    <li>Quy ước "không giảm" nghĩa là: sau khi chọn <code>candidates[i]</code>, lựa chọn kế tiếp phải ≥ <code>candidates[i]</code> → chỉ được duyệt từ <code>i</code> trở đi. <strong>Dùng lại</strong> = truyền <code>i</code> (không phải <code>i+1</code>); <strong>không lấy lại phần tử đứng trước</strong> = tự động loại hoán vị.</li>
+    <li>Sort còn cho phép <strong>prune</strong>: tại vòng for, nếu <code>candidates[i] &gt; remain</code> thì mọi phần tử sau cũng lớn hơn (mảng đã sắp xếp) → <code>break</code> — cắt nguyên một cụm nhánh vô nghĩa. Đây chính là điểm mà brute không có: brute chỉ <code>continue</code> từng cái.</li>
+    <li>Kết quả: cùng cây nghiệm, nhưng mỗi tập xuất hiện đúng một lần, không HashSet, không sort kết quả, và nhánh chết bị cắt sớm.</li>
+  </ol>
+  <p><strong>Invariant của optimized:</strong> tại mọi thời điểm khi vào <code>backtrack(remain, start, path)</code>: (1) tổng(path) + remain = target; (2) path không giảm; (3) mọi phần tử path đã chọn nằm ở vị trí ≥ start của lời gọi cha — tức mọi lựa chọn tương lai ≥ phần tử vừa chọn. Ba tính chất này cùng đảm bảo ta sinh đúng dạng chuẩn, đúng một lần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> backtracking trên cây "chọn hoặc không chọn tiếp", với quy ước tổ hợp sinh theo thứ tự không giảm — mỗi lời gọi đệ quy chỉ được chọn từ chỉ số <code>start</code> trở đi, và truyền chính <code>i</code> xuống để cho phép dùng lại.</p>
+  <p><strong>Key Observation:</strong> mỗi tập số dương đều có đúng một biểu diễn không giảm duy nhất; gán "tập nào cũng phải sinh ra không giảm" là vừa đủ để khử trùng, vừa đủ để dùng <code>start</code> làm ranh giới duyệt. Cộng thêm mảng đã sort → <code>break</code> khi phần tử vượt remain là an toàn tuyệt đối.</p>
+  <pre class="pseudo"><code>OPTIMIZED(candidates, target):
+  sort(candidates)                       // để prune bằng break
+  res = empty list
+  BACKTRACK(remain=0, start=0, path=[]):
+    if remain == 0:
+      res.add(copy(path)); return
+    for i = start .. n-1:
+      if candidates[i] &gt; remain: break   // mảng đã sort → cắt cả cụm
+      path.add(candidates[i])
+      BACKTRACK(remain - candidates[i], i, path)   // truyền i: dùng lại được
+      path.remove(last)                  // tháo lựa chọn → quay lui
+  return res</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// Optimized: start-index trick + prune bằng break (mảng đã sort).
+// Mỗi tổ hợp chỉ sinh đúng một lần (dạng không giảm).
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        // Sort để khi candidates[i] &gt; remain thì mọi phần tử sau cũng &gt; remain
+        Arrays.sort(candidates);
+        backtrack(candidates, target, 0, new ArrayList&lt;&gt;(), result);
+        return result;
+    }
+
+    private void backtrack(int[] candidates, int remain, int start,
+                           List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; result) {
+        if (remain == 0) {
+            // copy path: nếu không copy, mọi nghiệm sẽ trỏ vào CÙNG một list
+            result.add(new ArrayList&lt;&gt;(path));
+            return;
+        }
+        // start: chỉ chọn từ vị trí này → tổ hợp không giảm, không sinh hoán vị
+        for (int i = start; i &lt; candidates.length; i++) {
+            if (candidates[i] &gt; remain) {
+                break;                   // mảng sort rồi: phần tử sau càng lớn hơn
+            }
+            path.add(candidates[i]);
+            // Truyền i (KHÔNG phải i+1): cho phép dùng lại candidates[i]
+            backtrack(candidates, remain - candidates[i], i, path, result);
+            path.remove(path.size() - 1); // backtracking: khôi phục path như cũ
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>candidates=[2,3,6,7] (đã sort), target=7</code>:</p>
+  <ul>
+    <li>Vào (remain=7, start=0): i=0 chọn 2 → (5, 0); i=1 chọn 3 → (4, 1); i=2 chọn 6 → (1, 2); i=3 chọn 7 → (0, 3) → ghi <code>[7]</code> ✓</li>
+    <li>Từ (5, 0): chọn 2 → (3, 0): chọn 2 → (1, 0) → 2 &gt; 1 break; chọn 3 → (0, 1) → ghi <code>[2,2,3]</code> ✓; 6 &gt; 3 break. Quay lại (5,0): chọn 3 → (2,1) → 3 &gt; 2 break; 6 &gt; 5 break.</li>
+    <li>Từ (4, 1): chỉ được chọn từ i=1 (giữ không giảm): 3 → (1,1) → 3 &gt; 1 break; 6 &gt; 4 break → nhánh chết, không ghi gì.</li>
+    <li>Kết quả cuối: <code>[[2,2,3],[7]]</code> — đúng thứ tự DFS: nhánh chọn 2 (i=0) được khám trước nhánh chọn 7 (i=3); nội dung khớp <code>[[2,2,3],[7]]</code> ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> target nhỏ hơn mọi candidate → vòng for break ngay ở i=start, trả về list rỗng; target bằng một phần tử → nhánh "chọn đúng nó một lần" ghi nghiệm, nhánh còn lại break; phần tử 1 trong candidates → depth = target (đệ quy sâu nhất, vẫn OK vì target ≤ 500 &lt; giới hạn stack Java mặc định); mọi kết quả là list mới nên caller sửa một nghiệm không ảnh hưởng nghiệm khác.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Cây bên dưới là <strong>đúng cây mà optimized sinh ra</strong> với <code>candidates=[2,3,6,7], target=7</code>. Mỗi nút ghi <code>remain</code> (tổng còn phải đạt); nút xanh lá là nghiệm được ghi nhận, nút đỏ là nhánh bị cắt (chữ đỏ ghi lý do: phần tử vượt remain). Nhánh từ nút <code>[2,3]</code> chết ngay vì lựa chọn kế tiếp phải ≥ 3 nhưng 3 &gt; remain 2 — đó là sức mạnh của quy ước không giảm + start index.</p>
+  <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây đệ quy Combination Sum target 7">
+    <style>
+      .nd { fill:#1f2937; stroke:#60a5fa; stroke-width:2; rx:8; }
+      .nd-ok { fill:#064e3b; stroke:#34d399; stroke-width:2; }
+      .nd-dead { fill:#450a0a; stroke:#f87171; stroke-width:2; stroke-dasharray:4 3; }
+      .lbl { fill:#e5e7eb; font:13px monospace; text-anchor:middle; }
+      .lbl-ok { fill:#a7f3d0; font:13px monospace; text-anchor:middle; }
+      .lbl-dead { fill:#fca5a5; font:12px monospace; text-anchor:middle; }
+      .edge { stroke:#94a3b8; stroke-width:1.5; fill:none; }
+      .cap { fill:#cbd5e1; font:13px sans-serif; text-anchor:middle; }
+    </style>
+    <!-- edges -->
+    <line class="edge" x1="440" y1="58" x2="150" y2="118"/>
+    <line class="edge" x1="440" y1="58" x2="370" y2="118"/>
+    <line class="edge" x1="440" y1="58" x2="590" y2="118"/>
+    <line class="edge" x1="440" y1="58" x2="790" y2="118"/>
+    <line class="edge" x1="150" y1="156" x2="80" y2="218"/>
+    <line class="edge" x1="150" y1="156" x2="240" y2="218"/>
+    <line class="edge" x1="80" y1="256" x2="55" y2="318"/>
+    <line class="edge" x1="80" y1="256" x2="185" y2="318"/>
+    <line class="edge" x1="370" y1="156" x2="370" y2="218"/>
+    <!-- root -->
+    <rect class="nd" x="365" y="20" width="150" height="38" rx="8"/>
+    <text class="lbl" x="440" y="44">path=[] rem=7 start=0</text>
+    <!-- level 1 -->
+    <rect class="nd" x="85" y="118" width="130" height="38" rx="8"/>
+    <text class="lbl" x="150" y="142">+2 → rem=5</text>
+    <rect class="nd" x="305" y="118" width="130" height="38" rx="8"/>
+    <text class="lbl" x="370" y="142">+3 → rem=4</text>
+    <rect class="nd-dead nd" x="525" y="118" width="130" height="38" rx="8" style="fill:#450a0a;stroke:#f87171;stroke-dasharray:4 3"/>
+    <text class="lbl-dead" x="590" y="142">+6 → rem=1</text>
+    <rect x="725" y="118" width="130" height="38" rx="8" style="fill:#064e3b;stroke:#34d399;stroke-width:2"/>
+    <text class="lbl-ok" x="790" y="142">+7 → rem=0 ✓</text>
+    <!-- level 2 -->
+    <rect class="nd" x="20" y="218" width="120" height="38" rx="8"/>
+    <text class="lbl" x="80" y="242">+2 → rem=3</text>
+    <rect x="175" y="218" width="130" height="38" rx="8" style="fill:#450a0a;stroke:#f87171;stroke-width:2;stroke-dasharray:4 3"/>
+    <text class="lbl-dead" x="240" y="242">+3 → rem=2</text>
+    <rect x="305" y="218" width="130" height="38" rx="8" style="fill:#450a0a;stroke:#f87171;stroke-width:2;stroke-dasharray:4 3"/>
+    <text class="lbl-dead" x="370" y="236">+3 → rem=1</text>
+    <text class="lbl-dead" x="370" y="250">rồi 3&gt;1 break</text>
+    <!-- level 3 -->
+    <rect x="-5" y="318" width="120" height="38" rx="8" style="fill:#450a0a;stroke:#f87171;stroke-width:2;stroke-dasharray:4 3"/>
+    <text class="lbl-dead" x="55" y="342">+2 → rem=1</text>
+    <rect x="125" y="318" width="120" height="38" rx="8" style="fill:#064e3b;stroke:#34d399;stroke-width:2"/>
+    <text class="lbl-ok" x="185" y="342">+3 → rem=0 ✓</text>
+    <!-- dead annotations -->
+    <text class="lbl-dead" x="590" y="176">tất cả cand &gt; 1 → cắt</text>
+    <text class="lbl-dead" x="240" y="276">start=1, 3 &gt; 2 → break</text>
+    <text class="lbl-dead" x="55" y="376">2 &gt; 1 → break</text>
+    <text class="cap" x="440" y="410">Nghiệm tìm được: [7] và [2,2,3] — đúng mỗi tập một lần, không hoán vị trùng.</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="2,3,6,7" data-highlight="0,1,2,3" data-cursors="i:0" data-caption="candidates sau khi sort — con trỏ start quyết định chỉ số được phép chọn tiếp"></div>
+  <p>Bảng step-by-step cho nhánh thành công <code>[2,2,3]</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Hành động</th><th>path</th><th>remain</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>chọn 2 (i=0)</td><td>[2]</td><td>5</td><td>truyền start=0 → được chọn lại 2</td></tr>
+    <tr><td>2</td><td>chọn 2 (i=0)</td><td>[2,2]</td><td>3</td><td>vẫn start=0</td></tr>
+    <tr><td>3</td><td>chọn 2 (i=0)</td><td>[2,2,2]</td><td>1</td><td>2 &gt; 1 ở lần gọi sau → break, gỡ 2</td></tr>
+    <tr><td>4</td><td>chọn 3 (i=1)</td><td>[2,2,3]</td><td>0</td><td>remain=0 → copy path vào kết quả ✓</td></tr>
+    <tr><td>5</td><td>gỡ 3, gỡ 2, gỡ 2</td><td>[]</td><td>7</td><td>path đã được khôi phục hoàn toàn</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n<sup>d</sup>) trong trường hợp xấu nhất với d = target / min(candidates) — mỗi tầng đệ quy tối đa n lựa chọn, độ sâu tối đa d (vì mỗi bước trừ ít nhất min(candidates) ≥ 1). Thực tế thấp hơn nhiều nhờ (a) quy ước không giảm thu hẹp nhánh theo tiến trình, (b) <code>break</code> sớm khi vượt remain. Sort đầu tiên tốn O(n log n) — không đáng kể so với cây nghiệm.</li>
+    <li><strong>Space (optimized):</strong> O(d) auxiliary cho stack đệ quy + path (d ≤ 500 theo constraints); cộng O(k·d) cho k nghiệm trong kết quả — nhưng phần này là output bắt buộc, không tính auxiliary. HashSet: 0 (khác brute).</li>
+    <li><strong>Best case:</strong> target rất nhỏ (ví dụ target=1) → một nhánh ngắn, gần O(n). <strong>Worst case:</strong> candidates chứa 1 → d = target, cây đầy đủ kiểu dãy con có lặp → exponential. Đây là bài "output-sensitive": thời gian tỷ lệ với SỐ nghiệm.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (sinh hết + HashSet)</th><th>Optimized (start + prune)</th></tr>
+    <tr><td>Time</td><td>O(n<sup>d</sup> · d log d)</td><td>O(n<sup>d</sup>) với hằng số nhỏ hơn rõ rệt</td></tr>
+    <tr><td>Space auxiliary</td><td>O(d) stack + O(số hoán vị · d) HashSet</td><td>O(d) stack, không HashSet</td></tr>
+    <tr><td>Sinh trùng</td><td>Có — mọi hoán vị rồi mới lọc</td><td>Không — sinh đúng dạng không giảm</td></tr>
+    <tr><td>Cắt nhánh</td><td>Chỉ <code>continue</code> từng phần tử</td><td><code>break</code> cả cụm khi vượt remain</td></tr>
+    <tr><td>Chi phí khử trùng</td><td>Sort mỗi nghiệm + HashSet chuỗi</td><td>0</td></tr>
+  </table>
+  <p><strong>Vì sao không thể tốt hơn hạng exponential?</strong> Số nghiệm có thể đạt kích thước <em>hàm mũ theo kích thước input</em> — ví dụ <code>candidates = [1,2,…,30]</code>, <code>target = 500</code> cho ≈ 2,76 × 10<sup>19</sup> nghiệm (đếm bằng DP: hai phương pháp độc lập cho cùng một số), trong khi input chỉ gồm 30 số. Bạn phải IN ra từng cái, nên mọi thuật toán đúng đều phải tốn thời gian tỷ lệ với kích thước output (output-sensitive). Tối ưu thực sự ở đây là <em>không làm việc vô ích</em>, không phải thay Big-O hạng exponential bằng polynomial.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant kết hợp Hoán biến (Induction) trên cây đệ quy</strong> — phù hợp vì thuật toán là đệ quy có vòng for; ta chứng minh đồng thời hai tính chất: <em>đủ</em> (không bỏ sót) và <em>đúng một lần</em> (không trùng).</p>
+  <p><strong>Định nghĩa:</strong> một tổ hợp <em>chuẩn</em> là dãy không giảm. Tập kết quả đúng = tập mọi tổ hợp chuẩn có tổng bằng target.</p>
+  <p><strong>Loop Invariant</strong> của vòng for trong <code>backtrack(remain, start, path)</code>, trước mỗi lần thử chỉ số i:</p>
+  <ul>
+    <li><strong>(I1)</strong> tổng(path) + remain = target (tổng luôn được bảo toàn).</li>
+    <li><strong>(I2)</strong> path là dãy không giảm, và mọi phần tử path ≥ mọi phần tử được phép ở lời gọi cha (tức path là tiền tố hợp lệ của một tổ hợp chuẩn).</li>
+    <li><strong>(I3)</strong> mọi tổ hợp chuẩn có tiền tố đúng bằng path, với phần tử kế tiếp là candidates[start..i−1], đã được sinh (hoặc sẽ bị loại đúng lý do); và mọi tổ hợp chuẩn nào tiền tố bằng path mà phần tử kế tiếp ≥ candidates[i] CHƯA bị bỏ sót.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp đầu tiên, i = start, chưa thử gì → I3 đúng vì mọi mở rộng hợp lệ đều còn ở phía trước; I1 đúng vì remain + tổng(path) = target theo cách gọi; I2 đúng vì path của lời gọi cha không giảm và start bảo đảm phần tử mới ≥ phần tử vừa chọn.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại i. Phần thân vòng làm: (a) nếu candidates[i] &gt; remain → break — mọi j ≥ i có candidates[j] ≥ candidates[i] &gt; remain, nên không mở rộng nào ở j ≥ i tạo tổ hợp hợp lệ (tổng sẽ vượt target) → I3 vẫn đúng khi thoát vòng; (b) ngược lại, chọn candidates[i], gọi đệ quy con với start = i (giữ không giảm, cho dùng lại) — lời gọi con xử lý đúng mọi mở rộng tiền tố path+[candidates[i]] theo giả định quy nạp; gỡ phần tử → path về đúng trạng thái ban đầu → I1, I2 giữ cho lần lặp tiếp theo; các phần tử &lt; i không bị xét lại nên I3 vẫn đúng.</li>
+    <li><strong>Kết luận (quy nạp trên độ sâu):</strong> cơ sở — remain = 0: path đã là tổ hợp chuẩn tổng bằng target và (theo I3) mọi tổ hợp có tiền tố path đã được sinh; ta copy vào kết quả. Giả định lời gọi con đúng → vòng for của cha bao phủ đủ mọi i ≥ start hợp lệ, mỗi lần gọi con sinh đúng phần tương ứng, không trùng (vì start phân tách khoảng chỉ số). Khi thoát, mọi mở rộng của path đã được xử lý đúng một lần.□</li>
+  </ul>
+  <p><strong>Tính duy nhất (không trùng):</strong> mỗi tổ hợp chuẩn có đúng một thứ tự; tại mỗi tầng, việc cố định chỉ số bắt đầu i (và chỉ chọn i trở đi) khiến tập tổ hợp sinh ra tại mỗi nhánh là một phân hoạch không giao của không gian nghiệm — hai lời gọi con với i khác nhau sinh tập nghiệm giao rỗng. Do đó mỗi nghiệm được ghi đúng một lần. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Truyền <code>i + 1</code> thay vì <code>i</code> vào lời gọi đệ quy.</strong> Đây là lỗi kinh điển: <code>i+1</code> nghĩa là "không được chọn lại phần tử này" — đúng cho Combination Sum II (mỗi phần tử dùng 1 lần) nhưng làm mất mọi nghiệm lặp như [2,2,2]. Với Combination Sum, dùng lại = truyền <code>i</code>.</li>
+    <li><strong><code>result.add(path)</code> thay vì <code>result.add(new ArrayList&lt;&gt;(path))</code>.</strong> List trong Java là tham chiếu: mọi "nghiệm" sẽ trỏ vào CÙNG một object; khi backtrack gỡ phần tử, tất cả các nghiệm rỗng dần — kết quả cuối cùng là list các list rỗng, hoặc một phần tử cuối cùng bị ghi đè. Phải copy vào thời điểm ghi nhận.</li>
+    <li><strong>Quên <code>path.remove(path.size() - 1)</code> sau khi gọi đệ quy.</strong> Backtracking nghĩa là "thử rồi phải tháo ra". Nếu không tháo, path tích lũy các lựa chọn từ nhánh này sang nhánh khác — tổng và nội dung đều sai, mọi nghiệm sau đều vớ vẩn.</li>
+    <li><strong>Không sort + không break khi <code>candidates[i] &gt; remain</code>.</strong> Thiếu sort thì không được break (phần tử lớn đứng trước, nhỏ đứng sau — break sẽ cắt sai nhánh). Thiếu break thì thuật toán vẫn đúng nhưng chạy chậm vô ích: nó đâm vào n nhánh chắc chắn chết, và với brute-style dùng <code>continue</code> thì không cắt được cả cụm.</li>
+    <li><strong>Ghi nhận nghiệm khi <code>remain &lt; 0</code>, hoặc thiếu nhánh <code>remain == 0</code>.</strong> Điều kiện phải là <code>remain == 0</code> — bằng đúng. Nếu ghi khi remain &lt; 0 thì bạn đang lưu dãy có tổng VƯỢT target; nếu chỉ kiểm &lt;= 0 mà không bằng thì mất nghiệm.</li>
+    <li><strong>Dùng HashSet chuỗi ở optimized vì "phòng hờ".</strong> Đó là dấu hiệu symptom của việc chưa tin vào start-index trick — nó che giấu bug trùng lặp thay vì ngăn từ đầu, và tốn O(k·d) bộ nhớ. Sau khi có quy ước không giảm, HashSet phải biến mất hoàn toàn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[2,3,6,7], 7</td><td>[[2,2,3],[7]]</td><td>2+2+3 và 7</td></tr>
+    <tr><td>Normal</td><td>[2,3,5], 8</td><td>[[2,2,2,2],[2,3,3],[3,5]]</td><td>đa dạng cách lặp</td></tr>
+    <tr><td>Single element</td><td>[2,3,5], 2</td><td>[[2]]</td><td>target bằng đúng một candidate</td></tr>
+    <tr><td>Impossible</td><td>[2,4,6], 7</td><td>[]</td><td>tất cả chẵn, target lẻ</td></tr>
+    <tr><td>Reuse nhiều lần</td><td>[2,4], 6</td><td>[[2,2,2],[2,4]]</td><td>2 lặp 3 lần; 4 dùng 1 lần</td></tr>
+    <tr><td>Duplicates (sinh trùng bị chặn)</td><td>[2,3,5], 8</td><td>không có [3,2,3] hay [3,3,2]</td><td>hoán vị của [2,3,3] phải bị loại ngay khi sinh; tổng cộng đúng 3 nghiệm</td></tr>
+    <tr><td>Large input</td><td>[2,3,4,5], 30</td><td>71 nghiệm, không trùng</td><td>kiểm tra chạy nhanh, không timeout, mọi nghiệm distinct (71 = số nghiệm tính bằng DP)</td></tr>
+    <tr><td>Boundary</td><td>[1,2], 500</td><td>depth = 500, tổng đúng</td><td>min candidate = 1 → đệ quy sâu nhất theo constraints</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // So sánh không phụ thuộc thứ tự: chuẩn hóa mỗi nghiệm thành chuỗi,
+    // đồng thời phát hiện nghiệm trùng (list có 2 phần tử giống hệt nhau).
+    public void check(List&lt;List&lt;Integer&gt;&gt; got, int[][] wantArr, String name) {
+        Set&lt;String&gt; want = new HashSet&lt;&gt;();
+        for (int[] w : wantArr) {
+            want.add(java.util.Arrays.toString(w));
+        }
+        Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+        for (List&lt;Integer&gt; combo : got) {
+            String key = combo.toString();     // "[2, 2, 3]" — cùng format với Arrays.toString
+            if (!seen.add(key)) {
+                throw new AssertionError(name + ": nghiệm trùng " + key);
+            }
+        }
+        if (!seen.equals(want)) {
+            throw new AssertionError(name + ": got " + seen + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        Harness h = new Harness();
+
+        // Normal — đề bài kinh điển
+        h.check(s.combinationSum(new int[]{2, 3, 6, 7}, 7),
+              new int[][]{{2, 2, 3}, {7}}, "normal-7");
+
+        // Normal — nhiều cách lặp
+        h.check(s.combinationSum(new int[]{2, 3, 5}, 8),
+              new int[][]{{2, 2, 2, 2}, {2, 3, 3}, {3, 5}}, "normal-8");
+
+        // Single element: target bằng đúng một candidate
+        h.check(s.combinationSum(new int[]{2, 3, 5}, 2),
+              new int[][]{{2}}, "single");
+
+        // Impossible: tất cả chẵn, target lẻ → rỗng
+        h.check(s.combinationSum(new int[]{2, 4, 6}, 7),
+              new int[][]{}, "impossible");
+
+        // Reuse nhiều lần
+        h.check(s.combinationSum(new int[]{2, 4}, 6),
+              new int[][]{{2, 2, 2}, {2, 4}}, "reuse");
+
+        // Target nhỏ hơn mọi phần tử → rỗng
+        h.check(s.combinationSum(new int[]{5, 6, 7}, 4),
+              new int[][]{}, "too-small");
+
+        // Boundary: min candidate = 1, depth = 500 — đệ quy sâu nhất theo constraints
+        List&lt;List&lt;Integer&gt;&gt; deep = s.combinationSum(new int[]{1, 2}, 500);
+        for (List&lt;Integer&gt; combo : deep) {
+            int sum = 0;
+            for (int x : combo) sum += x;
+            if (sum != 500) throw new AssertionError("boundary: tổng sai " + combo);
+        }
+        // [1,2] với target=500: nghiệm = j×2 (j = 0..250) + (500−2j)×1 → đúng 251 nghiệm
+        if (deep.size() != 251) {
+            throw new AssertionError("boundary: muốn 251 nghiệm, got " + deep.size());
+        }
+
+        // Large input: chạy nhanh, mọi nghiệm distinct và tổng đúng
+        List&lt;List&lt;Integer&gt;&gt; big = s.combinationSum(new int[]{2, 3, 4, 5}, 30);
+        Set&lt;String&gt; keys = new HashSet&lt;&gt;();
+        for (List&lt;Integer&gt; combo : big) {
+            int sum = 0;
+            for (int x : combo) sum += x;
+            if (sum != 30) throw new AssertionError("large: tổng sai " + combo);
+            if (!keys.add(combo.toString())) {
+                throw new AssertionError("large: trùng " + combo);
+            }
+        }
+        if (keys.isEmpty()) throw new AssertionError("large: rỗng bất thường");
+        // 71 nghiệm = số nghiệm tính bằng DP độc lập (unbounded knapsack count)
+        if (big.size() != 71) {
+            throw new AssertionError("large: muốn 71 nghiệm, got " + big.size());
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Combination Sum II — mỗi phần tử chỉ dùng tối đa 1 lần, candidates có thể chứa trùng?</strong> → Hướng suy luận: start-index trick có sẵn; thay <code>i</code> bằng <code>i+1</code> ở lời gọi đệ quy là đủ dùng 1 lần, còn xử lý trùng lặp trong candidates thì bạn sẽ skip thế nào? (Cần duyệt trùng nhau an toàn — so sánh với phần tử trước.)</li>
+    <li><strong>Nếu yêu cầu trả về TỔNG SỐ tổ hợp thay vì liệt kê từng cái?</strong> → Hướng: cùng cây đệ quy nhưng bỏ việc copy path; hoặc chuyển sang DP: dp[t] = số cách viết t — bạn so sánh được hai cách này ở đâu về mặt độ phức tạp? Output-size đã thay đổi như thế nào?</li>
+    <li><strong>Candidates có tới 40 phần tử và target tới 10⁹ — liệt kê không còn khả thi, chỉ cần ĐẾM?</strong> → Hướng: độ sâu bị chặn bởi min(candidates); khi đó pruning bằng sort còn đủ không, hay bạn cần meet-in-the-middle / DP theo giá trị?</li>
+    <li><strong>Yêu cầu mỗi tổ hợp phải có đúng k phần tử (kết hợp với Combination Sum III)?</strong> → Bạn thêm biến nào vào trạng thái, và điều kiện dừng có đổi từ <code>remain == 0</code> sang gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "liệt kê tổ hợp, tổng bằng target, dùng lại thoải mái" nhận diện bằng dấu hiệu gì?</div>
+    <div class="fc-back">Chữ "all combinations / every way to sum" + mỗi phần tử dùng được nhiều lần + input nhỏ (≤30) nhưng output lớn → Backtracking trên cây đệ quy với start index.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao truyền <code>i</code> chứ không phải <code>i+1</code> khi gọi backtrack ở Combination Sum?</div>
+    <div class="fc-back">Truyền <code>i</code> = được chọn lại đúng phần tử vừa chọn (dùng lại thoải mái). Truyền <code>i+1</code> = mỗi phần tử chỉ dùng 1 lần — đó là biến thể Combination Sum II.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Sort candidates mang lại HAI lợi ích gì?</div>
+    <div class="fc-back">(1) Cho phép break khi candidates[i] &gt; remain — cắt cả cụm nhánh chết thay vì continue từng cái. (2) Kết hợp với quy ước sinh không giảm để mỗi tập xuất hiện đúng một lần, không cần HashSet khử trùng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao bắt buộc <code>result.add(new ArrayList&lt;&gt;(path))</code>?</div>
+    <div class="fc-back">Java List là tham chiếu — nếu add thẳng path, mọi nghiệm trỏ vào cùng một list và bị backtrack gỡ rỗng. Phải copy (snapshot) tại thời điểm ghi nhận.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized, và vì sao không thể polynomial được?</div>
+    <div class="fc-back">O(n^d) với d = target/min(candidates) (output-sensitive). Output có thể chứa hàng triệu nghiệm — mọi thuật toán đúng đều phải tốn thời gian tỷ lệ với số nghiệm phải in ra.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Trong lời gọi đệ quy của optimized solution, tại sao truyền <code>i</code> thay vì <code>i + 1</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để thuật toán chạy nhanh hơn bằng cách bỏ qua phần tử trước</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì candidates đã sort nên i+1 sẽ sai thứ tự</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì mỗi phần tử được dùng lại thoải mái — start = i cho phép chọn lại đúng candidates[i] ở bước kế tiếp</button>
+    <button type="button" class="quiz-option" data-opt="D">Để tránh stack overflow do đệ quy sâu</button>
+    <div class="quiz-explain">C đúng: dùng lại = bắt đầu bước sau từ chính i. A sai (chậm hơn không phải lý do). B sai (sort không liên quan tới việc truyền i hay i+1 — truyền i+1 vẫn cho kết quả đúng thứ tự, chỉ mất nghiệm lặp). D sai (độ sâu không đổi).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Với candidates=[2,3,6,7], target=7, kết quả ĐÚNG là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[[2,2,3],[7]]</button>
+    <button type="button" class="quiz-option" data-opt="B">[[2,2,3],[3,2,2],[2,3,2],[7]]</button>
+    <button type="button" class="quiz-option" data-opt="C">[[7],[2,3,2],[2,2,3]]</button>
+    <button type="button" class="quiz-option" data-opt="D">[[2,2,3]]</button>
+    <div class="quiz-explain">A đúng: 2+2+3=7 và 7=7, mỗi tập một lần. B và C sai vì chứa hoán vị trùng của cùng tập [2,2,3] (thứ tự bên trong không tạo nghiệm mới). D sai vì bỏ sót nghiệm [7].</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Dòng nào dưới đây là lỗi nghiêm trọng nhất nếu viết thành <code>result.add(path)</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ làm kết quả có thứ tự sai, nội dung vẫn đúng</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi nghiệm trỏ vào cùng một ArrayList; khi backtrack gỡ phần tử, các nghiệm đã lưu bị sửa theo → kết quả sai hoàn toàn</button>
+    <button type="button" class="quiz-option" data-opt="C">Bị compile error vì List không add được List</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ tốn thêm O(n) bộ nhớ, không ảnh hưởng đáp án</button>
+    <div class="quiz-explain">B đúng — Java giữ tham chiếu, không tự copy. C sai (kiểu vẫn hợp lệ, đó là chỗ nguy hiểm: code chạy mà trả đáp án sai). A và D đánh giá thấp mức độ: nghiệm bị gỡ rỗng dần chứ chỉ sai thứ tự.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Vì sao optimized solution được phép <code>break</code> khi <code>candidates[i] &gt; remain</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì remain luôn giảm theo mỗi bước nên break không bao giờ cắt sai</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì đề bài yêu cầu dừng khi vượt target</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì HashSet đã lưu các nghiệm trước đó</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì candidates đã sort: mọi phần tử sau cũng ≥ candidates[i] &gt; remain, chọn tiếp chắc chắn làm tổng vượt target</button>
+    <div class="quiz-explain">D đúng — đây là điều kiện cần của break: mảng tăng dần. A nêu hệ quả nhưng không phải lý do break an toàn (không sort thì break sẽ cắt nhánh còn nghiệm). B sai (break trong vòng for, không phải đề bài). C sai (optimized không dùng HashSet).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

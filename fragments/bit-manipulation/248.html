@@ -1,0 +1,559 @@
+<article class="lesson" id="lesson-248"
+  data-global-index="248"
+  data-topic-slug="bit-manipulation"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="7"
+  data-pattern="Bit Manipulation"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Kiểu int 32-bit &amp; overflow; String/parse; Loop"
+  data-skills="Digit extraction (% và /); Overflow guard trước khi đẩy digit; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Bit Manipulation</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reverse-integer/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">248. Reverse Integer</h2>
+  <p class="lesson-summary">Đảo ngược chữ số của một số nguyên 32-bit có dấu — và nếu kết quả nằm ngoài dải [-2³¹, 2³¹−1] thì trả về 0, không được dùng số 64-bit.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reverse Integer</td></tr>
+    <tr><td>LeetCode</td><td>#7</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Bit Manipulation</td></tr>
+    <tr><td>Algorithm pattern</td><td>Bit Manipulation — Digit extraction + Overflow guard</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reverse-integer/">leetcode.com/problems/reverse-integer</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Kiểu int 32-bit &amp; overflow; String/parse; Loop</td></tr>
+    <tr><td>Skills learned</td><td>Digit extraction (% và /); Overflow guard trước khi đẩy digit; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> Cho một số nguyên có dấu <code>x</code> trong dải 32-bit. Trả về <code>x</code> với thứ tự chữ số bị đảo ngược (ví dụ 123 → 321, −456 → −654). Nếu việc đảo ngược khiến giá trị vượt ra ngoài dải [-2³¹, 2³¹−1] thì trả về 0. Môi trường thực thi <strong>không cho phép lưu số 64-bit</strong> — mọi kiểm tra tràn phải làm bằng int thuần.</p>
+    <p><strong>Input:</strong> int x (−2³¹ ≤ x ≤ 2³¹−1, tức [−2147483648, 2147483647]). <strong>Output:</strong> int — số đã đảo chữ số, hoặc 0 nếu tràn dải 32-bit.</p>
+    <p><strong>Constraints:</strong> x luôn nằm trong int; đề bài <em>không</em> đảm bảo kết quả đảo nằm trong int — đó chính là chỗ "bẫy" của bài.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int reverse(int x) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>123</td><td>321</td></tr>
+      <tr><td>negative</td><td>−123</td><td>−321</td></tr>
+      <tr><td>trailing zero</td><td>120</td><td>21</td></tr>
+      <tr><td>overflow</td><td>1534236469</td><td>0</td></tr>
+      <tr><td>boundary</td><td>−2147483648</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài (tóm tắt bằng lời mình):</strong> Bạn nhận một số nguyên có dấu, nằm gọn trong 32-bit. Hãy viết lại nó với <em>thứ tự chữ số bị lật ngược</em>: chữ số hàng đơn vị thành chữ số hàng triệu… Số âm vẫn giữ dấu âm ở phía trước (−456 thành −654, không thành 654−). Nhưng có một ràng buộc "cứng": sau khi đảo, nếu giá trị không còn nằm trong khoảng của một <code>int</code> 32-bit (tức [−2147483648, 2147483647]) thì phải trả về <code>0</code> thay vì trả giá trị tràn. Đề bài còn nhấn mạnh môi trường không cho phép bạn "lách" bằng cách tạm cất kết quả vào <code>long</code> — mọi bước phải sống sót với 32-bit.</p>
+  <ul>
+    <li><strong>Input:</strong> một <code>int x</code> duy nhất, luôn hợp lệ trong dải 32-bit (kể cả MIN_VALUE).</li>
+    <li><strong>Output:</strong> một <code>int</code> — số đảo chữ số nếu còn trong dải, ngược lại <code>0</code>.</li>
+    <li><strong>Constraints kỹ thuật:</strong> −2³¹ ≤ x ≤ 2³¹−1. Không có ràng buộc nào với <em>kết quả</em> — đó là lý do bài tồn tại.</li>
+    <li><strong>Edge cases:</strong>
+      <ul>
+        <li><code>x = 0</code> → kết quả 0 (vòng lặp không chạy).</li>
+        <li>Số có chữ số 0 ở cuối như 120 → thành 21 (0 "trôi" lên đầu bị bỏ, đúng như viết tay).</li>
+        <li>Số âm, kể cả <code>x = −2147483648</code> (MIN_VALUE) — đây là input "nguy hiểm" nhất vì chính nó đã ở đáy dải.</li>
+        <li>Kết quả đảo vượt biên: 1534236469 → đảo là 9646324351 ≫ 2³¹−1 → phải trả 0.</li>
+        <li>Kết quả đảo <em>chạm đúng</em> biên: 1463847412 → 2147483641 vẫn nằm trong dải → trả về bình thường.</li>
+      </ul>
+    </li>
+    <li><strong>Cái gì khiến bài khó:</strong> đảo chữ số thì ai cũng làm được bằng chuỗi; cái khó là (1) làm bằng phép tính số học thuần trong 32-bit, (2) <em>phát hiện tràn trước khi nó xảy ra</em> — vì trong Java, gán <code>rev = rev * 10 + digit</code> khi kết quả vượt dải sẽ lặng lẽ wrap-around theo bù 2; tại thời điểm đó biến <code>rev</code> đã mang giá trị sai, so sánh sau đó không còn tin cậy, và (3) sống sót với MIN_VALUE, nơi <code>Math.abs</code> cũng không cứu được.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>x = −123</code> → lấy chữ số từ cuối: 3, 2, 1, ghép thành 321, gắn dấu âm → <code>−321</code>. Thử <code>x = 120</code>: chữ số cuối là 0 → kết quả 021 = 21 (zero-leading tự động vô hại khi xây bằng phép nhân).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Bạn sẽ "lấy" từng chữ số của x bằng phép toán nào?</strong> — Số học có phép nào tách được chữ số hàng đơn vị ra, rồi "cắt bỏ" nó đi?</li>
+    <li><strong>Sau khi có chữ số cuối, bạn "đẩy" nó vào kết quả đang xây bằng cách nào?</strong> — Để số mới = (cũ đã đảo) nối thêm chữ số mới ở bên phải, phép tính tương ứng là gì?</li>
+    <li><strong>Đảo chữ số là thao tác Read hay Write?</strong> — Bạn có cần nhớ toàn bộ chữ số trước khi trả lời, hay có thể tích lũy dần kết quả trong một biến?</li>
+    <li><strong>Biến tích lũy <code>rev</code> có thể vượt int khi nào, và bạn phát hiện bằng cách nào TRƯỚC khi nó xảy ra?</strong> — Suy nghĩ: nếu <code>rev</code> đã lớn hơn <code>MAX/10</code> thì <code>rev * 10</code> sẽ đi về đâu?</li>
+    <li><strong>Trong Java, <code>x % 10</code> với x âm cho kết quả thế nào — và điều đó giúp hay hại việc giữ dấu?</strong> — Liệu bạn có cần <code>Math.abs</code> không, hay để nguyên dấu cho "tự nhiên"?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu thao tác trên <em>từng chữ số</em> của số nguyên (đảo, đếm, trích) + ràng buộc dải giá trị 32-bit → đây là bài <strong>Digit Manipulation với Overflow guard</strong> thuộc họ Bit Manipulation. Từ khóa nhận ra: "reverse the digits", "32-bit integer range", "environment does not allow 64-bit". Khi thấy "đảo/xử lý chữ số" + "không được vượt dải", nghĩ ngay đến vòng lặp <code>% 10 / 10</code> kèm kiểm tra tràn <em>trước</em> mỗi phép nhân.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bạn không cần chuyển sang chuỗi. Có hai phép toán số học tách được chữ số hàng đơn vị: lấy dư <code>% 10</code> cho chữ số, chia lấy phần nguyên <code>/ 10</code> để "cắt" chữ số đó khỏi x. Hãy tưởng tượng vòng lặp: mỗi vòng "bẻ" một chữ số ở đuôi x.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giả sử bạn đã đảo được các chữ số trước đó và đang giữ trong biến <code>rev</code>. Để "nối" chữ số mới <code>digit</code> vào bên phải của rev, dùng <code>rev = rev * 10 + digit</code>. Nhưng chính phép <code>rev * 10</code> này có thể tràn int — hãy so sánh <code>rev</code> với <code>Integer.MAX_VALUE / 10</code> và <code>Integer.MIN_VALUE / 10</code> <em>trước khi</em> nhân, không phải sau.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Vòng lặp: <code>while (x != 0)</code> — mỗi vòng <code>digit = x % 10; x /= 10;</code> rồi kiểm tra tràn, rồi <code>rev = rev * 10 + digit</code>. Trong Java, <code>% 10</code> giữ dấu của x nên số âm tự cho digit âm — rev tích lũy đúng dấu, không cần if dấu. Với biên chặt: khi <code>rev == MAX/10</code> chỉ digit ≤ 7 là an toàn (tương tự <code>rev == MIN/10</code> thì digit ≥ −8); vượt hơn là trả 0 ngay.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> Cách "đúng nghĩa đen" nhất của từ <em>reverse</em> — làm đúng như con người làm với chuỗi chữ: viết số ra dạng chữ, lật ngược chuỗi đó, rồi đọc lại thành số. Trong Java: <code>Integer.toString(x)</code> → đảo chuỗi (bỏ dấu trừ) → so sánh chuỗi kết quả với chuỗi biên 32-bit (để phát hiện tràn mà không cần 64-bit) → parse từng ký tự ngược lại thành <code>int</code>.</p>
+  <p><strong>Tại sao nghĩ ra cách này:</strong> khi đề bài nói "reverse digits", phản xạ đầu tiên là <code>StringBuilder.reverse()</code>. Đây là baseline trung thực — nó đúng, nhưng trả giá bằng việc phân bổ chuỗi và quét ký tự, và phép so sánh tràn bằng chuỗi khá vụng.</p>
+  <p><strong>Các bước:</strong> (1) chuyển x thành chuỗi kèm dấu; (2) đảo phần chữ số (bỏ dấu); (3) bỏ chữ số 0 thừa ở đầu kết quả; (4) so sánh chuỗi kết quả với chuỗi giới hạn ("2147483647" hoặc "2147483648" nếu âm) — dài hơn hoặc lớn hơn theo thứ tự từ điển thì tràn; (5) parse từng ký tự thành int (an toàn vì đã nằm trong dải); (6) gắn lại dấu.</p>
+  <pre class="pseudo"><code>BRUTE(x):
+  s = chuỗi của x, tách dấu
+  rev = đảo chuỗi phần chữ số
+  bỏ chữ số 0 thừa ở đầu rev
+  limit = âm ? "2147483648" : "2147483647"
+  if len(rev) &gt; len(limit) or (bằng length và rev &gt; limit theo từ điển):
+    return 0
+  result = parse từng ký tự rev
+  return âm ? -result : result</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int reverse(int x) {
+        String s = Integer.toString(x);
+        boolean negative = s.charAt(0) == '-';
+        int start = negative ? 1 : 0;
+
+        // Bước 1-2: đảo phần chữ số (bỏ dấu)
+        StringBuilder sb = new StringBuilder();
+        for (int i = s.length() - 1; i &gt;= start; i--) {
+            sb.append(s.charAt(i));
+        }
+
+        // Bước 3: bỏ chữ số 0 thừa ở đầu (tức 0 ở cuối số gốc, vd 120 -&gt; "021" -&gt; "21")
+        String digits = sb.toString();
+        int p = 0;
+        while (p &lt; digits.length() - 1 &amp;&amp; digits.charAt(p) == '0') {
+            p++;
+        }
+        digits = digits.substring(p);
+
+        // Bước 4: phát hiện tràn BẰNG so sánh chuỗi với biên 32-bit (không dùng long)
+        // Số âm có magnitude lớn nhất là 2147483648; số dương là 2147483647
+        String limit = negative ? "2147483648" : "2147483647";
+        if (digits.length() &gt; limit.length()
+                || (digits.length() == limit.length() &amp;&amp; digits.compareTo(limit) &gt; 0)) {
+            return 0;
+        }
+
+        // Bước 5-6: parse an toàn (đã chắc chắn trong dải) rồi gắn dấu
+        int result = 0;
+        for (int j = 0; j &lt; digits.length(); j++) {
+            result = result * 10 + (digits.charAt(j) - '0');
+        }
+        return negative ? -result : result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> x = −120:</p>
+  <ul>
+    <li>s = "−120" → negative = true, start = 1; đảo "120" → "021".</li>
+    <li>Bỏ 0 thừa → "21". limit = "2147483648"; "21" ngắn hơn → không tràn.</li>
+    <li>Parse: 0→2→21; gắn dấu → <strong>−21</strong> ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> x = 1534236469: đảo → "9646324351" (10 ký tự); limit = "2147483647" (cũng 10); so sánh từ điển "9646324351" &gt; "2147483647" → <strong>return 0</strong> ✓.</p>
+  <p><strong>Time Complexity:</strong> O(d) với d = số chữ số của x (d ≈ log₁₀|x| + 1, tối đa 10) — mỗi bước xử lý O(1) chuỗi/parse, tổng là một quét chuỗi. <strong>Space Complexity:</strong> O(d) auxiliary — <code>String s</code>, <code>StringBuilder</code>, <code>digits</code>, <code>limit</code> đều cấp phát mới.</p>
+  <p><strong>Ưu điểm:</strong> trực quan, dễ viết đúng (đặc biệt dễ kiểm chứng bằng mắt với chuỗi), không phải tự nghĩ phép kiểm tra tràn.</p>
+  <p><strong>Nhược điểm:</strong> tốn bộ nhớ phụ cho chuỗi; phụ thuộc <code>compareTo</code> kiểu chuỗi cho việc số học; chưa thể hiện được kỹ năng digit extraction mà phỏng vấn thường muốn thấy; và "che" vấn đề overflow chứ không giải quyết nó bằng phép tính.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> không phải độ phức tạp tổng quát (O(d) là tối thiểu vì phải đọc d chữ số), mà là <em>chi phí thường trực</em> của việc đi qua chuỗi: cấp phát String/StringBuilder, quét ký tự, so sánh chuỗi với chuỗi. Toàn bộ dữ liệu cần thiết cho kết quả đã nằm trong chính <code>x</code> — không có lý do gì phải nhân bản nó sang dạng chữ.</p>
+  <p><strong>Phép tính lặp lại trong brute:</strong> mỗi vòng "đọc một chữ số từ x" và "nối một chữ số vào kết quả". Hai việc này là lõi của thuật toán — phần chuỗi chỉ là "phương tiện vận chuyển" trung gian. Hãy tách phần lõi ra làm việc trực tiếp trên số.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized, không nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Bước 1 — bỏ lớp chuỗi:</strong> thay vì <code>Integer.toString</code> rồi đảo, dùng trực tiếp <code>digit = x % 10</code> để lấy chữ số hàng đơn vị (trong Java, <code>%</code> giữ dấu: x âm → digit âm — dấu tự nhiên được truyền tiếp). Dùng <code>x /= 10</code> để cắt bỏ chữ số vừa lấy. Đây chính là "đảo chuỗi" ở mức số học: mỗi vòng lặp lấy một chữ số từ <em>phía phải</em> và sắp nó vào <em>phía trái</em> của kết quả đang xây.</li>
+    <li><strong>Bước 2 — cách "nối" chữ số vào kết quả:</strong> trong chuỗi ta <code>append</code>; trong số học, để số mới = (rev cũ) nối digit bên phải, phép tính là <code>rev = rev * 10 + digit</code>. Ví dụ rev = 32, digit = 1 → 32·10 + 1 = 321. Câu trả lời cho "đảo xong chưa" giờ tích lũy được trong <em>một biến int duy nhất</em> — không cần mảng chữ số, không cần StringBuilder.</li>
+    <li><strong>Bước 3 — vấn đề mới lộ ra: tràn khi đẩy digit:</strong> <code>rev * 10</code> có thể vượt [MIN, MAX] ngay giữa vòng lặp. Đây là chỗ "che" bằng chuỗi của brute từng giấu đi. Trong Java, một khi <code>rev * 10 + digit</code> đã tràn thì biến <code>rev</code> wrap-around (kiến thức bù 2) — giá trị sau đó <em>không còn là số mình muốn</em>, nên kiểm tra <em>sau khi</em> gán là vô ích. Phải phát hiện trước.</li>
+    <li><strong>Bước 4 — kiểm tra tràn trước khi đẩy:</strong> ta cần <code>rev * 10 + digit ∈ [MIN, MAX]</code>. Vì <code>rev * 10</code> đã có thể tràn, không được tính thử trên int — thay vào đó so sánh <code>rev</code> với <code>MAX/10</code> và <code>MIN/10</code>: nếu <code>rev &gt; MAX/10</code> thì <code>rev * 10 ≥ (MAX/10 + 1)·10 &gt; MAX</code> → tràn chắc chắn; tương tự phía âm. Ở đúng biên <code>rev == MAX/10</code>, chỉ digit ≤ 7 là an toàn (214748364·10 + 7 = 2147483647 = MAX); digit ≥ 8 thì tràn — và phía âm đối xứng: <code>rev == MIN/10</code> thì digit ≥ −8. Hàng rào này giữ cho chứng minh chặt mà không cần giả định gì về input.</li>
+    <li><strong>Bước 5 — invariant chốt hạ:</strong> trước mỗi bước lặp, <code>rev</code> đúng bằng số đảo của các chữ số <em>đã lấy ra</em> từ x; <code>x</code> còn lại đúng là phần chưa xử lý. Hai biến này cùng tiến tới đích: x về 0 thì rev chính là toàn bộ đáp án (hoặc đã bị chặn bởi guard tràn).</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> trước khi xử lý vòng thứ i (i từ 0),<br>
+  <code>rev = d₀·10^{i−1} + d₁·10^{i−2} + … + d_{i−1}·10⁰</code> — tức rev là "số tạo bởi i chữ số đã lấy theo đúng thứ tự đảo" (d₀, chữ số hàng đơn vị đầu tiên bị bẻ ra, được đẩy sang trái nhiều nhất; d_{i−1}, chữ số mới nhất, đứng hàng đơn vị); và <code>x = ⌊x_gốc / 10^i⌋</code> với đúng phần dấu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> bẻ chữ số bằng <code>% 10 / 10</code>, đẩy vào kết quả bằng <code>rev * 10 + digit</code>, và <em>chặn tràn trước mỗi lần đẩy</em> bằng cách so sánh <code>rev</code> với <code>MAX/10</code>, <code>MIN/10</code> (kèm digit ở đúng biên).</p>
+  <p><strong>Key Observation:</strong> thứ tự xử lý từ chữ số thấp lên cao chính là thứ tự "đảo" tự nhiên — chữ số lấy ra sau cùng sẽ trở thành chữ số cao nhất của kết quả nhờ <code>rev * 10</code> đẩy rev sang trái mỗi vòng. Dấu âm "tự chảy": Java <code>%</code> giữ dấu của số bị chia nên digit âm được đẩy vào rev âm, rev luôn cùng dấu với x — không cần nhánh if dấu nào. Và kiểm tra tràn phải đứng <em>trước</em> <code>rev * 10</code>, vì sau khi tràn thì biến đã sai, so sánh muộn không cứu được.</p>
+  <pre class="pseudo"><code>OPTIMIZED(x):
+  rev = 0
+  while x ≠ 0:
+    digit = x mod 10        // giữ dấu theo Java %
+    x = x / 10              // cắt bỏ chữ số vừa lấy (chia về 0)
+    // Chặn tràn TRƯỚC khi đẩy — rev*10 chưa từng được tính khi đã vượt biên
+    if rev &gt; MAX/10 or rev &lt; MIN/10: return 0
+    if rev == MAX/10 and digit &gt; 7:  return 0
+    if rev == MIN/10 and digit &lt; -8: return 0
+    rev = rev * 10 + digit  // "nối" digit vào bên phải rev
+  return rev</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int reverse(int x) {
+        int rev = 0;
+        while (x != 0) {
+            // Lấy chữ số hàng đơn vị; trong Java % giữ dấu của số bị chia,
+            // nên x âm -&gt; digit âm, rev sẽ giữ đúng dấu mà không cần if riêng.
+            int digit = x % 10;
+            x /= 10;
+
+            // Chặn tràn TRƯỚC khi đẩy digit vào rev.
+            // Nếu rev đã vượt MAX/10 thì rev * 10 chắc chắn &gt; MAX (và tương tự phía MIN).
+            if (rev &gt; Integer.MAX_VALUE / 10 || rev &lt; Integer.MIN_VALUE / 10) {
+                return 0;
+            }
+            // Hàng rào đúng biên: rev == MAX/10 thì chỉ digit ≤ 7 là an toàn
+            // (214748364·10 + 7 = 2147483647); vượt hơn là tràn.
+            // Tương tự rev == MIN/10 thì cần digit ≥ -8.
+            if (rev == Integer.MAX_VALUE / 10 &amp;&amp; digit &gt; 7) {
+                return 0;
+            }
+            if (rev == Integer.MIN_VALUE / 10 &amp;&amp; digit &lt; -8) {
+                return 0;
+            }
+
+            // Nối digit vào bên phải của rev đã đảo
+            rev = rev * 10 + digit;
+        }
+        // x == 0: hết chữ số — rev chính là đáp án (0 nếu input là 0)
+        return rev;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> x = −123:</p>
+  <ul>
+    <li>rev=0, x=−123: digit = −123 % 10 = −3; x = −12; guard OK (rev=0 trong biên); rev = 0·10 + (−3) = −3.</li>
+    <li>x=−12: digit = −2; x = −1; rev = −3·10 + (−2) = −32.</li>
+    <li>x=−1: digit = −1; x = 0; rev = −32·10 + (−1) = −321.</li>
+    <li>x=0 → thoát vòng → <strong>return −321</strong> ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> x = 1534236469 (kiểm tra guard): lần lượt rev xây9 → 96 → 964 → … → 964632435; khi rev = 964632435 và digit = 1 sắp vào: <code>964632435 &gt; 214748364</code> (MAX/10) → <strong>return 0</strong> ✓ — chặn <em>trước</em> khi <code>rev * 10</code> kịp tràn.</p>
+  <p><strong>Dry run</strong> x = 1463847412 (biên trong dải): rev xây tới 214748364 rồi digit = 1: <code>rev == MAX/10</code> nhưng <code>digit = 1 ≤ 7</code> → qua guard; rev = 2147483641 ≤ MAX → <strong>return 2147483641</strong> ✓.</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>x = 0</code>: <code>while (x != 0)</code> không chạy, rev giữ 0 → return 0 ✓.</li>
+    <li><code>x = 120</code>: digit 0 đẩy rev 0→0→2→21 — 0 "ở đầu" kết quả tự vô hại vì 0·10+0 = 0 ✓ (không cần strip thủ công như chuỗi).</li>
+    <li><code>x = −2147483648</code> (MIN_VALUE): các digit âm tích lũy rev = −8 → −84 → … → −846384741 (sau 9 vòng). Vòng cuối: <code>rev = −846384741 &lt; MIN/10 = −214748364</code> → return 0 ✓ (vì −8463847412 vượt MIN). Lưu ý: <code>Math.abs(MIN_VALUE)</code> vẫn là MIN_VALUE trong int — lời giải này không hề dùng abs, né được cái bẫy đó.</li>
+    <li>Số 1 chữ số (7, −7, 0): một vòng duy nhất, rev = digit ✓.</li>
+    <li>Kết quả chạm đúng biên (2147483641 / −2147483641): qua guard nhờ nhánh <code>==</code> với digit hợp lệ ✓.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô tả x = −123 bị "bẻ" từng chữ số từ phải sang trái; mỗi chữ số đi qua cổng Overflow Guard rồi được đẩy vào bên phải của <code>rev</code> bằng <code>rev * 10 + digit</code>.</p>
+  <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Digit extraction và overflow guard của reverse(-123)">
+    <rect x="0" y="0" width="760" height="400" fill="#0f1420"/>
+    <text x="380" y="28" text-anchor="middle" fill="#e8edf7" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">reverse(x = −123): bẻ chữ số → guard → đẩy vào rev</text>
+
+    <!-- x state -->
+    <g font-family="Segoe UI, sans-serif" font-size="13">
+      <text x="40" y="66" fill="#8b94a7">x (còn lại)</text>
+      <rect x="40" y="78" width="150" height="40" rx="6" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="115" y="104" text-anchor="middle" fill="#7cc0ff" font-family="Consolas, monospace" font-size="18">−123</text>
+      <text x="40" y="146" fill="#8b94a7">x = −12</text>
+      <rect x="40" y="156" width="150" height="40" rx="6" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="115" y="182" text-anchor="middle" fill="#7cc0ff" font-family="Consolas, monospace" font-size="18">−12</text>
+      <text x="40" y="226" fill="#8b94a7">x = −1</text>
+      <rect x="40" y="236" width="150" height="40" rx="6" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="115" y="262" text-anchor="middle" fill="#7cc0ff" font-family="Consolas, monospace" font-size="18">−1</text>
+      <text x="40" y="306" fill="#8b94a7">x = 0 → dừng</text>
+    </g>
+
+    <!-- arrows to guard -->
+    <g stroke="#44506a" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#44506a"/>
+        </marker>
+      </defs>
+      <line x1="195" y1="98" x2="268" y2="98"/>
+      <line x1="195" y1="176" x2="268" y2="176"/>
+      <line x1="195" y1="256" x2="268" y2="256"/>
+    </g>
+
+    <!-- guard gate -->
+    <g font-family="Segoe UI, sans-serif" font-size="13">
+      <rect x="270" y="70" width="170" height="230" rx="10" fill="#152033" stroke="#f0a72e"/>
+      <text x="355" y="96" text-anchor="middle" fill="#f0a72e" font-weight="600">Overflow Guard</text>
+      <text x="355" y="126" text-anchor="middle" fill="#c9d4e5" font-family="Consolas, monospace" font-size="11">rev ≤ MAX/10 ?</text>
+      <text x="355" y="150" text-anchor="middle" fill="#c9d4e5" font-family="Consolas, monospace" font-size="11">rev ≥ MIN/10 ?</text>
+      <text x="355" y="174" text-anchor="middle" fill="#c9d4e5" font-family="Consolas, monospace" font-size="11">biên: digit ∈ [−8..7]</text>
+      <text x="355" y="204" text-anchor="middle" fill="#8b94a7" font-size="11">qua cổng → push</text>
+      <text x="355" y="228" text-anchor="middle" fill="#8b94a7" font-size="11">không → return 0</text>
+      <text x="355" y="266" text-anchor="middle" fill="#7ec97e" font-size="12">cả 3 vòng: OK</text>
+    </g>
+
+    <!-- arrows to rev -->
+    <g stroke="#44506a" stroke-width="2" fill="none">
+      <line x1="445" y1="98" x2="518" y2="130"/>
+      <line x1="445" y1="176" x2="518" y2="176"/>
+      <line x1="445" y1="256" x2="518" y2="222"/>
+    </g>
+
+    <!-- rev evolution -->
+    <g font-family="Segoe UI, sans-serif" font-size="13">
+      <text x="530" y="66" fill="#8b94a7">rev tiến hóa (rev = rev·10 + digit)</text>
+      <rect x="530" y="78" width="190" height="40" rx="6" fill="#1b2638" stroke="#7ec97e"/>
+      <text x="625" y="104" text-anchor="middle" fill="#7ec97e" font-family="Consolas, monospace" font-size="16">0·10+(−3) = −3</text>
+      <rect x="530" y="156" width="190" height="40" rx="6" fill="#1b2638" stroke="#7ec97e"/>
+      <text x="625" y="182" text-anchor="middle" fill="#7ec97e" font-family="Consolas, monospace" font-size="16">−3·10+(−2) = −32</text>
+      <rect x="530" y="236" width="190" height="40" rx="6" fill="#1b2638" stroke="#7ec97e"/>
+      <text x="625" y="262" text-anchor="middle" fill="#7ec97e" font-family="Consolas, monospace" font-size="16">−32·10+(−1) = −321</text>
+      <rect x="530" y="316" width="190" height="44" rx="8" fill="#152033" stroke="#3d8bfd"/>
+      <text x="625" y="344" text-anchor="middle" fill="#8b94a7" font-size="12">kết quả</text>
+      <text x="625" y="366" text-anchor="middle" fill="#7cc0ff" font-family="Consolas, monospace" font-size="18" font-weight="700">−321</text>
+    </g>
+
+    <text x="40" y="360" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="12">digit = x % 10 (giữ dấu) → x /= 10 → guard → rev = rev·10 + digit</text>
+    <text x="40" y="382" fill="#f0a72e" font-family="Segoe UI, sans-serif" font-size="12">Guard chạy TRƯỚC rev·10: sau khi tràn thì rev đã wrap-around, so sánh sau đó vô nghĩa.</text>
+  </svg>
+  <table class="dryrun-table" style="margin-top:1rem">
+    <tr><th>Vòng</th><th>x trước</th><th>digit = x%10</th><th>x sau (/10)</th><th>Guard (rev vs MAX/10, MIN/10)</th><th>rev = rev·10+digit</th></tr>
+    <tr><td>1</td><td>−123</td><td>−3</td><td>−12</td><td>0 trong biên → pass</td><td>−3</td></tr>
+    <tr><td>2</td><td>−12</td><td>−2</td><td>−1</td><td>−3 trong biên → pass</td><td>−32</td></tr>
+    <tr><td>3</td><td>−1</td><td>−1</td><td>0</td><td>−32 trong biên → pass</td><td>−321</td></tr>
+    <tr><td>—</td><td>0</td><td>—</td><td>—</td><td>vòng lặp dừng</td><td>return −321</td></tr>
+  </table>
+  <table class="dryrun-table" style="margin-top:0.75rem">
+    <tr><th>Trường hợp tràn</th><th>rev trước khi push</th><th>digit</th><th>Kết luận guard</th></tr>
+    <tr><td>1534236469 (xây tới rev=964632435)</td><td>964632435 &gt; MAX/10=214748364</td><td>1</td><td>chặn → return 0</td></tr>
+    <tr><td>1463847412 (rev=214748364, digit=1)</td><td>rev == MAX/10</td><td>1 ≤ 7</td><td>cho qua → 2147483641</td></tr>
+    <tr><td>−2147483648 (rev=−846384741)</td><td>−846384741 &lt; MIN/10=−214748364</td><td>−2</td><td>chặn → return 0</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(d) với d = số chữ số của x — mỗi vòng lặp xử lý đúng một chữ số với O(1) phép toán (% , /, so sánh, nhân). Vì d ≈ log₁₀|x| + 1 ≤ 10 với int 32-bit, thực tế đây là hằng số rất nhỏ; nhưng về mặt asymptotics ghi O(d) hoặc equivalently O(log |x|) là chính xác hơn O(n) với n là "độ dài input". Không thể tốt hơn: phải đọc ít nhất mỗi chữ số một lần (lower bound Ω(d)).</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ hai biến <code>rev</code> và <code>digit</code> (cùng biến điều khiển vòng lặp). Không cấp phát đối tượng nào, không dùng chuỗi, không dùng mảng. Input không bị sửa (x là tham số nguyên value-type).</li>
+    <li><strong>Best / Average / Worst:</strong> đều O(d) — số vòng lặp bằng số chữ số, không phụ thuộc giá trị hay dấu; guard là O(1) mỗi vòng, không có nhánh dữ liệu may mắn.</li>
+    <li><strong>Brute:</strong> Time O(d) (một quét chuỗi đảo + một quét parse), nhưng Space O(d) auxiliary cho String/StringBuilder/substring — và chi phí thường của cấp phát bộ nhớ/GC cao hơn rõ rệt so với vài phép toán số học.</li>
+    <li><strong>Tràn số không đổi Big-O:</strong> kiểm tra guard thêm O(1)/vòng → tổng vẫn O(d).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (chuỗi đảo + parse)</th><th>Optimized (digit extraction + guard)</th></tr>
+    <tr><td>Time</td><td>O(d)</td><td>O(d)</td></tr>
+    <tr><td>Space auxiliary</td><td>O(d) — chuỗi, StringBuilder</td><td><strong>O(1)</strong> — 2 biến int</td></tr>
+    <tr><td>Thao tác chính</td><td>toString / append / compareTo / parse</td><td>% , / , so sánh, rev·10+digit</td></tr>
+    <tr><td>Phát hiện tràn</td><td>so sánh chuỗi với chuỗi biên</td><td>so sánh rev với MAX/10, MIN/10 trước khi đẩy</td></tr>
+    <tr><td>Cấp phát đối tượng</td><td>có (String, StringBuilder)</td><td>không</td></tr>
+    <tr><td>Phù hợp phỏng vấn</td><td>đúng nhưng bị coi là "che" overflow</td><td>đáp án mong đợi — thể hiện hiểu biết digit + overflow</td></tr>
+  </table>
+  <p><strong>Vì sao O(d) time + O(1) space là tối ưu (trong mô hình đọc-số):</strong> mọi cách phải nhìn ≥ d chữ số (Ω(d)); auxiliary O(1) đạt được vì toàn bộ trạng thái "đáp án đang xây" nén vừa một <code>int</code> — không cần nhớ chữ số đã xử lý. Brute "lãng phí" O(d) bằng cách nhân bản dữ liệu sang chuỗi trong khi thông tin đó đã có sẵn trong <code>x</code> và <code>rev</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> — thuật toán là một vòng lặp tích lũy <code>rev</code> trong khi <code>x</code> thu hẹp; ta chứng minh mối quan hệ giữa <code>rev</code>, <code>x</code> và x gốc được giữ qua mỗi vòng, và kết thúc đúng ở đáp án.</p>
+  <p>Đặt <code>x₀</code> là input ban đầu (có dấu). Gọi <code>d₀, d₁, …, d_{k−1}</code> là các chữ số theo thứ tự <em>lấy ra</em> từ x₀: <code>d₀</code> là hàng đơn vị của x₀, <code>d₁</code> là hàng chục, … (với số âm, Java <code>% 10</code> cho digit mang dấu âm — ví dụ −123 cho d₀ = −3). Khi đó x₀ = d₀ + d₁·10 + … (đúng cho cả số âm với digit âm).</p>
+  <p><strong>Loop Invariant:</strong> trước khi xử lý vòng lặp thứ i (i từ 0):<br>
+  (I1) <code>rev = d₀·10^{i−1} + d₁·10^{i−2} + … + d_{i−1}·10⁰</code> — tức rev bằng "số tạo bởi i chữ số đã lấy theo đúng thứ tự đảo" (d₀, chữ số hàng đơn vị của x₀, được đẩy sang trái i−1 lần; d_{i−1}, chữ số mới nhất vừa lấy, đứng ở hàng đơn vị); với i = 0, rev = 0 (tổng rỗng).<br>
+  (I2) <code>x = ⌊x₀ / 10^i⌋</code> (chia nguyên về 0 theo Java, giữ dấu) — x còn lại đúng là phần chưa lấy.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = 0, rev = 0 (đúng (I1) với tổng rỗng), x = x₀ = ⌊x₀/10⁰⌋ (đúng (I2)). Invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử (I1)(I2) đúng tại đầu vòng i. Vòng làm: <code>digit = x % 10</code> lấy đúng chữ số tiếp theo của x₀ tại vị trí 10^i (theo (I2), x = ⌊x₀/10^i⌋ nên x % 10 = chữ số hàng 10^i của x₀, giữ dấu theo Java) — tức <code>digit = d_i</code>; <code>x /= 10</code> → x = ⌊x₀/10^{i+1}⌋ → (I2) đúng tại i+1. Với (I1): <code>rev' = rev·10 + d_i = (d₀·10^{i−1} + … + d_{i−1}·10⁰)·10 + d_i = d₀·10^i + … + d_{i−1}·10¹ + d_i·10⁰</code> — đúng dạng (I1) cho i+1 chữ số. Nếu guard chặn (rev' sẽ vượt [MIN,MAX]) thì trả 0 — đúng yêu cầu đề bài cho input này; ngược lại gán rev = rev' và invariant giữ.</li>
+    <li><strong>Kết thúc:</strong> vòng lặp dừng khi x = 0, tức (I2) cho i = k (đã lấy hết k chữ số). Theo (I1), <code>rev = d₀·10^{k−1} + d₁·10^{k−2} + … + d_{k−1}·10⁰</code>. Ta có: x₀ viết theo chữ số (MSB→LSB) là <code>c_{k−1} … c_1 c_0</code> với c_j = chữ số hàng 10^j của x₀; theo định nghĩa, d_j = c_j (với số dương) hoặc d_j = −c_j (với số âm, do Java <code>%</code> giữ dấu). Đảo ngược chuỗi chữ số của x₀ (giữ dấu − nếu x₀ &lt; 0) cho giá trị số học <code>c_0·10^{k−1} + c_1·10^{k−2} + … + c_{k−1}·10⁰</code> kèm dấu — đúng bằng rev theo (I1) vì d_j mang dấu của x₀ nên tổng <code>d₀·10^{k−1} + … + d_{k−1}</code> tự động mang đúng dấu. Nếu inv đã qua mọi guard thì rev ∈ [MIN, MAX] (guard đảm bảo mỗi bước push không vượt biên) → return rev đúng. Nếu guard chặn giữa chừng → return 0 đúng quy tắc tràn. □</li>
+  </ul>
+  <p><strong>Vì sao kiểm tra <em>trước</em> khi push là cần thiết:</strong> nếu tính <code>rev = rev·10 + digit</code> trước rồi mới kiểm tra, thì tại thời điểm kiểm tra <code>rev</code> đã là giá trị wrap-around của phép toán tràn (mô hình bù 2 của Java) — so sánh <code>rev &gt; MAX</code> sau đó có thể sai (giá trị âm bất ngờ) và ta đã mất số "gốc" để phán quyết. Guard trước đây dùng đúng việc <code>rev·10 + digit</code> tràn khi rev vượt MAX/10/MIN/10, hoặc ở đúng biên với digit không phù hợp — mà rev lúc đó vẫn còn giá trị thật, nên so sánh đáng tin. Đây là lý do "check before, not after".</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Kiểm tra tràn SAU khi đã gán <code>rev = rev * 10 + digit</code>:</strong> tại đó rev đã wrap-around theo bù 2 — giá trị không còn là "số mình muốn", so sánh với MAX/MIN cho kết quả sai (ví dụ tràn dương có thể thành số âm và "lọt" qua check). Phải chặn <em>trước</em> khi nhân.</li>
+    <li><strong>Né tràn bằng <code>long</code> rồi cast về int:</strong> <code>long next = (long) rev * 10 + digit; if (next &gt; MAX) return 0; rev = (int) next;</code> là cách nhiều người viết — nhưng đề bài <em>rõ ràng</em> nói môi trường không cho lưu 64-bit; trên LeetCode cách này vẫn có thể pass nhưng vi phạm ràng buộc đề bài và không thể hiện được kỹ năng guard thuần 32-bit. Phải dùng so sánh với MAX/10, MIN/10.</li>
+    <li><strong>Dùng <code>Math.abs(x)</code> để "cho số dương rồi đảo rồi gắn dấu" với x = MIN_VALUE:</strong> <code>Math.abs(-2147483648)</code> trong int vẫn trả về <code>-2147483648</code> (vì 2147483648 không nằm trong int) — số "dương" lại âm, chuỗi/parse lung tung. Lời giải % / tự nhiên không cần abs nên tránh được; nếu xử lý theo chuỗi, hãy tách dấu bằng ký tự '-' thay vì abs.</li>
+    <li><strong>Chỉ check <code>rev &gt; MAX/10 || rev &lt; MIN/10</code> rồi bỏ qua nhánh đúng biên:</strong> ở <code>rev == MAX/10</code>, digit = 8 hoặc 9 sẽ cho rev·10+digit &gt; MAX (2147483640+8 = 2147483648 tràn). Tương tự <code>rev == MIN/10</code> với digit ≤ −9. Thêm điều kiện <code>rev == MAX/10 &amp;&amp; digit &gt; 7</code> (và phía âm) làm hàng rào chắc chắn — giữ cho chứng minh không phụ thuộc việc "input int chắc không tới được ca đó".</li>
+    <li><strong>Viết <code>while (x &gt; 0)</code> thay vì <code>while (x != 0)</code>:</strong> số âm sẽ không vào vòng lặp nào, trả rev = 0 sai hoàn toàn (−123 → 0). Điều kiện phải cho cả hai dấu: <code>x != 0</code>.</li>
+    <li><strong>Quên mất dấu khi làm theo chuỗi:</strong> <code>Integer.toString(-123)</code> = "-123"; nếu đảo cả chuỗi gồm '-' sẽ được "321-" rồi parse lỗi, hoặc nếu bỏ '-' mà quên gắn lại thì kết quả 321 bị mất dấu. Phải tách dấu trước, đảo riêng phần chữ số, gắn dấu sau — và nhớ dải âm sâu hơn dải dương một đơn vị (2147483648 vs 2147483647).</li>
+    <li><strong>Không chuẩn hóa chuỗi trước khi so sánh tràn trong lời giải chuỗi:</strong> đảo 120 được chuỗi "021" — nên strip chữ số 0 thừa ở đầu (giữ ít nhất 1 ký tự) để chuỗi ở dạng chuẩn trước khi so/parse. Nguy hiểm hơn: <em>chỉ</em> dùng <code>compareTo</code> mà quên so length trước — "321".compareTo("2147483647") &gt; 0 ('3' &gt; '2') sẽ phán tràn SAI cho 321 dù 321 ≪ MAX; phải kiểm tra length trước, rồi mới so từ điển khi hai chuỗi cùng length (đúng như code brute). Lời giải % / không có vấn đề leading zero: 0·10 + 0 = 0 vô hại.</li>
+    <li><strong>Trả về giá trị tràn thay vì 0:</strong> quên rule của đề bài — kết quả ngoài [MIN, MAX] thì <em>phải</em> là 0, không phải "giá trị wrap" hay ngoại lệ. Đọc kỹ contract trước khi code.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>123</td><td>321</td><td>đề bài cho</td></tr>
+    <tr><td>Normal âm</td><td>−123</td><td>−321</td><td>giữ dấu</td></tr>
+    <tr><td>Trailing zero</td><td>120</td><td>21</td><td>0 ở cuối thành 0 ở đầu — bị bỏ</td></tr>
+    <tr><td>Trailing zero âm</td><td>−120</td><td>−21</td><td>ghép dấu + chữ số 0 ở cuối</td></tr>
+    <tr><td>Zero</td><td>0</td><td>0</td><td>vòng lặp không chạy</td></tr>
+    <tr><td>Single digit</td><td>7 / −7</td><td>7 / −7</td><td>d = 1</td></tr>
+    <tr><td>Overflow dương</td><td>1534236469</td><td>0</td><td>đảo = 9646324351 &gt; MAX</td></tr>
+    <tr><td>Overflow âm</td><td>−1534236469</td><td>0</td><td>đảo = −9646324351 &lt; MIN</td></tr>
+    <tr><td>Boundary trong</td><td>1463847412</td><td>2147483641</td><td>rev chạm gần MAX nhưng digit cuối nhỏ</td></tr>
+    <tr><td>Boundary ngoài</td><td>2147483647</td><td>0</td><td>đảo = 7463846412 tràn</td></tr>
+    <tr><td>MIN_VALUE</td><td>−2147483648</td><td>0</td><td>đảo = −8463847412 tràn; abs không cứu được</td></tr>
+    <tr><td>Large input</td><td>10 chữ số (2147483647)</td><td>0</td><td>d tối đa, O(d) không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal
+        check(s.reverse(123), 321, "normal-positive");
+        check(s.reverse(-123), -321, "normal-negative");
+
+        // Trailing zeros
+        check(s.reverse(120), 21, "trailing-zero");
+        check(s.reverse(-120), -21, "negative-trailing-zero");
+        check(s.reverse(10), 1, "one-zero");
+
+        // Zero &amp; single digit
+        check(s.reverse(0), 0, "zero");
+        check(s.reverse(7), 7, "single-digit");
+        check(s.reverse(-7), -7, "single-digit-negative");
+
+        // Overflow
+        check(s.reverse(1534236469), 0, "overflow-positive");
+        check(s.reverse(-1534236469), 0, "overflow-negative");
+        check(s.reverse(2147483647), 0, "max-reverses-out");
+        check(s.reverse(-2147483648), 0, "min-value");
+
+        // Boundary: đảo vừa chạm trong dải
+        check(s.reverse(1463847412), 2147483641, "boundary-just-inside");
+        check(s.reverse(-1463847412), -2147483641, "boundary-just-inside-neg");
+        check(s.reverse(2147483641), 1463847412, "boundary-input-near-max");
+
+        // Random-ish sample (deterministic) — đối chiếu với đảo chuỗi tham chiếu
+        int[] samples = {1000000003, -1000000003, 987654321, -987654321,
+                         1000000000, -1000000000, 1111111111, -1111111111};
+        for (int x : samples) {
+            check(s.reverse(x), refReverse(x), "sample-" + x);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Tham chiếu độc lập: đảo bằng chuỗi rồi parse (dùng long nội bộ của harness
+    // chỉ để kiểm chứng — lời giải Solution không dùng long).
+    static int refReverse(int x) {
+        String str = Integer.toString(x);
+        boolean neg = str.charAt(0) == '-';
+        StringBuilder sb = new StringBuilder(str.substring(neg ? 1 : 0)).reverse();
+        String digits = sb.toString();
+        int p = 0;
+        while (p &lt; digits.length() - 1 &amp;&amp; digits.charAt(p) == '0') p++;
+        digits = digits.substring(p);
+        String limit = neg ? "2147483648" : "2147483647";
+        if (digits.length() &gt; limit.length()
+                || (digits.length() == limit.length() &amp;&amp; digits.compareTo(limit) &gt; 0)) {
+            return 0;
+        }
+        int val = 0;
+        for (int i = 0; i &lt; digits.length(); i++) {
+            val = val * 10 + (digits.charAt(i) - '0');
+        }
+        return neg ? -val : val;
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu được phép dùng <code>long</code> tạm (bỏ ràng buộc môi trường), lời giải có đơn giản hơn không?</strong> — Hướng suy nghĩ: tính <code>next = (long) rev * 10 + digit</code>, check dải, rồi cast về int. Bạn có còn cần nhánh <code>== MAX/10 &amp;&amp; digit &gt; 7</code> không? (Có — vì cast về int vẫn wrap; hoặc check trên long trước cast. So sánh: cách nào "dễ chứng minh" hơn?)</li>
+    <li><strong>Đảo chữ số của một <em>chuỗi</em> thay vì số — giữ nguyên ràng buộc không có chữ số 0 đầu, làm sao O(1) extra (không tính output)?</strong> — Hướng: two pointers đảo tại chỗ trên mảng char; liên hệ với bài Reverse String (LC 344).</li>
+    <li><strong>Nếu thay vì đảo, đề bài yêu cầu <em>xoay</em> (rotate) chữ số k vị trí, ví dụ 12345 với k=2 thành 45123?</strong> — Hint: đảo ba lần (đảo toàn bộ, đảo hai nửa) — nhưng với <em>số</em> thì còn vấn đề chữ số 0 đầu và tràn nữa; bạn sẽ kiểm tra tràn ở đâu?</li>
+    <li><strong>Đảo một số nhưng chỉ trong base B (ví dụ base 7) thay vì base 10?</strong> — Suy nghĩ: thay <code>% 10 / 10</code> bằng <code>% B / B</code>, guard so sánh với <code>MAX/B</code> và <code>MIN/B</code> — chữ số giờ nằm trong [0, B−1] (hoặc âm nếu số âm). Quy trình có thay đổi cấu trúc không, hay chỉ thay hằng số?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai phép toán tách từng chữ số của số nguyên trong vòng lặp là gì?</div>
+    <div class="fc-back"><code>digit = x % 10</code> lấy chữ số hàng đơn vị (giữ dấu trong Java), <code>x /= 10</code> cắt bỏ chữ số đó. Lặp tới khi x = 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cách "nối" digit mới vào kết quả đang xây (đang đảo) là phép tính nào?</div>
+    <div class="fc-back"><code>rev = rev * 10 + digit</code> — nhân 10 đẩy rev sang trái một chữ số, cộng digit gắn vào bên phải. Ví dụ rev=32, digit=1 → 321.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải kiểm tra tràn TRƯỚC <code>rev * 10</code>, không kiểm tra sau khi gán?</div>
+    <div class="fc-back">Vì sau khi tràn, rev đã wrap-around theo bù 2 của Java — giá trị so sánh không còn tin cậy và số gốc đã mất. Check trước: so <code>rev</code> với <code>MAX/10</code> và <code>MIN/10</code> (kèm digit ở đúng biên: ≤7 / ≥−8).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bẫy <code>Math.abs</code> với Integer.MIN_VALUE là gì, và cách nào né được?</div>
+    <div class="fc-back"><code>Math.abs(-2147483648)</code> vẫn là −2147483648 trong int (2147483648 vượt dải) — "số dương" lại âm. Lời giải <code>% /</code> không cần abs: để digit giữ dấu, rev tự mang đúng dấu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải optimized và điều gì khiến nó tối ưu hơn brute chuỗi?</div>
+    <div class="fc-back">Time O(d) với d = số chữ số (≤10 với int), auxiliary O(1) — 2 biến int, không cấp phát. Brute chuỗi cũng O(d) time nhưng O(d) space + chi phí phân bổ/so sánh chuỗi.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. reverse(120) trả về kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">21</button>
+    <button type="button" class="quiz-option" data-opt="B">021</button>
+    <button type="button" class="quiz-option" data-opt="C">120</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Chữ số 0 ở cuối thành chữ số 0 "ở đầu" kết quả — khi xây bằng rev = rev·10 + digit thì 0 đầu vô hại (0·10+0 = 0): các vòng tạo 0 → 0 → 2 → 21. Kết quả là 21 (A). "021" không phải dạng số; 120 là đảo sai; 0 chỉ đúng khi input 0.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong vòng lặp optimized, tại sao kiểm tra tràn phải đặt TRƯỚC phép <code>rev = rev * 10 + digit</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì sau khi gán thì vòng lặp đã kết thúc, không kịp check</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì check sau sẽ cho kết quả nhanh hơn do rev đã sẵn sàng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì khi đã tràn thì rev wrap-around theo bù 2, giá trị sai — so sánh sau đó không đáng tin</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì Java không cho phép gán giá trị vượt int vào biến</button>
+    <div class="quiz-explain">Sau phép nhân tràn, rev đã là giá trị wrap-around (mô hình bù 2) — ta mất số "gần đúng" để phán quyết và check có thể cho kết quả sai (C). A sai vì vòng lặp chưa kết thúc; B vô nghĩa; D sai — Java gán được nhưng lặng lẽ wrap.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Với x = 1534236469, khi nào optimized trả về 0?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ngay khi vòng lặp bắt đầu vì x quá lớn</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi rev đã xây tới 964632435 và chuẩn bị đẩy digit — rev &gt; MAX/10 nên bị chặn trước khi rev·10 tràn</button>
+    <button type="button" class="quiz-option" data-opt="C">Sau khi rev đã thành 9646324351 rồi so sánh với MAX</button>
+    <button type="button" class="quiz-option" data-opt="D">Không bao giờ — kết quả wrap thành số âm và được trả về</button>
+    <div class="quiz-explain">Xây rev = 964632435 (vẫn &lt; MAX, chưa tràn); vòng tiếp digit = 1: check rev &gt; MAX/10 (964632435 &gt; 214748364) → return 0 đúng lúc, <em>trước</em> khi rev·10 kịp tràn (B).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong Java, <code>digit = x % 10</code> với x = −123 cho digit bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3 (luôn lấy giá trị tuyệt đối)</button>
+    <button type="button" class="quiz-option" data-opt="B">−3 nhưng ta phải luôn làm Math.abs để dùng</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">−3 — Java % giữ dấu của số bị chia, nên digit âm tự nhiên được đẩy vào rev âm</button>
+    <div class="quiz-explain">−123 = (−12)·10 + (−3) → % cho −3 (D). Không cần abs: rev bắt đầu 0 rồi tích lũy −3, −32, −321 — đúng dấu. A/B mô tả hành vi của Math.abs chứ không của %; C sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. So sánh complexity: optimized (digit + guard) với brute (chuỗi đảo + parse)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cùng O(d) time; optimized O(1) space vs brute O(d) space — optimized thắng ở bộ nhớ và chi phí thường</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized O(d) time còn brute O(d²) time</button>
+    <button type="button" class="quiz-option" data-opt="C">Cùng O(1) space vì chuỗi cũng chỉ d ký tự</button>
+    <button type="button" class="quiz-option" data-opt="D">Brute nhanh hơn vì dùng thư viện StringBuilder</button>
+    <div class="quiz-explain">Cả hai quét O(d) chữ số (d ≤ 10). Brute cấp phát String/StringBuilder/substring → O(d) auxiliary; optimized chỉ 2 biến int → O(1) (A). Brute không phải O(d²) (StringBuilder là O(d)); chuỗi O(d) chứ không O(1); StringBuilder nhanh nhưng vẫn tốn cấp phát so với vài phép số học.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

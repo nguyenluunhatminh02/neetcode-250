@@ -1,0 +1,471 @@
+<article class="lesson" id="lesson-194"
+  data-global-index="194"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="4"
+  data-difficulty="Medium"
+  data-leetcode="1143"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Recursion; Dynamic Programming 1-D"
+  data-skills="2-D DP table; Recurrence relation; Optimal substructure; Subsequence">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-common-subsequence/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">194. Longest Common Subsequence</h2>
+  <p class="lesson-summary">Cho hai chuỗi, tìm độ dài chuỗi con chung dài nhất — bài "Hello World" kinh điển của 2-D Dynamic Programming, nơi mọi ô trong bảng dp đều là một bài con.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Common Subsequence</td></tr>
+    <tr><td>LeetCode</td><td>#1143</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (2-D table + recurrence)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-common-subsequence/">leetcode.com/problems/longest-common-subsequence</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Recursion; Dynamic Programming 1-D</td></tr>
+    <tr><td>Skills learned</td><td>2-D DP table; Recurrence relation; Optimal substructure; Subsequence</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> hai chuỗi <code>text1</code> và <code>text2</code> (1 ≤ độ dài mỗi chuỗi ≤ 1000, chỉ gồm chữ cái tiếng Anh viết thường). <strong>Output:</strong> <code>int</code> — độ dài chuỗi con chung dài nhất; nếu không có ký tự chung nào thì trả về 0. <strong>Constraints:</strong> độ dài ≤ 1000 ⇒ lời giải O(m·n) ≈ 10⁶ phép tính là vừa sức.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>text1 = "abcde", text2 = "ace"</td><td>3</td></tr>
+      <tr><td>normal</td><td>text1 = "abc", text2 = "abc"</td><td>3</td></tr>
+      <tr><td>no common</td><td>text1 = "abc", text2 = "def"</td><td>0</td></tr>
+      <tr><td>single</td><td>text1 = "a", text2 = "a"</td><td>1</td></tr>
+      <tr><td>duplicates</td><td>text1 = "aaa", text2 = "aa"</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: given hai chuỗi ký tự <code>text1</code> và <code>text2</code>, hãy tìm một chuỗi con xuất hiện trong <strong>CẢ HAI</strong> chuỗi (theo đúng thứ tự, nhưng KHÔNG bắt buộc liền kề) sao cho nó dài nhất, rồi trả về <strong>độ dài</strong> chuỗi con đó.</p>
+  <ul>
+    <li><strong>Input:</strong> hai chuỗi <code>text1</code>, <code>text2</code>, mỗi chuỗi có độ dài từ 1 đến 1000, gồm chữ cái thường a–z.</li>
+    <li><strong>Output:</strong> một số nguyên — độ dài LCS (Longest Common Subsequence); trả về 0 khi hai chuỗi không có chung bất kỳ ký tự nào.</li>
+    <li><strong>Constraints:</strong> gọi m = độ dài text1, n = độ dài text2 — cả hai ≤ 1000 ⇒ bảng dp kích thước 1001×1001 ≈ 10⁶ ô, mỗi ô O(1) — lời giải O(m·n) hoàn toàn khả thi; nhưng đệ quy không nhớ bài con là O(2^(m+n)) thì không thể chạy nổi.</li>
+    <li><strong>Edge cases:</strong> hai chuỗi không có ký tự chung (kết quả 0); một chuỗi là "tiền tố" của chuỗi kia (kết quả = chuỗi ngắn hơn); toàn ký tự giống nhau ("aaa" và "aa" → 2); mỗi chuỗi chỉ 1 ký tự.</li>
+    <li><strong>Điều khiến bài khó:</strong> nhìn đề thì "chỉ là tìm phần chung", nhưng chữ <em>subsequence</em> (chuỗi con) khác hẳn <em>substring</em> (chuỗi con liên tiếp) — bạn không thể so từng vị trí tương ứng được; và có quá nhiều cách chọn ký tự để thử hết một cách ngây thơ.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>text1 = "abcde"</code>, <code>text2 = "ace"</code> → chuỗi con chung dài nhất là <code>"ace"</code> (chữ a ở vị trí 0 của text1 khớp chữ a của text2, chữ c ở vị trí 2 khớp chữ c, chữ e ở vị trí 4 khớp chữ e) → kết quả <strong>3</strong>. Lưu ý <code>"abcde"</code> không phải câu trả lời: nó đúng là subsequence của text1, nhưng KHÔNG phải subsequence của text2 — chữ "b" và "d" hoàn toàn không xuất hiện trong "ace", nên không thể ghép "abcde" thành chuỗi chung. "ace" mới là chuỗi con chung dài nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Subsequence và substring khác nhau ở điểm nào — khi bạn "bỏ qua" một ký tự trong text1, bạn đang lợi dụng quyền lợi nào của định nghĩa?</strong></li>
+    <li><strong>Khi <code>text1[i] == text2[j]</code>, bạn có thể "khai thác" chắc chắn được bao nhiêu ký tự, và phần bài toán còn lại thu hẹp về cặp vị trí nào?</strong></li>
+    <li><strong>Khi hai ký tự khác nhau, ít nhất một trong hai ký tự đó KHÔNG thể thuộc LCS bạn đang tìm — nhưng bạn nên bỏ hẳn ký tự nào, hay phải cân nhắc cả hai hướng?</strong></li>
+    <li><strong>Định nghĩa bài con "LCS của hậu tố text1[i..] và hậu tố text2[j..]" — cùng một cặp (i, j) sẽ bị đệ quy tính lại bao nhiêu lần khi bạn so sánh hai chuỗi 1000 ký tự?</strong></li>
+    <li><strong>Nếu bạn đã biết đáp án cho MỌI cặp (i', j') "nhỏ hơn" (i' ≥ i+1 hoặc j' ≥ j+1), giá trị tại (i, j) được tính từ đâu?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu <em>độ dài chuỗi con chung / chuỗi con dài nhất thỏa điều kiện</em> của HAI chuỗi (hoặc hai mảng), việc chọn hay bỏ từng phần tử là quyết định nhị phân, và bài con (i, j) chỉ phụ thuộc các cặp có một trong hai chỉ số lớn hơn → nghi ngờ <strong>Dynamic Programming 2 chiều</strong>. Dấu hiệu mạnh hơn: khi viết đệ quy mà bạn thấy mình gọi lại đúng cặp (i, j) ở nhiều nhánh khác nhau → <em>overlapping subproblems</em> trên lưới 2 chiều, nghĩa là bảng dp m×n chính là câu trả lời.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Trước khi nghĩ đến bảng dp, hãy định nghĩa cho gọn một bài con: <em>f(i, j) = độ dài LCS của đoạn text1 bắt đầu tại i và đoạn text2 bắt đầu tại j</em>. Bài con của f(i, j) là những bài nào? Hãy bắt đầu bằng việc mường tượng "ký tự đầu tiên của LCS đó có trùng với text1[i] và text2[j] hay không".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hai trường hợp: (1) <code>text1[i] == text2[j]</code> — bạn chắc chắn "ăn" được 1 ký tự đó, phần còn lại là bài con với cặp chỉ số nào? (2) Hai ký tự khác nhau — LCS không thể dùng cả hai ký tự này làm "một cặp khớp", nên nó nằm hoàn toàn trong phương án "bỏ text1[i]" HOẶC phương án "bỏ text2[j]" — chọn giá trị nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Số bài con khác nhau chỉ có (m+1)×(n+1) ≈ 10⁶, nhưng đệ quy sinh khoảng 2^(m+n) lời gọi. Hãy nhớ <code>memo[i][j]</code> (mỗi ô chỉ tính một lần) — hoặc tốt hơn, bỏ đệ quy và bơm bảng theo thứ tự i từ m−1 xuống 0, j từ n−1 xuống 0, vì ô (i, j) chỉ đọc các ô đã đi qua.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — tại mỗi vị trí, bạn có hai lựa chọn: ký tự đầu của hai hậu tố có khớp thì "ăn" nó rồi giải bài con; nếu không khớp thì hoặc bỏ ký tự ở text1, hoặc bỏ ký tự ở text2, thử cả hai rồi lấy kết quả tốt hơn. Đây là đệ quy phân hoạch tự nhiên nhất khi làm Hint 1–2, không cần sáng tạo gì thêm.</p>
+  <p><strong>Các bước:</strong> (1) nếu một trong hai hậu tố rỗng thì LCS = 0; (2) nếu <code>text1[i] == text2[j]</code> → 1 + lcs(i+1, j+1); (3) ngược lại → max(lcs(i+1, j), lcs(i, j+1)).</p>
+  <pre class="pseudo"><code>BRUTE(text1, text2, i, j):
+  if i == m or j == n: return 0        // một chuỗi hết ký tự
+  if text1[i] == text2[j]:
+    return 1 + BRUTE(text1, text2, i+1, j+1)   // khớp → ăn 1 ký tự
+  return max( BRUTE(text1, text2, i+1, j),     // bỏ text1[i]
+              BRUTE(text1, text2, i, j+1) )    // bỏ text2[j]</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: đệ quy thuần — mỗi ô (i,j) có thể bị tính lại ở hàng triệu nhánh
+    public int longestCommonSubsequence(String text1, String text2) {
+        return lcs(text1, text2, 0, 0);
+    }
+
+    private int lcs(String a, String b, int i, int j) {
+        // Một chuỗi hết ký tự → không còn ký tự chung nào để nối
+        if (i == a.length() || j == b.length()) {
+            return 0;
+        }
+        if (a.charAt(i) == b.charAt(j)) {
+            // Ký tự đầu khớp: chắc chắn ăn được 1, tiếp tục với phần còn lại
+            return 1 + lcs(a, b, i + 1, j + 1);
+        }
+        // Không khớp: hoặc bỏ a[i], hoặc bỏ b[j] — thử cả hai, lấy kết quả lớn hơn
+        return Math.max(lcs(a, b, i + 1, j), lcs(a, b, i, j + 1));
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> text1 = "abc", text2 = "ac": lcs(0,0): 'a'=='a' → 1 + lcs(1,1); lcs(1,1): 'b' vs 'c' khác → max(lcs(2,1), lcs(1,2)); lcs(2,1): 'c'=='c' → 1 + lcs(3,2)=1+0=1; lcs(1,2): j=2==n → 0 ⇒ max(1, 0)=1 ⇒ tổng = 1+1 = <strong>2</strong> ✓ (LCS = "ac").</p>
+  <p><strong>Time Complexity:</strong> O(2^(m+n)) — khi hai ký tự khác nhau mỗi lời gọi phân thành 2 nhánh, độ sâu tối đa m+n, và không có gì chặn việc tính lại cùng một cặp (i, j) ở nhiều nhánh khác nhau. <strong>Space:</strong> O(m+n) cho chiều sâu stack đệ quy.</p>
+  <p><strong>Ưu điểm:</strong> đúng nguyên văn định nghĩa, ngắn, dễ chứng minh bằng phân hoạch. <strong>Nhược điểm:</strong> phình tổ hợp đếm (combinatorial explosion) — với m = n = 1000 thì ~2^2000 lời gọi là không tưởng; ngay cả m = n = 30 cũng đã quá chậm. Bài con trùng lặp chính là thứ phải bị loại bỏ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> time O(2^(m+n)) không phải vì có nhiều bài con thật sự, mà vì <em>cùng một bài con (i, j) bị giải rất nhiều lần</em>. Ví dụ khi tính lcs(0,0) với hai chuỗi dài 30, lời gọi lcs(15, 20) xuất hiện ở hàng nghìn nhánh khác nhau — mỗi lần đều mất công tính lại từ đầu.</p>
+  <p><strong>Phép tính lặp lại:</strong> tập bài con chỉ có các cặp (i, j) với i ∈ [0, m] và j ∈ [0, n] — đúng (m+1)(n+1) ≈ 10⁶ giá trị khác nhau với m = n = 1000. Số lời gọi lại lớn gấp nhiều lần số bài con — đây chính là <em>overlapping subproblems</em>, dấu hiệu kinh điển của DP, giờ nằm trên lưới 2 chiều thay vì trên đường thẳng như Climbing Stairs.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — Memoization):</strong> giữ mảng <code>memo[m+1][n+1]</code>; trước khi tính lcs(i, j), kiểm tra memo đã có chưa; nếu có thì trả ngay. Mỗi cặp (i, j) chỉ được tính đúng một lần → từ O(2^(m+n)) xuống <strong>O(m·n)</strong> thời gian, O(m·n) không gian (mảng memo + stack). Đây là bước "đóng băng kết quả" — chưa đổi gì về bản chất công thức, chỉ cắt đi phần tính lại.</p>
+  <p><strong>Chuỗi suy luận tiếp (bước 2 — bỏ đệ quy, tính bottom-up):</strong> memo vẫn còn phí vì đệ quy cần stack, và thứ tự tính bị điều khiển bởi ngẫu nhiên của lời gọi. Nhìn vào phụ thuộc: ô (i, j) chỉ đọc (i+1, j+1), (i+1, j), (i, j+1) — tất cả đều "phía dưới / bên phải" trên lưới. Vậy hãy tính theo thứ tự đảo: <code>i</code> từ m−1 xuống 0, <code>j</code> từ n−1 xuống 0 — mọi ô phụ thuộc đã có sẵn giá trị khi tới lượt mình. Cấu trúc "dp[i][j] = độ dài LCS của hai hậu tố bắt đầu tại i, j" chính là <strong>invariant</strong>: tại mọi thời điểm, mọi ô đã đi qua đều đã đúng.</p>
+  <p><strong>Chuỗi suy luận tiếp (bước 3 — quan sát cấu trúc bảng):</strong> khi ký tự khớp, ô (i, j) chỉ cần ô chéo (i+1, j+1); khi khác nhau, chỉ cần ô dưới (i+1, j) và ô bên phải (i, j+1) — không cần đọc gì xa hơn. Điều này vừa chứng minh O(1) phép tính cho mỗi ô, vừa mở đường cho follow-up rolling array (chỉ giữ 2 hàng). Ta không nhảy cóc: đệ quy → memo → bottom-up, mỗi bước chỉ bỏ đi đúng một thứ thừa (tính lại, rồi stack), không thêm giả định mới.</p>
+  <p><strong>Invariant của vòng lặp optimized:</strong> trước khi xử lý ô (i, j), mọi ô (i', j') với i' &gt; i, hoặc i' = i và j' &gt; j, đều đã mang đúng giá trị LCS tương ứng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> bảng dp 2 chiều — mỗi ô (i, j) lưu độ dài LCS của hai <em>hậu tố</em> text1[i..m−1] và text2[j..n−1], bơm từ dưới lên theo công thức 2 nhánh (khớp / không khớp).</p>
+  <p><strong>Key Observation:</strong> quyết định tại ô (i, j) chỉ phụ thuộc 3 ô lân cận đã tính sẵn; hai hàng/cột biên dp[m][*] và dp[*][n] là 0 (chuỗi rỗng không có ký tự chung nào) — nên chỉ cần khởi tạo đúng biên, mọi ô còn lại tự động đúng theo recurrence đã chứng minh.</p>
+  <pre class="pseudo"><code>OPTIMIZED(text1, text2):
+  m = len(text1); n = len(text2)
+  dp = int[m+1][n+1]            // mặc định 0 — chính là biên
+  for i = m-1 downto 0:
+    for j = n-1 downto 0:
+      if text1[i] == text2[j]:
+        dp[i][j] = 1 + dp[i+1][j+1]           // khớp → ăn 1
+      else:
+        dp[i][j] = max(dp[i+1][j], dp[i][j+1]) // bỏ 1 trong 2
+  return dp[0][0]               // LCS của toàn bộ hai chuỗi</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // 2-D DP bottom-up: dp[i][j] = độ dài LCS của hậu tố text1[i..] và text2[j..]
+    public int longestCommonSubsequence(String text1, String text2) {
+        int m = text1.length();
+        int n = text2.length();
+        // Kích thước (m+1) x (n+1): thêm hàng/cột biên cho chuỗi rỗng
+        int[][] dp = new int[m + 1][n + 1];
+        // dp[m][*] và dp[*][n] đã là 0 sẵn (mảng int Java khởi tạo 0)
+        // = "chuỗi rỗng thì LCS = 0" — chính là base case
+        for (int i = m - 1; i &gt;= 0; i--) {
+            for (int j = n - 1; j &gt;= 0; j--) {
+                if (text1.charAt(i) == text2.charAt(j)) {
+                    // Ký tự khớp → ăn chắc 1 ký tự, phần còn lại là bài con (i+1, j+1)
+                    dp[i][j] = 1 + dp[i + 1][j + 1];
+                } else {
+                    // Không khớp → hoặc bỏ text1[i], hoặc bỏ text2[j], lấy phương án tốt hơn
+                    dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+                }
+            }
+        }
+        // dp[0][0] = LCS của text1[0..] và text2[0..] = toàn bộ hai chuỗi
+        return dp[0][0];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> text1 = "abcde" (m=5), text2 = "ace" (n=3) — bơm từ hàng i=4 lên i=0, mỗi hàng j từ 2 về 0: i=4 ('e'): j=2 khớp 'e' → 1; j=1 → max(0,1)=1; j=0 → max(0,1)=1. i=3 ('d'): j=2 → max(1,0)=1; j=1 → max(1,1)=1; j=0 → max(1,1)=1. i=2 ('c'): j=2 → max(1,0)=1; j=1 khớp 'c' → 1+dp[3][2]=2; j=0 → max(1,2)=2. i=1 ('b'): j=2 → max(1,0)=1; j=1 → max(2,1)=2; j=0 → max(2,2)=2. i=0 ('a'): j=2 → max(1,0)=1; j=1 → max(2,1)=2; j=0 khớp 'a' → 1+dp[1][1]=1+2=<strong>3</strong> ✓.</p>
+  <p><strong>Edge cases:</strong> một chuỗi rỗng (nằm ngoài constraints nhưng code vẫn đúng: vòng không chạy, dp[0][0]=0); "abc" vs "def" (mọi ô nhận nhánh max của ô biên 0 → trả 0); "a" vs "a" (dp[0][0] = 1 + dp[1][1] = 1); hai chuỗi 1000 ký tự giống hệt (bảng 1001×1001, chạy ~10⁶ ô, tức thì); "aaa" vs "aa" (ký tự trùng lặp vẫn chỉ "ăn" tối đa 2 lần — subsequence không đòi hỏi vị trí duy nhất).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p><strong>Hình 1 — subsequence là "chọn rồi giữ thứ tự", không cần liền kề:</strong> các mũi tên nối ký tự khớp; bạn được phép nhảy cóc ở text1 ("b", "d" bị bỏ) nhưng thứ tự a → c → e phải được giữ nguyên.</p>
+  <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa LCS ace trong abcde">
+    <rect x="0" y="0" width="640" height="190" fill="#0f1420" rx="8"/>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2ea043"/>
+      </marker>
+    </defs>
+    <g font-family="monospace" font-size="16">
+      <text x="30" y="45" fill="#8b949e" font-size="13">text1:</text>
+      <text x="30" y="140" fill="#8b949e" font-size="13">text2:</text>
+      <!-- text1 chars a b c d e at x=100+70k, y=45 -->
+      <rect x="80"  y="25" width="44" height="34" fill="#1f6feb" rx="6"/><text x="102" y="48" fill="#fff" text-anchor="middle">a</text>
+      <rect x="150" y="25" width="44" height="34" fill="#21262d" rx="6"/><text x="172" y="48" fill="#8b949e" text-anchor="middle">b</text>
+      <rect x="220" y="25" width="44" height="34" fill="#1f6feb" rx="6"/><text x="242" y="48" fill="#fff" text-anchor="middle">c</text>
+      <rect x="290" y="25" width="44" height="34" fill="#21262d" rx="6"/><text x="312" y="48" fill="#8b949e" text-anchor="middle">d</text>
+      <rect x="360" y="25" width="44" height="34" fill="#1f6feb" rx="6"/><text x="382" y="48" fill="#fff" text-anchor="middle">e</text>
+      <!-- text2 chars a c e aligned under their partners -->
+      <rect x="80"  y="120" width="44" height="34" fill="#2ea043" rx="6"/><text x="102" y="143" fill="#fff" text-anchor="middle">a</text>
+      <rect x="220" y="120" width="44" height="34" fill="#2ea043" rx="6"/><text x="242" y="143" fill="#fff" text-anchor="middle">c</text>
+      <rect x="360" y="120" width="44" height="34" fill="#2ea043" rx="6"/><text x="382" y="143" fill="#fff" text-anchor="middle">e</text>
+      <text x="470" y="90" fill="#2ea043" font-size="15">LCS = "ace"</text>
+      <text x="470" y="115" fill="#8b949e" font-size="13">độ dài = 3</text>
+      <text x="80" y="180" fill="#8b949e" font-size="12">ô xanh dương (text1) và xanh lá (text2) = được chọn · ô xám = bị bỏ qua</text>
+    </g>
+    <g stroke="#2ea043" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <path d="M 102 62 C 102 85, 102 95, 102 118"/>
+      <path d="M 242 62 C 242 85, 242 95, 242 118"/>
+      <path d="M 382 62 C 382 85, 382 95, 382 118"/>
+    </g>
+  </svg>
+  <p><strong>Hình 2 — bảng dp cho "abcde" × "ace":</strong> mỗi ô (i, j) là LCS của hai hậu tố bắt đầu tại đó; đường xanh đi qua các ô mà vòng lặp "đóng góp" vào kết quả cuối — khớp 'a' → đi xuống khi khác → khớp 'c' → đi xuống khi khác → khớp 'e' → dp[0][0] = 3.</p>
+  <svg viewBox="0 0 480 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bảng DP LCS cho abcde và ace">
+    <rect x="0" y="0" width="480" height="380" fill="#0f1420" rx="8"/>
+    <text x="240" y="22" fill="#e6edf3" font-size="13" font-family="monospace" text-anchor="middle">dp[i][j] = LCS(text1[i..], text2[j..])</text>
+    <g font-family="monospace" font-size="14">
+      <!-- column headers: "", a, c, e at j=0..3, x=110+70j, y band 40..80 -->
+      <text x="75" y="65" fill="#8b949e" font-size="12" text-anchor="middle">text2→</text>
+      <rect x="110" y="40" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="145" y="65" fill="#8b949e" text-anchor="middle">ε</text>
+      <rect x="180" y="40" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="215" y="65" fill="#e6edf3" text-anchor="middle">a</text>
+      <rect x="250" y="40" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="285" y="65" fill="#e6edf3" text-anchor="middle">c</text>
+      <rect x="320" y="40" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="355" y="65" fill="#e6edf3" text-anchor="middle">e</text>
+      <!-- row headers i=0..5, y=80+40i, labels ε a b c d e -->
+      <text x="75" y="300" fill="#8b949e" font-size="12" text-anchor="middle">↓text1</text>
+      <rect x="40" y="80"  width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="105" fill="#8b949e" text-anchor="middle">ε</text>
+      <rect x="40" y="120" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="145" fill="#e6edf3" text-anchor="middle">a</text>
+      <rect x="40" y="160" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="185" fill="#e6edf3" text-anchor="middle">b</text>
+      <rect x="40" y="200" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="225" fill="#e6edf3" text-anchor="middle">c</text>
+      <rect x="40" y="240" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="265" fill="#e6edf3" text-anchor="middle">d</text>
+      <rect x="40" y="280" width="70" height="40" fill="#21262d" stroke="#30363d"/><text x="75" y="305" fill="#e6edf3" text-anchor="middle">e</text>
+      <!-- data cells: row i, col j, values from verified table -->
+      <!-- row i=0: 3 2 1 0 -->
+      <rect x="110" y="80" width="70" height="40" fill="#2ea043" fill-opacity="0.45" stroke="#2ea043"/><text x="145" y="105" fill="#fff" text-anchor="middle">3</text>
+      <rect x="180" y="80" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="215" y="105" fill="#e6edf3" text-anchor="middle">2</text>
+      <rect x="250" y="80" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="285" y="105" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="320" y="80" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="105" fill="#8b949e" text-anchor="middle">0</text>
+      <!-- row i=1: 2 2 1 0 -->
+      <rect x="110" y="120" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="145" y="145" fill="#e6edf3" text-anchor="middle">2</text>
+      <rect x="180" y="120" width="70" height="40" fill="#2ea043" fill-opacity="0.45" stroke="#2ea043"/><text x="215" y="145" fill="#fff" text-anchor="middle">2</text>
+      <rect x="250" y="120" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="285" y="145" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="320" y="120" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="145" fill="#8b949e" text-anchor="middle">0</text>
+      <!-- row i=2: 2 2 1 0 -->
+      <rect x="110" y="160" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="145" y="185" fill="#e6edf3" text-anchor="middle">2</text>
+      <rect x="180" y="160" width="70" height="40" fill="#2ea043" fill-opacity="0.45" stroke="#2ea043"/><text x="215" y="185" fill="#fff" text-anchor="middle">2</text>
+      <rect x="250" y="160" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="285" y="185" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="320" y="160" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="185" fill="#8b949e" text-anchor="middle">0</text>
+      <!-- row i=3: 1 1 1 0 -->
+      <rect x="110" y="200" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="145" y="225" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="180" y="200" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="215" y="225" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="250" y="200" width="70" height="40" fill="#2ea043" fill-opacity="0.45" stroke="#2ea043"/><text x="285" y="225" fill="#fff" text-anchor="middle">1</text>
+      <rect x="320" y="200" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="225" fill="#8b949e" text-anchor="middle">0</text>
+      <!-- row i=4: 1 1 1 0 -->
+      <rect x="110" y="240" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="145" y="265" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="180" y="240" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="215" y="265" fill="#e6edf3" text-anchor="middle">1</text>
+      <rect x="250" y="240" width="70" height="40" fill="#2ea043" fill-opacity="0.45" stroke="#2ea043"/><text x="285" y="265" fill="#fff" text-anchor="middle">1</text>
+      <rect x="320" y="240" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="265" fill="#8b949e" text-anchor="middle">0</text>
+      <!-- row i=5 (biên): 0 0 0 0 -->
+      <rect x="110" y="280" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="145" y="305" fill="#8b949e" text-anchor="middle">0</text>
+      <rect x="180" y="280" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="215" y="305" fill="#8b949e" text-anchor="middle">0</text>
+      <rect x="250" y="280" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="285" y="305" fill="#8b949e" text-anchor="middle">0</text>
+      <rect x="320" y="280" width="70" height="40" fill="#161b22" stroke="#30363d"/><text x="355" y="305" fill="#8b949e" text-anchor="middle">0</text>
+      <text x="240" y="345" fill="#8b949e" font-size="12" text-anchor="middle">ô xanh = các ô quyết định LCS: khớp a → đi xuống → khớp c → đi xuống → khớp e</text>
+      <text x="240" y="365" fill="#2ea043" font-size="13" text-anchor="middle">dp[0][0] = 3</text>
+    </g>
+    <g stroke="#2ea043" stroke-width="2.5" fill="none" stroke-dasharray="6 4">
+      <path d="M 145 105 L 215 145 L 215 185 L 285 225 L 285 265 L 355 305"/>
+    </g>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Thứ tự bơm</th><th>Ô (i, j)</th><th>Ký tự</th><th>Nhánh</th><th>Giá trị</th></tr>
+    <tr><td>1</td><td>(4, 2)</td><td>e == e</td><td>khớp → 1 + dp[5][3]</td><td>1</td></tr>
+    <tr><td>2</td><td>(4, 1)</td><td>e ≠ c</td><td>max(dp[5][1], dp[4][2]) = max(0, 1)</td><td>1</td></tr>
+    <tr><td>8</td><td>(2, 1)</td><td>c == c</td><td>khớp → 1 + dp[3][2] = 1 + 1</td><td>2</td></tr>
+    <tr><td>11</td><td>(1, 1)</td><td>b ≠ c</td><td>max(dp[2][1], dp[1][2]) = max(2, 1)</td><td>2</td></tr>
+    <tr><td>15</td><td>(0, 0)</td><td>a == a</td><td>khớp → 1 + dp[1][1] = 1 + 2</td><td>3</td></tr>
+  </table>
+  <p class="viz-note"><strong>Ghi chú:</strong> bảng trên chỉ nêu 5 ô tiêu biểu trên đường đi tới dp[0][0] — không phải 5 ô đầu tiên. Số ở cột "Thứ tự bơm" là vị trí thật của ô đó trong vòng lặp (i giảm dần từ m−1, mỗi hàng j giảm dần từ n−1); tổng cộng 5×3 = 15 ô.</p>
+  <div class="viz" data-viz="array" data-values="3,2,1,0" data-cursors="j:0" data-highlight="0" data-caption="Hàng i=0 của bảng dp: dp[0][j] cho j = 0..3 — ô dp[0][0] = 3 chính là lời giải"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(m·n):</strong> vòng lặp ngoài chạy m lần, vòng lặp trong chạy n lần, mỗi ô làm O(1) phép so sánh + tối đa 1 phép cộng/max. Tổng cộng đúng m·n ô, mỗi ô chỉ đi qua một lần — với m = n = 1000 là ~10⁶ phép tính, tức thì. Không thể tốt hơn <em>trong khung DP 2 chiều này</em> vì mỗi ô tương ứng một cặp vị trí (i, j), mọi cặp đều có thể ảnh hưởng tới quan hệ chung (mỗi ký tự của chuỗi có thể tham gia hay không vào LCS) — nên phải xét đủ m·n cặp.</li>
+    <li><strong>Space — O(m·n) auxiliary:</strong> bảng <code>int[m+1][n+1]</code> ≈ (m+1)(n+1) số nguyên (~4 MB với m = n = 1000). Không dùng stack đệ quy (đã bỏ recursion). Đây là auxiliary space — output chỉ là một int.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(m·n) — vòng lặp luôn lấp đủ bảng, không phụ thuộc dữ liệu input (khác với binary search có best O(1)).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy thuần)</th><th>Memoization</th><th>Optimized (bottom-up 2-D)</th></tr>
+    <tr><td>Time</td><td>O(2^(m+n)) — tính lại liên tục</td><td>O(m·n) — mỗi bài con 1 lần</td><td><strong>O(m·n)</strong> — m×n ô, mỗi ô O(1)</td></tr>
+    <tr><td>Space</td><td>O(m+n) stack</td><td>O(m·n) memo + stack</td><td><strong>O(m·n)</strong> bảng dp, không stack</td></tr>
+    <tr><td>m = n = 1000</td><td>không khả thi (~2^2000 lời gọi)</td><td>chạy được nhưng còn stack</td><td>10⁶ ô, chạy tức thì</td></tr>
+    <tr><td>Cơ chế</td><td>phân hoạch đệ quy theo 2 nhánh</td><td>nhớ bài con (i, j)</td><td>bơm theo thứ tự đảo, mỗi ô 1 phép</td></tr>
+    <tr><td>Space tối ưu thêm?</td><td>—</td><td>—</td><td>có thể xuống O(min(m,n)) với rolling 2 hàng (follow-up)</td></tr>
+  </table>
+  <p>Vì sao O(m·n) đã "đủ"? Bài nhận hai chuỗi ≤ 1000 ký tự — thông tin input có ~(m+n) ký tự nhưng quan hệ giữa chúng được mã hóa trong mọi cặp vị trí, nên O(m·n) là giá trị tự nhiên của "xét mọi cặp"; mục tiêu thật sự của bài này là <em>chuyển từ 2^(m+n) sang m·n</em> — một trong những bước nhảy lớn nhất trong toàn bộ lộ trình DP.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn <strong>Optimal Substructure</strong> (chứng minh recurrence đúng — tại sao nhánh "khớp → +1" và nhánh "khác → max" là bắt buộc) kết hợp <strong>Induction theo thứ tự lấp bảng</strong> (chứng minh vòng lặp bottom-up cài đặt đúng chính recurrence đó). Đây là cặp phương pháp phù hợp: LCS là bài có cấu trúc tối ưu con rõ ràng, và bài toán lấp bảng là bài toán induction trên một thứ tự tính xác định.</p>
+  <p><strong>Phần 1 — Recurrence đúng (Optimal Substructure).</strong> Gọi f(i, j) = độ dài LCS của hậu tố A[i..m−1] và B[j..n−1]; f(m, ·) = f(·, n) = 0.</p>
+  <ul>
+    <li><strong>Trường hợp A[i] = B[j] = c (khớp):</strong> (≥) Nối c vào đầu LCS(i+1, j+1) cho chuỗi con chung của (i, j) dài 1 + f(i+1, j+1) ⇒ f(i, j) ≥ 1 + f(i+1, j+1). (≤) Gọi S đạt f(i, j); gọi p, q là vị trí ĐẦU TIÊN mà S neo vào A và vào B (p ≥ i, q ≥ j). Có 4 khả năng: <em>p = i, q = j</em> — ký tự đầu của S chính là c ở cả hai phía ⇒ S = c + S′ với S′ là chuỗi con chung của (i+1, j+1) ⇒ |S| ≤ 1 + f(i+1, j+1); <em>p = i, q &gt; j</em> — S[0] = A[i] = c nhưng neo trong B nằm sau j; vì B[j] cũng bằng c nên dời neo về B[j] được, khi đó S[1..] nằm gọn trong A[i+1..] và B[j+1..] ⇒ |S| ≤ 1 + f(i+1, j+1); <em>p &gt; i, q = j</em> — đối xứng: dời neo trong A về vị trí i (A[i] cũng bằng c) ⇒ |S| ≤ 1 + f(i+1, j+1); <em>p &gt; i, q &gt; j</em> — S hoàn toàn nằm trong cặp (i+1, j+1) ⇒ |S| ≤ f(i+1, j+1) ≤ 1 + f(i+1, j+1). Cả 4 khả năng đều cho |S| ≤ 1 + f(i+1, j+1) ⇒ f(i, j) ≤ 1 + f(i+1, j+1). Cả hai phía khớp ⇒ f(i, j) = 1 + f(i+1, j+1) ✓.</li>
+    <li><strong>Trường hợp A[i] ≠ B[j]:</strong> (≥) Cả LCS(i+1, j) lẫn LCS(i, j+1) đều vẫn là chuỗi con chung hợp lệ của (i, j) (chỉ bỏ đi một ký tự) ⇒ f(i, j) ≥ max(f(i+1, j), f(i, j+1)). (≤) Gọi S đạt f(i, j). Nếu neo của S trong A bắt đầu sau vị trí i thì S thuộc (i+1, j) ⇒ |S| ≤ f(i+1, j). Ngược lại S dùng đúng A[i] làm ký tự đầu: khi đó ký tự đầu của S bằng A[i] ≠ B[j], nên neo của S trong B phải bắt đầu từ j+1 trở đi — nghĩa là toàn bộ S nằm gọn trong cặp (A[i..], B[j+1..]) ⇒ |S| ≤ f(i, j+1). Vậy |S| ≤ max(f(i+1, j), f(i, j+1)) ✓.</li>
+  </ul>
+  <p><strong>Phần 2 — Vòng lặp cài đặt đúng (Induction theo thứ tự lấp).</strong> Loop invariant: <em>mọi ô (i', j') mà vòng lặp đã đi qua (i' &gt; i, hoặc i' = i và j' &gt; j) đều thỏa dp[i'][j'] = f(i', j')</em>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, các ô biên dp[m][*] và dp[*][n] bằng 0 đúng bằng f của chuỗi rỗng — invariant đúng cho tập "đã đi qua" ban đầu (rỗng hoặc toàn biên) ✓.</li>
+    <li><strong>Bảo toàn:</strong> tới ô (i, j), ba ô phụ thuộc (i+1, j+1), (i+1, j), (i, j+1) đều đã đi qua theo thứ tự i giảm dần, j giảm dần (i+1 &gt; i nên xong trước; cùng i thì j+1 &gt; j nên xong trước) ⇒ theo invariant chúng đã đúng bằng f tương ứng, và theo Phần 1 phép gán trong code đúng chính xác recurrence của f(i, j) ⇒ dp[i][j] = f(i, j) ✓.</li>
+    <li><strong>Kết luận:</strong> khi hai vòng lặp kết thúc, mọi ô đã đi qua — đặc biệt ô (0, 0) — thỏa dp[0][0] = f(0, 0) = độ dài LCS của toàn bộ hai chuỗi. Code trả dp[0][0] ⇒ đúng yêu cầu đề bài. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Hiểu nhầm subsequence thành substring (hoặc tin ký tự phải liền kề):</strong> với "abcde" và "ace", người nhầm sẽ đi tìm chuỗi chung LIỀN KẾ nên chỉ được độ dài 1 ("a", "c" hoặc "e") — hoặc trả 0 nếu cho rằng "ace" phải nằm nguyên khối trong "abcde". Thực tế subsequence CHỈ giữ thứ tự, được phép nhảy cóc — nhầm khái niệm này là hỏng toàn bộ hướng đi. Kiểm tra: "abc" và "ac" có LCS = 2 dù "ac" không phải substring của "abc".</li>
+    <li><strong>Sai nhánh khi ký tự khác nhau:</strong> viết <code>dp[i][j] = dp[i+1][j+1] + 0</code> hoặc lấy max của 3 ô, hoặc dùng <code>dp[i-1][j-1]</code> (đảo chỉ số) — trong khi đúng là <code>max(dp[i+1][j], dp[i][j+1])</code>: khi hai ký tự khác, LCS phải nằm hoàn toàn trong một trong hai phương án "bỏ text1[i]" hoặc "bỏ text2[j]".</li>
+    <li><strong>Trộn 0-index với việc thiếu hàng/cột biên:</strong> khai báo <code>int[m][n]</code> rồi truy cập <code>dp[i+1][j+1]</code> với i = m−1 → ArrayIndexOutOfBounds. Phải là <code>int[m+1][n+1]</code> để hàng m và cột n (chuỗi rỗng) tồn tại — hoặc nếu dùng mảng m×n thì phải viết riêng nhánh cho i = m−1, j = n−1.</li>
+    <li><strong>Trả về ô sai ở formulation hậu tố:</strong> với dp[i][j] = LCS của <em>hậu tố</em>, đáp án nằm ở <code>dp[0][0]</code>, KHÔNG phải <code>dp[m-1][n-1]</code> (ô đó chỉ là LCS của 2 ký tự cuối). Ngược lại, nếu viết theo tiền tố dp[i][j] = LCS(text1[0..i-1], text2[0..j-1]) thì đáp án lại ở dp[m][n] — hãy tự nói rõ mình đang dùng công thức nào trước khi trả lời.</li>
+    <li><strong>Quên rằng int[][] Java tự khởi tạo 0 nên "biên tự nhiên" — nhưng lại ghi đè bằng giá trị rác:</strong> có người khởi tạo toàn bảng bằng −1 rồi quên đặt biên = 0, dẫn tới max(−1, −1) = −1 lan ra cả bảng. Hoặc khởi tạo dp toàn −1 rồi dùng <code>Math.max</code> không kiểm tra. Quy tắc: nếu sentinel −1 thì phải set riêng dp[m][*] = dp[*][n] = 0.</li>
+    <li><strong>Trả về chuỗi thay vì độ dài (hoặc xây LCS ngay trong vòng lặp):</strong> đề bài hỏi <code>int</code> — độ dài. Việc backtrack chuỗi (StringBuilder) thừa thãi ở vòng lấp, dễ lỗi off-by-one, và là follow-up riêng (xem mục L). Giữ vòng lặp chỉ làm việc tính số.</li>
+    <li><strong>Đệ quy không memo "vì chuỗi ngắn":</strong> m = n = 30 đã ~2^60 lời gọi; constraints cho tới 1000. "Ngắn" trong constraints là 1000 với O(m·n), không phải với O(2^(m+n)) — đây là lỗi phân tích complexity, không phải lỗi code.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"abcde", "ace"</td><td>3</td><td>ví dụ kinh điển của đề — LCS = "ace"</td></tr>
+    <tr><td>Normal</td><td>"abc", "abc"</td><td>3</td><td>hai chuỗi giống hệt → LCS = chính nó</td></tr>
+    <tr><td>No common</td><td>"abc", "def"</td><td>0</td><td>không ký tự chung → tất cả ô nhận nhánh biên 0</td></tr>
+    <tr><td>Single element</td><td>"a", "a"</td><td>1</td><td>nhỏ nhất theo constraints, khớp ngay</td></tr>
+    <tr><td>Single element</td><td>"a", "b"</td><td>0</td><td>một ký tự, không khớp</td></tr>
+    <tr><td>Duplicates</td><td>"aaa", "aa"</td><td>2</td><td>ký tự trùng lặp — ăn tối đa min(3, 2) = 2</td></tr>
+    <tr><td>Boundary (prefix)</td><td>"abc", "ab"</td><td>2</td><td>một chuỗi là tiền tố của chuỗi kia</td></tr>
+    <tr><td>Normal (khó hơn)</td><td>"aggtab", "gxtxayb"</td><td>4</td><td>LCS = "gtab" — thứ tự g → t → a → b phải giữ</td></tr>
+    <tr><td>Large input</td><td>2 chuỗi 1000 ký tự giống hệt</td><td>1000</td><td>bảng 1001×1001 — kiểm tra không timeout, đúng kết quả</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(String a, String b, int expected, Solution s) {
+        int got = s.longestCommonSubsequence(a, b);
+        if (got != expected) {
+            throw new AssertionError("(" + a + ", " + b + "): got " + got + ", want " + expected);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("abcde", "ace", 3, s);        // ví dụ đề bài
+        check("abc", "abc", 3, s);          // hai chuỗi giống nhau
+        check("abc", "def", 0, s);          // không ký tự chung
+        check("a", "a", 1, s);              // single element, khớp
+        check("a", "b", 0, s);              // single element, không khớp
+        check("aaa", "aa", 2, s);           // duplicates
+        check("abc", "ab", 2, s);           // tiền tố
+        check("aggtab", "gxtxayb", 4, s);   // LCS = "gtab"
+        // Large: 1000 ký tự giống hệt — bảng 1001 x 1001 phải chạy được
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 1000; i++) {
+            sb.append((char) ('a' + (i % 26)));
+        }
+        String big = sb.toString();
+        check(big, big, 1000, s);
+        // Large khác: shifted là big xoay vòng 1 vị trí — LCS chính xác = 999
+        // (chặt dưới: đoạn big[1..999] là subsequence của shifted; chặt trên: LCS = 1000 sẽ suy ra big == shifted)
+        String shifted = big.substring(1) + big.charAt(0);
+        int gotShift = s.longestCommonSubsequence(big, shifted);
+        if (gotShift != 999) {
+            throw new AssertionError("shifted large: got " + gotShift + ", want 999");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về chính chuỗi LCS thay vì chỉ độ dài?</strong> — Hướng suy luận: bảng dp vẫn đúng, giờ bạn phải <em>backtrack</em> từ ô (0, 0): khi nào nhánh khớp được chọn thì ghi ký tự vào kết quả và nhảy (i+1, j+1); khi nào nhánh max được chọn thì nhảy theo hướng có giá trị bằng dp[i][j]. Thử tự hỏi: khi dp[i+1][j] == dp[i][j+1] (hai nhánh bằng nhau) thì nên đi hướng nào — và điều đó có ảnh hưởng đến tính đúng của chuỗi trả về không?</li>
+    <li><strong>Space O(m·n) có thể xuống O(min(m, n)) không?</strong> — Hướng: nhìn lại phụ thuộc — ô (i, j) chỉ đọc hàng i+1 và chính hàng i (tại j+1). Vậy có thể chỉ giữ 2 hàng (hoặc 1 hàng + biến tạm cho đường chéo). Vấn đề cần nghĩ: với formulation hậu tố thì lùi theo i, còn rolling theo chiều nào là tiện — và khi text1 rất dài, text2 rất ngắn thì nên đặt chiều nào làm trục chính?</li>
+    <li><strong>Bài Edit Distance (LC 72) khác LCS ở điểm nào?</strong> — Hướng: cả hai đều là bảng 2-D với cùng khung "so ký tự tại (i, j)", nhưng Edit Distance cho phép chèn/xóa/thay thế với chi phí — công thức nhánh "khác nhau" thay vì max thuần túy thành "1 + min(3 ô)". Viết lại recurrence đó từ LCS, bạn sẽ thấy hai bài là "anh em ruột".</li>
+    <li><strong>Nếu có rất nhiều cặp truy vấn (text1, text2) trên cùng một tập chuỗi?</strong> — Hướng: LCS tính xong là xong cho 1 cặp; với hàng nghìn cặp thì O(m·n) mỗi cặp còn ổn không? Suy nghĩ về việc tiền xử lý (suffix array / Aho-Corasick / bitset theo bảng chữ cái) — mức độ sâu tùy bạn, chỉ cần nêu được hướng đi và vì sao nó có thể thắng O(m·n) khi alphabet nhỏ.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Subsequence khác substring ở đâu, và vì sao điều đó khiến bài LCS thành bài 2-D DP?</div>
+    <div class="fc-back">Subsequence giữ thứ tự nhưng được nhảy cóc (không cần liền kề); substring phải liên tiếp. Vì được nhảy cóc nên mỗi vị trí i của text1 có thể được chọn hoặc bỏ — quyết định độc lập cho mỗi chuỗi tạo thành lưới (i, j) các bài con → bảng dp 2 chiều.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Recurrence của LCS (formulation hậu tố) và base case?</div>
+    <div class="fc-back">Nếu text1[i] == text2[j]: dp[i][j] = 1 + dp[i+1][j+1]. Ngược lại: dp[i][j] = max(dp[i+1][j], dp[i][j+1]). Base: dp[m][*] = dp[*][n] = 0 (chuỗi rỗng). Đáp án ở dp[0][0].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải bảng dp 2 chiều, và vì sao O(m·n) là "đủ"?</div>
+    <div class="fc-back">Time O(m·n) — đúng m·n ô, mỗi ô O(1); Space O(m·n) cho bảng. Đủ vì mọi cặp vị trí đều có thể ảnh hưởng quan hệ chung; điểm nhảy lớn thật sự là từ O(2^(m+n)) của đệ quy xuống O(m·n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện một bài là 2-D DP?</div>
+    <div class="fc-back">Đề bài so sánh/chuỗi chung của HAI chuỗi hoặc hai mảng, mỗi phần tử có quyết định chọn/bỏ, bài con (i, j) phụ thuộc các cặp "phía sau" → xây bảng dp theo hai chỉ số, nhớ kiểm tra overlapping subproblems.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao khai báo int[m][n] rồi truy cập dp[i+1][j+1] bị ArrayIndexOutOfBounds, và cách khắc phục?</div>
+    <div class="fc-back">Với i = m−1 thì i+1 = m vượt chỉ số. Khắc phục: dùng int[m+1][n+1] để hàng/cột biên (chuỗi rỗng, LCS = 0) tồn tại — Java tự init 0 đúng base case; hoặc viết nhánh riêng cho ô cuối mỗi hàng/cột.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với text1 = "abcde", text2 = "ace", kết quả của Longest Common Subsequence là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">5</button>
+    <div class="quiz-explain">Chuỗi con chung dài nhất là "ace" — trong text1, a (vị trí 0), c (vị trí 2), e (vị trí 4) xuất hiện đúng theo thứ tự → độ dài 3. Đáp án 5 sẽ đúng nếu nhầm sang "độ dài text1"; đáp án 2 là trường hợp quên chữ e (chỉ giữ "ac"); đáp án 4 vượt quá giới hạn min(|text1|, |text2|) = 3 nên không thể đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Time Complexity và Space Complexity của lời giải bảng dp 2 chiều (không tính rolling array) với hai chuỗi độ dài m và n?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(2^(m+n)) time, O(m+n) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(m+n) time, O(m·n) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(m·n) time, O(m·n) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m·n) time, O(1) space</button>
+    <div class="quiz-explain">Vòng lặp lấp đúng m×n ô, mỗi ô O(1) → O(m·n) time. Bảng int[m+1][n+1] → O(m·n) space. (A) là đệ quy không memo; (B) nhầm time; (D) là bản rolling array 2 hàng — không phải bản bảng đầy đủ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Khi text1[i] != text2[j], giá trị dp[i][j] (formulation hậu tố) được tính như thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">max(dp[i+1][j], dp[i][j+1])</button>
+    <button type="button" class="quiz-option" data-opt="B">1 + dp[i+1][j+1]</button>
+    <button type="button" class="quiz-option" data-opt="C">dp[i+1][j+1]</button>
+    <button type="button" class="quiz-option" data-opt="D">max(dp[i+1][j], dp[i][j+1], dp[i+1][j+1])</button>
+    <div class="quiz-explain">Khi ký tự khác, LCS không thể dùng cặp (i, j) này làm một cặp khớp, nên nó nằm hoàn toàn trong phương án "bỏ text1[i]" HOẶC "bỏ text2[j]" — lấy max hai phương án. (B) chỉ đúng khi hai ký tự KHỚP; (C) bỏ mất phương án; (D) thêm dp[i+1][j+1] thừa thãi — ô chéo đã bị phủ bởi hai ô còn lại theo tính chất đơn điệu của bảng dp.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Nhận xét nào ĐÚNG về mối quan hệ giữa đệ quy brute force và bảng dp trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đệ quy và bảng dp tính hai công thức hoàn toàn khác nhau</button>
+    <button type="button" class="quiz-option" data-opt="B">Bảng dp chỉ nhanh hơn vì viết bằng vòng lặp, còn đệ quy cũng O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Đệ quy brute force đã dùng memo nên không có bài con trùng lặp</button>
+    <button type="button" class="quiz-option" data-opt="D">Cùng một recurrence, khác nhau ở việc bảng dp tính mỗi bài con đúng 1 lần theo thứ tự xác định</button>
+    <div class="quiz-explain">Brute dùng đúng recurrence nhưng tính lại cùng (i, j) hàng triệu lần → O(2^(m+n)). Bảng dp nhớ kết quả (tương đương memo) và đổi sang thứ tự bottom-up nên mỗi ô tính đúng 1 lần → O(m·n). (A) sai vì cùng công thức; (B) sai vì đệ quy không memo là 2^(m+n); (C) trái ngược với thực tế — brute KHÔNG có memo.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với text1 = "aaa", text2 = "aa", kết quả là bao nhiêu và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">3 — vì "aaa" chứa "aa" ba lần</button>
+    <button type="button" class="quiz-option" data-opt="B">2 — vì LCS bị giới hạn bởi chuỗi ngắn hơn</button>
+    <button type="button" class="quiz-option" data-opt="C">1 — vì các ký tự trùng lặp chỉ được đếm một lần</button>
+    <button type="button" class="quiz-option" data-opt="D">0 — vì chuỗi có ký tự lặp thì không có subsequence chung</button>
+    <div class="quiz-explain">LCS không thể dài hơn chuỗi ngắn nhất: "aa" chỉ có 2 ký tự nên LCS ≤ 2, và "aa" đúng là subsequence của "aaa" → kết quả 2. (A) nhầm "chứa bao nhiêu lần" với "dài bao nhiêu"; (C) sai — ký tự lặp vẫn đếm riêng theo vị trí; (D) vô lý, "aa" chính là câu trả lời.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

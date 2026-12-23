@@ -1,0 +1,411 @@
+<article class="lesson" id="lesson-080"
+  data-global-index="80"
+  data-topic-slug="linked-list"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="287"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="60"
+  data-prerequisites="Array; Loop; Two Pointers cơ bản; hiểu Linked List cycle"
+  data-skills="Floyd's Cycle Detection; Tortoise and Hare; Pointer reasoning">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/find-the-duplicate-number/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">80. Find the Duplicate Number</h2>
+  <p class="lesson-summary">Cho mảng n+1 số nguyên trong [1..n], tìm số trùng — không sửa mảng, chỉ O(1) bộ nhớ phụ. Bài kinh điển biến mảng thành linked list để dùng Floyd cycle detection.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Find the Duplicate Number</td></tr>
+    <tr><td>LeetCode</td><td>#287</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Floyd's Cycle Detection (Tortoise &amp; Hare)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/find-the-duplicate-number/">leetcode.com/problems/find-the-duplicate-number</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Array; Loop; Two Pointers; Linked List cycle</td></tr>
+    <tr><td>Skills learned</td><td>Floyd's Cycle Detection; biến bài array thành bài linked list</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums, độ dài n+1 (1 ≤ n ≤ 10⁵), mỗi nums[i] ∈ [1, n]. Chỉ có MỘT số trùng (có thể lặp nhiều lần). <strong>Output:</strong> int — giá trị trùng.</p>
+    <p><strong>Constraints đặc biệt:</strong> KHÔNG sửa mảng (read-only), chỉ O(1) bộ nhớ phụ.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int findDuplicate(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,3,4,2,2]</td><td>2</td></tr>
+      <tr><td>repeat 3x</td><td>[3,1,3,4,2]</td><td>3</td></tr>
+      <tr><td>min</td><td>[1,1]</td><td>1</td></tr>
+      <tr><td>max value</td><td>[2,2,2,2,2]</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho mảng <code>nums</code> có <strong>n+1</strong> phần tử, mỗi phần tử nằm trong đoạn <code>[1, n]</code>. Theo nguyên lý pigeonhole (chuồng bồ câu): n+1 con chim vào n chuồng → ít nhất một chuồng có ≥ 2 con. Vậy <strong>chắc chắn tồn tại ít nhất một số trùng</strong>.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>int[] nums</code>, độ dài n+1, 1 ≤ nums[i] ≤ n.</li>
+    <li><strong>Output:</strong> giá trị số trùng (chỉ trả về giá trị, không cần chỉ số).</li>
+    <li><strong>Constraints cứng:</strong> (1) read-only — không được sửa nums; (2) O(1) extra space; (3) thời gian tốt hơn O(n²).</li>
+    <li><strong>Số trùng có thể lặp nhiều lần:</strong> ví dụ [3,1,3,4,2] → 3 xuất hiện 2 lần, vẫn trả về 3.</li>
+    <li><strong>Điều khiến bài khó:</strong> ràng buộc read-only + O(1) loại gần hết cách thông thường (sort, hashset, đếm). Ta phải tìm ra cách <em>di chuyển</em> trong mảng mà không cần cấu trúc phụ — và đây chính là lúc nghĩ đến linked list.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums = [1,3,4,2,2], n=4. Nếu coi mỗi vị trí i là một nút, và "nút kế tiếp" là nums[i], ta có chuỗi: 0 → nums[0]=1 → nums[1]=3 → nums[3]=2 → nums[2]=4 → nums[4]=2 → nums[2]=4 → … Chuỗi này có <em>cycle</em> tại giá trị 2.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu ta "đi" từ chỉ số 0 theo quy tắc <code>i = nums[i]</code>, điều gì xảy ra khi gặp giá trị đã từng đến?</li>
+    <li>Tại sao pigeonhole đảm bảo sẽ có vòng lặp (cycle) trong chuỗi đi này?</li>
+    <li>Nếu có cycle, thì "nút bắt đầu cycle" có liên quan gì đến giá trị trùng không?</li>
+    <li>Làm sao phát hiện cycle mà chỉ dùng 2 con trỏ, không cần HashSet?</li>
+    <li>Nếu một con trỏ đi nhanh gấp đôi con kia, chúng có chắc gặp nhau trong cycle không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> bài cho mảng giá trị trong [1..n] + yêu cầu tìm phần tử trùng + ràng buộc read-only + O(1) space → nghĩ ngay đến <strong>Floyd's Cycle Detection</strong> (cùng pattern với bài "Linked List Cycle II"). Mảng được xem như một linked list ẩn: nút i có next = nums[i].</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng mảng là một danh sách liên kết: từ mỗi vị trí i, bước tiếp theo là nhảy đến vị trí nums[i]. Vì giá trị nằm trong [1..n] và có n+1 nút (0..n), chuỗi đi này <em>chắc chắn</em> sẽ quay lại một nút đã thăm — tức là có cycle.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giá trị trùng chính là <strong>nút bắt đầu của cycle</strong>. Tại sao? Vì nếu nums[a] = nums[b] = v (a ≠ b), thì cả a và b đều trỏ tới v — v có ≥ 2 "incoming edge", chính là điểm mà chuỗi đi lần đầu chạm vào rồi quay lại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Floyd chia 2 pha: <strong>Pha 1</strong> — slow (1 bước/lần) và fast (2 bước/lần) xuất phát cùng chỗ, chắc chắn gặp nhau trong cycle. <strong>Pha 2</strong> — đặt một con trỏ về đầu, cả hai cùng đi 1 bước/lần; điểm gặp lại chính là đầu cycle = giá trị trùng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách đơn giản nhất — với mỗi phần tử, quét toàn bộ phần tử còn lại xem có trùng không. Đây là so sánh từng cặp (pairwise comparison).</p>
+  <p><strong>Các bước:</strong> (1) for i từ 0 đến n-1; (2) for j từ i+1 đến n; (3) nếu nums[i] == nums[j] → trả về nums[i].</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  for i = 0 .. n-1:
+    for j = i+1 .. n:
+      if nums[i] == nums[j]:
+        return nums[i]
+  return -1  // không bao giờ xảy ra</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int findDuplicate(int[] nums) {
+        int n = nums.length - 1;
+        // So sánh từng cặp: O(n^2) thời gian, O(1) bộ nhớ
+        for (int i = 0; i &lt;= n; i++) {
+            for (int j = i + 1; j &lt;= n; j++) {
+                if (nums[i] == nums[j]) {
+                    return nums[i];
+                }
+            }
+        }
+        return -1; // theo pigeonhole, luôn có đáp án
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3,4,2,2]: i=0(1): j chạy 1..4 không trùng; i=1(3): j=2(4), j=3(2), j=4(2) — không trùng; i=2(4): j=3(2), j=4(2) — không; i=3(2): j=4(2) → TRÙNG → trả về 2 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n²) — n+1 phần tử, cặp (i,j) có C(n+1,2) ≈ n²/2 lần so sánh. <strong>Space:</strong> O(1) — chỉ 2 biến đếm.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ đơn giản, không cần cấu trúc dữ liệu phụ, read-only. <strong>Nhược điểm:</strong> quá chậm với n = 10⁵ (khoảng 10¹⁰ phép so sánh — TLE).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta đang tìm kiếm "cặp trùng" bằng cách duyệt mù — không tận dụng bất kỳ thông tin cấu trúc nào của dữ liệu. Mỗi lần so sánh nums[i] == nums[j] là O(1) nhưng phải làm O(n²) lần.</p>
+
+  <p><strong>Bước trung gian 1 — HashSet (O(n) time, O(n) space):</strong> nếu được dùng bộ nhớ, ta chỉ cần đi qua mảng một lần, bỏ mỗi giá trị vào HashSet; gặp giá trị đã có → trả về. Nhanh nhưng vi phạm ràng buộc O(1) space.</p>
+
+  <p><strong>Bước trung gian 2 — Sort tại chỗ (O(n log n) time, O(1) space):</strong> sort rồi so sánh kề. Vi phạm ràng buộc read-only (không được sửa mảng).</p>
+
+  <p><strong>Bước trung gian 3 — Counting array (O(n) time, O(n) space):</strong> mảng đếm freq[1..n]. Cũng vi phạm O(1) space.</p>
+
+  <p><strong>Nhận xét then chốt:</strong> ràng buộc read-only + O(1) space + &lt; O(n²) loại gần hết cách "trực tiếp trên mảng". Ta cần một cách <em>di chuyển</em> trong mảng mà không cần bộ nhớ phụ — tức là chỉ dùng vài con trỏ nhảy theo quy tắc nào đó.</p>
+
+  <p><strong>Phép biến đổi tư duy (key insight):</strong> xét hàm <code>f(i) = nums[i]</code>. Vì nums[i] ∈ [1..n] và i ∈ [0..n], f là ánh xạ từ tập {0..n} vào {1..n}. Chuỗi <code>0, f(0), f(f(0)), f(f(f(0))), …</code> là một dãy vô hạn trong tập hữu hạn n+1 phần tử → theo pigeonhole, <strong>chắc chắn có vòng lặp</strong>. Đây chính là mô hình linked list có cycle!</p>
+
+  <p><strong>Liên hệ giá trị trùng với cycle:</strong> giả sử nums[a] = nums[b] = v (a ≠ b). Khi đó cả a và b đều trỏ tới v → v có ≥ 2 "incoming edge" → v là <strong>nút đầu tiên của cycle</strong> (entry point). Vậy bài toán "tìm số trùng" ≡ "tìm entry point của cycle trong linked list ẩn".</p>
+
+  <p><strong>Floyd's Tortoise and Hare:</strong> (1) Pha 1: slow đi 1 bước, fast đi 2 bước — chắc chắn gặp nhau trong cycle (chứng minh bằng modulo). (2) Pha 2: đưa một con trỏ về đầu, cả hai cùng đi 1 bước/lần — điểm gặp lại chính là entry point. Đây chính là thuật toán cho bài "Linked List Cycle II".</p>
+
+  <p><strong>Invariant (pha 1):</strong> sau k bước, fast đi được 2k bước, slow đi được k bước. Nếu cycle có độ dài C, thì khoảng cách fast − slow = k; sau khi cả hai đã vào cycle, khi k ≡ 0 (mod C) thì fast và slow trùng vị trí.</p>
+
+  <p><strong>Invariant (pha 2):</strong> khoảng cách từ đầu mảng tới entry point = khoảng cách từ điểm gặp (pha 1) tới entry point (đi vòng theo cycle). Đây là tính chất toán học của Floyd, chứng minh được bằng đại số khoảng cách.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> coi mảng như linked list ẩn (nút i → nút nums[i]), dùng Floyd's Tortoise and Hare để tìm entry point của cycle — đó chính là giá trị trùng.</p>
+  <p><strong>Key Observation:</strong> giá trị nums[i] vừa là "dữ liệu tại nút i", vừa là "con trỏ next" — nên entry point của cycle chính là giá trị mà ≥ 2 nút khác trỏ tới, tức là giá trị trùng.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  // Pha 1: tìm điểm gặp trong cycle
+  slow = nums[0]
+  fast = nums[nums[0]]
+  while slow != fast:
+    slow = nums[slow]        // 1 bước
+    fast = nums[nums[fast]]  // 2 bước
+  // Pha 2: tìm entry point
+  slow2 = 0
+  while slow != slow2:
+    slow = nums[slow]
+    slow2 = nums[slow2]
+  return slow</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int findDuplicate(int[] nums) {
+        // Pha 1: tìm giao điểm của slow và fast trong cycle
+        // Bắt đầu: slow ở nums[0], fast ở nums[nums[0]] (đi trước 1 bước)
+        int slow = nums[0];
+        int fast = nums[nums[0]];
+        while (slow != fast) {
+            slow = nums[slow];            // slow đi 1 bước
+            fast = nums[nums[fast]];      // fast đi 2 bước
+        }
+        // Pha 2: đưa 1 con trỏ về đầu, cả hai cùng đi 1 bước
+        // Điểm gặp lại chính là entry point của cycle = giá trị trùng
+        int slow2 = 0;
+        while (slow != slow2) {
+            slow = nums[slow];
+            slow2 = nums[slow2];
+        }
+        return slow;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3,4,2,2], n=4:</p>
+  <ul>
+    <li>Pha 1: slow=nums[0]=1, fast=nums[nums[0]]=nums[1]=3</li>
+    <li>Bước 1: slow=nums[1]=3, fast=nums[nums[3]]=nums[2]=4</li>
+    <li>Bước 2: slow=nums[3]=2, fast=nums[nums[4]]=nums[2]=4</li>
+    <li>Bước 3: slow=nums[2]=4, fast=nums[nums[4]]=nums[2]=4 → GẶP tại 4</li>
+    <li>Pha 2: slow2=0, slow=4</li>
+    <li>Bước 1: slow2=nums[0]=1, slow=nums[4]=2</li>
+    <li>Bước 2: slow2=nums[1]=3, slow=nums[2]=4</li>
+    <li>Bước 3: slow2=nums[3]=2, slow=nums[4]=2 → GẶP tại 2 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>n = 1, nums = [1,1]:</strong> slow=1, fast=nums[1]=1 → gặp ngay. Pha 2: slow2=0, slow=1; bước 1: slow2=1, slow=1 → trả về 1 ✓</li>
+    <li><strong>Số trùng lặp nhiều lần</strong> (vd [3,1,3,4,2]): cycle vẫn tồn tại vì ≥ 2 nút trỏ về 3, entry point vẫn đúng.</li>
+    <li><strong>Trùng ở đầu mảng:</strong> nums[0] cũng có thể là giá trị trùng — thuật toán vẫn đúng vì xuất phát từ 0 (không phải giá trị) nên không nhầm.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa chuỗi đi trên mảng [1,3,4,2,2] — mỗi mũi tên là <code>i → nums[i]</code>:</p>
+  <svg viewBox="0 0 600 220" style="width:100%;max-width:600px;display:block;margin:1em auto;" aria-label="Sơ đồ linked list ẩn">
+    <style>
+      .node{fill:#e0f2fe;stroke:#0369a1;stroke-width:2}
+      .node-hit{fill:#fef3c7;stroke:#b45309;stroke-width:2}
+      .arrow{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#arr)}
+      .arr-cyc{stroke:#dc2626;stroke-width:2.5;fill:none;marker-end:url(#arrR)}
+      text.lbl{font:600 14px system-ui;fill:#0f172a;text-anchor:middle}
+      text.idx{font:500 11px system-ui;fill:#64748b;text-anchor:middle}
+    </style>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    </defs>
+    <!-- Nút 0..4 -->
+    <circle class="node" cx="60" cy="110" r="28"/><text class="idx" x="60" y="80">i=0</text><text class="lbl" x="60" y="115">1</text>
+    <circle class="node" cx="180" cy="110" r="28"/><text class="idx" x="180" y="80">i=1</text><text class="lbl" x="180" y="115">3</text>
+    <circle class="node-hit" cx="300" cy="110" r="28"/><text class="idx" x="300" y="80">i=2</text><text class="lbl" x="300" y="115">4</text>
+    <circle class="node" cx="420" cy="110" r="28"/><text class="idx" x="420" y="80">i=3</text><text class="lbl" x="420" y="115">2</text>
+    <circle class="node" cx="540" cy="110" r="28"/><text class="idx" x="540" y="80">i=4</text><text class="lbl" x="540" y="115">2</text>
+    <!-- Mũi tên next: i → nums[i] -->
+    <path class="arrow" d="M 88,110 Q 134,60 152,110"/>
+    <path class="arrow" d="M 208,110 Q 300,30 392,110"/>
+    <path class="arrow" d="M 392,128 Q 360,178 328,128"/>
+    <path class="arrow" d="M 328,110 Q 420,30 512,110"/>
+    <!-- Cycle: i=4 → i=2 (nums[4]=2) -->
+    <path class="arr-cyc" d="M 545,135 Q 430,215 312,148"/>
+    <text x="445" y="205" style="font:600 12px system-ui;fill:#dc2626;text-anchor:middle">cycle: i=4 → i=2 → i=4</text>
+    <text x="300" y="165" style="font:600 12px system-ui;fill:#b45309;text-anchor:middle">entry = i=2 → đáp án 2</text>
+  </svg>
+  <p>Đường đi: 0 → 1 → 3 → <strong>2</strong> → 4 → 2 → 4 … — nút i=2 là entry của cycle. Hai nút i=3 và i=4 cùng trỏ tới i=2 (nums[3] = nums[4] = 2) → giá trị trùng là 2.</p>
+  <p>Bảng trạng thái slow/fast qua các bước (pha 1):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>slow</th><th>fast</th><th>Ghi chú</th></tr>
+    <tr><td>khởi tạo</td><td>nums[0]=1</td><td>nums[nums[0]]=3</td><td>fast đi trước 1 bước</td></tr>
+    <tr><td>1</td><td>nums[1]=3</td><td>nums[nums[3]]=nums[2]=4</td><td></td></tr>
+    <tr><td>2</td><td>nums[3]=2</td><td>nums[nums[4]]=nums[2]=4</td><td></td></tr>
+    <tr><td>3</td><td>nums[2]=4</td><td>nums[nums[4]]=4</td><td>GẶP tại 4</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — pha 1: slow đi tối đa n bước trước khi gặp fast (vì khoảng cách tăng 1 mỗi bước, cycle ≤ n+1); pha 2: tối đa n bước. Tổng ≤ 2n bước, mỗi bước O(1).</li>
+    <li><strong>Space:</strong> O(1) — chỉ 3 biến nguyên (slow, fast, slow2). Không dùng HashSet, không sort, không sửa mảng.</li>
+    <li><strong>Best case:</strong> O(1) nếu slow–fast trùng ngay sau khởi tạo (tức <code>nums[nums[0]] == nums[0]</code>, ví dụ [1,1,…] — pha 2 cũng chỉ 1 bước). <strong>Worst case:</strong> O(n) khi cycle dài hết mảng.</li>
+    <li><strong>Tại sao không thể tốt hơn O(n) về thời gian?</strong> vì phải đọc ít nhất một lần để xác định giá trị trùng (adversary argument: chưa đọc phần tử cuối thì chưa thể chắc).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (nested loop)</th><th>HashSet</th><th>Sort</th><th>Floyd (optimized)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n)</td><td>O(n log n)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(n)</td><td>O(1) hoặc O(n)</td><td>O(1)</td></tr>
+    <tr><td>Read-only?</td><td>✓</td><td>✓</td><td>✗</td><td>✓</td></tr>
+    <tr><td>Thỏa constraints đề?</td><td>✗ (TLE)</td><td>✗ (space)</td><td>✗ (sửa mảng)</td><td>✓</td></tr>
+  </table>
+  <p>Floyd là cách gọn nhất thỏa đồng thời cả ba ràng buộc: read-only + O(1) space + O(n) time. (Cách khác cũng thỏa ràng buộc: binary search theo giá trị — với mỗi mid, đếm số phần tử ≤ mid; nếu &gt; mid thì số trùng nằm ở nửa trái — O(n log n) time, O(1) space, không sửa mảng; nhưng Floyd nhanh hơn và là lời giải chuẩn của bài.)</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> chứng minh bằng đại số khoảng cách (distance algebra) cho Floyd's algorithm.</p>
+  <p><strong>Ký hiệu:</strong> gọi L là khoảng cách từ nút đầu (0) tới entry point của cycle; C là độ dài cycle; gọi điểm gặp pha 1 là M.</p>
+  <ul>
+    <li><strong>Bước 1 — Pha 1 chắc chắn gặp nhau:</strong> sau k bước, slow ở vị trí k (theo chuỗi), fast ở 2k. Khoảng cách fast − slow = k, tăng thêm 1 mỗi bước. Cả hai vào cycle sau L bước; từ lúc đó khoảng cách mod C chạy qua mọi giá trị 0..C−1 → trong ít nhất ≤ C bước nữa chúng trùng vị trí. Vậy gặp nhau sau ≤ L + C ≤ n+1 bước.</li>
+    <li><strong>Bước 2 — M cách entry point đúng bằng L (mod C):</strong> khi gặp nhau, slow đã đi k = L + r bước (r là khoảng cách từ entry tới M trong cycle, 0 ≤ r &lt; C). Fast đi 2k = 2L + 2r. Hiệu fast − slow = k = L + r phải là bội của C → L + r ≡ 0 (mod C) → L ≡ C − r (mod C).</li>
+    <li><strong>Bước 3 — Pha 2 tìm đúng entry:</strong> đặt slow2 = 0, slow = M. Mỗi bước cả hai đi 1. Sau L bước: slow2 ở entry; slow từ M đi L bước = đi (r + L) = bội của C → quay về đúng entry. Vậy chúng gặp nhau tại entry point.</li>
+    <li><strong>Bước 4 — Entry point = giá trị trùng:</strong> entry point là nút v mà ≥ 2 nút trỏ tới (vì nó là nơi cycle bắt đầu). Trong mô hình "nút i → nums[i]", điều này nghĩa là ∃ a ≠ b: nums[a] = nums[b] = v. Vậy v chính là giá trị trùng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Khởi tạo slow = 0, fast = 0:</strong> nếu cả hai cùng ở 0 thì vòng <code>while (slow != fast)</code> không chạy. Phải đặt fast đi trước 1 bước: <code>slow = nums[0]; fast = nums[nums[0]]</code>.</li>
+    <li><strong>Pha 2 khởi tạo slow2 = nums[0] thay vì 0:</strong> pha 2 yêu cầu một con trỏ từ <em>đầu mảng</em> (chỉ số 0, không phải giá trị nums[0]). Sai → hai con trỏ lệch đúng 1 bước, thường là vòng lặp vô hạn (không bao giờ gặp) hoặc gặp nhau sai chỗ.</li>
+    <li><strong>Fast đi 1 bước thay vì 2:</strong> <code>fast = nums[fast]</code> thay vì <code>fast = nums[nums[fast]]</code> → hai con trỏ cùng tốc độ, không bao giờ đuổi kịp trong cycle.</li>
+    <li><strong>Sort hoặc dùng HashSet:</strong> quên mất ràng buộc read-only / O(1) space → bị reject trên LeetCode dù đúng logic.</li>
+    <li><strong>Trả về chỉ số thay vì giá trị:</strong> đề yêu cầu trả về <em>giá trị</em> trùng, không phải index. Entry point của cycle chính là giá trị (vì nums[i] vừa là data vừa là pointer).</li>
+    <li><strong>Off-by-one khi duyệt:</strong> quên rằng mảng có n+1 phần tử (chỉ số 0..n), không phải n phần tử — nhưng thuật toán Floyd không cần duyệt hết nên lỗi này ít gặp hơn.</li>
+    <li><strong>Không hiểu tại sao bắt đầu từ 0:</strong> chỉ số 0 KHÔNG nằm trong [1..n] nên không ai trỏ về 0 → 0 là "đuôi" ngoài cycle, đảm bảo chuỗi đi vào cycle chứ không luẩn quẩn ngoài.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,3,4,2,2]</td><td>2</td><td>đề ví dụ</td></tr>
+    <tr><td>Normal</td><td>[3,1,3,4,2]</td><td>3</td><td>trùng ở giữa</td></tr>
+    <tr><td>Min n</td><td>[1,1]</td><td>1</td><td>n=1, nhỏ nhất</td></tr>
+    <tr><td>Min n alt</td><td>[1,2,2]</td><td>2</td><td>n=2, giá trị trùng = n</td></tr>
+    <tr><td>All same</td><td>[2,2,2,2,2]</td><td>2</td><td>lặp nhiều lần</td></tr>
+    <tr><td>Duplicate = n</td><td>[1,2,3,4,4]</td><td>4</td><td>trùng ở cuối giá trị</td></tr>
+    <tr><td>Duplicate = 1</td><td>[1,1,2,3,4]</td><td>1</td><td>trùng ở đầu giá trị</td></tr>
+    <tr><td>Large</td><td>n = 100000 (bảng); n = 1000 (harness)</td><td>—</td><td>không TLE, đúng giá trị</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.findDuplicate(new int[]{1,3,4,2,2}), 2, "normal1");
+        check(s.findDuplicate(new int[]{3,1,3,4,2}), 3, "normal2");
+        check(s.findDuplicate(new int[]{1,1}), 1, "min-n");
+        check(s.findDuplicate(new int[]{1,2,2}), 2, "min-n-alt");
+        check(s.findDuplicate(new int[]{2,2,2,2,2}), 2, "all-same");
+        check(s.findDuplicate(new int[]{1,2,3,4,4}), 4, "dup-n");
+        check(s.findDuplicate(new int[]{1,1,2,3,4}), 1, "dup-1");
+        // Large: n = 1000, duplicate = 500
+        int n = 1000;
+        int[] big = new int[n + 1];
+        for (int i = 1; i &lt;= n; i++) big[i - 1] = i;
+        big[n] = 500; // trùng 500
+        check(s.findDuplicate(big), 500, "large");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Proof tại sao Floyd đúng với mọi cycle length?</strong> — Hint: xét hiệu 2k − k = k và dùng tính chất "k mod C = 0" để suy ra gặp nhau. Với C chẵn/lẻ thì có khác không?</li>
+    <li><strong>Nếu có 2 số trùng (bài biến thể)?</strong> — Hướng: Floyd chỉ tìm 1 entry. Có thể dùng bit manipulation (XOR) hoặc chia tập để tìm nhiều số trùng.</li>
+    <li><strong>So sánh Floyd với Brent's algorithm?</strong> — Brent dùng "teleporting turtle": fast đứng yên, slow nhảy theo lũy thừa 2. Cùng O(n) nhưng hằng số khác. Khi nào Brent nhanh hơn?</li>
+    <li><strong>Nếu được phép sửa mảng, có cách O(n) time + O(1) space đơn giản hơn không?</strong> — Hint: đánh dấu bằng cách đảo dấu nums[nums[i]] (cycle sort style). Tại sao cách này vi phạm read-only?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài dùng Floyd's Cycle Detection?</div>
+    <div class="fc-back">Mảng n+1 phần tử giá trị trong [1..n] + tìm số trùng + ràng buộc read-only + O(1) space → biến mảng thành linked list ẩn (i → nums[i]) và tìm entry point của cycle.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao xuất phát từ chỉ số 0 mà không phải giá trị nums[0]?</div>
+    <div class="fc-back">Vì 0 ∉ [1..n] → không ai trỏ về 0 → 0 nằm ngoài cycle, đảm bảo chuỗi đi từ 0 sẽ VÀO cycle (chứ không luẩn quẩn). Pha 2 đặt slow2 = 0 (chỉ số), không phải nums[0] (giá trị).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Pha 2 của Floyd: tại sao đặt 1 con trỏ về đầu, cả hai đi 1 bước thì gặp đúng entry?</div>
+    <div class="fc-back">Vì khoảng cách từ đầu tới entry (= L) ≡ khoảng cách từ điểm gặp (pha 1) tới entry theo chiều cycle (mod C). Hai con trỏ đi cùng tốc độ sẽ gặp nhau đúng tại entry.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Floyd's Find Duplicate?</div>
+    <div class="fc-back">Time O(n) — pha 1 tối đa n bước, pha 2 tối đa n bước. Space O(1) — chỉ 3 biến slow, fast, slow2.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao entry point của cycle chính là giá trị trùng?</div>
+    <div class="fc-back">Entry point là nút có ≥ 2 "incoming edge". Trong mô hình i → nums[i], điều này nghĩa là ∃ a ≠ b: nums[a] = nums[b] = entry → entry là giá trị xuất hiện ≥ 2 lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,3,4,2,2], sau pha 1 slow và fast gặp nhau tại giá trị nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">4</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Dry run: slow=1,fast=3 → slow=3,fast=4 → slow=2,fast=4 → slow=4,fast=4. Gặp tại 4 (không phải đáp án cuối cùng — đây chỉ là điểm gặp pha 1, pha 2 mới trả về 2).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Ràng buộc nào khiến HashSet không phải đáp án tối ưu?</p>
+    <button type="button" class="quiz-option" data-opt="A">Read-only</button>
+    <button type="button" class="quiz-option" data-opt="B">Time &lt; O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1) extra space</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ 1 số trùng</button>
+    <div class="quiz-explain">HashSet dùng O(n) bộ nhớ phụ → vi phạm ràng buộc O(1) space. Read-only thì HashSet vẫn thỏa (không sửa mảng).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong pha 2, slow2 khởi tạo ở đâu?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ số 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Giá trị nums[0]</button>
+    <button type="button" class="quiz-option" data-opt="C">Điểm gặp pha 1</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ số 1</button>
+    <div class="quiz-explain">Pha 2: slow2 = 0 (chỉ số, không phải giá trị). Đây là "đuôi" ngoài cycle, cách entry đúng L bước. Nếu đặt slow2 = nums[0] sẽ sai vì đã đi trước 1 bước.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Tại sao chỉ số 0 không nằm trong cycle?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì nums[0] luôn = 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì 0 là giá trị trùng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì mảng chỉ có n phần tử</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì mọi nums[i] ∈ [1..n] nên không ai trỏ về 0</button>
+    <div class="quiz-explain">Giá trị mảng nằm trong [1..n] → không có i nào để nums[i] = 0 → không có cạnh nào trỏ về nút 0 → 0 không thể thuộc cycle. Đây là lý do xuất phát từ 0 luôn đưa ta VÀO cycle.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

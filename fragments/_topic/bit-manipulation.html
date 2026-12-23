@@ -1,0 +1,208 @@
+<div class="topic-page" data-topic-slug="bit-manipulation">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Bit Manipulation</h1>
+    <p class="topic-lead">Bit Manipulation là topic cuối cùng trong lộ trình 18 topic của NeetCode 250 — và cũng là topic ngắn gọn nhất với chỉ 10 bài. Chủ đề xoay quanh việc thao tác trực tiếp trên các bit của số nguyên: XOR để khử trùng lặp, đếm bit 1, cộng số bằng AND/XOR/carry, đảo bit, tìm số bị thiếu, và khai thác tính chất chung của bit trong khoảng. Học tốt topic này không chỉ giúp bạn giải 10 bài trong NeetCode mà còn cung cấp "vũ khí" cho hàng loạt bài Array, DP và Math ở các topic trước — vì bit manipulation thường là cách tối ưu hóa mà bạn chỉ nhận ra khi đã hiểu nó.</p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>10 bài trong topic này xoay quanh 5 dạng bài cụ thể:</p>
+    <ul>
+      <li><strong>XOR để khử trùng lặp / tìm số duy nhất</strong> — <em>Single Number</em> (LC 136): mỗi số xuất hiện 2 lần, trừ 1 số xuất hiện 1 lần → dùng <code>a ^ a = 0</code> và <code>a ^ 0 = a</code> để mọi cặp hủy nhau, còn lại đúng số cần tìm. Đây là bài "mở màn" kinh điển của topic, và <em>Missing Number</em> (LC 268) là biến thể: XOR toàn bộ 0..n với mảng, số bị thiếu tự hiện ra.</li>
+      <li><strong>Đếm / thao tác trên bit 1</strong> — <em>Number of 1 Bits</em> (LC 191): đếm số bit 1 (Hamming weight) bằng Brian Kernighan's trick (<code>n &amp; (n-1)</code> loại bỏ bit 1 phải nhất, lặp đến khi n=0). <em>Counting Bits</em> (LC 338): dùng DP — <code>bits[i] = bits[i &gt;&gt; 1] + (i &amp; 1)</code>, tức là số bit 1 của i phụ thuộc vào <code>i/2</code> cộng với bit LSB.</li>
+      <li><strong>Cộng / tính toán bằng bit thay vì phép toán thông thường</strong> — <em>Add Binary</em> (LC 67): cộng 2 chuỗi nhị phân bằng carry từng bit. <em>Sum of Two Integers</em> (LC 371): cộng 2 số bằng <code>a ^ b</code> (không carry) và <code>(a &amp; b) &lt;&lt; 1</code> (carry), lặp đến khi carry = 0 — đây là cách máy tính thực sự cộng số ở tầng hạ tầng.</li>
+      <li><strong>Đảo / hoán vị bit</strong> — <em>Reverse Bits</em> (LC 190): đảo 32 bit của một unsigned integer. Có 2 cách: chia để nhỏ (đảo nửa phải rồi ghép) hoặc dịch bit từng cặp. <em>Reverse Integer</em> (LC 7): đảo các chữ số của số nguyên (không phải bit, nhưng cùng tinh thần "đảo" và thêm bài toán overflow).</li>
+      <li><strong>Khai thác tính chất bit trong khoảng / ghép bit</strong> — <em>Bitwise AND of Numbers Range</em> (LC 201): AND của mọi số trong <code>[left, right]</code> = tìm tiền tố bit chung (common prefix) của 2 đầu, vì các bit khác nhau sẽ bị AND về 0. <em>Minimum Array End</em> (LC 3133): bài khó nhất topic — ghép bit của n số để tạo mảng có tổng x nhỏ nhất, yêu cầu hiểu cách bit được phân phối.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <p><strong>Trong phỏng vấn:</strong> Bit manipulation chiếm khoảng 5–8% câu hỏi trong các vòng kỹ thuật ở FAANG và công ty tầm trung. Số lượng bài không nhiều, nhưng chúng thường xuất hiện như "bài warm-up" — người phỏng vấn dùng <em>Single Number</em> hoặc <em>Number of 1 Bits</em> để kiểm tra xem bạn có biết thao tác bit cơ bản không, trước khi chuyển sang bài khó hơn. Quan trọng hơn: nhiều bài Array/DP/Math ở các topic trước có thể được tối ưu bằng bit manipulation — ví dụ, bitmask dùng trong Backtracking (topic 8) để represent subset, và bài <em>Subsets</em> trong NeetCode chính là bitmask enumeration. Nếu không hiểu bit, bạn sẽ viết code chậm hơn và bỏ lỡ optimization.</p>
+    <p><strong>Trong công việc thật:</strong> Bit manipulation xuất hiện ở khắp nơi trong hệ thống — flag và permission (Unix file mode dùng 9 bit), network protocol (header TCP/IP được parse bằng bit mask), image processing (mỗi pixel là 3 kênh RGB, mỗi kênh 8 bit), compression (Huffman coding, LZW đều thao tác trên bit), cryptography (AES XOR operations), và database (bit index cho bitmap index). Khi bạn đọc source code của OpenSSL, Linux kernel, hay bất kỳ hệ thống nào xử lý binary data, bạn sẽ gặp <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code> — hiểu chúng nghĩa là bạn đọc được "ngôn ngữ mẹ đẻ" của máy tính.</p>
+    <p><strong>Về mặt học thuật:</strong> Bit Manipulation là cầu nối giữa Math &amp; Geometry (topic 17 — kiến thức số học) và thế giới binary của máy tính. Nó cũng là "công cụ ẩn" cho nhiều topic: Backtracking dùng bitmask để represent subset thay vì boolean array; DP dùng bit để encode trạng thái; Graph dùng bitset để lưu visited nodes. Nói cách khác: đây là topic cuối cùng trong lộ trình, nhưng kiến thức của nó len lỏi vào mọi topic trước đó — và khi bạn quay lại làm lại các bài cũ với "con mắt bit", bạn sẽ thấy optimization mà trước đây không thấy.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <ul>
+      <li><strong>Topic 17 – Math &amp; Geometry (trước trực tiếp):</strong> bài <em>Excel Sheet Column Title</em>, <em>Pow(x, n)</em> ở topic trước đã cho bạn làm quen với cách số được biểu diễn và thao tác. <em>Pow(x, n)</em> đặc biệt quan trọng — nó dùng binary exponentiation (nhân theo lũy thừa 2), chính là kỹ thuật bit. Nếu chưa làm <em>Pow(x, n)</em>, hãy làm nó trước topic này.</li>
+      <li><strong>Topic 1 – Arrays &amp; Hashing:</strong> <em>Single Number</em> và <em>Missing Number</em> nhận vào mảng — bạn cần biết duyệt mảng, và biết tại sao HashSet (cách brute force: đếm tần suất) hoạt động nhưng chậm hơn XOR. Hiểu HashSet sẽ giúp bạn đánh giá được tại sao XOR là optimization.</li>
+      <li><strong>Topic 5 – Binary Search:</strong> <em>Bitwise AND of Numbers Range</em> liên quan đến khái niệm "tiền tố chung" — giống như binary search tìm common prefix trong chuỗi. Nếu đã vững binary search, bạn sẽ hiểu nhanh hơn cách AND của khoảng = tiền tố chung.</li>
+      <li><strong>Topic 8 – Backtracking (song song, bitmask):</strong> bitmask enumeration (duyệt mọi subset bằng cách set/unset bit) là kỹ thuật mạnh mẽ trong backtracking. Bài <em>Subsets</em> (LC 78) có thể giải bằng bitmask — và đây chính là lúc bit manipulation được "thử lửa" trong ngữ cảnh thực tế.</li>
+      <li><strong>Java cơ bản:</strong> phải biết kiểu <code>int</code> là 32-bit signed trong Java, biết phép toán <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>&gt;&gt;&gt;</code>. Đặc biệt: Java dùng arithmetic right shift (<code>&gt;&gt;</code>) với số âm (giữ bit dấu), còn <code>&gt;&gt;&gt;</code> là logical shift (đưa 0 vào). Phân biệt 2 cái này là chìa khóa của nhiều bài.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Bit (32-bit signed integer trong Java):</strong> <em>Tại sao phù hợp?</em> Đây là "cấu trúc dữ liệu" cơ bản nhất topic — mọi bài đều thao tác trên <code>int</code> (hoặc <code>long</code>). Mỗi bit có nghĩa: bit 0 là LSB (least significant), bit 31 là MSB (most significant, cũng là bit dấu trong signed). Hiểu layout này là nền tảng: khi bạn nhìn <code>n &amp; (n-1)</code>, bạn cần biết nó đang "cắt" bit 1 phải nhất — không hiểu bit layout thì mọi trick đều là "magic".</li>
+      <li><strong>Mảng boolean / HashSet (cách brute force):</strong> <em>Tại sao liên quan?</em> <em>Single Number</em> có thể giải bằng HashSet: đếm tần suất, số nào count=1 là đáp án. Nhưng O(n) time + O(n) space. XOR optimization giảm space xuống O(1) — và sự so sánh này chính là cách bạn chứng minh tại sao bit manipulation值得 học. Tương tự, <em>Missing Number</em> có thể dùng HashSet, nhưng XOR eleg hơn nhiều.</li>
+      <li><strong>Bitmask (bitset / integer dùng làm cờ):</strong> <em>Tại sao phù hợp?</em> Trong Backtracking (topic 8), bitmask dùng <code>int</code> để represent subset — bit i = 1 nghĩa là phần tử thứ i được chọn. Đây là cách "nén" 2^n trạng thái vào 1 số nguyên. Topic này không có bài bitmask trực tiếp, nhưng <em>Minimum Array End</em> yêu cầu tư duy "ghép bit" — kỹ thuật bitmask chính là tiền đề.</li>
+      <li><strong>Carry chain (chuỗi carry):</strong> <em>Tại sao phù hợp?</em> <em>Add Binary</em> và <em>Sum of Two Integers</em> đều dùng carry — bit hiện tại = (a_i XOR b_i XOR carry), carry mới = majority(a_i, b_i, carry). Đây là cách CPU thực sự cộng số ở tầng transistor. Hiểu carry chain giúp bạn viết đúng code và giải thích được "vì sao máy tính cộng được".</li>
+      <li><strong>Common prefix (tiền tố chung):</strong> <em>Tại sao phù hợp?</em> <em>Bitwise AND of Numbers Range</em> = tìm tiền tố bit chung của left và right. Đây là "cấu trúc dữ liệu trừu tượng" — không phải class trong JDK, mà là cách nhìn: khi left và right có bit khác nhau tại vị trí k, mọi số trong [left, right] sẽ có bit khác nhau tại vị trí k, nên AND về 0. Common prefix chính là invariant của bài.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+    <ul>
+      <li><strong>XOR Self-Cancellation (khử trùng lặp)</strong> — <em>Dấu hiệu:</em> đề có "mỗi phần tử xuất hiện 2 lần, trừ 1 số", "số duy nhất", "số bị thiếu trong dãy 0..n". <em>Cách làm:</em> XOR tất cả phần tử với nhau — mọi cặp giống nhau hủy (<code>a ^ a = 0</code>), chỉ số duy nhất còn lại. <em>Ví dụ:</em> <em>Single Number</em> (LC 136), <em>Missing Number</em> (LC 268).</li>
+      <li><strong>Brian Kernighan's Trick (đếm bit 1 hiệu quả)</strong> — <em>Dấu hiệu:</em> đề hỏi "đếm số bit 1", "Hamming weight", "số bit khác nhau". <em>Cách làm:</em> dùng <code>n &amp; (n-1)</code> để loại bỏ bit 1 phải nhất mỗi lần; lặp đến khi n=0, số lần lặp = số bit 1. Time O(number of set bits), worst O(32) = O(1). <em>Ví dụ:</em> <em>Number of 1 Bits</em> (LC 191).</li>
+      <li><strong>DP trên bit (Counting Bits)</strong> — <em>Dấu hiệu:</em> đề yêu cầu "đếm bit 1 cho mọi số từ 0 đến n", "mảng kết quả theo số bit". <em>Cách làm:</em> <code>bits[i] = bits[i &gt;&gt; 1] + (i &amp; 1)</code> — số bit 1 của i = số bit 1 của i/2 (dịch phải 1 bit) cộng với bit LSB của i. Đây là optimal substructure kinh điển. <em>Ví dụ:</em> <em>Counting Bits</em> (LC 338).</li>
+      <li><strong>Bit Arithmetic (cộng bằng AND/XOR/carry)</strong> — <em>Dấu hiệu:</em> đề yêu cầu "cộng/trừ mà không dùng + -", "add binary", "implement arithmetic bằng bit". <em>Cách làm:</em> sum = a XOR b (không carry), carry = (a AND b) &lt;&lt; 1; lặp đến khi carry = 0. <em>Ví dụ:</em> <em>Sum of Two Integers</em> (LC 371), <em>Add Binary</em> (LC 67).</li>
+      <li><strong>Bit Reversal (đảo bit bằng chia để nhỏ)</strong> — <em>Dấu hiệu:</em> đề yêu cầu "reverse bits", "đảo bit của số". <em>Cách làm:</em> đảo nửa phải (32-bit: 16 bit), ghép hai nửa; rồi đảo từng cặp 2 bit, rồi từng đơn lẻ. Hoặc dịch từng bit ra kết quả. <em>Ví dụ:</em> <em>Reverse Bits</em> (LC 190).</li>
+      <li><strong>Common Prefix (tìm tiền tố chung bằng dịch phải)</strong> — <em>Dấu hiệu:</em> đề hỏi "AND của tất cả số trong [left, right]", "khoảng [l, r]". <em>Cách làm:</em> dịch phải cả left và right đến khi chúng bằng nhau — đó là tiền tố chung; kết quả = left &lt;&lt; (số lần dịch). <em>Ví dụ:</em> <em>Bitwise AND of Numbers Range</em> (LC 201).</li>
+      <li><strong>Bit Reconstruction (ghép bit để tạo mảng)</strong> — <em>Dấu hiệu:</em> đề cho "n số", "ghép bit", "tổng x nhỏ nhất", "mảng có tổng bằng x". <em>Cách làm:</em> hiểu cách bit được phân phối — dùng bit cao nhất của x để "phủ" các số, bit thấp hơn để tạo số khác nhau. <em>Ví dụ:</em> <em>Minimum Array End</em> (LC 3133) — bài khó nhất topic.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table>
+      <thead>
+        <tr><th>Câu chữ trong đề</th><th>Nghĩ đến gì</th><th>Bài tiêu biểu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"mỗi phần tử xuất hiện 2 lần, trừ 1 số"</td><td>XOR self-cancellation — mọi cặp hủy, số duy nhất còn lại</td><td>LC 136</td></tr>
+        <tr><td>"số bị thiếu trong dãy 0..n"</td><td>XOR trick: XOR 0..n với mảng, số bị thiếu tự hiện ra</td><td>LC 268</td></tr>
+        <tr><td>"đếm số bit 1", "Hamming weight"</td><td>Brian Kernighan: <code>n &amp; (n-1)</code> loại bit 1 phải nhất</td><td>LC 191</td></tr>
+        <tr><td>"đếm bit 1 cho mọi số 0..n", "mảng bits"</td><td>DP: <code>bits[i] = bits[i&gt;&gt;1] + (i&amp;1)</code></td><td>LC 338</td></tr>
+        <tr><td>"cộng 2 số không dùng +", "add binary"</td><td>Bit arithmetic: XOR + carry = AND &lt;&lt; 1, lặp đến carry=0</td><td>LC 371, LC 67</td></tr>
+        <tr><td>"reverse bits", "đảo bit của số"</td><td>Bit reversal: chia để nhỏ (đảo nửa, ghép), hoặc dịch từng bit</td><td>LC 190</td></tr>
+        <tr><td>"đảo số nguyên", "reverse integer"</td><td>Đảo chữ số bằng modulo/append, kiểm tra overflow <code>ans &gt; MAX/10</code></td><td>LC 7</td></tr>
+        <tr><td>"AND của tất cả số trong [left, right]"</td><td>Common prefix: dịch phải đến khi left==right, rồi dịch trái lại</td><td>LC 201</td></tr>
+        <tr><td>"ghép bit", "tổng x nhỏ nhất", "n số có tổng x"</td><td>Bit reconstruction: phân phối bit cao/thấp để tạo dãy số</td><td>LC 3133</td></tr>
+        <tr><td>"xor", "bitwise", "&amp;", "|", "^", "&lt;&lt;", "&gt;&gt;"</td><td>Đề trực tiếp dùng bit operators — đọc kỹ ràng buộc, thường O(n) hoặc O(1)</td><td>tất cả bài topic</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Nhầm <code>&gt;&gt;</code> (arithmetic shift) với <code>&gt;&gt;&gt;</code> (logical shift) trong Java.</strong> Với số âm, <code>-1 &gt;&gt; 1 = -1</code> (giữ bit dấu = 1), còn <code>-1 &gt;&gt;&gt; 1 = 2147483647</code> (đưa 0 vào). Trong <em>Reverse Bits</em>, nếu bạn dùng <code>&gt;&gt;</code> với <code>int</code> có bit dấu = 1, kết quả sẽ sai hoàn toàn. Luôn nhớ: Java <code>int</code> là signed 32-bit, muốn xử lý unsigned phải dùng <code>&gt;&gt;&gt;</code> hoặc mask bằng <code>0xFFFFFFFF</code>.</li>
+      <li><strong>Quên kiểm tra overflow trong <em>Reverse Integer</em> (LC 7).</strong> Khi đảo chữ số của số nguyên, giá trị đảo có thể vượt <code>Integer.MAX_VALUE</code> (2147483647) hoặc <code>Integer.MIN_VALUE</code>. Nếu không kiểm tra <code>ans &gt; Integer.MAX_VALUE / 10</code> trước khi append chữ số, bạn sẽ得到 kết quả sai hoặc exception. Đây là lỗi phổ biến nhất của bài này — và cũng là bài có test case "trap" nhiều nhất trong topic.</li>
+      <li><strong>Sai hướng dịch trong <em>Counting Bits</em> (LC 338).</strong> Công thức đúng là <code>bits[i] = bits[i &gt;&gt; 1] + (i &amp; 1)</code> — dịch phải 1 bit (chia 2), cộng bit LSB. Nếu bạn viết <code>bits[i] = bits[i &lt;&lt; 1] + ...</code> (dịch trái), bạn sẽ tính sai hoàn toàn. Nhớ: <code>i &gt;&gt; 1 = i / 2</code> (nhưng nhanh hơn), <code>i &lt;&lt; 1 = i * 2</code>.</li>
+      <li><strong>Quên reset carry trong <em>Sum of Two Integers</em> (LC 371).</strong> Vòng lặp phải tính <code>newCarry = (a &amp; b) &lt;&lt; 1</code> và gán <code>b = newCarry</code>, <code>a = a ^ b_old</code> — nếu bạn dùng cùng biến cho cả 2 mà không lưu giá trị cũ, carry sẽ bị ghi đè sai. Cũng nhớ: Java <code>int</code> là 32-bit, nhưng nếu đề cho <code>int</code> thì carry có thể tràn bit 31 — cần dùng <code>&amp; 0xFFFFFFFF</code> mask để tránh vòng lặp vô hạn với số âm.</li>
+      <li><strong>Không hiểu <code>a ^ a = 0</code> nhưng <code>a | a = a</code> — nhầm XOR với OR.</strong> XOR là "hoán vị có điều kiện" (khác thì 1, giống thì 0), OR là "phủ bit" (bit 1 giữ nguyên). Trong <em>Single Number</em>, nếu bạn dùng <code>|</code> thay vì <code>^</code>, mọi phần tử sẽ bị OR vào kết quả và bạn sẽ得到 tổng bitwise OR, không phải số duy nhất. Đây là lỗi conceptual — hiểu sai phép toán, không phải lỗi gõ nhầm.</li>
+      <li><strong>Off-by-one trong <em>Reverse Bits</em> (LC 190) — đảo thừa hoặc thiếu bit.</strong> Reverse 32 bit: phải đảo đúng 32 vị trí, không phải 31 hay 33. Nếu bạn dùng loop <code>for (int i = 0; i &lt; 32; i++)</code> mà quên mask <code>0xFFFFFFFF</code> khi kết quả là <code>int</code> (signed), bit dấu sẽ gây sai. Giải pháp an toàn: dùng <code>long</code> intermediate hoặc mask sau mỗi bước.</li>
+      <li><strong>Trong <em>Bitwise AND of Numbers Range</em> (LC 201), quên rằng AND của khoảng = tiền tố chung.</strong> Nhiều bạn thử duyệt toàn bộ khoảng (O(right-left)) và TLE. Insight là: khi left và right có bit khác nhau tại vị trí k, mọi số trong [left, right] sẽ có bit khác nhau tại vị trí k (vì có số ≤ left và số ≥ right, nên tại vị trí k phải có cả 0 và 1), nên AND về 0. Chỉ các vị trí left và right giống nhau (tiền tố chung) mới được giữ lại.</li>
+      <li><strong>Trong <em>Minimum Array End</em> (LC 3133), không hiểu cách bit được phân phối.</strong> Bài này yêu cầu tạo n số có tổng = x, sao cho OR của tất cả số = x, và số cuối cùng nhỏ nhất. Bạn cần hiểu: bit cao nhất của x phải được "phủ" vào các số (vì OR = x), bit thấp hơn được phân phối để tạo số khác nhau. Nếu không hiểu phân phối bit, bạn sẽ thử bốc thăm / greedy sai và WA.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Topic 17 – Math &amp; Geometry (trước trực tiếp):</strong> đây là topic liền kề trước, và <em>Pow(x, n)</em> (LC 50) ở topic đó chính là binary exponentiation — kỹ thuật nhân theo lũy thừa 2, tức là "bit của exponent". <em>Excel Sheet Column Title</em> cũng liên quan: chuyển đổi cơ số (base conversion) là kỹ thuật cốt lõi khi làm <em>Add Binary</em>. Nếu chưa vững topic 17, hãy làm lại <em>Pow(x, n)</em> trước khi bắt đầu topic này.</li>
+      <li><strong>Topic 1 – Arrays &amp; Hashing (trước):</strong> <em>Single Number</em> và <em>Missing Number</em> nhận mảng — bạn cần biết duyệt mảng và HashSet. XOR optimization so sánh trực tiếp với HashSet approach: O(n) time + O(1) space vs O(n) time + O(n) space. Đây là bài học "tại sao bit manipulation值得 học" — nó cho bạn cách tối ưu space mà HashSet không làm được.</li>
+      <li><strong>Topic 5 – Binary Search (trước):</strong> <em>Bitwise AND of Numbers Range</em> dùng "common prefix" — giống binary search tìm điểm chung. Cũng liên quan: binary search tìm "common prefix" trong chuỗi (như <em>Longest Common Prefix</em>) và bit version cùng logic — dịch phải đến khi bằng nhau.</li>
+      <li><strong>Topic 8 – Backtracking (song song, bitmask):</strong> bitmask enumeration là kỹ thuật mạnh trong backtracking — dùng <code>int</code> để represent subset, bit i = 1 nếu phần tử i được chọn. Bài <em>Subsets</em> (LC 78) có thể giải bằng bitmask: duyệt 2^n mask, mỗi mask = một subset. Đây là "ứng dụng thực tế" của bit manipulation trong ngữ cảnh backtracking — và topic này (bit) là tiền đề cho kỹ thuật đó.</li>
+      <li><strong>Topic 13/14 – Dynamic Programming (trước, bitmask DP):</strong> trong DP, bitmask dùng để encode trạng thái — ví dụ "đã chọn哪些 phần tử", "đã visit哪些 node". <em>Counting Bits</em> (LC 338) là DP "thuần túy" trên bit — optimal substructure rõ ràng. Đây là bridge giữa bit manipulation và DP: hiểu <code>bits[i] = bits[i&gt;&gt;1] + (i&amp;1)</code> nghĩa là bạn đang dùng DP trên bit, và kỹ thuật này mở rộng đến bitmask DP ở các bài Hard sau này.</li>
+      <li><strong>Topic 18 – Bit Manipulation (đây là topic cuối cùng):</strong> đây là topic thứ 18 và cũng là cuối cùng trong lộ trình NeetCode 250. Hoàn thành topic này nghĩa là bạn đã cover toàn bộ 250 bài. Nhưng đừng dừng lại — hãy quay lại các topic trước với "con mắt bit": bài nào tối ưu được bằng bitmask? bài nào dùng XOR thay vì HashSet? Đây là cách "nâng cấp" kiến thức cũ bằng kỹ năng mới.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>10 bài theo đúng thứ tự NeetCode 250 (indexInTopic 1→10). Danh sách dưới đây được trang tự động điền từ dữ liệu trung tâm — bạn tick hoàn thành từng bài, tiến độ lưu ngay trên trình duyệt. Gợi ý đọc: mỗi bài có section Understand → Think → Brute → Optimized; ở Think mode hãy tự thử trước khi bấm Reveal. Lưu ý: 6 bài Easy (1–6) là nền tảng,4 bài Medium (7–10) là áp dụng — làm đủ 6 Easy trước khi chuyển sang Medium.</p>
+    <ul class="lesson-list" data-lesson-list="bit-manipulation"></ul>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <p>Phân bổ 3 mức theo difficulty: <strong>Beginner = 6 bài Easy</strong> (indexInTopic 1–6), <strong>Intermediate = 4 bài Medium</strong> (indexInTopic 7–10), <strong>Advanced = 0 bài Hard</strong> (topic này không có bài Hard). Tỷ lệ 6/4/0 phản ánh thực tế: bit manipulation là topic "nhỏ nhưng sâu" — phần nền (XOR, đếm bit, đảo bit) chiếm 6 bài Easy, và4 bài Medium là nơi bạn áp dụng bit vào bài toán tổng hợp. Vì không có bài Hard, Advanced tier được "lấp" bằng 2 bài Medium khó nhất (indexInTopic 9–10: <em>Bitwise AND of Numbers Range</em> và <em>Minimum Array End</em>) — đây là bài "stretch goal" cho người muốn hiểu sâu. Tất cả 10 bài nằm trong 1 trang <code>18-bit-manipulation/01-10.html</code>.</p>
+    <div class="roadmap-cols">
+      <div class="roadmap-col" data-level="beginner">
+        <h3>Beginner — Nền tảng bit (6 bài Easy, indexInTopic 1–6)</h3>
+        <p>Trang <code>18-bit-manipulation/01-10.html</code> (bài 1–6). Mục tiêu: hiểu 3 thao tác cốt lõi — XOR (<em>Single Number</em>, <em>Missing Number</em>), đếm bit (<em>Number of 1 Bits</em>, <em>Counting Bits</em>), và đảo/sửa bit (<em>Reverse Bits</em>, <em>Add Binary</em>). Làm theo thứ tự: 1 Single Number (XOR cơ bản) → 2–3 đếm bit (Brian Kernighan + DP) → 4 Add Binary (carry chain) → 5 Reverse Bits (bit reversal) → 6 Missing Number (XOR biến thể). Đừng chuyển Intermediate cho tới khi tự viết lại <em>Single Number</em> và <em>Number of 1 Bits</em> mà không nhìn mẫu.</p>
+      </div>
+      <div class="roadmap-col" data-level="intermediate">
+        <h3>Intermediate — Ứng dụng bit (4 bài Medium, indexInTopic 7–10)</h3>
+        <p>Trang <code>18-bit-manipulation/01-10.html</code> (bài 7–10). Bốn bài Medium, làm theo thứ tự: 7 <em>Sum of Two Integers</em> (bit arithmetic + carry) → 8 <em>Reverse Integer</em> (đảo chữ số + overflow check) → 9 <em>Bitwise AND of Numbers Range</em> (common prefix) → 10 <em>Minimum Array End</em> (bit reconstruction, bài khó nhất). Bài 7 và 8 là "áp dụng" — dùng kỹ thuật đã học ở Beginner vào bài toán mới. Bài 9 và 10 là "suy luận sâu" — cần hiểu invariant (common prefix, phân phối bit). Nếu gặp khó với bài 10, hãy quay lại đọc lại section "patterns" và "signals" trước khi xem lời giải.</p>
+      </div>
+      <div class="roadmap-col" data-level="advanced">
+        <h3>Advanced — Stretch goal (2 bài Medium khó nhất, indexInTopic 9–10)</h3>
+        <p>Topic này không có bài Hard, nên Advanced tier = 2 bài Medium khó nhất: <em>Bitwise AND of Numbers Range</em> (LC 201) và <em>Minimum Array End</em> (LC 3133). Đây là bài "mock-interview worthy" — giới hạn 20 phút mỗi bài trước khi xem lời giải. <em>Bitwise AND</em> kiểm tra bạn có hiểu common prefix không; <em>Minimum Array End</em> kiểm tra bạn có hiểu phân phối bit không. Làm được cả 2 nghĩa là bạn đã "master" topic này. Sau đó, hãy quay lại topic 8 (Backtracking) và thử làm <em>Subsets</em> bằng bitmask — đây là cách "nâng cấp" kiến thức cũ bằng kỹ năng mới.</p>
+      </div>
+    </div>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 860 470" role="img" aria-label="Sơ đồ liên kết tri thức topic Bit Manipulation: kiến thức nền dẫn tới patterns, rồi bài tập, rồi hoàn thành lộ trình">
+      <defs>
+        <marker id="bit-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"></path>
+        </marker>
+      </defs>
+
+      <!-- cột 1: kiến thức nền -->
+      <text x="110" y="34" text-anchor="middle" font-size="15" font-weight="bold">Kiến thức nền</text>
+      <rect x="18" y="52" width="184" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="110" y="75" text-anchor="middle" font-size="13">Topic 17 · Math &amp; Geometry</text>
+      <rect x="18" y="104" width="184" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="110" y="127" text-anchor="middle" font-size="13">Topic 1 · Arrays &amp; Hashing</text>
+      <rect x="18" y="156" width="184" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="110" y="179" text-anchor="middle" font-size="13">Topic 5 · Binary Search</text>
+      <rect x="18" y="208" width="184" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="110" y="231" text-anchor="middle" font-size="13">Topic 8 · Backtracking</text>
+      <rect x="18" y="260" width="184" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="110" y="283" text-anchor="middle" font-size="13">Java bit operators</text>
+
+      <!-- mũi tên nền -> patterns -->
+      <path d="M 206 165 L 268 165" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#bit-arrow)"></path>
+
+      <!-- cột 2: patterns -->
+      <text x="352" y="34" text-anchor="middle" font-size="15" font-weight="bold">Patterns (topic Bit Manipulation)</text>
+      <rect x="274" y="52" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="75" text-anchor="middle" font-size="13">XOR self-cancellation</text>
+      <rect x="274" y="104" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="127" text-anchor="middle" font-size="13">Brian Kernighan trick</text>
+      <rect x="274" y="156" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="179" text-anchor="middle" font-size="13">Bit arithmetic + carry</text>
+      <rect x="274" y="208" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="231" text-anchor="middle" font-size="13">Bit reversal</text>
+      <rect x="274" y="260" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="283" text-anchor="middle" font-size="13">Common prefix (AND range)</text>
+      <rect x="274" y="312" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="352" y="335" text-anchor="middle" font-size="13">Bit reconstruction</text>
+
+      <!-- mũi tên patterns -> bài tập -->
+      <path d="M 436 195 L 498 195" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#bit-arrow)"></path>
+
+      <!-- cột 3: bài tập -->
+      <text x="572" y="34" text-anchor="middle" font-size="15" font-weight="bold">Bài tập (10 bài)</text>
+      <rect x="504" y="60" width="136" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="572" y="84" text-anchor="middle" font-size="13">Beginner · 1–6</text>
+      <text x="572" y="104" text-anchor="middle" font-size="12">XOR · đếm bit · đảo bit</text>
+      <rect x="504" y="150" width="136" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <text x="572" y="174" text-anchor="middle" font-size="13">Intermediate · 7–10</text>
+      <text x="572" y="194" text-anchor="middle" font-size="12">carry · overflow · prefix</text>
+      <rect x="504" y="240" width="136" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"></rect>
+      <text x="572" y="264" text-anchor="middle" font-size="13">Advanced · 9–10</text>
+      <text x="572" y="284" text-anchor="middle" font-size="12">stretch goal (không có Hard)</text>
+
+      <!-- mũi tên bài tập -> topic tiếp theo / hoàn thành -->
+      <path d="M 648 195 L 706 195" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#bit-arrow)"></path>
+
+      <!-- cột 4: topic tiếp theo / hoàn thành lộ trình -->
+      <text x="778" y="34" text-anchor="middle" font-size="15" font-weight="bold">Sau topic này</text>
+      <rect x="712" y="88" width="134" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"></rect>
+      <text x="779" y="112" text-anchor="middle" font-size="13">Hoàn thành</text>
+      <text x="779" y="132" text-anchor="middle" font-size="12">NeetCode 250 · 18/18</text>
+      <rect x="712" y="168" width="134" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"></rect>
+      <text x="779" y="192" text-anchor="middle" font-size="13">Quay lại Topic 8</text>
+      <text x="779" y="212" text-anchor="middle" font-size="12">Backtracking + bitmask</text>
+
+      <!-- vòng lặp học lại -->
+      <path d="M 572 306 C 572 392, 352 392, 352 350" stroke="currentColor" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#bit-arrow)"></path>
+      <text x="462" y="410" text-anchor="middle" font-size="12">Ôn lại pattern khi gặp bài bitmask trong Backtracking</text>
+
+      <!-- chú thích -->
+      <text x="18" y="452" font-size="12" fill="currentColor" opacity="0.75">Đường liền: kiến thức nền → patterns → bài tập → hoàn thành · Đường đứt: quay lại Backtracking với bitmask</text>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức topic Bit Manipulation: 5 kiến thức nền (Topic 17 Math, Topic 1 Arrays, Topic 5 Binary Search, Topic 8 Backtracking, Java bit operators) nạp vào 6 pattern cốt lõi (XOR, Brian Kernighan, bit arithmetic, reversal, common prefix, reconstruction), pattern được luyện trên 10 bài chia 2 mức Beginner (1–6) → Intermediate (7–10) → Advanced stretch (9–10, không có Hard). Topic này là chặng cuối của NeetCode 250 — sau khi hoàn thành, hãy quay lại Topic 8 để áp dụng bitmask enumeration vào Backtracking.</figcaption>
+  </figure>
+</div>

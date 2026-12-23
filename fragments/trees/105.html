@@ -1,0 +1,653 @@
+<article class="lesson" id="lesson-105"
+  data-global-index="105"
+  data-topic-slug="trees"
+  data-index-in-topic="19"
+  data-difficulty="Medium"
+  data-leetcode="105"
+  data-pattern="Tree DFS"
+  data-estimated-min="50"
+  data-prerequisites="Binary Tree; Tree traversal (Preorder/Inorder); Recursion; Array"
+  data-skills="Tree reconstruction; Divide and conquer; Pointer/index arithmetic; Recursion depth">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">105. Construct Binary Tree from Preorder and Inorder Traversal</h2>
+  <p class="lesson-summary">Cho hai mảng ghi lại thứ tự duyệt preorder và inorder của CÙNG một cây nhị phân, dựng lại cây gốc. Khóa nhận diện: nút đầu tiên của preorder luôn là root; giá trị đó chia inorder thành hai nửa trái/phải, rồi đệ quy dựng hai subtree.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Construct Binary Tree from Preorder and Inorder Traversal</td></tr>
+    <tr><td>LeetCode</td><td>#105</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / Divide and Conquer</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/">leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Tree; Tree traversal (Preorder/Inorder); Recursion; Array</td></tr>
+    <tr><td>Skills learned</td><td>Tree reconstruction; Divide and conquer; Pointer/index arithmetic; Recursion depth</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> hai mảng int preorder, inorder cùng ghi lại một cây nhị phân có n nút với các giá trị khác nhau. <strong>Output:</strong> TreeNode root của cây được dựng lại. <strong>Constraints:</strong> 1 ≤ n ≤ 3000, -3000 ≤ preorder[i], inorder[i] ≤ 3000, không có giá trị trùng, preorder và inorder đều là hoán vị của cùng một tập giá trị.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>preorder</th><th>inorder</th><th>Expected (cây)</th></tr>
+      <tr><td>normal</td><td>[3,9,20,15,7]</td><td>[9,3,15,20,7]</td><td>[3,9,20,null,null,15,7]</td></tr>
+      <tr><td>single</td><td>[1]</td><td>[1]</td><td>[1]</td></tr>
+      <tr><td>right-skewed</td><td>[1,2,3]</td><td>[1,2,3]</td><td>[1,null,2,null,3]</td></tr>
+      <tr><td>left-skewed</td><td>[3,2,1]</td><td>[1,2,3]</td><td>[3,2,null,1]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho hai mảng nguyên <code>preorder</code> và <code>inorder</code>, cả hai được sinh ra từ CÙNG một cây nhị phân (mỗi giá trị xuất hiện đúng một lần), dựng lại cây gốc và trả về <code>TreeNode</code> root.</p>
+  <ul>
+    <li><strong>Input:</strong> hai mảng cùng độ dài n, cùng là hoán vị của một tập giá trị duy nhất. <code>preorder</code> ghi theo thứ tự gốc–trái–phải; <code>inorder</code> ghi theo thứ tự trái–gốc–phải.</li>
+    <li><strong>Output:</strong> tham chiếu <code>TreeNode</code> của cây dựng lại (cấu trúc cây phải khớp cả hai mảng).</li>
+    <li><strong>Constraints:</strong> 1 ≤ n ≤ 3000; giá trị trong [-3000, 3000]; không trùng lặp. Giới hạn n vừa đủ cho đệ quy O(n) sâu nhất (cây lệch 3000 cấp — an toàn với stack Java mặc định).</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ một nút); cây hoàn toàn lệch trái hoặc lệch phải (mỗi nút chỉ có một con); toàn bộ giá trị trùng nhau thì sao? — theo constraints thì KHÔNG có trùng, nhưng suy nghĩ sẽ giúp bạn hiểu vì sao đề bài cấm trùng.</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn không được duyệt cây — cây chưa tồn tại! Bạn phải <em>suy luận cấu trúc cây từ hai dãy phẳng</em>. Việc nhận ra "phần tử đầu preorder là root, và giá trị đó cắt inorder thành hai nửa" chính là chìa khóa; sau đó việc duy nhất là đệ quy đúng ranh giới hai mảng.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> preorder = [3,9,20,15,7], inorder = [9,3,15,20,7].<br>
+  • preorder[0] = 3 → root là 3.<br>
+  • Trong inorder, 3 nằm ở vị trí 1 → 9 (bên trái 3) thuộc subtree trái; 15,20,7 (bên phải 3) thuộc subtree phải.<br>
+  • Đệ quy: subtree trái nhận preorder [9], inorder [9] → chỉ có nút 9. Subtree phải nhận preorder [20,15,7], inorder [15,20,7] → root 20, trái 15, phải 7.<br>
+  • Cây thu được: [3,9,20,null,null,15,7] ✓ (đúng ảnh mẫu của đề).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Preorder đi theo thứ tự gốc → trái → phải. Vậy phần tử ĐẦU TIÊN của preorder luôn nói cho bạn biết điều gì về cây?</li>
+    <li>Sau khi biết root, làm thế nào để tách các giá trị trong inorder thành "nửa trái" và "nửa phải" của root — và điều gì đảm bảo tập con mảng preorder tương ứng cũng tách đúng?</li>
+    <li>Nếu bạn đã biết root và ranh giới hai nhánh, bài toán dựng cây cho cây lớn có thể "giải nhỏ lại" thành hai bài cùng loại với mảng ngắn hơn — đây là đặc trưng của kỹ thuật nào?</li>
+    <li>Bạn sẽ truyền cho hàm đệ quy những gì: (mảng, con trỏ bắt đầu, con trỏ kết thúc) hay (mảng con copy ra)? Vì sao con trỏ index lại quan trọng với n ≤ 3000?</li>
+    <li>Trong worst case (cây lệch hoàn toàn), độ sâu đệ quy là bao nhiêu theo n? Điều đó có đủ an toàn cho stack Java không, và tại sao constraints giới hạn n = 3000?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài cho ĐÚNG HAI dải (preorder + inorder, hoặc postorder + inorder) của một cây và yêu cầu dựng lại cây → nghĩ ngay đến divide and conquer trên cây: "đầu dải preorder = root, tìm root trong inorder để chia đôi, đệ quy hai bên". Đây là pattern Tree DFS kết hợp với kỹ thuật xây cây đệ quy, rất hay gặp trong phỏng vấn.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Nhìn vào phần tử đầu tiên của preorder. Theo định nghĩa duyệt preorder (gốc → trái → phải), nó chắc chắn là nút gốc của cây con đang xét. Đây là "mỏ neo" để bắt đầu — chưa cần biết chạy code thế nào.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Tìm vị trí của root trong inorder. Mọi giá trị nằm TRƯỚC vị trí đó thuộc subtree trái; mọi giá trị nằm SAU thuộc subtree phải. Độ dài nửa trái = index(root) − start của inorder, và nửa này cũng chính là tập con nằm ngay sau root trong preorder.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đệ quy với bốn con trỏ (preStart, preEnd, inStart, inEnd). Trước mỗi lời gọi, root = preorder[preStart]; pos = vị trí root trong inorder[preStart..inEnd]; nLeft = pos − inStart; gọi đệ quy cho trái với [preStart+1, preStart+nLeft] × [inStart, pos−1] và cho phải với [preStart+nLeft+1, preEnd] × [pos+1, inEnd]. Dùng HashMap để tra pos O(1) thay vì indexOf O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với mỗi lời gọi đệ quy, dùng ngay định nghĩa để tìm root và chia mảng — không cần tối ưu gì thêm. <code>preorder[preStart]</code> là root; quét <code>inorder</code> để tìm root (indexOf); nửa trái = phần tử trước root trong inorder, nửa phải = phần tử sau. Mỗi nửa được truyền tiếp cho đệ quy. Đây là cách trực tiếp nhất bám định nghĩa, không cần cài đặt phức tạp.</p>
+  <p><strong>Các bước:</strong> (1) nếu mảng rỗng → trả null; (2) root = preorder[preStart]; (3) tìm pos = index của root.val trong inorder; (4) nLeft = pos − inStart; (5) đệ quy dựng trái với ranh giới nửa trái; (6) đệ quy dựng phải với ranh giới nửa phải; (7) gán root.left, root.right rồi trả về root.</p>
+  <pre class="pseudo"><code>BRUTE(preorder, inorder, preStart, preEnd, inStart, inEnd):
+  if preStart > preEnd: return null
+  rootVal = preorder[preStart]
+  root = new TreeNode(rootVal)
+  // Tìm root trong inorder bằng quét tuyến tính
+  pos = index của rootVal trong inorder[inStart..inEnd]
+  nLeft = pos - inStart
+  root.left  = BRUTE(preorder, inorder, preStart+1, preStart+nLeft,
+                     inStart, pos-1)
+  root.right = BRUTE(preorder, inorder, preStart+nLeft+1, preEnd,
+                     pos+1, inEnd)
+  return root</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Brute: mỗi lần đệ quy quét inorder để tìm root — đúng nhưng tốn O(n²)
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        return build(preorder, inorder, 0, preorder.length - 1, 0, inorder.length - 1);
+    }
+
+    // preStart/preEnd: dải preorder đang xét; inStart/inEnd: dải inorder đang xét
+    private TreeNode build(int[] preorder, int[] inorder,
+                           int preStart, int preEnd, int inStart, int inEnd) {
+        if (preStart &gt; preEnd) {
+            return null; // cây con rỗng — nửa trái hoặc phải trống
+        }
+        // Theo preorder, phần tử đầu dải luôn là root của cây con này
+        int rootVal = preorder[preStart];
+        TreeNode root = new TreeNode(rootVal);
+
+        // Brute: quét tuyến tính inorder để tìm vị trí root (điểm chia hai nửa)
+        int pos = -1;
+        for (int i = inStart; i &lt;= inEnd; i++) {
+            if (inorder[i] == rootVal) {
+                pos = i;
+                break;
+            }
+        }
+        // pos luôn tìm thấy vì hai mảng cùng là hoán vị của tập giá trị giống nhau
+        int nLeft = pos - inStart; // số nút subtree trái
+
+        // Nửa trái: preorder ngay sau root, inorder trước pos
+        root.left = build(preorder, inorder,
+                preStart + 1, preStart + nLeft, inStart, pos - 1);
+        // Nửa phải: phần còn lại của preorder, sau pos trong inorder
+        root.right = build(preorder, inorder,
+                preStart + nLeft + 1, preEnd, pos + 1, inEnd);
+        return root;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> preorder=[3,9,20,15,7], inorder=[9,3,15,20,7]:<br>
+  • L1: root=3; quét inorder → pos=1; nLeft=1. Trái: pre[1..1]=[9], in[0..0]=[9]. Phải: pre[2..4]=[20,15,7], in[2..4]=[15,20,7].<br>
+  • L2-trái: root=9; pos=0; nLeft=0; cả hai nhánh rỗng → nút 9 lá ✓.<br>
+  • L2-phải: root=20; quét in[2..4] → pos=3; nLeft=1. Trái: pre[3..3]=[15], in[2..2]=[15] → nút 15. Phải: pre[4..4]=[7], in[4..4]=[7] → nút 7.<br>
+  • Cây: 3 có trái 9, phải 20; 20 có trái 15, phải 7 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — mỗi cấp đệ quy quét một dải inorder (lên tới n phần tử), và cây lệch trái tạo n cấp (mỗi cấp root nằm gần cuối dải, phải quét gần hết). Tổng = n + (n−1) + … + 1 = O(n²). Cây cân bằng thì O(n log n); cây lệch phải thì O(n) vì root luôn ở đầu dải. <strong>Space:</strong> O(h) stack đệ quy + O(1) auxiliary (không copy mảng).</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ hiểu, bám sát định nghĩa, không cần cấu trúc dữ liệu hỗ trợ. <strong>Nhược điểm:</strong> phép <code>indexOf</code> lặp lại mỗi cấp → n² với cây lệch trái; không tối ưu cho n = 3000 (khoảng 4.5×10⁶ so sánh trong worst case, vẫn chạy được nhưng phỏng vấn sẽ bị hỏi tại sao chậm).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force tìm root trong inorder bằng quét tuyến tính — mỗi lời gọi đệ quy quét O(k) với k là độ dài dải hiện tại. Tổng các lần quét tạo thành O(n²) ở cây lệch trái (root luôn ở cuối dải inorder → mỗi cấp quét gần hết dải còn lại). Đây chính là phép tính lặp vô ích: mỗi giá trị bị "so sánh lại" nhiều lần ở các cấp khác nhau.</p>
+  <p><strong>Phép tính lặp lại:</strong> việc tra "root.val nằm ở đâu trong inorder" là tra cứu theo GIÁ TRỊ, không theo vị trí. Nếu mỗi giá trị xuất hiện đúng một lần (được constraints đảm bảo), bạn chỉ cần tra 1 lần để biết vị trí của nó — không cần quét lại lần nào nữa.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> xây sẵn <code>HashMap&lt;Integer,Integer&gt;</code> mapping giá trị → chỉ số trong inorder, ngay lúc đầu. Mọi lời gọi đệ quy tra <code>map.get(rootVal)</code> là O(1) thay vì quét O(k).</p>
+  <p><strong>Chuỗi suy luận từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute đã đúng nhờ root = preorder[preStart] và pos chia inorder — cấu trúc đệ quy giữ nguyên.</li>
+    <li>Nhận ra mỗi giá trị là duy nhất trong inorder → việc tìm pos là <em>tra cứu theo khóa</em>, không phải tìm kiếm theo thứ tự. Đổi "quét" thành "tra HashMap" là bước duy nhất cần làm.</li>
+    <li>Với map, mỗi lời gọi đệ quy chỉ làm O(1) việc tính toán + 2 lời gọi con. Tổng số lời gọi = O(n) (mỗi nút đúng một lần) → tổng thời gian O(n).</li>
+    <li>Các con trỏ index (preStart, preEnd, inStart, inEnd) vẫn giữ nguyên — chúng là cách gọi đệ quy gọn, không cần copy mảng (tránh O(n) mỗi cấp).</li>
+    <li>Với n = 3000 cây lệch: depth 3000 vẫn an toàn cho stack Java mặc định (khoảng 1MB stack cho depth ~5000-10000 tùy JVM); constraints đã tính trước điều này.</li>
+  </ol>
+  <p><strong>Invariant:</strong> với mỗi lời gọi <code>build(preStart..preEnd, inStart..inEnd)</code>, dải preorder và inorder truyền vào luôn biểu diễn CÙNG một cây con (cùng tập giá trị, cùng cấu trúc), và <code>preorder[preStart]</code> là root của cây con đó. Khởi tạo: toàn bộ hai mảng cùng biểu diễn cây gốc → đúng. Bảo toàn: khi chia bằng pos (vị trí root trong inorder), nửa trái preorder/inorder và nửa phải preorder/inorder vẫn cùng biểu diễn đúng cây con tương ứng → invariant giữ cho các lời gọi con.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> chia để trị (divide and conquer) trên cây — đầu dải preorder cho root, root trong inorder chia hai nhánh, đệ quy dựng từng nhánh. Tra root trong inorder bằng HashMap để mỗi bước O(1).</p>
+  <p><strong>Key Observation:</strong> <code>preorder[preStart]</code> luôn là root của cây con hiện tại (định nghĩa preorder); và vị trí của root trong inorder cắt tập nút thành đúng hai nửa trái/phải, số nút nửa trái = pos − inStart cho phép tính chính xác ranh giới trong mảng preorder.</p>
+  <pre class="pseudo"><code>OPTIMIZED(preorder, inorder):
+  map = {giá trị -> chỉ số} cho mọi phần tử trong inorder
+  return build(0, preorder.length-1, 0, inorder.length-1)
+
+build(preStart, preEnd, inStart, inEnd):
+  if preStart > preEnd: return null
+  rootVal = preorder[preStart]
+  root = new TreeNode(rootVal)
+  pos = map.get(rootVal)                 // O(1) thay vì quét
+  nLeft = pos - inStart
+  root.left  = build(preStart+1, preStart+nLeft, inStart, pos-1)
+  root.right = build(preStart+nLeft+1, preEnd, pos+1, inEnd)
+  return root</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Optimized: HashMap tra vị trí root trong inorder — O(1) mỗi bước, tổng O(n)
+class Solution {
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        // Lưu chỉ số của từng giá trị trong inorder để tra cứu O(1)
+        java.util.Map&lt;Integer, Integer&gt; inIndex = new java.util.HashMap&lt;&gt;();
+        for (int i = 0; i &lt; inorder.length; i++) {
+            inIndex.put(inorder[i], i);
+        }
+        return build(preorder, inorder, inIndex,
+                0, preorder.length - 1, 0, inorder.length - 1);
+    }
+
+    // preStart/preEnd: [l..r] trong preorder; inStart/inEnd: [l..r] trong inorder
+    // Hai dải luôn biểu diễn cùng một cây con (invariant)
+    private TreeNode build(int[] preorder, int[] inorder,
+                           java.util.Map&lt;Integer, Integer&gt; inIndex,
+                           int preStart, int preEnd, int inStart, int inEnd) {
+        if (preStart &gt; preEnd) {
+            return null; // dải rỗng → cây con null
+        }
+        // Đầu dải preorder luôn là root của cây con này (tính chất preorder)
+        int rootVal = preorder[preStart];
+        TreeNode root = new TreeNode(rootVal);
+
+        // Vị trí root trong inorder — O(1) nhờ HashMap, không cần quét
+        int pos = inIndex.get(rootVal);
+        int nLeft = pos - inStart; // số nút subtree trái
+
+        // Đệ quy trái: dải preorder ngay sau root, nửa trái của inorder
+        root.left = build(preorder, inorder, inIndex,
+                preStart + 1, preStart + nLeft, inStart, pos - 1);
+        // Đệ quy phải: phần còn lại preorder, nửa phải của inorder
+        root.right = build(preorder, inorder, inIndex,
+                preStart + nLeft + 1, preEnd, pos + 1, inEnd);
+        return root;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> preorder=[3,9,20,15,7], inorder=[9,3,15,20,7]: map = {9:0, 3:1, 15:2, 20:3, 7:4}.<br>
+  • L1: pre[0]=3 → root=3; pos=map[3]=1; nLeft=1−0=1. Trái: (pre 1..1, in 0..0). Phải: (pre 2..4, in 2..4).<br>
+  • L2-trái: pre[1]=9 → root=9; pos=0; nLeft=0; cả hai nhánh rỗng → 9 là lá.<br>
+  • L2-phải: pre[2]=20 → root=20; pos=3; nLeft=3−2=1. Trái: (pre 3..3, in 2..2) → 15. Phải: (pre 4..4, in 4..4) → 7.<br>
+  • Kết quả: [3,9,20,null,null,15,7] ✓ — mỗi nút được tạo đúng một lần, mỗi map.get O(1).</p>
+  <p><strong>Edge cases:</strong> n = 1 → build(0,0,0,0) tạo đúng một nút, hai nhánh gọi với preStart &gt; preEnd → null ✓; cây lệch hoàn toàn ([1,2,3]/[1,2,3] → 1 phải 2 phải 3) → depth = n, vẫn đúng vì mỗi cấp chỉ có một nhánh không rỗng; dải rỗng (nửa trái trống khi root là nút đầu inorder) → điều kiện <code>preStart &gt; preEnd</code> chặn đúng; giá trị âm (-3000) → HashMap boxing an toàn với Integer trong khoảng này.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 690 400" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;" role="img" aria-label="Cây dựng từ preorder và inorder">
+    <style>
+      .v-node { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 2; }
+      .v-root { fill: #fbbf24; stroke: #d97706; stroke-width: 3; }
+      .v-edge { stroke: #64748b; stroke-width: 2; }
+      .v-label { font-family: monospace; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+      .v-cap { font-family: sans-serif; font-size: 13px; fill: #334155; }
+      .v-arr { stroke: #dc2626; stroke-width: 2; marker-end: url(#ah); }
+    </style>
+    <defs>
+      <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+    <text x="330" y="20" class="v-cap" text-anchor="middle" font-weight="bold">preorder [3,9,20,15,7] + inorder [9,3,15,20,7] → cây dựng lại</text>
+    <!-- mảng preorder -->
+    <g font-family="monospace" font-size="14">
+      <text x="40" y="52" class="v-cap" font-family="sans-serif">preorder:</text>
+      <rect x="120" y="38" width="40" height="26" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+      <text x="140" y="51" class="v-label">3</text>
+      <rect x="164" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="184" y="51" class="v-label">9</text>
+      <rect x="208" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="228" y="51" class="v-label">20</text>
+      <rect x="252" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="272" y="51" class="v-label">15</text>
+      <rect x="296" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="316" y="51" class="v-label">7</text>
+      <text x="140" y="80" class="v-cap" text-anchor="middle" fill="#dc2626">head = root</text>
+      <line x1="140" y1="86" x2="140" y2="96" class="v-arr"/>
+    </g>
+    <!-- mảng inorder -->
+    <g font-family="monospace" font-size="14">
+      <text x="380" y="52" class="v-cap" font-family="sans-serif">inorder:</text>
+      <rect x="460" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="480" y="51" class="v-label">9</text>
+      <rect x="504" y="38" width="40" height="26" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+      <text x="524" y="51" class="v-label">3</text>
+      <rect x="548" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="568" y="51" class="v-label">15</text>
+      <rect x="592" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="612" y="51" class="v-label">20</text>
+      <rect x="636" y="38" width="40" height="26" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="656" y="51" class="v-label">7</text>
+    </g>
+    <!-- cây -->
+    <line x1="330" y1="130" x2="190" y2="205" class="v-edge"/>
+    <line x1="330" y1="130" x2="470" y2="205" class="v-edge"/>
+    <line x1="470" y1="230" x2="395" y2="300" class="v-edge"/>
+    <line x1="470" y1="230" x2="545" y2="300" class="v-edge"/>
+    <circle cx="330" cy="115" r="24" class="v-root"/>
+    <text x="330" y="115" class="v-label" font-weight="bold">3</text>
+    <circle cx="190" cy="220" r="22" class="v-node"/>
+    <text x="190" y="220" class="v-label">9</text>
+    <circle cx="470" cy="220" r="24" class="v-root"/>
+    <text x="470" y="220" class="v-label" font-weight="bold">20</text>
+    <circle cx="395" cy="315" r="22" class="v-node"/>
+    <text x="395" y="315" class="v-label">15</text>
+    <circle cx="545" cy="315" r="22" class="v-node"/>
+    <text x="545" y="315" class="v-label">7</text>
+    <text x="330" y="360" class="v-cap" text-anchor="middle">inorder: 9 | 3 | 15,20,7 → trái của 3 là [9], phải là [15,20,7]</text>
+    <text x="330" y="385" class="v-cap" text-anchor="middle" fill="#16a34a">Đầu preorder luôn là root của dải hiện tại; pos trong inorder chia hai nhánh, đệ quy tiếp</text>
+  </svg>
+  <p style="margin-top:0.75rem;"><strong>Bảng step-by-step — preorder=[3,9,20,15,7], inorder=[9,3,15,20,7]:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>pre dải</th><th>in dải</th><th>root</th><th>pos trong in</th><th>nLeft</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>[3,9,20,15,7]</td><td>[9,3,15,20,7]</td><td>3</td><td>1</td><td>1</td><td>chia thành trái [9] và phải [20,15,7]</td></tr>
+    <tr><td>2a</td><td>[9]</td><td>[9]</td><td>9</td><td>0</td><td>0</td><td>hai dải rỗng hai bên → 9 là lá</td></tr>
+    <tr><td>2b</td><td>[20,15,7]</td><td>[15,20,7]</td><td>20</td><td>1</td><td>1</td><td>chia trái [15], phải [7]</td></tr>
+    <tr><td>3a</td><td>[15]</td><td>[15]</td><td>15</td><td>0</td><td>0</td><td>lá</td></tr>
+    <tr><td>3b</td><td>[7]</td><td>[7]</td><td>7</td><td>0</td><td>0</td><td>lá</td></tr>
+  </table>
+  <div class="viz" data-viz="array" data-values="3,9,20,15,7" data-cursors="i:0" data-highlight="0" data-caption="preorder — con trỏ i luôn trỏ đầu dải (root của cây con hiện tại)"></div>
+  <div class="viz" data-viz="array" data-values="9,3,15,20,7" data-cursors="i:1" data-highlight="0,2,3,4" data-caption="inorder — pos=1 (3) chia: trái [9], phải [15,20,7]"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — dựng map O(n); mỗi nút được tạo đúng một lần, mỗi lời gọi đệ quy làm O(1) việc (map.get, vài phép cộng) + 2 lời gọi con; tổng lời gọi = 2n + 1 = O(n). Không có phép quét lặp lại.</li>
+    <li><strong>Time (brute):</strong> O(n²) worst case (cây lệch trái: n + (n−1) + … quét inorder); O(n log n) nếu cây cân bằng; O(n) cây lệch phải. Nguyên nhân: <code>indexOf</code> lặp mỗi cấp.</li>
+    <li><strong>Space (optimized):</strong> O(n) cho HashMap (n entry); O(h) stack đệ quy với h ≤ n = 3000 → O(n) worst case, O(log n) cây cân bằng. Không copy mảng → không tốn O(n) mỗi cấp.</li>
+    <li><strong>Space (brute):</strong> O(h) stack, auxiliary O(1) — gọn hơn optimized về auxiliary nhưng chậm hơn về time.</li>
+    <li><strong>Best/Average/Worst:</strong> optimized đều O(n) time (không phụ thuộc hình dạng cây); brute: best O(n) khi root luôn ở đầu dải inorder (cây lệch phải — mỗi lần quét thấy ngay), average O(n log n) với cây cân bằng, worst O(n²) khi root luôn ở cuối dải (cây lệch trái — mỗi cấp quét gần hết dải còn lại).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (indexOf mỗi cấp)</th><th>Optimized (HashMap)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst / O(n log n) cân bằng</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(h) stack, O(1) auxiliary</td><td>O(n) map + O(h) stack</td></tr>
+    <tr><td>Tra root trong inorder</td><td>Quét tuyến tính O(k)</td><td>map.get O(1)</td></tr>
+    <tr><td>Số lần tạo nút</td><td>n (đúng một lần/nút)</td><td>n (đúng một lần/nút)</td></tr>
+    <tr><td>Phù hợp phỏng vấn</td><td>Đúng nhưng bị hỏi tối ưu</td><td>Đáp án mong đợi</td></tr>
+  </table>
+  <p><em>Vì sao O(n) là lower bound?</em> — Bạn phải tạo đúng n nút (output có n nút), mỗi nút tốn Ω(1) → Ω(n). HashMap đạt đúng cận dưới này, nên optimized là tối ưu về mặt asymptotic.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Ngành quy (structural induction) trên cây con + invariant của dải đệ quy — phù hợp vì thuật toán bản chất là đệ quy chia cây.</p>
+  <p><strong>Phát biểu:</strong> với mọi lời gọi <code>build(preStart..preEnd, inStart..inEnd)</code> mà dải preorder và inorder truyền vào biểu diễn cùng một cây con T (cùng tập giá trị, cùng cấu trúc), hàm trả về đúng cây T.</p>
+  <ul>
+    <li><strong>Cơ sở:</strong> nếu <code>preStart &gt; preEnd</code> (dải rỗng) → trả null. Dải rỗng tương ứng cây con rỗng → đúng. Nếu dải có 1 phần tử → root = giá trị đó, pos chia hai dải con đều rỗng, hai nhánh trả null → cây chỉ có một nút, đúng T.</li>
+    <li><strong>Giả thiết quy:</strong> giả định hàm đúng với mọi cây con nhỏ hơn T (tức mọi dải ngắn hơn).</li>
+    <li><strong>Bước quy:</strong> Với T (≥ 2 nút):
+      <ul>
+        <li><code>preorder[preStart]</code> là root của T theo giả thiết hai dải biểu diễn T (tính chất preorder: root luôn đầu).</li>
+        <li><code>pos</code> = vị trí root trong inorder (map tra đúng nhờ giá trị duy nhất). Trong inorder, mọi nút subtree trái đứng trước pos, subtree phải đứng sau → <code>inStart..pos-1</code> và <code>pos+1..inEnd</code> lần lượt biểu diễn đúng tập nút trái và phải của T.</li>
+        <li><code>nLeft = pos - inStart</code> = số nút subtree trái. Trong preorder, n nút subtree trái nằm ngay sau root (vì preorder duyệt hết trái trước khi qua phải) → <code>preStart+1 .. preStart+nLeft</code> đúng là dải preorder của subtree trái; phần còn lại là dải preorder của subtree phải.</li>
+        <li>Hai lời gọi đệ quy nhận đúng cặp dải của cây con trái/phải (cùng biểu diễn cây con tương ứng, và đều nhỏ hơn T) → theo giả thiết quy, chúng trả về đúng cây con trái/phải.</li>
+        <li>Gán root.left, root.right → root có đúng hai subtree → cây trả về đúng T.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> bằng ngành quy, với lời gọi đầu (toàn bộ hai mảng, biểu diễn cây gốc), hàm trả về đúng cây gốc. □</li>
+  </ul>
+  <p><em>Chú ý tính duy nhất:</em> vì mỗi giá trị xuất hiện đúng một lần, root trong inorder có vị trí duy nhất → cách chia là xác định (không có nhiều cây thỏa cả hai dải khi giá trị duy nhất). Nếu có giá trị trùng, cây thỏa có thể không duy nhất — đây là lý do constraints cấm trùng.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Sai ranh giới khi gọi đệ quy:</strong> viết <code>preStart + nLeft</code> thay vì <code>preStart + 1 + nLeft</code> cho đầu dải phải → ăn mất hoặc trùng nút root của nhánh phải, cây sai hoặc infinite recursion. Luôn nhớ: đầu dải phải = sau toàn bộ nLeft nút trái + 1 nút root.</li>
+    <li><strong>Quên dải rỗng:</strong> thiếu <code>if (preStart &gt; preEnd) return null</code> → khi nửa trái trống (root là nút đầu inorder, nLeft=0), đệ quy với preStart &gt; preEnd vẫn cố đọc <code>preorder[preStart]</code> → ArrayIndexOutOfBounds. Đây là lỗi boundary kinh điển của divide &amp; conquer.</li>
+    <li><strong>Quét indexOf mỗi cấp:</strong> dùng <code>for</code> tìm root trong inorder (brute) → O(n²); với n=3000 cây lệch trái ~4.5×10⁶ so sánh, người phỏng vấn sẽ yêu cầu tối ưu. Dùng HashMap tra O(1).</li>
+    <li><strong>Confusion preorder với postorder:</strong> áp dụng cùng code cho bài 106 (postorder + inorder) nhưng quên đổi: với postorder, root là phần tử CUỐI dải, và nhánh phải nằm TRƯỚC nhánh trái trong postorder. Công thức nLeft và vị trí root khác nhau.</li>
+    <li><strong>Copy mảng con mỗi cấp:</strong> <code>Arrays.copyOfRange</code> mỗi lời gọi → O(n) mỗi cấp, tổng O(n²) time + O(n²) memory dù đã có HashMap. Luôn truyền index, không copy.</li>
+    <li><strong>Gán sai left/right:</strong> gán <code>root.left = build(...)</code> với tham số của nhánh phải (đảo thứ tự) → cây cấu trúc sai dù mỗi nút đúng giá trị. Kiểm tra kỹ: nLeft tính cho trái, dải trái dùng <code>inStart..pos-1</code>.</li>
+    <li><strong>Giả sử hai mảng cùng thứ tự giá trị:</strong> so sánh <code>preorder[i] == inorder[i]</code> để suy ra cấu trúc — sai hoàn toàn; hai mảng ghi hai thứ tự duyệt khác nhau, chỉ liên hệ với nhau qua root và vị trí trong inorder.</li>
+    <li><strong>Stack overflow với cây lệch lớn:</strong> n = 3000 lệch hoàn toàn → depth 3000; JVM mặc định stack ~512KB–1MB phần lớn là ổn, nhưng nếu bạn viết đệ quy "nặng" (copy mảng, object thừa) thì có nguy cơ. Constraints đã tính depth ≤ 3000 là an toàn — đừng tự phá bằng cách thêm việc tốn stack.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>preorder</th><th>inorder</th><th>Expected (level-order)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[3,9,20,15,7]</td><td>[9,3,15,20,7]</td><td>[3,9,20,null,null,15,7]</td><td>đề bài cho</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>[1]</td><td>[1]</td><td>n=1, hai nhánh rỗng</td></tr>
+    <tr><td>Right-skewed</td><td>[1,2,3]</td><td>[1,2,3]</td><td>[1,null,2,null,3]</td><td>mỗi nút chỉ có con phải</td></tr>
+    <tr><td>Left-skewed</td><td>[3,2,1]</td><td>[1,2,3]</td><td>[3,2,null,1]</td><td>mỗi nút chỉ có con trái</td></tr>
+    <tr><td>Duplicates giá trị?</td><td>—</td><td>—</td><td>—</td><td>constraints cấm trùng; nếu trùng → cây không duy nhất</td></tr>
+    <tr><td>Boundary giá trị</td><td>[-3000,0,3000]</td><td>[-3000,0,3000]</td><td>[-3000,null,0,null,3000]</td><td>giá trị cực trị min/max</td></tr>
+    <tr><td>Large (cây hoàn hảo)</td><td>n=2047 (2¹¹−1)</td><td>level-order 1..2047</td><td>sinh lại đúng 2 dải</td><td>2¹¹−1 nút, đủ 11 cấp</td></tr>
+    <tr><td>Large (cây lệch phải)</td><td>[1..3000]</td><td>[1..3000]</td><td>[1,null,2,null,…]</td><td>n max, depth 3000 — kiểm tra stack/timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// TreeNode được định nghĩa trong block Solution (optimized) phía trên
+class Harness {
+    // Dựng level-order (null = vắng mặt) để so sánh cấu trúc cây
+    static TreeNode buildLevel(Integer[] vals) {
+        if (vals == null || vals.length == 0 || vals[0] == null) return null;
+        TreeNode root = new TreeNode(vals[0]);
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.LinkedList&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; vals.length) {
+            TreeNode cur = q.poll();
+            if (vals[i] != null) {
+                cur.left = new TreeNode(vals[i]);
+                q.add(cur.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                cur.right = new TreeNode(vals[i]);
+                q.add(cur.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    // Kiểm tra cấu trúc + sinh lại preorder/inorder từ cây để đối chiếu
+    static void collect(TreeNode n, java.util.List&lt;Integer&gt; pre, java.util.List&lt;Integer&gt; in) {
+        if (n == null) return;
+        pre.add(n.val);
+        collect(n.left, pre, in);
+        in.add(n.val);
+        collect(n.right, pre, in);
+    }
+
+    static void check(int[] preorder, int[] inorder, Integer[] expectedLevel, String name) {
+        TreeNode got = new Solution().buildTree(preorder, inorder);
+        TreeNode want = buildLevel(expectedLevel);
+        // So sánh bằng cách sinh lại hai dải từ cây kết quả
+        java.util.List&lt;Integer&gt; pre = new java.util.ArrayList&lt;&gt;();
+        java.util.List&lt;Integer&gt; in = new java.util.ArrayList&lt;&gt;();
+        collect(got, pre, in);
+        if (!pre.equals(toList(preorder)) || !in.equals(toList(inorder))) {
+            throw new AssertionError(name + ": cây kết quả không khớp hai mảng input. pre="
+                + pre + " in=" + in);
+        }
+        // Đồng thời so sánh level-order với cây kỳ vọng
+        String gotLevel = levelString(got);
+        String wantLevel = levelString(want);
+        if (!gotLevel.equals(wantLevel)) {
+            throw new AssertionError(name + ": level-order got=" + gotLevel
+                + " want=" + wantLevel);
+        }
+    }
+
+    static java.util.List&lt;Integer&gt; toList(int[] a) {
+        java.util.List&lt;Integer&gt; l = new java.util.ArrayList&lt;&gt;();
+        for (int x : a) l.add(x);
+        return l;
+    }
+
+    static String levelString(TreeNode root) {
+        if (root == null) return "[]";
+        java.util.List&lt;String&gt; out = new java.util.ArrayList&lt;&gt;();
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.LinkedList&lt;&gt;();
+        q.add(root);
+        while (!q.isEmpty()) {
+            TreeNode n = q.poll();
+            if (n == null) { out.add("null"); continue; }
+            out.add(String.valueOf(n.val));
+            q.add(n.left);
+            q.add(n.right);
+        }
+        // Bỏ trailing null
+        int end = out.size();
+        while (end &gt; 0 &amp;&amp; out.get(end - 1).equals("null")) end--;
+        return out.subList(0, end).toString();
+    }
+
+    // Sinh cặp preorder/inorder từ cây đầy đủ 1..n (cây nhị phân hoàn hảo nếu 2^k-1)
+    static void genPreIn(TreeNode n, java.util.List&lt;Integer&gt; pre, java.util.List&lt;Integer&gt; in) {
+        if (n == null) return;
+        pre.add(n.val);
+        genPreIn(n.left, pre, in);
+        in.add(n.val);
+        genPreIn(n.right, pre, in);
+    }
+
+    public static void main(String[] args) {
+        // 1. Normal — đề bài
+        check(new int[]{3, 9, 20, 15, 7}, new int[]{9, 3, 15, 20, 7},
+              new Integer[]{3, 9, 20, null, null, 15, 7}, "normal");
+
+        // 2. Single element
+        check(new int[]{1}, new int[]{1}, new Integer[]{1}, "single");
+
+        // 3. Right-skewed
+        check(new int[]{1, 2, 3}, new int[]{1, 2, 3},
+              new Integer[]{1, null, 2, null, 3}, "right-skewed");
+
+        // 4. Left-skewed
+        check(new int[]{3, 2, 1}, new int[]{1, 2, 3},
+              new Integer[]{3, 2, null, 1}, "left-skewed");
+
+        // 5. Boundary values -3000, 0, 3000
+        check(new int[]{-3000, 0, 3000}, new int[]{-3000, 0, 3000},
+              new Integer[]{-3000, null, 0, null, 3000}, "boundary-values");
+
+        // 6. Large: cây nhị phân hoàn hảo 2^11-1 = 2047 nút (1..2047)
+        int levels = 11;
+        int n = (1 &lt;&lt; levels) - 1;
+        TreeNode bigRoot = buildLevel(fullLevelArray(n));
+        java.util.List&lt;Integer&gt; bigPre = new java.util.ArrayList&lt;&gt;();
+        java.util.List&lt;Integer&gt; bigIn = new java.util.ArrayList&lt;&gt;();
+        genPreIn(bigRoot, bigPre, bigIn);
+        int[] bp = bigPre.stream().mapToInt(Integer::intValue).toArray();
+        int[] bi = bigIn.stream().mapToInt(Integer::intValue).toArray();
+        TreeNode rebuilt = new Solution().buildTree(bp, bi);
+        java.util.List&lt;Integer&gt; pre2 = new java.util.ArrayList&lt;&gt;();
+        java.util.List&lt;Integer&gt; in2 = new java.util.ArrayList&lt;&gt;();
+        genPreIn(rebuilt, pre2, in2);
+        if (!pre2.equals(bigPre) || !in2.equals(bigIn)) {
+            throw new AssertionError("large: sinh lại hai dải không khớp");
+        }
+
+        // 7. Large skewed 3000 nút: 1..3000 phải hẳn
+        int m = 3000;
+        int[] skewPre = new int[m];
+        int[] skewIn = new int[m];
+        for (int i = 0; i &lt; m; i++) { skewPre[i] = i + 1; skewIn[i] = i + 1; }
+        TreeNode skew = new Solution().buildTree(skewPre, skewIn);
+        TreeNode cur = skew;
+        for (int i = 0; i &lt; m; i++) {
+            if (cur == null || cur.left != null || cur.val != i + 1) {
+                throw new AssertionError("skewed tại i=" + i);
+            }
+            cur = cur.right;
+        }
+        if (cur != null) throw new AssertionError("skewed còn nút thừa");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Mảng level-order cho cây nhị phân hoàn hảo 1..n (full)
+    static Integer[] fullLevelArray(int n) {
+        Integer[] a = new Integer[n];
+        for (int i = 0; i &lt; n; i++) a[i] = i + 1;
+        return a;
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu cho postorder + inorder (bài 106) bạn sửa gì?</strong> — Hướng suy luận: root là phần tử CUỐI của postorder; khi chia, dải phải của postorder nằm TRƯỚC dải trái (vì postorder duyệt trái-phải-gốc). Tính nLeft như thế nào cho khớp thứ tự này?</li>
+    <li><strong>Nếu cho preorder + postorder (không có inorder), cây có duy nhất không?</strong> — Hướng: khi nào hai dải này xác định duy nhất một cây? (gợi ý: cây "đầy" mỗi nút 0 hoặc 2 con thì có thể xác định; cây có nút một con thì không — vì sao?)</li>
+    <li><strong>Bạn có thể viết nó bằng vòng lặp (không đệ quy) không?</strong> — Hướng: dùng stack tường minh mô phỏng đệ quy, giữ ranh giới; hoặc dùng một con trỏ duy nhất trên inorder (kỹ thuật iterative build với stack + inPointer). So sánh độ phức tạp và độ khó đọc.</li>
+    <li><strong>Nếu giá trị CÓ THỂ trùng thì sao?</strong> — Hướng: cây không còn duy nhất; hoặc bạn cần thêm giả định (vd parent-child quan hệ, hoặc định nghĩa cụ thể về cách xử lý trùng). Vì sao constraints của đề bài lại cấm trùng — liên hệ đến tính xác định của phép chia?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Phần tử đầu tiên của preorder cho biết gì khi dựng cây?</div>
+    <div class="fc-back">Luôn là root của cây con đang xét (định nghĩa preorder: gốc → trái → phải). Đây là mỏ neo để bắt đầu divide &amp; conquer.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm thế nào inorder chia cây thành hai nhánh, và nLeft dùng để làm gì?</div>
+    <div class="fc-back">Vị trí pos của root trong inorder: trước pos = subtree trái, sau pos = subtree phải. nLeft = pos − inStart là số nút trái, giúp tính đúng ranh giới dải preorder (trái = preStart+1 .. preStart+nLeft).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao brute force là O(n²) và cách tối ưu còn lại là gì?</div>
+    <div class="fc-back">Brute quét inorder tìm root mỗi cấp → cây lệch n + (n−1) + … = O(n²). Tối ưu: HashMap giá trị → chỉ số inorder, tra O(1), tổng O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của lời gọi đệ quy build(preStart.., inStart..) là gì?</div>
+    <div class="fc-back">Hai dải truyền vào luôn biểu diễn CÙNG một cây con (cùng tập giá trị, cùng cấu trúc), và preorder[preStart] là root của cây con đó. Cơ sở: dải rỗng → null; dải 1 phần tử → nút lá.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi ranh giới kinh điển khi chia dải đệ quy?</div>
+    <div class="fc-back">Quên nhánh <code>preStart &gt; preEnd → null</code> (dải rỗng), hoặc tính đầu dải phải sai: phải là preStart + nLeft + 1 (bỏ qua root và hết nLeft nút trái), không phải preStart + nLeft.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với preorder=[3,9,20,15,7], inorder=[9,3,15,20,7], root của cây con [20,15,7] (preorder dải phải) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">9</button>
+    <button type="button" class="quiz-option" data-opt="B">20</button>
+    <button type="button" class="quiz-option" data-opt="C">15</button>
+    <button type="button" class="quiz-option" data-opt="D">7</button>
+    <div class="quiz-explain">Đầu dải preorder của cây con luôn là root. Dải preorder bên phải của 3 là [20,15,7] → root = 20. Kiểm chứng với inorder [15,20,7]: 20 chia trái [15], phải [7] — khớp.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Trong lời gọi với inStart=2, inEnd=4 và rootVal=20 (inorder=[9,3,15,20,7]), nLeft bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">pos của 20 trong inorder là 3. nLeft = pos − inStart = 3 − 2 = 1 → subtree trái có đúng 1 nút (giá trị 15, nằm ở inorder[2]).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Độ phức tạp thời gian của solution dùng HashMap là bao nhiêu, và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n²) vì đệ quy gọi 2 lần mỗi nút</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) vì phải sort inorder</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) — mỗi nút tạo 1 lần, map.get O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) time nhưng O(n²) space</button>
+    <div class="quiz-explain">Dựng map O(n); mỗi nút được tạo đúng một lần với O(1) việc tính (map.get + vài phép cộng) + 2 lời gọi con. Tổng O(n). Không sort; space là O(n) cho map, không phải O(n²).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Điều kiện nào chặn lời gọi đệ quy khi nửa trái (hoặc phải) trống?</p>
+    <button type="button" class="quiz-option" data-opt="A">preStart == preEnd</button>
+    <button type="button" class="quiz-option" data-opt="B">pos == inEnd</button>
+    <button type="button" class="quiz-option" data-opt="C">nLeft == inEnd</button>
+    <button type="button" class="quiz-option" data-opt="D">preStart &gt; preEnd</button>
+    <div class="quiz-explain">Dải rỗng được biểu diễn bằng preStart vượt qua preEnd (vd gọi với preStart = preStart + 1 khi nLeft = 0). Khi đó trả null. Chỉ == là không đủ (dải 1 phần tử vẫn hợp lệ).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Sai lầm nào dưới đây làm sai kết quả với n=3, preorder=[1,2,3], inorder=[1,2,3]?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng HashMap thay vì quét indexOf</button>
+    <button type="button" class="quiz-option" data-opt="B">Đảo nhánh: gán dải phải vào root.left, dải trái vào root.right</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả về null khi dải rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">Tạo nút mới bằng rootVal từ preorder[preStart]</button>
+    <div class="quiz-explain">Với input này (phải hẳn), sai gán left/right sẽ tạo cây lệch trái thay vì phải — cấu trúc level-order sai. Các lựa chọn còn lại đều là việc đúng: HashMap tối ưu hóa; null khi rỗng là boundary đúng; tạo nút từ preorder[preStart] là cách làm chuẩn.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,448 @@
+<article class="lesson" id="lesson-191"
+  data-global-index="191"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="1"
+  data-difficulty="Medium"
+  data-leetcode="62"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Đệ quy (recursion) cơ bản"
+  data-skills="2D DP table; Overlapping subproblems; Space optimization 1D; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/unique-paths/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">191. Unique Paths</h2>
+  <p class="lesson-summary">Một robot ở góc trên trái lưới m×n chỉ được đi xuống hoặc sang phải — đếm số đường ngắn nhất khác nhau để tới góc dưới bên phải.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Unique Paths</td></tr>
+    <tr><td>LeetCode</td><td>#62</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (grid / 2D DP → 1D rolling array)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/unique-paths/">leetcode.com/problems/unique-paths</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Đệ quy cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Xây dựng DP table 2D; nhận diện overlapping subproblems; tối ưu không gian xuống mảng 1D; loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> cho lưới <code>m</code> hàng × <code>n</code> cột, robot bắt đầu ở ô (0,0) và chỉ được di chuyển một ô <em>xuống</em> hoặc một ô <em>sang phải</em> mỗi bước. Đếm số đường đi khác nhau từ góc trên trái tới góc dưới bên phải (m-1, n-1).</p>
+    <p><strong>Input:</strong> hai số nguyên <code>m</code>, <code>n</code> (1 ≤ m, n ≤ 100). <strong>Output:</strong> số đường đi — theo đề bài, kết quả luôn vừa trong 32-bit int.</p>
+    <p><strong>Constraints:</strong> 1 ≤ m, n ≤ 100; không có chướng ngại vật; mọi đường đi đều có độ dài đúng (m-1)+(n-1) bước.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int uniquePaths(int m, int n) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (m, n)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>(3, 7)</td><td>28</td></tr>
+      <tr><td>normal</td><td>(3, 2)</td><td>3</td></tr>
+      <tr><td>single cell</td><td>(1, 1)</td><td>1</td></tr>
+      <tr><td>single row</td><td>(1, 50)</td><td>1</td></tr>
+      <tr><td>square</td><td>(10, 10)</td><td>48620</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một lưới hình chữ nhật gồm <code>m</code> hàng và <code>n</code> cột. Một robot đặt ở ô trên cùng bên trái, mỗi bước chỉ được đi <strong>xuống một ô</strong> hoặc <strong>sang phải một ô</strong> (không được đi chéo, không được đi ngược). Hãy đếm <strong>tất cả</strong> các đường đi khác nhau đưa robot từ ô (0,0) tới ô (m-1, n-1) — tức ô dưới cùng bên phải.</p>
+  <ul>
+    <li><strong>Input:</strong> hai số nguyên dương <code>m</code> và <code>n</code> (không phải mảng — chỉ là kích thước lưới).</li>
+    <li><strong>Output:</strong> một số nguyên — tổng số đường đi hợp lệ.</li>
+    <li><strong>Constraints:</strong> 1 ≤ m, n ≤ 100. Lưới nhỏ nhất là 1×1 (chỉ một ô, robot đã ở đích). Đề bài cam đoan kết quả vừa int 32-bit, nên ta không cần lo tràn số với các test của LeetCode.</li>
+    <li><strong>Edge cases:</strong> (1,1) — không phải di chuyển nào; (1,n) hoặc (m,1) — chỉ có đúng một đường (đi thẳng một chiều); lưới vuông lớn như (100,100) — số đường "khổng lồ" nhưng vẫn vừa int theo đề bài.</li>
+    <li><strong>Điều khiến bài khó:</strong> số đường tăng theo cấp số mũ so với kích thước — đếm bằng cách "liệt kê từng đường" sẽ không bao giờ chạy kịp. Bài thật ra không khó ở việc liệt kê, mà ở việc <em>không được liệt kê</em>: phải tính số đường bằng cách cộng dồn các kết quả con đã biết.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lưới 3×2 (3 hàng, 2 cột). Có 3 đường: xuống-xuống-phải; xuống-phải-xuống; phải-xuống-xuống. Vậy <code>uniquePaths(3, 2) = 3</code>.</p>
+  <p><strong>Ví dụ thứ hai:</strong> lưới 3×7 cho kết quả 28 (dùng để dry run ở phần sau).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Để tới ô đích (m-1, n-1), bước cuối cùng của robot có thể là gì?</strong> — Chỉ có hai khả năng: bước xuống từ ô (m-2, n-1), hoặc bước sang phải từ ô (m-1, n-2). Vậy tổng số đường tới đích bằng tổng số đường tới hai ô đó — bạn có đang nhìn thấy một công thức truy hồi không?</li>
+    <li><strong>Nếu đếm đệ quy "mỗi bước rẽ hai nhánh", bạn lặp lại bao nhiêu việc cho lưới 3×3?</strong> — Vẽ cây đệ quy ra giấy: số lời gọi hàm phình to theo cấp số mũ, trong khi số ô thì chỉ có m×n. Điều gì đang bị tính đi tính lại?</li>
+    <li><strong>Số đường tới một ô (i,j) có phụ thuộc vào TOÀN BỐI CẢNH bên ngoài hình chữ nhật (0,0)..(i,j) không?</strong> — Robot chỉ đi xuống/phải, nên không bao giờ "ra ngoài" khối trên-trái này. Đây chính là dấu hiệu của optimal substructure.</li>
+    <li><strong>Hàng đầu tiên và cột đầu tiên có giá trị gì?</strong> — Ô (0,0): 1 (khởi đầu). Hàng 0: chỉ có một cách là đi hết sang phải. Cột 0: chỉ có một cách là đi hết xuống. Bạn có đang thấy "điều kiện biên" của DP chưa?</li>
+    <li><strong>Sau khi có bảng 2D, hàng i chỉ phụ thuộc vào hàng i-1 — có thể bỏ bớt cái gì?</strong> — Nếu chỉ cần dòng trước, mảng 1D là đủ. Đây là tối ưu không gian classic của DP lưới.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài đếm <em>số cách</em> để đạt trạng thái cuối dưới ràng buộc di chuyển từng bước (chỉ xuống/phải) → nghĩ ngay đến Dynamic Programming trên lưới; "số cách đi từ A tới B với các bước hợp lệ" là mô-típ lặp lại của cả Unique Paths II (chướng ngại vật), Path Sum, Min Path Sum. Nếu đề bài hỏi "tìm đường" thay vì "đếm đường", DFS/BFS mới đúng — nhưng ở đây ta chỉ cần <em>đếm</em>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy trả lời câu này trước khi viết code: để đứng ở ô (i, j), robot chỉ có thể đến từ ô nào? Tổng số đường tới (i,j) sẽ là tổng của số đường tới những ô đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Đệ quy nguyên bản sẽ lặp lại cùng một ô nhiều lần. Thử ghi nhớ kết quả cho từng ô (i,j) — memoization — rồi quay sang duyệt có thứ tự để xây bảng DP từ trên xuống, từ trái sang phải. Điều kiện biên: dp[0][0] = 1, hàng 0 và cột 0 đều bằng 1.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức: dp[i][j] = dp[i-1][j] + dp[i][j-1]. Khi đã đúng với bảng 2D, quan sát: hàng i chỉ dùng hàng i-1 và ô bên trái trong chính hàng i → thay cả bảng bằng một mảng 1D cỡ n, duyệt j tăng dần: dp[j] += dp[j-1].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng những gì đề mô tả — tại mỗi ô, thử cả hai bước hợp lệ (xuống, phải) và <em>đếm</em> số đường dẫn tới đích. Đây là cách trực tiếp nhất nếu bạn chưa biết DP: một đệ quy "hai nhánh" trên lưới.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề nói "mỗi bước đi xuống hoặc sang phải" — dịch nguyên văn thành code chính là rẽ hai nhánh đệ quy. Đây là điểm xuất phát trung thực để thấy <em>vì sao</em> nó chậm, chứ không phải để nộp.</p>
+  <p><strong>Các bước:</strong> (1) bắt đầu từ ô (0,0); (2) nếu đang đứng ở ô đích → trả về 1 (tìm thấy một đường); (3) nếu ra ngoài lưới → trả về 0 (đường đi vô hiệu); (4) ngược lại: trả về số đường đi xuống + số đường đi phải.</p>
+  <pre class="pseudo"><code>BRUTE(m, n):
+  // đếm số đường từ (r,c) tới đích (m-1,n-1)
+  function count(r, c):
+    if r == m-1 and c == n-1: return 1      // tới nơi: 1 đường
+    if r &gt;= m or c &gt;= n: return 0            // trượt ra ngoài lưới
+    return count(r+1, c) + count(r, c+1)     // đi xuống + đi phải
+  return count(0, 0)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // BRUTE FORCE: đệ quy hai nhánh — chỉ để minh họa, KHÔNG nộp LeetCode
+    public int uniquePaths(int m, int n) {
+        return count(m, n, 0, 0);
+    }
+
+    // Đếm số đường từ ô (r,c) tới ô đích (m-1, n-1)
+    private int count(int m, int n, int r, int c) {
+        if (r == m - 1 &amp;&amp; c == n - 1) {
+            return 1; // vừa tới đích: đóng góp đúng 1 đường
+        }
+        if (r &gt;= m || c &gt;= n) {
+            return 0; // trượt ra ngoài lưới: đường đi này chết
+        }
+        // Hai lựa chọn hợp lệ ở ô hiện tại, cộng số đường của hai nhánh
+        return count(m, n, r + 1, c)    // đi xuống
+             + count(m, n, r, c + 1);   // đi sang phải
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> m=3, n=2 (đích là ô (2,1)):</p>
+  <ul>
+    <li>count(0,0) → count(1,0) + count(0,1)</li>
+    <li>count(1,0) → count(2,0) + count(1,1); count(2,0) → count(3,0→ra ngoài=0) + count(2,1→đích=1) = 1; count(1,1) → count(2,1→đích=1) + count(1,2→ra ngoài=0) = 1 → count(1,0) = 1 + 1 = 2</li>
+    <li>count(0,1) → count(1,1) + count(0,2→ra ngoài=0) = 1 + 0 = 1</li>
+    <li>Tổng: 2 + 1 = 3 ✓ (đúng 3 đường đã liệt kê ở mục Understand)</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(2<sup>(m+n)</sup>) — mỗi lời gọi rẽ 2 nhánh, độ sâu tối đa (m+n-2) bước → số lời gọi ~2<sup>(m+n)</sup>. Với m=n=100 thì 2<sup>198</sup> — không tưởng.</p>
+  <p><strong>Space Complexity:</strong> O(m+n) — chiều sâu stack đệ quy tối đa bằng số bước của một đường đi.</p>
+  <p><strong>Ưu điểm:</strong> ngắn, trung thành với đề, chứng minh được ngay bằng quy nạp trên cây đệ quy. <strong>Nhược điểm:</strong> không xử lý được test lớn; và — quan trọng hơn — nó <em>lặp lại</em> vô số lời gọi cho cùng một ô.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> cây đệ quy tính <code>count(r,c)</code> cho cùng một (r,c) nhiều lần, mỗi lần từ một "đường đi khác nhau" đã đi tới đó. Ví dụ với lưới 4×4, ô (2,1) được tính lại từ hàng tá nhánh khác nhau — dù kết quả của nó chỉ là MỘT con số cố định. Số ô thật sự khác nhau chỉ có m×n = 16, nhưng số lời gọi phình theo cấp số mũ.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>count(r,c) = count(r+1,c) + count(r,c+1)</code> — công thức này không phụ thuộc vào "đi bằng con đường nào để tới (r,c)". Đó chính là overlapping subproblems: mọi đường đi tới (r,c) đều phải đi qua chính một trong hai ô trên-trái của nó, và tổng số đường tới (r,c) chỉ phụ thuộc vào hai con số đó.</p>
+  <p><strong>Cách lưu trung gian — bước 1 (memoization):</strong> thêm mảng <code>memo[r][c]</code>; trước khi tính, kiểm tra đã có kết quả chưa; nếu có thì trả về ngay. Bây giờ mỗi ô chỉ được tính đúng một lần → O(mn) lời gọi. Đây là bước trung gian — đã chặn được việc tính lại, nhưng vẫn còn đệ quy (dễ stack overflow với lưới sâu, và ta chưa thấy được cấu trúc bảng).</p>
+  <p><strong>Bước 2 (đổi sang bảng DP có thứ tự):</strong> vì kết quả của (r,c) chỉ cần ô dưới và ô phải, ta có thể duyệt <em>ngược</em>: tính từ ô đích lan ra, hoặc — gọn hơn — dựng bảng từ trên xuống, từ trái sang phải với công thức tương đương:
+  <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code>, với điều kiện biên <code>dp[0][0]=1</code>, hàng 0 toàn 1, cột 0 toàn 1 (chỉ có một cách đi thẳng). Không còn đệ quy, không còn tính lại.</p>
+  <p><strong>Bước 3 (tối ưu không gian):</strong> quan sát invariant — để tính hàng i, ta chỉ cần hàng i-1 (trên) và phần đã tính của hàng i (bên trái). Hàng i-1 sau khi dùng xong không còn giá trị → gộp cả bảng 2D vào một mảng 1D cỡ n, duyệt j tăng dần (ô trái đã cập nhật xong, đúng là dp[i][j-1] mong đợi).</p>
+  <p><strong>Invariant của vòng lặp 1D:</strong> sau khi xử lý xong hàng i, <code>dp[j]</code> = số đường tới ô (i, j) cho mọi j. Khởi tạo: trước vòng ngoài, dp = [1,1,...,1] — đúng số đường tới mọi ô của hàng 0.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> số đường tới một ô = số đường tới ô phía trên + số đường tới ô bên trái. Tính bảng theo thứ tự duyệt hợp lệ, cuối cùng đọc ô đích.</p>
+  <p><strong>Key Observation:</strong> (1) điều kiện biên của hàng 0 và cột 0 đều bằng 1 vì chỉ có đúng một đường đi thẳng; (2) hàng i chỉ phụ thuộc hàng i-1 → thu bảng 2D xuống mảng 1D cỡ n; (3) trong mảng 1D, duyệt j tăng dần để dp[j-1] đã mang giá trị của hàng i (chưa phải hàng i-1).</p>
+  <pre class="pseudo"><code>OPTIMIZED(m, n):
+  dp = array of n ones          // hàng 0: mọi cột chỉ có 1 đường
+  for i = 1 .. m-1:             // duyệt các hàng còn lại
+    for j = 1 .. n-1:           // cột 0 luôn giữ 1, bỏ qua
+      dp[j] = dp[j] + dp[j-1]   // từ trên + từ trái
+  return dp[n-1]                // ô đích (m-1, n-1)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // OPTIMIZED: DP 1D — dp[j] = số đường tới ô hiện tại của cột j
+    public int uniquePaths(int m, int n) {
+        // Hàng 0: chỉ có đúng 1 đường (đi thẳng sang phải hết cột)
+        int[] dp = new int[n];
+        java.util.Arrays.fill(dp, 1);
+
+        for (int i = 1; i &lt; m; i++) {          // các hàng 1..m-1
+            for (int j = 1; j &lt; n; j++) {      // cột 0 luôn = 1, không cần sửa
+                // dp[j] cũ = số đường tới (i-1, j)  (hàng trên)
+                // dp[j-1]   = số đường tới (i, j-1)  (đã cập nhật, bên trái)
+                dp[j] = dp[j] + dp[j - 1];
+            }
+        }
+        // dp[n-1] giờ là số đường tới (m-1, n-1)
+        return dp[n - 1];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> m=3, n=7 (khởi tạo dp = [1,1,1,1,1,1,1]):</p>
+  <ul>
+    <li>i=1: j=1→2, j=2→3, j=3→4, j=4→5, j=5→6, j=6→7 ⇒ dp = [1,2,3,4,5,6,7]</li>
+    <li>i=2: j=1→1+2=3, j=2→3+3=6, j=3→4+6=10, j=4→5+10=15, j=5→6+15=21, j=6→7+21=28 ⇒ dp = [1,3,6,10,15,21,28]</li>
+    <li>Trả về dp[6] = 28 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> (1,1) → vòng ngoài không chạy, dp=[1], trả 1 ✓; (1,n) và (m,1) → ít nhất một vòng lặp rỗng (j=1..0) hoặc dp chỉ có phần tử 1, luôn trả 1 ✓; (17,17) → 601080390, vẫn vừa int ✓ (đây là lưới vuông lớn nhất mà C(m+n-2, m-1) còn nằm trong 32-bit cho kích thước vuông).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Bảng DP 2D của lưới 3×7 — mỗi ô ghi số đường tới ô đó; ô đích góc dưới phải = 28:</p>
+  <svg viewBox="0 0 640 250" role="img" aria-label="Bảng DP 3 hàng 7 cột với số đường tới từng ô" style="max-width:640px;width:100%;height:auto;">
+    <defs>
+      <marker id="ar191" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <text x="20" y="24" fill="#94a3b8" font-size="13" font-family="sans-serif">dp[i][j] = số đường từ (0,0) tới (i,j)</text>
+    <!-- row 0 -->
+    <g font-size="15" font-family="monospace" text-anchor="middle">
+      <rect x="60"  y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="98"  y="70" fill="#e2e8f0">1</text>
+      <rect x="136" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="174" y="70" fill="#e2e8f0">1</text>
+      <rect x="212" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="250" y="70" fill="#e2e8f0">1</text>
+      <rect x="288" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="326" y="70" fill="#e2e8f0">1</text>
+      <rect x="364" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="402" y="70" fill="#e2e8f0">1</text>
+      <rect x="440" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="478" y="70" fill="#e2e8f0">1</text>
+      <rect x="516" y="40" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="554" y="70" fill="#e2e8f0">1</text>
+      <!-- row 1 -->
+      <rect x="60"  y="88" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="98"  y="118" fill="#e2e8f0">1</text>
+      <rect x="136" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="174" y="118" fill="#a7f3d0">2</text>
+      <rect x="212" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="250" y="118" fill="#a7f3d0">3</text>
+      <rect x="288" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="326" y="118" fill="#a7f3d0">4</text>
+      <rect x="364" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="402" y="118" fill="#a7f3d0">5</text>
+      <rect x="440" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="478" y="118" fill="#a7f3d0">6</text>
+      <rect x="516" y="88" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="554" y="118" fill="#a7f3d0">7</text>
+      <!-- row 2 -->
+      <rect x="60"  y="136" width="76" height="48" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="98"  y="166" fill="#e2e8f0">1</text>
+      <rect x="136" y="136" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="174" y="166" fill="#a7f3d0">3</text>
+      <rect x="212" y="136" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="250" y="166" fill="#a7f3d0">6</text>
+      <rect x="288" y="136" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="326" y="166" fill="#a7f3d0">10</text>
+      <rect x="364" y="136" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="402" y="166" fill="#a7f3d0">15</text>
+      <rect x="440" y="136" width="76" height="48" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="478" y="166" fill="#a7f3d0">21</text>
+      <rect x="516" y="136" width="76" height="48" fill="#7c2d12" stroke="#fb923c" stroke-width="3"/>
+      <text x="554" y="166" fill="#fed7aa" font-weight="bold">28</text>
+    </g>
+    <!-- labels -->
+    <text x="30" y="70" fill="#94a3b8" font-size="13" font-family="sans-serif">i=0</text>
+    <text x="30" y="118" fill="#94a3b8" font-size="13" font-family="sans-serif">i=1</text>
+    <text x="30" y="166" fill="#94a3b8" font-size="13" font-family="sans-serif">i=2</text>
+    <text x="98"  y="208" fill="#94a3b8" font-size="13" font-family="sans-serif">j=0</text>
+    <text x="250" y="208" fill="#94a3b8" font-size="13" font-family="sans-serif">j=2</text>
+    <text x="554" y="208" fill="#94a3b8" font-size="13" font-family="sans-serif">j=6 (đích)</text>
+    <!-- arrows showing "from top + from left" into cell (2,6)=28 -->
+    <line x1="554" y1="132" x2="554" y2="140" stroke="#64748b" stroke-width="2" marker-end="url(#ar191)"/>
+    <line x1="512" y1="160" x2="518" y2="160" stroke="#64748b" stroke-width="2" marker-end="url(#ar191)"/>
+    <text x="470" y="236" fill="#94a3b8" font-size="13" font-family="sans-serif">Ô cam: 28 = 7 (từ trên) + 21 (từ trái)</text>
+  </svg>
+  <p><strong>Truy vết một đường đi cụ thể</strong> trong lưới 3×3 (đáp án 6) — R = xuống (Down), P = phải (Right):</p>
+  <div class="viz" data-viz="array" data-values="1,1,1,1,2,3,1,3,6" data-caption="dp theo hàng của lưới 3×3: hàng 0 toàn 1; hàng 1 = 1,2,3; hàng 2 = 1,3,6 — mỗi ô = ô trên + ô trái"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Đường đi (D=down, R=right)</th><th>Đi qua các ô</th></tr>
+    <tr><td>1</td><td>R R D D</td><td>(0,0)→(0,1)→(0,2)→(1,2)→(2,2)</td></tr>
+    <tr><td>2</td><td>R D R D</td><td>(0,0)→(0,1)→(1,1)→(1,2)→(2,2)</td></tr>
+    <tr><td>3</td><td>R D D R</td><td>(0,0)→(0,1)→(1,1)→(2,1)→(2,2)</td></tr>
+    <tr><td>4</td><td>D R R D</td><td>(0,0)→(1,0)→(1,1)→(1,2)→(2,2)</td></tr>
+    <tr><td>5</td><td>D R D R</td><td>(0,0)→(1,0)→(1,1)→(2,1)→(2,2)</td></tr>
+    <tr><td>6</td><td>D D R R</td><td>(0,0)→(1,0)→(2,0)→(2,1)→(2,2)</td></tr>
+  </table>
+  <p>Mỗi đường đúng 2 lần D + 2 lần R — ta sẽ dùng thực tế này ở mục Proof và Follow-up (công thức tổ hợp).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(m·n) — vòng ngoài chạy m-1 lần, vòng trong n-1 lần, mỗi bước chỉ một phép cộng O(1). Trong paradigm DP này không thể tốt hơn: mỗi ô cần đúng một lần cập nhật để bảng được điền đủ (kết quả ô đích phụ thuộc dây chuyền toàn bảng). Lưu ý: vẫn có lời giải tổ hợp C(m+n-2, m-1) chạy O(min(m,n)) — xem Follow-up — nhưng đó là một paradigm khác, không phải DP.</li>
+    <li><strong>Space (optimized):</strong> O(n) auxiliary cho mảng dp — KHÔNG tính output (output chỉ là một số). Đây là giảm từ O(m·n) của bảng 2D xuống O(n) nhờ invariant "hàng i chỉ cần hàng i-1"; nếu muốn hạ tiếp mảng 1D xuống cỡ min(m,n), có thể duyệt theo chiều ngắn hơn của lưới (chi tiết ở Follow-up).</li>
+    <li><strong>Brute:</strong> Time O(2<sup>(m+n)</sup>) vì mỗi lời gọi rẽ 2 nhánh với độ sâu (m+n-2); Space O(m+n) cho stack. Memoization trung gian: O(m·n) time, O(m·n) space (hoặc O(m+n) stack + memo).</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(m·n) — không phụ thuộc giá trị input, chỉ phụ thuộc kích thước lưới.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy 2 nhánh)</th><th>Memoization (trung gian)</th><th>Optimized (DP 1D)</th></tr>
+    <tr><td>Time</td><td>O(2<sup>m+n</sup>)</td><td>O(m·n)</td><td>O(m·n)</td></tr>
+    <tr><td>Space</td><td>O(m+n) stack</td><td>O(m·n) memo + stack</td><td>O(n) mảng dp</td></tr>
+    <tr><td>Có tính lại không?</td><td>Có — cùng ô nhiều lần</td><td>Không (đã ghi nhớ)</td><td>Không (có thứ tự)</td></tr>
+    <tr><td>Chạy được (100×100)?</td><td>Không — TLE ngay</td><td>Được, nhưng tốn bộ nhớ</td><td>Được, gọn nhất</td></tr>
+    <tr><td>Tính biểu đạt</td><td>liệt kê từng đường</td><td>đệ quy + cache</td><td>cộng dồn dp[j] += dp[j-1]</td></tr>
+  </table>
+  <p>Lý do memoization và DP cùng O(m·n): số ô khác nhau đúng bằng m·n, mỗi ô chỉ đóng góp O(1) phép tính. Điểm khác biệt duy nhất là <em>thứ tự</em> — DP bỏ đệ quy, thay bằng vòng lặp duyệt an toàn, nên tiết kiệm stack và gọn mã.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Mathematical Induction (quy nạp theo tổng i+j, tức "độ xa" từ gốc) — phù hợp vì công thức truy hồi <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code> phụ thuộc các ô "nhỏ hơn" theo thứ tự topo của lưới.</p>
+  <p><strong>Định lý cần chứng minh:</strong> với mọi 0 ≤ i &lt; m, 0 ≤ j &lt; n, sau khi bảng được tính xong, <code>dp[i][j]</code> bằng đúng số đường đi hợp lệ từ (0,0) tới (i,j).</p>
+  <ul>
+    <li><strong>Cơ sở:</strong> xét các ô có i+j = 0, tức chỉ ô (0,0). Có đúng 1 cách để "đi" từ (0,0) tới (0,0) — không di chuyển. dp[0][0] = 1 ✓.</li>
+    <li><strong>Cơ sở biên:</strong> mọi ô (0,j) với j&gt;0: để đứng ở (0,j), bước cuối PHẢI là sang phải từ (0,j-1) (không có ô trên). Theo quy nạp, số đường tới (0,j-1) đã đúng; mỗi đường đó kéo dài đúng một cách → số đường tới (0,j) = 1. Tương tự (i,0) = 1. Code biểu diễn bằng <code>Arrays.fill(dp, 1)</code> và việc không sửa dp[0] ✓.</li>
+    <li><strong>Bước quy nạp:</strong> giả sử định lý đúng với mọi ô có i+j &lt; k (k ≥ 2). Xét ô (i,j) với i+j = k, i&gt;0 và j&gt;0. Bước cuối cùng hợp lệ để vào (i,j) là:<br>
+      (a) từ (i-1, j) đi xuống — mỗi đường tới (i-1,j) (đúng theo giả định quy nạp, vì (i-1)+j = k-1 &lt; k) mở rộng đúng một cách; số này = dp[i-1][j];<br>
+      (b) từ (i, j-1) đi phải — tương tự, số = dp[i][j-1].<br>
+      Hai tập trên phân biệt (bước cuối khác hướng) và phủ hết mọi đường (bước cuối của bất kỳ đường nào tới (i,j) phải là một trong hai hướng hợp lệ) → tổng = dp[i-1][j] + dp[i][j-1] ✓.</li>
+    <li><strong>Kết luận:</strong> bằng quy nạp, dp[i][j] đúng với mọi ô; đặc biệt dp[m-1][n-1] = số đường từ (0,0) tới (m-1,n-1) — đúng yêu cầu. □</li>
+  </ul>
+  <p><strong>Liên hệ vòng lặp 1D:</strong> duyệt j tăng dần trong hàng i bảo đảm tại thời điểm cập nhật dp[j], ô trái dp[j-1] đã mang giá trị hàng i (đúng dp[i][j-1]) và dp[j] chưa bị sửa (vẫn là giá trị hàng i-1, đúng dp[i-1][j]) — invariant ở mục optimize được bảo toàn từng bước.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Trả về 1 khi ra ngoài lưới trong brute force:</strong> trong đệ quy đếm đường, <code>if (r &gt;= m || c &gt;= n) return 1;</code> sẽ đếm mỗi "cái chết" như một đường thành công → kết quả phình vô hạn/lớn sai. Phải trả 0: ra ngoài = không phải đường đi hợp lệ.</li>
+    <li><strong>Gán thay vì cộng trong DP:</strong> <code>dp[j] = dp[j - 1];</code> (thay vì <code>dp[j] += dp[j - 1];</code>) — bạn đã vứt bỏ hoàn toàn số đường "từ trên xuống" chỉ còn đường "từ trái sang" → với lưới 3×7 sẽ ra 1 thay vì 28.</li>
+    <li><strong>Sai điều kiện biên:</strong> quên <code>Arrays.fill(dp, 1)</code> (để dp khởi tạo toàn 0) hoặc gán dp[0] = 0 thay vì 1 → cả bảng lan ra toàn 0, đáp án 0 sai. Hàng 0 và cột 0 luôn bằng 1 vì chỉ có một đường đi thẳng.</li>
+    <li><strong>Off-by-one ở vòng lặp:</strong> chạy <code>i &lt;= m</code> / <code>j &lt;= n</code> (truy cập dp[n] với mảng cỡ n → ArrayIndexOutOfBounds), hoặc bỏ sót hàng cuối (chỉ duyệt i &lt; m-1) → không bao giờ cập nhật được hàng đích.</li>
+    <li><strong>Đệ quy không memo:</strong> gửi lên LeetCode lời giải 2 nhánh nguyên bản → TLE ngay với m=n=100 (2<sup>198</sup> lời gọi). Bài Medium này "dễ" đúng nghĩa đen, nhưng chỉ khi bạn tính mỗi ô đúng một lần.</li>
+    <li><strong>Đảo thứ tự duyệt:</strong> duyệt j giảm dần (<code>j = n-1 .. 1</code>) trong mảng 1D — dp[j-1] khi đó vẫn là giá trị HÀNG TRÊN, công thức trở thành dp[i-1][j] + dp[i-1][j-1] → sai. Thứ tự tăng dần là bắt buộc với kỹ thuật rolling array này.</li>
+    <li><strong>Lo ngại tràn int sai chỗ:</strong> với m=n=100 thì C(198,99) vượt int, nhưng đề bài LeetCode cam đoan test luôn vừa 32-bit — đừng viết BigInteger cho code phỏng vấn; hãy đọc kỹ constraints/ghi chú của đề.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (m, n)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>(3, 7)</td><td>28</td><td>test mẫu của đề bài</td></tr>
+    <tr><td>Normal</td><td>(3, 2)</td><td>3</td><td>đã tự liệt kê 3 đường</td></tr>
+    <tr><td>Normal (đảo)</td><td>(7, 3)</td><td>28</td><td>đối xứng — lưới quay 90° không đổi số đường</td></tr>
+    <tr><td>Single cell</td><td>(1, 1)</td><td>1</td><td>m, n nhỏ nhất — robot đã ở đích</td></tr>
+    <tr><td>Single row</td><td>(1, 50)</td><td>1</td><td>chỉ đi sang phải</td></tr>
+    <tr><td>Single column</td><td>(50, 1)</td><td>1</td><td>chỉ đi xuống</td></tr>
+    <tr><td>Boundary</td><td>(100, 1)</td><td>1</td><td>m max theo constraints</td></tr>
+    <tr><td>Square</td><td>(10, 10)</td><td>48620</td><td>C(18,9) — kiểm chéo với tổ hợp</td></tr>
+    <tr><td>Large (vừa int)</td><td>(17, 17)</td><td>601080390</td><td>C(32,16) — kiểm chính xác với số lớn (18×18 đã vượt int32)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        eq(s.uniquePaths(3, 7), 28, "normal 3x7");
+        eq(s.uniquePaths(7, 3), 28, "symmetric 7x3");
+        eq(s.uniquePaths(3, 2), 3, "small 3x2");
+        eq(s.uniquePaths(1, 1), 1, "single cell");
+        eq(s.uniquePaths(1, 50), 1, "single row");
+        eq(s.uniquePaths(50, 1), 1, "single column");
+        eq(s.uniquePaths(100, 1), 1, "max m, n=1");
+        eq(s.uniquePaths(10, 10), 48620, "square 10x10");
+        // 17x17: C(32,16) = 601080390 — vẫn vừa int 32-bit
+        // (18x18 = C(34,17) đã vượt Integer.MAX_VALUE nên không dùng làm test)
+        eq(s.uniquePaths(17, 17), 601080390, "large 17x17");
+        // Đối xứng: uniquePaths(m,n) == uniquePaths(n,m)
+        eq(s.uniquePaths(5, 9), s.uniquePaths(9, 5), "symmetry 5x9");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Unique Paths II — thêm chướng ngại vật:</strong> một số ô bị cấm, không được đi qua. Hướng suy luận: công thức truy hồi nào thay đổi? (Gợi ý: ô chướng ngại → dp = 0, lan ra cả hàng/cột đằng sau; hãy nghĩ điều kiện biên đầu tiên bị "gãy" ở đâu.)</li>
+    <li><strong>Đường đi có trọng số — Minimum Path Sum:</strong> mỗi ô có chi phí, tìm tổng chi phí nhỏ nhất thay vì đếm số đường. Đây là thay đổi nào trong cùng một bảng DP: cộng hay min? Liệu còn đúng khi số đường nhiều?</li>
+    <li><strong>Làm bằng tổ hợp thuần:</strong> mỗi đường đi tới lưới m×n đúng là một chuỗi gồm (m-1) lần Down và (n-1) lần Right — vị trí của Down trong chuỗi quyết định đường đi. Hãy tự suy ra công thức C(m+n-2, m-1) và so sánh độ phức tạp với DP (lưu ý: khi nào dùng DP vẫn tiện hơn — ví dụ khi có chướng ngại vật?).</li>
+    <li><strong>Tối ưu không gian xuống O(min(m,n)):</strong> mảng 1D đang cỡ n. Nếu m &lt; n thì sao — có thể duyệt theo chiều nào để dùng mảng cỡ m không? (Hướng: "xoay" lưới trong đầu, không cần code thật.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức truy hồi cốt lõi của Unique Paths là gì?</div>
+    <div class="fc-back">dp[i][j] = dp[i-1][j] + dp[i][j-1] — số đường tới ô (i,j) bằng tổng số đường tới ô phía trên và ô bên trái, với dp[0][0] = 1 và hàng 0 / cột 0 toàn bằng 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao brute force đệ quy 2 nhánh bị TLE, còn DP thì không?</div>
+    <div class="fc-back">Đệ quy tính lại cùng một ô (i,j) nhiều lần (overlapping subproblems) → O(2^(m+n)) lời gọi; DP/memo tính mỗi ô đúng một lần → O(m·n). Số ô chỉ có m·n, nhưng cây đệ quy phình theo cấp số mũ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tối ưu không gian từ bảng 2D xuống 1D bằng cách nào, và điều kiện tiên quyết?</div>
+    <div class="fc-back">Hàng i chỉ phụ thuộc hàng i-1 → giữ một mảng dp cỡ n, duyệt j TĂNG DẪN và gán dp[j] += dp[j-1]. Điều kiện tiên quyết: đúng thứ tự duyệt (tăng dần) để dp[j-1] đã là giá trị hàng hiện tại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lưới 1×n, n×1 và 1×1 cho kết quả nào?</div>
+    <div class="fc-back">Luôn là 1 — chỉ có đúng một đường (đi thẳng hết chiều duy nhất; hoặc không di chuyển gì). Đây là edge case kiểm boundary nhanh.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với lưới 3×7, số đường đi là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">21</button>
+    <button type="button" class="quiz-option" data-opt="B">28</button>
+    <button type="button" class="quiz-option" data-opt="C">30</button>
+    <button type="button" class="quiz-option" data-opt="D">63</button>
+    <div class="quiz-explain">DP cho 28 (dry run ở mục F: dp cuối = [1,3,6,10,15,21,28]). Về tổ hợp: mỗi đường có 2 Down + 6 Right → C(8,2) = 28. Các đáp án khác sai: 21 chỉ là dp[5], 63 = 3×7 là tích số ô (không liên quan).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong dp[i][j] = dp[i-1][j] + dp[i][j-1], ý nghĩa của dp[i-1][j] và dp[i][j-1] lần lượt là?</p>
+    <button type="button" class="quiz-option" data-opt="A">số đường tới ô trái và ô trên</button>
+    <button type="button" class="quiz-option" data-opt="B">số đường tới ô chéo trên-trái và ô đích</button>
+    <button type="button" class="quiz-option" data-opt="C">số đường tới ô trên (đi xuống để vào i,j) và số đường tới ô trái (đi phải để vào i,j)</button>
+    <button type="button" class="quiz-option" data-opt="D">tổng độ dài hai loại đường đi</button>
+    <div class="quiz-explain">Bước cuối để vào (i,j) chỉ có thể là đi xuống từ (i-1,j) hoặc đi phải từ (i,j-1) — hai tập đường phân biệt và phủ hết. Đáp án A đảo vị trí; B, D không mô tả truy hồi.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Complexity của lời giải DP 1D tối ưu là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(m+n), Space O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(2^(m+n)), Space O(m+n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(m·n), Space O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(m·n), Space O(n)</button>
+    <div class="quiz-explain">Vòng lặp chạy ~(m-1)×(n-1) phép cộng → Time O(m·n); chỉ giữ một mảng n phần tử → Space O(n). B là brute force, C là bảng 2D/memo, A sai cả hai vế.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Đâu là lỗi SAI thường gặp nhất khi chuyển bảng 2D sang mảng 1D?</p>
+    <button type="button" class="quiz-option" data-opt="A">Duyệt j giảm dần khiến dp[j-1] vẫn là giá trị hàng trước</button>
+    <button type="button" class="quiz-option" data-opt="B">Khởi tạo dp toàn 1 thay vì toàn 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả về dp[n-1] thay vì dp[0]</button>
+    <button type="button" class="quiz-option" data-opt="D">Dùng mảng primitive int thay vì Integer</button>
+    <div class="quiz-explain">Rolling array bắt buộc duyệt j tăng dần để dp[j-1] đã mang giá trị hàng hiện tại (dp[i][j-1]); duyệt giảm dần cho dp[i-1][j-1] → sai. Khởi tạo toàn 1 (B) lại ĐÚNG với bài này; C đúng (dp[n-1] là ô đích); D là cách viết tốt hơn, không phải lỗi.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Lưới 1×50 và 50×1 cho kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">50 và 50</button>
+    <button type="button" class="quiz-option" data-opt="B">1 và 1</button>
+    <button type="button" class="quiz-option" data-opt="C">50 và 1</button>
+    <button type="button" class="quiz-option" data-opt="D">2 và 2</button>
+    <div class="quiz-explain">Chỉ một hàng: bắt buộc đi hết sang phải — đúng 1 đường. Chỉ một cột: đi hết xuống — đúng 1 đường. DP cũng cho vậy: vòng lặp không cập nhật giá trị nào khác ngoài các ô đã khởi tạo bằng 1.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

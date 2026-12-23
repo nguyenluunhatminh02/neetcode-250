@@ -1,0 +1,521 @@
+<article class="lesson" id="lesson-186"
+  data-global-index="186"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="13"
+  data-difficulty="Medium"
+  data-leetcode="416"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Recursion; DP 1 chiều (bài 177 House Robber; bài 182 Coin Change)"
+  data-skills="Subset-sum DP; 0/1 knapsack boolean array; Backward loop invariant; State compression 1D">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">186. Partition Equal Subset Sum</h2>
+  <p class="lesson-summary">Cho mảng số nguyên dương, hỏi có thể chia mảng thành hai tập con sao cho tổng hai tập bằng nhau không. Chìa khóa: hai nửa bằng nhau ⇒ tổng phải chẵn và mỗi nửa = tổng/2 — bài "tồn tại tập con tổng bằng target" kinh điển của 1-D DP.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Partition Equal Subset Sum</td></tr>
+    <tr><td>LeetCode</td><td>#416</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (0/1 knapsack — subset sum boolean)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/partition-equal-subset-sum/">leetcode.com/problems/partition-equal-subset-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Recursion; DP 1 chiều (bài 177 House Robber; bài 182 Coin Change)</td></tr>
+    <tr><td>Skills learned</td><td>Subset-sum DP; 0/1 knapsack boolean array; Backward loop invariant; State compression 1D</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ nums.length ≤ 200, 1 ≤ nums[i] ≤ 100 — mọi phần tử đều dương). <strong>Output:</strong> boolean — true nếu chia được mảng thành hai tập con có tổng bằng nhau, false nếu không. <strong>Constraints:</strong> tổng tối đa 200 × 100 = 20 000, nên target = tổng/2 ≤ 10 000 — lời giải O(n × target) ≈ 2 × 10⁶ phép tính thoải mái qua judge; O(2ⁿ) thì không.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean canPartition(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (đề bài)</td><td>[1,5,11,5]</td><td>true</td></tr>
+      <tr><td>odd sum</td><td>[1,2,3,5]</td><td>false</td></tr>
+      <tr><td>single</td><td>[1]</td><td>false</td></tr>
+      <tr><td>two equal</td><td>[1,1]</td><td>true</td></tr>
+      <tr><td>impossible</td><td>[1,2,5]</td><td>false</td></tr>
+      <tr><td>boundary</td><td>200 phần tử, mỗi phần tử 100</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng số nguyên <em>dương</em> <code>nums</code>, hãy xác định xem có thể <strong>phân hoạch</strong> (partition) mảng thành đúng hai tập con — mọi phần tử đều được đưa vào đúng một trong hai tập, không thừa không thiếu — sao cho <strong>tổng của hai tập bằng nhau</strong> hay không. Trả về <code>true</code> nếu được, <code>false</code> nếu không. Bạn không cần liệt kê hai tập, chỉ cần trả về đúng/sai.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums, 1 ≤ n ≤ 200, mỗi phần tử 1 ≤ nums[i] ≤ 100 (lưu ý: không có số 0, không có số âm — tính chất này được dùng ở chỗ optimize).</li>
+    <li><strong>Output:</strong> boolean; không sửa mảng gốc.</li>
+    <li><strong>Constraints:</strong> tổng ≤ 20 000 → target = tổng/2 ≤ 10 000. Đây là "ân huệ" lớn: không gian trạng thái theo tổng rất bé, cho phép O(n × target).</li>
+    <li><strong>Edge cases:</strong> n = 1 (một tập sẽ rỗng với tổng 0, tập còn lại tổng nums[0] ≥ 1 → hai tổng không thể bằng nhau → luôn false); toàn bộ phần tử bằng nhau (vd 4 phần tử 1 → true vì 2+2); tổng lẻ (→ false ngay, xem dưới); một phần tử lớn hơn tổng của tất cả phần tử còn lại (nó không bao giờ được chọn vào nửa nào vì vượt target).</li>
+    <li><strong>Điều khiến bài khó:</strong> đề trông như bài tổ hợp "thử mọi cách chia hai tập" — tức 2ⁿ cách gán mỗi phần tử vào tập A hoặc tập B. Cái khó là nhận ra: (1) bài này <em>thực chất</em> là bài "tồn tại tập con có tổng bằng tổng/2" — một biến thể của 0/1 knapsack; (2) làm sao để mỗi phần tử chỉ dùng đúng một lần khi cập nhật dp — chi tiết khiến 90% người viết sai.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,5,11,5] → tổng = 22 (chẵn), target = 11. Tập {1,5,5} có tổng 11, phần bù {11} cũng 11 → <strong>true</strong>. Ngược lại nums = [1,2,3,5] → tổng = 11 (lẻ) → hai nửa bằng nhau phải cùng bằng 5.5 là số nguyên không tồn tại → <strong>false</strong> ngay, không cần DP.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu hai nửa có tổng <em>bằng nhau</em> thì tổng toàn bộ mảng phải thỏa tính chất gì? Bạn đã kiểm tra tính chất đó trước khi làm bất cứ việc gì phức tạp hơn chưa — và nếu không kiểm tra thì cái giá phải trả là gì?</li>
+    <li>Giả sử tổng đã chẵn, target = tổng/2. "Chia mảng thành hai nửa bằng nhau" lúc đó còn tương đương với câu hỏi nào về <strong>tập con</strong>? (Gợi ý: nửa kia là phần bù — nó tự động đúng nếu nửa này đúng.)</li>
+    <li>Bạn đã gặp bài "tổng của subset bằng target" ở đâu rồi (vd Coin Change #322)? Hai bài khác nhau ở điểm nào về quy tắc <em>sử dụng</em> mỗi phần tử?</li>
+    <li>n ≤ 200 nhưng tổng ≤ 20 000: số tổ hợp chọn/không chọn là 2²⁰⁰, nhưng số "tổng khác nhau có thể gặp" tối đa chỉ bằng bao nhiêu? Bạn có thể đếm <em>tổng</em> thay vì đếm <em>tổng hợp</em> không?</li>
+    <li>Nếu ghi <code>dp[s]</code> = "đã tạo được tổng s chưa", khi thêm một phần tử x mới bạn phải cập nhật những ô nào — và theo thứ tự nào để x không bị dùng hai lần trong cùng một tập con?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "chia thành hai tập <em>bằng nhau</em>" / "tồn tại tập con tổng bằng X" + constraints cho thấy tổng nhỏ (≤ 20 000) dù n có thể tới 200 → <strong>Dynamic Programming theo tổng</strong> (subset sum / 0/1 knapsack boolean). Dấu hiệu nhận biết "0/1" chứ không phải "unbounded": mỗi phần tử của mảng là <em>một vật phẩm duy nhất</em> — bạn đưa nó vào tập A hay tập B, không thể dùng hai lần.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hai nửa có tổng bằng nhau thì tổng cả mảng = 2 × tổng mỗi nửa — tức tổng phải <strong>chia hết cho 2</strong>. Hãy bắt đầu bằng việc loại ngay những input không thỏa tính chất này; đó là một phép kiểm tra O(n) cứu bạn khỏi hàng loạt trường hợp.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khi tổng đã chẵn, đặt target = tổng/2. Bài "chia hai nửa bằng nhau" giờ chỉ còn: <strong>có tồn tại một tập con của nums có tổng bằng target không?</strong> (nếu có thì phần bù cũng đúng bằng target). Đây chính là dạng subset-sum — nhưng mỗi phần tử chỉ dùng được tối đa MỘT lần, khác với Coin Change ở chỗ đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng mảng boolean <code>dp[0..target]</code>: dp[0] = true, còn lại false. Với mỗi số x: cập nhật <code>dp[s] = dp[s] || dp[s−x]</code> cho s chạy từ target <strong>xuống</strong> x. Thứ tự duyệt ngược là then chốt — tại sao duyệt xuôi sẽ làm x bị "nhân bản" vô hạn? (Xem ngay phần Find the Optimization nếu bạn muốn suy nghĩ thêm.)</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát thẳng từ định nghĩa của "phân hoạch": với mỗi phần tử, bạn có đúng hai lựa chọn — đưa nó vào tập A, hoặc vào tập B. Hai tập bằng nhau ⇔ tập A có tổng = tổng/2 (khi tổng chẵn). Vậy chỉ cần thử <em>mọi</em> tập con, xem tập nào có tổng bằng target. Đây là lời giải đúng theo định nghĩa, không cần phát minh gì.</p>
+  <p><strong>Các bước:</strong> (1) tính tổng — nếu lẻ thì trả false ngay; (2) target = tổng/2; (3) đệ quy dfs(idx, cur): tại vị trí idx đang có tổng cur của tập đang xây; (4) nếu cur = target → trả true; (5) nếu idx hết mảng hoặc cur &gt; target → trả false (cắt nhánh: mọi phần tử đều dương nên cur chỉ tăng, vượt rồi không thể quay lại); (6) nhánh "không chọn nums[idx]" và nhánh "chọn nums[idx]".</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  total = sum(nums)
+  if total is odd: return false
+  target = total / 2
+  return DFS(0, 0)
+
+DFS(idx, cur):
+  if cur == target: return true
+  if idx == n or cur &gt; target: return false
+  if DFS(idx+1, cur): return true          # không chọn nums[idx]
+  return DFS(idx+1, cur + nums[idx])       # chọn nums[idx]</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        // Hai nửa bằng nhau ⇒ tổng cả mảng phải chẵn — chặn từ đầu
+        if (total % 2 != 0) {
+            return false;
+        }
+        return dfs(nums, 0, 0, total / 2);
+    }
+
+    // Thử mọi cách chọn tập con: tại chỉ số idx, tập đang xây có tổng cur.
+    private boolean dfs(int[] nums, int idx, int cur, int target) {
+        if (cur == target) {
+            return true; // đủ tổng — không cần xem các phần tử còn lại
+        }
+        // Mọi phần tử đều dương nên cur chỉ tăng: vượt target thì bỏ nhánh ngay
+        if (idx == nums.length || cur &gt; target) {
+            return false;
+        }
+        // Nhánh 1: không chọn nums[idx] — giữ nguyên cur
+        if (dfs(nums, idx + 1, cur, target)) {
+            return true;
+        }
+        // Nhánh 2: chọn nums[idx] — cộng thêm vào tập
+        return dfs(nums, idx + 1, cur + nums[idx], target);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,5,11,5], target = 11:</p>
+  <ul>
+    <li>Đường dẫn tìm thấy (một trong nhiều): dfs(0,0) → chọn 1 → dfs(1,1) → chọn 5 → dfs(2,6) → <em>không</em> chọn 11 → dfs(3,6) → chọn 5 → dfs(4,11) → cur = 11 = target → <strong>true</strong> (tập {1,5,5}).</li>
+    <li>Đường bị cắt: dfs(2,6) mà chọn 11 → cur = 17 &gt; 11 → false ngay tại đây, không cần xuống các nhánh con (đó là điểm "cắt nhánh" duy nhất của brute).</li>
+    <li>Nếu mọi đường đều chết ở idx = n: trả false. nums = [1,2,5]: các tập con cho tổng 1,2,3,5,6,7,8 — không có 4 → false.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(2ⁿ) — mỗi phần tử có 2 nhánh chọn/không chọn, cây quyết định 2ⁿ lá; việc cắt nhánh cur &gt; target chỉ giúp ở các nhánh cận biên, không thay đổi thứ bậc. Với n = 200 theo constraints thì 2²⁰⁰ ≈ 1.6 × 10⁶⁰ phép thử — không tưởng. <strong>Space:</strong> O(n) cho chiều sâu stack đệ quy.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, ngắn, dễ kiểm chứng với n nhỏ, không cần nhận ra insight nào. <strong>Nhược điểm:</strong> không bao giờ chạy xong với n = 200; đồng thời nó đang "quên" rằng rất nhiều nhánh khác nhau lại đi qua cùng một trạng thái (idx, cur) — chính chỗ quên đó là mỏ vàng để tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute sinh 2ⁿ đường đi, nhưng "bộ nhớ thật" mà nó thao tác chỉ là cặp (idx, cur): idx ∈ [0..n], cur ∈ [0..target]. Với constraints của đề, số trạng thái khác nhau nhiều nhất = (n+1) × (target+1) ≈ 201 × 10 001 ≈ 2 × 10⁶ — <em>nhỏ gấp 10⁵⁴ lần</em> so với 2²⁰⁰. Nghĩa là cây đệ quy đang tính lại cùng một (idx, cur) hàng tỷ lần ở các nhánh khác nhau: đây chính là <em>overlapping subproblems</em> kinh điển.</p>
+  <p><strong>Phép tính lặp lại → lưu trung gian:</strong> với nums = [1,2,1,2] (có giá trị trùng), rất nhiều cách chọn khác nhau cùng đến (idx=4, cur=3): chọn {0,1}, chọn {1,2}, chọn {2,3}… — mỗi lần DFS gặp lại (4,3) là một lần tính thừa. Thêm <code>memo[idx][cur]</code> → mỗi trạng thái tính đúng 1 lần, mỗi lần O(1) ⇒ top-down DP: time O(n × target), space O(n × target).</p>
+  <p><strong>Chuỗi suy luận liên tục xuống optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Bỏ chiều idx khỏi mảng:</strong> trong top-down, dp theo tổng chỉ cần biết "trạng thái của các phần tử <em>đã xem qua</em>". Vậy thay vì memo theo cả idx, hãy <em>duyệt</em> các phần tử từ trái sang phải — vòng lặp <code>for (x : nums)</code> chính là chiều idx. Mỗi lượt "thêm một phần tử", ta cập nhật một mảng boolean <code>dp[0..target]</code> → space còn O(target) thay vì O(n × target).</li>
+    <li><strong>Công thức cập nhật một lượt:</strong> thêm phần tử x, tập con mới có thể hoặc không chứa x. Với mọi s ≥ x: <code>dp[s] mới = dp[s] cũ (không chứa x) OR dp[s−x] cũ (chứa x)</code>. Với s &lt; x: giữ nguyên (x không đủ lớn). Đây là transition của 0/1 knapsack — giống Coin Change #322 ở hình thức, khác ở việc <em>giá trị cũ</em> nghĩa là gì.</li>
+    <li><strong>Thứ tự duyệt — điểm then chốt nhất:</strong> công thức trên cần dp[s−x] là giá trị <em>trước khi</em> thêm x. Nếu duyệt s tăng dần (x → target) thì tại thời điểm xử lý s, dp[s−x] đã bị ghi trong <em>cùng lượt</em> này — tức nó đã "chứa x" → phép OR sẽ dùng x lần thứ hai, rồi thứ ba… Bài 0/1 biến thành unbounded (mỗi phần tử dùng vô hạn lần) và kết quả sai. Duyệt <strong>giảm dần</strong> (target → x): mọi ô &lt; s chưa được đụng tới trong lượt này → dp[s−x] vẫn là "bản cũ" → mỗi x dùng tối đa đúng một lần.</li>
+    <li><strong>Khởi tạo &amp; điểm xuất phát:</strong> <code>dp[0] = true</code> (tập rỗng luôn có tổng 0 — "hạt giống" để dp[x] |= dp[0] bật lên); mọi ô còn lại false.</li>
+    <li><strong>Đáp án:</strong> sau khi đã "thử" hết n phần tử, <code>dp[target] = true</code> ⇔ tồn tại tập con tổng target ⇔ chia được hai nửa bằng nhau (khi tổng chẵn). Early-return được: dp[target] bật lên ở đâu thì dừng ngay.</li>
+  </ol>
+  <p><strong>Invariant của toàn bộ chuỗi:</strong> sau khi xử lý xong k phần tử đầu tiên, <code>dp[s] = true</code> đúng khi và chỉ khi tồn tại tập con của nums[0..k−1] có tổng s. Base k = 0: chỉ tập rỗng (tổng 0) — đúng. Mỗi bước thêm một phần tử chỉ mở rộng tập con bằng cách "có hoặc không thêm x" — bảo toàn invariant. Đây là thứ được chứng minh chính xác ở mục Correctness Proof.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> biến "chia hai nửa bằng nhau" thành bài subset-sum với target = tổng/2, rồi giải bằng DP boolean 1 chiều: <code>dp[s]</code> = "đã tạo được tổng s chưa", cập nhật mỗi phần tử một lượt với vòng s <em>giảm dần</em>.</p>
+  <p><strong>Key Observation:</strong> (1) tổng lẻ → false ngay, không cần DP; (2) nửa kia là phần bù nên chỉ cần tìm MỘT tập con tổng target; (3) duyệt dp từ target xuống x giữ cho dp[s−x] luôn là giá trị trước khi thêm x → mỗi phần tử dùng đúng 1 lần (0/1, không phải unbounded).</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  total = sum(nums)
+  if total is odd: return false
+  target = total / 2
+  dp = boolean[target+1]; dp[0] = true
+  for x in nums:
+    for s = target down to x:          # GIẢM DẪN — giữ dp[s-x] là bản cũ
+      if dp[s-x]: dp[s] = true
+    if dp[target]: return true          # đủ rồi, khỏi xét tiếp
+  return dp[target]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = 0;
+        for (int x : nums) {
+            total += x;
+        }
+        // Hai nửa bằng nhau ⇒ tổng phải chẵn. Bỏ bước này sẽ ra đáp án SAI
+        // với input tổng lẻ (vd [1,2,3,5]: chia nguyên 11/2 = 5, {2,3} tổng 5).
+        if (total % 2 != 0) {
+            return false;
+        }
+        int target = total / 2;
+
+        // dp[s] = true khi tồn tại tập con của các phần tử ĐÃ XỬ LÝ có tổng đúng s
+        boolean[] dp = new boolean[target + 1];
+        dp[0] = true; // tập rỗng luôn có tổng 0 — điểm xuất phát của mọi trạng thái
+
+        for (int x : nums) {
+            // Duyệt NGƯỢC từ target xuống x: tại ô s, dp[s-x] (nhỏ hơn s)
+            // chưa bị ghi trong lượt này nên vẫn là giá trị TRƯỚC khi thêm x —
+            // nhờ đó mỗi phần tử x tối đa dùng một lần cho mỗi tập con (0/1 knapsack).
+            for (int s = target; s &gt;= x; s--) {
+                if (dp[s - x]) {
+                    dp[s] = true;
+                }
+            }
+            // Early exit: đã tạo được target thì không cần xét phần tử nào nữa
+            if (dp[target]) {
+                return true;
+            }
+        }
+        // dp[target] bật ⇔ tồn tại tập con tổng target ⇔ chia được đều
+        return dp[target];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,5,11,5], target = 11 (ô True viết T):</p>
+  <ul>
+    <li>Khởi tạo: dp[0]=T, còn lại F.</li>
+    <li>x = 1: s=11→1, chỉ dp[1] |= dp[0] ⇒ T. dp = {0,1}.</li>
+    <li>x = 5: dp[6] |= dp[1] ⇒ T; dp[5] |= dp[0] ⇒ T. dp = {0,1,5,6}.</li>
+    <li>x = 11: s chạy đúng 1 lần (s = 11), dp[11] |= dp[0] ⇒ T (tập {11} đủ target!). dp = {0,1,5,6,11} — dp[target] đã bật → <strong>early return true</strong> ngay tại đây; phần tử 5 cuối cùng không cần xét nữa.</li>
+    <li>Kiểm chứng: tập {11} có tổng 11 → hai nửa {11} | {1,5,5} hợp lệ ✓. DP dừng sớm nên không cần tự tạo {1,5,5} — chỉ cần MỘT tập con đúng là đủ, nửa kia là phần bù tự động bằng target.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> n = 1 → tổng = nums[0] ≥ 1; nếu nums[0] chẵn thì target = nums[0]/2 &lt; nums[0] → vòng trong không chạy (s ≥ x không thỏa), dp[target] = false ✓; tổng lẻ → false sớm; phần tử &gt; target (vd [9,1,2,4]: tổng 16, target 8, 9 &gt; 8) → vòng <code>s &gt;= x</code> không chạy với x=9, an toàn tuyệt đối (9 không bao giờ được phép vào tập vì vượt target); toàn phần tử bằng nhau ([1,1,1,1] → target 2 → {1,1} mỗi bên → true).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: bảng <code>dp[0..11]</code> tiến hóa qua từng phần tử với nums = [1,5,11,5], target = 11. Mỗi dòng là trạng thái dp <em>sau khi</em> "thử" thêm một phần tử; ô xanh = tạo được tổng đó.</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bảng dp tiến hóa qua từng phần tử với nums 1,5,11,5 target 11">
+    <!-- Tiêu đề cột: tổng s -->
+    <g font-family="monospace" font-size="12" fill="currentColor">
+      <text x="124" y="22" text-anchor="end" font-weight="bold">s →</text>
+      <text x="149" y="22" text-anchor="middle">0</text>
+      <text x="189" y="22" text-anchor="middle">1</text>
+      <text x="229" y="22" text-anchor="middle">2</text>
+      <text x="269" y="22" text-anchor="middle">3</text>
+      <text x="309" y="22" text-anchor="middle">4</text>
+      <text x="349" y="22" text-anchor="middle">5</text>
+      <text x="389" y="22" text-anchor="middle">6</text>
+      <text x="429" y="22" text-anchor="middle">7</text>
+      <text x="469" y="22" text-anchor="middle">8</text>
+      <text x="509" y="22" text-anchor="middle">9</text>
+      <text x="549" y="22" text-anchor="middle">10</text>
+      <text x="589" y="22" text-anchor="middle">11</text>
+    </g>
+    <!-- Hàng 0: dp khởi tạo -->
+    <g font-family="monospace" font-size="11">
+      <text x="120" y="51" text-anchor="end" fill="currentColor" font-size="12">dp khởi tạo</text>
+      <rect x="130" y="34" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="149" y="51" text-anchor="middle" fill="#fff">1</text>
+      <rect x="170" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="189" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="210" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="229" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="250" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="269" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="290" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="309" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="330" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="349" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="370" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="389" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="410" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="429" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="450" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="469" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="490" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="509" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="530" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="549" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="570" y="34" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="589" y="51" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+    </g>
+    <!-- Hàng 1: +x=1 -->
+    <g font-family="monospace" font-size="11">
+      <text x="120" y="87" text-anchor="end" fill="currentColor" font-size="12">+ x = 1</text>
+      <rect x="130" y="70" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="149" y="87" text-anchor="middle" fill="#fff">1</text>
+      <rect x="170" y="70" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="189" y="87" text-anchor="middle" fill="#fff">1</text>
+      <rect x="210" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="229" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="250" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="269" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="290" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="309" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="330" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="349" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="370" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="389" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="410" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="429" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="450" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="469" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="490" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="509" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="530" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="549" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="570" y="70" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="589" y="87" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+    </g>
+    <!-- Hàng 2: +x=5 -->
+    <g font-family="monospace" font-size="11">
+      <text x="120" y="123" text-anchor="end" fill="currentColor" font-size="12">+ x = 5</text>
+      <rect x="130" y="106" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="149" y="123" text-anchor="middle" fill="#fff">1</text>
+      <rect x="170" y="106" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="189" y="123" text-anchor="middle" fill="#fff">1</text>
+      <rect x="210" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="229" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="250" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="269" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="290" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="309" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="330" y="106" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="349" y="123" text-anchor="middle" fill="#fff">1</text>
+      <rect x="370" y="106" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="389" y="123" text-anchor="middle" fill="#fff">1</text>
+      <rect x="410" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="429" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="450" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="469" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="490" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="509" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="530" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="549" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="570" y="106" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="589" y="123" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+    </g>
+    <!-- Hàng 3: +x=11 -->
+    <g font-family="monospace" font-size="11">
+      <text x="120" y="159" text-anchor="end" fill="currentColor" font-size="12">+ x = 11</text>
+      <rect x="130" y="142" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="149" y="159" text-anchor="middle" fill="#fff">1</text>
+      <rect x="170" y="142" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="189" y="159" text-anchor="middle" fill="#fff">1</text>
+      <rect x="210" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="229" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="250" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="269" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="290" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="309" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="330" y="142" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="349" y="159" text-anchor="middle" fill="#fff">1</text>
+      <rect x="370" y="142" width="38" height="26" rx="4" fill="#22c55e" opacity="0.85"/><text x="389" y="159" text-anchor="middle" fill="#fff">1</text>
+      <rect x="410" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="429" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="450" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="469" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="490" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="509" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="530" y="142" width="38" height="26" rx="4" fill="currentColor" opacity="0.08"/><text x="549" y="159" text-anchor="middle" fill="currentColor" opacity="0.5">0</text>
+      <rect x="570" y="142" width="38" height="26" rx="4" fill="#22c55e" opacity="0.9" stroke="#4f8cff" stroke-width="3"/><text x="589" y="159" text-anchor="middle" fill="#fff">1</text>
+    </g>
+    <!-- Chú thích -->
+    <g font-family="sans-serif" font-size="12" fill="currentColor">
+      <text x="130" y="230">Mỗi dòng = dp sau khi "thử" thêm một phần tử; ô xanh = tạo được tổng đó.</text>
+      <text x="130" y="250">Với mỗi x, vòng s chạy từ 11 xuống x (hướng ↓): dp[s−x] chưa bị ghi đè → x dùng tối đa 1 lần.</text>
+      <text x="130" y="270" fill="#4f8cff" font-weight="bold">Dòng cuối (+x = 11): dp[11] = 1 → early return true (tập {11} đủ tổng 11).</text>
+    </g>
+  </svg>
+  <p><strong>Cách đọc:</strong> theo dõi cột s=11 — nó chỉ "bật" ở dòng +x = 11 khi x=11 được xét (dp[11] |= dp[0]); việc bật sớm như vậy khiến hàm early-return ngay tại đây. Nếu bạn duyệt s tăng dần thay vì giảm, ngay dòng "+x=1" đã bật luôn dp[1..11] (dp[2] |= dp[1] dùng lại con số 1 vừa ghi) — bảng sẽ "đỏ" sai ngay từ đầu, và đó chính là lỗi thường gặp số 2 ở mục Common Mistakes.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n × target) với target = tổng/2:</strong> vòng ngoài chạy n phần tử; mỗi phần tử vòng trong chạy target − x + 1 ≤ target bước, mỗi bước O(1) (một phép so sánh + có thể một phép gán). Tối đa 200 × 10 000 = 2 × 10⁶ phép tính — thoáng qua judge. Đây là O(n × sum/2), KHÔNG phải O(n × sum) trọn vẹn vì duyệt tới x là dừng (ô s &lt; x giữ nguyên). Không thể tốt hơn về tổng quát vì mỗi phần tử phải được "xem" ít nhất một lần.</li>
+    <li><strong>Space — O(target) auxiliary:</strong> chỉ một mảng boolean[target+1] (≤ 10 001 phần tử ≈ 10 KB) cộng vài biến tổng; không đệ quy, không mảng 2 chiều. Đây là "state compression": từ memo[n][target] (top-down) xuống 1 chiều bằng cách nhận ra dp cũ chỉ cần để đọc, không cần giữ song song.</li>
+    <li><strong>Best/Average/Worst:</strong> cùng O(n × target) — vòng trong luôn quét đủ range s ≥ x, không có nhánh sớm thoát trung bình đáng kể (early-return dp[target] chỉ giúp khi gặp nghiệm sớm).</li>
+    <li><strong>So với brute O(2ⁿ):</strong> với n = 200, 2²⁰⁰ ≈ 1.6 × 10⁶⁰ phép thử — không tưởng; O(n × target) ≤ 2 × 10⁶ — chạy trong vài mili giây. Khoảng cách khổng lồ này đến từ hai việc: (1) ghi nhớ trạng thái theo tổng thay vì đếm tổ hợp; (2) gộp chiều idx vào vòng lặp duyệt phần tử.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy mọi tập con)</th><th>Optimized (1-D boolean DP)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ) — tính lại (idx, cur) trùng lặp</td><td>O(n × target) — mỗi (phần tử, tổng) xử lý 1 lần</td></tr>
+    <tr><td>Space</td><td>O(n) stack đệ quy</td><td>O(target) — mảng dp 1 chiều (≤ 10 001 ô)</td></tr>
+    <tr><td>Cấu trúc</td><td>quét cây quyết định 2 nhánh/phần tử</td><td>n lượt "thêm vật phẩm", mỗi lượt cập nhật dp</td></tr>
+    <tr><td>Thứ tự cập nhật dp</td><td>không có dp</td><td>s giảm dần (target → x) — đảm bảo mỗi x dùng tối đa 1 lần</td></tr>
+    <tr><td>n = 200 (constraints)</td><td>2²⁰⁰ ≈ 10⁶⁰ phép thử — không bao giờ xong</td><td>≤ 2 × 10⁶ phép tính, tức thì</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Phương pháp phù hợp: <strong>Loop Invariant + Induction trên số phần tử đã xử lý</strong> — vì lời giải là vòng lặp lồng nhau (lặp phần tử × lặp tổng) và ý nghĩa của dp chỉ được định nghĩa "sau khi đã thêm k phần tử".</p>
+  <p><strong>Định nghĩa:</strong> Gọi dp_k[s] là giá trị dp[s] sau khi đã xử lý xong k phần tử đầu tiên (nums[0..k−1]). Cần chứng minh:</p>
+  <p><strong>Khẳng định (Claim):</strong> với mọi k ∈ [0..n] và mọi s ∈ [0..target]: dp_k[s] = true ⇔ tồn tại tập con của nums[0..k−1] có tổng đúng s. (Với k = 0: tập con duy nhất là rỗng, tổng 0.)</p>
+  <ul>
+    <li><strong>Khởi tạo (k = 0):</strong> trước vòng lặp, dp[0] = true (tập rỗng tổng 0 — đúng) và mọi dp[s &gt; 0] = false (chưa có phần tử nào để tạo tổng dương — đúng, vì mọi nums[i] &gt; 0). Claim đúng với k = 0.</li>
+    <li><strong>Bước lặp / Bảo toàn:</strong> giả sử Claim đúng với k (dp đúng phản ánh nums[0..k−1]). Thêm x = nums[k]. Trong vòng s = target xuống x:
+      <ul>
+        <li>Đối với s &lt; x: dp[s] không bị gán — giữ nguyên giá trị dp_k[s] = "tập con của k phần tử đầu tổng s" = "tập con của k+1 phần tử đầu tổng s không chứa x" — đúng, vì mọi tập con của nums[0..k] có tổng s &lt; x đều không thể chứa x (x &gt; 0).</li>
+        <li>Đối với s ≥ x: tại thời điểm xử lý ô s, các ô &gt; s đã bị ghi trong lượt này nhưng các ô ≤ s thì chưa (duyệt giảm dần) → dp[s−x] vẫn mang giá trị dp_k[s−x] (Claim giả định). Gán <code>dp[s] = dp[s] || dp[s−x]</code> cho kết quả:
+          <ul>
+            <li>dp[s] cũ = tồn tại tập con T ⊆ nums[0..k−1] với tổng s (không chứa x) — vẫn là tập con hợp lệ của nums[0..k].</li>
+            <li>dp[s−x] cũ = tồn tại T' ⊆ nums[0..k−1] với tổng s−x → T' ∪ {x} ⊆ nums[0..k] có tổng s và <em>có</em> chứa x.</li>
+          </ul>
+          Hai trường hợp loại trừ nhau theo việc x ∈ tập hay không, và phủ kín mọi tập con của nums[0..k] có tổng s (tập hoặc chứa x, hoặc không) — không sót, không trùng. Vậy dp_{k+1}[s] đúng cho mọi s ≥ x.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> áp Claim với k = n: dp_n[target] = true ⇔ tồn tại tập con của toàn bộ nums có tổng target = tổng/2. Khi tổng chẵn, tồn tại tập con T tổng = tổng/2 ⇒ phần bù nums\T cũng tổng = tổng/2 ⇒ phân hoạch hợp lệ; ngược lại, phân hoạch hợp lệ nào cũng cho một nửa là tập con tổng target. Vậy hàm trả dp[target] đúng chính xác với đề bài. (Trường hợp tổng lẻ đã bị loại trước đó — và là cần thiết, xem Mistakes #1.) □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra tổng chẵn — và đây KHÔNG chỉ là tối ưu:</strong> nếu bỏ bước <code>total % 2 != 0 → return false</code> rồi vẫn chạy dp với target = chia nguyên total/2, bạn sẽ trả <code>true</code> SAI. Chứng minh sống: nums = [1,2,3,5] (tổng 11, lẻ) → target = 5, tập {2,3} có tổng 5 → dp[5] = true → hàm trả true, trong khi 11 không thể chia hai số nguyên bằng nhau. Hai nửa bằng nhau ⇒ tổng = 2 × mỗi nửa phải chẵn — đây là mệnh đề bắt buộc, không phải early-return cho vui.</li>
+    <li><strong>Duyệt dp TĂNG DẪN (s = x → target):</strong> khi đó tại ô s, dp[s−x] đã bị ghi trong cùng lượt với x → "tập con dùng x" lại được cộng thêm x lần nữa → mỗi phần tử dùng vô hạn lần (bài 0/1 biến thành unbounded knapsack) và kết quả là <code>true</code> sai. Chứng minh sống: nums = [1,4,5,6] (tổng 16, target 8 — thực tế không tập con nào tổng 8: các tổng khả thi 1,4,5,6,5,6,7,9,10,11,10,11,12,15,16). Với duyệt tăng dần, ngay lượt x=1: dp[1] |= dp[0] → true, dp[2] |= dp[1] (vừa ghi!) → true, … lan dp[1..8] toàn true → trả true sai. Duyệt giảm dần thì dp[s−x] luôn là bản trước lượt x — an toàn.</li>
+    <li><strong>Quên dp[0] = true:</strong> dp[0] là "hạt giống": mọi lần bật dp[x] |= dp[0] đều nhờ nó. Nếu khởi tạo toàn false, dp[x] không bao giờ được bật từ nhánh "chỉ chọn một mình x", nhiều trạng thái chết oan. Ví dụ [1,1]: không dp[0]=true thì dp[1] không bao giờ true → trả false sai (đúng phải true).</li>
+    <li><strong>Sai kích thước mảng dp:</strong> khai <code>boolean[n]</code> (theo số phần tử) thay vì <code>boolean[target+1]</code> (theo tổng). Với [1,5,11,5]: n = 4 nhưng target = 11 → dp[5], dp[6], dp[11] đều vượt phạm vi → ArrayIndexOutOfBoundsException. Ngay cả khi n may mắn ≥ target+1 (vd 200 phần tử bằng 1: n = 200, target = 100) code có thể chạy được — nhưng đó là trùng hợp, không phải đúng; chỉ cần một input khác là vỡ. Luôn nhớ: chiều của dp là TỔNG, không phải n.</li>
+    <li><strong>Viết vòng trong <code>s &gt; x</code> thay vì <code>s &gt;= x</code> (off-by-one):</strong> bỏ qua ô s = x, tức không bao giờ xét "tập con chỉ chứa đúng một mình x" qua dp[x] |= dp[0]. Với [1,1] (target 1): x=1 mà vòng chạy s &gt; 1 thì không chạy lần nào → dp[1] vẫn false → trả false sai. Tương tự [11,5,5,1]: nếu thiếu ô s = 11 với x = 11 thì mất cơ hội bật dp[11] sớm. Luôn dùng <code>&gt;= x</code> — "s bắt đầu đúng bằng x".</li>
+    <li><strong>Dùng đệ quy brute không memo rồi đem submit, hoặc memo sai kiểu:</strong> đúng về logic nhưng TLE với n = 200. Một biến thể hay gặp: memo bằng <code>HashSet&lt;String&gt;</code> kiểu "1,5" để lưu bộ chọn — vừa chậm (tạo chuỗi mỗi lần), vừa sai (thay đổi thứ tự cho cùng tập {1,5} = {5,1} thành hai khóa khác nhau, mất phần lớn tác dụng ghi nhớ). Ghi nhớ đúng phải theo (idx, cur) hoặc (chỉ theo cur qua dp 1 chiều).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,5,11,5]</td><td>true</td><td>{1,5,5} vs {11}</td></tr>
+    <tr><td>Normal (odd sum)</td><td>[1,2,3,5]</td><td>false</td><td>tổng 11 lẻ — bẫy quên check chẵn</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>false</td><td>n = 1, tổng lẻ — không thể thành 2 tập</td></tr>
+    <tr><td>Two elements</td><td>[1,1]</td><td>true</td><td>hai nửa = {1} và {1}</td></tr>
+    <tr><td>Two elements unequal</td><td>[2,4]</td><td>false</td><td>tổng 6 chẵn nhưng target 3 không tạo được</td></tr>
+    <tr><td>Duplicates</td><td>[2,2,1,1]</td><td>true</td><td>{2,1} và {2,1}</td></tr>
+    <tr><td>Impossible (even sum)</td><td>[1,2,5]</td><td>false</td><td>tổng 8, target 4 — không tập con nào bằng 4</td></tr>
+    <tr><td>Element &gt; target</td><td>[9,1,2,4]</td><td>false</td><td>9 &gt; target 8 — vòng trong không chạy với x=9</td></tr>
+    <tr><td>Large input (true)</td><td>200 phần tử, mỗi phần tử 1</td><td>true</td><td>tổng 200, target 100 = 100 con số 1</td></tr>
+    <tr><td>Boundary max</td><td>200 phần tử, mỗi phần tử 100</td><td>true</td><td>n và nums[i] đều max: target 10000 = 100 phần tử</td></tr>
+    <tr><td>Large input (false)</td><td>199 phần tử 3 + 1 phần tử 1</td><td>false</td><td>tổng 598 chẵn, target 299 không phải 3a hoặc 3a+1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.canPartition(new int[]{1, 5, 11, 5}), true, "lc-example");
+        check(s.canPartition(new int[]{1, 2, 3, 5}), false, "odd-sum");
+        check(s.canPartition(new int[]{1}), false, "single");
+        check(s.canPartition(new int[]{1, 1}), true, "two-equal");
+        check(s.canPartition(new int[]{2, 4}), false, "two-unequal");
+        check(s.canPartition(new int[]{2, 2, 1, 1}), true, "duplicates");
+        check(s.canPartition(new int[]{1, 2, 5}), false, "impossible-even");
+        check(s.canPartition(new int[]{9, 1, 2, 4}), false, "elem-gt-target");
+        check(s.canPartition(new int[]{3, 3, 3, 4, 5}), true, "three-threes");
+        check(s.canPartition(new int[]{1, 2, 3, 4}), true, "consecutive");
+
+        // Boundary: n = 200 và nums[i] = 100 cùng lúc — target = 10000
+        int[] maxAll = new int[200];
+        java.util.Arrays.fill(maxAll, 100);
+        check(s.canPartition(maxAll), true, "max-n-max-val");
+
+        // Large true: 200 phần tử bằng 1 — cần đúng 100 con số 1 mỗi bên
+        int[] ones = new int[200];
+        java.util.Arrays.fill(ones, 1);
+        check(s.canPartition(ones), true, "all-ones");
+
+        // Large false: 199 phần tử 3 + 1 phần tử 1 → tổng 598, target 299
+        // mọi tổng tạo được dạng 3a hoặc 3a+1 → 299 (= 3×99+2) không thể
+        int[] oddMix = new int[200];
+        java.util.Arrays.fill(oddMix, 3);
+        oddMix[199] = 1;
+        check(s.canPartition(oddMix), false, "large-false");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài yêu cầu ĐẾM số tập con có tổng bằng target (không chỉ tồn tại)?</strong> — Hướng suy nghĩ: dp đổi từ boolean sang số (dp[s] = số cách tạo tổng s); mỗi phần tử cần cộng thế nào để không đếm trùng thứ tự? Bạn có chắc điều hướng duyệt s (tăng/giảm) không còn quan trọng nữa không — tại sao?</li>
+    <li><strong>Nếu mỗi phần tử dùng được VÔ HẠN lần (bài Coin Change #322)?</strong> — Hướng: công thức dp[s] = dp[s] || dp[s−x] gần như giữ nguyên, chỉ có một chi tiết duy nhất phải đổi. Hãy đối chiếu hai bài và chỉ ra chính xác chi tiết đó.</li>
+    <li><strong>Nếu yêu cầu chia mảng thành hai tập sao cho CHÊNH LỆCH tổng nhỏ nhất (thay vì bắt buộc bằng nhau)?</strong> — Hướng: mục tiêu giờ là tìm tổng tập con gần target nhất. dp boolean hiện tại trả về gì về mặt "tập con khả thi"? Bạn cần nâng cấp nó thành dạng gì để biết tập nào gần target nhất?</li>
+    <li><strong>Nếu nums có SỐ ÂM thì sao?</strong> — Hướng: tổng có thể âm và mọi phần tử không còn dương đồng nhất — mất hai tính chất mà lời giải đang dựa vào (cur đơn điệu tăng; chỉ số dp = tổng thuần). Kỹ thuật thường gặp là "shift index" bằng một offset: dp cần bao nhiêu ô, và phạm vi s còn là [0..target] không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "chia mảng thành hai tập bằng nhau" thuộc pattern nào?</div>
+    <div class="fc-back">Câu hỏi "tồn tại tập con tổng bằng X" + constraints cho thấy tổng nhỏ (≤ 20 000 dù n ≤ 200) → 1-D DP subset-sum (0/1 knapsack boolean). Bước zero: hai nửa bằng nhau ⇒ tổng chẵn, target = tổng/2.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao kiểm tra "tổng chẵn" không chỉ là tối ưu mà là BẮT BUỘC?</div>
+    <div class="fc-back">Vì nếu bỏ, chia nguyên tổng/2 có thể nhầm: [1,2,3,5] tổng 11 → target 5, tập {2,3} tổng 5 → dp[5]=true → trả true sai. Hai nửa bằng nhau luôn buộc tổng chẵn — mệnh đề này phải chứng trước, không được phó mặc cho dp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao vòng trong phải duyệt dp từ target GIẢM DẪN xuống x?</div>
+    <div class="fc-back">Để tại ô s, dp[s−x] vẫn là giá trị TRƯỚC khi thêm x (vì mọi ô &lt; s chưa được đụng) → mỗi phần tử dùng tối đa 1 lần (0/1 knapsack). Duyệt tăng dần sẽ dùng lại x trong cùng lượt → unbounded, kết quả true sai (vd [1,4,5,6] target 8).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của dp trong lời giải optimized?</div>
+    <div class="fc-back">Sau khi xử lý k phần tử đầu: dp[s] = true ⇔ tồn tại tập con của nums[0..k−1] có tổng s. Base: dp[0]=true (tập rỗng), còn lại false. Bước thêm x: dp[s] = dp[s] cũ OR dp[s−x] cũ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized và lý do từng mục?</div>
+    <div class="fc-back">Time O(n × target) — n phần tử × mỗi lượt quét ≤ target ô, O(1)/ô. Space O(target) — mảng boolean 1 chiều (≤ 10 001 ô); đã nén chiều idx vào vòng lặp duyệt phần tử.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,2,3,5], kết quả đúng là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì tồn tại tập con {2,3} có tổng 5</button>
+    <button type="button" class="quiz-option" data-opt="B">false — vì tổng 11 lẻ, không thể chia hai nửa bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">false — vì không có tập con nào</button>
+    <button type="button" class="quiz-option" data-opt="D">true — vì n = 4 là số chẵn</button>
+    <div class="quiz-explain">Hai nửa bằng nhau ⇒ tổng = 2 × mỗi nửa phải chẵn; 11 lẻ nên false ngay. Đáp án A đúng là cái bẫy: nếu quên kiểm tra chẵn rồi chạy dp với target = 11/2 = 5, {2,3} sẽ làm dp[5] = true và bạn trả true SAI. C sai vì {2,3} tồn tại; D vô lý — chẵn lẻ của n không liên quan.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. nums = [1,4,5,6] (tổng 16, target 8 — thực tế không có tập con nào tổng 8). Nếu duyệt vòng trong dp TĂNG DẪN từ x đến target, điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vẫn trả false — thứ tự duyệt không quan trọng với dp boolean</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả true sai — ngay lượt x=1, dp[1]|=dp[0] rồi dp[2]|=dp[1] (vừa ghi) làm lan dp[1..8] toàn true</button>
+    <button type="button" class="quiz-option" data-opt="C">Lỗi ArrayIndexOutOfBounds</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả false nhưng chậm gấp đôi</button>
+    <div class="quiz-explain">Duyệt tăng dần làm dp[s−x] đã bị ghi trong cùng lượt với x → x bị dùng lại nhiều lần (unbounded). Lượt x=1: dp[1]=true, dp[2]|=dp[1]=true, … dp[8]=true → trả true sai. C sai vì mọi chỉ số s đều trong [0..target]; A sai vì thứ tự chính là điểm quyết định 0/1 hay unbounded; D sai vì kết quả đã sai ngay. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Trong vòng <code>for (int s = target; s &gt;= x; s--)</code>, tại sao điều kiện phải là <code>&gt;= x</code> chứ không phải <code>&gt; x</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì dp[0] luôn true nên phải chạm mọi ô</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì cần xét đúng ô s = x: dp[x] |= dp[0] ghi nhận tập con "chỉ chứa một mình x"</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì dp[x] luôn false nên phải ghi đè</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì x luôn nhỏ hơn target</button>
+    <div class="quiz-explain">Với s = x: dp[x] |= dp[0] bật lên khi tập con {x} đạt target (vd [11,5,5,1]: x=11, target=11). Bỏ ô này (s &gt; x), [1,1] sẽ không bao giờ bật dp[1] → false sai. A nói đúng một phần (dp[0] là hạt giống) nhưng chưa nêu được vì sao phải chạm s=x; C vô nghĩa; D sai vì x có thể &gt; target (lúc đó vòng không chạy — vẫn an toàn). Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Câu nào ĐÚNG về complexity của lời giải optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(2ⁿ), Space O(n) — vẫn là brute force có memo</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n × target), Space O(target) với target = tổng/2</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n × target), Space O(n × target) — cần dp 2 chiều</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n²), Space O(1)</button>
+    <div class="quiz-explain">n phần tử × mỗi lượt ≤ target ô → O(n × target) ≤ 200 × 10 000 = 2 × 10⁶. Space chỉ mảng boolean[target+1] vì chiều idx đã được gộp vào vòng lặp ngoài → O(target), không cần dp 2 chiều (C là bản top-down chưa nén). A là brute/memo sai; D không liên quan đến tổng. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Với nums = [1,5,11,5], ngay sau khi xử lý xong phần tử 11 (lượt thứ 3), dp[11] bằng gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì dp[0] đã true nên dp[11] |= dp[0] bật lên (tập {11})</button>
+    <button type="button" class="quiz-option" data-opt="B">false — vì mới xử lý được 3/4 phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">true — vì {1,5,5} đã được tạo từ các lượt trước</button>
+    <button type="button" class="quiz-option" data-opt="D">false — vì 11 bằng target nên vòng s &gt;= x không chạy</button>
+    <div class="quiz-explain">Lượt x=11: vòng s chạy từ 11 xuống 11 (đúng 1 lần), dp[11] |= dp[0] = true → bật. Lúc này tập {11} đã đủ target và hàm early-return true. C nhầm: tại thời điểm đó mới xử lý xong {1,5} — dp chỉ là {0,1,5,6}; tập {1,5,5} cần tới phần tử 5 thứ hai (lượt cuối, chưa tới) nên chưa hề tồn tại. B sai: invariant đúng với mọi k, dp phản ánh đúng phần đã xử lý. D sai: s = target = 11 ≥ x = 11 nên vòng chạy. Đáp án A.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

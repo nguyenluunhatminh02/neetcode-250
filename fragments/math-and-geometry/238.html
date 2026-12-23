@@ -1,0 +1,491 @@
+<article class="lesson" id="lesson-238"
+  data-global-index="238"
+  data-topic-slug="math-and-geometry"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="50"
+  data-pattern="Binary Exponentiation"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Loop; Recursion; Bit operations cơ bản (&amp;, &gt;&gt;)"
+  data-skills="Binary exponentiation (fast power); Divide &amp; conquer; Handling Integer.MIN_VALUE">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Exponentiation</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/powx-n/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">238. Pow(x, n)</h2>
+  <p class="lesson-summary">Tính x mũ n (xⁿ) với n có thể âm, rất lớn, hoặc bằng Integer.MIN_VALUE — dùng binary exponentiation để chạy O(log n).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Pow(x, n)</td></tr>
+    <tr><td>LeetCode</td><td>#50</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Math &amp; Geometry</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Exponentiation (Fast Power) — chia để trị theo bit của n</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/powx-n/">leetcode.com/problems/powx-n</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Loop; Recursion; Bit operations (&amp;, &gt;&gt;)</td></tr>
+    <tr><td>Skills learned</td><td>Binary exponentiation; Divide &amp; conquer; Edge case Integer.MIN_VALUE</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề:</strong> Tính <code>x<sup>n</sup></code> (x mũ n) với <code>x</code> là số thực (double), <code>n</code> là số nguyên (int). Khi n âm: <code>x<sup>n</sup> = 1 / x<sup>-n</sup></code>. Hàm trả về <code>double</code>.</p>
+    <p><strong>Input:</strong> <code>double x</code> (-100.0 &lt; x &lt; 100.0), <code>int n</code> (-2³¹ ≤ n ≤ 2³¹-1), và nếu n âm thì x ≠ 0. <strong>Output:</strong> <code>double</code> = xⁿ, sai số chấp nhận được 10⁻⁵.</p>
+    <p><strong>Constraints:</strong> n có thể là <code>Integer.MIN_VALUE = -2147483648</code> — đây là bẫy lớn nhất vì <code>-n</code> sẽ tràn int. Phải xử lý trước khi đảo dấu.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public double myPow(double x, int n) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>x = 2.0, n = 10</td><td>1024.0</td></tr>
+      <tr><td>negative n</td><td>x = 2.0, n = -2</td><td>0.25</td></tr>
+      <tr><td>zero n</td><td>x = 2.0, n = 0</td><td>1.0</td></tr>
+      <tr><td>MIN_VALUE</td><td>x = 2.0, n = -2147483648</td><td>≈ 0.0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Tóm tắt đề (lời mình):</strong> Viết một hàm tính <code>xⁿ</code> — nghe thì đơn giản như <code>Math.pow(x, n)</code>, nhưng bạn phải tự cài đặt. Điểm khó không phải công thức toán, mà là <strong>hiệu năng và edge case</strong>: nếu n = 2×10⁹, nhân x với chính nó 2 tỉ lần sẽ TLE. Và nếu n = -2³¹ (Integer.MIN_VALUE), việc đổi sang -n để đảo dấu sẽ <em>tràn int</em> vì 2³¹ không biểu diễn được trong int (max là 2³¹-1). Đây là hai bẫy song song mà đề cố tình đặt.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>double x</code> (có thể âm, dương, phân số), <code>int n</code> (có thể âm, 0, dương, hoặc MIN_VALUE).</li>
+    <li><strong>Output:</strong> <code>double</code> — kết quả xⁿ, sai số ≤ 10⁻⁵ được chấp nhận.</li>
+    <li><strong>Constraints:</strong> -100 &lt; x &lt; 100; -2³¹ ≤ n ≤ 2³¹-1; nếu n &lt; 0 thì x ≠ 0 (tránh chia cho 0).</li>
+    <li><strong>Edge cases:</strong>
+      <ul>
+        <li>n = 0 → luôn trả về 1 (kể cả x = 0, theo quy ước).</li>
+        <li>x = 1 hoặc x = -1 → kết quả chỉ là 1 hoặc -1, không cần tính.</li>
+        <li>n = Integer.MIN_VALUE → <code>-n</code> tràn int, phải xử lý đặc biệt.</li>
+        <li>n âm → đảo x thành 1/x và đổi dấu n.</li>
+      </ul>
+    </li>
+    <li><strong>Điều khiến bài khó:</strong> không phải công thức, mà là nhận ra <em>cách nhân nhanh</em> (binary exponentiation) và xử lý bẫy MIN_VALUE mà không cần dùng <code>long</code> (dù dùng long cũng được, nhưng hiểu bản chất bit quan trọng hơn).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> x = 2, n = 10. Brute: 2×2×...×2 (10 lần) = 1024. Binary: 10 = 1010₂ → 2¹⁰ = 2⁸ × 2² = 256 × 4 = 1024 — chỉ 4 bước nhân thay vì 10.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic — tự hỏi trước khi chạm phím:</strong></p>
+  <ul class="socratic">
+    <li><strong>1.</strong> Nếu n = 10⁹, nhân x 10⁹ lần mất bao lâu? Có cách nào giảm số phép nhân xuống còn ~30 không? (Gợi ý: 2³⁰ ≈ 10⁹.)</li>
+    <li><strong>2.</strong> Viết <code>xⁿ</code> dưới dạng <code>x^(a+b)</code> = <code>x^a × x^b</code>. Nếu tách n thành tổng các lũy thừa của 2 (nhị phân), ta được gì?</li>
+    <li><strong>3.</strong> Nếu đã tính <code>x²</code>, làm sao suy ra <code>x⁴</code> mà không nhân thêm 2 lần nữa? Tổng quát: từ <code>x^k</code> suy ra <code>x^(2k)</code>?</li>
+    <li><strong>4.</strong> Với n = Integer.MIN_VALUE = -2³¹, tại sao <code>-n</code> lại tràn? Có cách nào "lấy đi 1" từ n trước khi đảo dấu không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề yêu cầu tính lũy thừa với số mũ rất lớn → nghĩ ngay đến <strong>binary exponentiation</strong> (còn gọi là fast power / exponentiation by squaring). Pattern này xuất hiện ở mọi bài "tính xⁿ mod m" (modular exponentiation) trong crypto, competitive programming.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Thay vì nhân x liên tiếp n lần, hãy nghĩ: nếu n chẵn, <code>xⁿ = (x²)^(n/2)</code> — giảm một nửa số mũ chỉ với 1 phép nhân bình phương. Nếu n lẻ, tách ra <code>x · x^(n-1)</code> rồi áp dụng lại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Viết n dưới dạng nhị phân, ví dụ 10 = 1010₂. Duyệt từng bit từ phải sang trái: bit 1 thì nhân kết quả với <code>x^(2^i)</code>; mỗi bước bình phương x lên (<code>x → x² → x⁴ → x⁸ …</code>). Số bước = số bit của n ≈ log₂(n).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với n âm: đảo x thành 1/x, rồi coi như n dương. Với n = Integer.MIN_VALUE: đừng đổi <code>n = -n</code> (tràn!). Thay vào đó, "lấy ra" 1 lần nhân x trước: <code>x^n = (1/x) · x^(n+1)</code> với n+1 bây giờ an toàn để đảo dấu. Hoặc đơn giản hơn: cast n sang long rồi đảo dấu.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng, tại sao nghĩ ra:</strong> xuất phát từ chính định nghĩa của lũy thừa: <code>xⁿ = x · x · x · ... · x</code> (n lần). Với n âm, tính <code>x^(-n)</code> rồi lấy nghịch đảo. Đây là cách "đúng nghĩa đen" nhất — làm baseline để thấy điểm nghẽn.</p>
+  <p><strong>Các bước:</strong> (1) nếu n &lt; 0, đổi x = 1/x, n = -n; (2) khởi tạo result = 1; (3) lặp n lần: result *= x; (4) trả về result.</p>
+  <pre class="pseudo"><code>BRUTE(x, n):
+  if n < 0:
+    x = 1 / x
+    n = -n
+  result = 1
+  for i = 0 .. n-1:
+    result = result * x
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: nhan x lien tiep n lan — O(n) time
+// Chi dung lam baseline, se TLE voi n lon (vd n = 2*10^9)
+class Solution {
+    public double myPow(double x, int n) {
+        // LUU Y: n = Integer.MIN_VALUE thi -n tran int!
+        // Brute dung long de tranh tran (nhung van O(n) — TLE)
+        long N = n;
+        if (N < 0) {
+            x = 1 / x;
+            N = -N;
+        }
+        double result = 1.0;
+        for (long i = 0; i < N; i++) {
+            result *= x;
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> x=2, n=10: result chạy 1→2→4→8→...→1024 sau 10 bước. Với n = 2×10⁹: vòng lặp chạy 2 tỉ lần → ~2 giây (Java) → TLE (LeetCode giới hạn ~10⁸ ops/giây).</p>
+  <p><strong>Time Complexity:</strong> O(n) — n phép nhân. <strong>Space:</strong> O(1).</p>
+  <p><strong>Ưu điểm:</strong> cực dễ hiểu, dễ code, đúng định nghĩa. <strong>Nhược điểm:</strong> không chạy nổi với n lớn; không tận dụng được cấu trúc nhị phân của số mũ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute nhân x từng lần một — n bước. Nhưng nếu đã có <code>x²</code>, tại sao lại tính <code>x³ = x² · x</code> bằng 1 phép nhân, rồi <code>x⁶ = (x³)²</code> bằng 1 phép bình phương, thay vì tiếp tục cộng thêm? Ta đang bỏ qua phép <strong>bình phương</strong> — một phép nhân cho ra lũy thừa gấp đôi.</p>
+  <p><strong>Phép tính lặp lại:</strong> brute tính <code>x, x², x³, x⁴, ...</code> bằng cách nhân thêm x mỗi bước. Nhưng <code>x⁴ = (x²)²</code> — chỉ cần 2 phép nhân (bình phương 2 lần) thay vì 3. <code>x⁸ = (x⁴)²</code> — 3 phép thay vì 7. Tổng quát: <code>x^(2^k)</code> chỉ cần k phép bình phương.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> giữ một biến <code>base</code> đại diện cho <code>x^(2^i)</code> ở bước thứ i. Mỗi bước, bình phương base lên (<code>base *= base</code>). Nếu bit thứ i của n là 1, nhân kết quả với base hiện tại.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li>Từ brute, ta thấy số phép nhân = n — quá nhiều.</li>
+    <li>Nhận ra: bình phương là phép nhân "gấp đôi số mũ" — <code>(x^k)² = x^(2k)</code>.</li>
+    <li>Mọi số nguyên n đều viết được dưới dạng tổng các lũy thừa của 2 (nhị phân): <code>n = b₀·2⁰ + b₁·2¹ + ... + bₖ·2ᵏ</code> với bᵢ ∈ {0, 1}.</li>
+    <li>Do đó <code>xⁿ = x^(b₀·2⁰) · x^(b₁·2¹) · ... · x^(bₖ·2ᵏ)</code>. Chỉ những bit 1 mới đóng góp vào tích.</li>
+    <li>Duyệt bit của n từ thấp đến cao: ở bước i, <code>base = x^(2^i)</code> (bình phương liên tiếp); nếu bit i = 1, nhân result với base.</li>
+    <li>Số bước = số bit của n ≈ log₂(n) ≈ 31 với int → giảm từ 2×10⁹ xuống 31 bước!</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau i bước, <code>result · base^(n >> i) = x^n</code> (giá trị bất biến — phần còn lại chưa xử lý nằm ở <code>base^(n >> i)</code>).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary exponentiation — duyệt bit của n từ thấp đến cao, mỗi bước bình phương base, và nhân vào result khi gặp bit 1.</p>
+  <p><strong>Key Observation:</strong> <code>xⁿ</code> với n nhị phân <code>bₖbₖ₋₁...b₁b₀</code> = tích của <code>x^(2^i)</code> với mọi i mà bᵢ = 1. Tính <code>x^(2^i)</code> bằng cách bình phương liên tiếp: <code>x → x² → x⁴ → x⁸ → ...</code></p>
+  <pre class="pseudo"><code>FAST-POW(x, n):
+  if n < 0:
+    x = 1 / x
+    N = -(long)n      // cast sang long tranh tran MIN_VALUE
+  else:
+    N = n
+  result = 1
+  base = x
+  while N > 0:
+    if N & 1 == 1:         // bit thap = 1
+      result *= base
+    base *= base            // binh phuong: x^(2^i) -> x^(2^(i+1))
+    N >>= 1                 // dich phai, bo bit thap vua xu ly
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Optimized: binary exponentiation — O(log n) time, O(1) space
+class Solution {
+    public double myPow(double x, int n) {
+        // Cast sang long de tranh tran khi n = Integer.MIN_VALUE
+        // (vi -(-2^31) = 2^31 > Integer.MAX_VALUE)
+        long N = n;
+        if (N < 0) {
+            x = 1 / x;
+            N = -N;
+        }
+
+        double result = 1.0;
+        double base = x;
+
+        // Duyet tung bit cua N tu thap den cao
+        while (N > 0) {
+            // Bit thap nhat = 1? => nhan result voi base hien tai
+            if ((N & 1) == 1) {
+                result *= base;
+            }
+            // Binh phuong base: x^(2^i) -> x^(2^(i+1))
+            base *= base;
+            // Dich phai, bo bit thap vua xu ly
+            N >>= 1;
+        }
+
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> x=2, n=10 (10 = 1010₂):</p>
+  <ul>
+    <li>Khởi tạo: result=1, base=2, N=10 (1010₂).</li>
+    <li>Bước 1: N&1=0 → không nhân; base=4; N=5 (101₂).</li>
+    <li>Bước 2: N&1=1 → result=1·4=4; base=16; N=2 (10₂).</li>
+    <li>Bước 3: N&1=0 → không nhân; base=256; N=1 (1₂).</li>
+    <li>Bước 4: N&1=1 → result=4·256=1024; base=65536; N=0.</li>
+    <li>Kết thúc: result = 1024 ✓ (chỉ 4 bước thay vì 10).</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n = 0 → vòng while không chạy, trả về 1 ✓.</li>
+    <li>n = Integer.MIN_VALUE = -2³¹ → N = 2³¹ (vừa đủ trong long), có 32 bit nên vòng while chạy 32 bước, không tràn ✓.</li>
+    <li>x = 1 → base luôn 1, result luôn 1 ✓.</li>
+    <li>x = -1, n chẵn → 1; n lẻ → -1 (đúng vì bình phương không đổi dấu, chỉ nhân vào result khi bit 1) ✓.</li>
+    <li>n âm → đã đảo x = 1/x trước, phần còn lại như n dương ✓.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa binary exponentiation cho x=2, n=10 (1010 nhị phân)" style="max-width:720px;width:100%;">
+    <style>
+      .lbl{font:12px sans-serif;fill:#e5e7eb}
+      .val{font:13px monospace;fill:#f9fafb;font-weight:600}
+      .box{fill:#1f2937;stroke:#4b5563;stroke-width:1}
+      .hi{fill:#374151;stroke:#10b981;stroke-width:2}
+      .arr{stroke:#9ca3af;stroke-width:1.5;fill:none;marker-end:url(#arr)}
+      .title{font:14px sans-serif;fill:#f3f4f6;font-weight:700}
+    </style>
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+    <text x="20" y="24" class="title">Binary Exponentiation: x = 2, n = 10 = 1010₂</text>
+
+    <!-- Bit row -->
+    <text x="20" y="60" class="lbl">n (nhị phân):</text>
+    <g transform="translate(140,44)">
+      <rect class="hi" x="0" y="0" width="40" height="28" rx="4"/><text x="20" y="19" text-anchor="middle" class="val">1</text>
+      <rect class="box" x="48" y="0" width="40" height="28" rx="4"/><text x="68" y="19" text-anchor="middle" class="val">0</text>
+      <rect class="hi" x="96" y="0" width="40" height="28" rx="4"/><text x="116" y="19" text-anchor="middle" class="val">1</text>
+      <rect class="box" x="144" y="0" width="40" height="28" rx="4"/><text x="164" y="19" text-anchor="middle" class="val">0</text>
+    </g>
+    <text x="350" y="63" class="lbl">← bit cao ... bit thấp</text>
+
+    <!-- Base progression -->
+    <text x="20" y="110" class="lbl">base (= x^(2^i)):</text>
+    <g transform="translate(140,94)">
+      <rect class="box" x="0" y="0" width="70" height="28" rx="4"/><text x="35" y="19" text-anchor="middle" class="val">2¹ = 2</text>
+      <rect class="hi" x="80" y="0" width="70" height="28" rx="4"/><text x="115" y="19" text-anchor="middle" class="val">2² = 4</text>
+      <rect class="box" x="160" y="0" width="70" height="28" rx="4"/><text x="195" y="19" text-anchor="middle" class="val">2⁴ = 16</text>
+      <rect class="hi" x="240" y="0" width="80" height="28" rx="4"/><text x="280" y="19" text-anchor="middle" class="val">2⁸ = 256</text>
+    </g>
+
+    <!-- Result accumulation -->
+    <text x="20" y="170" class="lbl">result (tích lũy):</text>
+    <g transform="translate(140,154)">
+      <rect class="box" x="0" y="0" width="60" height="28" rx="4"/><text x="30" y="19" text-anchor="middle" class="val">1</text>
+      <text x="70" y="19" class="lbl">→</text>
+      <rect class="box" x="85" y="0" width="60" height="28" rx="4"/><text x="115" y="19" text-anchor="middle" class="val">4</text>
+      <text x="155" y="19" class="lbl">→</text>
+      <rect class="hi" x="170" y="0" width="60" height="28" rx="4"/><text x="200" y="19" text-anchor="middle" class="val">4</text>
+      <text x="240" y="19" class="lbl">→</text>
+      <rect class="hi" x="255" y="0" width="80" height="28" rx="4"/><text x="295" y="19" text-anchor="middle" class="val">1024</text>
+    </g>
+
+    <!-- Explanation -->
+    <text x="20" y="220" class="lbl">Bit 0 = 0: bỏ qua</text>
+    <text x="20" y="240" class="lbl">Bit 1 = 1: result *= 2² = 4</text>
+    <text x="20" y="260" class="lbl">Bit 2 = 0: bỏ qua</text>
+    <text x="20" y="280" class="lbl">Bit 3 = 1: result *= 2⁸ = 256 → 4 · 256 = 1024</text>
+
+    <text x="20" y="320" class="lbl" style="font-style:italic">Tổng: 2¹⁰ = 2² · 2⁸ = 4 · 256 = 1024 — chỉ 4 bước nhân thay vì 10.</text>
+  </svg>
+  <p>Bảng step-by-step cho trường hợp n = Integer.MIN_VALUE: N = 2³¹ = 1000...00₂ (bit 31 = 1, 31 bit còn lại = 0) → vòng while chạy 32 bước (mỗi bước dịch phải 1 bit, từ 32 bit về 0), chỉ 1 lần nhân result (ở bước cuối khi bit 31 về vị trí thấp), còn lại 32 phép bình phương base. Tổng: 33 phép nhân — so với 2³¹ ≈ 2×10⁹ phép của brute force.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — optimized: O(log n).</strong> <em>Lý do:</em> mỗi bước của while dịch N >>= 1, tức chia đôi N. Số bước = số bit của N = ⌊log₂(N)⌋ + 1. Với n = 2×10⁹, chỉ ~31 bước. Mỗi bước có 1-2 phép nhân double (O(1)). Tổng: O(log n) phép nhân.</li>
+    <li><strong>Time — brute: O(n).</strong> n phép nhân — với n = 2×10⁹ là 2 tỉ phép, TLE.</li>
+    <li><strong>Space — cả hai: O(1).</strong> chỉ vài biến double/long, không dùng cấu trúc phụ. (Phiên bản đệ quy có O(log n) stack, nhưng iterative thì O(1).)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(log n) — số bước chỉ phụ thuộc số bit của n, không phụ thuộc giá trị x hay phân bố bit (worst khi mọi bit đều 1 → nhiều phép nhân result hơn, nhưng vẫn ≤ 2·log n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (nhân liên tiếp)</th><th>Optimized (binary exponentiation)</th></tr>
+    <tr><td>Time</td><td>O(n) — n phép nhân</td><td><strong>O(log n)</strong> — ~31 phép với n = 2·10⁹</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Xử lý MIN_VALUE</td><td>Cần cast long</td><td>Cần cast long (giống nhau)</td></tr>
+    <tr><td>Số phép nhân (n=10)</td><td>10</td><td>6 (4 bình phương base + 2 nhân result)</td></tr>
+    <tr><td>Số phép nhân (n=2·10⁹)</td><td>2·10⁹ (TLE)</td><td>~44 (31 bình phương + 13 nhân result — OK)</td></tr>
+    <tr><td>Khó hiểu</td><td>Rất dễ</td><td>Trung bình — cần hiểu nhị phân</td></tr>
+  </table>
+  <p><strong>Kết luận:</strong> cải tiến từ O(n) → O(log n) là <em>hàm mũ</em> — với n = 2·10⁹, nhanh gấp ~6·10⁷ lần. Đây là một trong những cải tiến thuật toán ấn tượng nhất trong thực tế (crypto RSA dùng modular exponentiation với số mũ hàng ngàn bit — nếu dùng brute thì vũ trụ cũng không chạy xong).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant.</strong> Gọi N₀ là giá trị tuyệt đối của n sau khi xử lý dấu. Ta chứng minh: <em>trước mỗi lần lặp while, <code>result · base^(N) = x^(N₀)</code></em> (với N là giá trị hiện tại của biến N, base là giá trị hiện tại của biến base).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, result = 1, base = x, N = N₀.Invariant: <code>1 · x^(N₀) = x^(N₀)</code> ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu bước: <code>result · base^N = x^(N₀)</code>. Xét 2 trường hợp:
+      <ul>
+        <li><strong>N chẵn (bit thấp = 0):</strong> result không đổi; base mới = base²; N mới = N/2. Kiểm tra: <code>result · (base²)^(N/2) = result · base^N = x^(N₀)</code> ✓.</li>
+        <li><strong>N lẻ (bit thấp = 1):</strong> result mới = result · base; base mới = base²; N mới = (N-1)/2. Kiểm tra: <code>(result · base) · (base²)^((N-1)/2) = result · base · base^(N-1) = result · base^N = x^(N₀)</code> ✓.</li>
+      </ul>
+    </li>
+    <li><strong>Kết thúc:</strong> khi N = 0, invariant cho <code>result · base⁰ = x^(N₀)</code> → <code>result = x^(N₀)</code> ✓.</li>
+  </ul>
+  <p>Với n âm: ta đã đổi x = 1/x và N = -n trước, nên kết quả là (1/x)^(-n) = xⁿ ✓. Với n = Integer.MIN_VALUE: N = 2³¹ (vừa đủ trong long), invariant vẫn đúng vì mọi phép biến đổi chỉ dùng tính chất số học, không phụ thuộc kích thước int. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Tràn int khi <code>n = -n</code> với n = Integer.MIN_VALUE</strong> — đây là bẫy số 1 của bài. <code>-(-2³¹) = 2³¹</code> vượt quá Integer.MAX_VALUE = 2³¹-1, nên <code>-n</code> vẫn ra -2³¹ (do overflow wrap). Hậu quả với code trong bài (<code>while (N &gt; 0)</code>): N vẫn âm → vòng lặp không chạy, trả về 1.0 sai (còn với điều kiện <code>N != 0</code>, arithmetic shift sẽ kẹt N ở -1 → vòng lặp vô hạn). Sửa: cast sang long <code>long N = n; N = -N;</code> hoặc xử lý MIN_VALUE riêng.</li>
+    <li><strong>Quên xử lý n âm</strong> — chỉ cài phần n dương, nộp lên sai mọi test n &lt; 0. Sửa: nhớ công thức <code>x^(-n) = 1/x^n</code>, đảo x = 1/x trước khi xử lý.</li>
+    <li><strong>Binary exponentiation nhưng sai thứ tự: bình phương base TRƯỚC khi kiểm tra bit</strong> — khiến base bị "nhảy 1 bậc", kết quả sai. Sửa: kiểm tra bit (N & 1) TRƯỚC, rồi mới bình phương base và dịch N.</li>
+    <li><strong>Dùng <code>N >>= 1</code> với N âm (chưa đảo dấu)</strong> — right shift số âm trong Java là arithmetic shift (điền bit 1 vào bên trái). Với <code>while (N &gt; 0)</code> như code bài: N âm ngay từ đầu → vòng lặp không chạy, trả về 1.0 sai; còn với điều kiện <code>while (N != 0)</code>, N sẽ kẹt ở -1 mãi → vòng lặp vô hạn. Sửa: LUÔN đổi N sang dương (cast long) trước khi vào vòng while.</li>
+    <li><strong>Khởi tạo result = 0 thay vì 1</strong> — nhân gì cũng ra 0. Sửa: lũy thừa có số mũ 0 = 1 (phần tử đơn vị của phép nhân), nên result = 1.</li>
+    <li><strong>Dùng đệ quy không memo nhưng không giảm được n</strong> — ví dụ viết <code>return x * myPow(x, n-1)</code> vẫn O(n), chỉ đổi hình thức. Sửa: đệ quy phải chia đôi: <code>half = myPow(x, n/2); return n chẵn ? half*half : x*half*half</code>.</li>
+    <li><strong>Không test x = 0, n &lt; 0</strong> — đề nói "nếu n &lt; 0 thì x ≠ 0", nhưng code vẫn nên tránh chia cho 0 phòng vệ. Sửa: có thể thêm <code>if (x == 0) return 0;</code> (hoặc throw).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>x = 2.0, n = 10</td><td>1024.0</td><td>vd đề bài</td></tr>
+    <tr><td>Normal</td><td>x = 2.103, n = -3</td><td>≈ 0.10752</td><td>n âm, x phân số (1/2.103³ ≈ 1/9.30075)</td></tr>
+    <tr><td>Zero exponent</td><td>x = 5.5, n = 0</td><td>1.0</td><td>mọi x⁰ = 1</td></tr>
+    <tr><td>One exponent</td><td>x = 3.14, n = 1</td><td>3.14</td><td>base case</td></tr>
+    <tr><td>Negative x</td><td>x = -2.0, n = 3</td><td>-8.0</td><td>lũy thừa lẻ giữ dấu</td></tr>
+    <tr><td>Negative x, even n</td><td>x = -2.0, n = 4</td><td>16.0</td><td>lũy thừa chẵn → dương</td></tr>
+    <tr><td>MIN_VALUE</td><td>x = 2.0, n = -2147483648</td><td>≈ 0.0</td><td>bẫy tràn int</td></tr>
+    <tr><td>MAX_VALUE</td><td>x = 2.0, n = 2147483647</td><td>rất lớn (overflow double → Infinity)</td><td>chạy được, không crash</td></tr>
+    <tr><td>x = 1</td><td>x = 1.0, n = 2000000000</td><td>1.0</td><td>không TLE</td></tr>
+    <tr><td>x = -1</td><td>x = -1.0, n = 2147483647</td><td>-1.0</td><td>n lẻ</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: chay truc tiep voi Solution optimized (extract_java ghep vao cung file)
+class Harness {
+    static final double EPS = 1e-5;
+
+    static void check(double x, int n, double expected, String name) {
+        Solution s = new Solution();
+        double got = s.myPow(x, n);
+        // So sanh tuong doi: sai so <= EPS * max(1, |expected|)
+        double tol = EPS * Math.max(1.0, Math.abs(expected));
+        if (Math.abs(got - expected) > tol) {
+            throw new AssertionError(name + ": myPow(" + x + ", " + n
+                + ") = " + got + ", mong doi " + expected
+                + " (sai so " + Math.abs(got - expected) + " > " + tol + ")");
+        }
+    }
+
+    public static void main(String[] args) {
+        // Normal cases
+        check(2.0, 10, 1024.0, "normal-2^10");
+        check(2.103, -3, 1.0 / (2.103 * 2.103 * 2.103), "frac-neg");
+        check(3.0, 3, 27.0, "3^3");
+
+        // Edge: zero exponent
+        check(5.5, 0, 1.0, "zero-exp");
+        check(-100.0, 0, 1.0, "zero-exp-neg-x");
+
+        // Edge: exponent 1
+        check(3.14, 1, 3.14, "exp-1");
+
+        // Negative x
+        check(-2.0, 3, -8.0, "neg-x-odd");
+        check(-2.0, 4, 16.0, "neg-x-even");
+
+        // The MIN_VALUE trap
+        check(2.0, Integer.MIN_VALUE, 0.0, "MIN_VALUE");
+        check(1.0, Integer.MIN_VALUE, 1.0, "MIN_VALUE-x1");
+
+        // x = 1 with huge n (must not TLE)
+        check(1.0, 2000000000, 1.0, "x1-huge-n");
+
+        // x = -1 with huge odd/even n
+        check(-1.0, 2147483647, -1.0, "neg1-odd");
+        check(-1.0, 2147483646, 1.0, "neg1-even");
+
+        // Cross-check: so sanh voi Math.pow tren nhieu gia tri
+        java.util.Random rng = new java.util.Random(42);
+        for (int i = 0; i < 50; i++) {
+            double x = rng.nextDouble() * 10 - 5;  // -5..5
+            if (Math.abs(x) < 0.1) x = 1.5;        // tranh qua gan 0
+            int n = rng.nextInt(20) - 5;            // -5..14
+            double expected = Math.pow(x, n);
+            check(x, n, expected, "random-" + i);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p>Chạy <code>python3 tools/extract_java.py --only 238</code> sẽ ghép <code>Solution</code> (block optimized) với harness ở trên, biên dịch <code>javac --release 17</code> và thực thi — cần thấy dòng <code>ALL TESTS PASSED</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Tính xⁿ mod m (modular exponentiation) — dùng trong RSA crypto?</strong> — <em>Hướng suy luận:</em> cùng binary exponentiation, nhưng sau MỖI phép nhân, lấy mod m ngay để tránh tràn. Công thức: <code>(a · b) mod m = ((a mod m) · (b mod m)) mod m</code>. Áp dụng cho base và result.</li>
+    <li><strong>Tính ma trận lũy thừa Aⁿ (matrix exponentiation) — dùng trong Fibonacci O(log n)?</strong> — <em>Hướng suy luận:</em> binary exponentiation vẫn đúng với ma trận vì phép nhân ma trận có tính kết hợp; thay <code>result *= base</code> bằng nhân ma trận. Ứng dụng: tính F(n) qua <code>[[1,1],[1,0]]^n</code>.</li>
+    <li><strong>Nếu n là số thực (không nguyên) thì sao?</strong> — <em>Hướng suy luận:</em> không dùng binary exponentiation được nữa; phải dùng <code>e^(n·ln(x))</code> qua chuỗi Taylor — đây chính là cách <code>Math.pow</code> hoạt động.</li>
+    <li><strong>Viết phiên bản đệ quy của binary exponentiation, so sánh stack space với iterative?</strong> — <em>Hướng suy luận:</em> đệ quy: <code>half = pow(x, n/2); return n chẵn ? half*half : x*half*half</code> — O(log n) stack, nhưng cùng số phép nhân. Có thể tail-recursion optimize không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Binary exponentiation giảm số phép nhân từ O(n) xuống bao nhiêu, và tại sao?</div>
+    <div class="fc-back">O(log n) — vì mỗi bước chia đôi số mũ (dịch bit phải), số bước = số bit của n ≈ log₂(n). Với n = 2·10⁹, chỉ ~31 bước thay vì 2 tỉ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải cast n sang long trước khi đổi dấu trong Pow(x, n)?</div>
+    <div class="fc-back">Vì n = Integer.MIN_VALUE = -2³¹, mà -(-2³¹) = 2³¹ > Integer.MAX_VALUE = 2³¹-1 → tràn int, kết quả vẫn là -2³¹. Cast sang long rồi đảo dấu an toàn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự đúng trong vòng while binary exponentiation là gì?</div>
+    <div class="fc-back">(1) Kiểm tra bit thấp (N & 1): nếu = 1, nhân result với base. (2) Bình phương base (base *= base). (3) Dịch phải N (N >>= 1). Đảo bước 1 và 2 sẽ sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức xử lý n âm trong lũy thừa?</div>
+    <div class="fc-back">x^(-n) = 1 / x^n. Cài đặt: nếu n < 0, đổi x = 1/x, N = -n (cast long), rồi chạy binary exponentiation như bình thường.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Loop invariant của binary exponentiation iterative?</div>
+    <div class="fc-back">Trước mỗi bước while: result · base^N = x^(N₀) (với N₀ là số mũ gốc). Khởi tạo: 1 · x^N₀ = x^N₀. Kết thúc (N=0): result = x^N₀.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với x = 2, n = 10 (1010₂), binary exponentiation thực hiện bao nhiêu phép nhân (tổng cộng, gồm cả bình phương base và nhân vào result)?</p>
+    <button type="button" class="quiz-option" data-opt="A">10</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">10 = 1010₂ có 4 bit → 4 bước. Mỗi bước có 1 phép bình phương base = 4 phép. Có 2 bit = 1 (bit 1 và bit 3) → 2 phép nhân result. Tổng = 4 + 2 = 6. (Đáp án D = 4 chỉ đếm phép nhân result, thiếu bình phương base.)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Điều gì xảy ra nếu viết <code>int N = n; N = -N;</code> với n = Integer.MIN_VALUE?</p>
+    <button type="button" class="quiz-option" data-opt="A">N = 2147483648 (2³¹)</button>
+    <button type="button" class="quiz-option" data-opt="B">N vẫn = -2147483648 (Integer.MIN_VALUE) do tràn int</button>
+    <button type="button" class="quiz-option" data-opt="C">Compile error</button>
+    <button type="button" class="quiz-option" data-opt="D">N = 0</button>
+    <div class="quiz-explain">-(-2³¹) = 2³¹, nhưng int chỉ chứa được đến 2³¹-1. Theo bù 2, -(-2³¹) wrap-around về chính -2³¹. Phải cast sang long: <code>long N = n; N = -N;</code> mới đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Thứ tự nào SAI trong vòng while binary exponentiation?</p>
+    <button type="button" class="quiz-option" data-opt="A">Bình phương base TRƯỚC, rồi kiểm tra bit thấp và dịch N</button>
+    <button type="button" class="quiz-option" data-opt="B">Kiểm tra bit thấp, nhân result nếu cần, rồi bình phương base và dịch N</button>
+    <button type="button" class="quiz-option" data-opt="C">Dịch N TRƯỚC, rồi kiểm tra bit thấp, rồi bình phương base</button>
+    <button type="button" class="quiz-option" data-opt="D">Thứ tự nào cũng đúng</button>
+    <div class="quiz-explain">Đúng là B: kiểm tra bit thấp (N & 1) của N HIỆN TẠI trước, vì bit này ứng với base hiện tại (= x^(2^i)). Nếu bình phương base trước (A), base nhảy sang x^(2^(i+1)) nhưng bit vẫn là bit cũ → nhân sai lũy thừa. Dịch N trước (C) cũng mất bit đang xét.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Độ phức tạp thời gian của binary exponentiation với n = 10¹⁸?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) = 10¹⁸ bước</button>
+    <button type="button" class="quiz-option" data-opt="B">O(√n) ≈ 10⁹ bước</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log n) ≈ 60 bước</button>
+    <div class="quiz-explain">log₂(10¹⁸) ≈ 60. Binary exponentiation chỉ cần ~60 phép nhân — nhanh gấp 10¹⁶ lần brute. Đây là lý do nó dùng được trong crypto với số mũ hàng ngàn bit.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Câu nào ĐÚNG về việc áp dụng binary exponentiation cho ma trận Aⁿ?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không được vì ma trận không có phép bình phương</button>
+    <button type="button" class="quiz-option" data-opt="B">Được nhưng chỉ khi ma trận vuông 2×2</button>
+    <button type="button" class="quiz-option" data-opt="C">Được vì phép nhân ma trận có tính kết hợp — cùng thuật toán, thay số bằng ma trận</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ được khi ma trận đối xứng</button>
+    <div class="quiz-explain">Binary exponentiation chỉ yêu cầu phép nhân có tính KẾT HỢP (associative): (A·B)·C = A·(B·C). Phép nhân ma trận thỏa mãn. Do đó Aⁿ với ma trận vuông bất kỳ đều tính được trong O(k³ · log n) với k là kích thước ma trận. Ứng dụng nổi tiếng: tính Fibonacci thứ n trong O(log n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

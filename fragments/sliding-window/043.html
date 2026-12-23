@@ -1,0 +1,429 @@
+<article class="lesson" id="lesson-043"
+  data-global-index="43"
+  data-topic-slug="sliding-window"
+  data-index-in-topic="8"
+  data-difficulty="Hard"
+  data-leetcode="76"
+  data-pattern="Sliding Window"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; String; HashMap; HashSet"
+  data-skills="Sliding Window; HashMap counting; Two Pointers">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Sliding Window</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/minimum-window-substring/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">43. Minimum Window Substring</h2>
+  <p class="lesson-summary">Tìm đoạn con ngắn nhất của chuỗi s chứa đầy đủ mọi ký tự (theo số lượng) của chuỗi t; nếu không có thì trả về chuỗi rỗng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Minimum Window Substring</td></tr>
+    <tr><td>LeetCode</td><td>#76</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Sliding Window</td></tr>
+    <tr><td>Algorithm pattern</td><td>Sliding Window (expand–shrink với HashMap counter)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/minimum-window-substring/">leetcode.com/problems/minimum-window-substring</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; HashMap; HashSet</td></tr>
+    <tr><td>Skills learned</td><td>Sliding Window; HashMap counting; Two Pointers</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> hai chuỗi <code>s</code> và <code>t</code> (1 ≤ |s|, |t| ≤ 10⁵, chỉ gồm chữ cái in hoa/thường). <strong>Output:</strong> chuỗi con ngắn nhất của <code>s</code> mà mọi ký tự của <code>t</code> (kèm số lượng) đều xuất hiện trong đó; không có thì trả <code>""</code>.</p>
+    <p><strong>Constraints:</strong> |s|, |t| ≤ 100 000 → lời giải phải ~O(|s| + |t|), không được O(|s|²).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public String minWindow(String s, String t) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>s="ADOBECODEBANC", t="ABC"</td><td>"BANC"</td></tr>
+      <tr><td>same</td><td>s="a", t="a"</td><td>"a"</td></tr>
+      <tr><td>missing</td><td>s="a", t="aa"</td><td>""</td></tr>
+      <tr><td>min length = |t|</td><td>s="ab", t="ba"</td><td>"ab"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với hai chuỗi <code>s</code> (chuỗi cần quét) và <code>t</code> (chuỗi mẫu), tìm đoạn con liên tiếp của <code>s</code> mà <em>ngắn nhất</em> nhưng vẫn <em>chứa đủ</em> mọi ký tự của <code>t</code> — “đủ” nghĩa là mỗi ký tự xuất hiện trong đoạn với số lần ≥ số lần nó xuất hiện trong <code>t</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code> và <code>t</code>, cả hai không rỗng theo constraints (|s|, |t| ≥ 1), toàn chữ cái ASCII.</li>
+    <li><strong>Output:</strong> một chuỗi (đoạn con liên tiếp của <code>s</code>); nếu không đoạn nào đủ thì chuỗi rỗng <code>""</code>.</li>
+    <li><strong>Constraints:</strong> |s|, |t| ≤ 10⁵ → O(|s|²) là quá chậm (10¹⁰ thao tác), bắt buộc lời giải gần tuyến tính.</li>
+    <li><strong>Edge cases:</strong> |t| = 1; s == t; t có ký tự lặp (vd "aa"); ký tự trong t không xuất hiện trong s; nhiều đoạn cùng độ dài (trả bất kỳ — thường là đoạn xuất hiện trước); đoạn ngắn nhất có thể đúng bằng |t|.</li>
+    <li><strong>Điều khiến bài khó:</strong> vừa phải “đủ mẫu” (đếm theo multiset) vừa phải “ngắn nhất” — hai mục tiêu mâu thuẫn: nới window ra thì dễ đủ mẫu nhưng dài, siết window vào thì ngắn nhưng có thể thiếu mẫu. Bài kinh điển để luyện Sliding Window có điều kiện dừng.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "ADOBECODEBANC", t = "ABC". Đoạn "ADOBEC" (vị trí 0–5) chứa đủ A,B,C nhưng dài 6; đoạn "BANC" (vị trí 9–12) cũng đủ và chỉ dài 4 → đáp án "BANC". Còn "AOB" thì thiếu C nên không hợp lệ.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Làm sao kiểm tra “đoạn chứa đủ t” trong O(1) sau mỗi lần di chuyển ranh giới?</strong> — mỗi lần đổi window mà phải đếm lại từ đầu thì phí lắm; ta cần cấu trúc gì để cập nhật số lượng theo O(1)?</li>
+    <li><strong>Khi nào window hiện tại “đủ mẫu” và ta được phép siết mép trái?</strong> — còn thiếu ký tự thì siết trái chỉ làm window kém đi; vậy điều kiện dừng shrink là gì?</li>
+    <li><strong>Sau khi siết đến mức vừa thiếu mẫu, ta nên làm gì tiếp — quay lại đếm hay tiếp tục kéo mép phải?</strong> — mỗi phần tử của s có bao nhiêu lần được xét?</li>
+    <li><strong>Nếu t có ký tự lặp ("aa") thì “đủ mẫu” khác gì so với “chứa mọi ký tự trong tập?”</strong> — tập (set) có đủ không, hay phải đếm (counter/multiset)?</li>
+    <li><strong>Window ngắn nhất có bị bỏ sót nếu ta chỉ ghi nhận đáp án khi mở rộng phải?</strong> — khi nào ta chắc chắn window hiện tại là ứng viên tốt nhất tại thời điểm đó?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi “đoạn con ngắn nhất thỏa điều kiện liên tục trên chuỗi” + ràng buộc |s| lên tới 10⁵ → Sliding Window. “Điều kiện” ở đây là chứa đủ multiset ký tự của t → cần HashMap đếm hai chiều (need trong t, have trong window).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy đếm trước số lần mỗi ký tự xuất hiện trong t. Khi quét s, mỗi phần tử s[right] chỉ cần “trừ vào” một bộ đếm — bạn sẽ theo dõi còn thiếu bao nhiêu ký tự để window đạt điều kiện.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Two pointers: right trỏ để mở rộng window sang phải; khi window đã chứa đủ t thì left siết vào cho tới khi sắp thiếu mẫu — mỗi bước ghi nhận nếu window hiện tại ngắn hơn đáp án best. Mỗi con trỏ chỉ đi tới đi lui một lần trên s.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng “formed”: số ký tự phân biệt đã đạt đủ số lượng yêu cầu. Khi formed == số ký tự phân biệt trong t → window hợp lệ. Khi siết left mà have[c] &lt; need[c] → mất hiệu lực, formed--, tiếp tục mở right. Đáp án cập nhật mỗi khi hợp lệ.</div>
+  </div>
+  <div class="think-panel" data-modes="think">
+    <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+    <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+    <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+    <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+    <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+    <button type="button" data-reveal-toggle="code">Reveal Code</button>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — liệt kê <em>mọi</em> đoạn con liên tiếp của s, kiểm tra đoạn nào chứa đủ t, rồi chọn đoạn ngắn nhất. Đây là cách “đúng nhưng chậm” để hiểu đề trước khi tìm cấu trúc tốt hơn.</p>
+  <p><strong>Các bước:</strong> (1) đếm tần suất mỗi ký tự của t vào map <code>need</code>; (2) với mọi start từ 0 đến |s|-1 và mọi end ≥ start, gán window = s[start..end]; (3) đếm tần suất window vào map tạm, kiểm tra mọi entry của need đều ≤ count tương ứng; (4) nếu hợp lệ và ngắn hơn best thì cập nhật best.</p>
+  <pre class="pseudo"><code>BRUTE(s, t):
+  need = đếm tần suất các ký tự của t
+  best = ""
+  for start = 0 .. |s|-1:
+    for end = start .. |s|-1:
+      window = s[start..end]
+      if window chứa đủ need (mỗi ký tự đủ số lượng):
+        if best == "" hoặc len(window) &lt; len(best):
+          best = window
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.HashMap;
+import java.util.Map;
+
+// Brute force: liệt kê mọi đoạn con, kiểm tra đủ mẫu — O(|s|^2 * |t|) trong trường hợp xấu
+class Solution {
+    public String minWindow(String s, String t) {
+        // need: số lần mỗi ký tự của t phải xuất hiện
+        Map&lt;Character, Integer&gt; need = new HashMap&lt;&gt;();
+        for (char c : t.toCharArray()) {
+            need.merge(c, 1, Integer::sum);
+        }
+        int n = s.length();
+        String best = "";
+        // Thử mọi đoạn s[start..end]
+        for (int start = 0; start &lt; n; start++) {
+            Map&lt;Character, Integer&gt; window = new HashMap&lt;&gt;();
+            for (int end = start; end &lt; n; end++) {
+                window.merge(s.charAt(end), 1, Integer::sum);
+                // Kiểm tra window có chứa đủ multiset của t không
+                boolean ok = true;
+                for (Map.Entry&lt;Character, Integer&gt; e : need.entrySet()) {
+                    if (window.getOrDefault(e.getKey(), 0) &lt; e.getValue()) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok &amp;&amp; (best.isEmpty() || end - start + 1 &lt; best.length())) {
+                    best = s.substring(start, end + 1);
+                }
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s="ADOBECODEBANC", t="ABC": need={A:1,B:1,C:1}. start=0: end=5 window="ADOBEC" đủ → best="ADOBEC" (len 6). Quét tiếp… start=8: end=12 "EBANC" đủ, len 5 &lt; 6 → best="EBANC"; start=9: end=12 "BANC" đủ, len 4 &lt; 5 → best="BANC". Các start còn lại không cho đoạn ngắn hơn (start=10 không còn chữ B nào sau nó) → trả "BANC".</p>
+  <p><strong>Time Complexity:</strong> O(|s|² × |t|) — có |s|² đoạn con, mỗi đoạn có thể so sánh với |t| entry của need. <strong>Space:</strong> O(|t|) cho need + O(|window|) cho map tạm mỗi vòng.</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp, dễ chứng minh đúng theo định nghĩa. <strong>Nhược điểm:</strong> |s| = 10⁵ → ~10¹⁰ đoạn con, không bao giờ qua được test lớn; mỗi đoạn còn đếm lại từ đầu (công việc lặp vô nghĩa).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force duyệt mọi cặp (start, end) — O(|s|²) cặp — rồi với mỗi đoạn lại xây lại HashMap window từ đầu. Cả hai đều thừa: khi end tăng thêm 1 ký tự, window chỉ <em>thêm</em> đúng một ký tự, không cần đếm lại toàn bộ.</p>
+  <p><strong>Phép tính lặp lại:</strong> (1) xây map window cho đoạn start..end rồi đoạn start..end+1 gần như trùng nhau — chỉ thiếu 1 phần tử; (2) kiểm tra “đủ mẫu” lại từ đầu mỗi lần; (3) với mỗi start, lại quét end từ start — chồng lặp giữa các start liên tiếp.</p>
+  <p><strong>Cách lưu trung gian:</strong> giữ một cửa sổ [left..right] duy nhất và hai con trỏ; duy trì <code>need</code> (tần suất t) và <code>have</code> (tần suất trong window) xuyên suốt — mỗi phần tử s[right] được thêm đúng 1 lần, mỗi phần tử s[left] bị loại đúng 1 lần. Không bao giờ đếm lại từ đầu.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute chọn mọi (start, end) độc lập → nhận ra end khi cố định, start tăng thì window chỉ mất ký tự ở bên trái: hai vòng lặp chồng lặp → gộp thành hai con trỏ trượt trên cùng một trục.</li>
+    <li>Kiểm tra đủ mẫu từ đầu mỗi đoạn → thay bằng <em>cập nhật delta</em>: thêm ký tự thì <code>have[c]++</code>, bỏ ký tự thì <code>have[c]--</code> — O(1) mỗi bước.</li>
+    <li>“Đủ mẫu” so sánh cả hai map mỗi lần → gom thành <em>một biến đếm</em> <code>formed</code>: số ký tự phân biệt đã đạt need. Khi <code>formed == need.size()</code> thì window hợp lệ — O(1).</li>
+    <li>Brute ghi nhận best ở mọi đoạn hợp lệ → optimized: mỗi lần <code>formed == need.size()</code>, thử siết <code>left</code> cho tới khi window sắp mất hiệu lực, ghi nhận best <em>trước mỗi bước siết</em> (đoạn ngắn nhất hợp lệ nằm ngay mép phải trước khi vỡ).</li>
+    <li><strong>Invariant:</strong> giữa hai lần di chuyển right, window [left..right] phản ánh đúng have của chính nó; best luôn là đoạn hợp lệ ngắn nhất đã từng thấy. Mỗi con trỏ chỉ tiến — tổng O(|s|).</li>
+  </ol>
+  <p><strong>Kết quả:</strong> O(|s| + |t|) time, O(|t| + alphabet) space — đúng yêu cầu constraints.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Sliding Window hai con trỏ — <code>right</code> mở rộng window để tìm đủ mẫu, <code>left</code> siết vào để tối giản chiều dài; duy trì counter bằng HashMap và biến <code>formed</code> để biết lúc nào window hợp lệ.</p>
+  <p><strong>Key Observation:</strong> chỉ khi window đã chứa đủ t mới có ý nghĩa siết left; và ngay trước khi siết khiến window mất hiệu lực là lúc window hợp lệ ngắn nhất “tại vị trí right hiện tại” — ghi nhận best ở đó.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, t):
+  need = đếm tần suất t
+  have = map rỗng
+  formed = 0          # số ký tự phân biệt đã đủ số lượng
+  required = need.size()
+  left = 0
+  best = (INF, 0, 0)  # (độ dài, start, end)
+  for right = 0 .. |s|-1:
+    c = s[right]; have[c]++
+    if have[c] == need[c]: formed++
+    while formed == required:
+      # window [left..right] hợp lệ → ghi nhận
+      if right-left+1 &lt; best.len: best = (right-left+1, left, right)
+      d = s[left]; have[d]--
+      if have[d] == need[d]-1: formed--   # vừa rơi xuống dưới yêu cầu
+      left++
+  return s.substring(best.start, best.end+1) hoặc ""</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public String minWindow(String s, String t) {
+        // need: tần suất bắt buộc mỗi ký tự trong t
+        Map&lt;Character, Integer&gt; need = new HashMap&lt;&gt;();
+        for (char c : t.toCharArray()) {
+            need.merge(c, 1, Integer::sum);
+        }
+        // have: tần suất mỗi ký tự trong window hiện tại [left..right]
+        Map&lt;Character, Integer&gt; have = new HashMap&lt;&gt;();
+        int required = need.size();   // số ký tự phân biệt phải đủ
+        int formed = 0;               // số ký tự phân biệt đã đạt đủ need
+        int left = 0;
+        int bestLen = Integer.MAX_VALUE;
+        int bestLeft = 0;
+
+        for (int right = 0; right &lt; s.length(); right++) {
+            char c = s.charAt(right);
+            have.merge(c, 1, Integer::sum);
+            // Vừa chạm đúng ngưỡng: ký tự này vừa đủ số lượng
+            if (need.containsKey(c) &amp;&amp; have.get(c).equals(need.get(c))) {
+                formed++;
+            }
+
+            // Window hợp lệ → siết trái cho tới khi sắp thiếu mẫu
+            while (formed == required) {
+                if (right - left + 1 &lt; bestLen) {
+                    bestLen = right - left + 1;
+                    bestLeft = left;
+                }
+                char d = s.charAt(left);
+                have.merge(d, -1, Integer::sum);
+                // Nếu vừa rơi xuống dưới yêu cầu thì mất một ký tự phân biệt
+                if (need.containsKey(d) &amp;&amp; have.get(d).equals(need.get(d) - 1)) {
+                    formed--;
+                }
+                left++;
+            }
+        }
+        return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestLeft, bestLeft + bestLen);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s="ADOBECODEBANC", t="ABC": need size = 3. right=0..5 → tại right=5 ('C') formed=3, siết: ghi "ADOBEC"(6), bỏ A → formed=2, left=1. right=10 ('A') formed=3 lần nữa; siết qua D,O,B,E,C — mọi ứng viên đều ≥ 6 nên không phá best → left=6, formed=2. right=12 ('C') formed=3: siết "ODEBANC"(7), "DEBANC"(6), rồi "EBANC"(5 &lt; 6 → best), "BANC"(4 &lt; 5 → best), bỏ B → formed=2, left=10. Hết chuỗi → best="BANC" ✓.</p>
+  <p><strong>Edge cases:</strong> t có ký tự s không có → formed không bao giờ đạt required → trả ""; s == t → window đúng bằng cả chuỗi; t = "aa", s = "a" → không đủ → ""; t = "aa", s = "aa" → "aa"; mọi ký tự t giống nhau; |t| = 1 → bestLen = 1 khi ký tự đó xuất hiện.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa hành trình hai con trỏ trên s = "ADOBECODEBANC", t = "ABC" (need: A×1, B×1, C×1; required = 3).</p>
+  <div class="viz" data-viz="array" data-values="A,D,O,B,E,C,O,D,E,B,A,N,C" data-cursors="left:0;right:5" data-highlight="0,1,2,3,4,5" data-caption="Window [0..5] = ADOBEC — đủ A,B,C (formed=3), ghi nhận best len 6 rồi siết left"></div>
+  <div class="viz" data-viz="array" data-values="A,D,O,B,E,C,O,D,E,B,A,N,C" data-cursors="left:9;right:12" data-highlight="9,10,11,12" data-caption="Sau khi siết mất C (formed&lt;3), right kéo tới 12 ('C') → formed=3; siết left: EBANC (5) rồi BANC (4 &lt; 6) — đáp án"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>left</th><th>right</th><th>Window</th><th>formed</th><th>Best</th></tr>
+    <tr><td>1</td><td>0</td><td>5</td><td>ADOBEC</td><td>3/3</td><td>ADOBEC (6)</td></tr>
+    <tr><td>2</td><td>1</td><td>5</td><td>DOBEC</td><td>2/3 (thiếu A)</td><td>ADOBEC</td></tr>
+    <tr><td>3</td><td>6</td><td>10</td><td>ODEBA</td><td>2/3 (siết hết sau right=10)</td><td>ADOBEC</td></tr>
+    <tr><td>4</td><td>6</td><td>12</td><td>ODEBANC</td><td>3/3</td><td>ADOBEC</td></tr>
+    <tr><td>5</td><td>8</td><td>12</td><td>EBANC</td><td>3/3</td><td>EBANC (5)</td></tr>
+    <tr><td>6</td><td>9</td><td>12</td><td>BANC</td><td>3/3</td><td>BANC (4) ✓</td></tr>
+    <tr><td>7</td><td>10</td><td>12</td><td>ANC</td><td>2/3 (thiếu B)</td><td>BANC</td></tr>
+  </table>
+  <p>Ý nghĩa: mỗi lần <code>formed == required</code> là “vùng an toàn” để siết left; best được chốt ngay trước khi siết làm window vỡ mẫu.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(|s| + |t|) — đếm t mất O(|t|); trong vòng for của s, mỗi phần tử được <code>right</code> thăm đúng 1 lần và <code>left</code> cũng chỉ tiến tối đa |s| lần → tổng các thao tác HashMap O(|s| + |t|) (mỗi thao tác map O(1) trung bình với alphabet hữu hạn).</li>
+    <li><strong>Space:</strong> O(|t| + Σ) — need lưu tối đa |t| ký tự (thực tế ≤ 52 chữ cái), have cũng không vượt alphabet của t ∪ window; auxiliary là các map này, không đếm output.</li>
+    <li><strong>Best/Average/Worst:</strong> best case Ω(|s|) phải đọc hết s khi không có đáp án; worst cùng O(|s| + |t|) — không phụ thuộc dữ liệu nặng hơn vì mỗi con trỏ chỉ đi một lần.</li>
+    <li><strong>Vì sao không tốt hơn được:</strong> phải đọc toàn bộ s ít nhất một lần (đáp án có thể nằm ở cuối) và đếm t ít nhất một lần → Ω(|s| + |t|) lower bound khớp với lời giải.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mọi đoạn con)</th><th>Optimized (Sliding Window)</th></tr>
+    <tr><td>Time</td><td>O(|s|² × |t|)</td><td>O(|s| + |t|)</td></tr>
+    <tr><td>Space</td><td>O(|t|) + map tạm mỗi đoạn</td><td>O(|t| + alphabet)</td></tr>
+    <tr><td>Số lần đếm window</td><td>mỗi đoạn đếm lại từ đầu</td><td>cập nhật delta O(1) mỗi bước</td></tr>
+    <tr><td>Khả năng qua |s|=10⁵</td><td>không (10¹⁰ thao tác)</td><td>có (~2×10⁵ thao tác)</td></tr>
+    <tr><td>Điều kiện “đủ mẫu”</td><td>so sánh 2 map mỗi đoạn</td><td>biến formed O(1)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant + chứng minh tìm được đúng đoạn ngắn nhất (độ toàn diện: không bỏ sót + chỉ trả đoạn hợp lệ).</p>
+  <p><strong>Invariant I1 (đúngness của have):</strong> tại mọi thời điểm, <code>have[c]</code> bằng số lần <code>c</code> xuất hiện trong <code>s[left..right]</code>.</p>
+  <ul>
+    <li><em>Khởi tạo:</em> left = right = −1 (hoặc right = −1 trước vòng lặp), window rỗng, have rỗng → đúng.</li>
+    <li><em>Bảo toàn:</em> tăng right thêm 1 rồi <code>have[s[right]]++</code> → khớp window mới. Giảm left đi 1 (siết) sau khi <code>have[s[left]]--</code> → window thu nhỏ đúng một ký tự, have khớp. Không thao tác nào khác sửa have.</li>
+  </ul>
+  <p><strong>Invariant I2 (formed chính xác):</strong> <code>formed == required</code> ⇔ ∀ c ∈ keys(need): <code>have[c] ≥ need[c]</code> (window chứa đủ mẫu).</p>
+  <ul>
+    <li>Kiểm tra <code>have.get(c).equals(need.get(c))</code> khi tăng: formed++ xảy ra đúng lúc chạm ngưỡng (chỉ một lần mỗi ký tự khi đi lên qua need[c]). Khi siết, <code>have.get(d).equals(need.get(d) - 1)</code> → vừa rơi xuống dưới → formed--. Do đó formed luôn đếm đúng số ký tự phân biệt đạt ngưỡng.</li>
+    <li>Kết luận: khối <code>while (formed == required)</code> chỉ chạy khi window hợp lệ, và mọi window được xét khi hợp lệ đều qua được cửa này.</li>
+  </ul>
+  <p><strong>Độ toàn diện (không bỏ sót đáp án):</strong> với mọi đoạn hợp lệ ngắn nhất [L..R], xét thời điểm right lần đầu đạt R. Lúc đó left ≤ L: vì left chỉ tiến bên trong <code>while (formed == required)</code> — tức window luôn hợp lệ tại thời điểm siết — nên nếu left đã vượt L thì phải từng có thời điểm right = r &lt; R với [L..r] hợp lệ; nhưng [L..r] ngắn hơn [L..R] lại hợp lệ, mâu thuẫn với [L..R] là ngắn nhất. Khi formed đạt required tại right = R, vòng while ghi nhận best cho từng window [left..R] khi left tăng; trong quá trình đó có đúng một bước left = L → [L..R] được ghi nhận (hoặc đã có window ngắn hơn). Vậy bestLen ≤ |[L..R]|. Đồng thời best chỉ ghi nhận window hợp lệ (I2) → |best| ≥ |[L..R]|. Suy ra |best| = |[L..R]| và đoạn trả về là một đoạn ngắn nhất. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng Set thay cho Counter:</strong> với t = "aa", set {"a"} sẽ cho window "a" là đủ → sai. Phải đếm số lượng (HashMap count), không phải chỉ tập ký tự.</li>
+    <li><strong>Siết left sai điều kiện:</strong> siết cho tới khi window “hợp lệ” (while còn hợp lệ thì siết rồi mới ghi nhận) → có thể bỏ qua đoạn ngắn nhất vừa hết hợp lệ. Đúng: ghi nhận best <em>trong lúc còn hợp lệ</em>, rồi mới loại ký tự bên trái.</li>
+    <li><strong>Cập nhật formed sai phía giảm:</strong> chỉ formed++ khi tăng nhưng quên formed-- khi have[c] rơi xuống dưới need[c] → window mất mẫu mà vẫn bị coi là hợp lệ → trả đoạn không đủ ký tự.</li>
+    <li><strong>Ghi nhận best quá muộn / không bao giờ ghi:</strong> chỉ cập nhật best sau khi vòng while kết thúc (lúc window đã vỡ) → luôn mất đoạn ngắn cuối cùng; hoặc chỉ cập nhật khi right tăng mà không siết → đáp án dài hơn tối ưu.</li>
+    <li><strong>Off-by-one substring:</strong> <code>s.substring(bestLeft, bestLeft + bestLen)</code> — substring end exclusive; nếu dùng <code>bestRight</code> phải +1. Sai ranh giới → mất ký tự cuối hoặc StringIndexOutOfBounds.</li>
+    <li><strong>Đếm lại window mỗi lần (kiểu brute còn sót):</strong> trong optimized mà mỗi bước left/right lại loop qua window để đếm → quay về O(|s|²). Phải cập nhật delta O(1).</li>
+    <li><strong>Quên trường hợp không có đáp án:</strong> bestLen vẫn = Integer.MAX_VALUE mà vẫn substring → crash. Phải trả "" khi bestLen không đổi.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>s="ADOBECODEBANC", t="ABC"</td><td>"BANC"</td><td>đề bài kinh điển</td></tr>
+    <tr><td>Single equal</td><td>s="a", t="a"</td><td>"a"</td><td>|s|=|t|=1</td></tr>
+    <tr><td>Missing char</td><td>s="a", t="aa"</td><td>""</td><td>thiếu số lượng</td></tr>
+    <tr><td>Single char</td><td>s="ab", t="a"</td><td>"a"</td><td>t chỉ 1 ký tự, window "a" nằm trong s</td></tr>
+    <tr><td>No window</td><td>s="abc", t="d"</td><td>""</td><td>ký tự t không có trong s</td></tr>
+    <tr><td>Exact length</td><td>s="ab", t="ba"</td><td>"ab"</td><td>đoạn ngắn nhất = |t|</td></tr>
+    <tr><td>Duplicates in t</td><td>s="aaflslkfes", t="aa"</td><td>"aa"</td><td>phải đủ 2 chữ a liên tiếp/không liên tiếp trong window</td></tr>
+    <tr><td>Whole string</td><td>s="abc", t="abc"</td><td>"abc"</td><td>best = toàn s</td></tr>
+    <tr><td>Boundary large</td><td>|s|=10⁵, |t|=1</td><td>chuỗi 1 ký tự</td><td>kiểm tra không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(String got, String want, String name) {
+        if (!java.util.Objects.equals(got, want)) {
+            throw new AssertionError(name + ": got [" + got + "] want [" + want + "]");
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.minWindow("ADOBECODEBANC", "ABC"), "BANC", "classic");
+        check(s.minWindow("a", "a"), "a", "single-equal");
+        check(s.minWindow("a", "aa"), "", "missing-qty");
+        check(s.minWindow("abc", "d"), "", "missing-distinct");
+        check(s.minWindow("ab", "ba"), "ab", "exact-length");
+        check(s.minWindow("aaflslkfes", "aa"), "aa", "dup-t");
+        check(s.minWindow("abc", "abc"), "abc", "whole-string");
+        check(s.minWindow("bba", "ab"), "ba", "order-irrelevant");
+        // Large: s = 100000 'a' + t = "a" → window 1
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 100000; i++) sb.append('a');
+        check(s.minWindow(sb.toString(), "a"), "a", "large");
+        // Large no-answer: t có chữ không nằm trong s
+        check(s.minWindow(sb.toString(), "z"), "", "large-no");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu có nhiều window cùng độ dài ngắn nhất, trả window xuất hiện trước hay sau?</strong> — Suy nghĩ: điều kiện <code>&lt;</code> hay <code>≤</code> khi cập nhật bestLen? Hướng: đổi một ký tự so sánh là đổi hành vi.</li>
+    <li><strong>Thay vì chuỗi s là stream ký tự đến không biết trước độ dài, bạn giữ window như thế nào?</strong> — Hướng: có cần lưu chuỗi con hay chỉ cần (start, length)? Khi nào phải “đóng” cửa sổ?</li>
+    <li><strong>t lớn hơn s (|t| &gt; |s|) thì sao — tối ưu sớm được không?</strong> — Hint: lower bound độ dài window tối thiểu là gì?</li>
+    <li><strong>Bài “minimum window containing at least K distinct characters / substring with exactly K distinct” liên hệ thế nào với template này?</strong> — Hướng: thay need bằng bộ đếm nào? Điều kiện formed khác gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài “đoạn con ngắn nhất thỏa điều kiện trên chuỗi”?</div>
+    <div class="fc-back">Câu hỏi shortest/longest substring với ràng buộc liên tục + |s| lớn → Sliding Window; điều kiện theo tần suất → HashMap counter + hai con trỏ left/right.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vai trò của biến <code>formed</code> trong Minimum Window Substring?</div>
+    <div class="fc-back">formed = số ký tự phân biệt đã đạt đúng/đủ số lượng need; window hợp lệ ⇔ formed == need.size(). Giúp kiểm tra điều kiện O(1) thay vì so sánh hai map.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào cập nhật best trong optimized solution?</div>
+    <div class="fc-back">Ngay trong lúc <code>while (formed == required)</code> — trước khi siết left làm window mất mẫu; siết cho tới khi sắp vỡ rồi mới dừng, mở tiếp right.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Sliding Window cho bài này?</div>
+    <div class="fc-back">Time O(|s| + |t|) vì mỗi con trỏ đi đúng một lần trên s; Space O(|t| + alphabet) cho hai HashMap need/have. Lower bound Ω(|s| + |t|) nên tối ưu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao t = "aa" không được xử lý bằng HashSet?</div>
+    <div class="fc-back">HashSet chỉ lưu tập ký tự → "a" bị coi là đủ cho "aa". Cần multiset/counter: window phải chứa a tối thiểu 2 lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với s = "ADOBECODEBANC", t = "ABC", đáp án tối ưu là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">ADOBEC</button>
+    <button type="button" class="quiz-option" data-opt="B">BANC</button>
+    <button type="button" class="quiz-option" data-opt="C">CODEBA</button>
+    <button type="button" class="quiz-option" data-opt="D">""</button>
+    <div class="quiz-explain">ADOBEC chứa đủ nhưng dài 6; BANC (vị trí 9–12) chứa đủ A,B,C và chỉ dài 4 → ngắn nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Vì sao khi t = "aa", s = "a" ta phải trả ""?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì s quá ngắn để quét</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì chỉ có 1 kiểu ký tự</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì window cần a ≥ 2 lần nhưng chỉ có 1</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì thuật ngữ yêu cầu t liên tiếp trong s</button>
+    <div class="quiz-explain">Ràng buộc là multiset (đủ số lượng), không phải t là substring liên tiếp của s. "a" mới 1 lần &lt; need 2 lần → không window hợp lệ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Độ phức tạp time của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(|s| + |t|)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(|s| × |t|)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(|s|²)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(|t| log |s|)</button>
+    <div class="quiz-explain">right và left mỗi con trỏ đi tối đa |s| bước; đếm t mất |t|. Mỗi thao tác HashMap O(1) trung bình → O(|s| + |t|).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong lúc siết left, khi nào ta ngừng khối while?</p>
+    <button type="button" class="quiz-option" data-opt="A">Khi window rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi left == right</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi found bestLen = |t|</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi window sắp mất hiệu lực (formed &lt; required)</button>
+    <div class="quiz-explain">While chạy trong lúc window còn hợp lệ; bước cuối cùng loại ký tự làm formed giảm → dừng ngay khi window vỡ mẫu, sau khi đã ghi nhận best ở trạng thái hợp lệ trước đó.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Câu nào ĐÚNG về khoảng khắc ghi nhận bestLen?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ khi right vừa tăng mà chưa siết gì</button>
+    <button type="button" class="quiz-option" data-opt="B">Mỗi lần vào vòng while khi formed == required, trước khi loại s[left]</button>
+    <button type="button" class="quiz-option" data-opt="C">Sau khi vòng while kết thúc</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ một lần duy nhất ở cuối hàm</button>
+    <div class="quiz-explain">Trong while, mỗi window [left..right] đang hợp lệ là ứng viên; ghi nhận trước khi <code>have[left]--</code> để không bỏ sót đoạn ngắn nhất vừa hết hợp lệ.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+</article>

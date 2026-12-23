@@ -1,0 +1,513 @@
+<article class="lesson" id="lesson-227"
+  data-global-index="227"
+  data-topic-slug="intervals"
+  data-index-in-topic="7"
+  data-difficulty="Hard"
+  data-leetcode="1851"
+  data-pattern="Intervals"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Array; Sorting; Heap (PriorityQueue); Loop"
+  data-skills="Interval sweep; Min-heap; Lazy deletion; Sorting queries">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Intervals</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/minimum-interval-to-include-each-query/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">227. Minimum Interval to Include Each Query</h2>
+  <p class="lesson-summary">Với mỗi truy vấn điểm q, tìm đoạn ngắn nhất trong danh sách đoạn bao trùm q; nếu không có đoạn nào bao thì trả về −1.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Minimum Interval to Include Each Query</td></tr>
+    <tr><td>LeetCode</td><td>#1851</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Intervals</td></tr>
+    <tr><td>Algorithm pattern</td><td>Intervals — Sweep + Min-Heap</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/minimum-interval-to-include-each-query/">leetcode.com/problems/minimum-interval-to-include-each-query</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Sorting; Heap (PriorityQueue); Loop</td></tr>
+    <tr><td>Skills learned</td><td>Interval sweep; Min-heap; Lazy deletion; Sorting queries</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>int[][] intervals</code> — mỗi phần tử <code>[l, r]</code> đoạn kín, 1 ≤ l ≤ r ≤ 10⁷; và <code>int[] queries</code> — mảng điểm cần tra, 1 ≤ q ≤ 10⁷. Cả hai mảng có từ 1 đến 10⁵ phần tử.</p>
+    <p><strong>Output:</strong> <code>int[] ans</code> cùng độ dài queries, trong đó <code>ans[i]</code> là độ dài (r − l + 1) của đoạn <em>ngắn nhất</em> chứa <code>queries[i]</code>, hoặc −1 nếu không đoạn nào chứa.</p>
+    <p><strong>Constraints:</strong> intervals.length, queries.length ∈ [1, 10⁵] (hai mảng độc lập — KHÔNG bắt buộc bằng nhau); 1 ≤ li ≤ ri ≤ 10⁷; 1 ≤ queries[i] ≤ 10⁷. Bài yêu cầu O((n+q) log(n+q)) — O(n·q) chắc chắn TLE.</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] minInterval(int[][] intervals, int[] queries) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>intervals=[[1,4],[2,4],[3,6],[4,4]], queries=[2,3,4,5]</td><td>[3,3,1,4]</td></tr>
+      <tr><td>no-cover</td><td>intervals=[[2,3],[2,5]], queries=[1,5]</td><td>[-1,4]</td></tr>
+      <tr><td>single</td><td>intervals=[[1,1]], queries=[1]</td><td>[1]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho hai mảng: danh sách các đoạn kín <code>[l, r]</code> trên trục số (chiều dài đoạn = <code>r − l + 1</code>), và danh sách điểm truy vấn. Với mỗi truy vấn <code>q</code>, phải tìm trong <em>tất cả</em> các đoạn đoạn nào <strong>bao trùm</strong> q (tức l ≤ q ≤ r) có <strong>độ dài nhỏ nhất</strong>; nếu không đoạn nào bao q thì kết quả là −1.</p>
+  <ul>
+    <li><strong>Input:</strong> hai mảng độc lập, mỗi mảng ≤ 10⁵ phần tử, giá trị tới 10⁷. Số lượng cặp (đoạn, truy vấn) lên tới 10¹⁰ — không thể so sánh từng cặp.</li>
+    <li><strong>Output:</strong> mảng kết quả giữ <em>thứ tự gốc</em> của queries, kể cả khi bạn xử lý truy vấn theo thứ tự khác.</li>
+    <li><strong>Đoạn "ngắn nhất":</strong> so sánh theo r − l + 1, không theo l hay r đơn thuần. Hai đoạn cùng độ dài thì đáp án là giá trị đó (không cần chọn đoạn nào cụ thể).</li>
+    <li><strong>Edge cases:</strong> không đoạn nào chứa q → −1; một đoạn duy nhất chứa mọi q; đoạn trùng hệt nhau; q nằm đúng đầu/cuối đoạn (l = q hoặc r = q vẫn tính là bao trùm); queries không được sort (kết quả phải theo thứ tự gốc); truy vấn lặp lại cùng một điểm.</li>
+    <li><strong>Điều khiến bài khó:</strong> mỗi truy vấn "muốn biết" về các đoạn mà bắt đầu tại hoặc trước q — nhưng lại chỉ quan tâm đoạn ngắn nhất và đoạn quá ngắn có thể bị loại vĩnh viễn. Kết hợp hai thứ tự (thứ tự truy vấn tăng dần + thứ tự độ dài tăng dần) chính là chìa khóa.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> intervals = [[1,4],[2,4],[3,6],[4,4]], queries = [2,3,4,5]. Độ dài = r−l+1 nên [1,4] dài 4, [2,4] dài 3, [3,6] dài 4, [4,4] dài 1. q=2: các đoạn chứa 2 là [1,4] (dài 4) và [2,4] (dài 3) → shortest = 3. q=3: chứa 3 là [1,4](4), [2,4](3), [3,6](4) → 3. q=4: cả bốn đoạn chứa 4 → min(4,3,4,1) = 1. q=5: chỉ [3,6] chứa 5 → 4. Đáp số: [3,3,1,4].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với mỗi q, có bao nhiêu đoạn cần cân nhắc?</strong> Cả 10⁵ đoạn — nhưng tất cả chúng thật sự liên quan tới q hay chỉ vài đoạn "gần" q?</li>
+    <li><strong>Đoạn nào KHÔNG bao giờ có thể là đáp án cho q?</strong> Đoạn kết thúc trước q (r &lt; q) thì sao — cho q lớn hơn nữa, nó còn cơ hội nào không? Vậy bạn có thể "loại bỏ" chúng một lần và không bao giờ nhìn lại?</li>
+    <li><strong>Nếu xử lý các q theo thứ tự tăng dần, thông tin nào bạn "mang theo" từ q trước sang q sau?</strong> Khi q nhích lên, tập đoạn cần xem chỉ tăng thêm (những đoạn bắt đầu ≤ q mới) — bạn có cần quét lại từ đầu không?</li>
+    <li><strong>Giữa tập đoạn "đang chứa q", làm sao lấy đoạn ngắn nhất nhanh hơn O(k)?</strong> Cấu trúc dữ liệu nào cho phép thêm phần tử và lấy min theo khóa (độ dài) trong O(log n)?</li>
+    <li><strong>Đoạn ngắn nhất ở q trước có còn là ứng viên ở q sau không?</strong> Đoạn nào thì "hết hạn" khi q tăng? PriorityQueue có hỗ trợ tìm và xóa một phần tử ở giữa (không phải ở đỉnh) hiệu quả không — nếu không, bạn sẽ xoay xở thế nào với các đoạn hết hạn đang nằm sâu trong heap?</li>
+    <li><strong>Bạn giữ truy vấn theo thứ tự gốc hay thứ tự tăng dần?</strong> Nếu xử lý theo thứ tự tăng dần, làm sao trả kết quả đúng vị trí ban đầu?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đoạn ngắn nhất bao điểm" trên tập đoạn lớn (10⁵) với nhiều truy vấn (10⁵) — mỗi lời giải "hỏi lại từ đầu" sẽ là O(n·q). Nhận biết: (1) khi q tăng, tập đoạn "tiềm năng" (l ≤ q) chỉ thay đổi theo một chiều — bạn có thể quét một lần thay vì quét lại; (2) bạn phải trả lời lặp lại "cái nào ngắn nhất" trên một tập đang thay đổi — hãy nghĩ tới cấu trúc dữ liệu cho phép lấy min nhanh, và cân nhắc thứ tự xử lý truy vấn có thể đổi được không. Nếu đề chỉ có 1 truy vấn thì binary search trên mảng đoạn đã sort start là đủ; số lượng truy vấn lớn mới buộc phải duy trì trạng thái giữa các truy vấn.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy sort queries theo giá trị (giữ chỉ số gốc). Khi quét q tăng dần, tập đoạn "đã bắt đầu" (l ≤ q) chỉ tăng — bạn không bao giờ cần xét lại các đoạn chưa bắt đầu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giữ một min-heap chứa các đoạn đã bắt đầu nhưng chưa hết hạn, sắp theo độ dài (r−l+1) tăng dần. Với mỗi q: thêm mọi đoạn có l ≤ q, rồi bỏ khỏi heap mọi đoạn có r &lt; q (hết hạn). Phần tử đầu heap nếu còn r ≥ q chính là đáp án.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Không xóa "ngay khi hết hạn" vì heap không hỗ trợ xóa theo giá trị — hãy lazy: mỗi khi đọc đầu heap mà thấy r &lt; q thì pop. Invariant: mọi đoạn trong heap đều có l ≤ q hiện tại; đầu heap luôn là đoạn ngắn nhất trong các đoạn chưa bị loại.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với mỗi truy vấn q, quét toàn bộ danh sách đoạn, ghi lại độ dài nhỏ nhất trong các đoạn thỏa l ≤ q ≤ r. Đây là cách trực tiếp nhất bám đúng định nghĩa — "hỏi từng cái một, trả lời bằng cách nhìn hết".</p>
+  <p><strong>Các bước:</strong> (1) tạo mảng ans độ dài = queries.length; (2) với mỗi i: best = ∞; (3) với mỗi đoạn [l,r]: nếu l ≤ q ≤ r thì best = min(best, r−l+1); (4) ans[i] = best còn ∞ thì −1.</p>
+  <pre class="pseudo"><code>BRUTE(intervals, queries):
+  ans = new int[queries.length]
+  for i = 0 .. queries.length-1:
+    q = queries[i]
+    best = +∞
+    for each [l, r] in intervals:
+      if l ≤ q ≤ r:
+        best = min(best, r - l + 1)
+    ans[i] = (best == +∞) ? -1 : best
+  return ans</code></pre>
+  <pre class="code-block" data-lang="java"><code>class SolutionBrute {
+    // Brute force: mỗi truy vấn quét hết toàn bộ đoạn.
+    // Đúng nhưng O(n·q) — với n = 10^5 là 10^10 phép so sánh → TLE.
+    public int[] minInterval(int[][] intervals, int[] queries) {
+        int qn = queries.length;
+        int[] ans = new int[qn];
+        for (int i = 0; i &lt; qn; i++) {
+            int q = queries[i];
+            int best = Integer.MAX_VALUE;
+            for (int[] seg : intervals) {
+                int l = seg[0], r = seg[1];
+                if (l &lt;= q &amp;&amp; q &lt;= r) {          // đoạn chứa q
+                    int len = r - l + 1;
+                    if (len &lt; best) best = len;   // giữ độ dài nhỏ nhất
+                }
+            }
+            ans[i] = (best == Integer.MAX_VALUE) ? -1 : best;
+        }
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> intervals=[[1,4],[2,4],[3,6],[4,4]], queries=[2,3,4,5]:</p>
+  <ul>
+    <li>q=2: xét [1,4]✓len4 → best=4; [2,4]✓len3 → best=3; [3,6]✗; [4,4]✗ → ans[0]=3</li>
+    <li>q=3: [1,4]✓4; [2,4]✓3; [3,6]✓4; [4,4]✗ → ans[1]=3</li>
+    <li>q=4: [1,4]✓4; [2,4]✓3; [3,6]✓4; [4,4]✓1 → ans[2]=1</li>
+    <li>q=5: [1,4]✗; [2,4]✗; [3,6]✓4; [4,4]✗ → ans[3]=4 ⇒ [3,3,1,4] ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(q · n) — hai vòng lặp lồng nhau, mỗi cặp (truy vấn, đoạn) tốn O(1). Với n = q = 10⁵ → ~10¹⁰ thao tác, vượt quá giới hạn ~10⁸ của OJ.</p>
+  <p><strong>Space Complexity:</strong> O(q) cho mảng kết quả, không cấu trúc phụ nào khác — auxiliary = O(1).</p>
+  <p><strong>Ưu điểm:</strong> code ngắn, đúng ngay, dễ chứng minh, không cần data structure phức tạp. <strong>Nhược điểm:</strong> mỗi truy vấn "hỏi lại từ đầu" — thông tin từ truy vấn trước (tập đoạn đã hết hạn) bị vứt bỏ hoàn toàn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng trong quét lại toàn bộ n đoạn cho MỌI truy vấn. Với n = q = 10⁵, ta thực hiện ~10¹⁰ lần kiểm tra <code>l ≤ q ≤ r</code> — trong đó phần lớn kiểm tra là vô ích: đoạn [1,2] không bao giờ chứa q = 99999, vậy kiểm tra nó là lãng phí.</p>
+  <p><strong>Phép tính lặp lại:</strong> hai việc lặp lại vô nghĩa: (1) kiểm tra các đoạn đã chắc chắn không thể chứa q hiện tại hoặc q tương lai; (2) tìm min độ dài trong tập ứng viên từ đầu mỗi lần — trong khi tập ứng viên thay đổi rất ít giữa hai truy vấn liên tiếp.</p>
+  <p><strong>Chuỗi suy luận — không nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Bước 1 — sort queries theo giá trị tăng dần (giữ index gốc).</strong> Khi q chạy tăng dần, tập đoạn có l ≤ q chỉ TĂNG — không đoạn nào "rút khỏi" tập đã bắt đầu. Bạn có thể duy trì một con trỏ duy nhất trên mảng intervals đã sort theo l: mỗi lần tiến con trỏ, thêm đoạn vào "tập ứng viên". Không cần quét lại.</li>
+    <li><strong>Bước 2 — loại đoạn hết hạn một lần.</strong> Đoạn có r &lt; q hiện tại sẽ không bao giờ chứa bất kỳ q' ≥ q nào nữa (vì q' ≥ q &gt; r). Loại nó đi là an toàn vĩnh viễn. Đây là phép "lazy deletion": thay vì tìm và xóa từng cái giữa heap (đắt), ta chỉ xóa khi nó nhảy lên đầu.</li>
+    <li><strong>Bước 3 — thay "tìm min bằng quét" bằng min-heap.</strong> Trong tập ứng viên (đã bắt đầu, chưa hết hạn), ta cần repeatedly lấy đoạn có độ dài nhỏ nhất. Min-heap theo khóa (độ dài) cho phép add/pop đầu trong O(log n). Đây chính là cấu trúc trung gian lưu trạng thái giữa hai truy vấn — thứ brute force đã vứt bỏ.</li>
+    <li><strong>Bước 4 — ghép lại thành một sweep.</strong> Với mỗi q theo thứ tự tăng dần: (a) đẩy mọi đoạn có l ≤ q vào heap (con trỏ intervals tiến); (b) pop đầu heap chừng nào r &lt; q (hết hạn); (c) nếu heap còn rỗng → −1, ngược lại đầu heap là đoạn ngắn nhất còn hiệu lực → ghi vào ans[index].</li>
+  </ol>
+  <p><strong>Invariant của sweep:</strong> tại thời điểm trả lời q, <em>mọi</em> đoạn bao trùm q (l ≤ q ≤ r) đều đã nằm trong heap; sau lazy-pop, heap rỗng hoặc đầu heap có r ≥ q (nên chứa q); vì heap sắp theo độ dài tăng dần, đầu heap khi đó là đoạn ngắn nhất bao trùm q. (Các đoạn hết hạn r &lt; q khác có thể vẫn còn ẩn bên trong heap — chúng không bao q nên không thể là đáp án.)</p>
+  <p><strong>Tại sao không cần quét lại các q đã trả lời?</strong> Mỗi đoạn được đẩy vào heap đúng 1 lần và pop đúng 1 lần — tổng các thao tác heap là O((n+q) log(n+q)), thay vì O(n·q) của brute.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét các truy vấn theo thứ tự tăng dần, duy trì min-heap các đoạn "đang hiệu lực" sắp theo độ dài — mỗi truy vấn chỉ tốn O(log n) cho các thao tác heap.</p>
+  <p><strong>Key Observation:</strong> hai tính chất đơn điệu: (1) khi q tăng, tập đoạn bắt đầu (l ≤ q) chỉ lớn thêm; (2) khi q tăng, tập đoạn hết hạn (r &lt; q) chỉ lớn thêm. Hai chiều đơn điệu này cho phép quét một chiều duy nhất với con trỏ + lazy deletion.</p>
+  <pre class="pseudo"><code>OPTIMIZED(intervals, queries):
+  n = intervals.length
+  sort intervals theo l tăng dần (giữ [l, r])
+  order[] = indices 0..n-1 sort theo queries tăng dần  // cặp (queries[i], i)
+  heap = min-heap theo (độ dài, r)                    // PriorityQueue
+  ans = new int[queries.length]
+  ptr = 0                                              // con trỏ trên intervals
+  for each (q, origIdx) theo thứ tự tăng dần:
+    while ptr &lt; n and intervals[ptr].l ≤ q:
+      push heap (độ dài, r) ; ptr++
+    while heap không rỗng and heap.top.r &lt; q:
+      pop                                               // hết hạn, loại vĩnh viễn
+    ans[origIdx] = heap rỗng ? -1 : heap.top.độ dài
+  return ans</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Arrays;
+import java.util.PriorityQueue;
+
+class Solution {
+    public int[] minInterval(int[][] intervals, int[] queries) {
+        int n = intervals.length;
+        int qn = queries.length;
+
+        // 1) Sắp xếp đoạn theo đầu l tăng dần — con trỏ sẽ quét một chiều
+        Arrays.sort(intervals, (a, b) -&gt; Integer.compare(a[0], b[0]));
+
+        // 2) Gắn chỉ số gốc vào từng truy vấn để sort theo giá trị nhưng vẫn
+        //    ghi kết quả đúng vị trí ban đầu (đề bài yêu cầu thứ tự queries gốc)
+        Integer[] order = new Integer[qn];
+        for (int i = 0; i &lt; qn; i++) order[i] = i;
+        Arrays.sort(order, (i, j) -&gt; Integer.compare(queries[i], queries[j]));
+
+        // 3) Min-heap theo (độ dài, cuối đoạn): phần tử nhỏ nhất = đoạn ngắn nhất
+        //    Mỗi phần tử: [độ dài, r]. Ưu tiên độ dài, sau đó r cho ổn định.
+        PriorityQueue&lt;int[]&gt; heap = new PriorityQueue&lt;&gt;((a, b) -&gt; {
+            if (a[0] != b[0]) return Integer.compare(a[0], b[0]);
+            return Integer.compare(a[1], b[1]);
+        });
+
+        int[] ans = new int[qn];
+        int ptr = 0; // con trỏ trên intervals — mọi đoạn[0..ptr-1] đã có l ≤ q hiện tại
+
+        for (int qi : order) {
+            int q = queries[qi];
+
+            // Thêm mọi đoạn bắt đầu tại hoặc trước q (đơn đi hóa: chỉ tiến ptr)
+            while (ptr &lt; n &amp;&amp; intervals[ptr][0] &lt;= q) {
+                int l = intervals[ptr][0], r = intervals[ptr][1];
+                heap.offer(new int[]{r - l + 1, r});
+                ptr++;
+            }
+
+            // Lazy deletion: bỏ đầu heap chừng nào đoạn còn đó đã hết hạn (r &lt; q)
+            while (!heap.isEmpty() &amp;&amp; heap.peek()[1] &lt; q) {
+                heap.poll();
+            }
+
+            // Sau khi dọn, heap toàn đoạn chứa q; đầu heap là đoạn ngắn nhất
+            ans[qi] = heap.isEmpty() ? -1 : heap.peek()[0];
+        }
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> intervals=[[1,4],[2,4],[3,6],[4,4]] (đã sort theo l), queries=[2,3,4,5] (đã sort, index 0..3):</p>
+  <ul>
+    <li>q=2 (qi=0): push [1,4]→(4,4), [2,4]→(3,4); pop hết hạn? không; top=(3,4) → ans[0]=3</li>
+    <li>q=3 (qi=1): push [3,6]→(4,6); heap={(3,4),(4,4),(4,6)}; top=(3,4), r=4≥3 → ans[1]=3</li>
+    <li>q=4 (qi=2): push [4,4]→(1,4); heap={(1,4),(3,4),(4,4),(4,6)}; top=(1,4), r=4≥4 → ans[2]=1</li>
+    <li>q=5 (qi=3): không push thêm; pop (1,4),(3,4),(4,4) vì r&lt;5; còn (4,6) → ans[3]=4 ⇒ [3,3,1,4] ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> không đoạn nào chứa q (heap rỗng sau khi dọn) → −1; q nhỏ hơn mọi l (chưa push đoạn nào) → −1; q = r của đoạn (r ≥ q, không bị pop) → vẫn tính là bao trùm; truy vấn trùng giá trị — xử lý tuần tự, cùng đáp án; n = 1; intervals tất cả trùng [1,1] với queries toàn 1 → mọi ans = 1.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô tả sweep: các đoạn được "bật" khi đường quét q đi qua đầu chúng, và "tắt" (lazy pop) khi q vượt quá cuối chúng. Heap luôn giữ các đoạn đang xanh — đầu heap là đoạn ngắn nhất trong tập xanh.</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sweep line qua các đoạn và truy vấn">
+    <rect x="0" y="0" width="680" height="300" fill="#0f1420"/>
+    <text x="20" y="28" fill="#e6edf3" font-family="sans-serif" font-size="15" font-weight="bold">Sweep quét q tăng dần — heap giữ đoạn đang hiệu lực</text>
+    <!-- trục -->
+    <line x1="40" y1="230" x2="640" y2="230" stroke="#57606a" stroke-width="2"/>
+    <g font-family="sans-serif" font-size="11" fill="#8b949e">
+      <text x="36" y="248">1</text><text x="156" y="248">2</text><text x="276" y="248">3</text>
+      <text x="396" y="248">4</text><text x="516" y="248">5</text><text x="632" y="248">6</text>
+    </g>
+    <!-- các đoạn: x = 40 + (v-1)*120 -->
+    <g font-family="sans-serif" font-size="11">
+      <rect x="40" y="70" width="360" height="22" rx="4" fill="#238636" opacity="0.85"/>
+      <text x="50" y="86" fill="#ffffff">[1,4] len 4</text>
+      <rect x="160" y="105" width="240" height="22" rx="4" fill="#1f6feb" opacity="0.85"/>
+      <text x="170" y="121" fill="#ffffff">[2,4] len 3</text>
+      <rect x="280" y="140" width="360" height="22" rx="4" fill="#8957e5" opacity="0.85"/>
+      <text x="290" y="156" fill="#ffffff">[3,6] len 4</text>
+      <rect x="396" y="175" width="10" height="22" rx="2" fill="#da3633"/>
+      <text x="414" y="191" fill="#ffffff">[4,4] len 1</text>
+    </g>
+    <!-- sweep line tại q=4 -->
+    <line x1="400" y1="55" x2="400" y2="230" stroke="#f0883e" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="406" y="52" fill="#f0883e" font-family="sans-serif" font-size="13" font-weight="bold">q = 4</text>
+    <!-- trạng thái heap -->
+    <g font-family="sans-serif" font-size="12">
+      <rect x="40" y="255" width="600" height="36" rx="6" fill="#161b22" stroke="#30363d"/>
+      <text x="52" y="271" fill="#8b949e">Heap tại q=4 (sau lazy-pop):</text>
+      <text x="52" y="287" fill="#3fb950" font-weight="bold">top = (1,4)</text>
+      <text x="130" y="287" fill="#e6edf3">(3,4) (4,4) (4,6)</text>
+      <text x="330" y="287" fill="#f0883e">→ đáp án ans[2] = 1</text>
+    </g>
+    <g font-family="sans-serif" font-size="11" fill="#8b949e">
+      <text x="50" y="48">Đoạn xanh = có l ≤ q và chưa hết hạn (đang trong heap)</text>
+    </g>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>q</th><th>Thao tác push (l ≤ q)</th><th>Heap sau lazy-pop</th><th>ans</th></tr>
+    <tr><td>1</td><td>2</td><td>push (4,4), (3,4)</td><td>(3,4) (4,4)</td><td>3</td></tr>
+    <tr><td>2</td><td>3</td><td>push (4,6)</td><td>(3,4) (4,4) (4,6)</td><td>3</td></tr>
+    <tr><td>3</td><td>4</td><td>push (1,4)</td><td>(1,4) (3,4) (4,4) (4,6)</td><td>1</td></tr>
+    <tr><td>4</td><td>5</td><td>—</td><td>(4,6)  [pop 3 đoạn r&lt;5]</td><td>4</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n log n + q log q + (n+q) log n).
+      <ul>
+        <li>Sort intervals: O(n log n) — bắt buộc để con trỏ quét theo thứ tự l.</li>
+        <li>Sort queries (kèm index): O(q log q) — bắt buộc để sweep đơn điệu.</li>
+        <li>Mỗi đoạn được push vào heap đúng 1 lần và pop ra nhiều nhất 1 lần → tổng chi phí push/pop là O(n log n); mỗi truy vấn chỉ tốn O(1) để đọc top, còn các pop được "trả" dần vào tổng O(n log n) ở trên (amortized) — không thể có một truy vấn nào tốn O(n log n) riêng lẻ.</li>
+      </ul>
+      Tổng: O((n+q) log(n+q)) — với n+q = 2·10⁵ thì ~3·10⁶ phép log-step, thoải mái trong giới hạn.</li>
+    <li><strong>Space:</strong> O(n + q) auxiliary — heap chứa tối đa n đoạn, mảng order chứa q chỉ số, mảng ans là output bắt buộc.</li>
+    <li><strong>Best/Average/Worst:</strong> sort luôn Θ(n log n) nên best = worst = O((n+q) log(n+q)); với heap, trường hợp heap luôn đầy là worst-case nhưng vẫn trong cùng big-O.</li>
+    <li><strong>Vì sao không thể tốt hơn nhiều?</strong> Phải đọc toàn bộ input (Ω(n+q)); sắp xếp để có thứ tự thường là Ω(m log m) trong mô hình so sánh — đây là giới hạn thực tế của pattern này.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét từng cặp)</th><th>Optimized (sweep + min-heap)</th></tr>
+    <tr><td>Time</td><td>O(n · q) ≈ 10¹⁰</td><td>O((n+q) log(n+q)) ≈ 3·10⁶</td></tr>
+    <tr><td>Space auxiliary</td><td>O(1)</td><td>O(n + q)</td></tr>
+    <tr><td>Cấu trúc dữ liệu</td><td>không</td><td>PriorityQueue + 2 mảng sort</td></tr>
+    <tr><td>Trạng thái giữa 2 truy vấn</td><td>bị vứt bỏ</td><td>heap + con trỏ (invariant)</td></tr>
+    <tr><td>Với n=q=10⁵</td><td>TLE chắc chắn</td><td>chạy &lt; 1s</td></tr>
+  </table>
+  <p>Bài này là ví dụ kinh điển cho <em>trade space cho time</em>: auxiliary O(n+q) mua lại hệ số giảm từ ~n xuống ~log n trên mỗi truy vấn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> trên vòng quét các truy vấn (đã sort tăng dần). Phát biểu invariant — áp dụng vào đúng thời điểm trả lời một truy vấn q, tức sau hai bước push + lazy-pop của q:</p>
+  <p><em>(I1) Mọi đoạn có l ≤ q đã được push vào heap (ptr trỏ tới chỉ số đầu tiên có l &gt; q); mọi đoạn từng bị pop khỏi heap đều thỏa r &lt; q tại thời điểm bị pop, nên không bao trùm q. (I2) Vì thế mọi đoạn bao trùm q đều nằm trong heap. (I3) Heap rỗng, hoặc đầu heap có r ≥ q. (I4) Heap sắp theo độ dài tăng dần.</em></p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước truy vấn đầu tiên, ptr = 0 và heap rỗng — chưa có push nào sai lệch (tập đã push = ∅, tập đã pop = ∅). Hai bước push + lazy-pop của truy vấn đầu tiên sẽ thiết lập (I1)–(I4) theo đúng các bước bảo toàn bên dưới.</li>
+    <li><strong>Bước push bảo toàn "đủ":</strong> vì intervals sort theo l, vòng <code>while l ≤ q</code> push đúng MỌI đoạn có l ≤ q (ptr tiến hết các đoạn thỏa, không bỏ sót — và chỉ push vì chỉ số ptr đơn điệu tăng). Các đoạn có l &gt; q chưa được push — đúng vì chúng không chứa q. Nhờ đó mọi đoạn bao trùm q (tất nhiên l ≤ q) đều nằm trong heap → (I1) và (I2).</li>
+    <li><strong>Bước lazy-pop bảo toàn "chính xác":</strong> mọi đoạn bị pop thỏa r &lt; q tại thời điểm pop → không chứa q; và vì q tăng dần, nó cũng không chứa mọi q' &gt; q → loại một lần là an toàn, không bao giờ cần "hồi sinh". Lazy-pop dừng khi heap rỗng hoặc đầu heap có r ≥ q → (I3). Lưu ý: các đoạn hết hạn khác có thể vẫn còn ẩn bên trong heap (heap sắp theo độ dài, không sắp theo r) — chúng không bao q nên không thể là đáp án; đồng thời mọi phần tử trong heap đều có độ dài ≥ độ dài đầu heap → đầu heap vẫn là đoạn ngắn nhất toàn heap.</li>
+    <li><strong>Bước trả lời:</strong> nếu heap rỗng thì theo (I2) không đoạn nào bao q → −1 đúng. Ngược lại: đầu heap có l ≤ q (do push) và r ≥ q (do (I3)) → chứa q; và mọi đoạn bao q đều nằm trong heap (I2) với độ dài ≥ đầu heap (I4) → đầu heap chính là đoạn ngắn nhất bao q → đúng yêu cầu.</li>
+    <li><strong>Kết luận:</strong> sau khi trả lời q, trạng thái thỏa đúng tiền đề cho vòng lặp kế tiếp: mọi đoạn l ≤ q đã push (ptr đúng vị trí), mọi đoạn đã pop đều không bao q và cũng không bao q' ≥ q — nên push + lazy-pop của q' sẽ tái lập (I1)–(I4). Bằng induction trên thứ tự truy vấn, mọi ans[origIdx] đúng; các truy vấn không phụ thuộc nhau ngoài invariant trên → toàn bộ mảng trả về đúng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Trả lời theo thứ tự truy vấn đã sort mà quên ghi index gốc:</strong> sort queries nhưng <code>ans[i] = ...</code> với i là vị trí trong thứ tự sort → đáp án bị xáo trộn. Phải sort cặp (giá trị, chỉ số gốc) và ghi <code>ans[origIdx]</code>.</li>
+    <li><strong>Quên sort intervals theo l:</strong> con trỏ <code>while intervals[ptr][0] ≤ q</code> chỉ đúng nếu mảng sort theo đầu — nếu không, sẽ bỏ sót đoạn có l nhỏ nằm sau trong mảng.</li>
+    <li><strong>So sánh sai điều kiện bao trùm:</strong> dùng <code>r ≤ q</code> để "hết hạn" là SAI ở biên — r = q vẫn chứa q (đoạn kín). Phải pop khi <code>r &lt; q</code>, giữ khi <code>r ≥ q</code>.</li>
+    <li><strong>Không lazy-pop mà cứ để đoạn hết hạn nằm trong heap rồi dùng top:</strong> top có thể là đoạn đã hết hạn → trả độ dài của đoạn không chứa q. Phải dọn đầu heap trước khi đọc đáp án.</li>
+    <li><strong>Pop "ngay khi hết hạn" bằng cách tìm trong heap:</strong> PriorityQueue không hỗ trợ remove(theo giá trị) hiệu quả — nếu code của bạn quét heap mỗi truy vấn để xóa, độ phức tạp quay về O(n·q). Lazy deletion chính là lời giải.</li>
+    <li><strong>Heap sắp theo r thay vì theo độ dài:</strong> min theo r không phải min theo r−l+1 — đoạn ngắn nhất không nhất thiết có r nhỏ nhất (vd [4,4] r=4 len=1 vs [1,100] r=100 len=100).</li>
+    <li><strong>Trả về 0 khi không có đoạn nào:</strong> đề bài yêu cầu −1; 0 là độ dài không hợp lệ của đoạn kín.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[1,4],[2,4],[3,6],[4,4]], q=[2,3,4,5]</td><td>[3,3,1,4]</td><td>ví dụ đề bài</td></tr>
+    <tr><td>No-cover</td><td>[[2,3],[2,5]], q=[1,5]</td><td>[-1,4]</td><td>q=1 không đoạn nào bao</td></tr>
+    <tr><td>Single element</td><td>[[1,1]], q=[1]</td><td>[1]</td><td>n=1, độ dài 1</td></tr>
+    <tr><td>Duplicates</td><td>[[1,1],[1,1]], q=[1]</td><td>[1]</td><td>đoạn trùng hệt nhau</td></tr>
+    <tr><td>Boundary</td><td>[[1,10]], q=[1,10]</td><td>[10,10]</td><td>q đúng đầu/cuối đoạn (kín)</td></tr>
+    <tr><td>Unsorted queries</td><td>[[1,3]], q=[3,1]</td><td>[3,3]</td><td>thứ tự kết quả theo gốc</td></tr>
+    <tr><td>Khác độ dài</td><td>[[1,3]], q=[1,2,3,4]</td><td>[3,3,3,-1]</td><td>intervals.length ≠ queries.length — hai mảng độc lập</td></tr>
+    <tr><td>Large input</td><td>10⁵ đoạn, 10⁵ truy vấn</td><td>mảng 10⁵ phần tử</td><td>kiểm tra không TLE</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness ghép sau Solution (optimized) — Solution đã import java.util.Arrays
+class Harness {
+    static void check(int[] got, int[] want, String name) {
+        if (!Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + Arrays.toString(got)
+                + " want " + Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — ví dụ đề bài
+        check(s.minInterval(
+            new int[][]{{1,4},{2,4},{3,6},{4,4}},
+            new int[]{2,3,4,5}),
+            new int[]{3,3,1,4}, "normal");
+
+        // Không đoạn nào chứa q=1
+        check(s.minInterval(
+            new int[][]{{2,3},{2,5}},
+            new int[]{1,5}),
+            new int[]{-1,4}, "no-cover");
+
+        // Một đoạn duy nhất
+        check(s.minInterval(
+            new int[][]{{1,1}},
+            new int[]{1}),
+            new int[]{1}, "single");
+
+        // Đoạn trùng hệt nhau
+        check(s.minInterval(
+            new int[][]{{1,1},{1,1}},
+            new int[]{1}),
+            new int[]{1}, "duplicates");
+
+        // Biên: q đúng đầu và cuối đoạn kín
+        check(s.minInterval(
+            new int[][]{{1,10}},
+            new int[]{1,10}),
+            new int[]{10,10}, "boundary");
+
+        // Truy vấn không sort — kết quả phải theo thứ tự gốc
+        check(s.minInterval(
+            new int[][]{{1,3}},
+            new int[]{3,1}),
+            new int[]{3,3}, "unsorted-queries");
+
+        // Hai mảng khác độ dài — intervals.length != queries.length
+        check(s.minInterval(
+            new int[][]{{1,3}},
+            new int[]{1,2,3,4}),
+            new int[]{3,3,3,-1}, "len-mismatch");
+
+        // Large input: 10^5 đoạn [i+1, i+1], truy vấn đảo — ép sort
+        int N = 100000;
+        int[][] big = new int[N][2];
+        for (int i = 0; i &lt; N; i++) {
+            big[i][0] = i + 1;
+            big[i][1] = i + 1; // đoạn [i+1, i+1] chỉ chứa đúng điểm i+1
+        }
+        int[] qs = new int[N];
+        for (int i = 0; i &lt; N; i++) qs[i] = N - i; // truy vấn đảo
+        int[] got = s.minInterval(big, qs);
+        if (got.length != N) throw new AssertionError("large length");
+        for (int i = 0; i &lt; N; i++) {
+            // qs[i] = N-i: đoạn [qs[i], qs[i]] tồn tại → độ dài 1
+            if (got[i] != 1) {
+                throw new AssertionError("large[" + i + "]=" + got[i] + " want 1");
+            }
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu mỗi truy vấn cần trả về cả độ dài VÀ chỉ số của đoạn ngắn nhất?</strong> — Hướng: heap lưu thêm chỉ số đoạn; khi hai đoạn cùng độ dài thì tie-break theo gì? (lớn hay nhỏ hơn — hỏi lại interviewer).</li>
+    <li><strong>Nếu có nhiều phiên truy vấn (batch queries đến theo stream, không sort được trước)?</strong> — Hướng: xử lý online bằng cách nào — segment tree trên toạ độ? hay vẫn sort được vì toàn bộ input đã cho? Phân biệt rõ hai kịch bản offline/online.</li>
+    <li><strong>Nếu thay vì điểm, mỗi truy vấn là một đoạn [a,b] cần bao bởi đoạn gốc ngắn nhất?</strong> — Hướng: mở rộng khái niệm "chứa" — có cần 2 sweep (theo a và b) hay biến thể nào của cùng invariant?</li>
+    <li><strong>Giới hạn chỉ 10³ đoạn nhưng 10⁵ truy vấn — bạn có thể đơn giản hóa gì?</strong> — Hướng: precompute trên mảng toạ độ (coordinate compression + prefix-min) thay vì heap — hãy so sánh trade-off.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải sort queries theo giá trị trong lời giải optimized?</div>
+    <div class="fc-back">Để sweep đơn điệu: khi q tăng, tập đoạn đã bắt đầu (l ≤ q) chỉ lớn thêm và tập đoạn hết hạn chỉ lớn thêm — con trỏ + lazy-pop hoạt động được, không cần quét lại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lazy deletion trong bài này là gì và vì sao cần?</div>
+    <div class="fc-back">Không xóa ngay đoạn hết hạn (r &lt; q) khỏi heap (PriorityQueue không xóa theo giá trị hiệu quả); chỉ pop khi đoạn hết hạn nhảy lên đầu heap. Mỗi đoạn bị pop đúng 1 lần → tổng O(n log n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Heap sắp theo khóa nào, và vì sao không phải theo r?</div>
+    <div class="fc-back">Sắp theo (độ dài = r−l+1, rồi r). Min theo r không đảm bảo đoạn ngắn nhất — [4,4] có r=4 nhưng len=1, ngắn hơn [1,10] có r=10.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải sweep + min-heap?</div>
+    <div class="fc-back">Time O((n+q) log(n+q)) — sort cả hai mảng + mỗi đoạn push/pop 1 lần + mỗi truy vấn O(log n); Space O(n+q) auxiliary.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện "đoạn hết hạn" khi lazy-pop là gì?</div>
+    <div class="fc-back">r &lt; q (đoạn kín nên r = q vẫn chứa q — không pop ở r = q). Quên điều kiện này hoặc đảo dấu sẽ sai ở biên.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. intervals=[[1,10]], queries=[10]. Đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">−1</button>
+    <button type="button" class="quiz-option" data-opt="B">10</button>
+    <button type="button" class="quiz-option" data-opt="C">1</button>
+    <button type="button" class="quiz-option" data-opt="D">9</button>
+    <div class="quiz-explain">Đoạn kín [1,10] chứa q=10 (r = q vẫn tính), độ dài = 10−1+1 = 10. Nếu pop khi r ≤ q thì bạn sẽ trả −1 — sai ở biên.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Khi xử lý truy vấn q tăng dần, đoạn nào phải bị loại vĩnh viễn khỏi tập ứng viên?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đoạn có l &gt; q (chưa bắt đầu)</button>
+    <button type="button" class="quiz-option" data-opt="B">Đoạn có độ dài lớn nhất</button>
+    <button type="button" class="quiz-option" data-opt="C">Đoạn có r &lt; q (đã hết hạn)</button>
+    <button type="button" class="quiz-option" data-opt="D">Đoạn có l = q</button>
+    <div class="quiz-explain">r &lt; q ⇒ đoạn không chứa q và cũng không chứa mọi q' ≥ q nữa → loại một lần là an toàn. Đoạn l &gt; q chưa được push (sẽ push khi q lớn tới), không phải "loại".</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao mỗi đoạn chỉ cần push vào heap đúng một lần?</p>
+    <button type="button" class="quiz-option" data-opt="A">Con trỏ trên intervals đã sort theo l chỉ tiến tới, không quay lại</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì heap tự khử trùng lặp</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài nói các đoạn không trùng</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ta sắp xếp heap theo l</button>
+    <div class="quiz-explain">Intervals sort theo l, ptr đơn điệu tăng trong while (l ≤ q) — mỗi phần tử được nhìn thấy đúng một lần. Heap không tự khử trùng; các đoạn trùng nhau vẫn push bình thường.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đâu là ĐÚNG về vai trò của lazy deletion?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giúp sort nhanh hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Giảm space complexity xuống O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Cho phép bỏ qua bước sort queries</button>
+    <button type="button" class="quiz-option" data-opt="D">Tránh quét heap để xóa đoạn hết hạn, giữ tổng thao tác heap là O(n log n)</button>
+    <div class="quiz-explain">PriorityQueue không hỗ trợ xóa theo giá trị hiệu quả; lazy-pop hoãn việc loại tới khi đoạn hết hạn lên đầu → mỗi đoạn pop đúng 1 lần. Nó không ảnh hưởng sort hay space.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với n, q ≈ 10⁵, độ phức tạp thời gian của lời optimized là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n · q)</button>
+    <button type="button" class="quiz-option" data-opt="B">O((n+q) log(n+q))</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n + q)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log q)</button>
+    <div class="quiz-explain">Sort intervals O(n log n) + sort queries O(q log q) + heap operations O((n+q) log n) → tổng O((n+q) log(n+q)). O(n·q) là brute force; O(n+q) bỏ sót chi phí sort/heap.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

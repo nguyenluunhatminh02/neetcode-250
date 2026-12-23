@@ -1,0 +1,507 @@
+<article class="lesson" id="lesson-221"
+  data-global-index="221"
+  data-topic-slug="intervals"
+  data-index-in-topic="1"
+  data-difficulty="Medium"
+  data-leetcode="57"
+  data-pattern="Intervals"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Sorting"
+  data-skills="Interval merging; Two pointers; Sweep partition">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Intervals</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/insert-interval/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">57. Insert Interval</h2>
+  <p class="lesson-summary">Chèn một interval mới vào danh sách interval đã sắp xếp không chồng nhau, gộp các khoảng chồng thành một rồi trả về danh sách vẫn sắp xếp và không chồng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Insert Interval</td></tr>
+    <tr><td>LeetCode</td><td>#57</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Intervals</td></tr>
+    <tr><td>Algorithm pattern</td><td>Intervals / Sweep partition</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/insert-interval/">leetcode.com/problems/insert-interval</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Sorting</td></tr>
+    <tr><td>Skills learned</td><td>Interval merging; Two pointers; Sweep partition</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> Cho mảng 2 chiều <code>intervals</code> gồm các khoảng [start, end] đã sắp xếp tăng dần theo start và không chồng nhau, cùng một khoảng mới <code>newInterval</code>. Chèn <code>newInterval</code> vào đúng vị trí, gộp mọi khoảng chồng (bao gồm cả việc newInterval "nuốt" nhiều khoảng liền kề) và trả về danh sách kết quả vẫn sắp xếp, không chồng.</p>
+    <p><strong>Input:</strong> <code>int[][] intervals</code> (0 ≤ length ≤ 10⁴, mỗi phần tử [start, end] với 0 ≤ start ≤ end ≤ 10⁵), <code>int[] newInterval</code> ([start, end] với 0 ≤ start ≤ end ≤ 10⁵). <strong>Output:</strong> <code>int[][]</code> — danh sách interval sau khi chèn và gộp.</p>
+    <p><strong>Constraints:</strong> intervals đã sắp xếp theo start; các intervals ban đầu không chồng nhau; kích thước mỗi mảng con đúng 2.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[1,3],[6,9]], new=[2,5]</td><td>[[1,5],[6,9]]</td></tr>
+      <tr><td>merge-middle</td><td>[[1,2],[3,5],[6,7],[8,10],[12,16]], new=[4,8]</td><td>[[1,2],[3,10],[12,16]]</td></tr>
+      <tr><td>empty</td><td>[], new=[5,7]</td><td>[[5,7]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một danh sách các khoảng thời gian (mỗi khoảng gồm mốc bắt đầu và kết thúc), danh sách này <strong>đã được sắp xếp theo mốc bắt đầu</strong> và <strong>không có khoảng nào chồng lên nhau</strong>. Bây giờ bạn được đưa thêm một khoảng mới và phải đặt nó vào danh sách sao cho:</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>intervals</code> (có thể rỗng) và mảng <code>newInterval</code> độ dài 2.</li>
+    <li><strong>Output:</strong> mảng 2 chiều kết quả — vẫn sắp xếp tăng dần theo start, các khoảng không chồng nhau (nếu newInterval chồng lên khoảng nào thì gộp thành một khoảng lớn bao trùm).</li>
+    <li><strong>Constraints:</strong> tối đa 10⁴ khoảng, giá trị tọa độ tới 10⁵ — vừa sức một vòng lặp O(n).</li>
+    <li><strong>Edge cases:</strong> <code>intervals</code> rỗng (chỉ trả về chính newInterval); newInterval nằm hoàn toàn trước tất cả; nằm hoàn toàn sau tất cả; newInterval bao trùm toàn bộ danh sách; newInterval trùng hoàn toàn với một khoảng có sẵn; newInterval chỉ "chạm biên" (end của cái này == start của cái kia — theo đề bài các khoảng chạm biên vẫn coi là chồng nhau để gộp).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải việc chèn (chèn vào cuối hay đầu rất dễ), mà là newInterval có thể "nuốt" liên tiếp nhiều khoảng ở giữa, và ranh giới chồng nhau (start == end của khoảng trước) cần được xử lý nhất quán.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> intervals = [[1,3],[6,9]], newInterval = [2,5]. Khoảng mới [2,5] chồng với [1,3] (do 2 ≤ 3) nên gộp thành [1,5]; [6,9] không chồng (5 &lt; 6) nên giữ nguyên. Kết quả: [[1,5],[6,9]].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Danh sách intervals đã có cấu trúc gì đặc biệt mà bạn có thể tận dụng ngay?</strong> — Đó là dữ liệu đã sắp xếp và không chồng: bạn không cần sort lại, và có thể duyệt một lần từ trái sang phải.</li>
+    <li><strong>Khi newInterval chồng với một khoảng có sẵn, khoảng kết quả nên bắt đầu và kết thúc ở đâu?</strong> — Bắt đầu = min(start của newInterval, start của khoảng chồng); kết thúc = max(end của cả hai) — đây là công thức gộp chuẩn.</li>
+    <li><strong>NewInterval có thể chồng với MỘT khoảng, nhiều khoảng liên tiếp, hay không khoảng nào?</strong> — Cả ba trường hợp đều xảy ra; bạn cần một cơ chế "nuốt" lặp lại cho tới khi gặp khoảng bắt đầu sau khi newInterval đã kết thúc.</li>
+    <li><strong>Bạn sẽ phân loại intervals thành mấy nhóm để xử lý trong một vòng lặp?</strong> — Ba nhóm: hoàn toàn nằm trước newInterval (giữ nguyên), chồng với newInterval (gộp), hoàn toàn nằm sau (giữ nguyên). Đây là chìa khóa của giải pháp O(n).</li>
+    <li><strong>Nếu dùng cách "chèn rồi sort rồi merge toàn bộ" thì bạn đang mất cái gì?</strong> — Mất tính đơn giản của dữ liệu đã sắp xếp: sort lại là O(n log n) trong khi một vòng quét là đủ.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có "danh sách interval đã sắp xếp, không chồng" + "chèn một khoảng mới, gộp phần chồng" → đây là bài Intervals classic: xử lý 3 nhóm (trước / chồng / sau) trong một lần quét, không cần Heap, không cần sort lại.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về việc chia danh sách kết quả thành 3 phần: các khoảng hoàn toàn nằm trước newInterval, khoảng tổng hợp sau khi gộp, và các khoảng hoàn toàn nằm sau. Bạn cần quét intervals từ đầu tới cuối — cái nào rơi vào nhóm nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Điều kiện "khoảng i chồng với newInterval" là <code>intervals[i].start ≤ currentEnd</code> (với currentEnd là end hiện tại của newInterval sau mỗi lần gộp). Khi còn thỏa, hãy cập nhật <code>currentStart = min(currentStart, intervals[i].start)</code> và <code>currentEnd = max(currentEnd, intervals[i].end)</code> rồi tiếp tục — newInterval sẽ "nuốt" liên tiếp.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cấu trúc code gồm 3 vòng while: (1) đẩy các khoảng có <code>end &lt; newStart</code> vào kết quả; (2) gộp tất cả khoảng có <code>start ≤ currentEnd</code> vào biến current; (3) đẩy nốt các khoảng còn lại. Nhớ chèn biến current vào kết quả ở vị trí giữa hai vòng (1) và (3).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> Cách trực tiếp nhất — gộp newInterval vào mảng intervals (chèn vào cuối danh sách dưới dạng list), sắp xếp lại toàn bộ theo start, rồi chạy lại thuật toán Merge Intervals kinh điển. Đây là cách nghĩ ra đầu tiên vì nó "mượn" lại kiến thức đã có (Merge Intervals #56) và không cần phát minh gì mới.</p>
+  <p><strong>Các bước:</strong> (1) chuyển intervals thành <code>List&lt;int[]&gt;</code>; (2) thêm newInterval vào list; (3) sort theo start; (4) duyệt và gộp các khoảng chồng nhau; (5) trả về mảng 2 chiều.</p>
+  <pre class="pseudo"><code>BRUTE(intervals, newInterval):
+  list = copy(intervals)
+  list.add(newInterval)
+  sort list by start
+  res = empty list
+  cur = list[0]
+  for i = 1 .. list.size-1:
+    if list[i].start &lt;= cur.end:
+      cur.end = max(cur.end, list[i].end)
+    else:
+      res.add(cur); cur = list[i]
+  res.add(cur)
+  return res as int[][]</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class BruteSolution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        // Bước 1+2: gộp newInterval vào list rồi sort lại theo start
+        List&lt;int[]&gt; list = new ArrayList&lt;&gt;();
+        for (int[] iv : intervals) {
+            list.add(iv);
+        }
+        list.add(newInterval);
+        list.sort((a, b) -&gt; a[0] - b[0]); // sort theo start
+
+        // Bước 4: merge các khoảng chồng nhau (công thức Merge Intervals kinh điển)
+        List&lt;int[]&gt; res = new ArrayList&lt;&gt;();
+        int[] cur = list.get(0);
+        for (int i = 1; i &lt; list.size(); i++) {
+            int[] next = list.get(i);
+            if (next[0] &lt;= cur[1]) {          // chồng (hoặc chạm biên) → gộp
+                cur[1] = Math.max(cur[1], next[1]);
+            } else {                           // không chồng → đóng cur, mở cái mới
+                res.add(cur);
+                cur = next;
+            }
+        }
+        res.add(cur);
+        return res.toArray(new int[0][]);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> intervals=[[1,3],[6,9]], newInterval=[2,5]: list sau thêm = [[1,3],[6,9],[2,5]]; sau sort = [[1,3],[2,5],[6,9]]; duyệt: cur=[1,3], next=[2,5] chồng (2≤3) → cur=[1,5]; next=[6,9] không chồng (6&gt;5) → res=[[1,5]], cur=[6,9]; kết thúc → res=[[1,5],[6,9]] ✓</p>
+  <p><strong>Time Complexity:</strong> O(n log n) — chi phí lớn nhất là sort n+1 phần tử, mỗi phép so sánh O(1), thuật toán sort là O(n log n); phần merge chỉ O(n). <strong>Space Complexity:</strong> O(n) cho list và mảng kết quả.</p>
+  <p><strong>Ưu điểm:</strong> code ngắn, dùng lại được kiến thức Merge Intervals, đúng với mọi input kể cả intervals chưa sắp xếp. <strong>Nhược điểm:</strong> bỏ qua cấu trúc "đã sắp xếp" của input — sort lại là thừa thãi khi input đã được đảm bảo sắp xếp; đây chính là điểm nghẽn cần tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> Brute force thực hiện <code>sort</code> trên n+1 phần tử → O(n log n). Nhưng đề bài <em>cam đoan</em> intervals đã sắp xếp tăng dần theo start và không chồng nhau. Sort lại chính là "học lại điều đã biết" — đây là phép tính thừa duy nhất cần loại bỏ.</p>
+  <p><strong>Phép tính lặp lại:</strong> Trong lúc merge, ta repeatedly kiểm tra <code>next[0] ≤ cur[1]</code> và cập nhật <code>cur[1] = max(cur[1], next[1])</code>. Với input đã sắp xếp, các khoảng chồng với newInterval luôn xuất hiện thành một dãy liên tiếp — ta chỉ cần "nuốt" chúng cho tới khi gặp khoảng bắt đầu sau end hiện tại.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li><strong>Bước 1 (loại sort):</strong> Vì intervals đã sắp xếp, ta không cần sort. Thay vào đó, duyệt intervals từ trái sang phải — thứ tự tự nhiên đã đúng.</li>
+    <li><strong>Bước 2 (phân loại 3 nhóm):</strong> Với mỗi khoảng intervals[i], có đúng 3 khả năng so với newInterval:<br>
+      (a) <code>intervals[i].end &lt; currentStart</code> → hoàn toàn nằm trước → giữ nguyên, đẩy thẳng vào kết quả;<br>
+      (b) <code>intervals[i].start ≤ currentEnd</code> → chồng với newInterval (hoặc với phần đã gộp) → cập nhật <code>currentStart = min(...)</code>, <code>currentEnd = max(...)</code>;<br>
+      (c) ngược lại → hoàn toàn nằm sau → giữ nguyên, đẩy vào kết quả (và có thể dừng sớm vì phần còn lại cũng nằm sau).</li>
+    <li><strong>Bước 3 (invariant của biến current):</strong> Biến <code>current = [currentStart, currentEnd]</code> luôn đại diện cho "khoảng tổng hợp" bao trùm newInterval và mọi khoảng đã gộp tới thời điểm hiện tại. Khi gặp khoảng không chồng (nhóm c), current đã hoàn chỉnh → đẩy vào kết quả.</li>
+    <li><strong>Bước 4 (ghi kết quả):</strong> Ba nhóm trên ghi vào kết quả theo đúng thứ tự: nhóm (a) trước, current ở giữa, nhóm (c) sau → kết quả vẫn sắp xếp, không chồng.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm khi duyệt tới intervals[i], kết quả đã ghi chứa đúng các khoảng hoàn toàn nằm trước current; current bao trùm newInterval và mọi khoảng đã xét bị chồng; mọi khoảng chưa xét đều có start ≥ currentStart (do input sắp xếp).</p>
+  <p>Chuỗi trên không nhảy cóc: sort bị loại vì input đã sắp xếp → cần phân loại mỗi khoảng một lần → phát hiện tính chất "khoảng chồng xuất hiện liên tiếp" → biến current thành invariant → từ đó ra được 3 vòng while của optimized.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Quét intervals đúng một lần, chia kết quả thành 3 phần: các khoảng nằm hoàn toàn trước newInterval (giữ nguyên), một khoảng tổng hợp current được cập nhật bằng phép gộp min/max trong khi còn khoảng chồng, và các khoảng nằm hoàn toàn sau (giữ nguyên).</p>
+  <p><strong>Key Observation:</strong> Vì intervals đã sắp xếp theo start, mọi khoảng chồng với newInterval (hoặc với current đã gộp) luôn xuất hiện thành dãy liên tiếp — ta chỉ cần "nuốt" liên tục cho tới khi <code>intervals[i].start &gt; currentEnd</code>, sau đó mọi khoảng còn lại chắc chắn nằm sau.</p>
+  <pre class="pseudo"><code>OPTIMIZED(intervals, newInterval):
+  res = empty list
+  i = 0, n = intervals.length
+  curStart = newInterval[0], curEnd = newInterval[1]
+
+  // Giai đoạn 1: các khoảng hoàn toàn nằm TRƯỚC newInterval
+  while i &lt; n and intervals[i].end &lt; curStart:
+    res.add(intervals[i]); i++
+
+  // Giai đoạn 2: gộp liên tiếp mọi khoảng CHỒNG với current
+  while i &lt; n and intervals[i].start &lt;= curEnd:
+    curStart = min(curStart, intervals[i].start)
+    curEnd   = max(curEnd,   intervals[i].end)
+    i++
+
+  res.add([curStart, curEnd])   // chèn khoảng tổng hợp
+
+  // Giai đoạn 3: các khoảng hoàn toàn nằm SAU current
+  while i &lt; n:
+    res.add(intervals[i]); i++
+
+  return res as int[][]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        int n = intervals.length;
+        // Dùng ArrayList để tiện chèn, không phải chèn giữa mảng (tránh O(n) shift)
+        java.util.ArrayList&lt;int[]&gt; res = new java.util.ArrayList&lt;&gt;();
+        int i = 0;
+
+        // current = khoảng tổng hợp, khởi tạo bằng newInterval
+        int curStart = newInterval[0];
+        int curEnd = newInterval[1];
+
+        // Giai đoạn 1: các khoảng kết thúc TRƯỚC khi newInterval bắt đầu → nằm hoàn toàn trước
+        while (i &lt; n &amp;&amp; intervals[i][1] &lt; curStart) {
+            res.add(intervals[i]);
+            i++;
+        }
+
+        // Giai đoạn 2: gộp liên tiếp mọi khoảng chồng với current.
+        // Điều kiện intervals[i][0] &lt;= curEnd nghĩa là khoảng i bắt đầu không muộn
+        // hơn điểm kết thúc hiện tại → chồng (hoặc chạm biên) → phải gộp.
+        while (i &lt; n &amp;&amp; intervals[i][0] &lt;= curEnd) {
+            // Gộp: start lấy MIN, end lấy MAX — bao trùm cả hai khoảng
+            curStart = Math.min(curStart, intervals[i][0]);
+            curEnd = Math.max(curEnd, intervals[i][1]);
+            i++;
+        }
+        // Khoảng tổng hợp đã hoàn chỉnh (đủ "nuốt" mọi khoảng chồng)
+        res.add(new int[]{curStart, curEnd});
+
+        // Giai đoạn 3: mọi khoảng còn lại bắt đầu SAU curEnd → nằm hoàn toàn sau
+        while (i &lt; n) {
+            res.add(intervals[i]);
+            i++;
+        }
+
+        // Chuyển ArrayList về int[][] đúng signature LeetCode
+        return res.toArray(new int[0][]);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> intervals=[[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval=[4,8]:<br>
+  • curStart=4, curEnd=8; i=0: intervals[0]=[1,2], end=2 &lt; 4 → giai đoạn 1 thêm [1,2], i=1.<br>
+  • i=1: [3,5], start=3 ≤ 8 → gộp: cur=[3, max(8,5)=8], i=2.<br>
+  • i=2: [6,7], start=6 ≤ 8 → gộp: cur=[3,8], i=3.<br>
+  • i=3: [8,10], start=8 ≤ 8 → gộp: cur=[3, max(8,10)=10], i=4.<br>
+  • i=4: [12,16], start=12 &gt; 10 → dừng giai đoạn 2; thêm cur=[3,10]; giai đoạn 3 thêm [12,16].<br>
+  Kết quả: [[1,2],[3,10],[12,16]] ✓</p>
+  <p><strong>Edge cases:</strong><br>
+  • <code>intervals</code> rỗng: cả 3 vòng while không chạy, res = [newInterval] ✓<br>
+  • newInterval trước tất cả: giai đoạn 1 không thêm gì (end ≥ curStart không thỏa với cái đầu nếu nó nằm sau... xem kỹ: nếu newInterval trước tất cả thì <code>intervals[0].end &lt; curStart</code> có thể đúng với cái đầu? Không — nếu newInterval trước tất cả thì <code>curStart ≤ intervals[0].start ≤ intervals[0].end</code>, nên điều kiện giai đoạn 1 <code>end &lt; curStart</code> không thỏa → nhảy thẳng vào giai đoạn 2, gộp ngay intervals[0] nếu <code>start ≤ curEnd</code> (đúng, vì newInterval trước ⇒ start ≥ curStart... cần chú ý: nếu newInterval kết thúc trước intervals[0] bắt đầu, giai đoạn 2 không chạy, thêm current, rồi giai đoạn 3 thêm tất cả — đúng ✓<br>
+  • newInterval sau tất cả: giai đoạn 1 nuốt hết tất cả intervals, giai đoạn 2 và 3 không chạy, thêm current cuối ✓<br>
+  • newInterval bao trùm toàn bộ: giai đoạn 1 không chạy, giai đoạn 2 gộp hết, giai đoạn 3 không chạy ✓<br>
+  • Chạm biên (end của A == start của B): điều kiện <code>start ≤ curEnd</code> dùng ≤ nên coi là chồng → gộp, đúng theo chuẩn Merge Intervals.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa 3 giai đoạn của thuật toán optimized trên ví dụ intervals=[[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval=[4,8]. Mỗi ô màu xanh là khoảng được giữ nguyên, ô cam là khoảng tổng hợp current đang được gộp dần, ô tím là newInterval ban đầu.</p>
+  <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa 3 giai đoạn chèn interval">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#888"/></marker>
+    </defs>
+    <!-- Giai đoạn 1 -->
+    <text x="20" y="30" font-size="14" font-weight="bold" fill="#4a9eff">Giai đoạn 1: đẩy khoảng nằm hoàn toàn trước</text>
+    <rect x="20" y="45" width="60" height="26" rx="4" fill="#2d6cdf" opacity="0.85"/>
+    <text x="50" y="63" text-anchor="middle" font-size="12" fill="#fff">[1,2]</text>
+    <text x="120" y="63" font-size="13" fill="#999">end=2 &lt; curStart=4 → giữ nguyên, i++</text>
+
+    <!-- Giai đoạn 2 -->
+    <text x="20" y="115" font-size="14" font-weight="bold" fill="#ff9f43">Giai đoạn 2: gộp liên tiếp các khoảng chồng</text>
+    <rect x="20" y="130" width="90" height="26" rx="4" fill="#2d6cdf" opacity="0.35"/>
+    <text x="65" y="148" text-anchor="middle" font-size="12" fill="#666">[3,5]</text>
+    <rect x="120" y="130" width="90" height="26" rx="4" fill="#2d6cdf" opacity="0.35"/>
+    <text x="165" y="148" text-anchor="middle" font-size="12" fill="#666">[6,7]</text>
+    <rect x="220" y="130" width="110" height="26" rx="4" fill="#2d6cdf" opacity="0.35"/>
+    <text x="275" y="148" text-anchor="middle" font-size="12" fill="#666">[8,10]</text>
+    <rect x="100" y="165" width="260" height="30" rx="4" fill="#ff9f43" opacity="0.9"/>
+    <text x="230" y="185" text-anchor="middle" font-size="13" fill="#fff">current: [3,5]→[3,8]→[3,10]</text>
+    <text x="390" y="185" font-size="12" fill="#999">mỗi bước: start=min, end=max</text>
+
+    <!-- Giai đoạn 3 -->
+    <text x="20" y="235" font-size="14" font-weight="bold" fill="#26c281">Giai đoạn 3: giữ nguyên khoảng nằm hoàn toàn sau</text>
+    <rect x="20" y="250" width="140" height="26" rx="4" fill="#26c281" opacity="0.85"/>
+    <text x="90" y="268" text-anchor="middle" font-size="12" fill="#fff">[12,16] start=12 &gt; curEnd=10</text>
+    <text x="200" y="268" font-size="13" fill="#999">→ thêm current=[3,10] rồi thêm [12,16]</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cho intervals=[[1,3],[6,9]], newInterval=[2,5]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>i</th><th>Giai đoạn</th><th>Hành động</th><th>res (chưa có current)</th><th>current</th></tr>
+    <tr><td>1</td><td>0</td><td>1</td><td>intervals[0].end=3, curStart=2 → 3 &lt; 2 sai → thoát vòng 1</td><td>[]</td><td>[2,5]</td></tr>
+    <tr><td>2</td><td>0</td><td>2</td><td>start=2 ≤ 5 → gộp: curStart=min(2,1)=1, curEnd=max(5,3)=5</td><td>[]</td><td>[1,5]</td></tr>
+    <tr><td>3</td><td>1</td><td>2</td><td>start=6 ≤ 5 sai → thoát vòng 2</td><td>[]</td><td>[1,5]</td></tr>
+    <tr><td>4</td><td>1</td><td>—</td><td>Thêm current vào res</td><td>[[1,5]]</td><td>[1,5]</td></tr>
+    <tr><td>5</td><td>1</td><td>3</td><td>Thêm intervals[1]=[6,9]</td><td>[[1,5],[6,9]]</td><td>[1,5]</td></tr>
+    <tr><td>6</td><td>2</td><td>3</td><td>i=n → dừng</td><td>[[1,5],[6,9]]</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized: O(n)</strong> — mỗi khoảng intervals[i] được xét đúng một lần trong một trong ba vòng while; mỗi phép so sánh và cập nhật min/max là O(1). Không có sort, không có vòng lặp lồng nhau. Đây là tối ưu được vì input đã sắp xếp — ta chỉ cần một lần quét.</li>
+    <li><strong>Space — Optimized: O(n) auxiliary</strong> — mảng kết quả tối đa n+1 khoảng (khi không có khoảng nào bị gộp) hoặc ít hơn nếu gộp. Không dùng cấu trúc dữ liệu phụ nào khác ngoài ArrayList kết quả. Không tính output thì auxiliary vẫn O(n) vì ta phải trả về mảng mới.</li>
+    <li><strong>Best/Average/Worst — Optimized: đều O(n)</strong> — số khoảng xét không phụ thuộc dữ liệu; worst case (không gộp) vẫn O(n), best case (gộp hết) cũng O(n).</li>
+    <li><strong>Brute force:</strong> Time O(n log n) do sort — lý do: sort n+1 phần tử với comparator O(1); merge sau đó chỉ O(n) nên hạng chi phối là sort. Space O(n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (sort + merge)</th><th>Optimized (3-phase one pass)</th></tr>
+    <tr><td>Time</td><td>O(n log n) — bị chi phối bởi sort</td><td>O(n) — mỗi phần tử xét 1 lần</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Tận dụng input đã sắp xếp?</td><td>Không — sort lại thừa</td><td>Có — quét một lần theo thứ tự</td></tr>
+    <tr><td>Số vòng lặp chính</td><td>1 vòng merge (sau sort)</td><td>3 vòng while, mỗi phần tử qua đúng 1 vòng</td></tr>
+    <tr><td>Phù hợp khi intervals CHƯA sắp xếp?</td><td>Có (sort xử lý)</td><td>Không — cần sort trước (khi đó về O(n log n))</td></tr>
+  </table>
+  <p><strong>Kết luận:</strong> khi đề bài cam đoan intervals đã sắp xếp và không chồng, O(n) là mức tối ưu đạt được — ta không thể tốt hơn vì phải đọc toàn bộ n khoảng ít nhất một lần (lower bound Ω(n)).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant</strong> — phù hợp vì thuật toán là ba vòng lặp tuần tự quét mảng, ta chứng minh biến <code>current</code> và mảng kết quả <code>res</code> giữ đúng nghĩa tại mọi thời điểm.</p>
+  <p><strong>Invariant I(k):</strong> sau khi xử lý xong intervals[0..k-1] (tức i = k):</p>
+  <ul>
+    <li>(a) res chứa đúng các khoảng nằm hoàn toàn trước current, theo đúng thứ tự tăng dần, và không chồng nhau;</li>
+    <li>(b) current = [curStart, curEnd] bao trùm newInterval và mọi intervals[j] với j &lt; k bị gộp, tức curStart ≤ start của mọi khoảng đã gộp và curEnd ≥ end của mọi khoảng đã gộp; mọi khoảng đã gộp đều chồng với current tại thời điểm chúng bị gộp;</li>
+    <li>(c) mọi intervals[j] với j ≥ k có start ≥ curStart (do input sắp xếp tăng dần).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo (k=0):</strong> res rỗng (a đúng); current = newInterval bao trùm chính nó (b đúng); (c đúng vì chưa xét gì. ▷</li>
+    <li><strong>Bảo toàn:</strong> Giả sử I(k) đúng, xem xét intervals[k]:<br>
+      • Nếu <code>intervals[k].end &lt; curStart</code> (giai đoạn 1): khoảng này kết thúc trước khi current bắt đầu → không chồng với current, cũng không chồng với bất kỳ gì đã gộp (vì mọi thứ đã gộp nằm trong [curStart, curEnd]). Đẩy vào res → (a) giữ, current không đổi → (b) giữ, (c) giữ. ▷<br>
+      • Nếu <code>intervals[k].start ≤ curEnd</code> (giai đoạn 2): khoảng này chồng với current → cập nhật curStart = min, curEnd = max → current vẫn bao trùm mọi thứ đã gộp → (b) giữ; res không đổi → (a) giữ; input sắp xếp nên (c) giữ. ▷<br>
+      • Nếu không thỏa cả hai (giai đoạn 3): <code>intervals[k].start &gt; curEnd</code> → không chồng với current; vì input sắp xếp nên mọi intervals[j] với j &gt; k cũng có start ≥ intervals[k].start &gt; curEnd → không ai trong số đó chồng với current nữa → current đã hoàn chỉnh, đẩy vào res (giữa giai đoạn 1 và 3). Đẩy intervals[k] vào res → (a) vẫn đúng (thứ tự tăng dần, không chồng vì start &gt; curEnd ≥ end của phần trước); (c) giữ. ▷</li>
+    <li><strong>Kết luận:</strong> Sau khi i = n, invariant I(n) đúng: res chứa mọi khoảng hoàn toàn trước current, current, rồi mọi khoảng hoàn toàn sau — tất cả tăng dần và không chồng. current được tạo bằng phép gộp min/max nên bao trùm đúng newInterval và mọi khoảng bị gộp. Do đó kết quả là tập interval chính xác sau khi chèn và gộp. □</li>
+  </ul>
+  <p><strong>Chú ý ranh giới:</strong> điều kiện <code>start ≤ curEnd</code> (dùng ≤, không dùng &lt;) đảm bảo hai khoảng chạm biên (end của A == start của B) được coi là chồng và gộp — đúng theo chuẩn của bài Merge Intervals mà đề bài này kế thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng &lt; thay vì ≤ khi kiểm tra chồng:</strong> <code>intervals[i][0] &lt; curEnd</code> sẽ bỏ lỡ khoảng chạm biên (start == curEnd) → kết quả có hai khoảng liền kề lẽ ra phải gộp. Đề bài Merge Intervals chuẩn coi chạm biên là chồng. Tại sao mắc: nhầm "chồng" với "chồng lấn chặt".</li>
+    <li><strong>Quên đảo min/max khi gộp:</strong> viết <code>curStart = max(...)</code> và <code>curEnd = min(...)</code> → khoảng tổng hợp bị thu hẹp sai, có thể tạo start &gt; end. Tại sao mắc: gộp nghĩa là "bao trùm cả hai" — start phải lấy MIN (lùi về trái), end phải lấy MAX (về phải); suy nghĩ theo "giao" thay vì "hợp".</li>
+    <li><strong>Chèn current vào kết quả sai vị trí:</strong> thêm current trước giai đoạn 1, hoặc thêm sau khi đã đẩy phần "sau" → thứ tự kết quả sai (không tăng dần). Tại sao mắc: current phải nằm giữa nhóm "trước" và nhóm "sau" — nó là kết quả trung gian của việc gộp.</li>
+    <li><strong>Bỏ qua mảng intervals rỗng:</strong> truy cập <code>intervals[0]</code> khi length=0 → ArrayIndexOutOfBoundsException. Tại sao mắc: constraints cho phép 0 ≤ length, nhưng hay mặc định "phải có ít nhất một khoảng".</li>
+    <li><strong>Sort lại input thừa thãi (brute mentality):</strong> giữ <code>list.sort(...)</code> dù đề bài đã đảm bảo sắp xếp → biến O(n) thành O(n log n) không cần thiết. Tại sao mắc: quen làm bài Merge Intervals nơi input có thể chưa sắp xếp, không đọc kỹ premise của đề.</li>
+    <li><strong>Sửa mảng intervals gốc:</strong> ghi đè <code>intervals[i][1] = ...</code> trực tiếp thay vì tạo mảng mới → làm thay đổi input của caller (side effect ngoài ý muốn). Tại sao mắc: biến current bị "trộn" với phần tử mảng gốc cho ngắn gọn.</li>
+    <li><strong>Dừng sớm sai ở giai đoạn 3:</strong> dùng <code>break</code> ngay khi gặp khoảng không chồng trong giai đoạn 2 rồi quên đẩy nốt phần còn lại → mất các khoảng phía sau. Tại sao mắc: nhầm "dừng gộp" với "dừng quét toàn bộ".</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[1,3],[6,9]], new=[2,5]</td><td>[[1,5],[6,9]]</td><td>chồng 1 khoảng, còn 1 khoảng sau</td></tr>
+    <tr><td>Normal (merge-middle)</td><td>[[1,2],[3,5],[6,7],[8,10],[12,16]], new=[4,8]</td><td>[[1,2],[3,10],[12,16]]</td><td>newInterval nuốt 3 khoảng liên tiếp</td></tr>
+    <tr><td>Empty input</td><td>[], new=[5,7]</td><td>[[5,7]]</td><td>intervals rỗng — edge case bắt buộc</td></tr>
+    <tr><td>Before all</td><td>[[3,5],[6,9]], new=[1,2]</td><td>[[1,2],[3,5],[6,9]]</td><td>newInterval nằm hoàn toàn trước</td></tr>
+    <tr><td>After all</td><td>[[1,3]], new=[6,9]</td><td>[[1,3],[6,9]]</td><td>newInterval nằm hoàn toàn sau</td></tr>
+    <tr><td>Single element + contains</td><td>[[1,5]], new=[2,3]</td><td>[[1,5]]</td><td>newInterval bị bao trùm hoàn toàn</td></tr>
+    <tr><td>Duplicates / absorb all</td><td>[[1,2],[3,5]], new=[0,10]</td><td>[[0,10]]</td><td>newInterval bao trùm toàn bộ danh sách</td></tr>
+    <tr><td>Boundary (touching)</td><td>[[1,2],[5,6]], new=[2,5]</td><td>[[1,6]]</td><td>chạm biên (2==2, 5==5) vẫn phải gộp</td></tr>
+    <tr><td>Large input</td><td>10⁴ khoảng [2i,2i+1], new=[100,200]</td><td>vài khoảng lớn + phần còn lại</td><td>kiểm tra không timeout, đúng số khoảng</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[][] got, int[][] want, String name) {
+        if (got.length != want.length) {
+            throw new AssertionError(name + ": length " + got.length + " != " + want.length
+                + " got=" + java.util.Arrays.deepToString(got));
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (got[i][0] != want[i][0] || got[i][1] != want[i][1]) {
+                throw new AssertionError(name + " at " + i + ": got "
+                    + java.util.Arrays.toString(got[i]) + " want " + java.util.Arrays.toString(want[i]));
+            }
+        }
+    }
+
+    static int[][] iv(int[]... pairs) { return pairs; }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal: chồng 1 khoảng
+        check(s.insert(iv(new int[]{1,3}, new int[]{6,9}), new int[]{2,5}),
+              iv(new int[]{1,5}, new int[]{6,9}), "normal");
+
+        // Normal: nuốt 3 khoảng liên tiếp
+        check(s.insert(iv(new int[]{1,2}, new int[]{3,5}, new int[]{6,7},
+                          new int[]{8,10}, new int[]{12,16}), new int[]{4,8}),
+              iv(new int[]{1,2}, new int[]{3,10}, new int[]{12,16}), "merge-middle");
+
+        // Empty input
+        check(s.insert(new int[0][], new int[]{5,7}),
+              iv(new int[]{5,7}), "empty");
+
+        // Trước tất cả
+        check(s.insert(iv(new int[]{3,5}, new int[]{6,9}), new int[]{1,2}),
+              iv(new int[]{1,2}, new int[]{3,5}, new int[]{6,9}), "before-all");
+
+        // Sau tất cả
+        check(s.insert(iv(new int[]{1,3}), new int[]{6,9}),
+              iv(new int[]{1,3}, new int[]{6,9}), "after-all");
+
+        // Bị bao trùm hoàn toàn
+        check(s.insert(iv(new int[]{1,5}), new int[]{2,3}),
+              iv(new int[]{1,5}), "contained");
+
+        // Bao trùm toàn bộ
+        check(s.insert(iv(new int[]{1,2}, new int[]{3,5}), new int[]{0,10}),
+              iv(new int[]{0,10}), "absorb-all");
+
+        // Chạm biên —ranh giới quan trọng
+        check(s.insert(iv(new int[]{1,2}, new int[]{5,6}), new int[]{2,5}),
+              iv(new int[]{1,6}), "touching");
+
+        // Large input: 10000 khoảng [2i,2i+1], newInterval gộp [100,200]
+        int n = 10000;
+        int[][] big = new int[n][2];
+        for (int i = 0; i &lt; n; i++) { big[i][0] = 2*i; big[i][1] = 2*i+1; }
+        int[][] gotBig = s.insert(big, new int[]{100, 200});
+        // Giai đoạn 1: các khoảng có end &lt; 100 → [0,1]..[98,99] = 50 khoảng (i=0..49)
+        // Giai đoạn 2: gộp các khoảng có start ≤ 200 → [100,101]..[200,201] = 51 khoảng (i=50..100)
+        //   thành 1 khoảng [100,201] → mất 50 khoảng
+        // Giai đoạn 3: các khoảng còn lại [202,203]..[19998,19999] = 9899 khoảng (i=101..9999)
+        // Tổng: 50 + 1 + 9899 = 9950 = n - 50
+        int expectedLen = n - 50;
+        if (gotBig.length != expectedLen) {
+            throw new AssertionError("large: length " + gotBig.length + " != " + expectedLen);
+        }
+        // Kiểm tra khoảng tổng hợp đúng
+        boolean found = false;
+        for (int[] g : gotBig) if (g[0] == 100 &amp;&amp; g[1] == 201) found = true;
+        if (!found) throw new AssertionError("large: missing merged [100,201]");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu intervals CHƯA sắp xếp thì sao?</strong> — Hướng suy luận: bạn sẽ cần sort trước (về lại O(n log n)), hoặc dùng cấu trúc khác (ví dụ TreeMap) để giữ thứ tự. Câu hỏi tiếp: khi đó optimized solution còn giữ được ưu thế nào so với brute?</li>
+    <li><strong>Nếu cho thêm k intervals cùng lúc thay vì 1?</strong> — Hướng: bạn có thể chèn lần lượt (mỗi lần O(n)) hoặc gộp tất cả rồi sort+merge một lần. Cân nhắc: cách nào tốt hơn khi k lớn, và bạn có thể dùng kỹ thuật nào để quét tất cả trong một lượt (gộp mảng rồi sort theo start rồi merge)?</li>
+    <li><strong>Có thể làm in-place trên mảng intervals gốc được không?</strong> — Hướng suy luận: khi gộp thì số khoảng giảm, bạn có thể ghi đè từ đầu mảng (giống kỹ thuật two-pointer write-index của Remove Duplicates). Nhưng khi chèn thì số khoảng tăng → cần mở rộng mảng; Java array cố định kích thước nên bạn sẽ làm gì?</li>
+    <li><strong>Nếu yêu cầu trả về khoảng nào bị gộp (tức newInterval "ăn" những intervals nào)?</strong> — Hướng: trong giai đoạn 2, ghi lại chỉ số bắt đầu và kết thúc của dãy bị gộp; bạn có thể trả về [[firstMergedIndex, lastMergedIndex]] ngoài mảng kết quả.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện để một khoảng intervals[i] bị gộp vào current trong thuật toán optimized là gì?</div>
+    <div class="fc-back"><code>intervals[i][0] &lt;= curEnd</code> — khoảng bắt đầu không muộn hơn điểm kết thúc hiện tại của current (dùng ≤ để coi chạm biên là chồng).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi gộp hai khoảng, curStart và curEnd được cập nhật bằng phép gì?</div>
+    <div class="fc-back"><code>curStart = min(curStart, intervals[i][0])</code> và <code>curEnd = max(curEnd, intervals[i][1])</code> — lấy MIN cho start, MAX cho end để bao trùm cả hai (hợp, không phải giao).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao optimized solution chỉ cần O(n) trong khi brute force cần O(n log n)?</div>
+    <div class="fc-back">Brute sort lại n+1 phần tử (O(n log n)); optimized tận dụng việc input đã sắp xếp → quét đúng một lần, mỗi khoảng xét 1 lần → O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc 3 vòng while trong optimized solution tương ứng với 3 nhóm nào?</div>
+    <div class="fc-back">(1) khoảng hoàn toàn trước newInterval → giữ nguyên; (2) khoảng chồng với current → gộp min/max; (3) khoảng hoàn toàn sau → giữ nguyên. current được chèn vào kết quả giữa vòng (2) và vòng (3).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với intervals=[[1,3],[6,9]], newInterval=[2,5], kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[[1,3],[2,5],[6,9]]</button>
+    <button type="button" class="quiz-option" data-opt="B">[[1,5],[6,9]]</button>
+    <button type="button" class="quiz-option" data-opt="C">[[2,5],[6,9]]</button>
+    <button type="button" class="quiz-option" data-opt="D">[[1,3],[6,9],[2,5]]</button>
+    <div class="quiz-explain">[2,5] chồng với [1,3] (2 ≤ 3) nên gộp thành [1,5]; [6,9] không chồng (6 &gt; 5) giữ nguyên → [[1,5],[6,9]]. A sai vì không gộp; C sai vì bỏ [1,3]; D sai vì không sắp xếp/không gộp.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong optimized solution, điều kiện để giai đoạn 2 (gộp) tiếp tục với intervals[i] là?</p>
+    <button type="button" class="quiz-option" data-opt="A">intervals[i][1] &lt; curStart</button>
+    <button type="button" class="quiz-option" data-opt="B">intervals[i][0] &lt; curStart</button>
+    <button type="button" class="quiz-option" data-opt="C">intervals[i][0] &lt;= curEnd</button>
+    <button type="button" class="quiz-option" data-opt="D">intervals[i][1] &gt;= curStart</button>
+    <div class="quiz-explain">Giai đoạn 2 gộp khi khoảng bắt đầu không muộn hơn curEnd → <code>start ≤ curEnd</code> (C). A là điều kiện giai đoạn 1 (khoảng nằm hoàn toàn trước); B và D không phản ánh đúng quan hệ chồng với điểm kết thúc của current.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time Complexity của optimized solution là bao nhiêu, và tại sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) — mỗi khoảng xét đúng 1 lần, không sort</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) — phải sort intervals</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²) — có vòng lặp lồng nhau</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1) — không duyệt mảng</button>
+    <div class="quiz-explain">Input đã sắp xếp nên bỏ sort; ba vòng while chia đều các phần tử, mỗi phần tử qua đúng một vòng → O(n). B là của brute force; C sai vì không có lồng nhau; D sai vì phải đọc input.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với intervals=[[1,2],[5,6]], newInterval=[2,5], kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[[1,2],[2,5],[5,6]]</button>
+    <button type="button" class="quiz-option" data-opt="B">[[1,2],[5,6]]</button>
+    <button type="button" class="quiz-option" data-opt="C">[[2,5],[1,2],[5,6]]</button>
+    <button type="button" class="quiz-option" data-opt="D">[[1,6]]</button>
+    <div class="quiz-explain">[2,5] chạm biên với [1,2] (2==2) và [5,6] (5==5) → theo điều kiện start ≤ curEnd cả hai đều bị gộp: current từ [2,5] → [1,5] → [1,6]. D đúng. A giữ lại các khoảng lẽ ra phải gộp; B bỏ newInterval; C sai thứ tự.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

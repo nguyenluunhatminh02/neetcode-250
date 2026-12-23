@@ -1,0 +1,480 @@
+<article class="lesson" id="lesson-067"
+  data-global-index="67"
+  data-topic-slug="binary-search"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="33"
+  data-pattern="Binary Search"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; Binary Search cơ bản (bài 59); Hiểu khái niệm pivot"
+  data-skills="Binary Search; Modified Binary Search; Invariant reasoning; Partition analysis">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">67. Search in Rotated Sorted Array</h2>
+  <p class="lesson-summary">Mảng tăng dần bị xoay (rotate) tại một pivot chưa biết — vẫn tìm target bằng Binary Search O(log n) bằng cách xác định nửa nào đang được sắp xếp sau mỗi bước.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Search in Rotated Sorted Array</td></tr>
+    <tr><td>LeetCode</td><td>#33</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Modified Binary Search (rotated / pivot-aware)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/search-in-rotated-sorted-array/">leetcode.com/problems/search-in-rotated-sorted-array</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Binary Search cơ bản (bài 59); Hiểu khái niệm pivot</td></tr>
+    <tr><td>Skills learned</td><td>Binary Search; Modified Binary Search; Invariant reasoning; Partition analysis</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums — mảng số nguyên tăng dần nghiêm ngặt (không trùng) nhưng đã bị xoay tại một pivot không xác định, và một số nguyên target.</p>
+    <p><strong>Output:</strong> int — chỉ số của target trong nums nếu tồn tại; nếu không, trả về −1.</p>
+    <p><strong>Constraints:</strong> 1 ≤ n ≤ 5000; −10<sup>4</sup> ≤ nums[i], target ≤ 10<sup>4</sup>; mọi giá trị trong nums phân biệt; nums luôn được xoay ở đúng một pivot (có thể pivot = 0 nghĩa là chưa xoay).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Mục tiêu: O(log n) — không được quét tuyến tính toàn mảng
+class Solution {
+    public int search(int[] nums, int target) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (target ở nửa sau)</td><td>nums=[4,5,6,7,0,1,2], target=0</td><td>4</td></tr>
+      <tr><td>normal (không có)</td><td>nums=[4,5,6,7,0,1,2], target=3</td><td>−1</td></tr>
+      <tr><td>single element</td><td>nums=[1], target=0</td><td>−1</td></tr>
+      <tr><td>chưa xoay (pivot=0)</td><td>nums=[1,2,3,4,5], target=4</td><td>3</td></tr>
+      <tr><td>xoay mạnh</td><td>nums=[5,1,3], target=3</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một mảng <code>nums</code> vốn đã sắp xếp tăng dần <strong>nguyên bản</strong>, nhưng sau đó người ta <strong>xoay (rotate)</strong> mảng bằng cách cắt một đoạn từ đầu và chuyển sang đuôi — tại một vị trí pivot không cho trước. Ví dụ <code>[0,1,2,4,5,6,7]</code> xoay tại pivot=3 sẽ thành <code>[4,5,6,7,0,1,2]</code>. Giờ ta cần tìm chỉ số của <code>target</code> trong mảng đã xoay đó, hoặc trả về −1 nếu không có. Mọi phần tử trong mảng phân biệt (không trùng giá trị).</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums (n ≥ 1, các phần tử phân biệt, là kết quả của một lần rotate trên mảng tăng dần) và số nguyên target.</li>
+    <li><strong>Output:</strong> một số nguyên — chỉ số của target trong [0, n−1], hoặc −1.</li>
+    <li><strong>Constraints:</strong> n ≤ 5000, giá trị trong ±10<sup>4</sup>. O(n) có thể qua test, nhưng mục tiêu bài là O(log n) — constraints đủ lớn để làm rõ Binary Search là bắt buộc về mặt tinh thần bài toán.</li>
+    <li><strong>Edge cases:</strong> n = 1 (chưa xoay thực chất); target bằng phần tử đầu/cuối; pivot = 0 (mảng chưa bị xoay — hành xử như Binary Search thường); target nhỏ hơn mọi phần tử hoặc lớn hơn mọi phần tử; mảng xoay sao cho target nằm ngay tại ranh giới hai nửa.</li>
+    <li><strong>Điều khiến bài khó:</strong> Binary Search cổ điển dựa trên tiền đề "toàn mảng tăng dần" — sau khi xoay, tiền đề đó CHỈ đúng với MỘT nửa tại mỗi thời điểm. Cái khó là: (1) nhận ra nửa nào đang được sắp xếp bằng vài phép so sánh; (2) quyết định target nằm trong nửa sắp xếp hay nửa chưa — từ đó loại bỏ nửa còn lại; (3) giữ invariant "target (nếu có) luôn nằm trong [lo, hi]" qua từng bước.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [4,5,6,7,0,1,2], target = 0. Mảng gốc [0,1,2,4,5,6,7] xoay tại pivot=3. 0 nằm ở index 4 → trả về 4. Nếu target = 3 → không có trong mảng → −1. Nếu nums = [1], target = 1 → 0; target = 0 → −1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Binary Search thường cần tiền đề gì?</strong> — Toàn mảng phải tăng dần để so sánh nums[mid] với target biết chắc target (nếu có) nằm bên nào. Sau khi rotate, tiền đề này còn đúng ở đâu?</li>
+    <li><strong>Khi bạn cắt mảng đã xoay tại mid, hai nửa [lo..mid] và [mid..hi] có cùng tính chất không?</strong> — Hãy thử với [4,5,6,7,0,1,2] cắt tại mid=3: nửa trái [4,5,6,7] tăng dần, nửa phải [7,0,1,2] KHÔNG tăng dần. Luôn có ít nhất một nửa được sắp xếp (hoặc cả hai khi khoảng [lo..hi] không chứa điểm gãy — chưa xoay, hoặc đã trọn trong một đoạn) — vì sao?</li>
+    <li><strong>Nếu nửa trái [lo..mid] đang tăng dần, làm sao biết target có nằm trong nửa đó không?</strong> — Chỉ cần kiểm tra target ∈ [nums[lo], nums[mid]] (bao gồm cả hai đầu). Nếu nằm trong → bỏ nửa phải; nếu không → bỏ nửa trái (target nếu có phải ở nửa chưa sắp xếp).</li>
+    <li><strong>Mỗi bước ta loại được bao nhiêu phần tử, và điều kiện dừng là gì?</strong> — Khoảng một nửa, điều kiện dừng như Binary Search chuẩn: lo &gt; hi (hết ứng viên) hoặc tìm thấy mid.</li>
+    <li><strong>Liệu có trường hợp cả hai nửa đều tăng dần không?</strong> — Có, khi khoảng [lo..hi] không chứa điểm gãy: mảng chưa xoay (pivot=0), hoặc khoảng đã trọn trong một đoạn. Còn khi lo == mid (khoảng chỉ còn 1–2 phần tử), nums[lo] == nums[mid] nên nhánh nums[lo] ≤ nums[mid] luôn đúng — nửa trái (1 phần tử) được coi là sorted; điều này cần thiết vì nửa phải khi đó CÓ THỂ chưa sorted (vd [3,1] với lo=0, mid=0). Code phải không vỡ ở những lúc này.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "mảng đã sắp xếp nhưng bị rotate / xoay" + "tìm target" + yêu cầu hiệu suất → đây là classic <strong>Modified Binary Search on Rotated Sorted Array</strong>. Không dùng HashMap (không có thống kê đếm), không dùng Two Pointers (không phải bài tổng), chỉ cần hai con trỏ lo/hi và một vòng while — nhưng mỗi bước phải RA QUYẾT ĐỊNH dựa trên nửa nào đang sorted.</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> chỉ mảng và các biến chỉ số (lo, hi, mid) — auxiliary space O(1). Không cần mảng phụ, không cần tìm pivot riêng trước (tìm pivot rồi mới search sẽ vẫn O(log n) nhưng viết phức tạp hơn; cách "sửa so sánh tại mid" gọn hơn và là chuẩn phỏng vấn).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Vẫn dùng hai con trỏ lo, hi như Binary Search thường. Mỗi bước tính mid = lo + (hi − lo) / 2. Câu hỏi đầu tiên mỗi vòng: nửa TRÁI [lo..mid] có đang tăng dần không? (So sánh nums[lo] ≤ nums[mid].)</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu nửa trái sorted: kiểm tra target có nằm trong đoạn [nums[lo], nums[mid]] không. Có → hi = mid − 1 (target ở nửa trái). Không → lo = mid + 1 (target nếu có phải ở nửa phải chưa sắp xếp). Nếu nửa trái KHÔNG sorted thì nửa phải [mid..hi] chắc chắn sorted — làm tương tự với [nums[mid], nums[hi]] và chọn hướng ngược lại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Invariant cần giữ: nếu target tồn tại trong nums gốc thì tại mọi thời điểm target nằm trong khoảng [lo, hi] (khi lo ≤ hi). Khi nums[mid] == target trả về mid ngay. Dùng mid = lo + (hi − lo) / 2 để tránh overflow. Chú ý so sánh dùng ≤ (nums[lo] &lt;= nums[mid]) để xử lý được khoảng chỉ còn 1 phần tử.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> quét tuyến tính từng phần tử một, so sánh với target. Đây là cách trực tiếp nhất xuất phát từ chính định nghĩa đề bài — "tìm vị trí của target" nghĩa là đi tìm cho tới khi gặp. Không cần quan tâm mảng có xoay hay không: duyệt hết là chắc chắn đúng.</p>
+  <p><strong>Các bước:</strong> (1) duyệt i từ 0 đến n−1; (2) nếu nums[i] == target thì trả về i ngay; (3) duyệt hết mà không gặp → trả về −1.</p>
+  <pre class="pseudo"><code>BRUTE(nums, target):
+  for i = 0 .. n-1:
+    if nums[i] == target:
+      return i
+  return -1</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteSearch {
+    // Brute force: quét tuyến tính — không dùng thông tin "mảng gần như tăng dần"
+    public static int search(int[] nums, int target) {
+        for (int i = 0; i &lt; nums.length; i++) {
+            // Gặp target ở đâu thì trả về đó; không quan tâm mảng có bị xoay hay không
+            if (nums[i] == target) {
+                return i;
+            }
+        }
+        // Quét hết mà không thấy
+        return -1;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,5,6,7,0,1,2], target=0: i=0→4≠0; i=1→5≠0; i=2→6≠0; i=3→7≠0; i=4→0==0 → return 4 ✓<br>
+  target=3: duyệt hết 7 phần tử, không phần tử nào bằng 3 → return −1 ✓<br>
+  nums=[1], target=1: i=0→1==1 → return 0 ✓; target=0 → return −1 ✓<br>
+  nums=[5,1,3], target=3: i=0→5; i=1→1; i=2→3==3 → return 2 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) — worst case phải quét hết n phần tử (target không tồn tại, hoặc target nằm ở cuối). Best case O(1) khi nums[0] == target. Lý do O(n): mỗi bước chỉ loại bỏ ĐÚNG MỘT phần tử, không tận dụng được bất kỳ cấu trúc thứ tự nào của mảng.</p>
+  <p><strong>Space Complexity:</strong> O(1) — không dùng cấu trúc dữ liệu phụ, chỉ một biến i.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ đơn giản, luôn đúng với mọi input (kể cả mảng không phải kết quả rotate hợp lệ), dễ chứng minh, không sợ off-by-one. <strong>Nhược điểm:</strong> bỏ phí hoàn toàn thông tin "mảng gần như tăng dần" — với n = 5000 phải tới 5000 phép so sánh, trong khi Binary Search chỉ cần ~12–13. Trong phỏng vấn, O(n) cho bài này bị coi là chưa giải quyết được bản chất.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp tuyến tính duyệt tuần tự từng phần tử một, mỗi bước chỉ loại bỏ đúng 1 phần tử — dù thực tế mảng vẫn giữ được cấu trúc "gần như tăng dần": sau khi rotate, mảng gồm hai đoạn tăng dần ghép lại, và với bất kỳ khoảng [lo..hi] nào, luôn có ít nhất một nửa trong hai đoạn [lo..mid], [mid..hi] là tăng dần thực sự. Brute force "không biết" điều này và vẫn đi từng ô.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần nums[i] ≠ target, brute chỉ kết luận "vị trí i không phải" — vô cùng ít thông tin. Trong khi đó, nếu ta biết nửa [lo..mid] đang tăng dần và target nằm ngoài đoạn [nums[lo], nums[mid]], thì ta có BẰNG CHỨNG chắc chắn target (nếu có) không nằm trong nửa trái — loại bỏ cả nửa trái với O(1) phép so sánh.</p>
+  <p><strong>Chuỗi suy luận LIÊN TỤC từ brute → optimized (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute quét i = 0, 1, 2, … mỗi bước loại 1 phần tử → O(n). Nguyên nhân: không dùng bất kỳ thông tin thứ tự nào.</li>
+    <li>Quan sát: mảng gốc sau rotate là dãy tăng dần bị cắt một đoạn đầu chuyển sang đuôi. Hệ quả: với mọi chỉ số mid, một trong hai đoạn [lo..mid] hoặc [mid..hi] PHẢI là tăng dần (hoặc cả hai khi khoảng [lo..hi] không chứa điểm gãy). Vì sao? "Không tăng" nghĩa là đoạn đó chứa điểm gãy (vị trí i có nums[i] > nums[i+1]); mảng rotate có TỐI ĐA MỘT điểm gãy (đúng một nếu mảng đã thực sự xoay, không có nếu pivot=0). Nếu cả hai đoạn đều không tăng thì điểm gãy phải nằm đồng thời trong [lo..mid−1] (do nửa trái không tăng) VÀ trong [mid..hi−1] (do nửa phải không tăng) — hai vị trí khác nhau → mâu thuẫn với việc chỉ có tối đa một điểm gãy.</li>
+    <li>Hãy dùng thông tin từ nửa đang sorted. Giả sử [lo..mid] tăng dần (nums[lo] ≤ nums[mid]): với mảng tăng dần, mọi giá trị trong đoạn này nằm trong khoảng [nums[lo], nums[mid]]. Do đó: nếu target ∈ [nums[lo], nums[mid]] thì target nếu có phải nằm trong nửa trái → loại nửa phải (hi = mid − 1). Ngược lại target nằm ngoài khoảng đó → target (nếu có) không thể ở nửa trái đã sorted → loại nửa trái (lo = mid + 1).</li>
+    <li>Nếu [lo..mid] KHÔNG tăng dần thì [mid..hi] chắc chắn tăng dần — làm tương tự với khoảng [nums[mid], nums[hi]]: target nằm trong đó → lo = mid + 1; không → hi = mid − 1.</li>
+    <li>Mỗi bước vẫn chỉ dùng O(1) phép so sánh nhưng loại được khoảng một nửa khoảng tìm kiếm → O(log n). Đây chính là Binary Search "sửa so sánh" — cùng khung lo/hi/mid như bài 59, chỉ đổi câu hỏi "so sánh với target" thành "kiểm tra target có nằm trong nửa sorted không".</li>
+    <li>Gom mọi trường hợp: khi nums[mid] == target → trả về mid. Khi lo &gt; hi → không còn ứng viên → −1. Khi mảng chưa xoay (pivot=0), mọi [lo..mid] đều sorted và logic thuần túy Binary Search — code vẫn đúng (không cần nhánh riêng).</li>
+  </ol>
+  <p><strong>Invariant (bước then chốt để code không sai):</strong> tại mọi thời điểm trong vòng lặp, <strong>nếu target tồn tại trong nums thì target nằm trong khoảng [lo, hi]</strong>.</p>
+  <ul>
+    <li><em>Khởi tạo:</em> lo = 0, hi = n−1 — invariant đúng vì target (nếu có) ở đâu đó trong mảng.</li>
+    <li><em>Bảo toàn:</em> mỗi bước ta chỉ loại bỏ nửa CHẮC CHẮN không chứa target (dựa trên nửa sorted và khoảng [nums[lo], nums[mid]] hoặc [nums[mid], nums[hi]]) → invariant giữ.</li>
+    <li><em>Kết luận:</em> khi tìm thấy mid thì trả về; khi lo &gt; hi thì không còn vị trí nào chứa target → −1 đúng.</li>
+  </ul>
+  <p><strong>Điểm then chốt để tránh nhảy cóc:</strong> KHÔNG viết "tìm pivot trước bằng Binary Search, rồi Binary Search lần hai trên đoạn tương ứng" — cách đó làm được nhưng code dài gấp đôi, dễ sai ranh giới khi pivot ở đầu/cuối. Thay vào đó, MỖI bước của vòng lặp duy nhất vừa phân định nửa sorted vừa quyết định hướng — giữ nguyên cấu trúc của Binary Search chuẩn, chỉ tinh chỉnh điều kiện so sánh.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary Search với con trỏ lo/hi; mỗi bước xác định nửa nào đang được sắp xếp, rồi kiểm tra target có nằm trong nửa đó hay không để loại bỏ nửa còn lại.</p>
+  <p><strong>Key Observation:</strong> sau khi rotate một mảng tăng dần duy nhất, tại mọi chỉ số mid trong khoảng [lo, hi], luôn có ít nhất một trong hai đoạn [lo..mid], [mid..hi] là tăng dần. Ta dùng phép so sánh nums[lo] ≤ nums[mid] để nhận ra nửa trái sorted (hoặc suy ra nửa phải sorted khi không).</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums, target):
+  lo = 0, hi = nums.length - 1
+  while lo <= hi:
+    mid = lo + (hi - lo) / 2
+    if nums[mid] == target:
+      return mid
+    if nums[lo] <= nums[mid]:          // nửa trái [lo..mid] sorted?
+      if nums[lo] <= target &lt; nums[mid]:
+        hi = mid - 1                   // target ở nửa trái đã sorted
+      else:
+        lo = mid + 1                   // target phải ở nửa phải
+    else:                              // nửa phải [mid..hi] sorted
+      if nums[mid] &lt; target <= nums[hi]:
+        lo = mid + 1                   // target ở nửa phải đã sorted
+      else:
+        hi = mid - 1                   // target phải ở nửa trái
+  return -1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    /**
+     * Tìm chỉ số của target trong mảng tăng dần đã bị rotate.
+     * Mỗi bước: xác định nửa đang sorted, rồi loại bỏ nửa chắc chắn
+     * không chứa target. Time O(log n), Space O(1).
+     */
+    public int search(int[] nums, int target) {
+        int lo = 0;
+        int hi = nums.length - 1;
+
+        while (lo &lt;= hi) {
+            // Tránh overflow khi lo + hi quá lớn (thói quen tốt với mọi n)
+            int mid = lo + (hi - lo) / 2;
+
+            if (nums[mid] == target) {
+                return mid; // tìm thấy — dừng ngay
+            }
+
+            // Kiểm tra nửa TRÁI [lo..mid] có đang tăng dần không.
+            // nums[lo] &lt;= nums[mid] đúng khi lo==mid hoặc mảng trái sorted.
+            if (nums[lo] &lt;= nums[mid]) {
+                // Nửa trái sorted: target (nếu có) nằm trong [nums[lo], nums[mid]]?
+                // Dùng &lt; cho cận phải vì nums[mid] đã loại ở nhánh trên.
+                if (nums[lo] &lt;= target &amp;&amp; target &lt; nums[mid]) {
+                    hi = mid - 1;  // target ở nửa trái → bỏ nửa phải
+                } else {
+                    lo = mid + 1;  // target không ở nửa trái sorted → bỏ nó
+                }
+            } else {
+                // Nửa trái không sorted ⇒ nửa PHẢI [mid..hi] chắc chắn sorted
+                if (nums[mid] &lt; target &amp;&amp; target &lt;= nums[hi]) {
+                    lo = mid + 1;  // target ở nửa phải sorted → bỏ nửa trái
+                } else {
+                    hi = mid - 1;  // target không ở nửa phải → bỏ nó
+                }
+            }
+        }
+        return -1; // lo &gt; hi: không còn ứng viên nào
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,5,6,7,0,1,2], target=0:</p>
+  <ul>
+    <li>lo=0, hi=6, mid=3, nums[3]=7 ≠ 0. nums[0]=4 ≤ 7 → nửa trái [4,5,6,7] sorted. target=0 có trong [4, 7)? Không → lo = 4.</li>
+    <li>lo=4, hi=6, mid=5, nums[5]=1 ≠ 0. nums[4]=0 ≤ 1 → nửa trái [0,1] sorted. target=0 ∈ [0, 1)? Có → hi = 4.</li>
+    <li>lo=4, hi=4, mid=4, nums[4]=0 == 0 → return 4 ✓</li>
+  </ul>
+  <p><strong>Dry run</strong> nums=[4,5,6,7,0,1,2], target=3: các bước tương tự thu hẹp khoảng; cuối cùng lo &gt; hi mà không bao giờ gặp nums[mid]==3 → return −1 ✓</p>
+  <p><strong>Dry run</strong> nums=[5,1,3], target=3: lo=0,hi=2,mid=1,nums[1]=1≠3. nums[0]=5 ≤ 1? Không → nửa phải [1,3] sorted. 1 &lt; 3 ≤ 3 → lo=2. lo=2,hi=2,mid=2,nums[2]=3==3 → return 2 ✓</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n = 1: vòng lặp chạy đúng 1 lần; nếu nums[0]==target trả về 0, ngược lại hi = −1 → −1.</li>
+    <li>Mảng chưa xoay (pivot=0): mọi nửa đều sorted, logic giống Binary Search thường — vẫn O(log n).</li>
+    <li>target bằng nums[lo] hoặc nums[hi]: được bắt đúng nhờ phép so sánh ≤ ở hai đầu khoảng (và nhánh == mid).</li>
+    <li>Khoảng chỉ còn 1–2 phần tử: khi lo==mid có nums[lo] == nums[mid] — nhánh ≤ luôn đúng, nhánh sorted chạy an toàn, không gây vòng lặp vô hạn.</li>
+    <li>target ngoài mọi giá trị của nums: dần thu hẹp tới lo &gt; hi → −1, không có nguy cơ tràn mảng.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô tả nums = [4,5,6,7,0,1,2] với target = 0: mỗi bước Binary Search, một nửa (màu xanh = đang sorted và được xét) bị loại bỏ, khoảng [lo..hi] thu về phía chứa 0.</p>
+  <div class="viz" data-viz="array" data-values="4,5,6,7,0,1,2" data-cursors="lo:0;mid:3;hi:6" data-highlight="0,1,2,3" data-caption="Bước 1: lo=0, mid=3, hi=6. Nửa trái [4,5,6,7] sorted; target=0 không thuộc [4,7] → bỏ nửa trái, lo=4"></div>
+  <div class="viz" data-viz="array" data-values="4,5,6,7,0,1,2" data-cursors="lo:4;mid:5;hi:6" data-highlight="4,5" data-caption="Bước 2: lo=4, mid=5, hi=6. Nửa trái [0,1] sorted; target=0 ∈ [0,1) → giữ nửa trái, hi=4"></div>
+  <div class="viz" data-viz="array" data-values="4,5,6,7,0,1,2" data-cursors="mid:4" data-highlight="4" data-caption="Bước 3: lo=hi=4, nums[4]=0 == target → trả về 4"></div>
+  <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ hai nửa sorted của mảng đã rotate">
+    <rect x="0" y="0" width="720" height="260" fill="#12141a" rx="8"/>
+    <text x="20" y="28" fill="#e8eaf0" font-family="monospace" font-size="14">Mảng rotate = đoạn A tăng dần + đoạn B tăng dần (điều kiện: chỉ có 1 điểm gãy)</text>
+    <!-- Boxes A -->
+    <text x="40" y="70" fill="#7dd3a0" font-family="monospace" font-size="12">Nửa trái (đoạn A) — có thể sorted:</text>
+    <rect x="40" y="82" width="60" height="36" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="60" y="105" fill="#cde" font-family="monospace" font-size="14">4</text>
+    <rect x="105" y="82" width="60" height="36" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="125" y="105" fill="#cde" font-family="monospace" font-size="14">5</text>
+    <rect x="170" y="82" width="60" height="36" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="190" y="105" fill="#cde" font-family="monospace" font-size="14">6</text>
+    <rect x="235" y="82" width="60" height="36" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="255" y="105" fill="#cde" font-family="monospace" font-size="14">7</text>
+    <!-- pivot mark -->
+    <line x1="305" y1="78" x2="305" y2="130" stroke="#f0a050" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="312" y="155" fill="#f0a050" font-family="monospace" font-size="12">pivot (điểm gãy)</text>
+    <!-- Boxes B -->
+    <text x="330" y="70" fill="#e8b86d" font-family="monospace" font-size="12">Nửa phải (đoạn B) — tăng dần tiếp:</text>
+    <rect x="330" y="82" width="60" height="36" fill="#3a2e1e" stroke="#e8b86d"/>
+    <text x="350" y="105" fill="#cde" font-family="monospace" font-size="14">0</text>
+    <rect x="395" y="82" width="60" height="36" fill="#3a2e1e" stroke="#e8b86d"/>
+    <text x="415" y="105" fill="#cde" font-family="monospace" font-size="14">1</text>
+    <rect x="460" y="82" width="60" height="36" fill="#3a2e1e" stroke="#e8b86d"/>
+    <text x="480" y="105" fill="#cde" font-family="monospace" font-size="14">2</text>
+    <!-- decision tree -->
+    <text x="40" y="190" fill="#e8eaf0" font-family="monospace" font-size="13">Quyết định mỗi bước:</text>
+    <text x="40" y="214" fill="#7dd3a0" font-family="monospace" font-size="12">Nửa trái sorted?  →  target ∈ [nums[lo], nums[mid]] ?  →  có: hi=mid-1 / không: lo=mid+1</text>
+    <text x="40" y="236" fill="#e8b86d" font-family="monospace" font-size="12">Nửa trái NOT sorted?  →  nửa phải sorted  →  target ∈ (nums[mid], nums[hi]] ?  →  lo=mid+1 / hi=mid-1</text>
+  </svg>
+  <p>Bảng step-by-step tóm tắt ba bước dry run với target=0:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>mid</th><th>hi</th><th>nums[mid]</th><th>Half sorted?</th><th>Quyết định</th></tr>
+    <tr><td>1</td><td>0</td><td>3</td><td>6</td><td>7</td><td>Trái [4..7] sorted</td><td>0 ∉ [4,7] → lo=4</td></tr>
+    <tr><td>2</td><td>4</td><td>5</td><td>6</td><td>1</td><td>Trái [0..1] sorted</td><td>0 ∈ [0,1) → hi=4</td></tr>
+    <tr><td>3</td><td>4</td><td>4</td><td>4</td><td>0</td><td>—</td><td>== target → return 4</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized: O(log n).</strong> Mỗi vòng lặp while loại bỏ khoảng một nửa khoảng [lo, hi] (giả sử mid không phải target). Số vòng lặp tối đa ≈ log<sub>2</sub>(n) + O(1). Với n = 5000, chỉ ~13 lần so sánh thay vì 5000. Best case O(1) khi nums[mid] ngay là target ở lần đầu (mid rơi trúng). Average và worst đều O(log n) vì khoảng tìm kiếm giảm nhân đôi mỗi bước bất kể dữ liệu.</li>
+    <li><strong>Space — Optimized: O(1) auxiliary.</strong> Chỉ dùng lo, hi, mid — ba biến nguyên. Không cấp phát mảng phụ, không đệ quy (nên không tốn stack). Không tính output (một int).</li>
+    <li><strong>Brute Time: O(n)</strong> — mỗi bước loại 1 phần tử; worst case quét hết. <strong>Brute Space: O(1).</strong></li>
+    <li><strong>Tại sao không thể tốt hơn O(log n) ở mô hình này?</strong> Mỗi phép so sánh với một giá trị cho ta tối đa O(1) bit thông tin về vị trí; với mô hình quyết định tree binary (mỗi node 2 nhánh), cần ít nhất ⌈log<sub>2</sub>n⌉ tầng để phân biệt n vị trí. (Đây là lower bound cho binary decision tree — không phải cho mọi mô hình tính toán, nhưng đúng với mọi thuật toán chỉ dùng so sánh cặp phần tử theo cách này.)</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (linear scan)</th><th>Optimized (modified Binary Search)</th></tr>
+    <tr><td>Time</td><td>O(n) — worst 5000 so sánh</td><td>O(log n) — worst ~13 so sánh</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Cơ chế loại</td><td>1 phần tử / bước</td><td>~½ khoảng / bước</td></tr>
+    <tr><td>Dùng thông tin "sorted"?</td><td>Không</td><td>Có — qua half sorted check</td></tr>
+    <tr><td>Phù hợp phỏng vấn?</td><td>Chỉ làm baseline</td><td>Đáp án mong đợi</td></tr>
+  </table>
+  <p>Điểm mấu chốt: cùng auxiliary space O(1), nhưng Time giảm từ tuyến tính sang logarit — nhờ mỗi bước tận dụng cấu trúc "mảng gần như tăng dần" vốn bị brute force bỏ qua hoàn toàn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là vòng lặp thu hẹp khoảng tìm kiếm, và ta cần chứng minh khoảng [lo, hi] luôn chứa câu trả lời (nếu có) cho tới khi tìm thấy hoặc chứng minh không có.</p>
+  <p><strong>Invariant I:</strong> tại đầu mỗi lần kiểm tra điều kiện vòng lặp (khi lo ≤ hi), <em>nếu target tồn tại trong nums thì chỉ số của target nằm trong khoảng [lo, hi]</em>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> lo = 0, hi = n−1. Target (nếu có) nằm ở đâu đó trong [0, n−1] = [lo, hi]. I đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng khi bắt đầu vòng lặp, và nums[mid] ≠ target (nếu == thì return mid — đúng vì mid ∈ [lo, hi]). Có hai nhánh:
+      <ul>
+        <li><em>Nhánh 1: nums[lo] ≤ nums[mid]</em> (nửa trái [lo..mid] tăng dần). Mọi giá trị trong nửa này nằm trong [nums[lo], nums[mid]] (tính chất của dãy tăng dần). Nếu target ∈ [nums[lo], nums[mid]] thì target (nếu có trong nums) phải nằm ở nửa trái. Vì sao? Mọi giá trị nửa phải (chỉ số mid+1..hi, nums[mid] đã loại ở nhánh ==) nằm NGOÀI khoảng [nums[lo], nums[mid]]: mảng rotate gộp đúng hai đoạn giá trị phân biệt — đoạn đầu S1 = [a0..a_{p−1}] chứa giá trị LỚN (đuôi mảng gốc), đoạn sau S2 = [ap..a_{n−1}] chứa giá trị NHỎ (đầu mảng gốc); mọi giá trị S1 &gt; mọi giá trị S2 (trường hợp chưa xoay: toàn mảng trọn một đoạn, vẫn tăng dần). Nửa trái sorted trọn trong một đoạn, nên mọi nums[j] với j ∈ [mid+1, hi] hoặc cùng đoạn với mid — đoạn tăng dần nên nums[j] &gt; nums[mid] — hoặc nằm ở đoạn kia: khi đó mid ∈ S1 nên nửa trái trọn trong S1, nums[j] ∈ S2 và nums[j] &lt; mọi giá trị S1, đặc biệt &lt; nums[lo] — không giá trị nào rơi vào [nums[lo], nums[mid]]. Do đó nếu target nằm trong khoảng đó và tồn tại, vị trí duy nhất của nó ở nửa trái → ta đặt hi = mid − 1 → khoảng mới [lo, mid−1] vẫn chứa target (vị trí đó ≠ mid vì nums[mid] ≠ target). Nếu target ∉ [nums[lo], nums[mid]] thì target không nằm trong nửa trái (vì mọi phần tử nửa trái đều nằm trong khoảng đó) → target nếu có nằm trong [mid+1, hi] → đặt lo = mid + 1, I giữ.</li>
+        <li><em>Nhánh 2: nums[lo] &gt; nums[mid]</em> (nửa trái không tăng → nửa phải [mid..hi] tăng dần — lập luận đối xứng với nhánh 1). Mọi giá trị nửa phải nằm trong [nums[mid], nums[hi]]; nửa trái chứa điểm gãy nên mọi giá trị của nóngoài nums[mid] (đã loại ở nhánh ==) nằm NGOÀI khoảng này: phần trước điểm gãy (thuộc S1 — giá trị lớn) thì &gt; nums[hi] (vì nửa phải ⊆ S2, mọi giá trị S1 &gt; mọi giá trị S2), phần sau điểm gãy khác mid (thuộc S2 — giá trị nhỏ) thì &lt; nums[mid]. target nằm trong [nums[mid], nums[hi]] → vị trí (nếu có) ở nửa phải → lo = mid + 1 (giữ nửa phải); không → hi = mid − 1 (loại nửa phải, target nếu có ở nửa trái chưa sorted). I giữ.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận (sự đầy đủ):</strong> vòng lặp dừng khi (a) nums[mid] == target → trả về mid, mid ∈ [lo, hi] nên tìm được đúng; hoặc (b) lo &gt; hi — khi đó theo I, nếu target tồn tại thì target phải nằm trong [lo, hi] nhưng khoảng rỗng → mâu thuẫn → target không tồn tại → trả về −1 đúng. □</li>
+  </ul>
+  <p><strong>Chú ý về tính phân biệt giá trị:</strong> đề bài đảm bảo mọi phần tử phân biệt, nên mỗi giá trị target có tối đa một vị trí — khi ta loại nửa "chứa" giá trị đó dựa trên khoảng [nums[lo], nums[mid]], ta không bao giờ loại sai vị trí duy nhất đó. Nếu có trùng giá trị, chứng minh trên vẫn đúng cho existence nhưng một số biến thể (như tìm bất kỳ occurrence) cần cẩn thận hơn — không áp dụng cho biến thể có duplicate.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra nửa nào sorted, cứ so sánh nums[mid] với target như Binary Search thường:</strong> với [4,5,6,7,0,1,2], mid=3, nums[3]=7 &gt; target=0 → nhầm tưởng target nằm bên trái → hi=2 → bỏ sót 0 ở index 4. Đây là lỗi phổ biến nhất: dùng lại y hệt template bài 59 mà không sửa nhánh so sánh.</li>
+    <li><strong>Sai biên khi kiểm tra target ∈ khoảng sorted:</strong> cận TRÁI phải dùng <code>nums[lo] &lt;= target</code> — nếu dùng <code>&lt;</code> thì target == nums[lo] bị loại oan: [4,5,6,7,0,1,2] với target=4 sẽ trả −1 thay vì 0. Cận PHẢI có thể là <code>&lt;</code> hoặc <code>&lt;=</code> (vì target == nums[mid] đã return ở nhánh trên) — viết <code>&lt;</code> cho nhất quán, tránh gây confusing.</li>
+    <li><strong>Sai ranh giới khi nửa phải sorted: kiểm tra [nums[mid], nums[hi]] sai phía:</strong> ví dụ ghi <code>nums[lo] &lt;= target &amp;&amp; target &lt;= nums[hi]</code> trong nhánh nửa phải — nums[lo] không thuộc nửa phải, khoảng đó sai hoàn toàn. Phải dùng [nums[mid], nums[hi]].</li>
+    <li><strong>Off-by-one ở mid hoặc điều kiện while:</strong> dùng <code>mid = (lo + hi) / 2</code> có thể overflow với index lớn (dù n ≤ 5000 ở đề này không vỡ, nhưng là thói quen không tốt); dùng <code>while (lo &lt; hi)</code> thay vì <code>lo &lt;= hi</code> sẽ bỏ sót trường hợp lo==hi còn một ứng viên — hoặc phải xử lý riêng sau vòng, dễ sai.</li>
+    <li><strong>So sánh half-sorted dùng &lt; thay vì ≤ (nums[lo] &lt; nums[mid]):</strong> khi lo==mid thì nums[lo] == nums[mid] — dùng &lt; khiến rơi vào nhánh "nửa phải sorted" dù nửa phải CÓ THỂ chưa sorted. Ví dụ [3,1], target=1: lo=0, mid=0, 3&lt;3 sai → coi [0..1]=[3,1] là sorted → 3 &lt; 1 sai → hi=−1 → trả −1 SAI (đáp án là 1). Dùng ≤: nhánh trái sorted, 3≤1&lt;3 sai → lo=1 → tìm thấy index 1. Dùng ≤ để an toàn.</li>
+    <li><strong>Tìm pivot trước rồi hai Binary Search:</strong> không phải sai, nhưng nhân đôi độ dài code, dễ sai khi pivot = 0 hoặc pivot = n−1, và phỏng vấn viên thường mong cách "sửa so sánh tại mid" gọn hơn. Nếu chọn cách này phải xử lý mọi vị trí pivot cẩn thận.</li>
+    <li><strong>Trả về thay vì tiếp tục khi nums[mid] ≠ target nhưng đã "gần":</strong> ví dụ trả về −1 ngay khi nums[lo] &gt; target trong nhánh sai — chưa chắc, phải dựa trên half sorted logic, không được return sớm ngoài nhánh ==.</li>
+    <li><strong>Quên edge case n = 1:</strong> một số template đặt hi = n (không bao gồm n) và quên điều chỉnh, khiến mảng 1 phần tử bị bỏ qua hoặc IndexOutOfBounds. Với hi = n−1 và while (lo &lt;= hi) thì n=1 hoạt động đúng — kiểm tra kỹ.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (target nửa sau)</td><td>nums=[4,5,6,7,0,1,2], target=0</td><td>4</td><td>đề bài kinh điển</td></tr>
+    <tr><td>Normal (không có)</td><td>nums=[4,5,6,7,0,1,2], target=3</td><td>−1</td><td>gap giữa 2 và 4</td></tr>
+    <tr><td>Normal (target đầu mảng đã xoay)</td><td>nums=[4,5,6,7,0,1,2], target=4</td><td>0</td><td>nums[lo] == target</td></tr>
+    <tr><td>Single element (có)</td><td>nums=[1], target=1</td><td>0</td><td>n nhỏ nhất</td></tr>
+    <tr><td>Single element (không có)</td><td>nums=[1], target=0</td><td>−1</td><td>n=1, miss</td></tr>
+    <tr><td>Chưa xoay (pivot=0)</td><td>nums=[1,2,3,4,5], target=4</td><td>3</td><td>mảng sorted thuần</td></tr>
+    <tr><td>Xoay mạnh, target ở giữa nhánh phải</td><td>nums=[5,1,3], target=3</td><td>2</td><td>nửa trái [5] không sorted</td></tr>
+    <tr><td>Target = phần tử cuối</td><td>nums=[4,5,6,7,0,1,2], target=2</td><td>6</td><td>hi boundary</td></tr>
+    <tr><td>Giá trị âm, mảng rotate</td><td>nums=[0,3,−10,−5,−1], target=−5</td><td>3</td><td>so sánh với số âm, nửa phải sorted</td></tr>
+    <tr><td>Large input</td><td>5000 phần tử xoay, target tồn tại</td><td>index đúng</td><td>kiểm tra O(log n) không TLE, không sai do overflow index</td></tr>
+  </table>
+  <p>Harness Java dưới đây ghép với <code>class Solution</code> optimized (extract_java tự nối), chạy thật bằng <code>javac --release 17</code> + <code>java</code>, in "ALL TESTS PASSED" khi mọi assert đúng.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal: target ở nửa sau của mảng rotate
+        check(s.search(new int[]{4, 5, 6, 7, 0, 1, 2}, 0), 4, "classic");
+        // Không tồn tại (gap 3 giữa 2 và 4)
+        check(s.search(new int[]{4, 5, 6, 7, 0, 1, 2}, 3), -1, "missing");
+        // Target = nums[lo]
+        check(s.search(new int[]{4, 5, 6, 7, 0, 1, 2}, 4), 0, "head");
+        // Target = nums[hi]
+        check(s.search(new int[]{4, 5, 6, 7, 0, 1, 2}, 2), 6, "tail");
+        // Single element có / không có
+        check(s.search(new int[]{1}, 1), 0, "single-hit");
+        check(s.search(new int[]{1}, 0), -1, "single-miss");
+        // Mảng chưa xoay
+        check(s.search(new int[]{1, 2, 3, 4, 5}, 4), 3, "no-rotate");
+        // Xoay mạnh: nửa trái không sorted
+        check(s.search(new int[]{5, 1, 3}, 3), 2, "left-unsorted");
+        // Số âm, mảng rotate hợp lệ: sorted [-10,-5,-1,0,3] xoay tại pivot=3
+        check(s.search(new int[]{0, 3, -10, -5, -1}, -5), 3, "negatives");
+        // Target không có, giá trị âm toàn bộ
+        check(s.search(new int[]{-10, -5, -3, -1}, -4), -1, "neg-miss");
+
+        // Large: 5000 phần tử, rotate trái pivot=1234 vị trí
+        // rot = [1234, 1235, ..., 4999, 0, 1, ..., 1233]
+        int n = 5000;
+        int[] rot = new int[n];
+        int pivot = 1234;
+        for (int i = 0; i &lt; n; i++) {
+            rot[i] = (pivot + i) % n;
+        }
+        // 0 nằm ở index n-pivot; n-1 nằm ở index n-1-pivot; pivot=1234 nằm ở index 0
+        check(s.search(rot, 0), n - pivot, "large-min");
+        check(s.search(rot, n - 1), n - 1 - pivot, "large-max");
+        check(s.search(rot, pivot), 0, "large-head");
+        check(s.search(rot, -1), -1, "large-miss");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if mảng có phần tử trùng (Search in Rotated Sorted Array II, LC 81)?</strong> — Hướng suy luận: khi nums[lo] == nums[mid] == nums[hi], ta không biết nửa nào sorted — phải thu hẹp cả hai đầu (lo++, hi--) và chấp nhận worst case O(n). Vì sao duplicate phá vỡ tiền đề "chỉ có 1 điểm gãy"? Suy nghĩ thêm: điều kiện nào vẫn giữ được O(log n) trong trường hợp trung bình?</li>
+    <li><strong>What if câu hỏi đổi sang "tìm phần tử nhỏ nhất trong mảng rotate" (LC 153/154)?</strong> — Hướng: vẫn Binary Search, nhưng mỗi bước so sánh nums[mid] với nums[hi] (hoặc nums[lo]) để biết minimum nằm bên nào. So sánh với target khác so sánh với biên mảng ở chỗ nào?</li>
+    <li><strong>What nếu pivot được cho trước (hoặc ta biết chính xác index của minimum)?</strong> — Hai Binary Search: một tìm pivot, một trên đoạn con đã sorted. Code dài hơn nhưng dễ chứng minh hơn. Trong phỏng vấn nên chọn cách nào và vì sao?</li>
+    <li><strong>What nếu nums là stream, không biết trước độ dài, nhưng cam kết luôn là rotate của dãy tăng dần?</strong> — API sẽ thay đổi thế nào? Liệu có cách nào "lazy" tìm target mà không cần lưu hết mảng?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao Binary Search cổ điển (bài 59) dùng lại cho mảng rotate sẽ sai? Cho một ví dụ.</div>
+    <div class="fc-back">Vì sau rotate, toàn mảng KHÔNG còn tăng dần — so sánh nums[mid] với target có thể kết luận sai hướng. Ví dụ [4,5,6,7,0,1,2], target=0, mid=3, nums[3]=7 &gt; 0 → nhầm target nằm bên trái, bỏ sót 0 ở index 4.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao nhận ra nửa nào đang sorted mỗi bước?</div>
+    <div class="fc-back">So sánh nums[lo] với nums[mid]: nếu nums[lo] ≤ nums[mid] thì [lo..mid] tăng dần; ngược lại [mid..hi] tăng dần (vì mảng chỉ có 1 điểm gãy).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nửa trái [lo..mid] sorted, điều kiện để target (nếu có) nằm trong nửa đó là gì?</div>
+    <div class="fc-back">nums[lo] ≤ target &lt; nums[mid] (cận phải là &lt; vì nums[mid] đã bị loại bởi nhánh == target). Đúng thì hi = mid − 1, sai thì lo = mid + 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của thuật toán optimized là gì?</div>
+    <div class="fc-back">Nếu target tồn tại trong nums thì tại mỗi đầu vòng lặp, chỉ số của target nằm trong [lo, hi]. Tìm thấy mid thì return; khi lo &gt; hi thì target không tồn tại → −1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity Time/Space của modified Binary Search trên rotated array?</div>
+    <div class="fc-back">Time O(log n) — mỗi bước loại ~½ khoảng; Space O(1) auxiliary — chỉ lo, hi, mid. Worst/average giống nhau vì khoảng nhân đôi mỗi bước.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. nums = [4,5,6,7,0,1,2], target = 0. Sau bước đầu (lo=0, hi=6, mid=3), hướng nào đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">hi = 2 — vì nums[3]=7 &gt; 0, target nằm bên trái</button>
+    <button type="button" class="quiz-option" data-opt="B">lo = 4 — vì nửa trái [4..7] sorted nhưng 0 ∉ [4,7]</button>
+    <button type="button" class="quiz-option" data-opt="C">return 3 — vì mid là ước lượng gần nhất</button>
+    <button type="button" class="quiz-option" data-opt="D">hi = 3 — vì nums[3] ≠ target nên coi như loại được cả đoạn bên phải</button>
+    <div class="quiz-explain">Nửa trái [4,5,6,7] sorted; kiểm tra target ∈ [nums[lo], nums[mid]] = [4,7] → 0 không nằm trong đó → target nếu có phải ở nửa phải chưa sắp xếp → lo = mid+1 = 4. A sai vì dùng lại Binary Search thường (nums[mid] &gt; target không nói gì về hướng khi mảng đã rotate); C sai vì nums[3]≠target; D sai vì nums[mid] ≠ target chỉ loại được ĐÚNG index 3 — đặt hi = 3 lại giữ index 3 và loại hẳn [4..6], trong khi 0 đang ở index 4 → mất đáp án.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với nums = [5,1,3], khi lo=0, hi=2, mid=1 (nums[1]=1), nửa nào sorted và ta làm gì với target=3?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nửa trái [5,1] sorted → 3 ∈ [5,1]? → hi=0</button>
+    <button type="button" class="quiz-option" data-opt="B">Cả hai nửa đều sorted → Binary Search thường</button>
+    <button type="button" class="quiz-option" data-opt="C">Nửa phải [1,3] sorted → 3 ∈ (1,3] → lo=2</button>
+    <button type="button" class="quiz-option" data-opt="D">Không nửa nào sorted → return −1</button>
+    <div class="quiz-explain">nums[lo]=5 ≤ nums[mid]=1? Không → nửa trái không sorted → nửa phải [mid..hi]=[1,3] sorted. Kiểm tra nums[mid] &lt; target ≤ nums[hi]: 1 &lt; 3 ≤ 3 đúng → lo = mid+1 = 2, sau đó nums[2]==3 trả về 2. A sai vì [5,1] không sorted; B sai vì [5,1,3] không phải mảng tăng dần toàn cục; D sai vì luôn có ít nhất một nửa sorted.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về invariant của thuật toán optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nếu target tồn tại thì chỉ số của nó luôn nằm trong [lo, hi] ở đầu mỗi vòng lặp</button>
+    <button type="button" class="quiz-option" data-opt="B">nums[lo] luôn nhỏ hơn nums[hi] trong mọi vòng lặp</button>
+    <button type="button" class="quiz-option" data-opt="C">Nửa trái luôn sorted ở mọi thời điểm</button>
+    <button type="button" class="quiz-option" data-opt="D">mid luôn trúng giá trị lớn nhất trong khoảng</button>
+    <div class="quiz-explain">Invariant chuẩn: target (nếu có) không bao giờ bị loại khỏi khoảng [lo, hi] — mỗi bước chỉ bỏ nửa chắc chắn không chứa nó. B sai (sau rotate có thể nums[lo] &gt; nums[hi]); C sai (chỉ MỘT nửa sorted, không nhất định là trái); D sai (mid không liên quan max).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Độ phức tạp Time/Space của optimized solution và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(1) — phải quét để xác định pivot</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(log n), Space O(log n) — đệ quy giữ stack</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(log n), Space O(n) — lưu mảng phụ hai nửa</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(log n), Space O(1) — mỗi bước loại ~½ khoảng, chỉ 3 biến chỉ số</button>
+    <div class="quiz-explain">Vòng while thu hẹp [lo,hi] nhân đôi mỗi bước → O(log n) vòng. Không cấp phát mảng phụ, không đệ quy → auxiliary O(1). A sai vì không quét tuyến tính; B sai vì code iterative; C sai vì không mảng phụ.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Khi nums = [4,5,6,7,0,1,2] và target = 3 (không tồn tại), kết quả và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trả về 3 — vị trí "gần" nhất với 3</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả về −1 — khoảng [lo,hi] thu về rỗng mà không bao giờ nums[mid]==3</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả về 2 — vì 2 là giá trị lớn nhất &lt; 3</button>
+    <button type="button" class="quiz-option" data-opt="D">Vòng lặp vô hạn vì không tìm thấy</button>
+    <div class="quiz-explain">Theo invariant, nếu target tồn tại thì luôn nằm trong [lo,hi]; khi lo &gt; hi mà chưa từng return mid thì target không tồn tại → −1. A/C trả giá trị không theo spec (chỉ index hoặc −1). D sai vì mỗi bước khoảng giảm nên phải dừng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

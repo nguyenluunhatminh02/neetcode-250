@@ -1,0 +1,586 @@
+<article class="lesson" id="lesson-210"
+  data-global-index="210"
+  data-topic-slug="greedy"
+  data-index-in-topic="4"
+  data-difficulty="Medium"
+  data-leetcode="978"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; tư duy Greedy"
+  data-skills="Greedy; Two-state tracking (up/down); Loop invariant; Single-pass scan">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-turbulent-subarray/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">210. Longest Turbulent Subarray</h2>
+  <p class="lesson-summary">Cho mảng int, tìm độ dài đoạn con liên tiếp dài nhất mà phép so sánh giữa hai phần tử liền kề liên tục đổi chiều (&gt;, &lt;, &gt;, &lt;…). Lời giải Greedy một vòng O(n) chỉ cần theo dõi 2 trạng thái: đoạn kết thúc bằng bước lên và đoạn kết thúc bằng bước xuống.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Turbulent Subarray</td></tr>
+    <tr><td>LeetCode</td><td>#978</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy (two-state single pass)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-turbulent-subarray/">leetcode.com/problems/longest-turbulent-subarray</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; tư duy Greedy</td></tr>
+    <tr><td>Skills learned</td><td>Greedy; Two-state tracking; Loop invariant; Single-pass scan</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> Một đoạn con <code>arr[i..j]</code> được gọi là <em>turbulent</em> (dị động) nếu tại mọi vị trí k trong đoạn, quan hệ giữa <code>arr[k]</code> và <code>arr[k+1]</code> lần lượt xen kẽ: hoặc chuỗi <code>&gt;, &lt;, &gt;, &lt;…</code>, hoặc chuỗi <code>&lt;, &gt;, &lt;, &gt;…</code> — tức hai phép so sánh liên tiếp nhau không bao giờ cùng chiều và không bao giờ bằng nhau. Trả về <strong>độ dài</strong> đoạn turbulent dài nhất trong mảng.</p>
+    <p><strong>Input:</strong> <code>int[] arr</code> (1 ≤ arr.length ≤ 4·10⁴, −10⁹ ≤ arr[i] ≤ 10⁹). <strong>Output:</strong> <code>int</code> — độ dài đoạn turbulent lớn nhất (luôn ≥ 1 vì mọi phần tử đơn lẻ là một đoạn turbulent).</p>
+    <p><strong>Constraints:</strong> mảng không rỗng; phần tử có thể âm/dương/lớn (cần so sánh an toàn, không nhân chia); hai phần tử bằng nhau làm gãy turbulent tại đó.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxTurbulenceSize(int[] arr) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal zigzag</td><td>[9,4,2,10,7,8,8,1,9]</td><td>5</td></tr>
+      <tr><td>monotonic</td><td>[0,1,2,3,4]</td><td>2</td></tr>
+      <tr><td>single</td><td>[100]</td><td>1</td></tr>
+      <tr><td>all equal</td><td>[4,4,4,4]</td><td>1</td></tr>
+      <tr><td>full zigzag</td><td>[1,2,1,2,1]</td><td>5</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng nguyên <code>arr</code>, tìm đoạn con liên tiếp (subarray) <em>dài nhất</em> sao cho đoạn đó <strong>turbulent</strong>. Hai cách phát biểu tương đương của "turbulent":</p>
+  <ul>
+    <li><strong>Cách 1 (theo parity):</strong> xét các vị trí k = start, start+1, … của đoạn; dấu quan hệ <code>arr[k]</code> vs <code>arr[k+1]</code> chỉ phụ thuộc vào tính chẵn/lẻ của <code>k − start</code>, theo đúng một trong hai chiều cố định: ví dụ mọi vị trí <em>chẵn</em> so với đầu đoạn thỏa <code>arr[k] &gt; arr[k+1]</code> và mọi vị trí <em>lẻ</em> thỏa <code>arr[k] &lt; arr[k+1]</code>, hoặc đảo <em>cả hai</em> chiều đó (chẵn &lt;, lẻ &gt;). Nói cách khác: dấu bắt buộc xen kẽ theo parity của khoảng cách tới đầu đoạn — không phụ thuộc giá trị tuyệt đối của k.</li>
+    <li><strong>Cách 2 (dễ code hơn, tương đương):</strong> với mọi cặp liền kề trong đoạn, dấu của <code>arr[k+1] − arr[k]</code> phải <strong>xen kẽ chặt chẽ</strong>: <code>+</code>, <code>−</code>, <code>+</code>, <code>−</code>… hoặc <code>−</code>, <code>+</code>, <code>−</code>, <code>+</code>… — không bao giờ lặp cùng dấu, không bao giờ bằng 0.</li>
+  </ul>
+  <ul>
+    <li><strong>Input:</strong> mảng int, độ dài 1 đến 40.000, giá trị trong [−10⁹, 10⁹].</li>
+    <li><strong>Output:</strong> một số int — độ dài đoạn turbulent dài nhất. Đoạn đơn lẻ (length 1) luôn turbulent vì không có cặp so sánh nào vi phạm → kết quả luôn ≥ 1.</li>
+    <li><strong>Constraints:</strong> n ≤ 4·10⁴ → O(n²) có thể qua (khoảng 1.6·10⁹ thao tác — borderline), O(n) là đích an toàn; giá trị lớn nên chỉ dùng so sánh &lt;/&gt;, không dùng trừ có thể tràn với giá trị tuyệt đối 10⁹ (thực ra −10⁹ − 10⁹ = −2·10⁹ vẫn vừa int, nhưng thói quen so sánh trực tiếp an toàn hơn).</li>
+    <li><strong>Edge cases:</strong> n = 1 (kết quả 1); toàn bộ phần tử bằng nhau (kết quả 1, mọi cặp = làm gãy); tăng đơn điệu hoặc giảm đơn điệu (kết quả 2 — chỉ cặp đầu tiên turbulent, thêm phần tử thứ 3 là hai phép so sánh cùng chiều); zigzag hoàn hảo toàn mảng (kết quả = n); đoạn tăng dài rồi bất chợt bằng nhau (đứt khúc tại chỗ bằng).</li>
+    <li><strong>Cái gì khiến bài khó:</strong> không khó về kỹ thuật — cái khó là (1) hiểu đúng định nghĩa turbulent qua hai cách phát biểu parity ↔ xen kẽ dấu; (2) nhận ra rằng khi mở rộng đoạn sang phải, chỉ cần biết <em>phép so sánh cuối cùng</em> là up hay down — phần "lịch sử" dài hơn không ảnh hưởng khả năng tiếp tục; (3) biến quan sát đó thành đúng 2 biến trạng thái và chứng minh invariant.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>arr = [9,4,2,10,7,8,8,1,9]</code>. Đoạn <code>[4,2,10,7,8]</code> (index 1..5): 4&gt;2, 2&lt;10, 10&gt;7, 7&lt;8 → chuỗi <code>&gt;,&lt;,&gt;,&lt;</code> xen kẽ tuyệt đối → turbulent, độ dài 5. Không có đoạn nào dài hơn (tại index 6 có 8=8 làm gãy; trước index 1 chỉ có [9,4] length 2). Đáp án: 5.</p>
+  <p><strong>Ví dụ đối chứng:</strong> <code>arr = [0,1,2,3,4]</code> — mọi cặp đều <code>&lt;</code>, không xen kẽ → không đoạn nào dài hơn 2. Đáp án: 2 (mỗi cặp liền kề đơn lẻ là turbulent).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Khi bạn đang có một đoạn turbulent kết thúc tại vị trí i−1 và muốn biết có thể "kéo dài" sang arr[i] hay không — bạn cần biết toàn bộ lịch sử so sánh bên trong đoạn, hay chỉ cần biết phép so sánh CUỐI CÙNG (arr[i−2] vs arr[i−1]) là lên hay xuống?</strong></li>
+    <li><strong>Hai phần tử bằng nhau (arr[k] == arr[k+1]) phá vỡ tính turbulent ở đâu chính xác — nó có làm "mọi thứ trước đó" vô ích không, hay chỉ cắt đoạn tại ranh giới đó?</strong></li>
+    <li><strong>Nếu bạn ghi nhớ "độ dài đoạn turbulent dài nhất kết thúc tại i với phép so sánh cuối là up" và "…với phép so sánh cuối là down" — khi gặp arr[i] &gt; arr[i−1], biến nào được "kế thừa +1" và biến nào phải reset về 1? Vì sao?</strong></li>
+    <li><strong>Đoạn turbulent đơn lẻ (1 phần tử) nên được model bằng up và down bằng bao nhiêu — và điều đó có nhất quán với việc "chưa có phép so sánh nào" không?</strong></li>
+    <li><strong>Bạn có thể chứng minh rằng mọi đoạn turbulent optimal có thể được xây dựng bằng cách lần lượt "nối thêm 1 phần tử" vào một đoạn turbulent ngắn hơn hay không — đây chính là optimal substructure cần cho induction?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đoạn con liên tiếp dài nhất có tính chất xen kẽ của phép so sánh" + n ≤ 4·10⁴ → không cần data structure nặng, chỉ cần quét một lần và theo dõi trạng thái nhỏ (2 biến). Cấu trúc "tính chất phụ thuộc vào quan hệ với phần tử liền trước" là đặc trưng của <strong>single-pass state tracking / Greedy với invariant</strong>. Nếu đề bài hỏi "đếm số đoạn turbulent" hoặc "in ra đoạn" thì cùng invariant, khác output.</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> không cần HashMap/Stack/Heap — chỉ cần 2 biến int (<code>up</code>, <code>down</code>) và 1 biến <code>best</code>. Nếu làm brute thì cũng không cần mảng phụ, chỉ cần vòng lặp đôi và hàm kiểm tra turbulent.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tách bài: với mỗi vị trí kết thúc i, độ dài đoạn turbulent dài nhất kết thúc tại i phụ thuộc vào điều gì? Thử tính tay arr = [9,4,2,10,7] và ghi lại sau mỗi bước: "đoạn turbulent dài nhất kết thúc tại đây có chiều cuối cùng là lên hay xuống, dài bao nhiêu".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giữ 2 biến: <code>up</code> = độ dài đoạn turbulent dài nhất kết thúc tại i mà phép so sánh cuối (arr[i−1] vs arr[i]) là <code>arr[i−1] &lt; arr[i]</code>; <code>down</code> = tương ứng với <code>arr[i−1] &gt; arr[i]</code>. Khi arr[i] &gt; arr[i−1]: chỉ đoạn nào đang "kết thúc bằng down" mới nối tiếp được (vì up→up là cùng chiều, bị cấm) → <code>up = down + 1</code>, còn <code>down</code> không thể kết thúc tại i với chiều down → reset 1.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Điều chỉnh edge: hai phần tử bằng nhau thì cả <code>up</code> và <code>down</code> reset về 1 (đoạn mới bắt đầu từ chính arr[i]). Đoạn đơn lẻ ban đầu: up = down = 1. Kết quả cuối = max của mọi giá trị up/down đã thấy (hoặc ít nhất 1). Đây chính là lời giải O(n)/O(1) — chứng minh bằng loop invariant "sau khi xử lý xong index i, up/down đúng nghĩa với mọi đoạn kết thúc tại i".</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát từ chính định nghĩa — với mỗi vị trí bắt đầu <code>start</code>, kéo dài sang phải từng bước, mỗi bước kiểm tra đoạn <code>arr[start..end]</code> có turbulent không; nếu còn turbulent thì cập nhật best và tiếp tục, còn không thì dừng nhánh start này. Đây là cách "không cần thông minh, chỉ cần liệt kê đủ" — đúng hoàn toàn vì ta không bỏ sót đoạn nào.</p>
+  <p><strong>Các bước:</strong> (1) best = 1; (2) với mỗi start từ 0 đến n−1: end chạy từ start+1; (3) kiểm tra dấu các cặp liền kề trong [start..end] có xen kẽ chặt và không bằng 0; (4) nếu OK → best = max(best, end−start+1), tăng end; (5) nếu vi phạm → break (kéo dài thêm cũng sẽ vi phạm tại chính cặp đó); (6) trả best.</p>
+  <pre class="pseudo"><code>BRUTE(arr):
+  n = arr.length
+  best = 1
+  for start = 0 .. n-1:
+    for end = start+1 .. n-1:
+      if NOT turbulent(arr, start, end): break
+      best = max(best, end - start + 1)
+  return best
+
+turbulent(arr, l, r):        # kiểm tra arr[l..r]
+  prevSign = 0
+  for k = l .. r-1:
+    sign = compare(arr[k+1], arr[k])   # +1 / -1 / 0
+    if sign == 0: return false
+    if prevSign != 0 AND sign == prevSign: return false
+    prevSign = sign
+  return true</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force — với mỗi start, kéo dài sang phải chừng nào đoạn còn turbulent.
+// Kiểm tra turbulent bằng cách quét dấu các cặp liền kề: phải xen kẽ +/− và không bằng 0.
+class BruteForce {
+    static int maxTurbulenceSize(int[] arr) {
+        int n = arr.length;
+        if (n == 0) return 0;
+        int best = 1; // đoạn đơn lẻ luôn turbulent
+        for (int start = 0; start &lt; n; start++) {
+            for (int end = start + 1; end &lt; n; end++) {
+                if (!isTurbulent(arr, start, end)) {
+                    break; // đoạn dài hơn cũng sẽ vi phạm tại cùng cặp này
+                }
+                best = Math.max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+
+    // Kiểm tra arr[l..r] có turbulent không: dấu các cặp liên tiếp phải xen kẽ, không bằng 0.
+    static boolean isTurbulent(int[] arr, int l, int r) {
+        int prevSign = 0; // 0 = chưa có cặp nào
+        for (int k = l; k &lt; r; k++) {
+            int sign = Integer.compare(arr[k + 1], arr[k]); // -1, 0, hoặc +1
+            if (sign == 0) {
+                return false; // hai phần tử bằng nhau làm gãy turbulent
+            }
+            if (prevSign != 0 &amp;&amp; sign == prevSign) {
+                return false; // hai phép so sánh liên tiếp cùng chiều
+            }
+            prevSign = sign;
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> arr=[9,4,2,10,7,8,8,1,9]:</p>
+  <ul>
+    <li>start=0: end=1 → cặp 9&gt;4 OK (best=2); end=2 → 4&gt;2, hai cặp cùng <code>&gt;</code> → fail, break.</li>
+    <li>start=1: end=2 → cặp 4&gt;2 OK (best=2); end=3 → 4&gt;2, 2&lt;10 OK (3); end=4 → …,10&gt;7 OK (4); end=5 → …,7&lt;8 OK (5); end=6 → …,8=8 fail → break. best=5.</li>
+    <li>start=2..4: tương tự, không vượt 5 (vd start=2: end=5 cho [2,10,7,8] OK length 4, rồi end=6 → 8=8 fail).</li>
+    <li>start=5: end=5 ([8] đơn lẻ) OK, end=6 → 8=8 fail ngay. start=6: end=7 → 8&gt;1 OK (2), end=8 → 1&lt;9 OK (3), hết. start=7: end=8 → 1&lt;9 OK (2). best cuối = 5 ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> code trên là <strong>O(n³) worst-case</strong> — vòng ngoài n start, mỗi start gọi <code>isTurbulent</code> tới O(n) lần, mỗi lần lại quét từ đầu toàn bộ đoạn đang xét O(end−start) cặp; cộng dồn Σ_start Σ_len len = O(n³). Worst-case xảy ra thật với mảng zigzag hoàn hảo (break không kích hoạt, mọi start chạy hết). Nếu sửa thành chỉ kiểm tra <em>cặp vừa thêm</em> (không quét lại đoạn) thì còn <strong>O(n²)</strong> — mỗi start vẫn phải điền lại dải sign riêng. Với n = 4·10⁴: O(n³) chắc chắn TLE, O(n²) ≈ 1.6·10⁹ cũng borderline TLE.</p>
+  <p><strong>Space Complexity:</strong> O(1) auxiliary — chỉ vài biến đếm, không cấp phát mảng.</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, dễ viết đúng, dễ chứng minh đúng bằng cách "liệt kê mọi đoạn". <strong>Nhược điểm:</strong> (1) tính lặp: mỗi start lại quét lại dấu các cặp đã thấy — phép so sánh arr[k] vs arr[k+1] bị tính lại O(n) lần; (2) break early chỉ cứu được start xấu, không cứu được worst-case zigzag dài; (3) không nhận ra thông tin "chỉ cần chiều cuối cùng" nên giữ quá nhiều dữ liệu thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải số start (phải xét mọi start để không bỏ sót), mà là <em>cách kiểm tra từng đoạn</em>: hàm <code>isTurbulent(start, end)</code> quét lại từ đầu mỗi lần, và các cặp so sánh <code>arr[k]</code> vs <code>arr[k+1]</code> bị tính lại vô số lần trên các start khác nhau. Cấu trúc lặp lại: "quét dấu của các cặp trong đoạn" — mỗi cặp <code>(k, k+1)</code> đóng vai trò y hệt nhau bất kể đoạn bắt đầu từ đâu, chỉ khác chỗ nó đứng relative với biên.</p>
+  <p><strong>Bước 1 — ghi nhớ kết quả cặp (caching quan hệ):</strong> precompute một mảng <code>sign[k] = compare(arr[k+1], arr[k])</code> cho mọi k. Brute thành: với mỗi start, điền dọc sign[start..] cho tới khi vi phạm xen kẽ. Vẫn O(n²) vì mỗi start vẫn quét sign riêng — nhưng giờ thấy rõ: <strong>phép tính đắt đỏ (so sánh) đã được gom lại, thứ lặp là việc "đọc tiếp dải sign"</strong>.</p>
+  <p><strong>Bước 2 — quan sát cấu trúc của một đoạn turbulent khi extend:</strong> xét đoạn turbulent kết thúc ngay trước vị trí i (tức arr[start..i−1] turbulent). Khi muốn nối arr[i] vào:</p>
+  <ul>
+    <li>Đoạn turbulence bên trong arr[start..i−1] <strong>không thay đổi</strong> — điều duy nhất quyết định việc nối được hay không là quan hệ <em>cuối cùng</em> arr[i−2] vs arr[i−1] (chiều cuối của đoạn) có đối ngược với arr[i−1] vs arr[i] không.</li>
+    <li>Nghĩa là <strong>toàn bộ lịch sử bên trong đoạn (trừ chiều cuối) không ảnh hưởng quyết định nối</strong>. Hai đoạn turbulent khác nhau nhưng cùng chiều cuối có thể bị "kéo dài" giống hệt nhau sang arr[i].</li>
+  </ul>
+  <p><strong>Bước 3 — lưu trung gian tối thiểu:</strong> thay vì nhớ start của mọi đoạn, chỉ cần nhớ cho từng vị trí kết thúc i hai con số:</p>
+  <ul>
+    <li><code>up[i]</code> = độ dài đoạn turbulent dài nhất <em>kết thúc tại i</em> mà chiều cuối cùng là <code>arr[i−1] &lt; arr[i]</code> (bước lên);</li>
+    <li><code>down[i]</code> = tương ứng với chiều <code>arr[i−1] &gt; arr[i]</code> (bước xuống).</li>
+  </ul>
+  <p><strong>Bước 4 — recurrence (từ quan sát bước 2):</strong></p>
+  <ul>
+    <li>Nếu <code>arr[i] &gt; arr[i−1]</code> (bước lên): đoạn turbulent kết thúc tại i <em>bắt buộc</em> có chiều cuối up. Đoạn trước đó phải kết thúc bằng down (down→up OK, up→up cấm) → <code>up[i] = down[i−1] + 1</code>. Ở đây <code>down[i−1]</code> luôn ≥ 1 theo quy ước singleton: nếu thật sự có đoạn down-ending thì đó là độ dài đúng; nếu không, <code>down[i−1] = 1</code> chính là <code>[arr[i−1]]</code> đơn lẻ, cho <code>up[i] = 2</code> = cặp <code>[arr[i−1], arr[i]]</code> — đúng độ dài cần có. Chiều down tại i không tồn tại (vì arr[i−1] &lt; arr[i] không phải down) → <code>down[i] = 1</code> (chỉ arr[i] đơn lẻ).</li>
+    <li>Nếu <code>arr[i] &lt; arr[i−1]</code>: đối xứng → <code>down[i] = up[i−1] + 1</code>, <code>up[i] = 1</code>.</li>
+    <li>Nếu bằng nhau: không thể nối bất kỳ chiều nào → cả hai reset 1.</li>
+  </ul>
+  <p><strong>Bước 5 — xóa mảng, giữ 2 biến:</strong> <code>up[i]</code> chỉ phụ thuộc <code>down[i−1]</code> và ngược lại → không cần mảng, 2 biến scalar là đủ. Kết quả = max mọi giá trị up/down từng thấy.</p>
+  <p><strong>Chuỗi suy luận liên tục (không nhảy cóc):</strong> brute liệt kê mọi start và quét lại dấu → gom so sánh thành mảng sign (bước 1) → nhận ra extend chỉ phụ thuộc chiều cuối (bước 2) → thu hẹp state còn up/down per position (bước 3) → viết recurrence từ chính điều kiện xen kẽ (bước 4) → eliminate mảng nhờ recurrence bậc 1 (bước 5). Mỗi bước là hệ quả trực tiếp của bước trước, không có "aha" nhảy cóc.</p>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> sau khi xử lý xong index i, biến <code>up</code> = độ dài đoạn turbulent dài nhất kết thúc tại i có chiều cuối up, còn nếu không tồn tại đoạn nào như vậy thì bằng 1 — chính đoạn đơn <code>[arr[i]]</code> (quy ước singleton, khớp cách code gán); biến <code>down</code> tương ứng với chiều down, cùng quy ước; <code>best</code> = max mọi up/down từ đầu đến i. Quy ước này không phải trang trí: chính nó làm cho <code>up = down + 1</code> trả đúng 2 khi nối cặp [arr[i−1], arr[i]].</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét mảng đúng một lần; tại mỗi vị trí i, gia hạn đoạn turbulent bằng cách nối arr[i] vào đoạn turbulent kết thúc tại i−1 — nhưng chỉ cần biết chiều (up/down) của phép so sánh cuối cùng, nên duy trì đúng 2 biến trạng thái.</p>
+  <p><strong>Key Observation:</strong> tính turbulent là <em>local</em> tại biên nối: một đoạn turbulent nối thêm phần tử bên phải được đúng khi và chỉ khi hai phép so sánh liên tiếp nhau đối ngược dấu. Toàn bộ "lịch sử" bên trong đoạn vô quan — chỉ chiều cuối cùng quan trọng. Từ đó state machine 2 trạng thái (kết thúc up / kết thúc down) là đủ, mỗi transition O(1).</p>
+  <pre class="pseudo"><code>OPTIMIZED(arr):
+  n = arr.length
+  if n &lt;= 1: return n
+  best = 1
+  up = 1      # đoạn turbulent dài nhất kết thúc tại i, chiều cuối UP
+  down = 1    # đoạn turbulent dài nhất kết thúc tại i, chiều cuối DOWN
+  for i = 1 .. n-1:
+    if arr[i] &gt; arr[i-1]:        # bước lên: nối được vào đoạn kết thúc DOWN
+      up = down + 1
+      down = 1                   # không thể kết thúc DOWN tại i
+    elif arr[i] &lt; arr[i-1]:      # bước xuống: nối vào đoạn kết thúc UP
+      down = up + 1
+      up = 1
+    else:                        # bằng nhau: mọi thứ gãy, bắt đầu lại
+      up = 1
+      down = 1
+    best = max(best, up, down)
+  return best</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int maxTurbulenceSize(int[] arr) {
+        int n = arr.length;
+        // Đoạn đơn lẻ luôn turbulent — đáp án tối thiểu là 1
+        if (n &lt;= 1) {
+            return n;
+        }
+        int best = 1;
+        // up   = độ dài đoạn turbulent dài nhất KẾT THÚC tại i
+        //        với phép so sánh cuối arr[i-1] &lt; arr[i] (bước lên)
+        // down = tương ứng với arr[i-1] &gt; arr[i] (bước xuống)
+        // Khởi tạo 1 = chính arr[0] đơn lẻ (chưa có phép so sánh nào)
+        int up = 1;
+        int down = 1;
+
+        for (int i = 1; i &lt; n; i++) {
+            if (arr[i] &gt; arr[i - 1]) {
+                // Bước lên: chỉ nối được vào đoạn đang kết thúc DOWN (down→up OK).
+                // up→up sẽ là hai bước cùng chiều → bị cấm, nên down reset.
+                up = down + 1;
+                down = 1; // không thể có chiều down kết thúc tại i
+            } else if (arr[i] &lt; arr[i - 1]) {
+                // Bước xuống: đối xứng — nối vào đoạn kết thúc UP.
+                down = up + 1;
+                up = 1;
+            } else {
+                // Hai phần tử bằng nhau: turbulent gãy hoàn toàn tại đây.
+                // Cả hai chiều bắt đầu lại từ đúng arr[i].
+                up = 1;
+                down = 1;
+            }
+            // best ghi lại mọi giá trị trạng thái đã thấy trên đường đi
+            if (up &gt; best) {
+                best = up;
+            }
+            if (down &gt; best) {
+                best = down;
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> arr=[9,4,2,10,7,8,8,1,9] (best khởi 1, up=1, down=1):</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>so sánh</th><th>thao tác</th><th>up</th><th>down</th><th>best</th></tr>
+    <tr><td>1</td><td>4&lt;9</td><td>down=up+1=2, up=1</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><td>2</td><td>2&lt;4</td><td>down=up+1=2, up=1</td><td>1</td><td>2</td><td>2</td></tr>
+    <tr><td>3</td><td>10&gt;2</td><td>up=down+1=3, down=1</td><td>3</td><td>1</td><td>3</td></tr>
+    <tr><td>4</td><td>7&lt;10</td><td>down=up+1=4, up=1</td><td>1</td><td>4</td><td>4</td></tr>
+    <tr><td>5</td><td>8&gt;7</td><td>up=down+1=5, down=1</td><td>5</td><td>1</td><td>5</td></tr>
+    <tr><td>6</td><td>8=8</td><td>up=down=1</td><td>1</td><td>1</td><td>5</td></tr>
+    <tr><td>7</td><td>1&lt;8</td><td>down=up+1=2, up=1</td><td>1</td><td>2</td><td>5</td></tr>
+    <tr><td>8</td><td>9&gt;1</td><td>up=down+1=3, down=1</td><td>3</td><td>1</td><td>5</td></tr>
+  </table>
+  <p>Đoạn đạt best=5 tại i=5: [4,2,10,7,8] với chuỗi <code>&gt;,&lt;,&gt;,&lt;</code> ✓</p>
+  <p><strong>Dry run</strong> arr=[0,1,2,3,4]: i=1 up=2; i=2 up=down+1=2 (down đã reset 1); i=3,4 tương tự up luôn=2 → best=2 ✓ (không thể có 3 vì hai bước liên tiếp cùng <code>&lt;</code>).</p>
+  <p><strong>Edge cases:</strong> n=1 → return 1 ngay; toàn bằng nhau [4,4,4] → mọi bước vào nhánh else, up=down=1 → best=1; zigzag hoàn hảo [1,2,1,2,1] → up/down luân phiên +1 mỗi bước → best=5; giá trị ±10⁹ → chỉ so sánh &lt;/&gt;, không nhân/trừ giá trị → không tràn; arr tăng rồi plateau rồi tăng [1,2,2,3] → tại i=2 (bằng) reset, rồi i=3 up=2 → best=2.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đoạn turbulent dài nhất trên arr = [9,4,2,10,7,8,8,1,9] là <strong>[4,2,10,7,8]</strong> (index 1..5) — 4 mũi tên xen kẽ <strong>↓↑↓↑</strong> (xuống, lên, xuống, lên):</p>
+  <figure class="lesson-figure">
+    <svg viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ mảng 9,4,2,10,7,8,8,1,9 với đoạn turbulent 4,2,10,7,8 được highlight xen kẽ">
+      <rect x="0" y="0" width="520" height="240" fill="transparent"/>
+      <!-- lưới: y = 230 − 20·giá trị (10→30, 8→70, 6→110, 4→150, 2→190) -->
+      <line x1="40" y1="30" x2="500" y2="30" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="70" x2="500" y2="70" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="110" x2="500" y2="110" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="150" x2="500" y2="150" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="190" x2="500" y2="190" stroke="#8884" stroke-width="1"/>
+      <text x="14" y="34" font-size="11" fill="#888">10</text>
+      <text x="20" y="74" font-size="11" fill="#888">8</text>
+      <text x="20" y="114" font-size="11" fill="#888">6</text>
+      <text x="20" y="154" font-size="11" fill="#888">4</text>
+      <text x="20" y="194" font-size="11" fill="#888">2</text>
+      <!-- nối các cặp nằm ngoài đoạn turbulent dài nhất (mờ) -->
+      <line x1="74" y1="57" x2="116" y2="143" stroke="#666" stroke-width="3"/>
+      <line x1="373" y1="77" x2="417" y2="203" stroke="#666" stroke-width="3"/>
+      <line x1="422" y1="202" x2="468" y2="58" stroke="#666" stroke-width="3"/>
+      <!-- đoạn turbulent idx1..5: 4,2,10,7,8 -->
+      <circle cx="70" cy="50" r="5" fill="#666"/>
+      <circle cx="120" cy="150" r="6" fill="#e5484d"/>
+      <circle cx="170" cy="190" r="6" fill="#e5484d"/>
+      <circle cx="220" cy="30" r="6" fill="#30a46c"/>
+      <circle cx="270" cy="90" r="6" fill="#e5484d"/>
+      <circle cx="320" cy="70" r="6" fill="#30a46c"/>
+      <!-- mũi tên xen kẽ trong đoạn: 4↓2 ↑10 ↓7 ↑8 -->
+      <line x1="128" y1="156" x2="162" y2="184" stroke="#e5484d" stroke-width="3" marker-end="url(#arrD)"/>
+      <line x1="173" y1="180" x2="217" y2="40" stroke="#30a46c" stroke-width="3" marker-end="url(#arrU)"/>
+      <line x1="226" y1="38" x2="264" y2="82" stroke="#e5484d" stroke-width="3" marker-end="url(#arrD)"/>
+      <line x1="279" y1="86" x2="311" y2="74" stroke="#30a46c" stroke-width="3" marker-end="url(#arrU)"/>
+      <!-- gãy tại cặp 8=8 (idx5 → idx6) -->
+      <circle cx="370" cy="70" r="6" fill="#888"/>
+      <line x1="328" y1="70" x2="362" y2="70" stroke="#888" stroke-width="3"/>
+      <text x="337" y="60" font-size="14" fill="#e5484d" font-weight="bold">=</text>
+      <circle cx="420" cy="210" r="6" fill="#888"/>
+      <circle cx="470" cy="50" r="6" fill="#666"/>
+      <!-- nhãn giá -->
+      <text x="62" y="42" font-size="12" font-weight="bold" fill="#c9d1d9">9</text>
+      <text x="112" y="142" font-size="12" font-weight="bold" fill="#c9d1d9">4</text>
+      <text x="162" y="212" font-size="12" font-weight="bold" fill="#c9d1d9">2</text>
+      <text x="210" y="22" font-size="12" font-weight="bold" fill="#c9d1d9">10</text>
+      <text x="262" y="82" font-size="12" font-weight="bold" fill="#c9d1d9">7</text>
+      <text x="312" y="62" font-size="12" font-weight="bold" fill="#c9d1d9">8</text>
+      <text x="362" y="62" font-size="12" font-weight="bold" fill="#888">8</text>
+      <text x="412" y="200" font-size="12" font-weight="bold" fill="#888">1</text>
+      <text x="462" y="42" font-size="12" font-weight="bold" fill="#888">9</text>
+      <!-- legend -->
+      <text x="40" y="234" font-size="11" fill="#e5484d">▼ giảm (&gt;) &nbsp;&nbsp; ▲ tăng (&lt;) &nbsp;&nbsp; gray = ngoài đoạn / gãy bởi =</text>
+      <defs>
+        <marker id="arrD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e5484d"/></marker>
+        <marker id="arrU" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#30a46c"/></marker>
+      </defs>
+    </svg>
+    <figcaption>Đoạn màu: chuỗi &gt;,&lt;,&gt;,&lt; xen kẽ tuyệt đối — tại cặp 8=8 thì turbulent gãy, không nối tiếp được nữa.</figcaption>
+  </figure>
+  <div class="viz" data-viz="array" data-values="9,4,2,10,7,8,8,1,9" data-cursors="i:5" data-highlight="1,2,3,4,5" data-caption="Highlight đoạn turbulent dài nhất [4,2,10,7,8]; con trỏ i=5 là phần tử cuối cùng nối được trước khi 8=8 làm gãy"></div>
+  <p><strong>Bảng state evolution (cách 2 — theo dõi up/down):</strong> đây chính là dữ liệu mà vòng lặp optimized duy trì trong 2 biến:</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>arr[i] vs arr[i−1]</th><th>up (kết thúc ↑)</th><th>down (kết thúc ↓)</th><th>best</th><th>đoạn tương ứng</th></tr>
+    <tr><td>0</td><td>—</td><td>1</td><td>1</td><td>1</td><td>[9]</td></tr>
+    <tr><td>1</td><td>4 &lt; 9 ↓</td><td>1</td><td>2</td><td>2</td><td>[9,4]</td></tr>
+    <tr><td>2</td><td>2 &lt; 4 ↓</td><td>1</td><td>2</td><td>2</td><td>[4,2] (↓↓ gãy, không nối [9,4,2])</td></tr>
+    <tr><td>3</td><td>10 &gt; 2 ↑</td><td>3</td><td>1</td><td>3</td><td>[4,2,10]</td></tr>
+    <tr><td>4</td><td>7 &lt; 10 ↓</td><td>1</td><td>4</td><td>4</td><td>[4,2,10,7]</td></tr>
+    <tr><td>5</td><td>8 &gt; 7 ↑</td><td>5</td><td>1</td><td>5</td><td>[4,2,10,7,8]</td></tr>
+    <tr><td>6</td><td>8 = 8 ✕</td><td>1</td><td>1</td><td>5</td><td>[8] — reset</td></tr>
+    <tr><td>7</td><td>1 &lt; 8 ↓</td><td>1</td><td>2</td><td>5</td><td>[8,1]</td></tr>
+    <tr><td>8</td><td>9 &gt; 1 ↑</td><td>3</td><td>1</td><td>5</td><td>[8,1,9]</td></tr>
+  </table>
+  <p><strong>Cách đọc:</strong> mỗi dòng chỉ phụ thuộc dòng trước qua đúng 2 phép gán — đó là bằng chứng trực quan cho việc state space = 2 là đủ. Chú ý dòng i=2: down chỉ nhảy lên 2 chứ không phải 3, vì [9,4,2] có ↓↓ cùng chiều → invariant "nối chỉ vào chiều đối diện" đã tự chặn.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — đúng một vòng for quét n−1 phần tử, mỗi bước O(1): tối đa 2 so sánh, 1–2 phép gán, 2 phép max. Không thể tốt hơn asymptotically vì phải đọc mọi phần tử (phần tử cuối cùng có thể nằm trong đoạn optimal).</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ 3 biến int (<code>up</code>, <code>down</code>, <code>best</code>) + index; không mảng phụ, không đệ quy, không cấu trúc dữ liệu.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — vòng lặp luôn chạy đủ n−1 bước bất kể dữ liệu (khác binary search). Hằng số cực nhỏ: ≤ 2 so sánh + 2 gán mỗi phần tử → nhanh hơn hẳn O(n²) với n = 4·10⁴ (1.6·10⁹ vs 4·10⁴ thao tác).</li>
+    <li><strong>Brute:</strong> O(n²)–O(n³) time (phụ thuộc cách kiểm tra turbulent — nếu quét lại đoạn mỗi lần là O(n³), nếu chỉ kiểm tra cặp mới thêm là O(n²)), O(1) space. Với n = 4·10⁴, O(n²) borderline TLE, O(n³) chắc chắn TLE.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (liệt kê start + kiểm tra)</th><th>Optimized (2-state single pass)</th></tr>
+    <tr><td>Time</td><td>O(n²) đến O(n³)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số lần so sánh arr[k]/arr[k+1]</td><td>O(n³) với code trên (quét lại đoạn); O(n²) nếu chỉ kiểm tra cặp mới</td><td>đúng n−1 lần</td></tr>
+    <tr><td>Trạng thái theo dõi</td><td>start + end + prevSign (quét lại)</td><td>up, down (2 int)</td></tr>
+    <tr><td>Chạy được n=40.000?</td><td>Borderline/TLE</td><td>Có, trong vài ms</td></tr>
+    <tr><td>Phụ thuộc định nghĩa</td><td>kiểm tra lại mỗi đoạn</td><td>recurrence từ điều kiện xen kẽ</td></tr>
+  </table>
+  <p>Điểm mấu chốt: cả hai dùng O(1) space, nhưng optimized thắng tuyệt đối về time nhờ <em>thông tin tối giản hóa</em> — chứng minh được rằng chỉ chiều cuối cùng của đoạn là "cần nhớ", phần còn lại đều redundant. Đó là tinh thần Greedy/state-machine: tìm đúng invariant, ném hết phần thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant + Quy nạp trên prefix</strong> (bài có optimal substructure rõ: đoạn turbulent optimal kết thúc tại i luôn được tạo bằng cách nối 1 phần tử vào đoạn turbulent optimal kết thúc tại i−1 với chiều đối diện — nên invariant 2 trạng thái là tự nhiên, không cần greedy choice phức tạp).</p>
+  <p><strong>Định nghĩa kỹ thuật:</strong> với mọi i ≥ 1, đặt:</p>
+  <ul>
+    <li><code>U(i)</code> = độ dài đoạn turbulent dài nhất <em>kết thúc đúng tại i</em> mà phép so sánh cuối cùng (arr[i−1] vs arr[i]) là <code>arr[i−1] &lt; arr[i]</code>; <strong>quy ước singleton quan trọng:</strong> nếu không tồn tại đoạn nào như vậy (ví dụ arr[i] = arr[i−1], hoặc quan hệ tại i là chiều down), đặt <code>U(i) = 1</code> — chính đoạn đơn <code>[arr[i]]</code>, luôn turbulent vì chưa có phép so sánh nào vi phạm, và cũng chính là mảnh ghép thấp nhất để nối tiếp ở bước i+1.</li>
+    <li><code>D(i)</code> = tương ứng với chiều <code>arr[i−1] &gt; arr[i]</code>, cùng quy ước = 1 khi không tồn tại đoạn down-ending nào.</li>
+    <li><code>best(i)</code> = max độ dài mọi đoạn turbulent trong arr[0..i] (kết thúc tại bất kỳ đâu).</li>
+  </ul>
+  <p><strong>Loop Invariant (I):</strong> sau khi vòng lặp xử lý xong bước i (i.e., sau khi cập nhật up/down cho index i), luôn có:</p>
+  <ol>
+    <li>Biến <code>up</code> = U(i) và biến <code>down</code> = D(i) — đã bao gồm quy ước singleton (= 1 khi chiều tương ứng không tồn tại tại i, tức chỉ <code>[arr[i]]</code> đơn lẻ), nên hai vế luôn khớp tuyệt đối với cách code gán.</li>
+    <li>Biến <code>best</code> = best(i).</li>
+  </ol>
+  <p><strong>Khởi tạo (i = 0, trước vòng lặp):</strong> up = down = 1, best = 1. Đoạn turbulent trong arr[0..0] duy nhất là [arr[0]] length 1; chưa có phép so sánh nào nên theo quy ước singleton U(0) = D(0) = 1 — đúng những gì code seed. Nhờ đó bước i=1 nối được ngay: khi arr[1]&gt;arr[0], up = down+1 = 2 đúng nghĩa [arr[0],arr[1]]. best(0)=1 ✓.</p>
+  <p><strong>Bảo toàn — giả sử invariant đúng tại i−1 (i ≥ 1), chứng minh đúng tại i:</strong> xét 3 nhánh:</p>
+  <ul>
+    <li><strong>arr[i] &gt; arr[i−1] (bước lên):</strong> Mọi đoạn turbulent kết thúc tại i với chiều cuối up phải có cặp cuối (i−1,i) là <code>&lt;</code> — đúng định nghĩa. Đoạn arr[start..i] turbulent với chiều cuối up ⟺ arr[start..i−1] turbulent với chiều cuối <em>down</em> (để hai phép liên tiếp đối ngược) — với ngoại lệ start = i−1: đoạn trước chính là <code>[arr[i−1]]</code> đơn lẻ, được quy ước singleton tính là chiều down (và cả up) với độ dài 1. Trong cả hai trường hợp, độ dài = (độ dài đoạn trước) + 1, và đoạn trước dài nhất chính là D(i−1) (giả thiết nghiệm, đã bao gồm quy ước singleton). Vậy U(i) = D(i−1) + 1. Đồng thời D(i): không tồn tại đoạn down-ending nào kết thúc tại i vì phép so sánh cuối tại i là up → theo quy ước D(i) = 1 (chính <code>[arr[i]]</code>), khớp hệt lệnh code <code>down = 1</code>. best(i) = max(best(i−1), U(i), D(i)) — code gán best = max(best, up, down) sau mỗi bước covers điều này ✓.</li>
+    <li><strong>arr[i] &lt; arr[i−1] (bước xuống):</strong> đối xứng hoàn toàn — D(i) = U(i−1) + 1, up reset 1, best cập nhật ✓.</li>
+    <li><strong>arr[i] = arr[i−1]:</strong> không đoạn turbulent nào có thể chứa cả arr[i−1] và arr[i] (hai phần tử bằng nhau vi phạm "không bao giờ bằng"). Mọi đoạn turbulent trong arr[0..i] phải kết thúc tại ≤ i−1 → best(i) = best(i−1) ✓. U(i) và D(i): không tồn tại đoạn up-ending hay down-ending nào kết thúc tại i (vì phép so sánh i−1→i bằng 0) → theo quy ước singleton, cả hai = 1 = <code>[arr[i]]</code> — khớp hệt lệnh reset về 1 của code, và đúng ý nghĩa: arr[i] là điểm bắt đầu tiềm năng cho các bước sau.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> theo quy nạp, sau bước cuối i = n−1, invariant (1)(2) đúng cho prefix toàn mảng → biến <code>best</code> = độ dài đoạn turbulent dài nhất trong toàn arr. Algorithm trả về đúng đáp án. □</p>
+  <p><strong>Tính tối ưu của approach (không cần xem xét start khác):</strong> ta không "bỏ sót" đoạn nào vì recurrence U/D cân nhắc <em>mọi</em> đoạn kết thúc tại i: D(i−1)/U(i−1) vốn đã là max của mọi đoạn kết thúc tại i−1 với chiều phù hợp (lan truyền max qua từng vị trí, cộng quy ước singleton = 1 cho trường hợp chưa có đoạn nào). Đây là optimal substructure: lời giải optimal cho prefix i xây từ optimal cho prefix i−1, không cần quay lại start.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Nhầm định nghĩa turbulent — quên xen kẽ, chỉ kiểm "không bằng nhau":</strong> nhiều bạn viết "mọi cặp liên tiếp khác nhau" → [1,2,3] bị coi là turbulent (sai, đáp án phải 2). Nguyên nhân: đọc vội phần "dị động" mà không để ý hai cách phát biểu đều yêu cầu <em>đổi chiều liên tiếp</em>, không chỉ khác nhau. Test làm lộ: [0,1,2,3,4] → phải trả 2, không phải 5.</li>
+    <li><strong>Reset sai biến khi gặp up→up:</strong> viết <code>up = down + 1</code> nhưng quên <code>down = 1</code> (hoặc quên cập nhật best) — hoặc tệ hơn: khi arr[i]&gt;arr[i−1] lại gán <code>up = up + 1</code> (giả định nối được vào đoạn up cũ). Hậu quả: [1,2,3] cho up=3 thay vì 2. Nguyên nhân: chưa hiểu invariant "chỉ nối vào chiều đối diện"; hai phép so sánh cùng chiều không phải turbulent.</li>
+    <li><strong>Xử lý equal sai — coi bằng nhau là "up" hoặc "down" tùy ý:</strong> dùng <code>if (arr[i] &gt;= arr[i-1])</code> gộp nhánh equal vào up → [4,4,4] có thể cho kết quả sai; hoặc equal reset một bên nhưng giữ bên kia → chuỗi sau equal bị "nối tiếp" với đoạn trước equal. Nguyên nhân: equal không phải là phép so sánh có dấu — nó cắt hẳn đoạn, cả hai trạng thái phải reset về "chỉ arr[i]".</li>
+    <li><strong>Khởi tạo best = 0 hoặc up/down = 0:</strong> với n=1 trả về 0 (sai, phải 1); với mảng equal duy nhất [7,7] trả 0 (sai, mỗi phần tử đơn là turbulent length 1). Nguyên nhân: quên rằng đề bài luôn cho n≥1 và đoạn đơn lẻ luôn hợp lệ — "không có cặp nào vi phạm" ≠ "không có đoạn nào".</li>
+    <li><strong>Quét lại isTurbulent toàn đoạn trong brute, rồi tưởng optimized cũng vậy:</strong> port code brute sang optimized nhưng vẫn giữ vòng lặp start/end → TLE với n=4·10⁴. Nguyên nhân: chưa hoàn thành bước optimize (chưa nhận ra state 2 chiều đủ); bài này chính là bài test xem bạn có dám ném lịch sử đi hay không.</li>
+    <li><strong>Dùng phép trừ arr[i]−arr[i−1] rồi so với 0 để suy dấu, nhưng lo tràn với ±10⁹:</strong> thực tế −10⁹ − 10⁹ = −2·10⁹ vẫn vừa int (max 2.147·10⁹), nhưng nếu ai đó nhân/trong phép khác (hoặc dùng arr[i]+arr[i−1]) mới có nguy cơ. Best practice: dùng <code>Integer.compare</code> hoặc so sánh trực tiếp &lt;/&gt; — code optimized của bài này đã làm vậy, tránh được class bug "sai dấu do overflow".</li>
+    <li><strong>Tối ưu hóa sớm sai chỗ — bỏ nhánh equal vì "hiếm":</strong> test toàn equal hoặc [1,1,1,2,1,1] sẽ fail ngay. Equal là edge case quan trọng nhất của bài này vì nó là "reset point" — mọi invariant phụ thuộc cách xử lý nó.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề)</td><td>[9,4,2,10,7,8,8,1,9]</td><td>5</td><td>[4,2,10,7,8] — mẫu chính thức</td></tr>
+    <tr><td>Normal</td><td>[4,8,12,16]</td><td>2</td><td>tăng đều — chỉ cặp đầu turbulent</td></tr>
+    <tr><td>Normal</td><td>[1,2,1,2,1]</td><td>5</td><td>zigzag hoàn hảo toàn mảng</td></tr>
+    <tr><td>Normal</td><td>[100,100,100]</td><td>1</td><td>toàn equal — không cặp turbulent nào</td></tr>
+    <tr><td>Edge: single element</td><td>[42]</td><td>1</td><td>n=1, return n</td></tr>
+    <tr><td>Edge: two equal</td><td>[7,7]</td><td>1</td><td>equal ngay cặp đầu</td></tr>
+    <tr><td>Edge: two different</td><td>[3,9]</td><td>2</td><td>n=2, một cặp turbulent</td></tr>
+    <tr><td>Edge: monotonic down</td><td>[5,4,3,2,1]</td><td>2</td><td>↓↓↓ gãy sau cặp đầu</td></tr>
+    <tr><td>Duplicates giữa chừng</td><td>[1,3,3,4,5]</td><td>2</td><td>3=3 reset, [4,5] length 2</td></tr>
+    <tr><td>Boundary: equal rồi zigzag</td><td>[1,1,1,2,1,2]</td><td>4</td><td>reset tại equal (index 0..2), sau đó [1,2,1,2] (index 2..5) có chuỗi ↑↓↑ xen kẽ → length 4</td></tr>
+    <tr><td>Negatives</td><td>[-5,-3,-8,-6,-7]</td><td>5</td><td>cả mảng: −5&lt;−3&gt;−8&lt;−6&gt;−7 → ↑↓↑↓ xen kẽ, length 5</td></tr>
+    <tr><td>Large: zigzag 40k</td><td>arr[i] = i%2 (n=40000)</td><td>40000</td><td>toàn mảng turbulent, không TLE</td></tr>
+    <tr><td>Large: monotonic 40k</td><td>arr[i] = i (n=40000)</td><td>2</td><td>worst-case extend luôn fail sớm</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    // Tham chiếu độc lập: quét mọi đoạn bằng định nghĩa (đúng nhưng chậm) — dùng cho random test.
+    static int refMaxTurbulent(int[] arr) {
+        int n = arr.length;
+        int best = 1;
+        for (int l = 0; l &lt; n; l++) {
+            int prev = 0; // 0 = chưa có so sánh
+            for (int r = l + 1; r &lt; n; r++) {
+                int sign = Integer.compare(arr[r], arr[r - 1]);
+                if (sign == 0) break;
+                if (prev != 0 &amp;&amp; sign == prev) break;
+                prev = sign;
+                best = Math.max(best, r - l + 1);
+            }
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đề bài mẫu
+        check(s.maxTurbulenceSize(new int[]{9, 4, 2, 10, 7, 8, 8, 1, 9}), 5, "example");
+        check(s.maxTurbulenceSize(new int[]{4, 8, 12, 16}), 2, "monotonic-up");
+        check(s.maxTurbulenceSize(new int[]{1, 2, 1, 2, 1}), 5, "full-zigzag");
+        check(s.maxTurbulenceSize(new int[]{100, 100, 100}), 1, "all-equal");
+
+        // Edge cases
+        check(s.maxTurbulenceSize(new int[]{42}), 1, "single");
+        check(s.maxTurbulenceSize(new int[]{7, 7}), 1, "two-equal");
+        check(s.maxTurbulenceSize(new int[]{3, 9}), 2, "two-different");
+        check(s.maxTurbulenceSize(new int[]{5, 4, 3, 2, 1}), 2, "monotonic-down");
+        check(s.maxTurbulenceSize(new int[]{1, 3, 3, 4, 5}), 2, "dup-middle");
+        check(s.maxTurbulenceSize(new int[]{1, 1, 1, 2, 1, 2}), 4, "eq-then-zigzag");
+        check(s.maxTurbulenceSize(new int[]{-5, -3, -8, -6, -7}), 5, "negatives");
+
+        // Large: zigzag n=40000 — toàn mảng turbulent
+        int n = 40000;
+        int[] zig = new int[n];
+        for (int i = 0; i &lt; n; i++) zig[i] = i % 2;
+        check(s.maxTurbulenceSize(zig), n, "large-zigzag");
+
+        // Large: monotonic n=40000
+        int[] mono = new int[n];
+        for (int i = 0; i &lt; n; i++) mono[i] = i;
+        check(s.maxTurbulenceSize(mono), 2, "large-mono");
+
+        // Random stress: so sánh Solution với tham chiếu O(n²) trên 300 mảng nhỏ
+        java.util.Random rnd = new java.util.Random(210);
+        for (int t = 0; t &lt; 300; t++) {
+            int len = 1 + rnd.nextInt(40);
+            int[] a = new int[len];
+            for (int i = 0; i &lt; len; i++) a[i] = rnd.nextInt(11) - 5; // giá trị nhỏ, hay bằng nhau
+            check(s.maxTurbulenceSize(a), refMaxTurbulent(a), "random-" + t);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Ý nghĩa các nhóm test:</strong> nhóm normal bao phủ mẫu đề + monotonic + zigzag hoàn hảo + toàn equal; nhóm edge (single/two/dup/negative) chạm mọi nhánh if-else của optimized; nhóm large chứng minh O(n) không TLE ở n=40.000 cả hai cực zigzag và monotonic; nhóm random 300 lần so với tham chiếu O(n²) viết theo định nghĩa — giúp phát hiện lỗi invariant mà test cố định có thể miss (nhất là nhánh equal và transition up/down).</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về (start, end) của đoạn turbulent dài nhất thay vì chỉ độ dài?</strong> — Hướng suy luận: bạn đang theo dõi up/down nhưng không ghi lại <em>start</em> của đoạn tương ứng; khi best được cập nhật, bạn cần biết đoạn đó bắt đầu từ đâu — thử duy trì thêm "vị trí bắt đầu của up/down" và cập nhật chúng cùng recurrence; equal thì reset start = i.</li>
+    <li><strong>Đếm số đoạn turbulent (không rỗng) trong mảng?</strong> — Hướng: cùng invariant 2 trạng thái, nhưng mỗi lần bạn "khởi tạo mới" một đoạn (reset hoặc bắt đầu từ đơn lẻ) thì bạn đang đếm các vị trí start — suy ra công thức đếm từ các bước reset và transition; cẩn thận đừng đếm trùng đoạn con của cùng một dải.</li>
+    <li><strong>Nếu cho phép so sánh không chặt (≤ / ≥ xen kẽ) thay vì &lt; / &gt;?</strong> — Hướng: equal bây giờ "được phép" trong một trong hai hướng parity — bạn cần sửa nhánh equal trong recurrence như thế nào? Liệu 2 trạng thái vẫn đủ, hay cần phân biệt thêm "vừa bằng nhau"?</li>
+    <li><strong>Streaming version — phần tử đến từng cái một, không lưu hết mảng?</strong> — Hướng: bạn có thật sự cần arr[i−1] và 2 trạng thái không? Còn gì cần lưu thêm để trả lời "best hiện tại" online? — đây chính là cách chứng minh space O(1) là tight.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa turbulent subarray — hai cách phát biểu tương đương?</div>
+    <div class="fc-back">Cách 1 (parity): tại vị trí chẵn/lẻ so với đầu đoạn, quan hệ &gt;/&lt; cố định theo một trong hai hướng. Cách 2 (dễ code): dấu các cặp so sánh liên tiếp xen kẽ chặt +/− hoặc −/+ , không bao giờ bằng 0, không bao giờ lặp cùng dấu. Đoạn đơn lẻ luôn turbulent.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao chỉ cần 2 biến up/down thay vì nhớ cả đoạn?</div>
+    <div class="fc-back">Vì tính turbulent là local tại biên nối: khi thêm arr[i] vào đoạn bên trái, quyết định nối được/chỉ phụ thuộc phép so sánh CUỐI CÙNG của đoạn bên trái (chiều up hay down) — toàn bộ lịch sử bên trong đều redundant. Invariant: up/down = độ dài đoạn turbulent dài nhất kết thúc tại i với chiều cuối tương ứng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Recurrence chính xác của optimized solution?</div>
+    <div class="fc-back">arr[i]&gt;arr[i−1]: up = down+1, down = 1. arr[i]&lt;arr[i−1]: down = up+1, up = 1. arr[i]=arr[i−1]: cả hai = 1. best = max mọi giá trị up/down. Khởi tạo up=down=best=1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute vs optimized?</div>
+    <div class="fc-back">Brute: O(n²)–O(n³) time, O(1) space (liệt kê start, kiểm tra lại đoạn). Optimized: O(n) time, O(1) space — mỗi cặp so sánh được xử lý đúng một lần. Với n=4·10⁴, chỉ optimized qua được.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Test nào làm lộ lỗi "chỉ kiểm khác nhau, quên xen kẽ"?</div>
+    <div class="fc-back">[0,1,2,3,4] — mọi cặp khác nhau nhưng cùng chiều &lt; → đáp án đúng là 2, không phải 5. Hoặc [1,2,3] cũng phải cho 2.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với arr = [9,4,2,10,7,8,8,1,9], đáp án đúng là bao nhiêu và đoạn nào đạt được?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — đoạn [2,10,7,8]</button>
+    <button type="button" class="quiz-option" data-opt="B">6 — đoạn [4,2,10,7,8,8]</button>
+    <button type="button" class="quiz-option" data-opt="C">5 — đoạn [4,2,10,7,8]</button>
+    <button type="button" class="quiz-option" data-opt="D">9 — cả mảng</button>
+    <div class="quiz-explain">[4,2,10,7,8] có chuỗi &gt;,&lt;,&gt;,&lt; xen kẽ tuyệt đối → length 5. B sai vì 8=8 (hai phần tử bằng nhau) phá turbulent, không nối thêm được. A là đoạn turbulent thật nhưng chỉ [2,10,7,8] với chuỗi &lt;,&gt;,&lt; → length 4, chưa dài nhất. D sai vì cả mảng có cặp bằng nhau 8=8 và trước đó cũng có ↓↓ tại 9,4,2.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. arr[i] &gt; arr[i−1] (bước lên). Trong optimized solution, thao tác nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">up = down + 1; down = 1</button>
+    <button type="button" class="quiz-option" data-opt="B">up = up + 1; down = down</button>
+    <button type="button" class="quiz-option" data-opt="C">down = down + 1; up = 1</button>
+    <button type="button" class="quiz-option" data-opt="D">up = up + 1; down = 0</button>
+    <div class="quiz-explain">Bước lên chỉ nối được vào đoạn đang kết thúc DOWN (down→up OK); up→up là cùng chiều → bị cấm nên down reset về 1. A đúng. B sai vì nối vào cùng chiều. C là nhánh của arr[i] &lt; arr[i−1]. D sai (down phải là 1, không phải 0 — 0 sẽ làm lệch các tính toán nối tiếp và best).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. arr = [0,1,2,3,4]. Kết quả đúng và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">5 — vì tất cả phần tử khác nhau nên cả mảng turbulent</button>
+    <button type="button" class="quiz-option" data-opt="B">2 — vì mọi cặp so sánh cùng chiều &lt;, không xen kẽ</button>
+    <button type="button" class="quiz-option" data-opt="C">4 — vì bỏ phần tử đầu tiên thì còn [1,2,3,4]</button>
+    <button type="button" class="quiz-option" data-opt="D">1 — vì không có đoạn turbulent nào dài hơn 1</button>
+    <div class="quiz-explain">Turbulent yêu cầu xen kẽ &gt;/&lt; liên tiếp. [0,1,2] đã có &lt;,&lt; cùng chiều → gãy. Mỗi cặp liền kề [0,1], [1,2]… đơn lẻ là turbulent length 2 → đáp án 2 (B). A nhầm "khác nhau" = turbulent; D quên đoạn đơn lẻ/đôi vẫn hợp lệ.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về complexity của bài?</p>
+    <button type="button" class="quiz-option" data-opt="A">Brute O(n²) space, optimized O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized cần O(n) space để lưu mảng up/down</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute O(n) time là đủ, optimized chỉ giảm hằng số</button>
+    <button type="button" class="quiz-option" data-opt="D">Optimized O(n) time / O(1) space; brute O(n²)–O(n³) time / O(1) space</button>
+    <div class="quiz-explain">Cả hai dùng O(1) auxiliary space (không mảng phụ). Điểm khác biệt lớn là time: brute quét lại đoạn cho mỗi start (O(n²)–O(n³)), optimized quét đúng một lần (O(n)). A nhầm cả hai; B quên rằng up/down chỉ là 2 biến scalar, không cần mảng n phần tử; C đánh giá sai brute.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. arr = [1,3,3,4,5]. Kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — [3,3,4,5] hoặc [1,3,3,4]</button>
+    <button type="button" class="quiz-option" data-opt="B">5 — cả mảng vì phần lớn khác nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">2 — [1,3] hoặc [4,5] (equal tại 3=3 làm gãy)</button>
+    <button type="button" class="quiz-option" data-opt="D">3 — [3,4,5] vì tăng đều 3 phần tử</button>
+    <div class="quiz-explain">3=3 phá turbulent — không đoạn nào chứa cả hai phần tử 3 đó. Trước equal: [1,3] length 2. Sau equal: [3,4] và [4,5] đều length 2 ([3,4,5] có &lt;,&lt; cùng chiều nên không turbulent) → đáp án 2 (C). D sai vì [3,4,5] không xen kẽ. A, B đều chứa cặp bằng nhau hoặc cùng chiều.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

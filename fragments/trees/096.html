@@ -1,0 +1,541 @@
+<article class="lesson" id="lesson-096"
+  data-global-index="96"
+  data-topic-slug="trees"
+  data-index-in-topic="10"
+  data-difficulty="Medium"
+  data-leetcode="235"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Binary Search Tree; Recursion; Tree traversal"
+  data-skills="BST property; LCA; Recursive descent">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">96. Lowest Common Ancestor of a Binary Search Tree</h2>
+  <p class="lesson-summary">Tìm tổ tiên chung thấp nhất (LCA) của hai nút p và q trong cây BST — khai thác tính chất sắp xếp của BST để loại bỏ nửa cây không cần duyệt.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Lowest Common Ancestor of a Binary Search Tree</td></tr>
+    <tr><td>LeetCode</td><td>#235</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / BST property</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/">leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search Tree; Recursion; Tree traversal</td></tr>
+    <tr><td>Skills learned</td><td>BST property; LCA; Recursive descent</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> TreeNode root (BST), TreeNode p, TreeNode q — cả p và q đều tồn tại trong cây. <strong>Output:</strong> TreeNode là tổ tiên chung thấp nhất (LCA) của p và q. <strong>Constraints:</strong> số nút ≤ 10^5, -10^9 ≤ Node.val ≤ 10^9, mọi giá trị duy nhất, p và q tồn tại trong cây.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (root.val, p.val, q.val)</th><th>Expected (LCA.val)</th></tr>
+      <tr><td>normal</td><td>root=6, p=2, q=8</td><td>6</td></tr>
+      <tr><td>one-is-ancestor</td><td>root=6, p=2, q=4</td><td>2</td></tr>
+      <tr><td>deep-left</td><td>root=6, p=1, q=4</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho cây nhị phân <strong>tìm kiếm</strong> (BST) và hai nút p, q tồn tại trong cây, tìm nút <em>tổ tiên chung thấp nhất</em> (Lowest Common Ancestor — LCA), tức là nút sâu nhất mà cả p và q đều nằm trong subtree bắt đầu từ nó (một nút được xem là hậu duệ của chính nó).</p>
+  <ul>
+    <li><strong>Input:</strong> root của BST (không rỗng), p và q là hai nút hợp lệ, tồn tại trong cây.</li>
+    <li><strong>Output:</strong> tham chiếu tới nút LCA (TreeNode, không phải giá trị).</li>
+    <li><strong>Constraints:</strong> số nút ≤ 10^5, |Node.val| ≤ 10^9, mọi giá trị duy nhất; p và q tồn tại trong cây.</li>
+    <li><strong>Edge cases:</strong> p là tổ tiên của q (hoặc ngược lại) → LCA là p (hoặc q); p và q ở hai nhánh đối lập của root; cả hai nằm sâu trong cùng một nhánh; cây lệch hoàn toàn (kiểu linked list) → chiều cao O(n).</li>
+    <li><strong>Điều khiến bài khó:</strong> nếu là cây nhị phân thường, ta phải tìm đường đi từ root đến p và q rồi so sánh hai đường — nhưng đây là BST, giá trị đã được sắp xếp, nên mỗi bước ta có thể <em>loại bỏ nửa cây</em> mà không cần duyệt.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> BST [6,2,8,1,4,7,9]: LCA(2,8) = 6 (2 bên trái, 8 bên phải → root là điểm phân nhánh); LCA(2,4) = 2 (cả hai nằm dưới subtree 2, và 2 là tổ tiên của 4).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Theo bạn, LCA chính là "điểm phân nhánh" — khi nào một nút <em>không thể</em> là LCA của p và q, và vì sao?</li>
+    <li>Nếu cả p.val và q.val đều nhỏ hơn root.val, LCA nằm ở đâu? Bạn có thể loại bỏ được nửa nào của cây không?</li>
+    <li>Nếu p.val &lt; root.val &lt; q.val (p và q nằm hai phía), điều này nói gì về vai trò của root?</li>
+    <li>Tính chất BST (<code>left &lt; root &lt; right</code>) cho phép ta quyết định hướng đi với mỗi nút đã xét, thay vì phải thăm cả hai nhánh như DFS thuần — cụ thể so sánh nào?</li>
+    <li>Bài này có thể viết đệ quy dễ hiểu; nhưng vì sao vòng lặp lại tiết kiệm không gian hơn, và điều gì khiến nó là tail recursion?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài cho <em>BST</em> + hỏi về quan hệ tổ tiên / đường đi giữa các nút → nghĩ ngay đến việc so sánh giá trị với <code>root.val</code> để loại một nửa cây. Đây là ứng dụng kinh điển của BST property, pattern "Tree DFS" nhưng với nhánh cắt ngắn hơn.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Nếu cả p và q đều nằm về một phía của root (cùng nhỏ hơn root.val, hoặc cùng lớn hơn root.val), thì root <em>chắc chắn không phải</em> LCA — nó nằm ở nhánh tương ứng. Gợi ý này chỉ giúp bạn loại trừ, chưa cho công thức.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ngược lại: nếu p và q nằm ở hai phía khác nhau của root, hoặc một trong hai bằng root.val, thì root chính là LCA — vì đây là nút sâu nhất mà cả hai đường đi từ root xuống vẫn còn chung.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Quyết định tại mỗi nút: nếu <code>p.val &lt; root.val &amp;&amp; q.val &lt; root.val</code> → đi sang trái; nếu <code>p.val &gt; root.val &amp;&amp; q.val &gt; root.val</code> → đi sang phải; còn lại → trả về root. Đây là đệ quy có hướng (tail recursion), dễ chuyển thành vòng lặp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bỏ qua tính chất BST, coi đây là cây nhị phân thường. Tìm đường đi từ root đến từng nút (DFS), thu thập hai đường đi, rồi tìm nút chung cuối cùng của hai đường — đó chính là LCA. Đây là cách trực tiếp nhất từ định nghĩa: LCA = nút chung cuối cùng trên hai đường root→p và root→q.</p>
+  <p><strong>Các bước:</strong> (1) DFS tìm đường từ root đến p, trả về list các nút trên đường; (2) tương tự cho q; (3) duyệt song song hai list, nút giống nhau <em>cuối cùng</em> chính là LCA.</p>
+  <pre class="pseudo"><code>BRUTE(root, p, q):
+  pathP = findPath(root, p)   // đường root -> p
+  pathQ = findPath(root, q)   // đường root -> q
+  lca = null
+  for i = 0 .. min(len(pathP), len(pathQ)) - 1:
+    if pathP[i] == pathQ[i]:
+      lca = pathP[i]
+    else:
+      break
+  return lca
+
+findPath(node, target):
+  if node == null: return []
+  if node == target: return [node]
+  left = findPath(node.left, target)
+  if left không rỗng: return [node] + left
+  right = findPath(node.right, target)
+  if right không rỗng: return [node] + right
+  return []</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.List;
+import java.util.ArrayList;
+
+// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        // Brute force: tìm đường root -> p và root -> q, rồi so sánh
+        List&lt;TreeNode&gt; pathP = findPath(root, p);
+        List&lt;TreeNode&gt; pathQ = findPath(root, q);
+
+        // Duyệt song song: nút giống nhau cuối cùng chính là LCA
+        TreeNode lca = null;
+        int minLen = Math.min(pathP.size(), pathQ.size());
+        for (int i = 0; i &lt; minLen; i++) {
+            if (pathP.get(i) == pathQ.get(i)) {
+                lca = pathP.get(i);
+            } else {
+                break; // hai đường đã tách nhau, không cần xét tiếp
+            }
+        }
+        return lca;
+    }
+
+    // DFS trả về danh sách nút trên đường đi từ node tới target
+    private List&lt;TreeNode&gt; findPath(TreeNode node, TreeNode target) {
+        if (node == null) {
+            return new ArrayList&lt;&gt;();
+        }
+        if (node == target) {
+            List&lt;TreeNode&gt; path = new ArrayList&lt;&gt;();
+            path.add(node);
+            return path;
+        }
+        // Thử nhánh trái trước
+        List&lt;TreeNode&gt; left = findPath(node.left, target);
+        if (!left.isEmpty()) {
+            left.add(0, node); // chèn node hiện tại vào đầu đường
+            return left;
+        }
+        // Không có ở trái thì thử nhánh phải
+        List&lt;TreeNode&gt; right = findPath(node.right, target);
+        if (!right.isEmpty()) {
+            right.add(0, node);
+            return right;
+        }
+        return new ArrayList&lt;&gt;();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> BST [6,2,8,1,4,7,9], tìm LCA(2,8): pathP = [6,2], pathQ = [6,8]. i=0: 6==6 → lca=6; i=1: 2≠8 → break. Kết quả 6 ✓. Tìm LCA(2,4): pathP=[6,2], pathQ=[6,2,4] → i=0: 6, i=1: 2 (lca=2), i=2: hết pathP → lca=2 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi <code>findPath</code> trong worst case thăm mọi nút (cây lệch, target ở cuối), gọi hai lần vẫn là O(n). <strong>Space Complexity:</strong> O(n) cho hai list path + O(h) stack đệ quy với h là chiều cao cây.</p>
+  <p><strong>Ưu điểm:</strong> tổng quát, đúng với cả cây nhị phân thường (không cần BST), logic bám sát định nghĩa. <strong>Nhược điểm:</strong> không khai thác BST property → duyệt nhiều nút không cần thiết, tốn bộ nhớ lưu path, chậm hơn khi cây cân bằng (O(n) thay vì O(log n)).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force duyệt toàn bộ cây hai lần chỉ để <em>tìm đường</em>, trong khi BST đã cho ta thông tin sẵn: tại mỗi nút, ta biết p và q nằm bên trái hay bên phải <em>chỉ bằng cách so sánh giá trị</em> — không cần thăm cả hai nhánh.</p>
+  <p><strong>Phép tính lặp lại:</strong> việc lưu path và so sánh từng nút là thừa — ta chỉ cần biết "p và q nằm cùng phía hay khác phía của root hiện tại" để quyết định bước tiếp. Hai phép so sánh <code>p.val</code>, <code>q.val</code> với <code>root.val</code> thay cho toàn bộ DFS.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> không cần lưu path, không cần mảng phụ — chỉ giữ một con trỏ <code>root</code> trỏ tới nút hiện tại, cập nhật khi đi xuống.</p>
+  <p><strong>Chuỗi suy luận từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute đã đúng nhờ hai đường root→p, root→q gặp nhau tại LCA — nhưng <em>tìm hai đường</em> là bước O(n).</li>
+    <li>BST property: mọi giá trị trong subtree trái &lt; root.val, mọi giá trị trong subtree phải &gt; root.val. Vậy nếu <em>cả</em> p.val và q.val đều &lt; root.val thì cả hai <em>chắc chắn</em> nằm trong subtree trái → LCA cũng nằm trong đó → <em>loại bỏ hẳn nhánh phải</em>, không cần duyệt.</li>
+    <li>Tương tự, nếu cả hai đều &gt; root.val → loại bỏ nhánh trái, đi sang phải.</li>
+    <li>Trường hợp còn lại (một bên nhỏ hơn, một bên lớn hơn; hoặc một trong hai bằng root.val) → hai đường đi đã <em>tách nhau ngay tại root</em> (hoặc một đường "dừng" ở root) → root chính là LCA, dừng ngay.</li>
+    <li>Gộp ba nhánh trên thành một vòng lặp: mỗi bước chỉ đi đúng một hướng, giảm không gian tìm kiếm theo cấp số nhân — đây chính là <em>greedy descent</em> trên BST.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm, nút <code>root</code> hiện tại <em>luôn là tổ tiên của cả p và q</em> (cả hai đều nằm trong subtree bắt đầu từ nó). Ban đầu đúng vì root gốc chứa cả hai. Khi đi xuống đúng nhánh (nhánh chứa cả hai), invariant vẫn giữ. Khi gặp trường hợp "khác phía" hoặc "bằng", root là LCA thấp nhất rồi trả về — invariant chứng minh root vẫn là tổ tiên, và tính "thấp nhất" đến từ việc ta chỉ dừng khi hai đường bắt buộc tách ra tại đây.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> tại mỗi nút, so sánh p.val và q.val với root.val để quyết định đi xuống: cả hai nhỏ hơn → trái; cả hai lớn hơn → phải; ngược lại → root chính là LCA.</p>
+  <p><strong>Key Observation:</strong> trong BST, quan hệ so sánh giá trị với nút cha <em>cho biết chắc chắn</em> hai nút đích nằm ở phía nào — nên mỗi bước ta loại bỏ được một nửa cây (theo nghĩa "loại một nhánh"), biến O(n) thành O(h).</p>
+  <pre class="pseudo"><code>OPTIMIZED(root, p, q):
+  while root != null:
+    if p.val &lt; root.val AND q.val &lt; root.val:
+      root = root.left        // cả hai ở trái
+    else if p.val &gt; root.val AND q.val &gt; root.val:
+      root = root.right       // cả hai ở phải
+    else:
+      return root             // khác phía hoặc trùng root -&gt; LCA
+  return null                 // không xảy ra theo constraints</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        // Duyệt một nhánh từ root xuống; mỗi bước loại một nửa cây
+        while (root != null) {
+            // Cả p và q đều nhỏ hơn root -&gt; LCA nằm trong subtree trái
+            if (p.val &lt; root.val &amp;&amp; q.val &lt; root.val) {
+                root = root.left;
+            }
+            // Cả p và q đều lớn hơn root -&gt; LCA nằm trong subtree phải
+            else if (p.val &gt; root.val &amp;&amp; q.val &gt; root.val) {
+                root = root.right;
+            }
+            // p và q ở hai phía khác nhau, hoặc một trong hai bằng root:
+            // root là điểm phân nhánh đầu tiên -&gt; chính là LCA
+            else {
+                return root;
+            }
+        }
+        // Theo constraints p, q luôn tồn tại nên nhánh này không chạy
+        return null;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> BST [6,2,8,1,4,7,9]:<br>
+  • LCA(2,8): root=6 → 2&lt;6 nhưng 8&gt;6 → khác phía → return 6 ✓ (chỉ 1 bước).<br>
+  • LCA(2,4): root=6 → cả hai &lt;6 → root=2; tại 2: p.val==2==root.val → khác phía (else) → return 2 ✓ (2 bước).<br>
+  • LCA(7,9): root=6 → cả hai &gt;6 → root=8; tại 8: 7&lt;8 nhưng 9&gt;8 → return 8 ✓.</p>
+  <p><strong>Edge cases:</strong> p là tổ tiên của q (vd 2 và 4) → dừng khi root.val bằng p.val ✓; cây chỉ có 1 nút (p=q=root) → vào else ngay → root ✓; cây lệch hoàn toàn → vòng lặp chạy O(n) bước nhưng vẫn đúng; p và q là hai nút cực trị (1 và 9) → khác phía ngay tại root → trả về root gốc 6 ngay bước đầu, không phải đi xuống ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;" role="img" aria-label="BST với LCA được tô sáng">
+    <style>
+      .v-node { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 2; }
+      .v-lca { fill: #fbbf24; stroke: #d97706; stroke-width: 3; }
+      .v-pq { fill: #86efac; stroke: #16a34a; stroke-width: 2; }
+      .v-edge { stroke: #64748b; stroke-width: 2; }
+      .v-label { font-family: monospace; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+      .v-cap { font-family: sans-serif; font-size: 13px; fill: #334155; }
+    </style>
+    <text x="320" y="22" class="v-cap" text-anchor="middle" font-weight="bold">BST [6,2,8,1,4,7,9] — tìm LCA(2, 8)</text>
+    <line x1="320" y1="70" x2="170" y2="145" class="v-edge"/>
+    <line x1="320" y1="70" x2="470" y2="145" class="v-edge"/>
+    <line x1="170" y1="145" x2="95" y2="220" class="v-edge"/>
+    <line x1="170" y1="145" x2="245" y2="220" class="v-edge"/>
+    <line x1="470" y1="145" x2="395" y2="220" class="v-edge"/>
+    <line x1="470" y1="145" x2="545" y2="220" class="v-edge"/>
+    <circle cx="320" cy="70" r="26" class="v-lca"/>
+    <text x="320" y="70" class="v-label" font-weight="bold">6</text>
+    <circle cx="170" cy="145" r="26" class="v-pq"/>
+    <text x="170" y="145" class="v-label">2</text>
+    <circle cx="470" cy="145" r="26" class="v-pq"/>
+    <text x="470" y="145" class="v-label">8</text>
+    <circle cx="95" cy="220" r="22" class="v-node"/>
+    <text x="95" y="220" class="v-label">1</text>
+    <circle cx="245" cy="220" r="22" class="v-node"/>
+    <text x="245" y="220" class="v-label">4</text>
+    <circle cx="395" cy="220" r="22" class="v-node"/>
+    <text x="395" y="220" class="v-label">7</text>
+    <circle cx="545" cy="220" r="22" class="v-node"/>
+    <text x="545" y="220" class="v-label">9</text>
+    <text x="320" y="285" class="v-cap" text-anchor="middle">Tại 6: p=2 &lt; 6 nhưng q=8 &gt; 6 → hai phía khác nhau → LCA = 6 (dừng ngay)</text>
+    <text x="320" y="310" class="v-cap" text-anchor="middle" fill="#16a34a">p (xanh lá), q (xanh lá), LCA (vàng cam) — không cần duyệt các nút con</text>
+    <text x="320" y="345" class="v-cap" text-anchor="middle" font-weight="bold">Trường hợp LCA(2, 4): 6 → đi trái (cả hai &lt;6) → tại 2, p.val = root.val → return 2</text>
+  </svg>
+  <p style="margin-top:0.75rem;"><strong>Bảng step-by-step — LCA(1, 4) (p, q cùng nhánh trái, LCA không phải root):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>root.val</th><th>p.val, q.val</th><th>So sánh</th><th>Quyết định</th></tr>
+    <tr><td>1</td><td>6</td><td>1, 4</td><td>cả hai &lt; 6</td><td>→ trái (root = 2)</td></tr>
+    <tr><td>2</td><td>2</td><td>1, 4</td><td>1 &lt; 2 nhưng 4 &gt; 2 → hai phía</td><td>→ return 2</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(h) với h là chiều cao cây — mỗi vòng lặp hạ root xuống đúng một mức và dừng ngay khi gặp điểm phân nhánh; không quay lại, không duyệt song song hai nhánh. BST cân bằng: h = O(log n) → O(log n); BST lệch: h = O(n) → O(n). Tốt hơn brute O(n) vì mỗi bước loại bỏ một nhánh lớn.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ dùng con trỏ <code>root</code>, không stack đệ quy, không mảng path. Brute tốn O(n) cho path + O(h) stack.</li>
+    <li><strong>Best/Average/Worst:</strong> Best O(1) nếu ngay tại root đã khác phía (p, q ở hai nhánh); Average O(log n) với BST cân bằng; Worst O(n) với cây lệch (p, q ở tận cùng một phía).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2 lần DFS + path)</th><th>Optimized (BST descent)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(h) — O(log n) cân bằng, O(n) lệch</td></tr>
+    <tr><td>Space</td><td>O(n) path + O(h) stack</td><td>O(1)</td></tr>
+    <tr><td>Số nút duyệt</td><td>Gần như toàn bộ cây (2 DFS)</td><td>Chỉ dải từ root xuống LCA</td></tr>
+    <tr><td>Khai thác BST</td><td>Không (chỉ dùng cấu trúc cây)</td><td>Có — so sánh giá trị để loại nhánh</td></tr>
+    <tr><td>Tổng quát</td><td>Đúng cho mọi cây nhị phân</td><td>Chỉ đúng với BST</td></tr>
+  </table>
+  <p><em>Vì sao không thể tốt hơn O(h) nếu không thêm cấu trúc (parent pointer, path-to-root...)?</em> — Mỗi bước so sánh với một nút cho biết hướng đi tiếp; ta phải chạm tới đúng nút LCA, và LCA có thể ở độ sâu h, nên Ω(h) là lower bound với chỉ con trỏ left/right.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (cho vòng lặp greedy descent), kết hợp BST property.</p>
+  <p><strong>Loop Invariant:</strong> trước mỗi lần kiểm tra điều kiện, nút <code>root</code> hiện tại <em>là tổ tiên của cả p và q</em> (p và q đều thuộc subtree gốc tại root).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> root ban đầu là gốc cây; theo giả thiết p và q tồn tại trong cây → cả hai thuộc subtree gốc → invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại đầu vòng lặp, xét ba trường hợp:
+      <ul>
+        <li><strong>Cả hai &lt; root.val:</strong> theo BST property, mọi giá trị trong subtree trái &lt; root.val, mọi giá trị trong subtree phải &gt; root.val. Vì p.val, q.val đều &lt; root.val nên p, q không thể nằm ở subtree phải → cả hai nằm ở subtree trái → gán root = root.left, invariant giữ.</li>
+        <li><strong>Cả hai &gt; root.val:</strong> tương tự, cả hai nằm ở subtree phải → gán root = root.right, invariant giữ.</li>
+        <li><strong>Còn lại (khác phía, hoặc một trong hai bằng root.val):</strong> invariant cho biết p, q thuộc subtree tại root. Nếu p nằm bên trái, q nằm bên phải (hoặc một trong hai chính là root), thì bất kỳ nút con strict nào của root đều chỉ chứa tối đa một trong hai → không nút con nào có thể là tổ tiên của cả hai → root là tổ tiên <em>thấp nhất</em> của p và q → trả về root là đúng.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> vòng lặp hoặc bảo toàn invariant khi đi xuống, hoặc trả về đúng LCA ở trường hợp 3. Không thể thoát vòng bằng cách root = null (p, q tồn tại nên luôn tìm thấy nhánh chứa cả hai trước khi rỗng). Do đó thuật toán luôn trả về LCA. □</li>
+  </ul>
+  <p><em>Chứng minh phụ cho "thấp nhất" trong trường hợp 3:</em> giả sử tồn tại nút L' là tổ tiên của cả p, q và L' là hậu duệ strict của root. Khi đó L' phải nằm hoàn toàn trong một nhánh con của root, nhưng p và q nằm ở hai nhánh khác nhau (hoặc một bằng root) → L' không thể chứa cả hai — mâu thuẫn. Vậy root chính là LCA.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Giả sử p.val &lt; q.val:</strong> viết điều kiện kiểu <code>if (p.val &lt; root.val &amp;&amp; q.val &gt; root.val) return root;</code> — chỉ đúng khi p nhỏ hơn q. Nếu input là p=8, q=2 thì điều kiện sai. Phải viết đối xứng: cả hai cùng phía (dùng <code>&amp;&amp;</code> cho mỗi phía), còn lại trả về root — hoặc dùng <code>Math.min/max</code>.</li>
+    <li><strong>Quên nhánh "bằng root":</strong> chỉ so sánh &lt; và &gt; nghiêm ngặt; khi p.val == root.val mà không rơi vào nhánh trả về → vòng lặp có thể đi sai hoặc rơi ra ngoài, trả về null. Phải để <code>else</code> bao trùm mọi trường hợp còn lại.</li>
+    <li><strong>Trả về giá trị thay vì nút:</strong> <code>return new TreeNode(root.val)</code> hoặc <code>return root.val</code> — đề bài yêu cầu tham chiếu nút trong cây, không phải nút mới hay giá trị.</li>
+    <li><strong>Quên mình đang ở BST hay cây thường:</strong> áp dụng vòng lặp so sánh giá trị cho cây nhị phân <em>thông thường</em> (bài 236) → sai, vì giá trị không phản ánh vị trí. Hoặc ngược lại, viết DFS path O(n) cho BST → đúng nhưng chậm, mất điểm phỏng vấn.</li>
+    <li><strong>Đệ quy không kiểm tra null:</strong> <code>if (root.val == p.val)</code> khi root có thể null → NullPointerException. Điều kiện đệ quy phải kiểm tra <code>root == null</code> trước (vòng lặp while tự an toàn nhờ <code>root != null</code>).</li>
+    <li><strong>So sánh tham chiếu nút sai:</strong> dùng <code>p == root</code> thay vì <code>p.val == root.val</code> — trong phần lớn test p và q là nút trong cùng cây nên <code>p == root</code> vẫn hoạt động khi p là ancestor, nhưng dễ gây nhầm lẫn khi p/q được tạo riêng; rõ ràng và an toàn hơn là so sánh giá trị (giá trị duy nhất theo constraints).</li>
+    <li><strong>Đảo chiều điều kiện khi đi nhánh:</strong> khi cả hai &lt; root.val lại gán <code>root = root.right</code> — sai hướng, có thể trả về null hoặc nút sai; luôn nhớ: giá trị nhỏ hơn → nhánh trái.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (BST, p.val, q.val)</th><th>Expected (LCA.val)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[6,2,8,1,4,7,9], p=2, q=8</td><td>6</td><td>hai nhánh đối lập của root</td></tr>
+    <tr><td>Normal</td><td>[6,2,8,1,4,7,9], p=7, q=9</td><td>8</td><td>chung nhánh phải, cùng cha</td></tr>
+    <tr><td>One-is-ancestor</td><td>[6,2,8,1,4,7,9], p=2, q=4</td><td>2</td><td>p là tổ tiên của q → dừng khi p.val == root.val</td></tr>
+    <tr><td>Deep same-branch</td><td>[6,2,8,1,4,7,9], p=1, q=4</td><td>2</td><td>cả hai ở subtree trái, LCA không phải root</td></tr>
+    <tr><td>Boundary extremes</td><td>[6,2,8,1,4,7,9], p=1, q=9</td><td>6</td><td>hai nút tận cùng</td></tr>
+    <tr><td>Single element</td><td>[2], p=2, q=2</td><td>2</td><td>root chính là cả p và q</td></tr>
+    <tr><td>3-node tree</td><td>[2,1,3], p=1, q=3</td><td>2</td><td>cây 3 nút cân bằng; riêng cây lệch [1,null,2,null,3] (p=1, q=3 → 1) đã có trong harness</td></tr>
+    <tr><td>Large input</td><td>cây 10^5 nút (BST đầy đủ)</td><td>đúng theo mô hình</td><td>kiểm tra không stack overflow, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// TreeNode đã được định nghĩa trong block Solution (optimized) —
+// extract_java.py ghép block này với Solution cuối cùng, không khai báo lại.
+class Harness {
+    // Dựng cây từ mảng level-order (null = nút vắng mặt)
+    static TreeNode buildTree(Integer[] vals) {
+        if (vals == null || vals.length == 0 || vals[0] == null) return null;
+        TreeNode root = new TreeNode(vals[0]);
+        java.util.Queue&lt;TreeNode&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() &amp;&amp; i &lt; vals.length) {
+            TreeNode curr = queue.poll();
+            if (vals[i] != null) {
+                curr.left = new TreeNode(vals[i]);
+                queue.add(curr.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                curr.right = new TreeNode(vals[i]);
+                queue.add(curr.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    // Dựng BST cân bằng từ dãy đã sắp xếp [lo..hi] — phần tử giữa làm gốc.
+    // (Mảng level-order [1,2,3,...] KHÔNG phải BST, nên không dùng buildTree cho test lớn.)
+    static TreeNode buildBalanced(int lo, int hi) {
+        if (lo &gt; hi) return null;
+        int mid = lo + (hi - lo) / 2;
+        TreeNode node = new TreeNode(mid);
+        node.left = buildBalanced(lo, mid - 1);
+        node.right = buildBalanced(mid + 1, hi);
+        return node;
+    }
+
+    static TreeNode findNode(TreeNode root, int val) {
+        if (root == null) return null;
+        if (root.val == val) return root;
+        TreeNode left = findNode(root.left, val);
+        if (left != null) return left;
+        return findNode(root.right, val);
+    }
+
+    static void check(TreeNode root, int pVal, int qVal, int expected, String name) {
+        TreeNode p = findNode(root, pVal);
+        TreeNode q = findNode(root, qVal);
+        if (p == null || q == null) {
+            throw new AssertionError(name + ": khong tim thay p hoac q trong cay");
+        }
+        TreeNode result = new Solution().lowestCommonAncestor(root, p, q);
+        if (result == null || result.val != expected) {
+            throw new AssertionError(name + ": mong doi " + expected + ", nhung duoc "
+                + (result == null ? "null" : String.valueOf(result.val)));
+        }
+    }
+
+    public static void main(String[] args) {
+        TreeNode t = buildTree(new Integer[]{6, 2, 8, 1, 4, 7, 9});
+        check(t, 2, 8, 6, "normal-opposite");
+        check(t, 7, 9, 8, "normal-right");
+        check(t, 2, 4, 2, "one-is-ancestor");
+        check(t, 1, 4, 2, "deep-left");
+        check(t, 1, 9, 6, "extremes");
+
+        TreeNode single = buildTree(new Integer[]{2});
+        check(single, 2, 2, 2, "single-element");
+
+        TreeNode three = buildTree(new Integer[]{2, 1, 3});
+        check(three, 1, 3, 2, "three-nodes");
+
+        // Cây lệch phải: 1 -> null,2 -> null,3
+        TreeNode skewed = buildTree(new Integer[]{1, null, 2, null, 3});
+        check(skewed, 1, 3, 1, "skewed-ancestor-is-root");
+
+        // BST cân bằng lớn: giá trị 1..2^17-1 (131071 nút), root = 2^16 = 65536
+        int levels = 17;
+        int n = (1 &lt;&lt; levels) - 1;
+        TreeNode bigRoot = buildBalanced(1, n);
+        int rootVal = 1 &lt;&lt; (levels - 1); // 65536
+        check(bigRoot, 1, n, rootVal, "large-extremes");          // LCA(min, max) = root
+        check(bigRoot, rootVal, 1, rootVal, "large-root-ancestor"); // LCA(root, leaf) = root
+        check(bigRoot, rootVal - 1, rootVal + 1, rootVal, "large-siblings"); // hai bên root
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đây là cây nhị phân thường (không có tính chất BST), bạn sửa gì?</strong> — Hướng suy luận: không thể so sánh giá trị để loại nhánh; nghĩ đến việc tìm hai đường root→p, root→q (DFS) rồi so sánh, hoặc đệ quy trả về "có gặp p/q trong subtree không". Đây chính là bài 236 — vì sao bài BST lại dễ hơn?</li>
+    <li><strong>Nếu mỗi nút có thêm con trỏ parent, bạn có cách nào không cần duyệt từ root?</strong> — Hướng: đi lên từ p và q như hai con trỏ của linked list tìm giao điểm; so sánh độ sâu trước để cân bằng bước đi. Vì sao cách này cũng O(h)?</li>
+    <li><strong>Làm thế nào để trả về cả khoảng cách (depth) từ LCA đến p và q trong cùng một lượt?</strong> — Hướng: ghi lại độ sâu hiện tại của root khi duyệt; khi gặp điểm phân nhánh, độ sâu p = depth_p - depth_lca.</li>
+    <li><strong>Tìm LCA của k nút cùng lúc (k ≥ 2) trong BST?</strong> — Hướng: tính chất kết hợp — LCA(a,b,c) = LCA(LCA(a,b), c); xử lý tuần tự và suy nghĩ về điều kiện dừng ở từng bước so sánh. Có cách nào chỉ cần một lần duyệt không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài LCA trên BST?</div>
+    <div class="fc-back">Đề cho BST + hỏi tổ tiên chung của hai nút → so sánh p.val, q.val với root.val để loại một nhánh mỗi bước; không cần DFS tìm đường.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ba nhánh quyết định trong vòng lặp tối ưu?</div>
+    <div class="fc-back">Cả hai &lt; root.val → trái; cả hai &gt; root.val → phải; còn lại (khác phía hoặc trùng root) → root chính là LCA.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized solution (BST cân bằng vs lệch)?</div>
+    <div class="fc-back">Time O(h): O(log n) nếu cân bằng, O(n) nếu lệch. Space O(1) vì dùng vòng lặp, không lưu path, không stack đệ quy.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Loop invariant của thuật toán greedy descent?</div>
+    <div class="fc-back">Trước mỗi bước, root hiện tại luôn là tổ tiên của cả p và q; ta chỉ đi xuống nhánh vẫn chứa cả hai, dừng khi hai đường bắt buộc tách tại đây.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải dùng &amp;&amp; (cùng phía) chứ không chỉ so sánh đối xứng p và q?</div>
+    <div class="fc-back">Giả sử p &lt; q là sai vì input không sắp xếp thứ tự; viết "cùng nhỏ hơn" và "cùng lớn hơn" bằng &amp;&amp; thì đúng với mọi thứ tự p, q.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với BST [6,2,8,1,4,7,9], vì sao LCA(2, 4) là 2 chứ không phải 6?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì 2 nhỏ hơn 4 nên 2 luôn là LCA</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì cả 2 và 4 đều nhỏ hơn 6 nên LCA nằm ở subtree trái; tại nút 2 thì 2 == p.val nên 2 là tổ tiên của 4</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì 4 là nút lá nên LCA luôn là nút cha của nó</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì 6 có cả hai nhánh trái và phải</button>
+    <div class="quiz-explain">Tại root=6: cả p.val=2 và q.val=4 đều &lt; 6 → đi trái. Tại nút 2: p.val == root.val → rơi vào nhánh "còn lại" → trả về 2. 2 chính là tổ tiên của 4 (4 nằm trong subtree của 2), và không có nút con nào của 2 chứa cả hai → 2 là LCA.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Độ phức tạp không gian phụ (auxiliary space) của vòng lặp tối ưu là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) để lưu đường đi</button>
+    <button type="button" class="quiz-option" data-opt="B">O(h) cho stack đệ quy</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log n) cho hàng đợi duyệt theo level</button>
+    <div class="quiz-explain">Vòng lặp chỉ dùng con trỏ root và truy cập p, q — không mảng, không stack, không đệ quy → O(1) auxiliary. (O(h) chỉ đúng nếu viết đệ quy.)</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Điều kiện nào chứng tỏ root đang là LCA (có thể dừng lại)?</p>
+    <button type="button" class="quiz-option" data-opt="A">p và q nằm ở hai phía khác nhau của root, hoặc một trong hai có giá trị bằng root</button>
+    <button type="button" class="quiz-option" data-opt="B">root có cả hai nhánh trái và phải khác null</button>
+    <button type="button" class="quiz-option" data-opt="C">p.val + q.val == root.val</button>
+    <button type="button" class="quiz-option" data-opt="D">p và q đều là nút lá</button>
+    <div class="quiz-explain">Khi hai nút ở hai phía khác nhau (hoặc một nút trùng root), hai đường đi từ root xuống p, q tách ngay tại root → không nút con nào chứa cả hai → root là tổ tiên chung thấp nhất. Hai nhánh khác null không liên quan; hai nút lá có thể vẫn có LCA ở giữa cây.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Nếu cây BST lệch hoàn toàn (mỗi nút chỉ có một con), độ phức tạp thời gian tối ưu trở thành?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1) vì luôn gặp khác phía ngay</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n)</button>
+    <div class="quiz-explain">Chiều cao h = n khi cây lệch, và ta chỉ đi dọc một nhánh → O(h) = O(n). Vẫn tốt hơn (hoặc bằng) brute O(n) vì mỗi bước loại được một nhánh và không lưu path.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Sai lầm nào dưới đây làm sai solution khi p.val &gt; q.val?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng vòng lặp while thay vì đệ quy</button>
+    <button type="button" class="quiz-option" data-opt="B">Viết điều kiện "p.val &lt; root.val &amp;&amp; q.val &gt; root.val thì trả về root" — giả sử p luôn nhỏ hơn q</button>
+    <button type="button" class="quiz-option" data-opt="C">So sánh p.val và q.val với root.val</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả về nút root thay vì giá trị root.val</button>
+    <div class="quiz-explain">Cách viết này giả sử p nằm bên trái q. Với p=8, q=2, root=6: điều kiện "8&lt;6 &amp;&amp; 2&gt;6" luôn sai, nên code không bao giờ nhận ra 6 là điểm phân nhánh mà rơi vào nhánh else (đi phải) và trả sai. Cách an toàn: kiểm tra "cùng nhỏ hơn root" và "cùng lớn hơn root" bằng &amp;&amp; thì đúng với mọi thứ tự p, q.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

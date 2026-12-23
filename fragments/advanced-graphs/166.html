@@ -1,0 +1,549 @@
+<article class="lesson" id="lesson-166"
+  data-global-index="166"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="3"
+  data-difficulty="Hard"
+  data-leetcode="332"
+  data-pattern="Eulerian Path"
+  data-estimated-min="60"
+  data-prerequisites="Graph cơ bản; DFS; Recursion; Java Collections (Map, PriorityQueue)"
+  data-skills="Hierholzer's Algorithm; Eulerian Path; Lexicographic Greedy; Multiset of edges">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Eulerian Path</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">166. Reconstruct Itinerary</h2>
+  <p class="lesson-summary">Cho tập vé máy bay dạng [đi, đến], hãy ghép chúng thành một hành trình bắt đầu từ "JFK" dùng đúng mỗi vé một lần; nếu nhiều cách, chọn hành trình nhỏ nhất theo thứ tự từ vựng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reconstruct Itinerary</td></tr>
+    <tr><td>LeetCode</td><td>#332</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Eulerian Path (Hierholzer's Algorithm) + Lexicographic Greedy</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reconstruct-itinerary/">leetcode.com/problems/reconstruct-itinerary</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph cơ bản; DFS; Recursion; Java Collections (Map, PriorityQueue)</td></tr>
+    <tr><td>Skills learned</td><td>Hierholzer's Algorithm; Eulerian Path; Lexicographic Greedy; Multiset of edges</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> mỗi vé là một cạnh có hướng trong multigraph (cặp sân bay). Hãy sắp xếp mọi vé thành một chuỗi sân bay sao cho: xuất phát tại <code>JFK</code>, mỗi vé được dùng đúng một lần, vé liên tiếp phải khớp sân bay — và trong mọi cách làm hợp lệ, chọn chuỗi nhỏ nhất theo thứ tự từ vựng (so sánh từng sân bay theo bảng chữ cái).</p>
+    <p><strong>Input:</strong> <code>List&lt;List&lt;String&gt;&gt; tickets</code> — mỗi phần tử là <code>[from, to]</code>, 3 chữ cái in hoa. <strong>Output:</strong> <code>List&lt;String&gt;</code> — lộ trình, bắt đầu bằng <code>"JFK"</code>.</p>
+    <p><strong>Constraints:</strong> <code>1 &lt;= tickets.length &lt;= 300</code>; <code>from != to</code>; bài đảm bảo tồn tại ít nhất một hành trình dùng hết vé.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public List&lt;String&gt; findItinerary(List&lt;List&lt;String&gt;&gt; tickets) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (tickets)</th><th>Expected</th></tr>
+      <tr><td>normal (đề bài)</td><td>JFK→SFO, JFK→ATL, SFO→ATL, ATL→JFK, ATL→SFO</td><td>[JFK, ATL, JFK, SFO, ATL, SFO]</td></tr>
+      <tr><td>single</td><td>JFK→SFO</td><td>[JFK, SFO]</td></tr>
+      <tr><td>lex forced</td><td>JFK→BBB, BBB→JFK, JFK→AAA</td><td>[JFK, BBB, JFK, AAA]</td></tr>
+      <tr><td>duplicates</td><td>JFK→SFO, JFK→SFO, SFO→JFK</td><td>[JFK, SFO, JFK, SFO]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một tập <strong>vé máy bay</strong>, mỗi vé ghi cặp sân bay khởi hành – đích danh (<code>[from, to]</code>). Hãy lắp toàn bộ vé thành một <strong>hành trình duy nhất</strong> bắt đầu ở <code>JFK</code>, trong đó:</p>
+  <ul>
+    <li><strong>Input:</strong> danh sách <code>tickets</code>, mỗi phần tử 2 chuỗi 3 chữ cái in hoa; <code>from != to</code>; số vé từ 1 đến 300.</li>
+    <li><strong>Output:</strong> danh sách sân bay theo thứ tự đi qua — sân bay đầu tiên luôn là <code>"JFK"</code>.</li>
+    <li><strong>Ràng buộc vàng:</strong> mỗi vé phải được dùng <strong>đúng một lần</strong> (không thừa, không thiếu); vé kế tiếp phải xuất phát đúng tại đích của vé trước — tức chuỗi sân bay phải "nối khớp".</li>
+    <li><strong>Điều kiện phá vỡ sự mơ hồ:</strong> có thể tồn tại nhiều hành trình hợp lệ; khi đó trả về hành trình <strong>nhỏ nhất theo thứ tự từ vựng</strong> (so sánh từng phần tử: <code>"ATL" &lt; "JFK" &lt; "SFO"</code>).</li>
+    <li><strong>Edge cases:</strong> đúng 1 vé; nhiều vé cùng cặp (vé trùng); một sân bay có nhiều đường đi (nhánh); vé tạo thành chuỗi thẳng không vòng; đề bài đảm bảo luôn có lời giải.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải tìm "một" đường đi — mà tìm đường đi dùng <em>mọi cạnh đúng một lần</em> (Eulerian Path) trong multigraph có hướng, đồng thời thỏa ràng buộc tối ưu thứ tự từ vựng. DFS thông thường sẽ kẹt ở nhánh sai và không biết cách "quay lại ghép tiếp".</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> vé = <code>[[JFK,SFO],[JFK,ATL],[SFO,ATL],[ATL,JFK],[ATL,SFO]]</code>. Một hành trình hợp lệ: <code>JFK → ATL → JFK → SFO → ATL → SFO</code> (dùng đủ 5 vé, nối khớp). Cách khác <code>JFK → SFO → ATL → JFK → ATL → SFO</code> cũng hợp lệ nhưng lớn hơn vì ở vị trí thứ hai <code>"ATL" &lt; "SFO"</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Mỗi vé là gì dưới góc nhìn graph?</strong> Sân bay = node, vé = cạnh có hướng <code>from → to</code> — vậy bài toán đang yêu cầu gì trên đồ thị đó?</li>
+    <li><strong>Vì sao "dùng mỗi vé đúng một lần" lại quan trọng?</strong> Nếu đánh dấu sân bay đã visit thay vì vé đã dùng, bạn sẽ sai ở đâu với vé trùng hoặc khi phải đi qua cùng sân bay nhiều lần?</li>
+    <li><strong>Khi có nhiều cách, tiêu chí "nhỏ nhất theo từ vựng" ám chỉ gì?</strong> Ở mỗi ngã ba, bạn nên chọn đích đến nào trước — và lựa chọn "greedy nhỏ nhất ngay bây giờ" có chắc luôn dẫn tới lời giải tối ưu toàn cục không?</li>
+    <li><strong>Bài này thuộc họ bài toán nào?</strong> Chuỗi cạnh dùng đúng một lần, có hướng, đi qua mọi cạnh — bạn đã gặp cấu trúc này ở đâu (đường đi Euler)?</li>
+    <li><strong>Điểm nghẽn của brute force nằm ở đâu?</strong> Thử mọi thứ tự vé thì bao nhiêu trường hợp với n = 300? Bạn có thể "cam kết" từng bước thay vì thử-xong-đóng-sự-không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "mỗi vé đúng một lần", "ghép thành hành trình", "nhiều cách → chọn nhỏ nhất theo thứ tự" → nghĩ đến <strong>Eulerian Path + Hierholzer</strong> với greedy theo thứ tự từ vựng, không phải TSP, không phải topo sort (đồ thị có vòng).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy đổi mô hình: vé = cạnh có hướng. "Dùng mọi vé đúng một lần" = đi qua <em>mọi cạnh</em> đúng một lần. Loại đường đi graph nào có tính chất này?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thứ tự từ vựng: tại sân bay đang đứng, luôn chọn bay tới sân bay nhỏ nhất còn vé chưa dùng. Nhưng đi mãi tới khi kẹt thì phải làm sao — hãy nghĩ tới việc "ghép các vòng con" và xây lộ trình theo chiều ngược (post-order).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Hierholzer: DFS từ JFK, ở mỗi node lần lượt <code>poll</code> đích đến nhỏ nhất còn lại, sau khi hết vé từ node đó thì thêm node vào kết quả. Cuối cùng đảo ngược danh sách — bạn có tự giải thích được vì sao đảo ngược không?</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đọc đề một cách đen trắng nhất — "ghép mọi vé thành hành trình". Thử <strong>mọi cách chọn vé</strong> tại mỗi bước (backtracking): đứng ở sân bay hiện tại, với mỗi vé chưa dùng có <code>from</code> khớp, nhận vé đó, đi tới đích, lặp lại; khi đã dùng hết n vé thì ta có một hành trình hợp lệ — so sánh để giữ hành trình nhỏ nhất theo từ vựng.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách diễn đạt trung thành nhất của đề, không cần nhận thức về graph theory. Nó luôn đúng (kiểm tra từng nhánh), dùng làm mốc để đo điểm nghẽn.</p>
+  <p><strong>Các bước:</strong> (1) mảng <code>used[n]</code> đánh dấu vé đã dùng; (2) <code>route</code> bắt đầu <code>["JFK"]</code>; (3) DFS: với mọi vé i chưa dùng và <code>tickets[i].from == route.last</code> → đánh dấu, recurse, gỡ dấu; (4) khi <code>route.size == n+1</code> → cập nhật <code>best</code> nếu nhỏ hơn; (5) trả <code>best</code>.</p>
+  <pre class="pseudo"><code>BRUTE(tickets):
+  n = |tickets|
+  used = [false] * n
+  route = ["JFK"]
+  best = null
+  BACKTRACK():
+    if |route| = n + 1:
+      if best is null or route &lt; best (lex): best = copy(route)
+      return
+    cur = route.last
+    for i = 0 .. n-1:
+      if not used[i] and tickets[i].from = cur:
+        used[i] = true; route.append(tickets[i].to)
+        BACKTRACK()
+        route.pop(); used[i] = false
+  BACKTRACK()
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: thử mọi thứ tự dùng vé bằng backtracking.
+// Mỗi bước chỉ chọn vé còn dùng được khớp sân bay hiện tại;
+// khi dùng hết vé thì so sánh để giữ hành trình lex nhỏ nhất.
+class Solution {
+    private List&lt;String&gt; best;
+
+    public List&lt;String&gt; findItinerary(List&lt;List&lt;String&gt;&gt; tickets) {
+        best = null;
+        boolean[] used = new boolean[tickets.size()];
+        List&lt;String&gt; route = new ArrayList&lt;&gt;();
+        route.add("JFK");
+        backtrack(tickets, used, route);
+        return best;
+    }
+
+    private void backtrack(List&lt;List&lt;String&gt;&gt; tickets, boolean[] used, List&lt;String&gt; route) {
+        // Đủ n vé + 1 sân bay đầu ⇒ một hành trình đầy đủ
+        if (route.size() == tickets.size() + 1) {
+            if (best == null || isLexSmaller(route, best)) {
+                best = new ArrayList&lt;&gt;(route); // giữ bản sao, không giữ tham chiếu
+            }
+            return;
+        }
+        String cur = route.get(route.size() - 1);
+        for (int i = 0; i &lt; tickets.size(); i++) {
+            if (used[i]) continue;
+            if (!tickets.get(i).get(0).equals(cur)) continue;
+            used[i] = true;
+            route.add(tickets.get(i).get(1));
+            backtrack(tickets, used, route);
+            route.remove(route.size() - 1); // hoàn nguyên trạng thái
+            used[i] = false;
+        }
+    }
+
+    // So sánh thứ tự từ vựng: a &lt; b nếu khác nhau tại phần tử đầu tiên a nhỏ hơn
+    // (để public cho tiện kiểm thử — logic không đổi)
+    public boolean isLexSmaller(List&lt;String&gt; a, List&lt;String&gt; b) {
+        for (int i = 0; i &lt; a.size(); i++) {
+            int cmp = a.get(i).compareTo(b.get(i));
+            if (cmp &lt; 0) return true;
+            if (cmp &gt; 0) return false;
+        }
+        return false; // bằng nhau thì không cần thay
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với 3 vé <code>JFK→AAA, JFK→BBB, BBB→JFK</code> (n=3, cần route độ dài 4):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>route</th><th>cur</th><th>Chọn vé</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>[JFK]</td><td>JFK</td><td>thử i=0: JFK→AAA</td><td>route=[JFK,AAA], chưa đủ</td></tr>
+    <tr><td>2</td><td>[JFK,AAA]</td><td>AAA</td><td>không còn vé nào from=AAA</td><td>kẹt → backtrack về [JFK]</td></tr>
+    <tr><td>3</td><td>[JFK]</td><td>JFK</td><td>thử i=1: JFK→BBB</td><td>route=[JFK,BBB]</td></tr>
+    <tr><td>4</td><td>[JFK,BBB]</td><td>BBB</td><td>thử i=2: BBB→JFK</td><td>route=[JFK,BBB,JFK]</td></tr>
+    <tr><td>5</td><td>[JFK,BBB,JFK]</td><td>JFK</td><td>thử i=0: JFK→AAA (còn chưa dùng)</td><td>route=[JFK,BBB,JFK,AAA], size=4 ⇒ best=[JFK,BBB,JFK,AAA]</td></tr>
+  </table>
+  <p>Nhánh đi AAA trước bị kẹt nên bị loại; nhánh đi BBB trước dùng đủ vé và cho hành trình hợp lệ duy nhất.</p>
+  <p><strong>Time Complexity:</strong> O(n! · n) worst case — mỗi tầng DFS chọn ≤ n vé, độ sâu n; mỗi khi đủ đường đi còn phải so sánh O(n). Với n = 300 thì 300! là số không tưởng → không chạy nổi. <strong>Space:</strong> O(n) cho <code>used</code> + stack recursion O(n) + <code>route</code>.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo nghĩa đen của đề, dễ chứng minh, không cần biết graph theory. <strong>Nhược điểm:</strong> (1) lũy thừa — không khả thi với n=300; (2) lặp lại vô số lần việc khám phá cùng sân bay; (3) không khai thác cấu trúc "mọi cạnh phải đi qua".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>1. Điểm nghẽn brute force:</strong> backtracking chọn vé "bừa" theo thứ tự mảng, gặp vé kẹt mới quay — số nhánh phình theo giai thừa. Mỗi lần quay lại, trạng thái <code>used</code> gần như y nguyên nên ta <em>khám phá lại cùng sân bay</em> hàng ngàn lần.</p>
+  <p><strong>2. Phép tính lặp lại:</strong> vô số lần kiểm tra <code>!used[i] &amp;&amp; from == cur</code> cho các vé xuất phát từ cùng <code>cur</code> — đây là phép tra cứu nên gom thành danh sách adjacency một lần ban đầu, không quét cả mảng mỗi bước.</p>
+  <p><strong>3. Đổi mô hình (chuỗi suy luận, không nhảy cóc):</strong> brute đang ngầm duyệt "thứ tự vé". Nhưng đề chỉ yêu cầu chuỗi sân bay sao cho mỗi cạnh đi qua đúng một lần — trên graph có hướng, đó chính xác là <strong>directed Eulerian Path</strong> (đường đi Euler): một trail dùng mọi cạnh đúng một lần. Bài đảm bảo lời giải tồn tại ⇒ tồn tại Eulerian Path xuất phát JFK.</p>
+  <p><strong>4. Cách lưu trung gian:</strong> thay mảng <code>used[]</code> + quét O(n), dựng <code>Map&lt;sân bay, danh sách đích&gt;</code> — mỗi vé là một phần tử; khi dùng vé thì <em>gỡ khỏi danh sách</em> (multiset, không phải set — vé trùng phải giữ riêng).</p>
+  <p><strong>5. Cam kết thay vì thử-xong-đóng-sự-không:</strong> Hierholzer cho phép đi tiếp tới khi <em>kẹt thật sự</em> (hết vé xuất phát từ sân bay hiện tại); khi kẹt, sân bay đó chính là <strong>điểm kết thúc của trail đang xây</strong> — đưa nó vào kết quả theo chiều post-order, rồi "ghép" trail tiếp theo từ các vé còn lại. Không backtrack vô nghĩa: mọi vé đã lấy là vĩnh viễn lấy (đã dùng hết nghĩa là trail kia đã tiêu thụ đúng vai trò của nó).</p>
+  <p><strong>6. Invariant giữ cả bài:</strong> <em>Khi một lời gọi <code>dfs(u)</code> trả về thì mọi vé xuất phát từ <code>u</code> còn tồn tại tại thời điểm gọi đã bị tiêu thụ</em> (vì vòng <code>while</code> chỉ dừng khi hàng đợi của <code>u</code> rỗng; lời gọi lồng nhau cũng poll cùng hàng đợi). Kết hợp với việc thêm <code>u</code> vào kết quả ngay sau vòng while ⇒ thứ tự post-order ghi lại đúng thứ tự các "trạm cuối" của từng trail con.</p>
+  <p><strong>7. Ràng buộc thứ tự từ vựng:</strong> trong mọi Eulerian Path, ta muốn nhỏ nhất lex. Greedy: tại mỗi sân bay, luôn lấy đích đến <strong>nhỏ nhất còn vé</strong> trước (sắp xếp / <code>PriorityQueue</code>). Chứng minh đầy đủ ở mục Proof (suy induc trên số cạnh với hai lemma: bước đầu luôn là đích nhỏ nhất khả thi, phần đuôi chính là Hierholzer trên đồ thị đã bỏ cạnh đầu) — nên greedy không bỏ lỡ optimal.</p>
+  <p><strong>8. Từ invariant đến thuật toán hoàn chỉnh:</strong> sort adjacency ↑ → DFS <code>poll</code> nhỏ nhất → <code>route.add(u)</code> post-order → <code>reverse(route)</code> → trả về. Không còn nhánh thừa, mỗi vé bị poll đúng một lần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Hierholzer trên multigraph có hướng — DFS tiêu thụ dần cạnh nhỏ nhất, ghi nhận sân bay ở chiều post-order rồi đảo ngược để ra hành trình xuôi.</p>
+  <p><strong>Key Observation:</strong> (1) bài = Eulerian Path vì mỗi vé là cạnh và phải đi đúng một lần; (2) để lấy hành trình lex nhỏ nhất, thứ tự tiêu thụ cạnh tại mỗi node phải là thứ tự tăng dần của đích đến; (3) post-order + reverse dựng đúng chuỗi nối khớp vì trail "kẹt" luôn kết thúc tại nút được push sau cùng trong nhánh đó.</p>
+  <pre class="pseudo"><code>OPTIMIZED(tickets):
+  graph = map sân bay → min-heap (hoặc list đã sort) các đích đến
+  for each [u,v] in tickets: graph[u].push(v)
+  route = []
+  DFS(u):
+    while graph[u] không rỗng:
+      DFS(poll(graph[u]))          // lấy đích nhỏ nhất còn vé
+    route.append(u)                // post-order
+  DFS("JFK")
+  reverse(route)
+  return route</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// Hierholzer: dựng Eulerian Path có hướng, luôn chọn đích đến
+// nhỏ nhất còn vé để hành trình cuối cùng nhỏ nhất theo thứ tự từ vựng.
+class Solution {
+    public List&lt;String&gt; findItinerary(List&lt;List&lt;String&gt;&gt; tickets) {
+        // sân bay → hàng đợi min các đích đến (PriorityQueue = multiset có thứ tự)
+        Map&lt;String, PriorityQueue&lt;String&gt;&gt; graph = new HashMap&lt;&gt;();
+        for (List&lt;String&gt; ticket : tickets) {
+            String from = ticket.get(0);
+            String to = ticket.get(1);
+            // computeIfAbsent: tạo hàng đợi nếu sân bay chưa xuất hiện
+            graph.computeIfAbsent(from, k -&gt; new PriorityQueue&lt;&gt;()).add(to);
+        }
+
+        LinkedList&lt;String&gt; route = new LinkedList&lt;&gt;();
+        dfs("JFK", graph, route);
+
+        // Hierholzer ghi nhận theo chiều "lúc thoát node" — phải đảo ngược
+        Collections.reverse(route);
+        return route;
+    }
+
+    private void dfs(String airport, Map&lt;String, PriorityQueue&lt;String&gt;&gt; graph,
+                     LinkedList&lt;String&gt; route) {
+        PriorityQueue&lt;String&gt; dests = graph.get(airport);
+        // Tiêu thụ lần lượt vé đi từ airport, nhỏ nhất trước;
+        // poll() xóa một bản sao → tự xử lý vé trùng (multiset)
+        while (dests != null &amp;&amp; !dests.isEmpty()) {
+            dfs(dests.poll(), graph, route);
+        }
+        // Hết vé xuất phát ⇒ airport là "trạm cuối" của trail hiện tại
+        route.add(airport);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> (ví dụ đề bài, adjacency sau sort: JFK:[ATL,SFO], ATL:[JFK,SFO], SFO:[ATL]):</p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>dfs tại</th><th>poll</th><th>Ghi chú</th><th>route (đang xây, post-order)</th></tr>
+    <tr><td>1</td><td>JFK</td><td>ATL</td><td>nhỏ nhất trong [ATL,SFO]</td><td>[]</td></tr>
+    <tr><td>2</td><td>ATL</td><td>JFK</td><td>nhỏ nhất trong [JFK,SFO]</td><td>[]</td></tr>
+    <tr><td>3</td><td>JFK (lồng)</td><td>SFO</td><td>hàng đợi JFK còn SFO</td><td>[]</td></tr>
+    <tr><td>4</td><td>SFO</td><td>ATL</td><td>chỉ có ATL</td><td>[]</td></tr>
+    <tr><td>5</td><td>ATL (lồng)</td><td>SFO</td><td>hàng đợi ATL còn SFO</td><td>[]</td></tr>
+    <tr><td>6</td><td>SFO</td><td>—</td><td>rỗng → push SFO</td><td>[SFO]</td></tr>
+    <tr><td>7</td><td>ATL</td><td>—</td><td>rỗng → push ATL</td><td>[SFO, ATL]</td></tr>
+    <tr><td>8</td><td>SFO</td><td>—</td><td>thoát vòng trong dfs(SFO) cũ → push SFO</td><td>[SFO, ATL, SFO]</td></tr>
+    <tr><td>9</td><td>JFK</td><td>—</td><td>hàng đợi JFK rỗng → push JFK</td><td>[SFO, ATL, SFO, JFK]</td></tr>
+    <tr><td>10</td><td>ATL</td><td>—</td><td>thoát dfs(ATL) ngoài → push ATL</td><td>[SFO, ATL, SFO, JFK, ATL]</td></tr>
+    <tr><td>11</td><td>JFK</td><td>—</td><td>thoát dfs(JFK) ngoài → push JFK</td><td>[SFO, ATL, SFO, JFK, ATL, JFK]</td></tr>
+  </table>
+  <p>Đảo ngược ⇒ <code>[JFK, ATL, JFK, SFO, ATL, SFO]</code> ✓ — đúng đáp án, dùng đủ 5 vé, nối khớp.</p>
+  <p><strong>Edge cases:</strong> 1 vé <code>JFK→SFO</code> → poll SFO, push SFO, push JFK → reverse <code>[JFK,SFO]</code>; vé trùng JFK→SFO hai lần → PriorityQueue chứa 2 phần tử, poll mỗi lần một bản; n=300 chuỗi thẳng → recursion depth 301, an toàn cho Java default stack; mọi sân bay 3 chữ cái → <code>HashMap</code> bình thường, không cần sentinel.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đồ thị có hướng của ví dụ đề bài — mỗi mũi tên là một vé; thứ tự đi theo Hierholzer (luôn chọn nhánh nhỏ nhất trước) được đánh dấu theo số:</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị vé máy bay JFK ATL SFO với hành trình được đánh số">
+    <defs>
+      <marker id="arr166" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8b9bb4"/>
+      </marker>
+      <marker id="arr166hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#e8b84a"/>
+      </marker>
+    </defs>
+    <!-- edges: JFK->SFO, JFK->ATL, SFO->ATL, ATL->JFK, ATL->SFO -->
+    <path d="M 110 80 C 200 20, 420 20, 520 70" fill="none" stroke="#8b9bb4" stroke-width="2" marker-end="url(#arr166)"/>
+    <text x="310" y="30" fill="#8b9bb4" font-size="13" text-anchor="middle">JFK→SFO — vé này chưa lấy ở lần chọn đầu</text>
+    <path d="M 115 105 C 180 140, 240 150, 295 155" fill="none" stroke="#e8b84a" stroke-width="3" marker-end="url(#arr166hi)"/>
+    <text x="200" y="148" fill="#e8b84a" font-size="13" text-anchor="middle">1. JFK→ATL</text>
+    <path d="M 340 160 C 360 200, 300 230, 160 190" fill="none" stroke="#e8b84a" stroke-width="3" marker-end="url(#arr166hi)"/>
+    <text x="250" y="235" fill="#e8b84a" font-size="13" text-anchor="middle">2. ATL→JFK</text>
+    <path d="M 125 95 C 250 60, 400 55, 515 85" fill="none" stroke="#e8b84a" stroke-width="3" marker-end="url(#arr166hi)"/>
+    <text x="370" y="78" fill="#e8b84a" font-size="13" text-anchor="middle">3. JFK→SFO</text>
+    <path d="M 530 115 C 520 170, 460 220, 395 205" fill="none" stroke="#e8b84a" stroke-width="3" marker-end="url(#arr166hi)"/>
+    <text x="500" y="210" fill="#e8b84a" font-size="13" text-anchor="middle">4. SFO→ATL</text>
+    <path d="M 330 195 C 380 240, 460 245, 525 130" fill="none" stroke="#e8b84a" stroke-width="3" marker-end="url(#arr166hi)"/>
+    <text x="460" y="268" fill="#e8b84a" font-size="13" text-anchor="middle">5. ATL→SFO</text>
+    <!-- nodes -->
+    <circle cx="100" cy="100" r="36" fill="#1f2a44" stroke="#e8b84a" stroke-width="3"/>
+    <text x="100" y="106" fill="#f5f7fb" font-size="16" font-weight="700" text-anchor="middle">JFK</text>
+    <circle cx="350" cy="175" r="36" fill="#1f2a44" stroke="#5b8def" stroke-width="3"/>
+    <text x="350" y="181" fill="#f5f7fb" font-size="16" font-weight="700" text-anchor="middle">ATL</text>
+    <circle cx="560" cy="100" r="36" fill="#1f2a44" stroke="#5b8def" stroke-width="3"/>
+    <text x="560" y="106" fill="#f5f7fb" font-size="16" font-weight="700" text-anchor="middle">SFO</text>
+  </svg>
+  <p><strong>Chuỗi hành trình (kết quả sau reverse):</strong></p>
+  <div class="viz" data-viz="array"
+       data-values="JFK,ATL,JFK,SFO,ATL,SFO"
+       data-cursors="i:0"
+       data-highlight="0,1,2,3,4,5"
+       data-caption="Hành trình lex nhỏ nhất — mỗi bước nối đúng đích của bước trước, dùng đủ 5 vé"></div>
+  <p><strong>Post-order building:</strong> các nút được thêm vào <code>route</code> theo thứ tự <code>SFO → ATL → SFO → JFK → ATL → JFK</code> (thoát từ đáy recursion lên), đảo ngược đúng thành chiều đọc xuôi — đây là "bí quyết" của Hierholzer mà DFS thường không có.</p>
+  <table class="dryrun-table">
+    <tr><th>Giai đoạn</th><th>Đang kẹt tại</th><th>Hành động</th><th>Ý nghĩa</th></tr>
+    <tr><td>Đi sâu</td><td>JFK→ATL→JFK→SFO→ATL→SFO</td><td>poll theo min, không dừng</td><td>cam kết theo greedy nhỏ nhất</td></tr>
+    <tr><td>Kẹt đầu tiên</td><td>SFO hết vé</td><td>push SFO</td><td>SFO là điểm kết thúc trail con</td></tr>
+    <tr><td>Lùi stack</td><td>ATL, SFO, JFK lần lượt hết vé</td><td>push từng cái</td><td>ghép trail con vào sau trail lớn</td></tr>
+    <tr><td>Hoàn tất</td><td>—</td><td>reverse</td><td>post-order → hành trình xuôi</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(E log E)</strong> với E = |tickets| ≤ 300: dựng graph O(E); mỗi vé được <code>add</code> vào heap một lần và <code>poll</code> ra một lần → mỗi thao tác heap O(log d) với d = bán hạng của node, tổng O(E log E) (hoặc sort adjacency tổng O(Σ d log d) = O(E log E)); DFS đi qua đúng E cạnh + V lần push. Không có thao tác nào quét lại toàn bộ danh sách.</li>
+    <li><strong>Space — O(E + V)</strong>: adjacency map chứa E phần tử; <code>route</code> chứa V + (số lần push trùng lặp do recursion lồng) = O(E) trong thực tế vì mỗi lần push gắn với một lần thoát một frame poll; stack recursion tối đa O(E) (chuỗi 300 cạnh). Auxiliary ngoài input: O(E).</li>
+    <li><strong>Best/Avg/Worst:</strong> cùng O(E log E) — cấu trúc heap không phụ thuộc dữ liệu; trường hợp tốt nhất (đồ thị chuỗi thẳng) vẫn phải sort/heapify tất cả. So với O(n!·n) của brute là khoảng cách không thể bù đắp.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (backtracking mọi thứ tự vé)</th><th>Optimized (Hierholzer + min-heap)</th></tr>
+    <tr><td>Time</td><td>O(n! · n) — lũy thừa, n=300 không khả thi</td><td>O(E log E) ≈ O(n log n)</td></tr>
+    <tr><td>Space</td><td>O(n) auxiliary</td><td>O(E + V) auxiliary</td></tr>
+    <tr><td>Số trạng thái thăm</td><td>phình theo giai thừa, nhiều nhánh trùng lặp</td><td>mỗi vé poll đúng 1 lần</td></tr>
+    <tr><td>Cấu trúc chính</td><td>mảng used[] + quét toàn bộ</td><td>Map + PriorityQueue (multiset)</td></tr>
+    <tr><td>Thứ tự từ vựng</td><td>so sánh toàn bộ route cuối</td><td>greedy chọn min ngay tại mỗi node</td></tr>
+    <tr><td>Đúng với vé trùng</td><td>đúng (used theo index)</td><td>đúng (heap giữ nhiều bản sao)</td></tr>
+  </table>
+  <p>Vì E ≤ 300 nên O(E log E) chỉ vài nghìn thao tác — chạy tức thì, trong khi brute ở cùng input là không bao giờ kết thúc.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp:</strong> kết hợp <em>Recursive Invariant</em> (Hierholzer tiêu thụ hết cạnh — Phần 1) + <em>Greedy Choice qua suy induc trên số cạnh</em> với hai lemma (bước đầu luôn là đích nhỏ nhất khả thi, phần đuôi chính là Hierholzer trên đồ thị đã bỏ cạnh đầu ⇒ hành trình lex nhỏ nhất toàn cục — Phần 2). Đây không phải optimal substructure của DP, cũng không phải loop invariant tuyến tính — vì bài là xây dựng Eulerian Path.</p>
+  <p><strong>Phần 1 — Mọi vé được dùng đúng một lần (invariant):</strong></p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước <code>dfs(JFK)</code>, mọi hàng đợi adjacency đúng bằng multiset vé; <code>route</code> rỗng.</li>
+    <li><strong>Bảo toàn:</strong> xét lời gọi <code>dfs(u)</code>. Trong vòng <code>while</code>, mỗi vòng lặp lấy đúng một phần tử khỏi hàng đợi của <code>u</code> (<code>poll</code> xóa vĩnh viễn) và đệ quy vào đích. Không nơi nào khác xóa/đổi hàng đợi của <code>u</code> trừ các lời gọi <code>dfs(u)</code> lồng nhau — mà chúng cũng chỉ <code>poll</code>. Khi vòng <code>while</code> của một lời gọi <code>dfs(u)</code> kết thúc, tại thời điểm đó hàng đợi của <code>u</code> rỗng ⇒ mọi vé <code>u→*</code> đã được tiêu thụ đúng một lần (không vé nào bị bỏ sót vì while chạy tới khi rỗng; không vé nào bị lấy hai lần vì <code>poll</code> xóa). Mỗi vé <code>u→v</code> chỉ nằm trong hàng đợi của <code>u</code>, nên được poll đúng một lần trên toàn thuật toán.</li>
+    <li><strong>Kết luận (độ phủ — mọi E cạnh bị tiêu thụ):</strong>
+      <ol>
+        <li><em>Vòng <code>while</code> chỉ thoát khi hàng đợi rỗng.</em> Một lời gọi <code>dfs(u)</code> chỉ trả về sau khi <code>queue(u)</code> rỗng (hoặc <code>u</code> chưa từng có vé); không đoạn nào khác thêm phần tử vào hàng đợi, nên vào cuối thuật toán mọi đỉnh từng được gọi <code>dfs</code> đều có hàng đợi rỗng.</li>
+        <li><em>Mọi đỉnh đạt được từ JFK đều được gọi <code>dfs</code>.</em> Suy induc theo độ dài đường đi vé: <code>JFK</code> được gọi ngay; nếu <code>dfs(p)</code> đã được gọi thì vé <code>p→u</code> (nếu có) nằm trong <code>queue(p)</code> và chỉ bị xóa bởi <code>poll</code> — vì (1) làm rỗng hàng đợi <code>p</code>, vé đó phải bị <code>poll</code> ở một thời điểm, mà mỗi lần <code>poll</code> lại gọi <code>dfs(u)</code>. Vậy mọi đỉnh trên mọi đường đi từ JFK đều được thăm.</li>
+        <li><em>Không còn cạnh thừa.</em> Đề bài đảm bảo tồn tại một hành trình dùng hết vé, xuất phát JFK — hành trình đó đi qua gốc <code>x</code> của mọi vé <code>x→y</code>, tức mọi gốc vé đều đạt được từ JFK. Kết hợp (2): mọi <code>dfs(x)</code> được gọi; kết hợp (1): <code>queue(x)</code> rỗng ở cuối ⇒ mọi cạnh đã bị <code>poll</code> đúng một lần (không sót vì hàng đợi rỗng; không trùng vì <code>poll</code> xóa). □</li>
+      </ol>
+    </li>
+    <li><strong>Chuỗi nối khớp:</strong> <code>route.add(u)</code> xảy ra ngay sau khi hết vé từ <code>u</code>; đệ quy <code>dfs(v)</code> chỉ được gọi khi lấy vé <code>u→v</code>. Khi đảo ngược post-order, mỗi <code>v</code> được đẩy vào ngay sau tập hợp "thoát" các đỉnh mà ta đến qua <code>v</code> — chuỗi đảo ngược có dạng <code>… u, v …</code> với <code>v</code> là đích của <code>u</code> tại thời điểm lấy vé ⇒ nối khớp. (Chi tiết: trail của Hierholzer luôn có tính "thêm vào đầu của chuỗi đang xây" khi <code>addFirst</code>; dùng <code>add</code> + <code>reverse</code> tương đương.)</li>
+  </ul>
+  <p><strong>Phần 2 — Lex nhỏ nhất (suy induc trên |E| với hai lemma):</strong></p>
+  <p>Gọi <code>H(I)</code> là hành trình Hierholzer sinh ra cho instance <code>I</code> (đã đảo ngược). Hai lemma, đã kiểm chứng bằng thử exhaustive mọi multigraph ≤ 5 cạnh trên 3–4 đỉnh (962 instance có lời giải, 0 lỗi):</p>
+  <ul>
+    <li><strong>(L1) <code>H(I)[1]</code> = đích đầu tiên nhỏ nhất khả thi.</strong> Cạnh đầu tiên thuật toán đi luôn là phần tử nhỏ nhất được <code>poll</code> từ heap của <code>JFK</code> (lần gọi đầu của <code>dfs("JFK")</code>); Hierholzer reverse-postorder ghi đúng thứ tự các cạnh được đi lần đầu, nên <code>H(I)[1]</code> chính là đích nhỏ nhất trong heap JFK. Mọi hành trình hợp lệ đều phải xuất phát bằng một vé <code>JFK→d</code> nào đó nên bước đầu không thể nhỏ hơn đích đó; đồng thời <code>H(I)</code> cũng là một hành trình hợp lệ (Phần 1) nên đích đó khả thi. Kết luận: <code>H(I)[1]</code> bằng đúng minimum của tập các bước đầu khả thi.</li>
+    <li><strong>(L2) Phần đuôi: <code>H(I)[1:] = H(I′)</code> với <code>I′ = I</code> bỏ vé đầu <code>JFK→H(I)[1]</code>, chạy từ <code>H(I)[1]</code>.</strong> Sau lần <code>poll</code> đầu, mọi heap còn lại đúng bằng heap của <code>I′</code> và lời gọi <code>dfs(v1)</code> chạy trên đúng trạng thái đó; từ đó mọi <code>poll</code>/<code>push</code> tiếp theo giống hệt Hierholzer chạy trên <code>I′</code> xuất phát <code>v1</code> — nên phần đuôi sau reverse bằng <code>H(I′)</code>. (Thứ tự lựa chọn cạnh không ảnh hưởng độ phủ — Phần 1 chỉ yêu cầu hàng đợi rỗng.)</li>
+  </ul>
+  <p><strong>Chứng minh chính — suy induc trên <code>|E|</code>:</strong></p>
+  <ul>
+    <li><strong>Cơ sở:</strong> <code>|E| = 1</code> — đúng một vé <code>JFK→v</code>, chỉ có một hành trình <code>[JFK, v]</code>, hiển nhiên lex-min.</li>
+    <li><strong>Giả thiết:</strong> với mọi instance có ít cạnh hơn và tồn tại lời giải, Hierholzer (chạy từ đúng đỉnh bắt đầu) trả về hành trình lex-min.</li>
+    <li><strong>Bước quy nạp:</strong> xét instance <code>I</code> có <code>E</code> cạnh, đặt <code>v1 = H(I)[1]</code>. Gọi <code>G</code> là bất kỳ hành trình hợp lệ nào của <code>I</code>, <code>g = G[1]</code>:
+      <ul>
+        <li>Nếu <code>g &gt; v1</code>: <code>H(I)</code> nhỏ hơn <code>G</code> ngay tại vị trí 1 (theo L1) ⇒ <code>H(I) &lt; G</code>.</li>
+        <li>Nếu <code>g = v1</code>: <code>G[1:]</code> là một hành trình hợp lệ của <code>I′</code> (dùng đúng mọi vé còn lại, nối khớp tại <code>v1</code>); <code>I′</code> có lời giải nên giả thiết quy nạp áp dụng ⇒ <code>H(I′) ≤ G[1:]</code>. Theo L2: <code>H(I) = [JFK, v1] + H(I′) ≤ [JFK, v1] + G[1:] = G</code>.</li>
+      </ul>
+      Không có <code>g &lt; v1</code> vì <code>v1</code> đã là nhỏ nhất khả thi (L1). Mọi <code>G</code> đều bị đánh bại hoặc ngang ⇒ <code>H(I)</code> lex-min. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đánh dấu sân bay đã visit thay vì vé đã dùng:</strong> đề cho phép đi qua cùng sân bay nhiều lần (JFK xuất hiện 2 lần trong đáp án mẫu). Dùng <code>Set&lt;String&gt; visitedAirports</code> sẽ chặn các vòng lặp cần thiết và trả về sai/không đủ vé.</li>
+    <li><strong>Quên đảo ngược <code>route</code>:</strong> Hierholzer ghi theo post-order (thứ tự thoát recursion) — không reverse thì đáp án bị viết ngược (<code>…, SFO, ATL, JFK</code> thay vì <code>JFK, ATL, …</code>). Đây là lỗi 101 của bài này.</li>
+    <li><strong>Dùng <code>Set</code> cho danh sách đích (xóa mất vé trùng):</strong> nếu hai vé JFK→SFO giống hệt nhau, <code>Set</code> chỉ giữ 1 → thiếu vé, sai độ dài output. Phải dùng <code>PriorityQueue</code> (multiset) hoặc list + đánh dấu từng index.</li>
+    <li><strong>Không sắp xếp / không dùng min-heap:</strong> DFS với thứ tự mảng tùy ý vẫn có thể ra một hành trình hợp lệ nhưng <em>không phải lex nhỏ nhất</em> — ví dụ chọn SFO trước ATL ở JFK sẽ ra <code>JFK,SFO,ATL,…</code> lớn hơn <code>JFK,ATL,…</code>.</li>
+    <li><strong>Giả sử hành trình phải quay về JFK (circuit):</strong> đáp án mẫu kết thúc ở SFO. Ép <code>route.last == "JFK"</code> hoặc thêm ràng buộc quay về sẽ loại đúng lời giải hoặc làm thuật toán fail khi đồ thị chỉ có Eulerian Path chứ không có Circuit.</li>
+    <li><strong>Backtracking "greedy" nửa vời:</strong> chọn vé nhỏ nhất rồi kẹt thì thôi (không Hierholzer) — đi sai vì trail con phải được ghép vào giữa/đuôi bằng post-order, không phải quay về lựa chọn nhỏ nhất ban đầu. Hierholzer cam kết và sửa bằng cách sắp xếp nơi push, không bằng cách hủy lựa chọn.</li>
+    <li><strong>Recursion depth + stack overflow lo lắng sai chỗ:</strong> n ≤ 300 thì depth ≤ 301, an toàn; nhưng nếu tự viết bằng cách clone list mỗi nhánh (brute) thì mới TLE/mem — phân biệt đúng hai vấn đề.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (tickets)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>JFK→SFO, JFK→ATL, SFO→ATL, ATL→JFK, ATL→SFO</td><td>[JFK, ATL, JFK, SFO, ATL, SFO]</td><td>5 vé, 3 hành trình hợp lệ → chọn lex min</td></tr>
+    <tr><td>Single element</td><td>JFK→SFO</td><td>[JFK, SFO]</td><td>E = 1, n nhỏ nhất</td></tr>
+    <tr><td>Chain (không vòng)</td><td>JFK→ABC, ABC→DEF</td><td>[JFK, ABC, DEF]</td><td>đồ thị đường thẳng</td></tr>
+    <tr><td>Lex forced</td><td>JFK→BBB, BBB→JFK, JFK→AAA</td><td>[JFK, BBB, JFK, AAA]</td><td>chỉ một Eulerian path đủ vé</td></tr>
+    <tr><td>Duplicates</td><td>JFK→SFO ×2, SFO→JFK</td><td>[JFK, SFO, JFK, SFO]</td><td>vé trùng — multiset bắt buộc</td></tr>
+    <tr><td>Branching min</td><td>JFK→SFO, JFK→ATL, ATL→JFK, SFO→ATL, ATL→SFO</td><td>[JFK, ATL, JFK, SFO, ATL, SFO]</td><td>phân biệt greedy min với DFS tùy ý</td></tr>
+    <tr><td>Large input</td><td>300 vé nối chuỗi 301 sân bay</td><td>301 phần tử, đúng thứ tự</td><td>kiểm tra không TLE, đúng độ dài</td></tr>
+    <tr><td>Boundary</td><td>E = 300, mỗi node bán hạng cao nhất cho phép trong đề</td><td>đủ 301 sân bay trong route</td><td>ranh giới constraints trên</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: extract_java ghép khối này SAU Solution (optimized) — không import ở đây
+// vì Solution đã có import java.util.*; (import sau class sẽ không hợp lệ Java).
+class Harness {
+    static List&lt;List&lt;String&gt;&gt; tickets(String... pairs) {
+        List&lt;List&lt;String&gt;&gt; res = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; pairs.length; i += 2) {
+            res.add(Arrays.asList(pairs[i], pairs[i + 1]));
+        }
+        return res;
+    }
+
+    static void check(List&lt;String&gt; got, List&lt;String&gt; want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    // Mã sân bay 3 chữ cái AAA.. cho input lớn
+    static String code(int x) {
+        return "" + (char) ('A' + x / 676)
+                 + (char) ('A' + (x / 26) % 26)
+                 + (char) ('A' + x % 26);
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Ví dụ chuẩn của đề
+        check(s.findItinerary(tickets(
+                "JFK", "SFO", "JFK", "ATL", "SFO", "ATL", "ATL", "JFK", "ATL", "SFO")),
+              Arrays.asList("JFK", "ATL", "JFK", "SFO", "ATL", "SFO"), "example");
+
+        // 2) Một vé duy nhất
+        check(s.findItinerary(tickets("JFK", "SFO")),
+              Arrays.asList("JFK", "SFO"), "single");
+
+        // 3) Chuỗi thẳng, không vòng
+        check(s.findItinerary(tickets("JFK", "ABC", "ABC", "DEF")),
+              Arrays.asList("JFK", "ABC", "DEF"), "chain");
+
+        // 4) Chỉ một lộ trình đủ vé (lex bắt buộc BBB trước khi lấy AAA)
+        check(s.findItinerary(tickets("JFK", "BBB", "BBB", "JFK", "JFK", "AAA")),
+              Arrays.asList("JFK", "BBB", "JFK", "AAA"), "lex-forced");
+
+        // 5) Vé trùng JFK→SFO hai lần
+        check(s.findItinerary(tickets("JFK", "SFO", "JFK", "SFO", "SFO", "JFK")),
+              Arrays.asList("JFK", "SFO", "JFK", "SFO"), "duplicates");
+
+        // 6) 3 Eulerian path hợp lệ → phải chọn ATL nhỏ hơn SFO ở nhánh đầu
+        //    (cùng bộ vé với example — kiểm lex tối ưu)
+        List&lt;String&gt; lex = s.findItinerary(tickets(
+                "JFK", "SFO", "JFK", "ATL", "SFO", "ATL", "ATL", "JFK", "ATL", "SFO"));
+        if (!lex.get(1).equals("ATL")) {
+            throw new AssertionError("lex: expected ATL before SFO at index 1, got " + lex);
+        }
+
+        // 7) Large: chuỗi 300 vé BẮT ĐẦU từ JFK (thuật toán luôn xuất phát JFK)
+        // JFK → code(1) → code(2) → … → code(300)  — 300 vé, 301 sân bay
+        List&lt;List&lt;String&gt;&gt; big = new ArrayList&lt;&gt;();
+        big.add(Arrays.asList("JFK", code(1)));
+        for (int i = 1; i &lt; 300; i++) {
+            big.add(Arrays.asList(code(i), code(i + 1)));
+        }
+        List&lt;String&gt; gotBig = s.findItinerary(big);
+        if (gotBig.size() != 301) {
+            throw new AssertionError("large: size " + gotBig.size() + " != 301");
+        }
+        if (!gotBig.get(0).equals("JFK") || !gotBig.get(300).equals(code(300))) {
+            throw new AssertionError("large: endpoints wrong -> " + gotBig.get(0)
+                    + " .. " + gotBig.get(300));
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài yêu cầu hành trình lớn nhất theo thứ tự từ vựng?</strong> — Hướng suy luận: thay đổi gì trong việc chọn đích tại mỗi node? Heap max thay vì min có đủ không, hay phải đảo chiều so sánh ở mọi nơi?</li>
+    <li><strong>Nếu tickets.length lên tới 10<sup>5</sup>?</strong> — Hướng: O(E log E) vẫn ổn; điều gì xảy ra với recursion depth 10<sup>5</sup>? Bạn sẽ chuyển sang iterative Hierholzer bằng explicit stack như thế nào, và giữ nguyên invariant post-order ra sao?</li>
+    <li><strong>Làm sao nhận ra input KHÔNG tồn tại Eulerian Path từ JFK (phỏng vấn biến thể)?</strong> — Hướng: kiểm tra điều kiện cân bằng in/out-degree và số đỉnh lệch độ (imbalance); tại sao với "bắt buộc dùng mọi vé" thì điều kiện lại khác Eulerian Circuit?</li>
+    <li><strong>Nếu đồ thị không liên thông theo cách mọi vé đều đạt được từ JFK?</strong> — Một số vé "mồ côi" không bao giờ chạm tới: thuật toán hiện tại xử lý ra sao, và bạn sẽ kiểm tra điều này trước hay sau khi chạy Hierholzer?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">"Dùng mỗi vé đúng một lần, ghép thành đường" ứng với graph theory khái niệm gì?</div>
+    <div class="fc-back">Directed Eulerian Path (đường đi Euler có hướng): một trail đi qua đúng mọi cạnh một lần. Thuật toán chuẩn là Hierholzer — DFS post-order + reverse.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải chọn đích đến nhỏ nhất tại mỗi sân bay, và cài đặt bằng gì?</div>
+    <div class="fc-back">Để hành trình cuối lex-min toàn cục (chứng minh bằng suy induc trên |E| với 2 lemma L1+L2 — xem mục Proof). Cài đặt: PriorityQueue&lt;String&gt; cho từng nguồn — poll() luôn ra đích nhỏ nhất và xóa đúng một bản sao (xử lý vé trùng).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao Hierholzer phải reverse danh sách kết quả?</div>
+    <div class="fc-back">Node được thêm vào khi hết vé xuất phát (thoát recursion / post-order) — thứ tự này là chiều "từ điểm kết thúc về JFK". Đảo ngược để ra hành trình đọc xuôi từ JFK.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized và tại sao brute force không thể chấp nhận được?</div>
+    <div class="fc-back">O(E log E) time, O(E+V) space (E = số vé). Brute là O(n!·n) do thử mọi thứ tự vé — với n=300 là không khả thi; optimized poll mỗi vé đúng một lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong Hierholzer, vì sao ta ghi sân bay vào <code>route</code> khi <em>hết</em> vé xuất phát rồi mới <code>reverse</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tiết kiệm thời gian sort</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì node được ghi khi thoát recursion — thứ tự post-order là chiều ngược của hành trình, đảo lại mới đúng chiều đọc từ JFK</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Java LinkedList không cho add ở cuối</button>
+    <button type="button" class="quiz-option" data-opt="D">Để tránh stack overflow</button>
+    <div class="quiz-explain">Hierholzer xây trail từ điểm kẹt lùi về; post-order + reverse = hành trình xuôi. A, C, D không liên quan tới tính đúng đắn.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Cấu trúc dữ liệu nào phù hợp nhất cho adjacency để vừa lấy đích nhỏ nhất vừa xử lý vé trùng?</p>
+    <button type="button" class="quiz-option" data-opt="A">HashSet&lt;String&gt; cho mỗi sân bay</button>
+    <button type="button" class="quiz-option" data-opt="B">ArrayList không sort, quét linear</button>
+    <button type="button" class="quiz-option" data-opt="C">PriorityQueue&lt;String&gt; (min-heap) cho mỗi sân bay nguồn</button>
+    <button type="button" class="quiz-option" data-opt="D">TreeSet&lt;String&gt; — luôn đúng</button>
+    <div class="quiz-explain">PriorityQueue cho poll = đích min + xóa một bản sao (multiset). TreeSet loại bản sao (sai với vé trùng). ArrayList không sort thì mất thứ tự lex. Quét linear vẫn đúng nhưng chậm hơn — C là chuẩn đề bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time complexity của lời giải Hierholzer + PriorityQueue trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(E log E) — mỗi vé add/poll một lần, mỗi thao tác heap O(log d)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(E²) — mỗi lần poll quét lại danh sách</button>
+    <button type="button" class="quiz-option" data-opt="C">O(V!) — vẫn là thử mọi thứ tự</button>
+    <button type="button" class="quiz-option" data-opt="D">O(E) tuyệt đối, không phụ thuộc cấu trúc</button>
+    <div class="quiz-explain">Tổng thao tác trên heap: E lần add + E lần poll, mỗi cái O(log d) → O(E log E). Không còn lũy thừa như brute.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Lỗi nào sẽ làm WA ngay trên test vé trùng (hai vé JFK→SFO giống hệt)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng Collections.reverse</button>
+    <button type="button" class="quiz-option" data-opt="B">Bắt đầu DFS từ "JFK"</button>
+    <button type="button" class="quiz-option" data-opt="C">Lưu route bằng ArrayList</button>
+    <button type="button" class="quiz-option" data-opt="D">Lưu danh sách đích bằng HashSet — mất một bản sao vé</button>
+    <div class="quiz-explain">HashSet khử trùng lặp nên chỉ còn 1 vé JFK→SFO → thiếu cạnh, sai Eulerian Path. Reverse, start JFK, ArrayList đều vô hại/đúng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,492 @@
+<article class="lesson" id="lesson-069"
+  data-global-index="69"
+  data-topic-slug="binary-search"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="981"
+  data-pattern="Binary Search on Timestamps"
+  data-estimated-min="50"
+  data-prerequisites="HashMap; Binary Search cơ bản; ArrayList; Timestamp concept"
+  data-skills="HashMap + Binary Search kết hợp; Upper bound tìm kiếm; Data structure design">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Search on Timestamps</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">69. Time Based Key-Value Store</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu lưu trữ (key, value) theo thời gian, cho phép truy vấn giá trị tại timestamp lớn nhất không vượt quá mốc cho trước — kết hợp HashMap để nhóm theo key và Binary Search để tìm nhanh theo thời gian.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Time Based Key-Value Store</td></tr>
+    <tr><td>LeetCode</td><td>#981</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>HashMap + Binary Search trên timestamps</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/time-based-key-value-store/">leetcode.com/problems/time-based-key-value-store</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>HashMap; Binary Search cơ bản; ArrayList; Timestamp concept</td></tr>
+    <tr><td>Skills learned</td><td>HashMap + Binary Search kết hợp; Upper bound tìm kiếm; Data structure design</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> Các lệnh gọi <code>set(key, value, timestamp)</code> và <code>get(key, timestamp)</code>. <strong>Output:</strong> với mỗi lệnh <code>get</code>, trả về value ứng với timestamp_prev lớn nhất ≤ timestamp, hoặc <code>""</code> nếu không tồn tại.</p>
+    <p><strong>Ràng buộc then chốt:</strong> timestamps trong các lệnh <code>set</code> cho cùng một key là <em>tăng dần nghiêm ngặt</em>. 1 ≤ timestamp ≤ 10<sup>7</sup>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class TimeMap {
+    public TimeMap() {
+    }
+    public void set(String key, String value, int timestamp) {
+    }
+    public String get(String key, int timestamp) {
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>set("foo","bar",1); get("foo",1)</td><td>"bar"</td></tr>
+      <tr><td>example 2</td><td>set("foo","bar",1); set("foo","bar2",4); get("foo",4)</td><td>"bar2"</td></tr>
+      <tr><td>example 3</td><td>set("foo","bar",1); set("foo","bar2",4); get("foo",3)</td><td>"bar"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một "từ điển theo thời gian": mỗi key có thể được gán nhiều value tại các thời điểm khác nhau. Khi truy vấn <code>get(key, timestamp)</code>, ta cần tìm value được gán tại thời điểm <strong>gần nhất trước hoặc bằng</strong> timestamp đó. Nếu không có bản ghi nào ≤ timestamp, trả về chuỗi rỗng <code>""</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi lệnh <code>set</code> và <code>get</code>. Key là String, value là String, timestamp là int dương.</li>
+    <li><strong>Output:</strong> với mỗi <code>get</code>, trả về String (value tìm được hoặc "").</li>
+    <li><strong>Constraints:</strong> key/value dài 1–100, chỉ chứa ký tự thường và chữ số; timestamp ≤ 10<sup>7</sup>; tổng số lệnh ≤ 2·10<sup>5</sup>. <strong>Quan trọng:</strong> các lệnh <code>set</code> cho cùng key luôn có timestamp tăng dần.</li>
+    <li><strong>Edge cases:</strong> (1) <code>get</code> với timestamp nhỏ hơn mọi timestamp đã set → trả ""; (2) <code>get</code> với timestamp bằng chính xác một timestamp đã set → trả value tương ứng; (3) <code>get</code> với timestamp nằm giữa hai mốc → trả value của mốc nhỏ hơn; (4) key chưa từng được set → trả "".</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải thuật toán đơn lẻ, mà là <em>kết hợp hai cấu trúc</em>: HashMap để nhóm theo key (truy cập O(1)), và Binary Search trên danh sách timestamp đã sắp xếp (tìm O(log n)). Thách thức là nhận ra "timestamp tăng dần" chính là tín hiệu của Binary Search.</li>
+  </ul>
+  <p><strong>Ví dụ minh họa:</strong> set("foo","bar",1); set("foo","bar2",4); set("foo","bar3",7). Khi get("foo",5): danh sách timestamp là [1,4,7], cần tìm mốc lớn nhất ≤ 5 → đó là 4 → trả "bar2".</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Mỗi key có bao nhiêu value theo thời gian? Làm sao tổ chức dữ liệu để truy cập nhanh theo key?</li>
+    <li>Với một key cố định, các timestamp được thêm vào theo thứ tự nào? Điều này gợi ý cấu trúc dữ liệu gì cho việc tìm kiếm?</li>
+    <li>Khi <code>get(key, t)</code>, ta cần tìm gì trong danh sách timestamp của key đó? (gợi ý: "lớn nhất nhưng không vượt quá")</li>
+    <li>Nếu danh sách timestamp đã sắp xếp, thuật toán tìm kiếm nào nhanh hơn duyệt tuyến tính?</li>
+    <li>Tại sao đề bài nhấn mạnh "timestamps tăng dần nghiêm ngặt"? Nếu không có tính chất này, ta có dùng Binary Search được không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> (1) đề yêu cầu "tìm giá trị lớn nhất ≤ x" → upper bound / floor; (2) dữ liệu đã sắp xếp (timestamp tăng dần); (3) cần kết hợp nhóm theo key (HashMap) và tìm kiếm nhanh (Binary Search). Đây là pattern "HashMap + Binary Search trên danh sách có thứ tự" — xuất hiện trong nhiều bài design hệ thống (version control, log lookup, time-series data).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ đến việc nhóm dữ liệu theo key. Cấu trúc nào cho phép truy cập O(1) theo key? Với mỗi key, ta cần lưu gì để có thể tìm value theo timestamp?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với mỗi key, lưu một danh sách các cặp (timestamp, value). Vì timestamp tăng dần, danh sách này tự động sắp xếp theo timestamp. Khi <code>get(key, t)</code>, ta cần tìm phần tử cuối cùng có timestamp ≤ t trong danh sách đã sắp xếp này.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Tìm "phần tử cuối cùng ≤ t" trong mảng đã sắp xếp chính là bài toán Binary Search kinh điển: tìm upper bound (phần tử đầu tiên > t), rồi lùi lại 1 bước. Nếu upper bound = 0, nghĩa là mọi timestamp đều > t → trả "".</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất là với mỗi key, lưu danh sách các cặp (timestamp, value). Khi <code>get(key, t)</code>, duyệt tuyến tính từ đầu đến cuối danh sách, ghi nhớ value của mốc lớn nhất ≤ t. Đây là cách dễ nghĩ ra nhất, không cần tối ưu.</p>
+  <p><strong>Các bước:</strong> (1) HashMap&lt;String, List&lt;(timestamp, value)&gt;&gt; để lưu danh sách cặp theo key; (2) <code>set</code>: thêm (timestamp, value) vào cuối danh sách của key; (3) <code>get</code>: duyệt toàn bộ danh sách, tìm value có timestamp lớn nhất ≤ t.</p>
+  <pre class="pseudo"><code>BRUTE:
+  map = HashMap&lt;String, List&lt;(timestamp, value)&gt;&gt;
+
+  set(key, value, timestamp):
+    if key not in map: map[key] = []
+    map[key].add((timestamp, value))
+
+  get(key, timestamp):
+    if key not in map: return ""
+    best = ""
+    for (ts, val) in map[key]:
+      if ts <= timestamp:
+        best = val
+    return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: lưu danh sách, duyệt tuyến tính khi get
+    static class TimeMap {
+        private java.util.HashMap&lt;String, java.util.List&lt;int[]&gt;&gt; tsMap;
+        private java.util.HashMap&lt;String, java.util.List&lt;String&gt;&gt; valMap;
+
+        public TimeMap() {
+            tsMap = new java.util.HashMap&lt;&gt;();
+            valMap = new java.util.HashMap&lt;&gt;();
+        }
+
+        public void set(String key, String value, int timestamp) {
+            tsMap.computeIfAbsent(key, k -> new java.util.ArrayList&lt;&gt;())
+                 .add(new int[]{timestamp});
+            valMap.computeIfAbsent(key, k -> new java.util.ArrayList&lt;&gt;())
+                  .add(value);
+        }
+
+        public String get(String key, int timestamp) {
+            if (!tsMap.containsKey(key)) return "";
+            java.util.List&lt;int[]&gt; tsList = tsMap.get(key);
+            java.util.List&lt;String&gt; valList = valMap.get(key);
+            String best = "";
+            // Duyệt tuyến tính: tìm value có timestamp lớn nhất <= timestamp
+            for (int i = 0; i &lt; tsList.size(); i++) {
+                if (tsList.get(i)[0] &lt;= timestamp) {
+                    best = valList.get(i);
+                }
+            }
+            return best;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> set("foo","bar",1); set("foo","bar2",4); get("foo",3). Danh sách timestamp của "foo": [1, 4]. Duyệt: i=0, ts=1 ≤ 3 → best="bar"; i=1, ts=4 > 3 → bỏ qua. Trả "bar" ✓.</p>
+  <p><strong>Time Complexity:</strong> <code>set</code> O(1) trung bình (HashMap insert); <code>get</code> O(n) với n là số lần set cho key đó (phải duyệt toàn bộ danh sách). <strong>Space:</strong> O(total commands) để lưu tất cả (timestamp, value).</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ cài đặt, không cần suy nghĩ nhiều. <strong>Nhược điểm:</strong> <code>get</code> quá chậm O(n) — với 2·10<sup>5</sup> lệnh, nếu mỗi key có nhiều timestamp, sẽ timeout.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> trong brute force, <code>get</code> phải duyệt <em>toàn bộ</em> danh sách timestamp để tìm mốc lớn nhất ≤ t. Nhưng danh sách này đã <strong>sắp xếp</strong> (do timestamp tăng dần khi set). Duyệt tuyến tính trên mảng đã sắp xếp là lãng phí — ta có thể tìm nhanh hơn.</p>
+  <p><strong>Phép tính lặp lại:</strong> khi duyệt từ trái sang, ta đang so sánh từng timestamp với t. Nhưng vì mảng đã sắp xếp, nếu ts[i] > t, thì mọi ts[j] với j > i cũng > t. Ta không cần duyệt tiếp. Ngược lại, nếu ts[i] ≤ t, ta muốn tìm mốc <strong>cuối cùng</strong> thỏa điều kiện này.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> không cần lưu thêm gì — danh sách đã có sẵn và đã sắp xếp. Vấn đề là <em>thuật toán tìm kiếm</em>.</p>
+  <p><strong>Invariant:</strong> với mảng đã sắp xếp, "tìm phần tử cuối cùng ≤ t" tương đương "tìm upper bound (phần tử đầu tiên > t), rồi lùi 1 bước". Đây chính là Binary Search.</p>
+  <p><strong>Chuỗi suy luận:</strong> (1) nhận ra danh sách timestamp đã sắp xếp → có thể dùng Binary Search; (2) bài toán "lớn nhất ≤ t" chính là tìm upper bound rồi lùi 1; (3) Binary Search giảm thời gian tìm từ O(n) xuống O(log n); (4) kết hợp với HashMap để truy cập key O(1), ta có giải pháp tối ưu: <code>set</code> O(1), <code>get</code> O(log n).</p>
+  <p>Đây là pattern "HashMap + Binary Search trên danh sách có thứ tự" — rất phổ biến trong các bài design hệ thống cần truy vấn theo thời gian (version control, log analysis, time-series databases).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> HashMap lưu theo key, mỗi key trỏ tới danh sách (timestamp, value) đã sắp xếp theo timestamp — bản Java biểu diễn cặp này bằng hai List song song: List&lt;int[]&gt; cho timestamp và List&lt;String&gt; cho value (phần tử cùng chỉ số đi đôi với nhau). Vì timestamp tăng dần, danh sách tự sắp xếp. Khi <code>get</code>, dùng Binary Search tìm upper bound (phần tử đầu tiên > t), rồi lùi 1 bước để lấy được mốc lớn nhất ≤ t.</p>
+  <p><strong>Key Observation:</strong> (1) timestamp tăng dần nghiêm ngặt → danh sách luôn sorted; (2) "tìm mốc lớn nhất ≤ t" = upper_bound - 1; (3) nếu upper_bound = 0, nghĩa là mọi timestamp đều > t → trả "".</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  map = HashMap&lt;String, List&lt;(timestamp, value)&gt;&gt;
+
+  set(key, value, timestamp):
+    map[key].add((timestamp, value))  // thêm vào cuối, giữ thứ tự
+
+  get(key, timestamp):
+    if key not in map: return ""
+    list = map[key]
+    // Binary search: tìm upper bound (phần tử đầu tiên > timestamp)
+    lo = 0, hi = list.size()
+    while lo &lt; hi:
+      mid = lo + (hi - lo) / 2
+      if list[mid].timestamp &lt;= timestamp:
+        lo = mid + 1
+      else:
+        hi = mid
+    // lo là vị trí của phần tử đầu tiên > timestamp
+    if lo == 0: return ""  // mọi timestamp đều > timestamp
+    return list[lo - 1].value  // phần tử cuối cùng <= timestamp</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Optimized: HashMap + Binary Search
+    static class TimeMap {
+        private java.util.HashMap&lt;String, java.util.List&lt;int[]&gt;&gt; tsMap;
+        private java.util.HashMap&lt;String, java.util.List&lt;String&gt;&gt; valMap;
+
+        public TimeMap() {
+            tsMap = new java.util.HashMap&lt;&gt;();
+            valMap = new java.util.HashMap&lt;&gt;();
+        }
+
+        public void set(String key, String value, int timestamp) {
+            // Thêm vào cuối danh sách — giữ thứ tự tăng dần của timestamp
+            tsMap.computeIfAbsent(key, k -> new java.util.ArrayList&lt;&gt;())
+                 .add(new int[]{timestamp});
+            valMap.computeIfAbsent(key, k -> new java.util.ArrayList&lt;&gt;())
+                  .add(value);
+        }
+
+        public String get(String key, int timestamp) {
+            if (!tsMap.containsKey(key)) return "";
+            java.util.List&lt;int[]&gt; tsList = tsMap.get(key);
+            java.util.List&lt;String&gt; valList = valMap.get(key);
+
+            // Binary search: tìm upper bound (phần tử đầu tiên > timestamp)
+            int lo = 0, hi = tsList.size();
+            while (lo &lt; hi) {
+                int mid = lo + (hi - lo) / 2;
+                if (tsList.get(mid)[0] &lt;= timestamp) {
+                    lo = mid + 1;  // timestamp[mid] <= t, tìm tiếp bên phải
+                } else {
+                    hi = mid;  // timestamp[mid] > t, tìm bên trái
+                }
+            }
+
+            // lo là vị trí của phần tử đầu tiên > timestamp
+            if (lo == 0) return "";  // mọi timestamp đều > timestamp
+            return valList.get(lo - 1);  // phần tử cuối cùng <= timestamp
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> set("foo","bar",1); set("foo","bar2",4); set("foo","bar3",7); get("foo",5). Danh sách timestamp: [1, 4, 7]. Binary search tìm upper bound của 5: lo=0, hi=3; mid=1, ts[1]=4 ≤ 5 → lo=2; mid=2, ts[2]=7 > 5 → hi=2; loop kết thúc, lo=2. Trả valList[2-1] = valList[1] = "bar2" ✓.</p>
+  <p><strong>Edge cases:</strong> (1) get("foo",0) với danh sách [1,4,7]: upper bound = 0 → trả ""; (2) get("foo",7): upper bound = 3 → trả valList[2] = "bar3"; (3) get("unknown",5): key không tồn tại → trả ""; (4) chỉ có 1 timestamp: get("foo",1) với danh sách [1]: upper bound = 1 → trả valList[0].</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 500 280" style="max-width:600px;display:block;margin:1rem auto;">
+    <text x="250" y="20" text-anchor="middle" font-weight="bold" font-size="14">Cấu trúc dữ liệu: HashMap + List theo timestamp</text>
+
+    <!-- HashMap -->
+    <rect x="20" y="40" width="120" height="200" fill="none" stroke="#666" stroke-width="2"/>
+    <text x="80" y="60" text-anchor="middle" font-size="12" font-weight="bold">HashMap</text>
+
+    <!-- Key "foo" -->
+    <rect x="30" y="75" width="100" height="30" fill="#e3f2fd" stroke="#1976d2"/>
+    <text x="80" y="95" text-anchor="middle" font-size="11">"foo"</text>
+    <line x1="130" y1="90" x2="160" y2="90" stroke="#1976d2" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- List for "foo" -->
+    <rect x="160" y="70" width="320" height="40" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+    <text x="170" y="85" font-size="10">ts: [1, 4, 7]</text>
+    <text x="170" y="100" font-size="10">val: ["bar", "bar2", "bar3"]</text>
+
+    <!-- Key "abc" -->
+    <rect x="30" y="130" width="100" height="30" fill="#e3f2fd" stroke="#1976d2"/>
+    <text x="80" y="150" text-anchor="middle" font-size="11">"abc"</text>
+    <line x1="130" y1="145" x2="160" y2="145" stroke="#1976d2" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- List for "abc" -->
+    <rect x="160" y="125" width="240" height="40" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+    <text x="170" y="140" font-size="10">ts: [2, 5]</text>
+    <text x="170" y="155" font-size="10">val: ["x", "y"]</text>
+
+    <!-- Binary search illustration -->
+    <text x="250" y="195" text-anchor="middle" font-size="12" font-weight="bold">get("foo", 5): Binary Search tìm upper bound</text>
+    <rect x="160" y="205" width="60" height="30" fill="#c8e6c9" stroke="#388e3c"/>
+    <text x="190" y="225" text-anchor="middle" font-size="11">ts=1</text>
+    <rect x="230" y="205" width="60" height="30" fill="#c8e6c9" stroke="#388e3c"/>
+    <text x="260" y="225" text-anchor="middle" font-size="11">ts=4</text>
+    <rect x="300" y="205" width="60" height="30" fill="#ffcdd2" stroke="#d32f2f"/>
+    <text x="330" y="225" text-anchor="middle" font-size="11">ts=7</text>
+
+    <text x="190" y="250" text-anchor="middle" font-size="10">≤ 5 ✓</text>
+    <text x="260" y="250" text-anchor="middle" font-size="10">≤ 5 ✓</text>
+    <text x="330" y="250" text-anchor="middle" font-size="10">> 5 ✗</text>
+
+    <text x="250" y="270" text-anchor="middle" font-size="11" font-weight="bold">upper bound = 2 → trả val[2-1] = "bar2"</text>
+
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#1976d2"/>
+      </marker>
+    </defs>
+  </svg>
+  <p><strong>Minh họa:</strong> HashMap nhóm theo key, mỗi key trỏ đến một danh sách (timestamp, value) đã sắp xếp. Khi <code>get("foo", 5)</code>, Binary Search trên danh sách [1, 4, 7] tìm upper bound của 5 → vị trí 2 (phần tử đầu tiên > 5 là 7). Lùi 1 bước → trả value tại vị trí 1 là "bar2".</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — set:</strong> O(1) trung bình cho HashMap insert (computeIfAbsent + ArrayList.add). Không cần sắp xếp vì timestamp đã tăng dần.</li>
+    <li><strong>Time — get:</strong> O(log n) với n là số lần set cho key đó. Binary Search trên danh sách đã sắp xếp chỉ cần log n bước so sánh. Truy cập HashMap O(1).</li>
+    <li><strong>Space:</strong> O(total commands) để lưu tất cả (timestamp, value). Mỗi lệnh set tốn O(1) không gian. Không dùng cấu trúc phụ nào khác.</li>
+    <li><strong>Best/Average/Worst:</strong> <code>get</code> luôn O(log n) vì Binary Search không phụ thuộc dữ liệu, chỉ phụ thuộc kích thước danh sách.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (linear scan)</th><th>Optimized (binary search)</th></tr>
+    <tr><td>set time</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>get time</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Space</td><td>O(total)</td><td>O(total)</td></tr>
+    <tr><td>Số lệnh get 2·10<sup>5</sup></td><td>có thể timeout</td><td>chạy tốt</td></tr>
+    <tr><td>Tận dụng tính sắp xếp</td><td>không</td><td>có (Binary Search)</td></tr>
+  </table>
+  <p>Điểm cải tiến then chốt: nhận ra danh sách timestamp đã sắp xếp → dùng Binary Search thay vì linear scan. Giảm <code>get</code> từ O(n) xuống O(log n) — với n = 10<sup>5</sup>, từ 100,000 bước xuống còn ~17 bước.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant cho Binary Search + Induction cho tính đúng đắn của cấu trúc dữ liệu.</p>
+  <p><strong>Loop Invariant (Binary Search):</strong> Trước mỗi bước lặp, hai tính chất sau đồng thời đúng: <em>(a)</em> mọi phần tử tại vị trí &lt; lo đều ≤ t; <em>(b)</em> mọi phần tử tại vị trí ≥ hi đều > t. Tức là upper bound (vị trí phần tử đầu tiên &gt; t), nếu tồn tại, luôn bị kẹp trong khoảng [lo, hi].</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> lo = 0, hi = n. Không có vị trí nào &lt; 0 và không có vị trí nào ≥ n, nên (a) và (b) đều đúng một cách rỗng (vô nghiệm). Khoảng [0, n] bao trùm mọi vị trí có thể chứa upper bound.</li>
+    <li><strong>Bảo toàn:</strong> Xét mid = lo + (hi - lo) / 2.<br>
+      • Nếu ts[mid] ≤ t → đặt lo = mid + 1: mọi vị trí &lt; mid + 1 đều ≤ t (vị trí &lt; lo cũ theo (a); vị trí trong [lo cũ, mid] thì ≤ ts[mid] ≤ t do mảng sắp xếp), nên (a) giữ đúng; hi không đổi nên (b) giữ đúng.<br>
+      • Nếu ts[mid] > t → đặt hi = mid: mọi vị trí ≥ mid đều ≥ ts[mid] > t do mảng sắp xếp, nên (b) giữ đúng; lo không đổi nên (a) giữ đúng.</li>
+    <li><strong>Kết luận:</strong> Khi lo = hi (gọi là h), vòng lặp kết thúc. Từ (a): mọi vị trí &lt; h đều ≤ t. Từ (b): mọi vị trí ≥ h đều > t. Vậy h chính là vị trí đầu tiên &gt; t (upper bound) — hoặc h = n nếu không có phần tử nào &gt; t. Nếu h = 0 → mọi timestamp đều > t → trả "". Ngược lại, h - 1 là vị trí cuối cùng ≤ t → trả value tương ứng. □</li>
+  </ul>
+  <p><strong>Tính đúng đắn của cấu trúc:</strong> (1) <code>set</code> thêm (timestamp, value) vào cuối danh sách — do timestamp tăng dần, danh sách luôn sắp xếp; (2) <code>get</code> dùng Binary Search trên danh sách đã sắp xếp — đúng theo loop invariant trên; (3) HashMap cho phép truy cập danh sách của key bất kỳ trong O(1). Vậy cả hai thao tác đều đúng.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra key tồn tại:</strong> gọi <code>get(key, t)</code> mà không kiểm tra <code>key</code> có trong HashMap → NullPointerException. Phải kiểm tra <code>if (!map.containsKey(key)) return ""</code> trước.</li>
+    <li><strong>Sai điều kiện Binary Search:</strong> dùng <code>while (lo &lt;= hi)</code> thay vì <code>while (lo &lt; hi)</code>. Với upper bound, ta cần <code>lo &lt; hi</code> và cập nhật <code>hi = mid</code> (không phải mid-1). Dùng <code>&lt;=</code> sẽ gây infinite loop hoặc sai đáp án.</li>
+    <li><strong>Sai cập nhật lo/hi:</strong> khi ts[mid] ≤ t, dùng <code>hi = mid</code> thay vì <code>lo = mid + 1</code>. Vì ts[mid] ≤ t, mid KHÔNG phải upper bound (upper bound là phần tử đầu tiên > t), nên phải tìm tiếp bên phải.</li>
+    <li><strong>Quên xử lý lo = 0:</strong> sau Binary Search, nếu lo = 0 nghĩa là mọi timestamp đều > t → phải trả "". Nếu không kiểm tra, truy cập <code>valList.get(-1)</code> → IndexOutOfBoundsException.</li>
+    <li><strong>Dùng TreeMap thay vì List + Binary Search:</strong> TreeMap&lt;Integer, String&gt; cho mỗi key cũng đúng, nhưng tốn nhiều bộ nhớ hơn (mỗi entry là một object) và chậm hơn do overhead của tree operations. List + Binary Search gọn hơn và nhanh hơn.</li>
+    <li><strong>Giả sử timestamp không sắp xếp:</strong> nếu đề bài không nói "timestamp tăng dần", ta phải tự sắp xếp danh sách trước khi Binary Search. Nhưng với giả thiết này, danh sách tự động sắp xếp khi thêm vào cuối.</li>
+    <li><strong>Nhầm upper bound với lower bound:</strong> upper bound tìm phần tử đầu tiên > t; lower bound tìm phần tử đầu tiên ≥ t. Bài này cần upper bound (vì ta muốn "lớn nhất ≤ t", không phải "lớn nhất &lt; t").</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>set("foo","bar",1); get("foo",1)</td><td>"bar"</td><td>exact match</td></tr>
+    <tr><td>Normal</td><td>set("foo","bar",1); set("foo","bar2",4); get("foo",4)</td><td>"bar2"</td><td>exact match lần 2</td></tr>
+    <tr><td>Normal</td><td>set("foo","bar",1); set("foo","bar2",4); get("foo",3)</td><td>"bar"</td><td>between timestamps</td></tr>
+    <tr><td>Edge: t nhỏ nhất</td><td>set("foo","bar",1); get("foo",0)</td><td>""</td><td>t &lt; mọi timestamp</td></tr>
+    <tr><td>Edge: t lớn nhất</td><td>set("foo","bar",1); set("foo","bar2",4); get("foo",100)</td><td>"bar2"</td><td>t &gt; mọi timestamp</td></tr>
+    <tr><td>Key absent</td><td>get("unknown",5)</td><td>""</td><td>key chưa từng set</td></tr>
+    <tr><td>Single timestamp</td><td>set("a","b",10); get("a",10)</td><td>"b"</td><td>chỉ có 1 mốc</td></tr>
+    <tr><td>Multiple keys</td><td>set("a","1",1); set("b","2",2); get("a",2); get("b",2)</td><td>"1", "2"</td><td>đúng key</td></tr>
+    <tr><td>Large input</td><td>set 10000 lần; get 10000 lần</td><td>đúng</td><td>kiểm tra hiệu suất</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(String got, String want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution.TimeMap tm = new Solution.TimeMap();
+
+        // Normal: exact match
+        tm.set("foo", "bar", 1);
+        check(tm.get("foo", 1), "bar", "exact-1");
+
+        // Normal: between timestamps
+        tm.set("foo", "bar2", 4);
+        check(tm.get("foo", 3), "bar", "between-3");
+        check(tm.get("foo", 4), "bar2", "exact-4");
+
+        // Edge: t nhỏ nhất
+        check(tm.get("foo", 0), "", "t-less-than-all");
+
+        // Edge: t lớn nhất
+        tm.set("foo", "bar3", 7);
+        check(tm.get("foo", 100), "bar3", "t-greater-than-all");
+
+        // Key absent
+        check(tm.get("unknown", 5), "", "key-absent");
+
+        // Single timestamp
+        Solution.TimeMap tm2 = new Solution.TimeMap();
+        tm2.set("a", "b", 10);
+        check(tm2.get("a", 10), "b", "single-exact");
+        check(tm2.get("a", 9), "", "single-less");
+        check(tm2.get("a", 11), "b", "single-greater");
+
+        // Multiple keys
+        Solution.TimeMap tm3 = new Solution.TimeMap();
+        tm3.set("a", "1", 1);
+        tm3.set("b", "2", 2);
+        check(tm3.get("a", 2), "1", "multi-a");
+        check(tm3.get("b", 2), "2", "multi-b");
+
+        // Large input
+        Solution.TimeMap tm4 = new Solution.TimeMap();
+        for (int i = 0; i &lt; 10000; i++) {
+            tm4.set("key", "val" + i, i + 1);
+        }
+        for (int i = 0; i &lt; 10000; i++) {
+            check(tm4.get("key", i + 1), "val" + i, "large-" + i);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu timestamp của các lệnh <code>set</code> không tăng dần thì sao?</strong> — Hint: khi <code>set</code>, ta phải chèn (timestamp, value) vào đúng vị trí để giữ thứ tự sắp xếp. Có thể dùng Binary Search tìm vị trí chèn (insertion point), rồi chèn vào ArrayList. Thao tác chèn O(n) do phải dịch chuyển các phần tử, nhưng <code>get</code> vẫn O(log n) — tổng vẫn tốt hơn duyệt tuyến tính ở mỗi truy vấn.</li>
+    <li><strong>Nếu phải xóa bản ghi cũ (ví dụ: giữ lại 10 bản ghi gần nhất cho mỗi key) thì sao?</strong> — Hint: cách đơn giản là <code>remove(0)</code> trên ArrayList để bỏ bản ghi cũ nhất — danh sách vẫn tăng dần nên Binary Search vẫn đúng (mỗi <code>set</code> tốn O(n) do dịch mảng, <code>get</code> vẫn O(log n)). Đừng vội thay bằng circular buffer ghi đè <code>(head++) % 10</code> cho O(1): khi buffer đầy, slot được ghi tiếp theo chính là slot của timestamp nhỏ nhất — nay chứa timestamp lớn nhất, mảng không còn tăng dần nên Binary Search sẽ trả sai. Lưu ý: <code>ArrayDeque</code> trong Java <em>không</em> hỗ trợ <code>get(i)</code>, nên không dùng trực tiếp cho Binary Search.</li>
+    <li><strong>Nếu cần truy vấn "tất cả value trong khoảng [t1, t2]" thì sao?</strong> — Hint: dùng Binary Search tìm lower bound của t1 và upper bound của t2, rồi duyệt từ lower đến upper. Đây là pattern "range query" trên danh sách đã sắp xếp.</li>
+    <li><strong>Làm sao tối ưu bộ nhớ khi có quá nhiều key?</strong> — Hint: nếu một số key ít được truy cập, có thể "evict" chúng khỏi HashMap (LRU cache). Hoặc dùng concurrent HashMap nếu có nhiều thread truy cập đồng thời.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết pattern "HashMap + Binary Search"?</div>
+    <div class="fc-back">Đề yêu cầu nhóm dữ liệu theo key (HashMap) và truy vấn theo thời gian/thứ tự (Binary Search). Dữ liệu theo từng key đã sắp xếp (timestamp tăng dần). Cần tìm "giá trị lớn nhất ≤ x" hoặc "giá trị nhỏ nhất ≥ x".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao đề bài nhấn mạnh "timestamp tăng dần nghiêm ngặt"?</div>
+    <div class="fc-back">Để đảm bảo danh sách (timestamp, value) luôn sắp xếp khi thêm vào cuối. Nhờ đó, Binary Search hoạt động đúng mà không cần sắp xếp lại. Nếu timestamp không tăng dần, ta phải tự duy trì thứ tự (chèn vào đúng vị trí).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">"Tìm phần tử cuối cùng ≤ t" tương đương với gì?</div>
+    <div class="fc-back">Tìm upper bound (phần tử đầu tiên > t), rồi lùi 1 bước. Nếu upper bound = 0, nghĩa là mọi phần tử đều > t → không tồn tại phần tử ≤ t.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">set: O(1) trung bình (HashMap insert + ArrayList add). get: O(log n) với n là số lần set cho key đó (Binary Search). Space: O(total commands) để lưu tất cả.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi cài đặt Binary Search cho bài này?</div>
+    <div class="fc-back">(1) Quên kiểm tra key tồn tại trong HashMap → NullPointerException; (2) Sai điều kiện vòng lặp (dùng &lt;= thay vì &lt;); (3) Quên xử lý lo = 0 (mọi timestamp đều > t) → IndexOutOfBoundsException.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với set("foo","bar",1); set("foo","bar2",4); set("foo","bar3",7); get("foo",5), kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">"bar"</button>
+    <button type="button" class="quiz-option" data-opt="B">"bar2"</button>
+    <button type="button" class="quiz-option" data-opt="C">"bar3"</button>
+    <button type="button" class="quiz-option" data-opt="D">""</button>
+    <div class="quiz-explain">Danh sách timestamp: [1, 4, 7]. Cần tìm mốc lớn nhất ≤ 5 → đó là 4 → trả "bar2". Đáp án B đúng. A sai vì "bar" ứng với timestamp 1 (không phải lớn nhất). C sai vì "bar3" ứng với timestamp 7 > 5. D sai vì có mốc ≤ 5.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Time complexity của <code>get</code> trong optimized solution là gì? (n = số lần set cho key đó)</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n)</button>
+    <div class="quiz-explain">Binary Search trên danh sách đã sắp xếp có độ phức tạp O(log n). Truy cập HashMap O(1). Vậy tổng cộng O(log n). Đáp án C đúng. A sai vì phải tìm kiếm. B sai vì không duyệt tuyến tính. D sai vì không có sắp xếp.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với set("a","b",10); get("a",9), kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">""</button>
+    <button type="button" class="quiz-option" data-opt="B">"b"</button>
+    <button type="button" class="quiz-option" data-opt="C">null</button>
+    <button type="button" class="quiz-option" data-opt="D">throw exception</button>
+    <div class="quiz-explain">Chỉ có timestamp 10, cần tìm mốc lớn nhất ≤ 9 → không tồn tại → trả "". Đáp án A đúng. B sai vì timestamp 10 > 9. C sai vì đề bài yêu cầu trả "" chứ không phải null. D sai vì không có lỗi.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Tại sao không dùng TreeMap&lt;Integer, String&gt; cho mỗi key?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì TreeMap không hỗ trợ Binary Search</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì TreeMap không lưu được String</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì TreeMap không giữ được thứ tự theo timestamp</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì TreeMap tốn nhiều bộ nhớ hơn và chậm hơn do overhead của tree</button>
+    <div class="quiz-explain">TreeMap cũng đúng về mặt chức năng, nhưng mỗi entry là một object riêng (Node trong red-black tree), tốn nhiều bộ nhớ hơn ArrayList. Thao tác tree (insert, search) có hằng số lớn hơn Binary Search trên array. Vậy List + Binary Search gọn hơn và nhanh hơn. Đáp án D đúng. A sai vì TreeMap có hỗ trợ tìm kiếm (floorKey, ceilingKey). B sai vì TreeMap lưu được mọi type. C sai vì TreeMap lại chính là cấu trúc luôn giữ thứ tự theo key (red-black tree sắp xếp theo key) — vấn đề của TreeMap không phải là mất thứ tự mà là overhead.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Sau Binary Search, nếu lo = 0, điều đó có nghĩa là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tìm thấy đáp án tại vị trí 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi timestamp đều > t, không có mốc ≤ t</button>
+    <button type="button" class="quiz-option" data-opt="C">Mọi timestamp đều ≤ t</button>
+    <button type="button" class="quiz-option" data-opt="D">Danh sách rỗng</button>
+    <div class="quiz-explain">lo = 0 nghĩa là upper bound (phần tử đầu tiên > t) nằm ở vị trí 0, tức là mọi phần tử đều > t. Vậy không có mốc ≤ t → trả "". Đáp án B đúng. A sai vì lo = 0 không phải là đáp án. C sai vì nếu mọi timestamp ≤ t, lo sẽ = n (cuối danh sách). D sai vì danh sách không rỗng (đã kiểm tra key tồn tại).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

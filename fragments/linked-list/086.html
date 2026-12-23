@@ -1,0 +1,593 @@
+<article class="lesson" id="lesson-086"
+  data-global-index="86"
+  data-topic-slug="linked-list"
+  data-index-in-topic="14"
+  data-difficulty="Hard"
+  data-leetcode="25"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="75"
+  data-prerequisites="Linked List; Con trỏ; Reverse Linked List; Dummy node"
+  data-skills="In-place reversal; Dummy node; Group processing; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reverse-nodes-in-k-group/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">86. Reverse Nodes in K Group</h2>
+  <p class="lesson-summary">Đảo ngược các nút trong linked list theo từng nhóm k nút; nhóm cuối thiếu nút thì giữ nguyên. Bài kinh điển kết hợp đảo linked list in-place với dummy node và kiểm tra độ dài nhóm trước khi đảo.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reverse Nodes in K Group</td></tr>
+    <tr><td>LeetCode</td><td>#25</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (in-place reversal + dummy node)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Linked List; Con trỏ; Reverse Linked List; Dummy node</td></tr>
+    <tr><td>Skills learned</td><td>In-place reversal; Dummy node; Group processing; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>ListNode head</code> (đầu danh sách liên kết đơn, 1 ≤ n ≤ 5000, giá trị node trong [0, 1000]) và <code>int k</code> (1 ≤ k ≤ n theo đề bài, nhưng code phải chịu được k &gt; n). <strong>Output:</strong> <code>ListNode</code> — đầu danh sách sau khi đảo từng nhóm k nút; nhóm cuối chưa đủ k nút giữ nguyên thứ tự.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal k=2</td><td>1→2→3→4→5, k=2</td><td>2→1→4→3→5</td></tr>
+      <tr><td>normal k=3</td><td>1→2→3→4→5, k=3</td><td>3→2→1→4→5</td></tr>
+      <tr><td>tail shorter</td><td>1→2→3, k=2</td><td>2→1→3</td></tr>
+      <tr><td>k larger than n</td><td>1→2, k=5</td><td>1→2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một <strong>danh sách liên kết đơn</strong> và một số nguyên <code>k</code>. Yêu cầu: chia danh sách thành các nhóm liên tiếp mỗi nhóm <code>k</code> nút (từ đầu), <strong>đảo ngược thứ tự nút trong mỗi nhóm đầy đủ</strong>, rồi nối các nhóm lại. Nhóm cuối cùng nếu còn <strong>ít hơn k nút thì giữ nguyên</strong> (không đảo).</p>
+  <ul>
+    <li><strong>Input:</strong> <code>ListNode head</code> (có thể null) và <code>int k</code>.</li>
+    <li><strong>Output:</strong> <code>ListNode</code> — đầu danh sách mới (hoặc cùng head nếu không nhóm nào đảo). Phải giữ nguyên <em>value</em> của mọi nút, chỉ đổi liên kết.</li>
+    <li><strong>Constraints:</strong> 1 ≤ k ≤ n ≤ 5000, 0 ≤ val ≤ 1000 (nhưng defensive coding nên xử lý cả k &gt; n).</li>
+    <li><strong>Edge cases:</strong> head = null; n &lt; k (không đảo gì); n chia hết cho k (mọi nhóm đầy đủ); k = 1 (đảo nhóm 1 nút = không đổi); nhóm cuối ngắn hơn k.</li>
+    <li><strong>Điều khiến bài khó:</strong> phải đảo <em>in-place</em> từng đoạn con của linked list mà vẫn nối đúng các đoạn với nhau — sai một con trỏ là mất đuôi danh sách hoặc tạo cycle. Ngoài ra head có thể thay đổi (nếu nhóm đầu bị đảo) nên cần dummy node.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> 1→2→3→4→5, k=2. Các nhóm: [1,2] [3,4] [5]. Đảo nhóm đầy đủ: [2,1] [4,3] [5]. Kết quả: 2→1→4→3→5. Với k=3: [1,2,3] [4,5] → [3,2,1] [4,5] → 3→2→1→4→5.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu đảo cả danh sách (Reverse Linked List) thì đơn giản — nhưng ở đây chỉ đảo <em>đoạn con</em> dài k. Điểm khác biệt then chốt là gì?</li>
+    <li>Sau khi đảo xong một nhóm, bạn giữ liên kết đến nhóm tiếp theo bằng biến nào — và tại sao phải lưu <em>trước</em> khi đảo?</li>
+    <li>Nhóm đầu tiên bị đảo thì <code>head</code> mới chính là nút cuối của nhóm đó. Làm sao trả về đúng đầu danh sách mà không cần nhánh <code>if</code> riêng cho head?</li>
+    <li>Trước khi đảo một nhóm, làm sao chắc chắn nhóm đó có đúng k nút? Nếu thiếu thì sao?</li>
+    <li>Sau khi đảo nhóm, nút <em>cuối</em> của nhóm cũ (trước đảo) trở thành nút <em>đầu</em> nhóm mới — bạn dùng biến nào để nối tiếp?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> "đảo linked list theo từng đoạn" + "giữ nguyên đoạn cuối ngắn hơn k" → kết hợp <strong>in-place reversal</strong> (pattern của bài 73 Reverse Linked List) với <strong>dummy node</strong> (tránh nhánh riêng cho head) và <strong>kiểm tra độ dài nhóm</strong> trước khi đảo. Đây là bài Hard kinh điển của topic Linked List.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng bạn có hàm đảo một đoạn linked list đã cho đầu đoạn và nút <em>sau</em> đoạn đó (nếu có). Vấn đề còn lại là: làm sao biết đoạn sắp đảo có đúng k nút, và làm sao nối đoạn vừa đảo với phần còn lại?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng một <strong>dummy node</strong> đứng trước head — dummy.next luôn là "đầu danh sách hiện tại", kể cả khi head bị đảo. Trước mỗi nhóm, duyệt k bước từ <code>groupPrev</code> để tìm nút thứ k; nếu gặp null sớm thì danh sách hết — trả về dummy.next.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với mỗi nhóm đầy đủ: (1) lưu <code>groupNext = kth.next</code>; (2) đảo đoạn <code>groupPrev.next … kth</code> bằng vòng prev/curr — khởi tạo <code>prev = groupNext</code> để đuôi nhóm cũ tự trỏ vào phần còn lại; (3) <code>groupPrev.next = kth</code> (kth giờ là đầu nhóm đã đảo); (4) <code>groupPrev = oldGroupHead</code> (nút cũ đầu nhóm giờ là đuôi — nối tiếp từ đây).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách đơn giản nhất — đưa toàn bộ giá trị vào mảng (ArrayList), đảo từng đoạn con dài k trong mảng, rồi dựng lại linked list từ mảng. Không cần lo con trỏ khi đảo vì làm trên mảng.</p>
+  <p><strong>Các bước:</strong> (1) duyệt danh sách, đẩy mọi val vào ArrayList; (2) với mỗi i = 0, k, 2k, … nếu i+k ≤ size thì đảo đoạn [i, i+k) trong mảng; (3) dựng danh sách mới từ mảng đã đảo; (4) trả về đầu danh sách mới.</p>
+  <pre class="pseudo"><code>BRUTE(head, k):
+  vals = []
+  for p = head while p != null:
+    vals.add(p.val)
+  for i = 0; i + k &lt;= vals.size(); i += k:
+    reverse subarray vals[i .. i+k-1]
+  rebuild linked list from vals
+  return new head</code></pre>
+  <pre class="code-block" data-lang="java"><code>// ListNode chuẩn LeetCode (thường judge cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        if (head == null || k &lt;= 1) return head;
+
+        // Bước 1: thu thập mọi giá trị vào ArrayList
+        java.util.ArrayList&lt;Integer&gt; vals = new java.util.ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            vals.add(p.val);
+        }
+
+        // Bước 2: đảo từng đoạn con dài k trong mảng
+        // i = 0, k, 2k, ... ; chỉ đảo khi còn đủ k phần tử
+        for (int i = 0; i + k &lt;= vals.size(); i += k) {
+            int left = i;
+            int right = i + k - 1;
+            while (left &lt; right) {
+                int tmp = vals.get(left);
+                vals.set(left, vals.get(right));
+                vals.set(right, tmp);
+                left++;
+                right--;
+            }
+        }
+
+        // Bước 3: dựng lại linked list từ mảng đã đảo
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 1→2→3→4→5, k=2: vals=[1,2,3,4,5]; i=0 đảo [1,2]→[2,1,3,4,5]; i=2 đảo [3,4]→[2,1,4,3,5]; i=4: 4+2=6 &gt; 5 nên dừng. Dựng lại: 2→1→4→3→5 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) — một lần duyệt để thu thập (n bước), mỗi phần tử bị đảo tối đa 1 lần trong các đoạn (tổng n phần tử), một lần dựng lại (n bước). <strong>Space:</strong> O(n) cho ArrayList và danh sách mới.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ đúng, tách hẳn "đảo mảng" khỏi "xử lý con trỏ". <strong>Nhược điểm:</strong> dùng O(n) bộ nhớ phụ và tạo toàn bộ danh sách mới — trong khi đề bài ngầm mong giải in-place; interview Hard thường đòi cách tốt hơn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta đã giải quyết đúng bài toán, nhưng mọi giá trị phải đi qua mảng trung gian rồi dựng lại danh sách — O(n) bộ nhớ phụ và hai lần phân bổ node. Linked list vốn cho phép đổi liên kết tại chỗ; ta đang phí ưu điểm đó.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi nhóm k nút đều cần thao tác giống hệt nhau — "đảo một đoạn". Nếu có hàm đảo đoạn tại chỗ, vòng lặp ngoài chỉ việc: kiểm tra đủ k → đảo → nối tiếp → sang đoạn sau.</p>
+  <p><strong>Cách lưu trữ trung gian (thay vì mảng):</strong> thay vì copy giá trị, ta giữ <em>con trỏ</em>:</p>
+  <ul>
+    <li><code>groupPrev</code> — nút <em>trước</em> nhóm sắp đảo (cuối nhóm đã xử lý, hoặc dummy). Nhóm mới luôn bắt đầu tại <code>groupPrev.next</code>.</li>
+    <li><code>kth</code> — nút thứ k tính từ <code>groupPrev</code>. Nếu duyệt k bước mà chạm null → hết danh sách, trả về.</li>
+    <li><code>groupNext</code> = <code>kth.next</code> — nút <em>sau</em> nhóm. PHẢI lưu trước khi đảo, nếu không mất đuôi.</li>
+    <li><code>oldGroupHead</code> = <code>groupPrev.next</code> — đầu nhóm <em>trước</em> đảo; sau đảo nó thành đuôi nhóm → biến <code>groupPrev</code> kế tiếp.</li>
+  </ul>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute đảo trên mảng → điểm nghẽn là O(n) space + dựng lại danh sách.</li>
+    <li>Hỏi: có thể đảo trực tiếp trên linked list không? Có — bài 73 đã có vòng <code>prev/curr</code> đảo nút tại chỗ. Chỉ cần áp dụng đúng đoạn [đầu nhóm … kth].</li>
+    <li>Vấn đề mới: đảo đoạn sẽ ghi đè <code>next</code> của nút cuối đoạn → mất liên kết tới phần sau. Giải pháp: lưu <code>groupNext</code> <em>trước</em> khi đảo.</li>
+    <li>Vấn đề head: nếu đảo nhóm đầu, <code>head</code> cũ không còn là đầu. Dummy node trước head giải quyết vĩnh viễn — <code>dummy.next</code> luôn là đầu hiện tại.</li>
+    <li>Vấn đề nhóm ngắn: phải duyệt thử k bước trước; thiếu nút thì dừng và giữ nguyên phần đuôi.</li>
+    <li>Vấn đề nối nhóm: sau đảo, <code>kth</code> là đầu nhóm mới; nối <code>groupPrev.next = kth</code>. Sau đó nhóm kế tiếp bắt đầu từ nút cũ đầu nhóm (giờ là đuôi) → <code>groupPrev = oldGroupHead</code>.</li>
+  </ol>
+  <p><strong>Invariant (sau mỗi vòng lặp ngoài):</strong> mọi nút từ <code>dummy.next</code> đến <code>groupPrev</code> đã ở vị trí cuối cùng đúng (các nhóm đã xử lý đảo xong và nối đúng); <code>groupPrev.next</code> là nút đầu của phần chưa xử lý.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dummy node + duyệt thử k nút mỗi nhóm + đảo đoạn tại chỗ bằng prev/curr + nối lại bằng oldGroupHead và groupNext đã lưu.</p>
+  <p><strong>Key Observation:</strong> thao tác "đảo nhóm" có thể viết độc lập với việc head thay đổi — dummy node absorbing mọi thay đổi đầu danh sách; còn việc "đủ k nút chưa" tách thành một bước kiểm tra riêng trước khi đảo, nên nhóm ngắn tự nhiên được giữ nguyên.</p>
+  <pre class="pseudo"><code>OPTIMIZED(head, k):
+  if head == null or k &lt;= 1: return head
+  dummy = new ListNode(0); dummy.next = head
+  groupPrev = dummy
+  loop:
+    // Tìm nút thứ k từ groupPrev
+    kth = groupPrev
+    repeat k times:
+      kth = kth.next
+      if kth == null: return dummy.next   // thiếu nút — giữ nguyên phần còn lại
+    groupNext = kth.next                  // LƯU trước khi đảo
+    // Đảo đoạn [groupPrev.next .. kth] — prev xuất phát tại groupNext
+    // để nút cũ đầu nhóm (sau đảo = đuôi) tự trỏ đúng vào phần còn lại
+    prev = groupNext; curr = groupPrev.next
+    while curr != groupNext:
+      nxt = curr.next
+      curr.next = prev
+      prev = curr
+      curr = nxt
+    // Nối lại: prev đã là kth (đầu nhóm mới)
+    oldGroupHead = groupPrev.next
+    groupPrev.next = kth                  // kth giờ là đầu nhóm đã đảo
+    groupPrev = oldGroupHead              // đuôi nhóm — tiếp tục từ đây</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// ListNode chuẩn LeetCode (thường judge cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        // k &lt;= 1: đảo nhóm 1 nút không đổi gì; null: danh sách rỗng
+        if (head == null || k &lt;= 1) return head;
+
+        // Dummy node: head mới có thể thay đổi khi đảo nhóm đầu — dummy giữ "mỏ neo"
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        // groupPrev = nút TRƯỚC nhóm sắp đảo (cuối phần đã xử lý, hoặc dummy)
+        ListNode groupPrev = dummy;
+
+        while (true) {
+            // (1) Kiểm tra đủ k nút: duyệt k bước từ groupPrev
+            ListNode kth = groupPrev;
+            for (int i = 0; i &lt; k; i++) {
+                kth = kth.next;
+                if (kth == null) {
+                    // Nhóm cuối ngắn hơn k → giữ nguyên, trả về danh sách đã xử lý
+                    return dummy.next;
+                }
+            }
+            // kth = nút thứ k; groupNext = nút sau nhóm (PHẢI lưu trước khi đảo)
+            ListNode groupNext = kth.next;
+
+            // (2) Đảo đoạn [groupPrev.next .. kth] tại chỗ
+            //     prev xuất phát tại groupNext để đuôi nhóm cũ tự trỏ đúng
+            //     vào phần còn lại; cuối cùng prev = kth (đầu nhóm mới)
+            ListNode prev = groupNext;
+            ListNode curr = groupPrev.next;
+            while (curr != groupNext) {
+                ListNode nextTemp = curr.next; // lưu trước khi ghi đè next
+                curr.next = prev;              // trỏ ngược về prev
+                prev = curr;
+                curr = nextTemp;
+            }
+
+            // (3) Nối lại các nhóm
+            //     oldGroupHead = nút cũ đầu nhóm → giờ là ĐUÔI nhóm đã đảo
+            ListNode oldGroupHead = groupPrev.next;
+            groupPrev.next = kth;   // kth giờ là ĐẦU nhóm đã đảo
+            groupPrev = oldGroupHead; // tiếp tục: nhóm sau bắt đầu ngay sau oldGroupHead
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 1→2→3→4→5, k=2:</p>
+  <ul>
+    <li>dummy→1→2→3→4→5; groupPrev=dummy.</li>
+    <li>Nhóm 1: kth=dummy→1→2 (đủ). groupNext=3. Đảo [1,2] với prev khởi tạo = groupNext=3: curr=1 →1.next=3, prev=1, curr=2 → 2.next=1, prev=2, curr=3==groupNext dừng. oldGroupHead=1 (1.next đã =3); groupPrev.next=2 → dummy→2→1→3→4→5; groupPrev=1.</li>
+    <li>Nhóm 2: từ groupPrev=1: kth=1→3→4 (đủ). groupNext=5. Đảo [3,4]: similar → 4→3. oldGroupHead=3; groupPrev(1).next=4 → dummy→2→1→4→3→5; groupPrev=3.</li>
+    <li>Nhóm 3: từ 3: kth=3→5→null → return dummy.next = 2. Kết quả: 2→1→4→3→5 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>head = null:</strong> return null ngay.</li>
+    <li><strong>k = 1:</strong> return head ngay (đảo 1 nút = không đổi).</li>
+    <li><strong>n &lt; k:</strong> lần đầu duyệt k bước chạm null → return dummy.next = head, không đảo gì.</li>
+    <li><strong>n chia hết cho k:</strong> mọi nhóm đầy đủ; vòng lặp luôn tìm đủ kth; đến khi groupPrev ở cuối, lần duyệt kế tiếp chạm null → trả về.</li>
+    <li><strong>k = n:</strong> đảo toàn bộ danh sách một nhóm duy nhất.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa trạng thái danh sách 1→2→3→4→5 với k=2 qua từng bước:</p>
+  <svg viewBox="0 0 640 300" style="width:100%;max-width:640px;display:block;margin:1em auto;" aria-label="Sơ đồ đảo nhóm k=2">
+    <style>
+      .n{fill:#e0f2fe;stroke:#0369a1;stroke-width:2}
+      .nh{fill:#fef3c7;stroke:#b45309;stroke-width:2}
+      .nd{fill:#f1f5f9;stroke:#64748b;stroke-width:2;stroke-dasharray:4 3}
+      .ar{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a86)}
+      .arr{stroke:#dc2626;stroke-width:2.5;fill:none;marker-end:url(#a86r)}
+      .t{font:600 14px system-ui;fill:#0f172a;text-anchor:middle}
+      .s{font:500 12px system-ui;fill:#475569;text-anchor:middle}
+      .g{font:700 12px system-ui;fill:#0369a1;text-anchor:middle}
+    </style>
+    <defs>
+      <marker id="a86" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+      <marker id="a86r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    </defs>
+    <!-- Hàng 1: ban đầu -->
+    <text class="g" x="80" y="28">Ban đầu</text>
+    <rect class="nd" x="20" y="40" width="50" height="40" rx="6"/><text class="t" x="45" y="65">D</text>
+    <circle class="n" cx="130" cy="60" r="22"/><text class="t" x="130" y="65">1</text>
+    <circle class="n" cx="210" cy="60" r="22"/><text class="t" x="210" y="65">2</text>
+    <circle class="n" cx="290" cy="60" r="22"/><text class="t" x="290" y="65">3</text>
+    <circle class="n" cx="370" cy="60" r="22"/><text class="t" x="370" y="65">4</text>
+    <circle class="n" cx="450" cy="60" r="22"/><text class="t" x="450" y="65">5</text>
+    <path class="ar" d="M 70,60 L 104,60"/>
+    <path class="ar" d="M 152,60 L 184,60"/>
+    <path class="ar" d="M 232,60 L 264,60"/>
+    <path class="ar" d="M 312,60 L 344,60"/>
+    <path class="ar" d="M 392,60 L 424,60"/>
+    <text class="s" x="170" y="95">nhóm 1 (k=2)</text>
+    <text class="s" x="330" y="95">nhóm 2 (k=2)</text>
+    <text class="s" x="450" y="95">thiếu</text>
+    <!-- Hàng 2: sau đảo nhóm 1 -->
+    <text class="g" x="80" y="140">Sau đảo nhóm 1</text>
+    <rect class="nd" x="20" y="152" width="50" height="40" rx="6"/><text class="t" x="45" y="177">D</text>
+    <circle class="nh" cx="130" cy="172" r="22"/><text class="t" x="130" y="177">2</text>
+    <circle class="nh" cx="210" cy="172" r="22"/><text class="t" x="210" y="177">1</text>
+    <circle class="n" cx="290" cy="172" r="22"/><text class="t" x="290" y="177">3</text>
+    <circle class="n" cx="370" cy="172" r="22"/><text class="t" x="370" y="177">4</text>
+    <circle class="n" cx="450" cy="172" r="22"/><text class="t" x="450" y="177">5</text>
+    <path class="ar" d="M 70,172 L 104,172"/>
+    <path class="arr" d="M 152,172 L 184,172"/>
+    <path class="ar" d="M 232,172 L 264,172"/>
+    <path class="ar" d="M 312,172 L 344,172"/>
+    <path class="ar" d="M 392,172 L 424,172"/>
+    <text class="s" x="270" y="207">kth=2 nối vào groupNext=3; groupPrev=1</text>
+    <!-- Hàng 3: sau đảo nhóm 2 -->
+    <text class="g" x="80" y="242">Sau đảo nhóm 2 — kết quả</text>
+    <rect class="nd" x="20" y="254" width="50" height="40" rx="6"/><text class="t" x="45" y="279">D</text>
+    <circle class="nh" cx="130" cy="274" r="22"/><text class="t" x="130" y="279">2</text>
+    <circle class="nh" cx="210" cy="274" r="22"/><text class="t" x="210" y="279">1</text>
+    <circle class="nh" cx="290" cy="274" r="22"/><text class="t" x="290" y="279">4</text>
+    <circle class="nh" cx="370" cy="274" r="22"/><text class="t" x="370" y="279">3</text>
+    <circle class="n" cx="450" cy="274" r="22"/><text class="t" x="450" y="279">5</text>
+    <path class="ar" d="M 70,274 L 104,274"/>
+    <path class="ar" d="M 152,274 L 184,274"/>
+    <path class="ar" d="M 232,274 L 264,274"/>
+    <path class="ar" d="M 312,274 L 344,274"/>
+    <path class="ar" d="M 392,274 L 424,274"/>
+    <text class="s" x="520" y="279">5 giữ nguyên</text>
+  </svg>
+  <p>Bảng bước cho 1→2→3→4→5, k=2:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Trạng thái danh sách (sau dummy)</th><th>groupPrev</th></tr>
+    <tr><td>init</td><td>dummy.next=head</td><td>1→2→3→4→5</td><td>dummy</td></tr>
+    <tr><td>1</td><td>tìm kth=2, groupNext=3; đảo [1,2]; nối</td><td>2→1→3→4→5</td><td>1 (oldGroupHead)</td></tr>
+    <tr><td>2</td><td>từ 1: kth=4, groupNext=5; đảo [3,4]; nối</td><td>2→1→4→3→5</td><td>3 (oldGroupHead)</td></tr>
+    <tr><td>3</td><td>từ 3: duyệt k thứ 2 chạm null → return</td><td>2→1→4→3→5</td><td>—</td></tr>
+  </table>
+  <p>Widget mảng cho phần giá trị (mô phỏng quá trình đảo từng đoạn trên mảng — cùng logic với brute force):</p>
+  <div class="viz" data-viz="array" data-values="2,1,4,3,5" data-highlight="0,1,2,3" data-caption="Kết quả: mỗi cặp k=2 đã đảo, phần tử 5 (nhóm cuối ngắn) giữ nguyên"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — mỗi nút được duyệt đúng một lần khi đếm k (vòng for tìm kth) và tối đa một lần khi đảo (vòng while prev/curr). Tổng các bước đếm + đảo trên mọi nhóm = n + n = 2n → O(n). Không có phép lặp thừa.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ dùng các biến con trỏ: dummy, groupPrev, kth, groupNext, prev, curr, nextTemp. Không dùng mảng, không recursive stack (vòng lặp iterative).</li>
+    <li><strong>Best case:</strong> O(n) — vẫn phải duyệt để xác nhận các nhóm (kth). Với n &lt; k: duyệt k bước chạm null ngay, nhưng worst case vẫn O(n) nếu k lớn; thực tế O(min(n, k)) cho nhánh này, overall vẫn O(n).</li>
+    <li><strong>Worst case:</strong> O(n) — mọi nhóm đầy đủ, mọi nút bị đảo.</li>
+    <li><strong>Tại sao không thể tốt hơn O(n)?</strong> phải đọc ít nhất n nút để biết độ dài danh sách và đảo đúng — lower bound Ω(n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mảng + dựng lại)</th><th>Optimized (in-place + dummy)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(n) — ArrayList + danh sách mới</td><td>O(1) — chỉ con trỏ</td></tr>
+    <tr><td>Tạo node mới?</td><td>Có — dựng lại toàn bộ</td><td>Không — chỉ đổi next</td></tr>
+    <tr><td>In-place theo nghĩa chặt?</td><td>✗</td><td>✓ (giữ nguyên mọi node gốc)</td></tr>
+    <tr><td>Độ phức tạp code</td><td>Thấp — dễ viết đúng</td><td>Cao hơn — nhiều con trỏ phải chính xác</td></tr>
+    <tr><td>Thỏa kỳ vọng interview Hard?</td><td>Chấp nhận được như phương án đầu</td><td>✓ đáp án thường được mong đợi</td></tr>
+  </table>
+  <p>Cùng big-O time, khác biệt nằm ở <strong>space</strong> và <strong>thiết kế in-place</strong> — đúng tinh thần các bài Linked List Hard.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là vòng lặp xử lý tuần tự từng nhóm, mỗi bước xử lý đúng một đơn vị (một nhóm) và nối vào phần đã đúng.</p>
+  <p><strong>Invariant I:</strong> trước mỗi lần vào <code>while (true)</code>:</p>
+  <ul>
+    <li>(I1) Mọi nút từ <code>dummy.next</code> đến <code>groupPrev</code> (theo liên kết hiện tại) đã ở <strong>vị trí cuối cùng đúng</strong>: mỗi nhóm trong đoạn này đã được đảo (nếu đầy đủ) và nối đúng với nhau.</li>
+    <li>(I2) <code>groupPrev.next</code> là nút đầu của <strong>phần chưa xử lý</strong>, và phần đó giữ nguyên thứ tự gốc ban đầu.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>groupPrev = dummy</code>. Đoạn từ dummy.next đến groupPrev = dummy (rỗng) → I1 đúng (vô nghiệm). <code>dummy.next = head</code> → phần chưa xử lý = toàn bộ danh sách gốc → I2 đúng.</li>
+    <li><strong>Bảo toàn — nhánh "thiếu nút":</strong> duyệt k bước từ groupPrev chạm null. Theo I2, phần còn lại có &lt; k nút → theo đề bài phải giữ nguyên. Trả về <code>dummy.next</code>; theo I1, mọi nút đã xử lý đúng và phần giữ nguyên đúng → kết quả đúng.</li>
+    <li><strong>Bảo toàn — nhánh "đảo nhóm":</strong> giả sử I1, I2 đúng. Tìm được kth (nút thứ k) và groupNext = kth.next (lưu trước). Đảo đoạn [groupPrev.next … kth] bằng prev/curr — đây đúng là phép đảo Linked List chuẩn (bài 73), biến đoạn thành thứ tự đảo với đuôi trỏ vào groupNext. Sau đó:
+      <ul>
+        <li><code>groupPrev.next = kth</code> → nối đúng: phần đã xử lý (I1) giờ kéo dài đến kth (đầu nhóm mới đảo).</li>
+        <li><code>groupPrev = oldGroupHead</code> → groupPrev mới là nút cuối của nhóm vừa đảo (giá trị đầu nhóm cũ, giờ đúng vị trí cuối nhóm).</li>
+      </ul>
+      I1 giữ cho đoạn mới; I2 giữ vì phần sau groupPrev.next = groupNext vẫn nguyên thứ tự gốc. ✓
+    </li>
+    <li><strong>Kết thúc:</strong> mỗi vòng lặp hoặc xử lý một nhóm (groupPrev tiến về phía cuối, hữu hạn bước) hoặc return. Vì danh sách hữu hạn, tất phải return. Khi return, theo I1 phần đã xử lý đúng; phần trả về theo I2 (nguyên gốc, các nhóm thiếu k giữ nguyên) → toàn bộ kết quả thỏa đề bài. □</li>
+  </ul>
+  <p><strong>Lưu ý về đảo đoạn:</strong> vòng <code>while (curr != groupNext)</code> với <code>prev = groupNext</code> ban đầu đảo đúng các nút từ groupPrev.next đến kth — chứng minh tương tự Reverse Linked List: sau mỗi bước, nút curr đã trỏ ngược vào đoạn prev; khi curr chạm groupNext thì prev = kth = đầu nhóm mới, và nút cũ đầu nhóm (đuôi mới) đã trỏ sẵn vào groupNext nhờ giá trị khởi tạo của prev.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Không dùng dummy node:</strong> đảo nhóm đầu làm <code>head</code> thay đổi; nếu chỉ <code>return head</code> sẽ trả về nút sai (đã không còn đầu). Dummy node chuẩn hóa mọi trường hợp — <code>dummy.next</code> luôn là đầu hiện tại.</li>
+    <li><strong>Quên lưu <code>groupNext = kth.next</code> trước khi đảo:</strong> vòng đảo ghi đè <code>next</code> của nút cuối nhóm; nếu không lưu trước, mất hoàn toàn liên kết tới phần còn lại → danh sách bị cắt hoặc duyệt vô hạn.</li>
+    <li><strong>Không kiểm tra đủ k nút:</strong> đảo ngay cả khi nhóm cuối ngắn hơn k → đảo sai phần phải giữ nguyên (vi phạm đề bài). Phải duyệt thử k bước; chạm null thì dừng.</li>
+    <li><strong>Sai khi nối lại sau đảo:</strong> đặt <code>groupPrev.next = oldGroupHead</code> (đầu cũ) thay vì <code>kth</code> (đầu mới) → danh sách không đảo hoặc tạo cycle. Nhớ: sau đảo, kth là đầu nhóm mới.</li>
+    <li><strong>Cập nhật <code>groupPrev</code> sai:</strong> đặt <code>groupPrev = kth</code> thay vì <code>oldGroupHead</code>. Kth đã là đầu nhóm mới (nằm "sau" oldGroupHead theo hướng cũ) — groupPrev phải là nút <em>trước</em> nhóm kế tiếp, tức là oldGroupHead (đuôi nhóm vừa đảo).</li>
+    <li><strong>Off-by-one khi đếm k:</strong> vòng <code>for (i = 0; i &lt; k; i++)</code> phải chạy đúng k lần để kth = nút thứ k. Chạy k-1 lần thì đảo thừa/điếu thiếu nút.</li>
+    <li><strong>Quên nhánh <code>k &lt;= 1</code> hoặc <code>head == null</code>:</code> không crash ngay nhưng vòng lặp có thể xử lý vô nghĩa; null head sẽ NPE ở <code>kth.next</code>.</li>
+    <li><strong>Recursive với stack depth n/k:</code> có thể đúng nhưng với n = 5000, k = 1 → depth 5000 có nguy cơ stack overflow; iterative an toàn hơn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal k=2</td><td>1→2→3→4→5, k=2</td><td>2→1→4→3→5</td><td>đề bài ví dụ 1</td></tr>
+    <tr><td>Normal k=3</td><td>1→2→3→4→5, k=3</td><td>3→2→1→4→5</td><td>đề bài ví dụ 2</td></tr>
+    <tr><td>Tail short</td><td>1→2→3, k=2</td><td>2→1→3</td><td>nhóm cuối 1 nút giữ nguyên</td></tr>
+    <tr><td>k &gt; n</td><td>1→2, k=5</td><td>1→2</td><td>không nhóm nào đủ — giữ nguyên</td></tr>
+    <tr><td>k = 1</td><td>1→2→3, k=1</td><td>1→2→3</td><td>đảo 1 nút = không đổi</td></tr>
+    <tr><td>n chia hết k</td><td>1→2→3→4, k=2</td><td>2→1→4→3</td><td>mọi nhóm đầy đủ</td></tr>
+    <tr><td>k = n</td><td>1→2→3, k=3</td><td>3→2→1</td><td>đảo toàn bộ một nhóm</td></tr>
+    <tr><td>Single node</td><td>7, k=1</td><td>7</td><td>n = 1</td></tr>
+    <tr><td>Empty</td><td>null, k=3</td><td>null</td><td>head rỗng</td></tr>
+    <tr><td>Duplicates</td><td>5→5→5→5, k=2</td><td>5→5→5→5</td><td>giá trị trùng — chỉ đổi liên kết (kiểm tra bằng node identity)</td></tr>
+    <tr><td>Negative values</td><td>-1→-2→-3→-4, k=2</td><td>-2→-1→-4→-3</td><td>giá trị âm (ngoài constraints, kiểm tra robustness)</td></tr>
+    <tr><td>Large input</td><td>1000 node, k=10</td><td>mỗi nhóm 10 đảo</td><td>không timeout, không cycle, đúng độ dài</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — build list, assert kết quả
+class Harness {
+    static ListNode build(int... vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    static int[] toArray(ListNode head, int maxLen) {
+        java.util.ArrayList&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+        java.util.HashSet&lt;ListNode&gt; seen = new java.util.HashSet&lt;&gt;();
+        ListNode cur = head;
+        while (cur != null &amp;&amp; list.size() &lt; maxLen) {
+            if (!seen.add(cur)) {
+                throw new AssertionError("cycle detected at index " + list.size());
+            }
+            list.add(cur.val);
+            cur = cur.next;
+        }
+        if (cur != null) {
+            throw new AssertionError("list longer than maxLen (cycle or bug)");
+        }
+        int[] arr = new int[list.size()];
+        for (int i = 0; i &lt; arr.length; i++) arr[i] = list.get(i);
+        return arr;
+    }
+
+    static void check(ListNode got, int[] want, String name) {
+        int[] g = toArray(got, want.length + 10);
+        if (!java.util.Arrays.equals(g, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(g)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.reverseKGroup(build(1, 2, 3, 4, 5), 2), new int[]{2, 1, 4, 3, 5}, "ex1-k2");
+        check(s.reverseKGroup(build(1, 2, 3, 4, 5), 3), new int[]{3, 2, 1, 4, 5}, "ex2-k3");
+        check(s.reverseKGroup(build(1, 2, 3), 2), new int[]{2, 1, 3}, "tail-short");
+        check(s.reverseKGroup(build(1, 2), 5), new int[]{1, 2}, "k-gt-n");
+        check(s.reverseKGroup(build(1, 2, 3), 1), new int[]{1, 2, 3}, "k-one");
+        check(s.reverseKGroup(build(1, 2, 3, 4), 2), new int[]{2, 1, 4, 3}, "exact-div");
+        check(s.reverseKGroup(build(1, 2, 3), 3), new int[]{3, 2, 1}, "k-eq-n");
+        check(s.reverseKGroup(build(7), 1), new int[]{7}, "single");
+        check(s.reverseKGroup(null, 3), new int[]{}, "empty");
+        check(s.reverseKGroup(build(5, 5, 5, 5), 2), new int[]{5, 5, 5, 5}, "dups");
+        check(s.reverseKGroup(build(-1, -2, -3, -4), 2), new int[]{-2, -1, -4, -3}, "negative");
+
+        // Large: 1000 node, k=10 — mỗi nhóm 10 phần tử đảo
+        int n = 1000, k = 10;
+        int[] big = new int[n];
+        for (int i = 0; i &lt; n; i++) big[i] = i + 1;
+        ListNode h = build(big);
+        ListNode r = s.reverseKGroup(h, k);
+        int[] got = toArray(r, n + 1);
+        if (got.length != n) throw new AssertionError("large length " + got.length);
+        // Kiểm tra từng nhóm: nhóm g (0-based) có vals g*k+1 .. g*k+k bị đảo
+        for (int g = 0; g &lt; n / k; g++) {
+            for (int j = 0; j &lt; k; j++) {
+                int wantVal = g * k + (k - j); // nhóm đảo: vị trí j nhận giá trị (g*k + k - j)
+                int idx = g * k + j;
+                if (got[idx] != wantVal) {
+                    throw new AssertionError("large group " + g + " pos " + j
+                        + " got " + got[idx] + " want " + wantVal);
+                }
+            }
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đảo mỗi nhóm theo chiều ngược (khiếm k, yêu cầu đảo nhóm lớn hơn trước)?</strong> — Hướng suy nghĩ: đổi gì trong cách tìm nhóm và thứ tự xử lý? Có cần đổi invariant không?</li>
+    <li><strong>Giới hạn memory: chỉ được dùng O(1) nhưng phải ghi log từng bước đảo?</strong> — Suy nghĩ: log nằm ở đâu — node value hay biến ngoại? Có cách nào "nhúng" log vào cấu trúc đang có?</li>
+    <li><strong>Thay vì đảo, hãy <em>xoay</em> mỗi nhóm k nút sang trái 1 vị trí?</strong> — Hint: xoay = đảo 3 lần hoặc nối đuôi lên đầu nhóm con. Áp dụng được dummy + groupPrev không?</li>
+    <li><strong>Danh sách doubly-linked (prev + next)?</strong> — Suy nghĩ: thao tác đảo có đơn giản hơn (không cần nextTemp) hay phức tạp hơn (phải sửa cả prev)?</li>
+    <li><strong>k thay đổi liên tục qua truy vấn?</strong> — Hướng: mỗi truy vấn rebuild hay incremental? Pattern nào tái sử dụng được?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần dummy node trong Reverse Nodes in K Group?</div>
+    <div class="fc-back">Vì đảo nhóm đầu làm head đổi — dummy đứng trước mọi thứ nên dummy.next luôn là đầu hiện tại, loại bỏ nhánh xử lý riêng cho head.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trước khi đảo một nhóm, phải lưu biến nào và tại sao?</div>
+    <div class="fc-back">Lưu groupNext = kth.next — vòng đảo ghi đè next của nút cuối nhóm; không lưu trước sẽ mất liên kết tới phần còn lại của danh sách.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Sau khi đảo một nhóm, groupPrev được cập nhật như thế nào?</div>
+    <div class="fc-back">groupPrev = oldGroupHead (nút cũ đầu nhóm, giờ là đuôi nhóm đã đảo). Nhóm kế tiếp bắt đầu ngay sau đó. Sai kiểu này hay đặt groupPrev = kth (đầu mới) → mất nút.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao xử lý nhóm cuối ngắn hơn k nút?</div>
+    <div class="fc-back">Duyệt thử k bước từ groupPrev; nếu kth == null thì return dummy.next — phần còn lại giữ nguyên theo đề bài.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n) — mỗi nút đếm tối đa 1 lần + đảo tối đa 1 lần. Space O(1) auxiliary — chỉ con trỏ, không mảng, không recursive stack.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với 1→2→3→4→5 và k=3, kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">2→1→4→3→5</button>
+    <button type="button" class="quiz-option" data-opt="B">3→2→1→5→4</button>
+    <button type="button" class="quiz-option" data-opt="C">3→2→1→4→5</button>
+    <button type="button" class="quiz-option" data-opt="D">5→4→3→2→1</button>
+    <div class="quiz-explain">Nhóm [1,2,3] đảo → [3,2,1]; nhóm [4,5] chỉ 2 nút &lt; k=3 → giữ nguyên. Kết quả 3→2→1→4→5. A là đáp án k=2; B đảo sai cả nhóm cuối; D đảo toàn bộ.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Biến nào PHẢI được lưu trước khi đảo một nhóm?</p>
+    <button type="button" class="quiz-option" data-opt="A">oldGroupHead</button>
+    <button type="button" class="quiz-option" data-opt="B">groupNext (kth.next)</button>
+    <button type="button" class="quiz-option" data-opt="C">dummy</button>
+    <button type="button" class="quiz-option" data-opt="D">prev ban đầu</button>
+    <div class="quiz-explain">groupNext = nút sau nhóm phải lưu trước khi vòng đảo ghi đè next của nút cuối nhóm — nếu không, mất liên kết phần còn lại. oldGroupHead có thể lấy sau khi lưu groupNext (từ groupPrev.next trước đảo) — nhưng groupNext là thứ bắt buộc lưu sớm nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Sau khi đảo xong một nhóm, groupPrev nên trỏ tới đâu?</p>
+    <button type="button" class="quiz-option" data-opt="A">oldGroupHead — nút cũ đầu nhóm, giờ là đuôi nhóm</button>
+    <button type="button" class="quiz-option" data-opt="B">kth — nút mới đầu nhóm</button>
+    <button type="button" class="quiz-option" data-opt="C">groupNext — nút sau nhóm</button>
+    <button type="button" class="quiz-option" data-opt="D">dummy</button>
+    <div class="quiz-explain">groupPrev luôn là nút "trước" nhóm kế tiếp. Nhóm kế tiếp bắt đầu ngay sau oldGroupHead (đuôi nhóm vừa đảo). Đặt groupPrev = kth sẽ bỏ qua oldGroupHead → mất nút hoặc sai thứ tự.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Khi duyệt tìm nút thứ k, chạm null nghĩa là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Danh sách có cycle</button>
+    <button type="button" class="quiz-option" data-opt="B">k = 0 (sai input)</button>
+    <button type="button" class="quiz-option" data-opt="C">Phải đảo nhóm hiện tại anyway</button>
+    <button type="button" class="quiz-option" data-opt="D">Phần còn lại có ít hơn k nút — giữ nguyên và trả về</button>
+    <div class="quiz-explain">Chạm null trước khi đủ k bước = nhóm cuối ngắn hơn k → theo đề bài giữ nguyên, return dummy.next. Không phải cycle (danh sách đề bài không cycle) và không phải lỗi k=0 (đã chặn k&lt;=1 từ đầu).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(nk), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n²), Space O(1)</button>
+    <div class="quiz-explain">Mỗi nút bị đếm tối đa 1 lần (tìm kth) và đảo tối đa 1 lần (prev/curr) → tổng O(n). Chỉ dùng con trỏ → O(1) auxiliary. O(nk) chỉ đúng nếu đếm lại từ đầu mỗi nhóm mà không tận dụng groupPrev — cách viết tối ưu đã tránh điều đó.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

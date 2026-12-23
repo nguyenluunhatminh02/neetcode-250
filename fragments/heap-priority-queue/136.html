@@ -1,0 +1,616 @@
+<article class="lesson" id="lesson-136"
+  data-global-index="136"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="355"
+  data-pattern="Heap"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; HashMap; HashSet; List; PriorityQueue (Heap)"
+  data-skills="Design API; Timestamp ordering; K-way merge bằng max-heap">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/design-twitter/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">136. Design Twitter</h2>
+  <p class="lesson-summary">Thiết kế một mini Twitter: post tweet, follow/unfollow, và lấy 10 tweet mới nhất của mình + những người mình follow — bằng heap để không phải quét toàn bộ lịch sử mỗi lần truy vấn.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Design Twitter</td></tr>
+    <tr><td>LeetCode</td><td>#355</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap — k-way merge theo timestamp</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/design-twitter/">leetcode.com/problems/design-twitter</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; HashSet; List; PriorityQueue</td></tr>
+    <tr><td>Skills learned</td><td>Design API; Timestamp ordering; K-way merge bằng max-heap</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> thiết kế class <code>Twitter</code> với 4 thao tác — <code>postTweet(userId, tweetId)</code>, <code>follow/unfollow</code>, và <code>getNewsFeed(userId)</code> trả về tối đa 10 tweet mới nhất (giảm dần theo thời gian) từ chính user và những người user đó follow.</p>
+    <p><strong>Input:</strong> chuỗi lời gọi API (postTweet / follow / unfollow / getNewsFeed) với userId, followeeId ∈ [1, 500], tweetId ∈ [1, 10⁴], tổng số lời gọi ≤ 3×10⁴.</p>
+    <p><strong>Output:</strong> với getNewsFeed — <code>List&lt;Integer&gt;</code> tối đa 10 tweetId, mới nhất trước; các thao tác khác trả về void.</p>
+    <p><strong>Constraints:</strong> tweetId là duy nhất; mỗi tweet chỉ thuộc về một user; feed phải trộn tweet của NHIỀU nguồn theo đúng thứ tự thời gian giảm dần.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Twitter {
+
+    public Twitter() {
+    }
+
+    public void postTweet(int userId, int tweetId) {
+    }
+
+    public List&lt;Integer&gt; getNewsFeed(int userId) {
+        return null;
+    }
+
+    public void follow(int followerId, int followeeId) {
+    }
+
+    public void unfollow(int followerId, int followeeId) {
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (thứ tự gọi)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>post(1,5); feed(1)</td><td>[5]</td></tr>
+      <tr><td>follow</td><td>post(2,6); follow(1,2); feed(1)</td><td>[6,5]</td></tr>
+      <tr><td>unfollow</td><td>unfollow(1,2); feed(1)</td><td>[5]</td></tr>
+      <tr><td>limit</td><td>post 15 tweet của user 7; feed(7)</td><td>10 tweet mới nhất, mới trước</td></tr>
+      <tr><td>empty</td><td>feed(42) với 42 chưa làm gì</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một hệ thống mini Twitter gồm 4 thao tác. Tóm tắt bằng lời của mình:</p>
+  <ul>
+    <li><strong>postTweet(userId, tweetId):</strong> user <code>userId</code> đăng một tweet có ID <code>tweetId</code>. Mỗi tweet gắn với đúng một người đăng và có thời điểm đăng (ta tự ghi lại theo thứ tự gọi).</li>
+    <li><strong>follow / unfollow(followerId, followeeId):</strong> user A theo dõi / bỏ theo dõi user B. Theo dõi là quan hệ một chiều; B không tự động theo dõi A.</li>
+    <li><strong>getNewsFeed(userId):</strong> trả về tối đa <strong>10 tweet mới nhất</strong> — được đăng bởi chính <code>userId</code> hoặc bởi bất kỳ ai mà <code>userId</code> đang follow — sắp xếp <strong>giảm dần theo thời gian</strong> (mới nhất đứng đầu).</li>
+    <li><strong>Output:</strong> <code>List&lt;Integer&gt;</code> chứa tweetId; nếu chưa có tweet nào thì list rỗng.</li>
+    <li><strong>Constraints:</strong> userId/followerId/followeeId ∈ [1,500], tweetId ∈ [1,10⁴], tổng ≤ 3×10⁴ lời gọi; tweetId duy nhất.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở logic từng hàm, mà ở <em>trộn nhiều nguồn có thứ tự thời gian</em>: feed của một user là truy vấn "top-10 mới nhất trên hợp nhiều danh sách đã sắp xếp" — và nó phải nhanh dù hệ thống đã tích lũy hàng nghìn tweet.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> (1) user chưa đăng tweet nào và chưa follow ai → feed rỗng; (2) follow chính mình → tweet không bị đếm hai lần; (3) unfollow người chưa từng follow → không lỗi, không đổi gì; (4) tổng số tweet từ các nguồn &lt; 10 → trả hết những gì có; (5) nhiều user đăng cùng "thứ tự" — timestamp toàn cục phải phân biệt được tweet nào mới hơn.</p>
+  <p><strong>Ví dụ nhỏ:</strong> user 1 đăng tweet 5; user 2 đăng tweet 6; user 1 follow user 2. Khi đó <code>getNewsFeed(1)</code> = <code>[6, 5]</code> (6 của user 2 mới hơn 5 của user 1). Sau <code>unfollow(1, 2)</code>, feed(1) quay lại <code>[5]</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Điều kiện "mới nhất" lấy từ đâu?</strong> Ai quyết định tweet nào mới hơn — ta phải lưu thêm gì cho mỗi tweet?</li>
+    <li><strong>getNewsFeed(1) cần xét những tweet nào?</strong> Có cần duyệt qua tweet của user mà 1 không follow không? Vì sao?</li>
+    <li><strong>Nếu mỗi user đã có danh sách tweet theo thứ tự thời gian, thì hợp nhiều danh sách thành feed ra sao?</strong> Bạn sẽ lấy phần tử nào tiếp theo ở mỗi bước?</li>
+    <li><strong>Nếu mỗi nguồn đã có tweet theo thứ tự thời gian, lấy 10 tweet mới nhất của MỖI nguồn rồi trộn — dữ liệu có đủ không, và trộn ra sao?</strong> — dữ liệu thì ĐỦ (tweet top-10 toàn cục chắc chắn nằm trong top-10 của nguồn nó), nhưng ghép 20 cái nối tiếp rồi lấy 10 đầu KHÔNG sort lại là SAI: thử 2 nguồn đan xen thời gian xem 10 đầu của cách ghép ấy là gì.</li>
+    <li><strong>Structures nên cân nhắc:</strong> HashMap (user → danh sách tweet; user → tập follow), và cấu trúc nào để luôn biết "tweet chưa lấy nào mới nhất"?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> câu hỏi dạng "top-k mới nhất / lớn nhất trên dữ liệu đang đến từ nhiều nguồn đã có thứ tự" → <strong>k-way merge bằng Heap</strong>. Khi một truy vấn phải trả về phần tử theo thứ tự từ N stream đã sắp sẵn, heap chính là công cụ chuẩn — không cần sort lại toàn bộ.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy ghi cho mỗi tweet một "số thứ tự thời gian" tăng dần theo thứ tự postTweet được gọi — đó là giá trị duy nhất để so sánh tweet nào mới hơn. Sau đó tự hỏi: mỗi lần getNewsFeed, tập tweet nào bạn PHẢI xem xét?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thay vì quét toàn bộ lịch sử tweet rồi sort, hãy lưu mỗi user trong một danh sách đã theo thời gian. Khi feed cần trộn nhiều danh sách như vậy, bước tiếp theo nên lấy phần tử nào? Một cấu trúc nào đó có thể "giữ sẵn" phần tử mới nhất của từng danh sách và cho ta lấy nhanh phần tử lớn nhất.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng max-heap (PriorityQueue theo timestamp giảm dần): đẩy "tweet chưa lấy mới nhất" của mỗi nguồn vào heap; mỗi lần poll một tweet vào feed thì đẩy tiếp tweet kế trước của CÙNG nguồn đó. Lặp tối đa 10 lần. Số phần tử trong heap ≤ số nguồn (self ∪ followees ⊆ [1,500] nên ≤ 500).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất đúng như một người mới nghĩ ra bài: "tôi nhớ hết mọi tweet trong một cái danh sách lớn, khi cần feed thì tôi lọc những tweet của tôi và người tôi follow, rồi sắp xếp theo thời gian và lấy 10 cái đầu." Đây là cách nghĩ xuất phát từ chính định nghĩa của <code>getNewsFeed</code> — không cần cấu trúc gì thông minh.</p>
+  <p><strong>Các bước:</strong> (1) mỗi postTweet, đẩy <code>{userId, tweetId, time}</code> vào list toàn cục <code>allTweets</code>, <code>time++</code>; (2) follow/unfollow lưu vào HashMap user → HashSet followee; (3) getNewsFeed: quét hết <code>allTweets</code>, giữ lại tweet của self hoặc của followee, sort giảm dần theo time, cắt 10 phần tử đầu.</p>
+  <pre class="pseudo"><code>BRUTE:
+  allTweets = []          // {userId, tweetId, time}
+  following = HashMap&lt;userId, Set&lt;followee&gt;&gt;
+  time = 0
+
+  postTweet(uid, tid):
+    allTweets.append({uid, tid, time}); time += 1
+
+  follow(a, b) / unfollow(a, b):
+    thêm / xóa b trong following[a]
+
+  getNewsFeed(uid):
+    cand = filter allTweets: t.userId == uid OR t.userId ∈ following[uid]
+    sort cand theo time GIẢM DÂN
+    return first 10 tweetId của cand</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: lưu mọi tweet trong một list toàn cục,
+    // mỗi lần getNewsFeed lại quét hết + sắp xếp.
+    static class TwitterBrute {
+        private int time = 0;
+        // mỗi phần tử: {userId, tweetId, time} — time tăng dần theo thứ tự post
+        private final java.util.List&lt;int[]&gt; allTweets = new java.util.ArrayList&lt;&gt;();
+        // followerId -&gt; tập followeeId
+        private final java.util.Map&lt;Integer, java.util.Set&lt;Integer&gt;&gt; following =
+                new java.util.HashMap&lt;&gt;();
+
+        public void postTweet(int userId, int tweetId) {
+            allTweets.add(new int[]{userId, tweetId, time});
+            time++;
+        }
+
+        public java.util.List&lt;Integer&gt; getNewsFeed(int userId) {
+            java.util.Set&lt;Integer&gt; flws =
+                    following.getOrDefault(userId, java.util.Collections.emptySet());
+            java.util.List&lt;int[]&gt; cand = new java.util.ArrayList&lt;&gt;();
+            for (int[] t : allTweets) {
+                // chỉ giữ tweet của mình hoặc của người mình follow
+                if (t[0] == userId || flws.contains(t[0])) {
+                    cand.add(t);
+                }
+            }
+            // sắp xếp MỚI -&gt; CŨ theo time; cắt 10 cái đầu
+            cand.sort((a, b) -&gt; Integer.compare(b[2], a[2]));
+            java.util.List&lt;Integer&gt; feed = new java.util.ArrayList&lt;&gt;();
+            for (int i = 0; i &lt; cand.size() &amp;&amp; i &lt; 10; i++) {
+                feed.add(cand.get(i)[1]);
+            }
+            return feed;
+        }
+
+        public void follow(int followerId, int followeeId) {
+            following.computeIfAbsent(followerId, k -&gt; new java.util.HashSet&lt;&gt;())
+                     .add(followeeId);
+        }
+
+        public void unfollow(int followerId, int followeeId) {
+            java.util.Set&lt;Integer&gt; f = following.get(followerId);
+            if (f != null) {           // unfollow người chưa follow = no-op
+                f.remove(followeeId);
+            }
+        }
+    }
+}
+
+// Tự kiểm chứng nhanh brute bằng ví dụ trong đề
+class BruteCheck {
+    public static void main(String[] args) {
+        Solution.TwitterBrute tw = new Solution.TwitterBrute();
+        tw.postTweet(1, 5);
+        check(tw.getNewsFeed(1), "5", "single");
+        tw.postTweet(2, 6);
+        check(tw.getNewsFeed(1), "5", "chua follow");
+        tw.follow(1, 2);
+        check(tw.getNewsFeed(1), "6,5", "da follow");
+        tw.unfollow(1, 2);
+        check(tw.getNewsFeed(1), "5", "da unfollow");
+        System.out.println("Brute OK");
+    }
+
+    private static void check(java.util.List&lt;Integer&gt; got, String want, String name) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; got.size(); i++) {
+            if (i &gt; 0) sb.append(',');
+            sb.append(got.get(i));
+        }
+        if (!sb.toString().equals(want)) {
+            throw new AssertionError(name + ": got [" + sb + "] want [" + want + "]");
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với ví dụ đề bài:</p>
+  <ul>
+    <li><code>post(1,5)</code> → allTweets = [{1,5,t0}]; <code>feed(1)</code> → lọc được [{1,5}] → sort → <code>[5]</code> ✓</li>
+    <li><code>post(2,6)</code> → allTweets = [{1,5,t0},{2,6,t1}]; <code>feed(1)</code> → follow(1) rỗng, chỉ giữ {1,5} → <code>[5]</code> ✓</li>
+    <li><code>follow(1,2)</code>; <code>feed(1)</code> → giữ cả hai, sort theo time giảm: t1 &gt; t0 → <code>[6,5]</code> ✓</li>
+    <li><code>unfollow(1,2)</code>; <code>feed(1)</code> → chỉ còn {1,5} → <code>[5]</code> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> postTweet O(1); follow/unfollow O(1); <strong>getNewsFeed O(T log T)</strong> với T = tổng số tweet đã đăng — vì mỗi lần gọi phải quét toàn bộ T tweet rồi sort (T phần tử → T log T). <strong>Space:</strong> O(T + F) — T tweet trong list toàn cục, F quan hệ follow trong HashMap.</p>
+  <p><strong>Ưu điểm:</strong> code ngắn, logic đúng ngay, dễ kiểm chứng. <strong>Nhược điểm:</strong> getNewsFeed lặp lại đúng một việc đã làm vô số lần — lọc + sort lại toàn bộ lịch sử chỉ để lấy 10 phần tử; với 3×10⁴ lời gọi, feed bị gọi hàng nghìn lần thì mỗi lần đều tốn O(T log T), T lớn dần theo thời gian → điểm nghẽn thật sự của hệ thống.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> <code>getNewsFeed</code> duyệt lại <em>cả</em> lịch sử tweet T rồi sort T phần tử — trong khi kết quả chỉ cần đúng 10 tweet. Càng về sau T càng lớn (mỗi postTweet thêm 1), trong khi mỗi feed chỉ dùng 10 phần tử. Tỷ lệ "thông tin hữu dụng / công sức" = 10/T → về 0.</p>
+  <p><strong>Phép tính lặp lại:</strong> (a) lọc "tweet có thuộc nguồn của userId không" — đã biết trước kết quả thuộc/thuộc, lặp lại mỗi feed; (b) sort toàn bộ kết quả lọc — trong khi mỗi lần feed chỉ cần 10 phần tử lớn nhất, chứ không cần thứ tự của 9.990 phần tử còn lại. Đây là triệu chứng kinh điển của "top-k trên dữ liệu lớn": <strong>không sort cả mảng, hãy trộn có chọn lọc</strong>.</p>
+  <p><strong>Cách lưu trữ trung gian — bước 1:</strong> thay vì một list toàn cục phẳng, lưu <strong>mỗi user một danh sách tweet riêng</strong> (HashMap userId → List tweet), mỗi danh sách tự nó <strong>đã theo thứ tự thời gian tăng dần</strong> (vì ta append theo đúng thứ tự post). Khi đó: (i) lọc theo nguồn không còn cần — mỗi nguồn đã nằm trong một danh sách riêng; (ii) danh sách của mỗi nguồn đã sắp sẵn, nên trộn nhiều danh sách sắp sẵn thành một dãy sắp sẵn chính là bài toán <strong>k-way merge</strong>.</p>
+  <p><strong>Bước 2 — chọn cấu trúc cho merge:</strong> k-way merge kinh điển dùng min-heap (hoặc max-heap nếu lấy theo chiều giảm dần) chứa phần tử đầu của mỗi dãy. Nhưng đây ta có biến thể gọn hơn: mỗi dãy đã sắp theo thời gian, nên <em>phần tử "chưa lấy mới nhất" của mỗi dãy</em> chính là ứng viên duy nhất có thể là "mới nhất toàn cục" còn lại. Ta đưa đúng những ứng viên đó vào một <strong>max-heap theo timestamp</strong>: mỗi lần poll ra tweet mới nhất còn lại, ta lại đẩy vào tweet <em>trước</em> nó trong cùng dãy (nếu còn). Lặp tối đa 10 lần.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> brute quét T + sort T → nhận ra chỉ cần 10 phần tử → tách dữ liệu theo từng user để loại bỏ bước lọc và để mỗi nguồn có sẵn thứ tự → mỗi nguồn đã sắp sẵn → trộn N nguồn sắp sẵn = k-way merge → heap chứa ≤ N ứng viên (N = |{self} ∪ followees| ≤ 500 theo constraints userId ∈ [1,500]) thay vì T phần tử → mỗi feed chỉ tốn ~O((N + 10) log N) thay vì O(T log T).</p>
+  <p><strong>Invariant:</strong> tại mọi thời điểm trong vòng lặp lấy feed, heap chứa đúng một phần tử — "tweet chưa được lấy, mới nhất còn lại" — cho MỖI nguồn đang có tweet chưa lấy; các tweet đã đưa vào feed là đúng thứ tự time giảm dần; và với mọi nguồn, các tweet cũ hơn phần tử đang nằm trong heap của nguồn đó vẫn nằm nguyên trong danh sách, chờ được đẩy vào sau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mỗi user một danh sách tweet theo thời gian; <code>getNewsFeed</code> dùng max-heap để k-way merge các danh sách nguồn, lấy tối đa 10 tweet mới nhất.</p>
+  <p><strong>Key Observation:</strong> với mỗi nguồn đã sắp theo thời gian, chỉ có phần tử <em>chưa lấy gần nhất</em> của nó mới có thể là ứng viên mới nhất còn lại — nên heap chỉ cần ≤ (1 + số followee) phần tử, không cần toàn bộ T tweet. Và vì timestamp toàn cục tăng dần theo đúng thứ tự <code>postTweet</code> được gọi, so sánh time là so sánh "mới hơn" tuyệt đối, không phụ thuộc user nào đăng.</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  time = 0
+  tweets: HashMap&lt;userId, List&lt;{tweetId, time}&gt;&gt;   // append =&gt; tăng dần
+  following: HashMap&lt;userId, Set&lt;followeeId&gt;&gt;
+
+  postTweet(uid, tid):
+    tweets[uid].append({tid, time}); time += 1
+
+  follow(a, b): following[a].add(b)
+  unfollow(a, b): following[a].remove(b)   // no-op nếu không có
+
+  getNewsFeed(uid):
+    sources = {uid} ∪ following[uid]                    // Set =&gt; không trùng
+    heap = max-heap theo time                           // {tweetId, time, ownerId}
+    ptr  = HashMap                                      // ownerId -&gt; index chưa lấy
+    for s trong sources:
+      nếu tweets[s] không rỗng:
+        i = tweets[s].size - 1                          // đuôi = mới nhất
+        ptr[s] = i; heap.push(tweets[s][i])
+    feed = []
+    while feed.size &lt; 10 và heap không rỗng:
+      (tid, t, owner) = heap.pop()                      // time lớn nhất còn lại
+      feed.append(tid)
+      j = ptr[owner] - 1
+      nếu j &gt;= 0:
+        ptr[owner] = j; heap.push(tweets[owner][j])     // tweet kế trước của nguồn
+    return feed</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Optimized: mỗi user một danh sách tweet ĐÃ theo thời gian,
+    // getNewsFeed dùng max-heap để merge k-way và lấy 10 tweet mới nhất.
+    static class Twitter {
+        private int time = 0;
+        // userId -&gt; danh sách {tweetId, time}: cũ trước, mới sau (append vào đuôi)
+        private final java.util.Map&lt;Integer, java.util.List&lt;int[]&gt;&gt; tweets =
+                new java.util.HashMap&lt;&gt;();
+        // followerId -&gt; tập followeeId
+        private final java.util.Map&lt;Integer, java.util.Set&lt;Integer&gt;&gt; following =
+                new java.util.HashMap&lt;&gt;();
+
+        public Twitter() {
+        }
+
+        public void postTweet(int userId, int tweetId) {
+            // computeIfAbsent: user chưa từng đăng thì tạo list mới
+            tweets.computeIfAbsent(userId, k -&gt; new java.util.ArrayList&lt;&gt;())
+                  .add(new int[]{tweetId, time});
+            time++;   // timestamp toàn cục — dùng để so sánh "mới hơn"
+        }
+
+        public java.util.List&lt;Integer&gt; getNewsFeed(int userId) {
+            // max-heap theo time: tweet mới hơn "nhô" lên đỉnh.
+            // Dùng Integer.compare thay vì b[1]-a[1] để tránh tràn số.
+            java.util.PriorityQueue&lt;int[]&gt; heap = new java.util.PriorityQueue&lt;&gt;(
+                    (a, b) -&gt; Integer.compare(b[1], a[1]));
+
+            // Nguồn feed = chính mình + những người đang follow (Set tránh trùng
+            // trong trường hợp user tự follow chính mình)
+            java.util.Set&lt;Integer&gt; sources = new java.util.HashSet&lt;&gt;();
+            sources.add(userId);
+            sources.addAll(following.getOrDefault(userId, java.util.Collections.emptySet()));
+
+            // ptr: chỉ mục tweet CHƯA lấy gần nhất của từng nguồn,
+            // bắt đầu từ ĐUÔI list (tweet mới nhất) vì list lưu cũ -&gt; mới
+            java.util.Map&lt;Integer, Integer&gt; ptr = new java.util.HashMap&lt;&gt;();
+            for (int uid : sources) {
+                java.util.List&lt;int[]&gt; list = tweets.get(uid);
+                if (list == null || list.isEmpty()) {
+                    continue;   // nguồn chưa từng đăng tweet
+                }
+                int idx = list.size() - 1;
+                ptr.put(uid, idx);
+                int[] t = list.get(idx);
+                heap.offer(new int[]{t[0], t[1], uid});   // {tweetId, time, ownerId}
+            }
+
+            java.util.List&lt;Integer&gt; feed = new java.util.ArrayList&lt;&gt;();
+            while (feed.size() &lt; 10 &amp;&amp; !heap.isEmpty()) {
+                int[] top = heap.poll();          // tweet time lớn nhất còn lại
+                feed.add(top[0]);
+                int owner = top[2];
+                int idx = ptr.get(owner) - 1;     // tweet TRƯỚC đó của cùng nguồn
+                if (idx &gt;= 0) {
+                    ptr.put(owner, idx);
+                    int[] t = tweets.get(owner).get(idx);
+                    heap.offer(new int[]{t[0], t[1], owner});
+                }
+                // nguồn hết tweet thì không push gì thêm — heap tự thu hẹp
+            }
+            return feed;
+        }
+
+        public void follow(int followerId, int followeeId) {
+            following.computeIfAbsent(followerId, k -&gt; new java.util.HashSet&lt;&gt;())
+                     .add(followeeId);
+        }
+
+        public void unfollow(int followerId, int followeeId) {
+            java.util.Set&lt;Integer&gt; f = following.get(followerId);
+            if (f != null) {
+                f.remove(followeeId);   // unfollow người chưa follow = no-op
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> — user 1 follow 2 và 3, các mốc thời gian t0 &lt; t1 &lt; … :</p>
+  <ul>
+    <li><code>post(1,10)</code> t0, <code>post(2,20)</code> t1, <code>post(3,30)</code> t2, <code>follow(1,2)</code>, <code>follow(1,3)</code>, <code>post(2,21)</code> t3, <code>post(1,11)</code> t4.</li>
+    <li><code>feed(1)</code>: sources = {1,2,3}. Đẩy đỉnh mỗi list: {11,t4}, {21,t3}, {30,t2} — heap top = 11.</li>
+    <li>poll 11 (owner 1) → push {10,t0} của user 1 → heap = {21,t3},{30,t2},{10,t0}. poll 21 → push tiếp {20,t1} của user 2 → heap = {30,t2},{20,t1},{10,t0}. poll 30 → user 3 hết, không push gì → heap = {20,t1},{10,t0}. poll 20 → user 2 hết. poll 10 → user 1 hết. Feed = <code>[11,21,30,20,10]</code> ✓ đúng giảm dần theo time (t4 &gt; t3 &gt; t2 &gt; t1 &gt; t0).</li>
+    <li>heap lớn nhất trong ví dụ = 3 phần tử = số nguồn, không bao giờ chạm T.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> feed của user không có tweet nào và không follow ai → sources = {user}, list rỗng → heap rỗng → trả <code>[]</code>; user tự follow chính mình → Set sources vẫn chỉ có một phần tử, tweet không bị lặp; unfollow người chưa follow → <code>f == null</code> → no-op; nguồn có 15 tweet → vòng while dừng ở feed.size() = 10; tweetId đơn vị 1–10⁴, timestamp ≤ 3×10⁴ — không tràn int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô tả <code>getNewsFeed(1)</code> với user 1 follow user 2: mỗi cột là danh sách tweet của một nguồn (mũi tên = thời gian tăng dần), heap giữ "tweet chưa lấy mới nhất" của từng nguồn, và feed là thứ tự poll ra.</p>
+  <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="K-way merge tweet bằng max-heap">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <!-- Nguồn 1 -->
+    <text x="30" y="30" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold">user 1</text>
+    <rect x="30" y="45" width="90" height="44" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+    <text x="75" y="72" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">10 @ t0</text>
+    <rect x="30" y="105" width="90" height="44" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+    <text x="75" y="132" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">11 @ t4</text>
+    <line x1="75" y1="93" x2="75" y2="103" stroke="#64748b" marker-end="url(#arr)"/>
+    <!-- Nguồn 2 -->
+    <text x="180" y="30" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold">user 2</text>
+    <rect x="180" y="45" width="90" height="44" rx="6" fill="#047857" stroke="#34d399"/>
+    <text x="225" y="72" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">20 @ t1</text>
+    <rect x="180" y="105" width="90" height="44" rx="6" fill="#047857" stroke="#34d399"/>
+    <text x="225" y="132" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">21 @ t3</text>
+    <line x1="225" y1="93" x2="225" y2="103" stroke="#64748b" marker-end="url(#arr)"/>
+    <!-- Heap -->
+    <rect x="330" y="45" width="150" height="104" rx="8" fill="#3b2f63" stroke="#a78bfa" stroke-dasharray="4 3"/>
+    <text x="405" y="68" fill="#c4b5fd" font-family="monospace" font-size="12" text-anchor="middle">max-heap (time)</text>
+    <rect x="345" y="78" width="120" height="28" rx="4" fill="#7c3aed"/>
+    <text x="405" y="97" fill="#fff" font-family="monospace" font-size="12" text-anchor="middle">11 @ t4 (top)</text>
+    <rect x="345" y="112" width="120" height="26" rx="4" fill="#6d28d9"/>
+    <text x="405" y="130" fill="#fff" font-family="monospace" font-size="12" text-anchor="middle">21 @ t3</text>
+    <line x1="125" y1="75" x2="328" y2="92" stroke="#64748b" marker-end="url(#arr)"/>
+    <line x1="275" y1="120" x2="328" y2="122" stroke="#64748b" marker-end="url(#arr)"/>
+    <!-- Feed -->
+    <text x="560" y="30" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold">getNewsFeed(1)</text>
+    <rect x="510" y="45" width="170" height="34" rx="6" fill="#b45309" stroke="#fbbf24"/>
+    <text x="595" y="67" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">1. 11  (t4)</text>
+    <rect x="510" y="87" width="170" height="34" rx="6" fill="#92400e" stroke="#fbbf24"/>
+    <text x="595" y="109" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">2. 21  (t3)</text>
+    <rect x="510" y="129" width="170" height="34" rx="6" fill="#78350f" stroke="#fbbf24"/>
+    <text x="595" y="151" fill="#fff" font-family="monospace" font-size="13" text-anchor="middle">3. 30  (t2)</text>
+    <rect x="510" y="171" width="170" height="34" rx="6" fill="#451a03" stroke="#fbbf24"/>
+    <text x="595" y="193" fill="#fde68a" font-family="monospace" font-size="13" text-anchor="middle">… 20 (t1), 10 (t0)</text>
+    <line x1="482" y1="92" x2="508" y2="65" stroke="#64748b" marker-end="url(#arr)"/>
+    <text x="405" y="185" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">poll → lấy top → push tweet trước của cùng nguồn</text>
+    <text x="405" y="207" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">lặp tối đa 10 lần, heap ≤ số nguồn</text>
+    <!-- Brute so sánh -->
+    <rect x="30" y="240" width="660" height="76" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="45" y="265" fill="#f87171" font-family="monospace" font-size="13">Brute: quét T tweet + sort T  →  O(T log T) mỗi feed</text>
+    <text x="45" y="290" fill="#4ade80" font-family="monospace" font-size="13">Optimized: merge N danh sách bằng heap → O((N+10) log N), N ≤ 500, không phụ thuộc T</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="10,20,30" data-cursors="heap:0" data-highlight="0,1,2" data-caption="Ứng viên từ 3 nguồn (user1, user2, user3) — đỉnh heap = tweet time lớn nhất"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — postTweet:</strong> O(1) — append vào đuôi list của user (amortized) và tăng biến đếm; không duyệt gì.</li>
+    <li><strong>Time — follow / unfollow:</strong> O(1) — thao tác add/remove trên HashSet trong HashMap.</li>
+    <li><strong>Time — getNewsFeed (optimized):</strong> O((N + 10) log N), với N = |{userId} ∪ followees| ≤ 500 theo constraints (userId, followeeId ∈ [1,500]). Lý do: đẩy N phần tử đầu vào heap tốn O(N log N); vòng lấy 10 phần tử, mỗi lần poll/push tốn O(log N) với heap cỡ ≤ N. <strong>Không phụ thuộc T (tổng số tweet)</strong> — đó là điểm mấu chốt.</li>
+    <li><strong>Space:</strong> O(T + F) — T tweet được lưu (bắt buộc, mọi cách đều phải nhớ để trả về sau), F quan hệ follow; không gian phụ cho MỘT lần feed = O(N) cho heap + map ptr.</li>
+    <li><strong>Best / Worst case:</strong> worst = O((N + 10) log N) khi đủ nguồn có tweet; best = O(N) — vẫn phải quét hết tập sources để gom ứng viên, nhưng nếu chỉ 1 nguồn có tweet thì heap gần như rỗng nên mọi thao tác heap O(1). Dù best hay worst đều KHÔNG phụ thuộc T.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét + sort toàn bộ)</th><th>Optimized (per-user list + heap merge)</th></tr>
+    <tr><td>getNewsFeed Time</td><td>O(T log T) — T = tổng tweet</td><td>O((N + 10) log N) — N = số nguồn ≤ 500</td></tr>
+    <tr><td>postTweet Time</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>follow/unfollow</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Space lưu trữ</td><td>O(T + F) list phẳng</td><td>O(T + F) HashMap theo user</td></tr>
+    <tr><td>Không gian phụ mỗi feed</td><td>O(T) danh sách ứng viên</td><td>O(N) heap + ptr</td></tr>
+    <tr><td>Khi T = 10 000, feed gọi 1 000 lần</td><td>~10⁷ × log(10⁴) công việc</td><td>~10³ × O((N+10) log N) — bỏ qua T hoàn toàn</td></tr>
+  </table>
+  <p><strong>Vì sao:</strong> brute làm lại công việc lọc/sort trên T phần tử mỗi truy vấn; optimized đã "đóng gói sẵn" thứ tự thời gian vào từng list khi post (một lần, O(1) mỗi tweet), nên mỗi truy vấn chỉ merge đúng phần dữ liệu cần — đây là trade-off "trả tiền khi ghi, tiết kiệm khi đọc" rất thường gặp trong design problems.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> — chứng minh rằng vòng lặp lấy feed trong <code>getNewsFeed</code> luôn chọn đúng tweet mới nhất còn lại. (Không dùng greedy choice / optimal substructure: đây không phải bài tối ưu hóa con — chỉ là truy vấn top-k theo thứ tự đã biết.)</p>
+  <p><strong>Khái niệm trung gian:</strong> gọi <em>ứng viên</em> của một nguồn là tweet chưa được đưa vào feed, có time lớn nhất trong nguồn đó. Vì list của mỗi nguồn tăng dần theo time, ứng viên luôn chính là phần tử ngay sau phần tử đã lấy gần nhất (trỏ bằng <code>ptr</code>).</p>
+  <p><strong>Loop Invariant (trước mỗi lần poll):</strong></p>
+  <ul>
+    <li><strong>(I1)</strong> Với mỗi nguồn còn tweet chưa lấy, đúng MỘT ứng viên của nguồn đó nằm trong heap.</li>
+    <li><strong>(I2)</strong> Mọi tweet trong heap đều chưa được đưa vào feed; và mọi tweet CHƯA đưa vào feed (kể cả tweet chưa push vào heap, vẫn nằm trong list nguồn) có time ≤ mọi time đã nằm trong feed — tức feed luôn giữ đúng những tweet mới nhất đã xét đến thời điểm này.</li>
+    <li><strong>(I3)</strong> Feed đã tích lũy theo đúng thứ tự time giảm dần.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, ta push ứng viên đầu tiên (phần tử đuôi) của từng nguồn không rỗng → (I1) đúng; chưa lấy gì → (I2)(I3) đúng (vô nghiệm).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng, gọi <code>m</code> = time mà <code>poll()</code> trả về (max của heap). (a) m ≥ mọi tweet chưa vào feed: các phần tử khác trong heap đều ≤ m (vì m là max); tweet chưa push của từng nguồn có time &lt; ứng viên của nguồn đó đang nằm trong heap ≤ m. (b) Sau khi đưa m vào feed: tập tweet chưa vào feed mới = (heap \ {m}) ∪ {p}, với p là tweet vừa push và p &lt; m (list tăng dần) — mọi phần tử này đều ≤ m; đồng thời theo giả định max(non-feed) ≤ min(feed) cũ, ta có m ≤ mọi time trong feed cũ, nên m = time nhỏ nhất của feed mới → (I2) giữ. Đẩy p vào heap cho nguồn đó → nguồn lại có đúng một ứng viên → (I1) giữ; feed thêm đúng phần tử nhỏ nhất trong dãy đã lấy nên vẫn giảm dần → (I3) giữ.</li>
+    <li><strong>Kết luận:</strong> khi thoát (feed đủ 10 hoặc heap rỗng), theo (I2)(I3), feed chính là 10 tweet time lớn nhất trong hợp tất cả tweet của các nguồn (hoặc toàn bộ nếu &lt; 10), sắp giảm dần — đúng định nghĩa <code>getNewsFeed</code>.□</li>
+  </ul>
+  <p><strong>Chứng minh bổ sung cho tính đúng của nguồn:</strong> tập sources = {userId} ∪ following[userId] được xây bằng HashSet nên (a) luôn chứa chính user, (b) không trùng phần tử nếu user tự follow, (c) unfollow xóa đúng phần tử khỏi set → sau unfollow, tweet của followee không còn nằm trong sources → không được lấy. Điều này khớp định nghĩa "tweet của mình hoặc của người mình đang follow".</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên thêm chính user vào tập nguồn:</strong> viết <code>sources = following.get(userId)</code> mà quên <code>add(userId)</code> → feed(1) không bao giờ chứa tweet của chính 1. Đây là lỗi phổ biến nhất vì đề nói "mình và người mình follow", hai vế hay bị viết thành một.</li>
+    <li><strong>Unfollow khi chưa follow → NullPointerException:</strong> <code>following.get(followerId).remove(...)</code> sẽ NPE nếu chưa ai gọi follow bao giờ. Phải kiểm tra <code>null</code> (hoặc dùng <code>getOrDefault</code>). Tương tự, feed của user hoàn toàn mới cũng phải trả <code>[]</code> chứ không crash.</li>
+    <li><strong>Sai chiều sắp xếp / so sánh time:</strong> viết comparator tăng dần (cũ trước) hoặc so sánh tweetId thay vì time → feed đảo thứ tự. Nhớ: kết quả phải <strong>giảm dần theo time</strong>, và time là biến toàn cục tăng theo thứ tự gọi postTweet, KHÔNG phải theo tweetId (tweetId không phản ánh thứ tự đăng).</li>
+    <li><strong>Đẩy quá nhiều vào heap / giữ ptr sai chiều:</strong> list lưu theo thứ tự cũ → mới, nên phải bắt đầu từ <code>size-1</code> và giảm dần chỉ mục; nếu bắt đầu từ 0 sẽ lấy tweet CŨ nhất trước. Hoặc lười sàng lọc, đẩy toàn bộ T tweet vào heap — đúng kết quả nhưng mất hết ý nghĩa tối ưu (vẫn O(T log T)).</li>
+    <li><strong>Không cắt ở 10 mà trả toàn bộ / hoặc cắt sớm sai:</strong> trả toàn bộ feed vi phạm spec (luôn ≤ 10); ngược lại, cắt 10 phần tử "mỗi nguồn" rồi gộp (mỗi nguồn lấy 10, gộp 10×N rồi sort) vẫn đúng nhưng thừa — và sai nếu chỉ lấy 10 của từng nguồn rồi lấy 10 đầu KHÔNG sort lại (counter-example: tweet mới nhất nằm ở nguồn thứ 2 nhưng bị bỏ nếu nguồn 1 có 10 tweet cũ hơn và bạn không sort). Heap merge giải quyết đúng vấn đề này.</li>
+    <li><strong>Self-follow gây trùng lặp:</strong> nếu dùng List thay Set cho sources và user đã follow chính mình, tweet của user bị push hai lần vào heap → feed có tweetId lặp. Dùng HashSet cho sources.</li>
+    <li><strong>So sánh thời gian bằng giá trị không toàn cục:</strong> ghi <code>time</code> theo từng user (mỗi user có bộ đếm riêng) → không so sánh được tweet của user A với user B. Timestamp phải là một biến chung cho toàn hệ thống.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (chuỗi lời gọi)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>post(1,5); feed(1)</td><td>[5]</td><td>một tweet, chưa follow ai</td></tr>
+    <tr><td>Normal</td><td>post(2,6); follow(1,2); feed(1)</td><td>[6,5]</td><td>trộn 2 nguồn, mới trước</td></tr>
+    <tr><td>Edge — unfollow</td><td>unfollow(1,2); feed(1)</td><td>[5]</td><td>mất tweet nguồn đã unfollow</td></tr>
+    <tr><td>Edge — unfollow chưa follow</td><td>unfollow(1,99); feed(1)</td><td>không đổi, không lỗi</td><td>no-op</td></tr>
+    <tr><td>Edge — empty</td><td>feed(42)</td><td>[]</td><td>user chưa làm gì</td></tr>
+    <tr><td>Single element</td><td>post(1,5); feed(1)</td><td>[5]</td><td>đúng 1 phần tử</td></tr>
+    <tr><td>Limit-10</td><td>post(7,1)…post(7,15); feed(7)</td><td>[15,14,…,6] (10 phần tử)</td><td>cắt đúng 10, mới trước</td></tr>
+    <tr><td>Boundary — 3 nguồn</td><td>trộn tweet của user 1,2,3 đan xen</td><td>[11,21,30,20,10]</td><td>merge đúng thứ tự time</td></tr>
+    <tr><td>Boundary — self-follow</td><td>follow(1,1); feed(1)</td><td>không đổi, không trùng</td><td>Set sources</td></tr>
+    <tr><td>Large input</td><td>3×10⁴ lần post/follow/feed hỗn hợp</td><td>đúng từng feed</td><td>không timeout; feed ≤ 10</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // So sánh feed với chuỗi kỳ vọng dạng "6,5" (mới trước)
+    static void eq(java.util.List&lt;Integer&gt; got, String want, String name) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; got.size(); i++) {
+            if (i &gt; 0) sb.append(',');
+            sb.append(got.get(i));
+        }
+        if (!sb.toString().equals(want)) {
+            throw new AssertionError(name + ": got [" + sb + "] want [" + want + "]");
+        }
+    }
+
+    public static void main(String[] args) {
+        // 1. Normal: một tweet duy nhất
+        Solution.Twitter tw = new Solution.Twitter();
+        tw.postTweet(1, 5);
+        eq(tw.getNewsFeed(1), "5", "single");
+
+        // 2. Chưa follow → chỉ thấy tweet của mình
+        tw.postTweet(2, 6);
+        eq(tw.getNewsFeed(1), "5", "not-following");
+
+        // 3. Follow → thấy tweet người khác, mới nhất trước
+        tw.follow(1, 2);
+        eq(tw.getNewsFeed(1), "6,5", "follow");
+
+        // 4. Unfollow → mất tweet nguồn đã unfollow
+        tw.unfollow(1, 2);
+        eq(tw.getNewsFeed(1), "5", "unfollow");
+
+        // 5. Unfollow người chưa từng follow → no-op
+        tw.unfollow(1, 99);
+        eq(tw.getNewsFeed(1), "5", "unfollow-absent");
+
+        // 6. Giới hạn 10: 15 tweet, chỉ trả 10 mới nhất
+        Solution.Twitter t2 = new Solution.Twitter();
+        for (int i = 1; i &lt;= 15; i++) t2.postTweet(7, i);
+        eq(t2.getNewsFeed(7), "15,14,13,12,11,10,9,8,7,6", "limit-10");
+
+        // 7. Empty: user chưa làm gì → feed rỗng
+        eq(new Solution.Twitter().getNewsFeed(42), "", "empty");
+
+        // 8. Merge 3 nguồn đan xen thời gian
+        Solution.Twitter t3 = new Solution.Twitter();
+        t3.postTweet(1, 10);   // t0
+        t3.postTweet(2, 20);   // t1
+        t3.postTweet(3, 30);   // t2
+        t3.follow(1, 2);
+        t3.follow(1, 3);
+        t3.postTweet(2, 21);   // t3
+        t3.postTweet(1, 11);   // t4
+        eq(t3.getNewsFeed(1), "11,21,30,20,10", "merge-3-sources");
+
+        // 9. Self-follow không nhân đôi tweet
+        t3.follow(1, 1);
+        eq(t3.getNewsFeed(1), "11,21,30,20,10", "self-follow");
+
+        // 10. Sau unfollow một trong ba nguồn
+        t3.unfollow(1, 3);
+        eq(t3.getNewsFeed(1), "11,21,20,10", "partial-unfollow");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu yêu cầu trả 10 tweet CŨ nhất (oldest) thay vì mới nhất?</strong> — Hướng suy luận: điều gì trong chọn comparator / chiều push vào heap phải đổi? Liệu list per-user có cần đảo không, hay chỉ đảo chiều heap?</li>
+    <li><strong>Nếu muốn phân trang: feed trang 2, 3… (offset)?</strong> — Hướng: k-way merge cho trang đầu; khi sang trang sau, bạn giữ lại state gì để không phải merge lại từ đầu? (Gợi ý: ptr của từng nguồn.)</li>
+    <li><strong>Nếu số nguồn có thể lên 10⁵ (follow unrestricted)?</strong> — Hướng: O(N log N) cho mỗi feed có còn ổn không? Khi nào nên cân nhắc precompute "news feed" khi có tweet mới (trade-off ghi/đọc) thay vì tính mỗi truy vấn?</li>
+    <li><strong>Nếu tweet có gắn hashtag và feed phải lọc theo hashtag?</strong> — Hướng: cấu trúc dữ liệu nào để thu hẹp nguồn trước khi merge? Bạn sẽ thêm index nào, và chi phí lưu trữ/ghi tăng ra sao?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "top-k mới nhất trên nhiều nguồn đã có thứ tự"?</div>
+    <div class="fc-back">Kết quả cần top-k theo thứ tự thời gian, dữ liệu phân tán theo nguồn mà mỗi nguồn đã sắp sẵn → k-way merge bằng Heap. Không sort lại toàn bộ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong getNewsFeed optimized, heap chứa gì và lớn nhất bao nhiêu?</div>
+    <div class="fc-back">Chứa đúng một "tweet chưa lấy mới nhất" của mỗi nguồn; kích thước ≤ số nguồn ≤ 500 (self ∪ followees ⊆ [1,500]) — KHÔNG phụ thuộc tổng số tweet T.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao timestamp phải là biến toàn cục tăng dần theo thứ tự postTweet?</div>
+    <div class="fc-back">Vì feed trộn tweet của NHIỀU user — chỉ một thứ tự chung mới so sánh được "tweet nào mới hơn" giữa các nguồn. Time theo từng user thì không so được chéo.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force của Design Twitter và điểm nghẽn của nó?</div>
+    <div class="fc-back">Lưu list toàn cục rồi mỗi feed: lọc tweet của nguồn userId + sort giảm dần + cắt 10 → O(T log T) mỗi truy vấn, lặp lại công việc trên toàn bộ lịch sử dù chỉ cần 10 phần tử.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai edge case nào hay làm crash getNewsFeed?</div>
+    <div class="fc-back">User chưa làm gì (following.get == null → phải trả []); unfollow người chưa follow (get returns null → phải check null trước remove).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Độ phức tạp time của getNewsFeed trong optimized solution (N = số nguồn = 1 + số followee, T = tổng số tweet)?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(T log T)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(T)</button>
+    <button type="button" class="quiz-option" data-opt="C">O((N + 10) log N)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(10 · T)</button>
+    <div class="quiz-explain">Heap chỉ giữ ≤ N ứng viên (mỗi nguồn một cái); đẩy N phần tử đầu rồi poll tối đa 10 lần, mỗi thao tác O(log N). T chỉ tốn bộ nhớ lưu, không bị duyệt mỗi feed — nên C đúng, A là của brute force.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. getNewsFeed(1) với: post(1,10)@t0, post(2,20)@t1, follow(1,2), post(1,11)@t2. Kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[10, 11, 20]</button>
+    <button type="button" class="quiz-option" data-opt="B">[11, 20, 10]</button>
+    <button type="button" class="quiz-option" data-opt="C">[11, 10, 20]</button>
+    <button type="button" class="quiz-option" data-opt="D">[20, 11, 10]</button>
+    <div class="quiz-explain">Thứ tự time giảm dần: t2 (11) → t1 (20) → t0 (10) ⇒ [11,20,10]. A sắp theo user trước; C đặt 10 (t0) sai vị trí; D lấy 20 (t1) mới hơn 11 (t2) là sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao biến time phải dùng chung cho toàn bộ hệ thống thay vì mỗi user có một bộ đếm riêng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Feed trộn tweet nhiều user — chỉ time toàn cục mới so sánh được tweet nào mới hơn giữa các nguồn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì tweetId có thể trùng nhau giữa các user</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì PriorityQueue yêu cầu key là số nguyên duy nhất trong hệ thống</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì constraints giới hạn tweetId ≤ 10⁴ nên không đủ làm timestamp</button>
+    <div class="quiz-explain">Điểm mấu chốt là so sánh chéo các nguồn: time local của A không nói gì về việc tweet của B mới hơn hay không. tweetId là duy nhất (B sai), heap không yêu cầu gì về tính duy nhất của key (C sai), giới hạn tweetId không liên quan trực tiếp (D sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong optimized getNewsFeed, sau khi poll một tweet ra khỏi heap, ta làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Push tất cả tweet còn lại của cùng nguồn vào heap</button>
+    <button type="button" class="quiz-option" data-opt="B">Sort lại danh sách tweet của từng nguồn</button>
+    <button type="button" class="quiz-option" data-opt="C">Xóa tweet vừa lấy khỏi danh sách nguồn</button>
+    <button type="button" class="quiz-option" data-opt="D">Push đúng một tweet: phần tử đứng TRƯỚC tweet vừa lấy trong cùng nguồn (nếu còn)</button>
+    <div class="quiz-explain">List nguồn đã tăng dần theo time, ptr trỏ phần tử đã lấy — nên ứng viên kế tiếp của nguồn chính là chỉ mục trước đó. Push toàn bộ (A) làm heap to ra vô ích; sort lại (B) thừa; xóa (C) phá dữ liệu cho các feed sau. D đúng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

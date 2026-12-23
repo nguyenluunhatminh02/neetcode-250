@@ -1,0 +1,525 @@
+<article class="lesson" id="lesson-092"
+  data-global-index="92"
+  data-topic-slug="trees"
+  data-index-in-topic="6"
+  data-difficulty="Easy"
+  data-leetcode="543"
+  data-pattern="Tree DFS"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Binary Tree; Đệ quy (Recursion)"
+  data-skills="Tree DFS post-order; Height computation; Global best tracking; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/diameter-of-binary-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">92. Diameter of Binary Tree</h2>
+  <p class="lesson-summary">Tìm độ dài đường kính cây nhị phân — đoạn đường dài nhất giữa hai node bất kỳ (tính bằng số cạnh, đường có thể không đi qua gốc). Bài kinh điển để luyện DFS post-order gộp "tính chiều cao" và "cập nhật đáp án" vào đúng một lần duyệt.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Diameter of Binary Tree</td></tr>
+    <tr><td>LeetCode</td><td>#543</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (post-order) / Height recursion</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/diameter-of-binary-tree/">leetcode.com/problems/diameter-of-binary-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Binary Tree; Đệ quy (Recursion)</td></tr>
+    <tr><td>Skills learned</td><td>Tree DFS post-order; Height computation; Global best tracking; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>TreeNode root</code> — gốc của một binary tree (mỗi node có <code>int val</code>, <code>TreeNode left</code>, <code>TreeNode right</code>). <strong>Output:</strong> <code>int</code> — độ dài đường kính, tức số <em>cạnh</em> trên đoạn đường dài nhất nối hai node bất kỳ trong cây.</p>
+    <p><strong>Constraints:</strong> số node ∈ [1, 10⁴]; <code>val</code> ∈ [-100, 100]. Đường đi bắt buộc là đường đơn giản (không lặp node) trong cây; hai đầu đường có thể là cùng một node (khi đó độ dài = 0).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int diameterOfBinaryTree(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (level-order)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3,4,5]</td><td>3</td></tr>
+      <tr><td>2 nodes</td><td>[1,2]</td><td>1</td></tr>
+      <tr><td>single node</td><td>[1]</td><td>0</td></tr>
+      <tr><td>asymmetric</td><td>[1,2,3,4]</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một binary tree, trả về <strong>độ dài đường kính (diameter)</strong> — số <em>cạnh</em> trên đoạn đường dài nhất mà ta đi được giữa hai node bất kỳ của cây. Hai điểm mấu chốt của đề:</p>
+  <ul>
+    <li><strong>Đếm bằng CẠNH, không bằng node:</strong> đường 4→2→1→3 có 3 cạnh → diameter = 3 (không phải 4 node).</li>
+    <li><strong>Đường KHÔNG bắt buộc đi qua gốc:</strong> trong cây [1,2,3,4,5] (1 có con 2,3; 2 có con 4,5) thì đường dài nhất là 4→2→1→3, có đi qua gốc — nhưng với cây lệch, đường dài nhất có thể nằm hoàn toàn trong một cây con bên trái, và ta phải tìm được nó.</li>
+    <li><strong>Input:</strong> <code>TreeNode root</code>; theo constraints thì luôn có ít nhất 1 node, nhưng code nên xử lý được <code>root == null</code> cho an toàn.</li>
+    <li><strong>Output:</strong> một <code>int</code> (0 nếu cây chỉ có một node — đường "đi từ node đến chính nó" dài 0 cạnh).</li>
+    <li><strong>Constraints:</strong> ≤ 10⁴ node → lời giải O(n) là thừa sức; O(n²) vẫn có thể qua test nhưng là dấu hiệu bạn đang tính lại.</li>
+    <li><strong>Edge cases:</strong> 1 node (→ 0); cây xếch hết một bên (đường kính = n−1 cạnh); cây cân đối đầy (đường kính đi ngang qua gốc); nhiều node cùng giá trị (giá trị không liên quan — chỉ cấu trúc mới quan trọng); <code>root == null</code> (→ 0).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về mặt "hiểu đề", mà khó ở chỗ: đường dài nhất có thể <em>không</em> đi qua gốc, nên ta không thể chỉ nhìn hai nhánh của root; phải xét đường đi qua <em>mọi</em> node — và làm điều đó sao cho không tính lại chiều cao hàng triệu lần.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây [1,2,3,4,5] → đường 4→2→1→3 dài 3 cạnh → kết quả 3. Kiểm tra thêm: [1,2] → đường 1→2 dài 1 → kết quả 1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Đường dài nhất trong cây bắt buộc phải đi qua gốc không? Nếu không, làm sao ta "bắt được" đường nằm lọt trong một cây con bên trái?</li>
+    <li>Gọi đường đi "qua" một node X nghĩa là gì — hai đầu đường nằm ở hai nhánh khác nhau của X, hay có thể cùng một nhánh?</li>
+    <li>Nếu biết chiều cao (số node) của cây con trái và cây con phải của X, ta tính được điều gì về đường đi qua X? (Thử với cây con trái 2 node, phải 1 node: đường qua X dài bao nhiêu cạnh?)</li>
+    <li>Chiều cao của một cây con thường được tính bằng đệ quy. Nếu ta gọi hàm tính chiều cao riêng cho mỗi node trong cây, tổng công việc là bao nhiêu theo n?</li>
+    <li>Có cách nào để mỗi node chỉ được xử lý đúng MỘT lần, mà vẫn biết chiều cao của cả hai nhánh khi đứng tại node đó không? Thứ tự nào của DFS cho ta thông tin đó: pre-order, in-order hay post-order?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đường dài nhất / đường kính / diameter" trên cây nhị phân, theo số cạnh, đường có thể không qua gốc → nghĩ đến <strong>Tree DFS post-order</strong>: mỗi lần quay về từ con, ta vừa có chiều cao của con, vừa có thể "cập nhật" đáp án tại node hiện tại — pattern "hàm đệ quy vừa trả kết quả con vừa đóng góp vào biến best" rất hay xuất hiện (bài Binary Tree Maximum Path Sum cũng cùng gốc rễ).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Nhớ đếm bằng <strong>cạnh</strong>, không phải node. Mọi đường đi trong cây đều có đúng một node "cao nhất" (node gần gốc nhất trên đường). Tại node đó, hai đầu đường nằm ở hai nhánh khác nhau — nên hãy nghĩ: chiều cao hai nhánh của một node cho ta biết điều gì về đường dài nhất <em>đi qua đúng node đó</em>?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Gọi hL, hR là chiều cao cây con trái/phải (đếm theo số node). Đường đi qua X sâu nhất bên trái dài đúng hL <em>cạnh</em>, bên phải dài đúng hR cạnh → đường qua X dài <code>hL + hR</code> cạnh. Vậy bài toán quy về: với MỌI node, tính được hL, hR của node đó. (Kiểm chứng: [1,2,3,4,5] tại root: hL = 2, hR = 1 → 2+1 = 3 ✓.)</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đừng gọi hàm <code>height()</code> riêng cho từng node — node con sẽ bị tính lại ở mỗi lần như vậy (O(n²) với cây xếch). Thay vào đó: một lần DFS <strong>post-order</strong> (con xong trước, mình sau) — khi đứng tại node, ta đã có hL, hR từ lời trả về của hai nhánh; cập nhật <code>best = max(best, hL + hR)</code>, rồi trả về <code>1 + max(hL, hR)</code> cho cha. Mỗi node xử lý đúng 1 lần → O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đường dài nhất trong cây phải đi qua ít nhất một node. Với mỗi node X, ta tự tay tính chiều cao cây con trái và cây con phải bằng một hàm <code>height()</code> đệ quy riêng, rồi lấy <code>hL + hR</code> — độ dài đường dài nhất <em>đi qua X</em>. Lấy max trên mọi X là đáp án.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách trực tiếp nhất bám theo định nghĩa — "xét mọi đường đi" được thay bằng "xét mọi node làm điểm cao nhất của đường", vì mỗi đường đi có đúng một node cao nhất. Việc tính chiều cao bằng đệ quy là phản xạ mặc định khi gặp cây.</p>
+  <p><strong>Các bước:</strong> (1) viết hàm <code>height(node)</code> trả về chiều cao (số node, cây rỗng = 0); (2) viết hàm <code>visit(node)</code> duyệt mọi node; (3) tại mỗi node, tính <code>through = height(left) + height(right)</code>; (4) cập nhật biến best; (5) đệ quy sang hai con.</p>
+  <pre class="pseudo"><code>height(node):
+  if node == null: return 0
+  return 1 + max(height(node.left), height(node.right))
+
+BRUTE(root):
+  best = 0
+  visit(root):
+    if node == null: return
+    through = height(node.left) + height(node.right)
+    best = max(best, through)
+    visit(node.left)
+    visit(node.right)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    // Chiều cao tính theo SỐ NODE: cây rỗng = 0, node lá = 1
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        return 1 + Math.max(height(node.left), height(node.right));
+    }
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        // best[0] đóng vai trò biến truyền kết quả ra ngoài vì visit() không return
+        int[] best = {0};
+        visit(root, best);
+        return best[0];
+    }
+
+    private void visit(TreeNode node, int[] best) {
+        if (node == null) {
+            return;
+        }
+        // hL = chiều cao cây con trái (số node) = đúng số CẠNH từ node xuống lá sâu nhất bên trái
+        // (ví dụ cây con trái gồm 2 node trên một nhánh: node → con → lá = 2 cạnh, height = 2)
+        // Tương tự bên phải. Vậy đường đi qua node sâu nhất dài hL + hR cạnh.
+        int through = height(node.left) + height(node.right);
+        if (through > best[0]) {
+            best[0] = through;
+        }
+        visit(node.left, best);
+        visit(node.right, best);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [1,2,3,4,5] (1 có con 2,3; 2 có con 4,5):</p>
+  <ul>
+    <li><code>visit(1)</code>: height(2) = 2 (node 2 và 4/5), height(3) = 1 → through = 3 → best = 3.</li>
+    <li><code>visit(2)</code>: height(4) = 1, height(5) = 1 → through = 2 → best giữ 3.</li>
+    <li><code>visit(4)</code>: height(null) + height(null) = 0 → best giữ 3. Tương tự <code>visit(5)</code>, <code>visit(3)</code>.</li>
+    <li>Trả về best = 3 ✓ (đường 4→2→1→3).</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) worst-case. Lý do: <code>visit</code> gọi <code>height()</code> hai lần tại mỗi node; mỗi lần <code>height()</code> duyệt toàn bộ cây con của node đó. Tổng công việc = Θ(tổng kích thước mọi cây con) — với cây xếch n node, đây là n + (n−1) + … + 1 = Θ(n²). Với cây cân đối, tổng ≈ n log n (tốt hơn nhưng vẫn lặp vô ích). <strong>Space Complexity:</strong> O(h) cho stack đệ quy (h = chiều cao cây; worst-case h = n với cây xếch).</p>
+  <p><strong>Ưu điểm:</strong> bám đúng định nghĩa, dễ hiểu, dễ viết, đáp án luôn đúng (nếu height đúng). <strong>Nhược điểm:</strong> tính lại chiều cao của cùng một cây con rất nhiều lần — đúng là "phép tính lặp lại" kinh điển; 10⁴ node cây xếch sẽ ~50 triệu lời gọi hàm, chậm rõ rệt.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không phải việc "xét mọi node" (bắt buộc, vì đường kính có thể qua bất kỳ node nào — đã là Ω(n)), mà là <em>mỗi node lại gọi <code>height()</code> trên chính cây con của mình</em>. <code>height(2)</code> được tính khi <code>visit(1)</code> — duyệt cả node 2, 4, 5; rồi <code>visit(2)</code> lại gọi <code>height(4)</code>, <code>height(5)</code> — 4 và 5 bị đếm lần hai. Chiều cao của một node là thông tin <em>duy nhất, bất biến</em> — tại sao lại đếm lại?</p>
+  <p><strong>Phép tính lặp lại cụ thể:</strong> khi <code>visit(X)</code> gọi <code>height(X.left)</code>, cả cây con trái (ví dụ k node) được duyệt; sau đó <code>visit(X.left)</code> lại gọi <code>height()</code> trên từng cây con của nó — duyệt lại những node vừa mới đếm. Mỗi node bị "đếm chiều cao" ở mỗi tổ tiên của nó.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thông tin thừa cần giữ lại chính là <strong>chiều cao vừa tính xong</strong>. Trong đệ quy, "lưu giữ" không cần mảng hay HashMap — nó chính là <strong>giá trị return</strong> của lời gọi con! Cha nhận hL, hR từ return mà không phải tính lại.</p>
+  <p><strong>Chuỗi suy luận liên tục brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute tốn O(n²) vì <code>height()</code> bị gọi lại cho cùng một cây con nhiều lần → mục tiêu: mỗi node tham gia việc "tính chiều cao" đúng MỘT lần.</li>
+    <li>Nếu mỗi node chỉ tính chiều cao một lần, kết quả đó phải được <em>trả về cho caller</em> (người gọi là cha) — thay vì bị vứt đi. Vậy <code>height()</code> phải là hàm trả về, và cha dùng trực tiếp giá trị này làm hL/hR.</li>
+    <li>Nhưng <code>height()</code> chỉ trả về được MỘT con số. Còn thông tin "đường đi qua node hiện tại" = hL + hR thì tính ở đâu? — Tính ngay <em>bên trong</em> <code>height()</code>, tại thời điểm đã có cả hL và hR, rồi lưu vào một <strong>biến best toàn cục</strong> (field của Solution). Hàm vẫn trả về chiều cao cho cha; best là "sản phẩm phụ" tích lũy.</li>
+    <li>Thứ tự nào cho ta hL, hR trước khi tính tại node? — <strong>Post-order</strong>: con trái xong, con phải xong, mình có đủ hai con số rồi mới xử lý. Pre-order thì tại node ta chưa biết chiều cao con → không tính được hL + hR.</li>
+    <li>Kiểm tra lại bằng dry run trên [1,2,3,4,5]: hậu-order 4 → 5 → 2 → 3 → 1; tại 2: hL=1, hR=1, best=2; tại 1: hL=2, hR=1, best=3. Mỗi node một lần, không gọi lại gì cả → O(n) ✓.</li>
+  </ol>
+  <p><strong>Invariant (giữ trong suốt vòng DFS):</strong> tại mọi thời điểm, <code>best</code> bằng đúng độ dài lớn nhất trong tập các đường đi "qua node đã xử lý xong" (tức đã có cả hL, hR). Vì <code>best</code> chỉ tăng (max), invariant này được bảo toàn; sau khi xử lý xong gốc, tập đó bao gồm đường đi qua mọi node → best ≥ đường kính thật, và mọi giá trị từng ghi vào best đều là một đường đi có thật → best = đường kính.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> một lần DFS post-order duy nhất. Mỗi lần quay về từ hai con, ta vừa biết hL, hR (đường đi qua node hiện tại = hL + hR cạnh) để cập nhật <code>best</code>, vừa trả về chiều cao <code>1 + max(hL, hR)</code> cho cha — không bao giờ tính lại.</p>
+  <p><strong>Key Observation:</strong> chiều cao cây con trái (đếm theo số node) bằng đúng số <em>cạnh</em> từ node xuống lá sâu nhất bên trái. Nên đường dài nhất đi qua node = <code>hL + hR</code> (cạnh) — công thức gọn, không cần <code>−2</code>, <code>+1</code> nào cả. Mọi đường đi đơn giản trong cây đều bị "bắt" tại node cao nhất của nó, nên max trên mọi node = đường kính.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  best = 0
+  height(root)          // post-order, cập nhật best dọc đường
+  return best
+
+height(node):
+  if node == null: return 0
+  left  = height(node.left)     // con trái xong trước
+  right = height(node.right)    // rồi con phải
+  best = max(best, left + right) // đường đi qua node = hL + hR cạnh
+  return 1 + max(left, right)    // chiều cao (số node) cho cha</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    // Đường dài nhất tìm được trên các đường đi đã xét — biến tích lũy toàn cục
+    private int best = 0;
+
+    // Trả về chiều cao cây con (SỐ NODE), đồng thời cập nhật best bằng
+    // độ dài đường đi dài nhất đi qua node hiện tại (đơn vị: CẠNH)
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0; // cây rỗng không có cạnh
+        }
+        // Post-order: xử lý hai con trước — khi đó ta đã có hL và hR
+        int left = height(node.left);
+        int right = height(node.right);
+        // left (số node) = số cạnh từ node xuống lá sâu nhất bên trái:
+        // nhánh node→con→lá = 2 cạnh = height 2 node. Tương tự right.
+        // Vậy đường đi qua node sâu nhất = left + right CẠNH.
+        best = Math.max(best, left + right);
+        // Chiều cao tính theo số node: chính node + đường sâu nhất xuống dưới
+        return 1 + Math.max(left, right);
+    }
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        // Bắt buộc reset: Solution có thể được gọi lại nhiều lần trên cùng instance,
+        // field best còn sót giá trị của lần gọi trước thì sẽ sai đáp án.
+        best = 0;
+        height(root);   // đi hết cây, best đã được cập nhật tại mọi node
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [1,2,3,4,5], hậu-order 4, 5, 2, 3, 1:</p>
+  <ul>
+    <li>height(4): left=0, right=0 → best = max(0, 0) = 0; return 1.</li>
+    <li>height(5): left=0, right=0 → best = 0; return 1.</li>
+    <li>height(2): left=1, right=1 → best = max(0, 2) = 2; return 1+1 = 2.</li>
+    <li>height(3): left=0, right=0 → best = 2; return 1.</li>
+    <li>height(1): left=2, right=1 → best = max(2, 3) = 3; return 3. → trả về <strong>3</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>root == null</code>: <code>height(null)</code> trả 0, best giữ 0 → return 0 ✓ (ngoài constraints nhưng an toàn).</li>
+    <li>1 node: left=right=0 → best=0 → return 0 ✓ (đường từ node đến chính nó không có cạnh).</li>
+    <li>Cây xếch n node: tại node cha gần lá nhất ta ghi nhận 1, rồi dần lên — max đạt n−1 ✓; mỗi node vẫn xử lý 1 lần.</li>
+    <li>Nhiều node cùng val: thuật toán chỉ dùng cấu trúc, không đọc <code>val</code> → vẫn đúng.</li>
+    <li>Reset <code>best = 0</code>: nếu test chạy nhiều cây trên cùng một <code>Solution</code>, không reset thì kết quả bị nhiễm từ lần trước (xem mục Mistakes #4).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hãy hình dung cây [1,2,3,4,5]. Đường kính (đường xanh đậm) nối lá 4 và node 3, đi qua 4→2→1→3 = 3 cạnh. Mỗi node "đóng góp" một ứng viên: tại node 2 ứng viên = 1+1 = 2, tại node 1 ứng viên = 2+1 = 3 — và 3 là lớn nhất.</p>
+  <svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây nhị phân với đường kính 4-2-1-3 được tô nổi bật" style="max-width:620px;width:100%;height:auto;background:#0f172a;border-radius:8px;">
+    <style>
+      .n{fill:#1e293b;stroke:#64748b;stroke-width:2}
+      .n-on{fill:#1e3a8a;stroke:#3b82f6;stroke-width:2}
+      .t{fill:#e2e8f0;font:600 15px sans-serif;text-anchor:middle}
+      .e{stroke:#94a3b8;stroke-width:2;fill:none}
+      .e-on{stroke:#22c55e;stroke-width:4;fill:none}
+      .cap{fill:#cbd5e1;font:13px sans-serif}
+      .hint{fill:#94a3b8;font:12px sans-serif}
+    </style>
+    <text x="20" y="26" fill="#e2e8f0" font-size="14" font-weight="700">Cây [1,2,3,4,5] — đường kính = 3 cạnh (xanh lá)</text>
+    <!-- edges thường (cắt đúng tới viền node, bán kính 22) -->
+    <path class="e" d="M282,62 L198,118"/>
+    <path class="e" d="M318,62 L402,118"/>
+    <path class="e" d="M196,145 L254,200"/>
+    <!-- edges trên đường kính 4→2→1→3 (cùng tọa độ với edges thường khi trùng) -->
+    <path class="e-on" d="M115,199 L165,146"/>
+    <path class="e-on" d="M198,118 L282,62"/>
+    <path class="e-on" d="M318,62 L402,118"/>
+    <!-- nodes -->
+    <circle class="n-on" cx="300" cy="50" r="22"/><text class="t" x="300" y="56">1</text>
+    <circle class="n-on" cx="180" cy="130" r="22"/><text class="t" x="180" y="136">2</text>
+    <circle class="n-on" cx="420" cy="130" r="22"/><text class="t" x="420" y="136">3</text>
+    <circle class="n-on" cx="100" cy="215" r="22"/><text class="t" x="100" y="221">4</text>
+    <circle class="n" cx="270" cy="215" r="22"/><text class="t" x="270" y="221">5</text>
+    <!-- nhãn hL / hR tại root -->
+    <text class="hint" x="205" y="80">hL = 2</text>
+    <text class="hint" x="345" y="70">hR = 1</text>
+    <text class="cap" x="470" y="175">qua node 1: 2 + 1 = 3</text>
+    <text class="cap" x="470" y="196">qua node 2: 1 + 1 = 2</text>
+    <text class="hint" x="20" y="262">best = max(0, 0, 0, 2, 0, 3) = 3 → đáp án 3</text>
+  </svg>
+  <p><strong>Bảng dry run theo thứ tự hậu-order (post-order):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Node xử lý</th><th>left</th><th>right</th><th>Ứng viên left+right</th><th>best sau bước</th><th>Trả về cho cha</th></tr>
+    <tr><td>1</td><td>4 (lá)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>2</td><td>5 (lá)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>3</td><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+    <tr><td>4</td><td>3 (lá)</td><td>0</td><td>0</td><td>0</td><td>2</td><td>1</td></tr>
+    <tr><td>5</td><td>1 (gốc)</td><td>2</td><td>1</td><td>3</td><td>3</td><td>3</td></tr>
+  </table>
+  <p>Chú ý mỗi node xuất hiện đúng một dòng: đó chính là sự khác biệt O(n²) → O(n) — không node nào bị đếm chiều cao lần thứ hai.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n). Mỗi node được <code>height()</code> gọi đúng một lần, mỗi lần xử lý O(1) (mỗi truy cập <code>left/right</code>, một <code>max</code>). Không thể tốt hơn Ω(n) vì phải đọc mọi node để biết cấu trúc cây.</li>
+    <li><strong>Space (optimized):</strong> O(h) — stack đệ quy tối sâu bằng chiều cao h của cây. Worst-case h = n (cây xếch 10⁴ node theo constraints — cỡ này có thể chạm giới hạn stack JVM mặc định, xem follow-up #4 về iterative post-order); cây cân đối thì h ≈ log₂(n+1) ≈ 14. Auxiliary thực sự chỉ O(h) (best là 1 biến).</li>
+    <li><strong>Time (brute):</strong> O(n²) worst-case — tại mỗi node gọi <code>height()</code> duyệt lại toàn bộ cây con của node đó; tổng = Σ kích thước mọi cây con = Θ(n²) với cây xếch. Cây cân đối: Θ(n log n).</li>
+    <li><strong>Space (brute):</strong> O(h) stack — nhưng bị gọi lồng nhau (visit gọi height gọi height…), độ sâu stack peak vẫn O(h).</li>
+    <li><strong>Best/Average/Worst:</strong> optimized luôn O(n) cho mọi hình dạng cây — kết quả không phụ thuộc giá trị <code>val</code>, chỉ phụ thuộc cấu trúc; hình dạng cây chỉ ảnh hưởng h (không gian) chứ không ảnh hưởng số node phải duyệt.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (height gọi lại mỗi node)</th><th>Optimized (post-order 1 lần)</th></tr>
+    <tr><td>Time</td><td>O(n²) cây xếch, O(n log n) cây cân</td><td>O(n) mọi trường hợp</td></tr>
+    <tr><td>Space</td><td>O(h)</td><td>O(h)</td></tr>
+    <tr><td>Số lần duyệt mỗi node</td><td>Lần cho mỗi tổ tiên (nhiều lần)</td><td>Đúng 1 lần</td></tr>
+    <tr><td>Thông tin chiều cao</td><td>Tính lại, vứt đi</td><td>Trả về cho cha, tái sử dụng</td></tr>
+    <tr><td>Số biến trạng thái</td><td>best truyền qua mảng</td><td>best là field (có reset)</td></tr>
+    <tr><td>Thứ tự DFS</td><td>Pre-order + height lồng</td><td>Post-order thuần</td></tr>
+  </table>
+  <p>Điểm cải tiến then chốt: <em>cùng một công thức hL + hR, nhưng gánh nặng tính toán giảm từ "mỗi tổ tiên đếm lại" xuống "cha nhận kết quả con qua return"</em> — bài học tái sử dụng cho mọi bài DFS trả về giá trị (max depth, balanced check, path sum…).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> quy hoạch cấu trúc (structural induction) để chứng minh <code>height()</code> đúng, kết hợp <em>loop invariant</em> trên biến <code>best</code> và một lemma về "node cao nhất của đường đi".</p>
+  <p><strong>Lemma 1 (height đúng) — chứng minh bằng quy hoạch cấu trúc theo cây con:</strong></p>
+  <ul>
+    <li><strong>Cơ sở:</strong> <code>node == null</code> trả về 0 — chiều cao cây rỗng đúng bằng 0 (định nghĩa).</li>
+    <li><strong>Giả thiết:</strong> giả sử <code>height()</code> trả về đúng chiều cao (số node) cho mọi cây con nhỏ hơn.</li>
+    <li><strong>Kết luận:</strong> với node X: hai lời gọi con trả về đúng hL, hR (giả thiết); hàm trả <code>1 + max(hL, hR)</code> = đúng chiều cao của X (định nghĩa chiều cao: node + đường sâu nhất xuống dưới). QED.</li>
+  </ul>
+  <p><strong>Lemma 2 (ứng viên là đường đi có thật):</strong> tại node X, <code>left + right</code> bằng độ dài (cạnh) của một đường đi đơn giản cụ thể: đi từ lá sâu nhất bên trái lên X rồi xuống lá sâu nhất bên phải. Khi một nhánh bằng 0 (thiếu con), "đường" suy biến thành đường một nhánh — vẫn là đường đi hợp lệ. Vậy mọi giá trị ghi vào <code>best</code> đều ≤ đường kính thật → <code>best ≤ diameter</code> luôn.</p>
+  <p><strong>Lemma 3 (mọi đường bị bắt):</strong> gọi P là đường đi đơn giản dài nhất (diameter), với hai đầu là hai node A, B. Trong cây, đường A–B là duy nhất; node trên P gần gốc nhất (gọi là T, tức LCA của A và B) tồn tại và duy nhất. Tại T, P rẽ vào hai con khác nhau (hoặc T trùng một đầu nếu P có đầu là tổ tiên — khi đó "nhánh kia" bằng 0). Độ dài mỗi nhánh của P từ T xuống không thể vượt chiều cao nhánh tương ứng (vì lá sâu nhất dài hơn hoặc bằng mọi đường xuống lá khác) → <code>length(P) ≤ left + right tại T</code> ≤ best sau khi xử lý T. Vậy <code>diameter ≤ best</code>.</p>
+  <p><strong>Invariant của best:</strong> sau khi xử lý xong tập các node đã visit, <code>best</code> = max ứng viên của đúng tập đó (khởi tạo 0; mỗi bước chỉ <code>max</code> thêm một ứng viên → bảo toàn). Sau khi <code>height(root)</code> trả về, tập = mọi node.</p>
+  <p><strong>Kết luận:</strong> Lemma 2 cho <code>best ≤ diameter</code>; Lemma 3 + invariant cho <code>diameter ≤ best</code> → <code>best = diameter</code> ✓. Hàm trả <code>best</code> đúng. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đếm nhầm cạnh với node:</strong> trả về <code>hL + hR + 1</code>, <code>hL + hR − 1</code> hoặc cộng thêm 1 vì "có thêm node". Đề bài tính <em>cạnh</em>: với height tính theo số node, công thức đúng là <code>hL + hR</code> không cộng trừ gì. Kiểm chứng nhanh: 1 node → 0; 2 node nối nhau → 1.</li>
+    <li><strong>Trả về chiều cao thay vì best:</strong> viết <code>return Math.max(left, right) + 1</code> ở cuối hàm chính hoặc ghi <code>diameter = height(root)</code> — chiều cao ≠ đường kính (cây [1,2,3,4,5] có height 3 nhưng diameter cũng 3 chỉ là trùng hợp; [1,2] height 2 nhưng diameter 1).</li>
+    <li><strong>Đặt <code>best</code> là biến local trong hàm đệ quy:</strong> mỗi frame stack có một <code>best</code> riêng, frame con không thấy giá trị của frame cha → kết quả mất khi return. <code>best</code> phải là <strong>field của class</strong> (hoặc mảng/holder truyền qua tham số như brute).</li>
+    <li><strong>Không reset <code>best</code> ở đầu <code>diameterOfBinaryTree</code>:</strong> LeetCode tạo một <code>Solution</code> rồi test nhiều cây; nếu <code>best</code> là field mà không reset, lần gọi thứ hai trả giá trị của lần thứ nhất (vd sau cây xếch 4000 node có best=3999, gọi trên [1,2] sẽ trả 3999 thay vì 1). Đây là lỗi cực kỳ phổ biến với pattern "biến toàn cục".</li>
+    <li><strong>Cập nhật best theo pre-order (trước khi có hL, hR):</strong> ở pre-order khi vừa vào node, chiều cao hai nhánh chưa được tính → không có gì để <code>max</code>. Phải là post-order: con xong trước, mình sau.</li>
+    <li><strong>Quên base case <code>node == null</code> trong height:</code> đệ quy vô tận → StackOverflowError. Luôn kiểm tra null trước khi đụng <code>node.left</code>/<code>node.right</code>.</li>
+    <li><strong>Chỉ xét đường đi qua root:</strong> cách làm "diameter = height trái + height phải" của gốc thôi — sai khi đường dài nhất nằm lọt trong một cây con (vd cây toàn lệch trái). Phải xét mọi node, không chỉ root.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (level-order / mô tả)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,2,3,4,5]</td><td>3</td><td>đường 4→2→1→3 đi qua gốc</td></tr>
+    <tr><td>Normal</td><td>[1,2]</td><td>1</td><td>2 node, 1 cạnh</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>0</td><td>node duy nhất, không có cạnh</td></tr>
+    <tr><td>Empty (ngoài constraints)</td><td>null</td><td>0</td><td>an toàn với root == null</td></tr>
+    <tr><td>Asymmetric</td><td>[1,2,3,4]</td><td>3</td><td>đường 4→2→1→3, cây lệch</td></tr>
+    <tr><td>Balanced</td><td>[1,2,3,4,5,6,7]</td><td>4</td><td>cây đầy 3 tầng: 4→2→1→3→7</td></tr>
+    <tr><td>Duplicates</td><td>[1,1,1,1,1]</td><td>3</td><td>giá trị trùng, cùng cấu trúc</td></tr>
+    <tr><td>Left chain (boundary)</td><td>cây xếch 4 node</td><td>3</td><td>đường kính = n−1</td></tr>
+    <tr><td>Large input</td><td>cây xếch 4000 node</td><td>3999</td><td>depth ~4000: an toàn với stack JVM mặc định (10⁴ node có thể gây StackOverflowError — xem follow-up)</td></tr>
+    <tr><td>Reset state</td><td>gọi lại [1,2] sau cây 4000 node trên cùng instance</td><td>1</td><td>phát hiện lỗi quên reset best</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // TreeNode và Solution (optimized) được ghép cùng file bởi extract_java
+
+    // Ghép mảng level-order (null = vị trí không có node) thành cây
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(a[0]);
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode cur = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) {
+                cur.left = new TreeNode(a[i]);
+                q.add(cur.left);
+            }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) {
+                cur.right = new TreeNode(a[i]);
+                q.add(cur.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    // Cây xếch trái n node: 0 ← 1 ← 2 ← ... ; đường kính = n - 1
+    static TreeNode chain(int n) {
+        TreeNode root = new TreeNode(0);
+        TreeNode tail = root;
+        for (int i = 1; i &lt; n; i++) {
+            tail.left = new TreeNode(i);
+            tail = tail.left;
+        }
+        return root;
+    }
+
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,2,3,4,5})), 3, "example1");
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,2})), 1, "example2");
+        check(s.diameterOfBinaryTree(build(new Integer[]{1})), 0, "single-node");
+        check(s.diameterOfBinaryTree(null), 0, "empty");
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,2,3,4})), 3, "asymmetric");
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,2,3,4,5,6,7})), 4, "balanced-3-level");
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,1,1,1,1})), 3, "duplicates");
+        TreeNode leftChain = chain(4);
+        check(s.diameterOfBinaryTree(leftChain), 3, "left-chain-4");
+
+        // Large: cây xếch 4000 node — đủ sâu cho worst-case mà vẫn an toàn
+        // với stack JVM mặc định; 10^4 node (theo constraints) có thể vượt
+        // stack khi đệ quy (xem follow-up về iterative post-order)
+        check(s.diameterOfBinaryTree(chain(4000)), 3999, "large-chain-4k");
+
+        // Quan trọng: gọi lại trên CÙNG instance — best phải được reset
+        check(s.diameterOfBinaryTree(build(new Integer[]{1,2})), 1, "reset-on-reuse");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài đổi sang "độ dài đường kính tính theo số NODE" thay vì cạnh, bạn sửa gì?</strong> — Hướng suy nghĩ: với height theo số node, đường qua node có bao nhiêu node? Công thức có còn là <code>hL + hR</code> không, hay là <code>hL + hR + 1</code>? Hãy kiểm chứng lại bằng cây 1 node và cây 2 node trước khi trả lời.</li>
+    <li><strong>LeetCode 124 — Binary Tree Maximum Path Sum (Hard): "đường" có trọng số node và node có thể âm, cùng mô hình "đường đi qua node". Điểm khác biệt then chốt ở đâu?</strong> — Hướng suy nghĩ: khi nhánh âm, ta có nên "gắn" nhánh đó vào đường đi qua node không? Hàm trả về cho cha có được phép chọn "không nhận nhánh nào" không? (So sánh: ở bài này chiều cao luôn ≥ 0 nên không cần cắt.)</li>
+    <li><strong>Không chỉ độ dài — làm sao in ra CỤ THỂ node đầu và node cuối của đường kính?</strong> — Hướng: khi cập nhật best mới, ghi lại cặp node kết thúc hai nhánh tại thời điểm đó; bạn sẽ cần truyền thêm thông tin ngoài chiều cao — làm sao để không phá O(n)?</li>
+    <li><strong>Nếu cây sâu 10⁵ và đệ quy bị StackOverflowError, bạn chuyển sang iterative post-order (dùng stack) như thế nào?</strong> — Hướng: mô phỏng đúng thứ tự hậu-order bằng stack (đẩy node rồi quay lại khi cả con đã xử lý), giữ cùng invariant best; cân nhắc kỹ thuật "two-stack" hoặc đánh dấu node đã thăm con.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Diameter của cây nhị phân tính bằng CẠNH hay NODE? Công thức tại một node là gì (khi height tính theo số node)?</div>
+    <div class="fc-back">Tính bằng SỐ CẠNH. Với hL, hR là chiều cao hai cây con (số node): đường dài nhất đi qua node = hL + hR cạnh — vì hL (số node) bằng đúng số cạnh từ node xuống lá sâu nhất bên trái. 1 node → 0, 2 node → 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "đường kính / đường dài nhất trên cây"?</div>
+    <div class="fc-back">Hỏi "đường dài nhất giữa hai node", đơn vị cạnh, KHÔNG yêu cầu qua gốc → Tree DFS post-order: hàm trả chiều cao cho cha, đồng thời cập nhật biến best = max(best, hL + hR) tại mỗi node. Bài Binary Tree Maximum Path Sum cùng gốc rễ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cách "gọi height() riêng cho mỗi node" là O(n²) với cây xếch?</div>
+    <div class="fc-back">Mỗi lần height() duyệt toàn bộ cây con của node đó. Với cây xếch n node, visit tại tổ tiên thứ k gọi height trên cây con n−k node → tổng Σ = n + (n−1) + … + 1 = Θ(n²). Fix: post-order trả chiều cao cho cha, mỗi node xử lý đúng 1 lần → O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao biến best phải là field của Solution VÀ phải reset khi vào diameterOfBinaryTree?</div>
+    <div class="fc-back">Field được dùng để hàm đệ quy height() "ghi" kết quả mà không cần đổi chữ ký return. Nhưng field sống qua nhiều lần gọi hàm trên cùng instance → không reset thì lần gọi sau trả kết quả của lần trước (test [1,2] sau cây xếch 4000 node sẽ trả 3999). Alternative: truyền int[] holder.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution và vì sao?</div>
+    <div class="fc-back">Time O(n): mỗi node đúng 1 lần xử lý O(1), không thể dưới Ω(n). Space O(h): chỉ stack đệ quy theo chiều cao cây (worst n với cây xếch, log n với cây cân) — best chỉ là 1 biến.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Cây [1,2,3,4,5] (1→2,3; 2→4,5). Chiều cao (số node) của cây con trái root bằng bao nhiêu, và từ đó đường đi qua root dài bao nhiêu cạnh?</p>
+    <button type="button" class="quiz-option" data-opt="A">hL = 2 → đường qua root dài 3 cạnh</button>
+    <button type="button" class="quiz-option" data-opt="B">hL = 3 → đường qua root dài 4 cạnh</button>
+    <button type="button" class="quiz-option" data-opt="C">hL = 2 → đường qua root dài 2 cạnh</button>
+    <button type="button" class="quiz-option" data-opt="D">hL = 1 → đường qua root dài 1 cạnh</button>
+    <div class="quiz-explain">Cây con trái (gốc 2) gồm 2,4,5 → cao nhất 2 node (2→4) nên hL = 2. hR = h(3) = 1. Đường qua root = hL + hR = 2 + 1 = 3 cạnh (4→2→1→3). Đáp án B nhầm đếm 3 node của cây con trái; đáp án C sai vì quên cộng nhánh phải.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Cây chỉ có đúng 1 node, diameter trả về bao nhiêu — và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — vì có 1 node</button>
+    <button type="button" class="quiz-option" data-opt="B">0 — vì không có cạnh nào giữa hai node</button>
+    <button type="button" class="quiz-option" data-opt="C">null — vì không có đường đi</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — vì đường đi "qua" node đó</button>
+    <div class="quiz-explain">Diameter tính bằng số CẠNH. Một node không có cạnh nào → 0. Trong code: left = right = 0 → best = max(0, 0+0) = 0. Đáp án A nhầm đếm node; C sai vì luôn trả int; D bịa.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Tại sao biến <code>best</code> nên là <strong>field</strong> của class Solution, và điều kiện bắt buộc khi dùng field là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Field để tiết kiệm bộ nhớ — không cần làm gì thêm</button>
+    <button type="button" class="quiz-option" data-opt="B">Field để chạy nhanh hơn O(n) → O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Field để hàm đệ quy height() ghi kết quả mà không đổi chữ ký return — và PHẢI reset tại đầu diameterOfBinaryTree vì Solution được dùng lại nhiều lần</button>
+    <button type="button" class="quiz-option" data-opt="D">Field là bắt buộc theo chuẩn LeetCode, không có lý do kỹ thuật</button>
+    <div class="quiz-explain">height() chỉ trả về được chiều cao; best cần được ghi "bên hông" → field (hoặc int[] holder). Nhưng field sống qua nhiều lần gọi: không reset thì lần gọi sau trả kết quả cũ (vd best=3999 của cây xếch 4000 node nhiễm sang test [1,2]). A, B, D đều sai bản chất.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Post-order được chọn thay vì pre-order trong lời giải optimized vì:</p>
+    <button type="button" class="quiz-option" data-opt="A">Post-order luôn chạy nhanh hơn pre-order</button>
+    <button type="button" class="quiz-option" data-opt="B">Pre-order không duyệt được cây con phải</button>
+    <button type="button" class="quiz-option" data-opt="C">Post-order dùng ít bộ nhớ hơn (không cần stack)</button>
+    <button type="button" class="quiz-option" data-opt="D">Tại node, ta cần hL và hR — hai con phải xử lý XONG trước; post-order trả về chiều cao con trước rồi mới cập nhật best tại node</button>
+    <div class="quiz-explain">Lý do duy nhất và then chốt là THỨ TỰ THÔNG TIN: tính left + right đòi hỏi cả hai chiều cao đã có → con xong trước, mình sau (post-order). A, C sai (độ phức tạp và stack như nhau); B sai (pre-order vẫn đi được cả hai nhánh, chỉ là cập nhật best quá sớm khi chưa có hL, hR).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

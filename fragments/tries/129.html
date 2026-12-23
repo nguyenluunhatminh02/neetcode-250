@@ -1,0 +1,579 @@
+<article class="lesson" id="lesson-129"
+  data-global-index="129"
+  data-topic-slug="tries"
+  data-index-in-topic="3"
+  data-difficulty="Medium"
+  data-leetcode="2707"
+  data-pattern="Trie + DP"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; String; HashSet; Dynamic Programming cơ bản"
+  data-skills="Trie; 1-D Dynamic Programming; Memoization; Substring theo tiền tố">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Trie + DP</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/extra-characters-in-a-string/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">129. Extra Characters in a String</h2>
+  <p class="lesson-summary">Cắt chuỗi s thành các con chuỗi có trong dictionary để số ký tự thừa là ít nhất — bài kinh điển nối DP theo vị trí với Trie: bắt đầu từ đệ quy brute force, nhận ra overlapping subproblems, rồi dùng Trie để tìm nhanh "từ nào khớp tại vị trí i" thay vì quét mọi substring.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Extra Characters in a String</td></tr>
+    <tr><td>LeetCode</td><td>#2707</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Tries</td></tr>
+    <tr><td>Algorithm pattern</td><td>Trie + 1-D Dynamic Programming</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/extra-characters-in-a-string/">leetcode.com/problems/extra-characters-in-a-string</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; HashSet; Dynamic Programming cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Trie; 1-D Dynamic Programming; Memoization; Substring theo tiền tố</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> cho chuỗi <code>s</code> và mảng các từ <code>dictionary</code> (chữ thường tiếng Anh, các từ là duy nhất). Cắt <code>s</code> thành các con chuỗi <em>liền nhau, không chồng lấn</em> sao cho mỗi con đều có trong <code>dictionary</code>; ký tự không thuộc con nào được cắt ra gọi là <em>extra characters</em>. Trả về số extra tối thiểu có thể đạt được.</p>
+    <p><strong>Input:</strong> <code>String s</code>, <code>String[] dictionary</code>. <strong>Output:</strong> <code>int</code> — số ký tự thừa tối thiểu.</p>
+    <p><strong>Constraints:</strong> 1 ≤ |s| ≤ 50; 1 ≤ |dictionary| ≤ 50; 1 ≤ |dictionary[i]| ≤ 50; mọi chuỗi chỉ gồm chữ thường a–z; các từ trong dictionary là duy nhất.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int minExtraChar(String s, String[] dictionary) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>s="leetscode", dict=["leet","code","leetcode"]</td><td>1</td></tr>
+      <tr><td>normal</td><td>s="sayhelloworld", dict=["hello","world"]</td><td>3</td></tr>
+      <tr><td>single</td><td>s="a", dict=["a"]</td><td>0</td></tr>
+      <tr><td>no match</td><td>s="abc", dict=["x"]</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn được một chuỗi <code>s</code> và một tập từ (<code>dictionary</code>). Hãy "ăn" các đoạn của <code>s</code> bằng cách thay mỗi đoạn bằng đúng một từ có trong dictionary — các đoạn phải cắt <code>s</code> thành các mảnh <em>liền nhau và không chồng lấn</em> (tức là một cách phân hoạch ký tự thành các block liên tiếp). Ký tự nào không lọt vào block nào thì bị bỏ lại và được đếm là <strong>extra character</strong>. Cấu trúc nào cắt sao cho số ký tự bỏ lại là <strong>ít nhất</strong>, và trả về số đó.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code> (1 ≤ |s| ≤ 50) và mảng <code>dictionary</code> (1 ≤ 50 từ, mỗi từ 1–50 ký tự, chữ thường a–z, các từ duy nhất).</li>
+    <li><strong>Output:</strong> một <code>int</code> — số extra tối thiểu. Lưu ý: không cần trả về cách cắt, chỉ cần số lượng.</li>
+    <li><strong>Constraints:</strong> kích thước rất nhỏ (n ≤ 50) — mục đích là để bạn tập trung vào cấu trúc thuật toán (DP + Trie), không phải micro-optimization. Nhưng n=50 vẫn đủ lớn để đệ quy không-memo nổ số lời gọi.</li>
+    <li><strong>Edge cases:</strong> (1) toàn bộ <code>s</code> là một từ trong dictionary → 0; (2) không từ nào khớp bất kỳ đoạn nào của <code>s</code> → mọi ký tự đều thừa → |s|; (3) <code>s</code> chỉ 1 ký tự; (4) các từ trong dictionary là tiền tố của nhau (vd "he" và "hello") — chọn match ngắn hay dài tùy optimum, không được tham lam; (5) từ có thể match tại nhiều vị trí chồng lên nhau.</li>
+    <li><strong>Điều khiến bài khó:</strong> đây là bài "tối thiểu hóa dưới ràng buộc phân hoạch" — mỗi vị trí trong chuỗi có nhiều lựa chọn (bỏ ký tự, hoặc ăn đoạn ngắn/dài khác nhau), và các lựa chọn này tương tác với nhau: ăn một đoạn ở i sẽ quyết định vị trí bắt đầu của đoạn kế tiếp. Greedy "ăn đoạn dài nhất tại mỗi vị trí" sai (xem ví dụ dưới). Bài đòi hỏi nhận ra <em>overlapping subproblems</em> trên các suffix của chuỗi, và một cơ chế kiểm tra "đoạn nào của dictionary khớp tại i" hiệu quả — chính là công dụng kinh điển của Trie.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ 1:</strong> s = "leetscode", dictionary = ["leet","code","leetcode"] → cắt "leet" + bỏ "s" + "code" → extra = 1. (Mặc dù "leetcode" có trong dictionary, s lại là "leetscode" — có chữ 's' xen giữa — nên không khớp nguyên dải.)</p>
+  <p><strong>Ví dụ nhỏ 2 (greedy sai):</strong> s = "aaaa", dictionary = ["aaa","aa"] — nếu tham lam ăn "aaa" từ vị trí 0, còn lại "a" không khớp gì → extra = 1. Nhưng cắt "aa" + "aa" → extra = 0. Vậy quyết định tại i phải xét TẤT CẢ độ dài match, không chỉ dài nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Extra character" được định nghĩa chính xác như thế nào — và điều đó nói gì về cấu trúc của một lời giải?</strong> (Ký tự thừa = ký tự không thuộc đoạn nào được chọn; nên một lời giải = cách chọn một tập đoạn liền nhau bao phủ càng nhiều ký tự càng tốt, tức tối thiểu hóa phần không được bao phủ.)</li>
+    <li><strong>Tại mỗi vị trí i của chuỗi, bạn có những lựa chọn nào để "xử lý" ký tự s[i]?</strong> (Để nó thừa: +1; hoặc tìm một từ trong dictionary khớp đúng starting tại i: "ăn" đoạn đó và nhảy sang vị trí sau đoạn.)</li>
+    <li><strong>Nếu ai đó đã cho bạn bảng "cách xử lý tối ưu cho mọi suffix bắt đầu từ i+1 trở đi", bạn có thể suy ra cách xử lý tối ưu cho suffix bắt đầu tại i không?</strong> (Đây là câu hỏi về optimal substructure — hãy thử chứng minh trước khi đọc phần optimize.)</li>
+    <li><strong>Làm sao kiểm tra nhanh "có từ nào của dictionary khớp với s bắt đầu tại vị trí i" mà không phải tạo mọi substring rồi tra HashSet?</strong> (Gợi ý về dữ liệu: dictionary chỉ có ≤ 50 từ — cấu trúc nào tổ chức chúng theo tiền tố?)</li>
+    <li><strong>Tại sao greedy "ăn đoạn dài nhất có thể tại mỗi vị trí" có thể sai — bạn có tự tìm counterexample không?</strong> (s="aaaa", dict=["aaa","aa"] là một mảnh — hãy tự kiểm lại.)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu <em>tối thiểu hóa</em> một đại lượng (số ký tự thừa) trên một chuỗi, nơi quyết định tại mỗi vị trí dẫn tới một bài toán con <em>cùng hình dạng</em> trên phần còn lại của chuỗi (suffix) → nghiêng về <strong>DP theo vị trí</strong>. Đồng thời, truy vấn "từ nào của dictionary khớp tại vị trí i" lặp đi lặp lại → nghiêng về <strong>Trie</strong> (đúng chủ đề bài). Bài cùng họ: Word Break (LC 139/140), Replace Words (LC 648). (Chưa tiết lộ cách tối ưu — hãy tự thử gợi ý bên dưới trước.)</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy làm tay ví dụ "leetscode" với ["leet","code","leetcode"]: bạn sẽ "ăn" các đoạn nào theo thứ tự từ trái sang phải, và ký tự nào bị bỏ lại? Ghi lại các quyết định theo vị trí — mỗi quyết định chỉ phụ thuộc vào vị trí hiện tại và phần chuỗi phía sau.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ở mỗi vị trí i có đúng hai loại quyết định: (a) bỏ s[i] — tốn 1 extra, xử lý tiếp từ i+1; (b) "ăn" một đoạn s[i..j] nếu đoạn đó nằm trong dictionary — không tốn extra, xử lý tiếp từ j+1. Nếu bạn đã biết đáp án tối ưu cho mọi vị trí bắt đầu sau i, thì quyết định tại i chỉ là phép min trên một vài ứng viên.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Lưu lời giải bài toán con vào mảng <code>dp[i]</code> (số extra tối thiểu cho suffix s[i..]) — có n+1 trạng thái nên memoization loại bỏ hoàn toàn việc tính lại. Để tìm các j ứng viên nhanh: xây Trie từ dictionary, rồi "đi" Trie dọc theo s bắt đầu từ i; mỗi node đánh dấu end-of-word là một ứng viên j; dừng sớm khi node không còn child. Chi tiết đầy đủ ở mục Optimized.</div>
+  </div>
+</section>
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — tại mỗi vị trí i, thử MỌI khả năng: hoặc bỏ s[i] (đếm extra), hoặc với mỗi j ≥ i, nếu s[i..j] có trong dictionary thì "ăn" đoạn đó và đệ quy tiếp từ j+1. Không memo, không tối ưu — chỉ bám đúng "thử mọi cách chia". Đây là lời giải rõ ràng nhất chứng minh bài có thể giải được, và nó cho ta vật liệu để tìm điểm nghẽn.</p>
+  <p><strong>Các bước:</strong> (1) chuyển dictionary thành HashSet để tra O(1); (2) hàm <code>solve(i)</code> trả số extra tối thiểu cho suffix s[i..]; (3) base case i = n → 0; (4) lựa chọn mặc định: bỏ s[i] → 1 + solve(i+1); (5) với mọi j từ i đến n-1, nếu s[i..j] ∈ dict → min với solve(j+1); (6) trả về solve(0).</p>
+  <pre class="pseudo"><code>BRUTE(s, dict):
+  n = s.length
+  SET = HashSet(dict)
+  SOLVE(i):                       // extra tối thiểu cho s[i..n-1]
+    if i == n: return 0
+    best = 1 + SOLVE(i + 1)       // lựa chọn A: bỏ s[i]
+    for j = i .. n-1:             // lựa chọn B: ăn đoạn s[i..j]
+      if s[i..j] in SET:
+        best = min(best, SOLVE(j + 1))
+    return best
+  return SOLVE(0)</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+// Brute force: đệ quy thử mọi lựa chọn tại mỗi vị trí, KHÔNG memo.
+// Cùng một hậu tố sẽ được tính lại hàng loạt lần → số lời gọi giải mũ.
+class Solution {
+    public int minExtraChar(String s, String[] dictionary) {
+        Set&lt;String&gt; dict = new HashSet&lt;&gt;(Arrays.asList(dictionary));
+        return solve(s, 0, dict);
+    }
+
+    // Số extra tối thiểu cho suffix s[i..n-1]
+    private int solve(String s, int i, Set&lt;String&gt; dict) {
+        if (i == s.length()) {
+            return 0; // hết chuỗi → không còn extra nào
+        }
+        // Lựa chọn A: coi s[i] là ký tự thừa
+        int best = 1 + solve(s, i + 1, dict);
+        // Lựa chọn B: "ăn" đoạn s[i..j] nếu đoạn đó có trong dictionary
+        for (int j = i; j &lt; s.length(); j++) {
+            String sub = s.substring(i, j + 1); // O(j-i+1) — cấp phát chuỗi mới
+            if (dict.contains(sub)) {
+                best = Math.min(best, solve(s, j + 1, dict));
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "abc", dict = {"ab"} (tính từ base case lên): solve(3) = 0. solve(2) → A: 1+solve(3)=1; B: "c" không có → solve(2)=1. solve(1) → A: 1+solve(2)=2; B: "b","bc" không có → solve(1)=2 (bỏ cả 'b' lẫn 'c'). solve(0) → A: 1+solve(1)=3; B: j=0 ("a" không có), j=1 ("ab" có → solve(2)=1), j=2 ("abc" không) → min(3, 1) = 1 ✓ (ăn "ab" ở [0..1], bỏ "c" — đúng 1 extra).</p>
+  <p><strong>Time Complexity:</strong> O(2.6ⁿ · n²) trong trường hợp xấu — đây là exponential với hệ số ~2.6 (φ² ≈ 2.618), chứ không phải 2, vì tại mỗi vị trí i nhánh "bỏ s[i]" <em>luôn</em> gọi solve(i+1), và khi s[i] ∈ dict thì nhánh j = i cũng gọi solve(i+1) lần thứ hai — hai lời gọi riêng biệt cho cùng hậu tố, nên số lời gọi nhân ~2.6 mỗi bậc thay vì 2; cộng mọi nhánh ăn đoạn dài hơn. Mỗi lời gọi quét O(n) vị trí j và mỗi substring tốn O(n) để tạo → O(n²) mỗi lời gọi. Số trạng thái con thực tế chỉ n+1 nhưng ta không nhớ chúng. <strong>Space Complexity:</strong> O(n) cho stack đệ quy (depth tối đa n) + O(total dict chars) cho HashSet — chưa tính chi phí tạo substring tạm.</p>
+  <p><strong>Ưu điểm:</strong> bám đúng định nghĩa, dễ viết, dễ kiểm chứng đúng trên ví dụ nhỏ. <strong>Nhược điểm:</strong> (1) tính lại cùng suffix hàng loạt — với n=50 là thảm họa; (2) mỗi lần tra "đoạn s[i..j] có trong dict" phải tạo substring mới rồi hash — tốn cả CPU lẫn phân bổ bộ nhớ; (3) không giới hạn độ dài j theo từ dài nhất trong dict nên quét thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải HashSet tra O(1) — mà là việc <code> solve(j+1) </code> được gọi lại từ nhiều đường đi khác nhau về CÙNG một giá trị j. Ví dụ với s = "aaaa...", nhánh "ăn ký tự thứ 1 rồi tính suffix bắt đầu 1" và nhánh "ăn 2 ký tự đầu rồi… " đều chạm lại suffix bắt đầu tại vị trí 2, 3… — đệ quy không-memo giải quyết n+1 bài toán con bằng cách duyệt exponential số nhánh. Cộng thêm: vòng for quét mọi j từ i đến n-1 dù phần lớn s[i..j] không phải từ trong dict, và mỗi lần còn tạo substring tạm.</p>
+  <p><strong>Chuỗi suy luận LIÊN TỤC (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Bóc tách "giá trị thực sự cần nhớ":</strong> <code>solve(i)</code> chỉ phụ thuộc vào i (và dict, s vốn cố định) — không phụ thuộc cách ta đến được i. Hai lời gọi khác nhau với cùng i luôn trả cùng đáp án. Đây chính là định nghĩa <em>overlapping subproblems</em>.</li>
+    <li><strong>Lưu trung gian:</strong> ghi mỗi kết quả solve(i) vào mảng <code>dp[i]</code> ngay lần tính đầu tiên (memoization) — từ exponential xuống O(n) trạng thái. Đây là phép biến đổi brute-force đệ quy → DP mà KHÔNG đổi câu trả lời, chỉ đổi cách tổ chức tính toán.</li>
+    <li><strong>Đảo thứ tự tính (bottom-up):</strong> nếu viết vòng lặp, ta thấy dp[i] phụ thuộc dp[j+1] với j+1 &gt; i → tính dp từ CUỐI VỀ ĐẦU (i = n-1 … 0) thì mọi giá trị cần đều đã sẵn. Không còn đệ quy, không còn stack.</li>
+    <li><strong>Giảm vòng quét j thừa:</strong> với lựa chọn B, chỉ những j mà s[i..j] ∈ dict mới hữu ích. Ta đã biết độ dài từ dài nhất trong dict là ≤ 50 — nhưng thay vì giới hạn cứng theo maxLen rồi vẫn substring+HashSet, hãy tổ chức dict theo TIỀN TỐ để quét đúng những nhánh tồn tại.</li>
+    <li><strong>Dùng Trie thay HashSet cho truy vấn tiền tố:</strong> xây Trie một lần từ dictionary. Tại vị trí i, "đi" Trie song song với s: mỗi ký tự s[j] chọn đúng một child; nếu child không tồn tại → dừng ngay (không đoạn nào dài hơn có thể match); nếu node hiện tại end-of-word → j là ứng viên hợp lệ. Kết quả: mỗi vị trí i duyệt tối đa (độ dài từ dài nhất) bước O(1), không tạo substring nào.</li>
+    <li><strong>Invariant (chuẩn bị cho proof):</strong> sau khi xử lý xong chỉ số i (đang đi từ phải sang trái), dp[i] đã là đáp án tối ưu CHO CHÍNH suffix s[i..], và mọi dp[k] với k &gt; i đã chốt — nghĩa là mọi ứng viên dp[j+1] mà vòng lặp i cần đều là giá trị cuối cùng.</li>
+  </ol>
+  <p><strong>Tóm tắt chuỗi:</strong> đệ quy mọi cách (đúng nhưng exponential) → nhận ra cùng suffix tính lại (overlapping) → memo/DP array O(n) trạng thái → thứ tự tính phải từ phải sang trái → truy vấn "từ nào khớp tại i" bằng Trie đi dọc chuỗi, dừng sớm, không substring. Mỗi bước chỉ thay CÁCH TÍM ỨNG VIÊN và CÁCH TÁI SỬ DỤNG KẾT QUẢ; hàm min ở lõi không đổi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP 1 chiều trên các suffix — <code>dp[i]</code> = số extra tối thiểu cho s[i..n-1], đáp án là dp[0]. Transition: <code>dp[i] = min(1 + dp[i+1], min{ dp[j+1] : s[i..j] ∈ dict })</code>. Tính i từ n-1 về 0.</p>
+  <p><strong>Key Observation:</strong> (1) các bài toán con trùng nhau hoàn toàn theo vị trí → O(n) trạng thái DP đủ; (2) tập ứng viên j tại i chính xác là các node end-of-word trên đường đi của s[i..] trong Trie của dictionary — đi Trie vừa cho tập này, vừa cho phép <em>dừng sớm</em> khi hết nhánh, và không bao giờ cấp phát substring.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, dict):
+  root = buildTrie(dict)           // O(total dict chars)
+  n = s.length
+  dp = new int[n + 1]
+  dp[n] = 0                        // suffix rỗng → 0 extra
+  for i = n-1 down to 0:
+    dp[i] = 1 + dp[i + 1]          // lựa chọn A: bỏ s[i]
+    node = root
+    for j = i to n-1:
+      c = s[j] - 'a'
+      if node.child[c] == null: break   // hết nhánh tiền tố → dừng
+      node = node.child[c]
+      if node.endOfWord:                // s[i..j] ∈ dict
+        dp[i] = min(dp[i], dp[j + 1])   // lựa chọn B
+  return dp[0]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Optimized: DP trên suffix + Trie tra các từ khớp tại vị trí i.
+// dp[i] = số extra tối thiểu cho suffix s[i..n-1]; đáp án = dp[0].
+class Solution {
+    // Node Trie: children[26] cho a–z, endOfWord đánh dấu kết thúc một từ dict
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean endOfWord;
+    }
+
+    public int minExtraChar(String s, String[] dictionary) {
+        // 1) Xây Trie từ dictionary — làm một lần, O(tổng ký tự của mọi từ)
+        TrieNode root = new TrieNode();
+        for (String w : dictionary) {
+            TrieNode node = root;
+            for (int k = 0; k &lt; w.length(); k++) {
+                int c = w.charAt(k) - 'a';
+                if (node.children[c] == null) {
+                    node.children[c] = new TrieNode();
+                }
+                node = node.children[c];
+            }
+            node.endOfWord = true;
+        }
+
+        int n = s.length();
+        int[] dp = new int[n + 1];
+        dp[n] = 0; // suffix rỗng: không extra
+
+        // 2) Tính từ phải sang trái để dp[j+1] luôn sẵn sàng khi dùng tại i
+        for (int i = n - 1; i &gt;= 0; i--) {
+            // Lựa chọn A: coi s[i] là extra
+            dp[i] = 1 + dp[i + 1];
+
+            // Lựa chọn B: đi Trie dọc theo s[i..] — mọi end-of-word là một ứng viên
+            TrieNode node = root;
+            for (int j = i; j &lt; n; j++) {
+                int c = s.charAt(j) - 'a';
+                if (node.children[c] == null) {
+                    break; // không có tiền tố nào dài hơn → dừng sớm, O(1)
+                }
+                node = node.children[c];
+                if (node.endOfWord) {
+                    // s[i..j] có trong dict → nhảy sang j+1, không tốn extra
+                    dp[i] = Math.min(dp[i], dp[j + 1]);
+                }
+            }
+        }
+        return dp[0];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "leetscode" (n=9), dict = {"leet","code","leetcode"} — tính từ phải sang trái:</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>s[i]</th><th>1+dp[i+1]</th><th>Ứng viên từ Trie</th><th>dp[i]</th></tr>
+    <tr><td>8</td><td>e</td><td>1</td><td>không từ nào bắt đầu bằng 'e'</td><td>1</td></tr>
+    <tr><td>7</td><td>d</td><td>2</td><td>không</td><td>2</td></tr>
+    <tr><td>6</td><td>o</td><td>3</td><td>không</td><td>3</td></tr>
+    <tr><td>5</td><td>c</td><td>4</td><td>"code" (j=8) → dp[9]=0</td><td>0</td></tr>
+    <tr><td>4</td><td>s</td><td>1</td><td>không</td><td>1</td></tr>
+    <tr><td>3</td><td>t</td><td>2</td><td>không</td><td>2</td></tr>
+    <tr><td>2</td><td>e</td><td>3</td><td>không</td><td>3</td></tr>
+    <tr><td>1</td><td>e</td><td>4</td><td>không</td><td>4</td></tr>
+    <tr><td>0</td><td>l</td><td>5</td><td>"leet" (j=3) → dp[4]=1; "leetcode" không khớp ('s' xen giữa)</td><td>1</td></tr>
+  </table>
+  <p>dp[0] = 1 ✓ — khớp với cách cắt "leet" + bỏ "s" + "code".</p>
+  <p><strong>Edge cases:</strong> (1) không từ nào khớp → mọi dp[i] = n-i (chỉ nhánh A) → trả |s|; (2) cả s là một từ → đi Trie hết chuỗi, end-of-word tại j=n-1 → dp[0] = dp[n] = 0; (3) từ là tiền tố của từ khác ("he"/"hello") — vòng lặp sẽ gặp end-of-word ở "he" RỒI tiếp tục đi nốt "llo", không bỏ sót lựa chọn nào; (4) |s| = 1: vòng ngoài chạy 1 lần, hoạt động bình thường; (5) ký tự không phải a–z không xảy ra (theo constraints).</p>
+</section>
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hai hình dưới đây bổ sung cho nhau: hình 1 cho thấy CẤU TRÚC CẮT của lời giải tối ưu trên "leetscode"; hình 2 cho thấy DIỄN BIẾN cách Trie + DP hoạt động — đi Trie dọc theo chuỗi tại mỗi vị trí i, và mảng dp được lấp từ phải sang trái.</p>
+  <div class="viz" data-viz="array" data-values="l,e,e,t,s,c,o,d,e" data-cursors="i:0" data-highlight="4" data-caption="Chuỗi s = leetscode — ô 4 (chữ 's') là ký tự extra duy nhất của cách cắt tối ưu"></div>
+  <svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cách cắt tối ưu leetscode thành leet bỏ s code và mảng dp">
+    <defs>
+      <marker id="p129-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2980b9"/>
+      </marker>
+      <marker id="p129-arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#c0392b"/>
+      </marker>
+    </defs>
+    <text x="460" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="currentColor">Lời giải tối ưu trên s = "leetscode" — cắt thành 2 đoạn dictionary, bỏ 1 ký tự</text>
+    <!-- ô ký tự -->
+    <g font-family="monospace" font-size="15">
+      <rect x="40"  y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="76"  y="78" text-anchor="middle" fill="currentColor">l</text>
+      <rect x="116" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="152" y="78" text-anchor="middle" fill="currentColor">e</text>
+      <rect x="192" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="228" y="78" text-anchor="middle" fill="currentColor">e</text>
+      <rect x="268" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="304" y="78" text-anchor="middle" fill="currentColor">t</text>
+      <rect x="344" y="50" width="72" height="44" fill="#fadbd8" stroke="#c0392b" stroke-width="2" rx="4"/><text x="380" y="78" text-anchor="middle" fill="currentColor">s</text>
+      <rect x="420" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="456" y="78" text-anchor="middle" fill="currentColor">c</text>
+      <rect x="496" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="532" y="78" text-anchor="middle" fill="currentColor">o</text>
+      <rect x="572" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="608" y="78" text-anchor="middle" fill="currentColor">d</text>
+      <rect x="648" y="50" width="72" height="44" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="684" y="78" text-anchor="middle" fill="currentColor">e</text>
+    </g>
+    <g font-family="monospace" font-size="11" fill="#7f8c8d">
+      <text x="76"  y="112" text-anchor="middle">0</text><text x="152" y="112" text-anchor="middle">1</text>
+      <text x="228" y="112" text-anchor="middle">2</text><text x="304" y="112" text-anchor="middle">3</text>
+      <text x="380" y="112" text-anchor="middle">4</text><text x="456" y="112" text-anchor="middle">5</text>
+      <text x="532" y="112" text-anchor="middle">6</text><text x="608" y="112" text-anchor="middle">7</text>
+      <text x="684" y="112" text-anchor="middle">8</text>
+    </g>
+    <!-- nhãn đoạn -->
+    <path d="M 44 138 L 44 130 L 340 130 L 340 138" fill="none" stroke="#27ae60" stroke-width="2"/>
+    <text x="192" y="156" text-anchor="middle" font-size="13" fill="#27ae60" font-weight="bold">"leet" ∈ dict (j = 3)</text>
+    <path d="M 348 138 L 348 130 L 416 130 L 416 138" fill="none" stroke="#c0392b" stroke-width="2"/>
+    <text x="382" y="176" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="bold">extra +1</text>
+    <path d="M 424 138 L 424 130 L 716 130 L 716 138" fill="none" stroke="#27ae60" stroke-width="2"/>
+    <text x="570" y="156" text-anchor="middle" font-size="13" fill="#27ae60" font-weight="bold">"code" ∈ dict (j = 8)</text>
+    <!-- mũi tên dp -->
+    <text x="460" y="196" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">Mảng dp (tính từ phải sang trái) — dp[0] = đáp án</text>
+    <g font-family="monospace" font-size="13">
+      <rect x="40"  y="226" width="72" height="36" fill="#eaf2f8" stroke="#2980b9" stroke-width="2" rx="4"/><text x="76"  y="249" text-anchor="middle" fill="currentColor">1</text>
+      <rect x="116" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="152" y="249" text-anchor="middle" fill="currentColor">4</text>
+      <rect x="192" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="228" y="249" text-anchor="middle" fill="currentColor">3</text>
+      <rect x="268" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="304" y="249" text-anchor="middle" fill="currentColor">2</text>
+      <rect x="344" y="226" width="72" height="36" fill="#eaf2f8" stroke="#2980b9" rx="4"/><text x="380" y="249" text-anchor="middle" fill="currentColor">1</text>
+      <rect x="420" y="226" width="72" height="36" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="456" y="249" text-anchor="middle" fill="currentColor">0</text>
+      <rect x="496" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="532" y="249" text-anchor="middle" fill="currentColor">3</text>
+      <rect x="572" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="608" y="249" text-anchor="middle" fill="currentColor">2</text>
+      <rect x="648" y="226" width="72" height="36" fill="#fef9e7" stroke="#b7950b" rx="4"/><text x="684" y="249" text-anchor="middle" fill="currentColor">1</text>
+      <rect x="724" y="226" width="72" height="36" fill="#d5f5e3" stroke="#27ae60" stroke-width="2" rx="4"/><text x="760" y="249" text-anchor="middle" fill="currentColor">0</text>
+      <g font-size="11" fill="#7f8c8d">
+        <text x="76"  y="278" text-anchor="middle">dp[0]</text><text x="152" y="278" text-anchor="middle">dp[1]</text>
+        <text x="228" y="278" text-anchor="middle">dp[2]</text><text x="304" y="278" text-anchor="middle">dp[3]</text>
+        <text x="380" y="278" text-anchor="middle">dp[4]</text><text x="456" y="278" text-anchor="middle">dp[5]</text>
+        <text x="532" y="278" text-anchor="middle">dp[6]</text><text x="608" y="278" text-anchor="middle">dp[7]</text>
+        <text x="684" y="278" text-anchor="middle">dp[8]</text><text x="760" y="278" text-anchor="middle">dp[9]</text>
+      </g>
+    </g>
+    <!-- mũi tên minh họa transition -->
+    <path d="M 380 222 L 380 216 L 76 216 L 76 222" fill="none" stroke="#2980b9" stroke-width="1.5" marker-end="url(#p129-arr)" stroke-dasharray="5,3"/>
+    <text x="300" y="212" text-anchor="middle" font-size="11" fill="#2980b9">dp[0] = min(1+dp[1]=5, dp[4]=1) = 1 nhờ match "leet"</text>
+    <path d="M 760 222 L 760 296 L 456 296 L 456 268" fill="none" stroke="#27ae60" stroke-width="1.5" marker-end="url(#p129-arr)" stroke-dasharray="5,3"/>
+    <text x="610" y="294" text-anchor="middle" font-size="11" fill="#27ae60">dp[5] = min(1+dp[6]=4, dp[9]=0) = 0 nhờ match "code"</text>
+  </svg>
+  <svg viewBox="0 0 920 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trie của dictionary và quá trình đi Trie tại vị trí 0">
+    <text x="460" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="currentColor">Trie của dict = {"leet","code","leetcode"} — đi từ i = 0 của "leetscode"</text>
+    <!-- root -->
+    <circle cx="70" cy="180" r="26" fill="#eaf2f8" stroke="#2c3e50" stroke-width="2"/>
+    <text x="70" y="185" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">∅</text>
+    <!-- nhánh l-e-e-t-c-o-d-e (leetcode) -->
+    <g stroke="#2980b9" stroke-width="2" fill="none" marker-end="url(#p129-arr)">
+      <line x1="96" y1="180" x2="140" y2="100"/>
+      <line x1="164" y1="100" x2="208" y2="100"/>
+      <line x1="232" y1="100" x2="276" y2="100"/>
+      <line x1="300" y1="100" x2="344" y2="100"/>
+      <line x1="368" y1="100" x2="412" y2="100"/>
+      <line x1="436" y1="100" x2="480" y2="100"/>
+      <line x1="504" y1="100" x2="548" y2="100"/>
+      <line x1="572" y1="100" x2="616" y2="100"/>
+    </g>
+    <g font-family="monospace" font-size="14">
+      <circle cx="152" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="152" y="105" text-anchor="middle" fill="currentColor">l</text>
+      <circle cx="220" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="220" y="105" text-anchor="middle" fill="currentColor">e</text>
+      <circle cx="288" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="288" y="105" text-anchor="middle" fill="currentColor">e</text>
+      <circle cx="356" cy="100" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="3"/><text x="356" y="105" text-anchor="middle" fill="currentColor">t</text>
+      <circle cx="424" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="424" y="105" text-anchor="middle" fill="currentColor">c</text>
+      <circle cx="492" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="492" y="105" text-anchor="middle" fill="currentColor">o</text>
+      <circle cx="560" cy="100" r="24" fill="#fff" stroke="#2980b9" stroke-width="2"/><text x="560" y="105" text-anchor="middle" fill="currentColor">d</text>
+      <circle cx="628" cy="100" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="3"/><text x="628" y="105" text-anchor="middle" fill="currentColor">e</text>
+    </g>
+    <text x="356" y="70" text-anchor="middle" font-size="11" fill="#27ae60" font-weight="bold">"leet" ★</text>
+    <text x="628" y="70" text-anchor="middle" font-size="11" fill="#27ae60" font-weight="bold">"leetcode" ★</text>
+    <!-- nhánh c-o-d-e (code) -->
+    <g stroke="#8e44ad" stroke-width="2" fill="none" marker-end="url(#p129-arr)">
+      <line x1="88" y1="198" x2="140" y2="270"/>
+      <line x1="164" y1="270" x2="208" y2="270"/>
+      <line x1="232" y1="270" x2="276" y2="270"/>
+      <line x1="300" y1="270" x2="344" y2="270"/>
+    </g>
+    <g font-family="monospace" font-size="14">
+      <circle cx="152" cy="270" r="24" fill="#fff" stroke="#8e44ad" stroke-width="2"/><text x="152" y="275" text-anchor="middle" fill="currentColor">c</text>
+      <circle cx="220" cy="270" r="24" fill="#fff" stroke="#8e44ad" stroke-width="2"/><text x="220" y="275" text-anchor="middle" fill="currentColor">o</text>
+      <circle cx="288" cy="270" r="24" fill="#fff" stroke="#8e44ad" stroke-width="2"/><text x="288" y="275" text-anchor="middle" fill="currentColor">d</text>
+      <circle cx="356" cy="270" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="3"/><text x="356" y="275" text-anchor="middle" fill="currentColor">e</text>
+    </g>
+    <text x="356" y="308" text-anchor="middle" font-size="11" fill="#27ae60" font-weight="bold">"code" ★</text>
+    <!-- chú thích đi từ i=0 -->
+    <text x="740" y="90" font-size="12" fill="currentColor">Tại i = 0, đi theo s = l→e→e→t:</text>
+    <text x="740" y="112" font-size="12" fill="#27ae60">• node t là end-of-word →</text>
+    <text x="740" y="130" font-size="12" fill="#27ae60">  ứng viên j=3, dp[0] ← dp[4]</text>
+    <text x="740" y="154" font-size="12" fill="#c0392b">• ký tự kế tiếp của s là 's',</text>
+    <text x="740" y="172" font-size="12" fill="#c0392b">  node t không có child 's' →</text>
+    <text x="740" y="190" font-size="12" fill="#c0392b">  BREAK — không thử j ≥ 4</text>
+    <text x="740" y="216" font-size="12" fill="#7f8c8d">(chữ ★ = node endOfWord;</text>
+    <text x="740" y="234" font-size="12" fill="#7f8c8d">xanh đậm = đường đi khớp)</text>
+    <text x="460" y="344" text-anchor="middle" font-size="11" fill="#7f8c8d">Dừng sớm khi hết nhánh: mỗi vị trí i đi tối đa (độ dài từ dài nhất) bước, không tạo substring nào</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước trong vòng lặp i</th><th>Trạng thái</th><th>Vì sao quan trọng</th></tr>
+    <tr><td>Khởi tạo dp[i] = 1 + dp[i+1]</td><td>luôn có ít nhất một ứng viên (bỏ ký tự)</td><td>đảm bảo dp[i] không bao giờ "kẹt" khi không có từ nào khớp</td></tr>
+    <tr><td>Đi Trie từ node = root</td><td>mỗi bước giảm theo đúng một ký tự của s</td><td>đường đi trong Trie ≡ tập tiền tố của s[i..] có trong dict</td></tr>
+    <tr><td>Gặp child == null</td><td>break ngay</td><td>dừng sớm — không j nào lớn hơn có thể match</td></tr>
+    <tr><td>Gặp endOfWord</td><td>dp[i] = min(dp[i], dp[j+1])</td><td>ứng viên hợp lệ; dp[j+1] đã chốt vì tính từ phải sang trái</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(N·M + K) — N = |s|, M = độ dài từ dài nhất trong dict, K = tổng ký tự của mọi từ (dùng xây Trie). Xây Trie tốn O(K). Vòng ngoài chạy N lần; mỗi lần đi Trie tối đa M bước (sau M ký tự không còn nhánh dict nào — hoặc sớm hơn khi child == null), mỗi bước O(1) (index mảng children). <em>Lý do không phải O(N²):</em> inner loop bị chặn bởi độ sâu Trie ≤ M, không phải bởi N.</li>
+    <li><strong>Space (optimized):</strong> O(K + N) — Trie chứa tối đa K node (mỗi node 26 tham chiếu, hằng số 26 không đổi bậc) + mảng dp[N+1]. Không cấp phát substring nào trong quá trình tính.</li>
+    <li><strong>Best/Average/Worst:</strong> worst time xảy ra khi mọi vị trí i đều đi hết M bước (dict có chuỗi dài, s toàn chữ giống nhau — vd s = "aaaa…", dict chứa "a","aa",…); best xảy ra khi gần như mọi i dừng ngay ở bước đầu (root không có child cho s[i]) → O(N + K). Trung bình nằm giữa; cả hai đều pass thoải mái với N, K ≤ 2500.</li>
+    <li><strong>Brute để đối chiếu:</strong> đệ quy không-memo là O(2.6ᴺ·N²) — số lời gọi giải mũ (hệ số ~2.6 vì nhánh bỏ ký tự và nhánh "ăn 1 ký tự" cùng gọi solve(i+1)) × mỗi lời gọi quét j và tạo substring O(N); không thể chạy với N = 50 thực tế.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy không memo)</th><th>Optimized (DP + Trie)</th></tr>
+    <tr><td>Time</td><td>O(2.6ᴺ·N²) — tính lại suffix vô số lần, mỗi lần substring O(N)</td><td>O(N·M + K) — mỗi (i, bước Trie) là O(1), tổng N·M</td></tr>
+    <tr><td>Space</td><td>O(N) stack + substring tạm</td><td>O(K + N) — Trie + dp[], không substring</td></tr>
+    <tr><td>Tra "từ nào khớp tại i"</td><td>quét mọi j + substring + HashSet</td><td>đi Trie, dừng sớm, O(1)/bước</td></tr>
+    <tr><td>Tái sử dụng bài toán con</td><td>không — cùng suffix tính lại exponential lần</td><td>dp[i] tính đúng một lần, dùng lại mọi nơi</td></tr>
+    <tr><td>Với N = 50</td><td>không chạy được (nổ nhánh)</td><td>≤ 50·50 + 2500 ≈ 5000 thao tác — tức thì</td></tr>
+  </table>
+  <p><strong>Ý nghĩa phỏng vấn:</strong> đây là mẫu chuyển đổi kinh điển "brute đệ quy → nhận overlapping subproblems → DP" cộng "thay truy vấn substring bằng Trie". Cùng cấu trúc xuất hiện ở Word Break I/II (LC 139/140 — chỉ khác là trả bool/duyệt, không tối thiểu hóa), Replace Words (LC 648). Hiểu chuỗi suy luận này một lần, bạn tái sử dụng được cho cả họ bài.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Induction trên chỉ số i (từ n xuống 0) — phù hợp vì thuật toán là DP bottom-up với transition chỉ phụ thuộc các chỉ số LỚN HƠN i; đây là dạng optimal substructure + induction kinh điển của DP một chiều. (Không dùng loop invariant thuần vì "bằng chứng" thực chất là tính đúng của từng công thức dp[i] — induction bao phủ điều đó.)</p>
+  <p><strong>Định nghĩa:</strong> G(i) = số extra tối thiểu có thể đạt được khi chỉ được xử lý suffix s[i..n-1] (với G(n) = 0). Ta khẳng định thuật toán gán dp[i] = G(i) cho mọi i.</p>
+  <ul>
+    <li><strong>Base case i = n:</strong> suffix rỗng — không ký tự nào để xử lý, extra = 0. Code gán dp[n] = 0. Đúng.</li>
+    <li><strong>Giả thiết:</strong> dp[k] = G(k) cho mọi k với i &lt; k ≤ n (đã chốt vì vòng lặp đi từ n-1 xuống i+1 trước).</li>
+    <li><strong>Bước chứng minh G(i) = min(1 + G(i+1), min{G(j+1) : s[i..j] ∈ dict}):</strong><br>
+      (⊆) Mọi lời giải cho suffix i rơi vào đúng một trong hai dạng: hoặc ký tự s[i] KHÔNG được đoạn nào bao phủ → nó là extra (≥1) cộng với phần còn lại là lời giải cho suffix i+1, chi phí ≥ 1 + G(i+1); hoặc s[i] thuộc đoạn s[i..j] được chọn (bắt buộc j ≥ i và s[i..j] ∈ dict vì mỗi đoạn phải là từ dictionary) → phần chi phí còn lại ≥ G(j+1). Vậy chi phí ≥ min của biểu thức.<br>
+      (⊇) Ngược lại, chọn đúng phương án đạt min: nếu 1+G(i+1) nhỏ hơn, lời giải = extra s[i] + lời giải tối ưu của suffix i+1 (tồn tại theo giả thiết); nếu G(j+1) nhỏ hơn với s[i..j] ∈ dict, lời giải = đoạn [i..j] nối với lời giải tối ưu của suffix j+1 (tồn tại theo giả thiết, vì j+1 &gt; i). Cả hai đều tạo lời giải hợp lệ (các đoạn liền nhau, không chồng lấn).<br>
+      → G(i) = min đúng.</li>
+    <li><strong>Trie enumerate đúng tập ứng viên:</strong> đi Trie từ root theo s[i], s[i+1]… visit đúng các node tương ứng tiền tố s[i..j] tồn tại trong dict (định nghĩa Trie); node.endOfWord ⇔ s[i..j] ∈ dict; child == null ⇒ không tiền tố nào dài hơn của s[i..] tồn tại trong dict ⇒ không ứng viên j lớn hơn nào bị bỏ sót. Vậy vòng lặp inner lấy đúng toàn bộ tập {j : s[i..j] ∈ dict}, không thừa không thiếu.</li>
+    <li><strong>Kết luận:</strong> bởi induction, dp[i] = G(i) ∀i; thuật toán trả dp[0] = G(0) = đáp án bài. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên nhánh "bỏ ký tự" (1 + dp[i+1]):</strong> chỉ update dp[i] khi gặp từ match → khi không từ nào khớp, dp[i] giữ giá trị khởi tạo sai (0 hoặc Infinity). Phải luôn khởi tạo dp[i] = 1 + dp[i+1] trước, rồi giảm bằng các ứng viên match.</li>
+    <li><strong>Duyệt i từ 0 lên n-1:</strong> dp[i] cần dp[j+1] với j+1 &gt; i — nếu chưa tính dp[j+1] thì dùng giá trị 0/rác → đáp án sai. Bắt buộc đi từ n-1 về 0 (hoặc đệ quy + memo).</li>
+    <li><strong>Off-by-one dp[j] thay vì dp[j+1]:</strong> sau khi "ăn" đoạn s[i..j], phần còn lại bắt đầu tại j+1 chứ không phải j — dùng dp[j] sẽ "ăn" lại ký tự s[j] hai lần hoặc tính thiếu.</li>
+    <li><strong>Trie: không break khi child == null:</strong> dereference node null → NullPointerException; hoặc viết tiếp bằng node rỗng → tập ứng viên sai. Câu lệnh <code>if (node.children[c] == null) break;</code> vừa tránh crash vừa là "dừng sớm" mang lại O(M).</li>
+    <li><strong>Đánh dấu endOfWord sai chỗ:</strong> ghi endOfWord cho MỌI node trên đường đi thay vì chỉ node cuối từ → báo match những đoạn không phải từ; hoặc ngược lại chỉ check ở node cuối vòng (quên node trung gian) → bỏ sót từ ngắn là tiền tố của từ dài ("he" trong dict nhưng ta chỉ check "hello").</li>
+    <li><strong>Greedy "ăn đoạn dài nhất tại mỗi vị trí":</strong> sai — s = "aaaa", dict = ["aaa","aa"]: ăn "aaa" ở i=0 → còn "a" extra = 1; còn cắt "aa"+"aa" → 0. DP phải lấy min qua TẤT CẢ độ dài match.</li>
+    <li><strong>Map ký tự sai:</strong> quên <code>- 'a'</code> khi tính index children → truy cập nhầm ô; hoặc dùng char trực tiếp làm mảng index → mảng cỡ 65000 phình to.</li>
+    <li><strong>Build lại HashSet/Trie mỗi lần gọi hàm solve (với đệ quy):</strong> nếu để <code>new HashSet</code> trong solve(i) thì mỗi lời gọi tốn O(K) — phải build một lần ngoài cùng.</li>
+  </ol>
+</section>
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>s="leetscode", dict=["leet","code","leetcode"]</td><td>1</td><td>chữ 's' ở index 4 là extra duy nhất</td></tr>
+    <tr><td>Normal (đề bài)</td><td>s="sayhelloworld", dict=["hello","world"]</td><td>3</td><td>"say" (3 ký tự) không khớp từ nào</td></tr>
+    <tr><td>Single element — match</td><td>s="a", dict=["a"]</td><td>0</td><td>|s| = 1 nhỏ nhất, cả chuỗi là một từ</td></tr>
+    <tr><td>Single element — miss</td><td>s="a", dict=["b"]</td><td>1</td><td>không match → mọi ký tự thừa</td></tr>
+    <tr><td>Whole string in dict</td><td>s="abc", dict=["abc"]</td><td>0</td><td>đi Trie hết chuỗi, endOfWord tại j = n-1</td></tr>
+    <tr><td>No match (boundary)</td><td>s="abc", dict=["x"]</td><td>3</td><td>dp[i] chỉ còn nhánh bỏ ký tự → = |s| - i</td></tr>
+    <tr><td>Duplicates / lặp ký tự</td><td>s="aaa", dict=["aa"]</td><td>1</td><td>ăn "aa" (j=0 hoặc 1), còn 1 ký tự extra — khác nhau vị trí nhưng cùng kết quả</td></tr>
+    <tr><td>Greedy trap</td><td>s="aaaa", dict=["aaa","aa"]</td><td>0</td><td>ăn "aa"+"aa" = 0; greedy "aaa" đầu tiên = 1 → bắt lỗi greedy</td></tr>
+    <tr><td>Tiền tố của từ khác</td><td>s="hehello", dict=["he","hello"]</td><td>0</td><td>check cả node trung gian endOfWord ("he") và node cuối ("hello")</td></tr>
+    <tr><td>Large input (N = 50)</td><td>s = 50 ký tự 'a', dict=["a"]</td><td>0</td><td>n tối đa theo constraints; chạy tức thì với DP+Trie</td></tr>
+    <tr><td>Large input — không match</td><td>s = 50 ký tự 'a', dict=["z"]</td><td>50</td><td>đúng bằng |s| — kiểm tra không timeout, không sai nhánh A</td></tr>
+    <tr><td>Boundary: từ dài = |s|</td><td>s="xyz", dict=["xyz"]</td><td>0</td><td>đoạn bao trùm toàn chuỗi</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — assert thật, in "ALL TESTS PASSED".
+class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Normal — ví dụ đề bài
+        eq(s.minExtraChar("leetscode", new String[]{"leet", "code", "leetcode"}), 1, "ex1");
+        eq(s.minExtraChar("sayhelloworld", new String[]{"hello", "world"}), 3, "ex2");
+
+        // 2) Single element
+        eq(s.minExtraChar("a", new String[]{"a"}), 0, "single-match");
+        eq(s.minExtraChar("a", new String[]{"b"}), 1, "single-miss");
+
+        // 3) Whole string / no match (boundary)
+        eq(s.minExtraChar("abc", new String[]{"abc"}), 0, "whole-string");
+        eq(s.minExtraChar("abc", new String[]{"x"}), 3, "no-match");
+
+        // 4) Duplicates — chuỗi toàn ký tự lặp
+        eq(s.minExtraChar("aaa", new String[]{"aa"}), 1, "dup-aaa");
+
+        // 5) Greedy trap — ăn "aa"+"aa" = 0, không được ăn "aaa" trước
+        eq(s.minExtraChar("aaaa", new String[]{"aaa", "aa"}), 0, "greedy-trap");
+
+        // 6) Từ là tiền tố của từ khác — cả node trung gian và node cuối đều phải check
+        eq(s.minExtraChar("hehello", new String[]{"he", "hello"}), 0, "prefix-words");
+
+        // 7) Large input N = 50 (max theo constraints)
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 50; i++) {
+            sb.append('a');
+        }
+        String big = sb.toString();
+        eq(s.minExtraChar(big, new String[]{"a"}), 0, "large-cover");
+        eq(s.minExtraChar(big, new String[]{"z"}), 50, "large-miss");
+
+        // 8) Boundary: từ dài bằng |s|
+        eq(s.minExtraChar("xyz", new String[]{"xyz"}), 0, "len-equal");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về CÁCH cắt (danh sách các đoạn được chọn), không chỉ số extra:</strong> — Hướng suy luận: dp[i] giờ cần lưu "lựa chọn nào đạt min" (mảng parent/choice), rồi traceback từ dp[0]. Câu hỏi mở: nếu đề bài yêu cầu LIỆT KÊ MỌI cách cắt optimal (như Word Break II), cấu trúc DP nào phù hợp — lưu tập con hay sinh đệ quy theo dp?</li>
+    <li><strong>Mỗi ký tự extra có trọng số chi phí khác nhau (vd cost[i] khi bỏ s[i]):</strong> — Hướng: nhánh A từ <code>1 + dp[i+1]</code> đổi thành <code>cost[i] + dp[i+1]</code>; nhánh B (ăn từ) giữ nguyên. Chứng minh induction có gì thay đổi, và tại sao vẫn đúng?</li>
+    <li><strong>Dictionary lớn hơn nhiều (|s| ≤ 10⁵, tổng từ ≤ 10⁵):</strong> — Suy nghĩ: O(N·M) vẫn ổn nếu M nhỏ, nhưng M ≤ N thì O(N²) nguy hiểm. Bạn sẽ đổi Trie thành gì (hoặc giới hạn thêm thế nào) để giữ sub-quadratic? Liên hệ: Aho-Corasick quét mọi vị trí một lần.</li>
+    <li><strong>Variant: cho phép sửa tối đa k ký tự của s (thay vì bỏ):</strong> — Hướng: mở rộng state dp[i][k] — transition "sửa s[i]" tốn 1 lần sửa chứ không phải extra; số trạng thái tăng thế nào, và có tận dụng lại được Trie không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trạng thái dp[i] trong bài Extra Characters nghĩa là gì?</div>
+    <div class="fc-back">dp[i] = số extra character TỐI THIỂU khi chỉ xử lý suffix s[i..n-1]. Đáp án bài = dp[0]. dp[n] = 0 (suffix rỗng).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Transition của dp[i] có mấy nhánh, là gì?</div>
+    <div class="fc-back">Hai nhánh: (A) bỏ s[i] → 1 + dp[i+1]; (B) "ăn" đoạn s[i..j] ∈ dict → dp[j+1]. dp[i] = min của cả hai trên mọi j ứng viên. Luôn khởi tạo nhánh A trước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải tính dp từ n-1 xuống 0, và Trie giúp gì?</div>
+    <div class="fc-back">dp[i] phụ thuộc dp[j+1] với j+1 &gt; i → tính từ phải sang trái để giá trị cần luôn sẵn. Trie: tại mỗi i đi dọc s, mỗi end-of-word là ứng viên j, dừng sớm khi child == null → O(1)/bước, không substring.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của optimized và lý do từng mục?</div>
+    <div class="fc-back">Time O(N·M + K): N·M bước đi Trie (M = từ dài nhất) + K xây Trie. Space O(K + N): Trie ≤ K node + dp[N+1]. Brute không-memo là O(2.6ᴺ·N²) — không chạy được với N=50.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Greedy "ăn đoạn dài nhất tại mỗi vị trí" sai ở đâu?</div>
+    <div class="fc-back">Cắt sớm có thể chặn cách cắt tốt hơn phía sau. Counterexample: s="aaaa", dict=["aaa","aa"] → greedy "aaa" còn 1 extra, tối ưu "aa"+"aa" = 0. Phải min qua TẤT CẢ độ dài match (DP).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. dp[i] trong lời giải optimized đại diện cho gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Số extra tối thiểu cho PREFIX s[0..i]</button>
+    <button type="button" class="quiz-option" data-opt="B">Số đoạn dictionary khớp chính xác tại vị trí i</button>
+    <button type="button" class="quiz-option" data-opt="C">Số extra tối thiểu cho suffix s[i..n-1]</button>
+    <button type="button" class="quiz-option" data-opt="D">Độ dài từ dài nhất khớp tại i</button>
+    <div class="quiz-explain">Đúng C: DP chạy trên suffix — dp[i] là đáp án tối ưu cho phần chuỗi từ i đến hết; đáp án bài là dp[0]. (A) nhầm hướng prefix — sẽ cần thứ tự tính khác; (B),(D) chỉ là đại lượng phụ, không phải mục tiêu tối thiểu hóa.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Vì sao vòng lặp chính phải chạy từ i = n-1 xuống i = 0?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì Trie chỉ hỗ trợ duyệt từ cuối chuỗi</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì dp[i] dùng dp[j+1] với j+1 &gt; i — chỉ số lớn hơn phải được chốt trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài yêu cầu xử lý chuỗi từ phải sang trái</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì HashSet chỉ tra được phần tử cuối</button>
+    <div class="quiz-explain">Đúng B: phụ thuộc dữ liệu của transition quyết định thứ tự tính — đây là đặc trưng của DP một chiều. (A),(D) sai về bản chất cấu trúc dữ liệu; (C) đề bài không ấn định hướng nào.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với s = "leetscode", dictionary = ["leet","code","leetcode"], đáp án là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">0</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Đúng A: "leetcode" KHÔNG khớp vì s là "leetscode" (chữ 's' xen giữa "leet" và "code"). Cách tốt: "leet" + bỏ 's' + "code" → 1 extra.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong vòng đi Trie, khi <code>node.children[c] == null</code> thì nên làm gì, vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">Gán node = root và tiếp tục — phòng khi sai sót</button>
+    <button type="button" class="quiz-option" data-opt="B">Ném ngoại lệ để dễ debug</button>
+    <button type="button" class="quiz-option" data-opt="C">Bỏ qua ký tự đó, node giữ nguyên, đi tiếp</button>
+    <button type="button" class="quiz-option" data-opt="D">Break — không tiền tố nào của s[i..] dài hơn tồn tại trong dict nên mọi ứng viên j lớn hơn đều không thể</button>
+    <div class="quiz-explain">Đúng D: child null nghĩa là chuỗi đang đi không phải tiền tố của bất kỳ từ dict nào; mọi đoạn s[i..j'] với j' &gt; j cũng không thể là từ (chúng chứa tiền tố đó). Break vừa đúng (không bỏ sót ứng viên) vừa cho O(M) dừng sớm. (A),(C) tạo trạng thái sai; (B) thừa — constraints đảm bảo chỉ chữ thường a–z.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity của optimized solution (N = |s|, M = từ dài nhất, K = tổng ký tự dict) và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(N²) — vòng lặp i lồng vòng lặp j đến hết chuỗi</button>
+    <button type="button" class="quiz-option" data-opt="B">O(N·M + K) — xây Trie O(K); mỗi i đi Trie tối đa M bước O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(N·K) — mỗi vị trí quét toàn bộ dictionary</button>
+    <button type="button" class="quiz-option" data-opt="D">O(2ᴺ) — vẫn là đệ quy nhưng có memo một phần</button>
+    <div class="quiz-explain">Đúng B: inner loop bị chặn bởi độ sâu Trie ≤ M (không phải N — đó là điểm Trie thắng HashSet+substring); xây Trie một lần O(K). (A) quên break sớm; (C) không quét dict — đi theo ký tự của s; (D) optimized là vòng lặp bottom-up, không đệ quy.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

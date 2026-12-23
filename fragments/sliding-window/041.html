@@ -1,0 +1,462 @@
+<article class="lesson" id="lesson-041"
+data-global-index="41"
+data-topic-slug="sliding-window"
+data-index-in-topic="6"
+data-difficulty="Medium"
+data-leetcode="209"
+data-pattern="Sliding Window"
+data-estimated-min="45"
+data-prerequisites="Java cơ bản; Array; Loop; Two Pointers"
+data-skills="Sliding Window; Two Pointers; Invariant window sum; Early termination">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Sliding Window</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/minimum-size-subarray-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">41. Minimum Size Subarray Sum</h2>
+  <p class="lesson-summary">Cho mảng số dương và một ngưỡng target, tìm dãy con liên tiếp ngắn nhất có tổng ≥ target — bài kinh điển chuyển từ brute force O(n²) sang Sliding Window O(n) nhờ tính chất đơn điệu của tổng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Minimum Size Subarray Sum</td></tr>
+    <tr><td>LeetCode</td><td>#209</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Sliding Window</td></tr>
+    <tr><td>Algorithm pattern</td><td>Sliding Window (two pointers, biến thiên đơn điệu)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/minimum-size-subarray-sum/">leetcode.com/problems/minimum-size-subarray-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Two Pointers</td></tr>
+    <tr><td>Skills learned</td><td>Sliding Window; Two Pointers; Invariant window sum; Early termination</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng số nguyên dương <code>nums</code> và số nguyên dương <code>target</code>, trả về <strong>độ dài nhỏ nhất</strong> của dãy con liên tiếp có tổng ≥ <code>target</code>; nếu không tồn tại thì trả về <code>0</code>.</p>
+    <p><strong>Input:</strong> <code>int target</code>; <code>int[] nums</code> (1 ≤ target ≤ 10⁹, 1 ≤ nums.length ≤ 10⁵, 1 ≤ nums[i] ≤ 10⁴). <strong>Output:</strong> <code>int</code> — độ dài dãy con ngắn nhất thỏa mãn, hoặc 0.</p>
+    <p><strong>Constraints quan trọng:</strong> mọi <code>nums[i]</code> <strong>dương</strong> (không có số âm) — đây là chìa khóa của pattern; <code>nums.length</code> lên tới 10⁵ nên O(n²) ~ 10¹⁰ phép tính là quá chậm, O(n) mới qua được test lớn.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>target=7, nums=[2,3,1,2,4,3]</td><td>2</td></tr>
+      <tr><td>single hit</td><td>target=4, nums=[1,4,4]</td><td>1</td></tr>
+      <tr><td>no answer</td><td>target=11, nums=[1,1,1,1,1,1,1,1]</td><td>0</td></tr>
+      <tr><td>boundary</td><td>target=15, nums=[1,2,3,4,5]</td><td>5</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng số nguyên <strong>dương</strong> <code>nums</code> và một ngưỡng <code>target</code>, hãy tìm dãy con <strong>liên tiếp</strong> (subarray — các phần tử kề nhau, giữ nguyên thứ tự) có tổng lớn hơn hoặc bằng <code>target</code>, mà độ dài của nó là <strong>nhỏ nhất</strong> trong tất cả dãy con thỏa mãn.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>target</code> (1 ≤ target ≤ 10⁹) và mảng <code>nums</code> toàn số dương (1 ≤ nums[i] ≤ 10⁴, nums.length ≤ 10⁵).</li>
+    <li><strong>Output:</strong> một <code>int</code> — độ dài ngắn nhất; trả về <code>0</code> nếu không có dãy con nào đạt tổng ≥ target (điều này xảy ra khi tổng toàn mảng vẫn &lt; target).</li>
+    <li><strong>Constraints:</strong> dãy con phải <em>liên tiếp</em> — không phải subset; toàn bộ số dương — tổng luôn tăng khi thêm phần tử; n ≤ 10⁵ bắt buộc giải O(n) hoặc O(n log n).</li>
+    <li><strong>Edge cases:</strong> không dãy con nào đạt (trả 0); đúng một phần tử ≥ target (trả 1); mọi phần tử = 1 và target = n (trả n — dùng hết mảng); target = 1 (trả 1 vì mọi nums[i] ≥ 1).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở kỹ thuật lập trình, mà ở việc <em>nhận ra</em> tính chất "tổng đơn điệu" của dãy số dương cho phép bỏ qua hàng loạt cửa sổ đã biết chắc chắn không tối ưu — biến O(n²) thành O(n).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>target = 7, nums = [2,3,1,2,4,3]</code>. Dãy con ngắn nhất có tổng ≥ 7 là <code>[4,3]</code> (tổng = 7) → đáp án <strong>2</strong>. Lưu ý <code>[2,3,1,2]</code> cũng đạt (tổng 8) nhưng dài hơn (4), nên không phải câu trả lời.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Trước khi viết code, hãy tự hỏi: bạn sẽ kiểm tra dãy con nào, theo thứ tự nào, và công việc nào bị lặp lại vô ích?</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Dãy con ở đây là subarray (liên tiếp) hay subset? Nếu là subset thì số lượng ứng viên là bao nhiêu, và điều đó thay đổi chiến lược tìm kiếm như thế nào?</strong></li>
+    <li><strong>Giả sử bạn đã biết tổng của dãy con [left..right], bạn tính tổng của [left..right+1] bằng bao nhiêu phép toán? Còn [left+1..right] thì sao?</strong></li>
+    <li><strong>Khi thêm một phần tử dương vào cửa sổ, tổng có thể giảm không? Khi bỏ một phần tử dương ra, tổng có thể tăng không? Điều đó nói gì về tính "đơn điệu"?</strong></li>
+    <li><strong>Với một vị trí right cố định, nếu [left..right] đã đạt target thì cửa sổ [left+1..right] (ngắn hơn 1) còn đạt không? Còn [left-1..right] (dài hơn 1) thì sao?</strong></li>
+    <li><strong>Bạn có thể chứng minh rằng khi quét right tăng dần, vị trí left tốt nhất không bao giờ cần quay ngược lại không? Nếu được, điều đó tiết kiệm bao nhiêu việc?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu cân nhắc:</strong> mảng nguyên + hai chỉ số <code>left</code>, <code>right</code> + biến tích lũy <code>windowSum</code> — không cần HashMap, không cần prefix-sum array, không cần sorting.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "dãy con <em>liên tiếp</em>" + điều kiện trên <em>tổng</em> (≥ target / = k / ≤ k) + mảng <em>số dương</em> → nghĩ ngay đến Sliding Window với hai con trỏ. Nếu đề có số âm, pattern này trượt — đó là ranh giới bạn phải nhận ra trước khi code.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về việc cố định mép phải <code>right</code> và kéo mép trái <code>left</code> về phía sau. Bạn có thể tính lại tổng cửa sổ từ đầu mỗi lần không, hay tái sử dụng được tổng của cửa sổ trước đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Vì mọi phần tử đều dương: thêm phần tử thì tổng luôn tăng, bỏ phần tử thì tổng luôn giảm. Vậy khi tổng đã ≥ target, bỏ tiếp <code>nums[left]</code> ra thì tổng có còn ≥ target không? Hãy lặp cho tới khi tổng tụt xuống dưới target — bạn vừa tìm được cửa sổ ngắn nhất kết thúc tại <code>right</code>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi phần tử chỉ bị <code>right</code> thêm vào đúng một lần và bị <code>left</code> loại ra đúng một lần → tổng cộng tối đa 2n bước. Ghi nhận <code>right - left + 1</code> mỗi lần tổng còn ≥ target, và trả về 0 nếu không bao giờ ghi nhận được.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ định nghĩa: liệt kê <em>mọi</em> dãy con liên tiếp, tính tổng mỗi dãy, giữ lại độ dài nhỏ nhất trong các dãy đạt target. "Liệt kê mọi dãy con liên tiếp" = mọi cặp <code>(left, right)</code> với <code>0 ≤ left ≤ right &lt; n</code>.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo <code>best = ∞</code>; (2) với mỗi <code>left</code> từ 0 đến n−1: cộng dồn <code>nums[left] + nums[left+1] + …</code> cho tới khi tổng ≥ target hoặc hết mảng; (3) nếu đạt, cập nhật <code>best</code> rồi <code>break</code> (kéo dài thêm chỉ làm dãy dài hơn); (4) trả về best hoặc 0.</p>
+  <pre class="pseudo"><code>BRUTE(target, nums):
+  n = nums.length
+  best = ∞
+  for left = 0 .. n-1:
+    sum = 0
+    for right = left .. n-1:
+      sum += nums[right]
+      if sum >= target:
+        best = min(best, right - left + 1)
+        break                    # dãy dài hơn chỉ kém hơn
+  return best == ∞ ? 0 : best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int n = nums.length;
+        int best = Integer.MAX_VALUE;
+        // Với mỗi vị trí bắt đầu left, cộng dồn sang phải tới khi đạt target
+        for (int left = 0; left < n; left++) {
+            int windowSum = 0;
+            for (int right = left; right < n; right++) {
+                windowSum += nums[right];
+                if (windowSum >= target) {
+                    int len = right - left + 1;
+                    if (len < best) {
+                        best = len;
+                    }
+                    // Mở rộng thêm nữa chỉ làm dãy dài hơn → dừng sớm
+                    break;
+                }
+            }
+        }
+        // Không dãy con nào đạt target
+        return best == Integer.MAX_VALUE ? 0 : best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> target=7, nums=[2,3,1,2,4,3]:</p>
+  <ul>
+    <li>left=0: cộng dồn 2 → 5 → 6 → 8, đạt ở right=3 (tổng 8) → best = 4, break.</li>
+    <li>left=1: cộng dồn 3 → 4 → 6 → 10, đạt ở right=4 → len=4, best vẫn 4.</li>
+    <li>left=2: cộng dồn 1 → 3 → 7, đạt ở right=4 → len=3, best=3.</li>
+    <li>left=3: 2→6→9, đạt ở right=5 → len=3, best=3.</li>
+    <li>left=4: 4→7, đạt ở right=5 → len=2, best=2.</li>
+    <li>left=5: 3 &lt; 7, hết mảng → không cập nhật.</li>
+    <li>Kết quả: <strong>2</strong> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — hai vòng lặp lồng nhau, mỗi cặp (left, right) một lần; worst xảy ra khi target rất lớn (phải quét gần hết mảng cho hầu hết left), ví dụ toàn 1s và target = n. Có early <code>break</code> nên best case O(n) — ví dụ khi <em>mọi</em> phần tử đều ≥ target, mỗi left break ngay sau 1 bước (tổng cộng đúng n phép). <strong>Space Complexity:</strong> O(1) — chỉ dùng biến đếm.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ chứng minh đúng, không cần ý tưởng gì đặc biệt. <strong>Nhược điểm:</strong> với n = 10⁵ thì n² ≈ 10¹⁰ phép tính — quá chậm để qua test lớn; và mỗi cửa sổ kề nhau bị tính tổng lại gần như từ đầu — công việc trùng lặp khổng lồ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> code brute ở trên đã tính tổng mỗi cặp (left, right) chỉ tốn O(1) nhờ cộng dồn trong vòng trong — nên điểm nghẽn không nằm ở chi phí từng phép tính mà ở <em>số cặp</em> phải duyệt: Θ(n²). Nguyên nhân: với mỗi <code>left</code> mới, vòng trong lại cộng dồn từ <code>nums[left]</code> lên — mỗi phần tử <code>nums[j]</code> bị cộng lại cho mọi <code>left</code> đứng trước <code>j</code>, gần như làm lại toàn bộ phép tính của <code>left</code> trước đó.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>sum([left+1..right]) = sum([left..right]) − nums[left]</code> và <code>sum([left..right+1]) = sum([left..right]) + nums[right+1]</code>. Hai cửa sổ kề nhau chỉ khác <em>một phần tử</em> — brute chỉ khai thác quan hệ này khi <code>left</code> cố định (cộng dồn trong vòng trong); khi <code>left</code> tăng nó lại bắt đầu tích lũy từ đầu. Nếu cập nhật được cả hai chiều — cộng khi <code>right</code> tiến, trừ khi <code>left</code> tiến — thì không bao giờ phải tính lại tổng nào.</p>
+  <p><strong>Cách lưu trung gian:</strong> giữ một <code>windowSum</code> duy nhất cho cửa sổ hiện tại <code>[left..right]</code>, cùng hai con trỏ. Thay vì <code>left</code> quay lại 0 sau mỗi vòng, ta hỏi: liệu <code>left</code> có <em>bao giờ</em> cần quay ngược?</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li>Brute quét mọi cặp (left, right) — chấp nhận được về mặt "đúng", tốn Θ(n²) cặp về mặt "nhanh"; mỗi cặp đã O(1) nên bottleneck thật sự là <em>số cặp</em> phải xét.</li>
+    <li>Hỏi lại: với <code>right</code> cố định, có nhất thiết phải thử mọi <code>left</code> không? Đây là tiền đề của bước sau — giảm <em>số cặp</em>, không phải giảm chi phí mỗi cặp.</li>
+    <li>Nhận ra tính chất <strong>đơn điệu</strong>: vì mọi nums[i] &gt; 0, với <code>right</code> cố định thì tổng <code>sum([left..right])</code> <em>giảm</em> khi <code>left</code> tăng, và <em>tăng</em> khi <code>right</code> tăng. Nghĩa là: tồn tại một "ngưỡng" — tổng đạt target cho tới một điểm left nào đó, sau đó tụt xuống dưới. Không cần thử mọi left cho mỗi right — chỉ cần <em>kéo</em> left tới ngưỡng đó.</li>
+    <li>Từ tính chất đơn điệu suy ra <strong>invariant hai con trỏ</strong>: khi xử lý xong vị trí <code>right</code>, <code>left</code> đã nằm ngay sau cửa sổ ngắn nhất kết thúc tại <code>right</code> (hoặc đã vượt qua nó); và vì tổng [left..right] đơn điệu theo left, <code>left</code> tốt nhất cho <code>right+1</code> <strong>không nhỏ hơn</strong> left tốt nhất cho <code>right</code> — left chỉ tiến, không lùi.</li>
+    <li>Left chỉ tiến + right chỉ tiến ⇒ mỗi con trỏ đi tối đa n bước ⇒ tổng O(n). Đây chính là Sliding Window: <em>một cửa sổ trượt, hai con trỏ, tổng giữ bằng giá trị trung gian</em>.</li>
+  </ol>
+  <p><strong>Invariant:</strong> ở <em>đầu</em> mỗi lần lặp của vòng <code>for</code> (chưa cộng <code>nums[right]</code>), <code>windowSum = sum(nums[left..right−1])</code> và <code>best</code> là độ dài nhỏ nhất trong mọi cửa sổ hợp lệ đã kết thúc tại các vị trí ≤ right−1; sau khi cộng <code>nums[right]</code> và trong mọi lần lặp của <code>while</code>, <code>windowSum = sum(nums[left..right])</code>. (Trùng khớp với I1–I2 trong phần Correctness Proof.)</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> trượt cửa sổ [left..right] — <code>right</code> luôn tiến để mở rộng, <code>left</code> tiến để thu hẹp mỗi khi tổng ≥ target; mỗi phần tử bị thêm vào đúng một lần và loại ra đúng một lần.</p>
+  <p><strong>Key Observation:</strong> vì toàn số dương, tổng đơn điệu — khi <code>windowSum ≥ target</code>, cửa sổ ngắn nhất kết thúc tại <code>right</code> đạt được bằng cách <code>while</code> liên tục đẩy <code>left</code> lên cho tới khi tổng &lt; target; giá trị ghi nhận <em>trước</em> mỗi lần trừ là ứng viên độ dài.</p>
+  <pre class="pseudo"><code>OPTIMIZED(target, nums):
+  n = nums.length
+  left = 0; windowSum = 0; best = ∞
+  for right = 0 .. n-1:
+    windowSum += nums[right]           # mở rộng: O(1)
+    while windowSum >= target:         # thu hẹp cho tới khi tổng < target
+      best = min(best, right - left + 1)
+      windowSum -= nums[left]          # bỏ phần tử ngoài cùng bên trái
+      left += 1
+  return best == ∞ ? 0 : best</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int n = nums.length;
+        int left = 0;                 // mép trái của cửa sổ (kèm theo)
+        int windowSum = 0;            // tổng của nums[left..right], giữ bằng invariant
+        int best = Integer.MAX_VALUE; // độ dài nhỏ nhất tìm được
+
+        for (int right = 0; right < n; right++) {
+            windowSum += nums[right]; // mở rộng cửa sổ — O(1), không tính lại từ đầu
+
+            // Tổng đơn điệu (mọi số > 0): ép cửa sổ về phía phải
+            // cho tới khi tổng tụt xuống dưới target.
+            while (windowSum >= target) {
+                int len = right - left + 1;
+                if (len < best) {
+                    best = len;       // ghi nhận TRƯỚC khi bỏ phần tử
+                }
+                windowSum -= nums[left];
+                left++;
+            }
+            // Sau while: windowSum < target — nếu có cửa sổ hợp lệ kết thúc
+            // tại right thì left = l* + 1 (l* = mép trái của cửa sổ ngắn nhất đó).
+        }
+
+        // Không bao giờ ghi nhận được → không tồn tại dãy con thỏa mãn
+        return best == Integer.MAX_VALUE ? 0 : best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> target=7, nums=[2,3,1,2,4,3] (left=0, sum=0, best=∞):</p>
+  <ul>
+    <li>right=0: sum=2 &lt; 7. right=1: sum=5 &lt; 7. right=2: sum=6 &lt; 7.</li>
+    <li>right=3: sum=8 ≥ 7 → ghi best=4 ([2,3,1,2]); trừ 2 → sum=6 &lt; 7, left=1; thoát while.</li>
+    <li>right=4: sum=6+4=10 ≥ 7 → best=4 ([3,1,2,4]); trừ 3 → sum=7 ≥ 7 → best=3 ([1,2,4]); trừ 1 → sum=6 &lt; 7, left=3.</li>
+    <li>right=5: window hiện tại [3..4] = [2,4], sum=6; thêm nums[5]=3 → sum=9 ≥ 7 → len=3, best vẫn 3; trừ nums[3]=2 → sum=7 ≥ 7 → len=2, best=2 ([4,3]); trừ nums[4]=4 → sum=3 &lt; 7, left=5.</li>
+    <li>Kết quả: <strong>2</strong> ✓ — khớp brute force.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> không dãy con nào đạt → best vẫn = ∞ → trả 0; đúng một phần tử ≥ target (nums=[5], target=5) → vòng right=0: sum=5, ghi len=1, sum=0 → trả 1; target=1 với mọi nums[i] ≥ 1 → mỗi right ghi len=1 ngay → trả 1; dãy toàn 1 với target=n → ghi n ở right=n−1 → trả n; nums.length=1 thì vòng chạy 1 lần, không có lỗi truy cập.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đoạn SVG dưới đây mô tả ba giai đoạn tiêu biểu: (1) mở rộng cửa sổ tới khi tổng đạt target, (2) thu hẹp bằng cách đẩy <code>left</code> lên, (3) ghi nhận cửa sổ ngắn nhất khi kết thúc.</p>
+  <svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Sliding Window minSubArrayLen: ba bước mở rộng, thu hẹp, ghi nhận trên mảng [2,3,1,2,4,3]">
+    <!-- Hàng 1: mở rộng -->
+    <text x="16" y="30" font-size="13" font-weight="bold" fill="#2f6f4f">Bước 1 — right tiến, cộng dồn:</text>
+    <g font-family="monospace" font-size="14" text-anchor="middle">
+      <rect x="40" y="42" width="56" height="34" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="102" y="42" width="56" height="34" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="164" y="42" width="56" height="34" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="226" y="42" width="56" height="34" fill="#8fd0b0" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="288" y="42" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="350" y="42" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <text x="68" y="64">2</text><text x="130" y="64">3</text><text x="192" y="64">1</text>
+      <text x="254" y="64">2</text><text x="316" y="64">4</text><text x="378" y="64">3</text>
+      <text x="68" y="94" font-size="11">left</text>
+      <text x="254" y="94" font-size="11">right</text>
+    </g>
+    <text x="430" y="64" font-size="12" fill="#333">sum = 2+3+1+2 = 8 ≥ 7 → ghi nhận len = 4</text>
+
+    <!-- Hàng 2: thu hẹp -->
+    <text x="16" y="140" font-size="13" font-weight="bold" fill="#8a5a00">Bước 2 — while sum ≥ target: đẩy left lên:</text>
+    <g font-family="monospace" font-size="14" text-anchor="middle">
+      <rect x="40" y="152" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="102" y="152" width="56" height="34" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="164" y="152" width="56" height="34" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="226" y="152" width="56" height="34" fill="#8fd0b0" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="288" y="152" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="350" y="152" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <text x="68" y="174">2</text><text x="130" y="174">3</text><text x="192" y="174">1</text>
+      <text x="254" y="174">2</text><text x="316" y="174">4</text><text x="378" y="174">3</text>
+      <text x="130" y="204" font-size="11">left</text>
+      <text x="254" y="204" font-size="11">right</text>
+    </g>
+    <text x="430" y="174" font-size="12" fill="#333">trừ nums[0]=2 → sum=6 &lt; 7 → dừng; cửa sổ [1..3]</text>
+
+    <!-- Hàng 3: ghi nhận best -->
+    <text x="16" y="250" font-size="13" font-weight="bold" fill="#1d4ed8">Bước 3 — right=5, thu hẹp tới [4..5]:</text>
+    <g font-family="monospace" font-size="14" text-anchor="middle">
+      <rect x="40" y="262" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="102" y="262" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="164" y="262" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="226" y="262" width="56" height="34" fill="#f1f1f1" stroke="#999"/>
+      <rect x="288" y="262" width="56" height="34" fill="#cfe8dc" stroke="#1d4ed8" stroke-width="2"/>
+      <rect x="350" y="262" width="56" height="34" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="68" y="284">2</text><text x="130" y="284">3</text><text x="192" y="284">1</text>
+      <text x="254" y="284">2</text><text x="316" y="284">4</text><text x="378" y="284">3</text>
+      <text x="316" y="314" font-size="11">left</text>
+      <text x="378" y="314" font-size="11">right</text>
+    </g>
+    <text x="430" y="284" font-size="12" fill="#333">sum=9→7: ghi len=3 rồi len=2 → best = 2 ([4,3])</text>
+  </svg>
+  <div class="viz" data-viz="window" data-values="2,3,1,2,4,3" data-left="4" data-right="5"
+       data-caption="Cửa sổ tối ưu cuối cùng [4..5]: tổng 4+3 = 7 ≥ target, độ dài 2"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — vòng <code>for</code> chạy n lần với <code>right</code> tăng đơn điệu; bên trong, <code>while</code> đẩy <code>left</code> lên, và <code>left</code> cũng chỉ tăng, không bao giờ quay lại. Mỗi con trỏ đi tối đa n bước → tổng ≤ 2n phép tính O(1) → O(n). Best case O(n) (ngay phần tử đầu đã đạt target, while chỉ chạy O(1)/phần tử), worst case cũng O(n) — không có input nào làm chậm hơn trung bình.</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ <code>left</code>, <code>right</code>, <code>windowSum</code>, <code>best</code>. Không dùng mảng phụ, không prefix sum, không HashMap.</li>
+    <li><strong>Tại sao brute là O(n²):</strong> hai vòng lặp lồng nhau, mỗi cặp (left, right) một lần; early break giúp best case O(n) nhưng worst case (target rất lớn, phải quét gần hết mảng) vẫn Θ(n²).</li>
+    <li><strong>Tại sao optimized không thể tốt hơn O(n):</strong> trong trường hợp xấu nhất phải xem xét toàn bộ mảng (chẳng hạn khi không có dãy con nào thỏa mãn, chỉ chắc chắn kết luận "không có" sau khi đọc hết n phần tử) — lower bound Ω(n) — nên O(n) là tối ưu về mặt asymptotics.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2 vòng lặp)</th><th>Optimized (Sliding Window)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst / O(n) best</td><td>O(n) mọi trường hợp</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Tính tổng</td><td>cộng dồn lại từ left mỗi vòng</td><td>cộng/trừ O(1) từng phần tử</td></tr>
+    <tr><td>Số phép tính với n=10⁵</td><td>~10¹⁰ (quá chậm)</td><td>≤ 2×10⁵ (nhẹ)</td></tr>
+    <tr><td>Điều kiện sử dụng</td><td>không yêu cầu</td><td>cần tổng đơn điệu (mọi số &gt; 0)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> (phù hợp vì thuật toán là vòng lặp với hai con trỏ và một đại lượng tích lũy). Gọi <code>S(left, right) = sum(nums[left..right])</code> (S = 0 nếu left &gt; right).</p>
+  <p><strong>Invariant I:</strong> tại <em>đầu</em> mỗi lần lặp của vòng <code>for right</code> (right = 0, 1, …, n−1):</p>
+  <ul>
+    <li>(I1) <code>windowSum = S(left, right−1)</code> — đúng tổng của cửa sổ hiện tại (phần tử right chưa được cộng);</li>
+    <li>(I2) <code>best</code> = độ dài nhỏ nhất trong mọi cửa sổ <em>hợp lệ</em> (tổng ≥ target) kết thúc tại các vị trí ≤ right−1, hoặc ∞ nếu chưa có;</li>
+    <li>(I3) <code>left</code> ≤ right (left không vượt qua right, và không bao giờ quay ngược so với giá trị trước đó).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> right = 0, left = 0, windowSum = 0 = S(0, −1) (cửa sổ rỗng); best = ∞ (chưa cửa sổ nào được xét); I3 đúng. → I1, I2, I3 đều đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I1–I3 đúng ở đầu vòng với right = r. Bước 1: <code>windowSum += nums[r]</code> → windowSum = S(left, r). Bước 2: <code>while windowSum ≥ target</code> — mỗi lần lặp: ghi nhận <code>best = min(best, r−left+1)</code> (cửa sổ [left..r] đang hợp lệ — đúng vì windowSum = S(left,r) ≥ target), rồi trừ nums[left] và left++. Khi while thoát, windowSum = S(left, r) &lt; target. Xét hai trường hợp:
+      <ul>
+        <li><em>While chạy ít nhất một lần:</em> ở lần lặp cuối điều kiện còn đúng nên S(left−1, r) ≥ target; kết hợp tính chất S(l,r) ≥ S(l+1,r) (mọi số dương) suy ra: với mọi l ≤ left−1 thì S(l, r) ≥ target; với mọi l ≥ left thì S(l, r) ≤ S(left, r) &lt; target. Vậy cửa sổ ngắn nhất kết thúc tại r chính là [left−1..r] — ứng viên <em>cuối cùng</em> được ghi nhận ở lần right = r này → I2 đúng cho right = r+1.</li>
+        <li><em>While chạy 0 lần</em> (không ghi nhận gì tại right = r): chứng minh không có cửa sổ hợp lệ kết thúc tại r nào ngắn hơn best đang giữ. Bất kỳ [l..r] hợp lệ đều phải có l &lt; left (vì l ≥ left ⇒ S(l, r) ≤ S(left, r) &lt; target). Mà left chỉ từng vượt qua chỉ số l tại một lần xử lý r′ &lt; r, khi đó best đã được cập nhật ≤ r′−l+1 ≤ r−l &lt; r−l+1 = độ dài [l..r]. Vậy mọi cửa sổ hợp lệ kết thúc tại r đều dài hơn best → I2 vẫn đúng.</li>
+      </ul>
+      I3: left chỉ tăng; while không thể đẩy left quá r+1 vì S(r+1, r) = 0 &lt; target (nếu nums[r] đơn độc đã ≥ target thì sau khi ghi len=1, left = r+1). → I1–I3 đúng ở đầu lần sau.</li>
+    <li><strong>Kết luận:</strong> sau vòng lặp (right = n), I2 cho biết best = độ dài nhỏ nhất trong mọi cửa sổ hợp lệ kết thúc tại 0..n−1, tức là toàn bộ các dãy con liên tiếp của mảng. Nếu ∞ → không tồn tại → trả 0; nếu có → trả đúng độ dài nhỏ nhất. □</li>
+  </ul>
+  <p><em>Ghi chú điểm mấu chốt:</em> chứng minh trên <strong>phụ thuộc chặt</strong> vào mọi nums[i] &gt; 0 (để S(l,r) đơn điệu theo l). Với số âm, hai bất đẳng thức S(l,r) ≥ S(l+1,r) và "left không cần lùi" không còn đúng — thuật toán sai, không phải chỉ chậm.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>if</code> thay vì <code>while</code> khi thu hẹp:</strong> sau khi trừ một phần tử, tổng <em>vẫn có thể</em> ≥ target — cửa sổ có thể thừa cả chuỗi phần tử, không chỉ một. Ví dụ nums=[2,2,3,1], target=5: ở right=2 tổng = 7; if chỉ chạy thân vòng đúng một lần (ghi len=3 rồi trừ 2 → tổng 5) rồi dừng, không bao giờ ghi được cửa sổ [1..2] (tổng 5, len 2) → trả 3 sai; while tiếp tục (ghi len=2, trừ 2 → tổng 3) mới đúng 2. Bỏ sót = trả độ dài lớn hơn thực tế.</li>
+    <li><strong>Quên trả 0 khi không tìm ra:</strong> để <code>best</code> giữ giá trị Integer.MAX_VALUE rồi trả thẳng ra ngoài → LeetCode báo sai. Phải kiểm tra <code>best == Integer.MAX_VALUE ? 0 : best</code>.</li>
+    <li><strong>Ghi nhận độ dài sai off-by-one:</strong> dùng <code>right - left</code> thay vì <code>right - left + 1</code> (quên cửa sổ là nửa kín [left..right]) → luôn thiếu 1, ví dụ [4,3] trả 1 thay vì 2.</li>
+    <li><strong>Reset <code>left = 0</code> cho mỗi <code>right</code>:</strong> vô tình quay lại biến thể O(n²) — đúng kết quả nhưng chậm, và chứng minh "left không lùi" bị phá. Đây là dấu hiệu bạn chưa hiểu tại sao two pointers hoạt động.</li>
+    <li><strong>Áp dụng nguyên xi khi có số âm:</strong> với mảng chứa số âm, tổng không đơn điệu — while-thu-hẹp có thể bỏ lỡ cửa sổ ngắn hơn nằm "bên trái", và left-never-go-back sai. Nhận ra ranh giới của pattern quan trọng hơn việc thuộc code.</li>
+    <li><strong>Trộn subarray với subset:</strong> loay hoay sorting hay dùng HashSet vì quen bài Two Sum — đề nói "dãy con liên tiếp" thì hai con trỏ trên mảng gốc là đủ, không cần sắp xếp (sắp xếp còn phá thứ tự liên tiếp).</li>
+    <li><strong>Overflow lo lắng không cần thiết (hoặc bỏ qua khi constraints đổi):</strong> với constraints chuẩn, windowSum ≤ 10⁵ × 10⁴ = 10⁹ &lt; 2³¹−1 nên <code>int</code> an toàn; nhưng nếu constraints lớn hơn (target ~ 10¹⁸) thì phải đổi <code>long</code>. Đọc constraints trước khi chọn kiểu dữ liệu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>target=7, nums=[2,3,1,2,4,3]</td><td>2</td><td>đề bài cho, [4,3]</td></tr>
+    <tr><td>Normal</td><td>target=4, nums=[1,4,4]</td><td>1</td><td>một phần tử đủ lớn</td></tr>
+    <tr><td>No answer</td><td>target=11, nums=[1,1,1,1,1,1,1,1]</td><td>0</td><td>tổng toàn mảng 8 &lt; 11</td></tr>
+    <tr><td>Single hit</td><td>target=5, nums=[5]</td><td>1</td><td>mảng 1 phần tử, đạt</td></tr>
+    <tr><td>Single miss</td><td>target=5, nums=[3]</td><td>0</td><td>mảng 1 phần tử, không đạt</td></tr>
+    <tr><td>Boundary (target=1)</td><td>target=1, nums=[9,9,9]</td><td>1</td><td>ngưỡng nhỏ nhất</td></tr>
+    <tr><td>Boundary (dùng hết mảng)</td><td>target=15, nums=[1,2,3,4,5]</td><td>5</td><td>chỉ đúng dãy đủ dài nhất mới đủ</td></tr>
+    <tr><td>Duplicates</td><td>target=7, nums=[1,1,1,1,1,1,1]</td><td>7</td><td>toàn 1s, cần đúng 7 phần tử</td></tr>
+    <tr><td>Large input</td><td>100000 phần tử bằng 1, target=50000</td><td>50000</td><td>kiểm tra không timeout, không overflow</td></tr>
+    <tr><td>Large input (miss)</td><td>100000 phần tử bằng 1, target=100001</td><td>0</td><td>hết mảng vẫn thiếu 1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal — ví dụ đề bài
+        check(s.minSubArrayLen(7, new int[]{2, 3, 1, 2, 4, 3}), 2, "normal");
+        // Một phần tử duy nhất đã đạt target
+        check(s.minSubArrayLen(4, new int[]{1, 4, 4}), 1, "single-hit-len1");
+        // Không có dãy con nào đạt
+        check(s.minSubArrayLen(11, new int[]{1, 1, 1, 1, 1, 1, 1, 1}), 0, "no-answer");
+        // Mảng 1 phần tử
+        check(s.minSubArrayLen(5, new int[]{5}), 1, "single-elem-hit");
+        check(s.minSubArrayLen(5, new int[]{3}), 0, "single-elem-miss");
+        // Boundary: target = 1
+        check(s.minSubArrayLen(1, new int[]{9, 9, 9}), 1, "target-one");
+        // Boundary: chỉ dùng hết mảng mới đủ
+        check(s.minSubArrayLen(15, new int[]{1, 2, 3, 4, 5}), 5, "whole-array");
+        // Duplicates: toàn 1s, cần đúng 7 phần tử
+        check(s.minSubArrayLen(7, new int[]{1, 1, 1, 1, 1, 1, 1}), 7, "all-ones-exact");
+        // Large input: 100k phần tử bằng 1
+        int n = 100000;
+        int[] big = new int[n];
+        java.util.Arrays.fill(big, 1);
+        check(s.minSubArrayLen(50000, big), 50000, "large-hit");
+        check(s.minSubArrayLen(100001, big), 0, "large-miss");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu mảng được phép chứa số âm thì sao?</strong> — Hướng suy luận: tính chất "tổng đơn điệu" và "left không lùi" còn đúng không? Bạn sẽ cần cấu trúc gì để duy trì thông tin về các cửa sổ đã bỏ qua (gợi ý: prefix sum + cấu trúc monotonic — nhớ lại bài Subarray Sum ≥ K khác hẳn khi có số âm).</li>
+    <li><strong>Trả về chỉ số [start, end] của dãy con ngắn nhất thay vì chỉ độ dài?</strong> — Bạn cần lưu thêm biến gì, và khi có nhiều dãy cùng độ dài ngắn nhất thì nên trả về cái nào (đề bài có thể quy ước "một trong số đó")?</li>
+    <li><strong>Nhiều truy vấn target khác nhau trên cùng một mảng?</strong> — Một lần build O(n) rồi trả lời mỗi truy vấn nhanh hơn O(n) được không? Hướng: với mảng số dương, dãy ngắn nhất cho target t luôn là một "cửa sổ minimal" nào đó — có thể sắp xếp/binary search trên danh sách các cửa sổ tối thiểu (xem lại: với mỗi right, cửa sổ ngắn nhất kết thúc tại right tạo ra ≤ n ứng viên).</li>
+    <li><strong>So sánh với bài "dài nhất dãy con có tổng ≤ K" (với số dương)?</strong> — Template có giống nhau không? Điều kiện while đảo chiều ra sao, và vì sao bài đó dùng cùng hai con trỏ?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện một bài Sliding Window "tổng ≥ target"?</div>
+    <div class="fc-back">Yêu cầu dãy con LIÊN TIẾP + điều kiện trên TỔNG (≥ target / = k / ≤ k) + mọi phần tử cùng dấu (thường là số dương) → hai con trỏ, tổng cập nhật O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao bước thu hẹp phải dùng <code>while</code> chứ không phải <code>if</code>?</div>
+    <div class="fc-back">Vì sau khi bỏ một phần tử dương, tổng vẫn có thể còn ≥ target — cửa sổ có thể thừa nhiều phần tử, nên phải lặp cho tới khi tổng &lt; target.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant cốt lõi của Sliding Window tính tổng?</div>
+    <div class="fc-back"><code>windowSum</code> luôn bằng đúng tổng của cửa sổ [left..right]; right thêm O(1), left trừ O(1) — không bao giờ tính lại từ đầu. Và left chỉ tiến, không lùi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized, và tại sao không thể tốt hơn?</div>
+    <div class="fc-back">O(n) time, O(1) space. Không thể tốt hơn vì phải đọc từng phần tử mảng (lower bound Ω(n)); mỗi con trỏ đi ≤ n bước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào pattern Sliding Window tính tổng THẤT BẠI?</div>
+    <div class="fc-back">Khi có số âm: tổng không còn đơn điệu theo right, và left tốt nhất có thể phải quay ngược — cần prefix sum + cấu trúc khác (monotonic deque / xử lý riêng).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với target=7, nums=[2,3,1,2,4,3], đáp án là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Dãy con ngắn nhất đạt tổng ≥ 7 là [4,3] (tổng đúng 7) → độ dài 2. [2,3,1,2] đạt 8 nhưng dài hơn (4), [1,2,4] đạt 7 nhưng dài 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Vì sao phải dùng <code>while</code> (không phải <code>if</code>) khi <code>windowSum ≥ target</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sau khi bỏ một phần tử, tổng vẫn có thể ≥ target — cần lặp cho tới khi tổng &lt; target</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì while luôn nhanh hơn if trong Java</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì mảng có thể chứa số âm</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì cần cộng phần tử tiếp theo trước khi kiểm tra</button>
+    <div class="quiz-explain">Mọi số đều dương nên tổng giảm đúng bằng giá trị phần tử bị bỏ — nếu chỉ bỏ một lần, tổng có thể vẫn ≥ target và ta trả về độ dài chưa ngắn nhất. Số âm thì pattern này đã sai từ đầu, không phải lý do dùng while.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Không có dãy con nào đạt target — code optimized trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">-1</button>
+    <button type="button" class="quiz-option" data-opt="B">Integer.MAX_VALUE</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">nums.length</button>
+    <div class="quiz-explain">best giữ ∞ nghĩa là chưa ghi nhận lần nào → đề bài quy ước trả 0. Trả trực tiếp Integer.MAX_VALUE là lỗi quên kiểm tra giá trị khởi tạo.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về thuật toán optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²) vì có vòng lặp lồng nhau</button>
+    <button type="button" class="quiz-option" data-opt="B">Cần mảng prefix sum O(n) để không tính lại tổng</button>
+    <button type="button" class="quiz-option" data-opt="C">Con trỏ left có thể quay ngược khi right tiến</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), space O(1) — mỗi phần tử bị thêm vào và loại ra tối đa một lần</button>
+    <div class="quiz-explain">Vòng while lồng trong for nhưng tổng số lần chạy while trên toàn thuật toán ≤ n vì left chỉ tiến — đây là kỹ thuật "amortized" kinh điển. Prefix sum không cần (tự duy trì windowSum), và left không bao giờ lùi nhờ tính chất đơn điệu của số dương.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,513 @@
+<article class="lesson" id="lesson-220"
+  data-global-index="220"
+  data-topic-slug="greedy"
+  data-index-in-topic="14"
+  data-difficulty="Hard"
+  data-leetcode="135"
+  data-pattern="Greedy"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Array; Loop; Greedy cơ bản"
+  data-skills="Greedy two-pass; Loop Invariant; Local constraint propagation">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/candy/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">220. Candy</h2>
+  <p class="lesson-summary">Phân phát kẹo cho n đứa trẻ đứng trên một hàng: mỗi đứa ít nhất 1 viên, trẻ nào rating cao hơn hàng xóm phải nhận nhiều kẹo hơn — tìm TỔNG kẹo nhỏ nhất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Candy</td></tr>
+    <tr><td>LeetCode</td><td>#135</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy / Two-pass constraint propagation</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/candy/">leetcode.com/problems/candy</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Greedy cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Greedy two-pass; Loop Invariant; Local constraint propagation</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] ratings (1 ≤ n ≤ 2×10⁴, 0 ≤ ratings[i] ≤ 10⁵). <strong>Output:</strong> int — tổng số kẹo tối thiểu để phân phát thỏa mọi ràng buộc.</p>
+    <p><strong>Ràng buộc:</strong> (1) mỗi trẻ ≥ 1 viên; (2) nếu ratings[i] &gt; ratings[i−1] thì candy[i] &gt; candy[i−1]; (3) nếu ratings[i] &gt; ratings[i+1] thì candy[i] &gt; candy[i+1]. Trẻ bằng rating không bị ràng buộc với nhau.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int candy(int[] ratings) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,0,2]</td><td>5</td></tr>
+      <tr><td>normal</td><td>[1,2,2]</td><td>4</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>increasing</td><td>[1,2,3]</td><td>6</td></tr>
+      <tr><td>decreasing</td><td>[3,2,1]</td><td>6</td></tr>
+      <tr><td>zigzag</td><td>[1,3,2,2,1]</td><td>7</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: n đứa trẻ đứng thẳng hàng, mỗi đứa có một mức <code>ratings</code> (rating cao chưa chắc được nhiều kẹo hơn — chỉ so với <em>hàng xóm trực tiếp</em>). Bạn phải chia kẹo sao cho: mỗi đứa tối thiểu 1 viên; đứa nào có rating <strong>cao hơn</strong> hàng xóm bên trái (hoặc bên phải) thì phải nhận <strong>nhiều kẹo hơn</strong> đúng đứa đó. Nếu hai đứa bằng nhau thì không có ràng buộc nào giữa chúng. Trả về <strong>tổng kẹo nhỏ nhất</strong> thỏa toàn bộ.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng ratings, <code>1 ≤ n ≤ 2×10⁴</code>, <code>0 ≤ ratings[i] ≤ 10⁵</code>.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng kẹo tối thiểu (không cần phân phối cụ thể).</li>
+    <li><strong>Constraints:</strong> n tới 2×10⁴ → O(n) thoải mái, O(n log n) vẫn qua, nhưng O(n²) dễ TLE nếu không tối ưu.</li>
+    <li><strong>Edge cases:</strong> n = 1 (1 viên); toàn bộ rating bằng nhau (mỗi đứa 1 viên, tổng = n); dãy tăng dần 1..n; dãy giảm dần; đỉnh ở giữa (peak); thung lũng ở giữa (valley); rating bằng nhau ở hai bên đỉnh.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở thao tác — cái khó là nhận ra mỗi đứa phụ thuộc vào HAI phía (trái và phải), trong khi một vòng quét chỉ thấy một phía tại một thời điểm. Ràng buộc hai chiều khiến "greedy một lần từ trái sang phải" là chưa đủ.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> ratings = [1,0,2]. Đứa giữa (rating 0) thấp hơn cả hai bên → tối thiểu 1. Đứa trái (1) &gt; giữa (0) → ≥ 2. Đứa phải (2) &gt; giữa (0) → ≥ 2, và không ai cao hơn nó → 2. Tổng = 2+1+2 = 5. (Nếu chia 1+1+2 thì đứa 1 &gt; 0 nhưng 1 không &gt; 1 → sai.)</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Mỗi đứa trẻ bị ràng buộc bởi mấy người? Ràng buộc đó là "phải lớn hơn" hay "phải nhỏ hơn" — và điều đó áp lên ai?</li>
+    <li>Nếu bạn chỉ quét từ trái sang phải, bạn có chắc đã biết candy[i] "tối thiểu bao nhiêu" so với hàng xóm PHẢI không? Điều gì còn mơ hồ?</li>
+    <li>Trong một dãy tăng dần ratings, candy phải tăng theo — công thức đơn giản nhất cho candy[i] trong đoạn đó là gì? Đỉnh (peak) và thung lũng (valley) thì sao?</li>
+    <li>Nếu mỗi đứa lấy max của "yêu cầu từ phía trái" và "yêu cầu từ phía phải", thì hai yêu cầu đó có xung đột không — hay chúng luôn hòa giải được?</li>
+    <li>Tại sao ta không thể đơn giản sort theo rating rồi chia 1,2,3…? Ràng buộc "hàng xóm trực tiếp" sẽ bị phá thế nào?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu phân phối với ràng buộc "người hơn hàng xóm phải nhiều hơn" + "tối thiểu hóa tổng" → Greedy trên ràng buộc cục bộ. Dấu hiệu hai chiều: mỗi phần tử bị ảnh hưởng bởi cả i−1 và i+1 → cần hai lượt (hoặc cấu trúc gộp hai lượt). Đây là pattern "local constraint propagation" kinh điển của Greedy.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy gán cho mỗi đứa một "yêu cầu từ trái": nếu ratings[i] &gt; ratings[i−1] thì candy[i] phải &gt; candy[i−1], nếu không thì tối thiểu 1. Nhưng đứa ở đỉnh (cao hơn cả hai bên) có bị yêu cầu gì từ phía phải không — mà lượt trái chưa thấy?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hai lượt độc lập: lượt 1 quét trái→phải, gán candy[i] = candy[i−1]+1 khi rating tăng, ngược lại candy[i] = 1. Lượt 2 quét phải→trái, gán candy[i] = max(candy[i], candy[i+1]+1) khi rating[i] &gt; rating[i+1]. Mỗi lượt chỉ "ghi đè lên" giá trị đã có — không phá ràng buộc phía còn lại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Invariant: sau lượt 1, mọi ràng buộc trái–phải (ratings[i] &gt; ratings[i−1] ⇒ candy[i] &gt; candy[i−1]) đã đúng. Sau lượt 2 (với max), mọi ràng buộc phải–trái cũng đúng, và các ràng buộc cũ VẪN giữ vì max chỉ tăng candy[i] — tăng candy[i] có thể làm candy[i] &gt; candy[i−1] mạnh hơn, không bao giờ phá "phải lớn hơn". Tổng cuối = sum(candy).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với mỗi đứa, tính "yêu cầu tối thiểu" từ cả hai phía rồi lấy max — nhưng làm từng đứa bằng cách quét riêng hai hướng, hoặc đơn giản hơn: gán candy[i] = 1 cho tất cả, rồi lặp lại nhiều vòng "sửa sai" cho tới khi mọi ràng buộc thỏa. Cách "sửa sai" trực quan nhất: mỗi vòng, với mọi i, nếu candy[i] không thỏa ràng buộc với hàng xóm thì nâng lên đúng bằng hàng xóm + 1. Lặp tới khi không còn thay đổi.</p>
+  <p><strong>Các bước:</strong> (1) candy[i] = 1 mọi i; (2) lặp nhiều lần: với mỗi i, kiểm tra candy[i] với candy[i−1] và candy[i+1] theo rating — nếu vi phạm thì candy[i] = max(candy[i], candy[i−1]+1) (khi ratings[i] &gt; ratings[i−1]) và tương ứng phía phải; (3) khi không có thay đổi nào trong một vòng → trả sum(candy). Số vòng tối đa ~n (mỗi vòng ít nhất đẩy một đứa lên cao hơn).</p>
+  <pre class="pseudo"><code>BRUTE(ratings):
+  n = ratings.length
+  candy = array[n] filled with 1
+  changed = true
+  while changed:
+    changed = false
+    for i = 0 .. n-1:
+      if i &gt; 0 and ratings[i] &gt; ratings[i-1] and candy[i] &lt;= candy[i-1]:
+        candy[i] = candy[i-1] + 1; changed = true
+      if i &lt; n-1 and ratings[i] &gt; ratings[i+1] and candy[i] &lt;= candy[i+1]:
+        candy[i] = candy[i+1] + 1; changed = true
+  return sum(candy)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteCandy {
+    // "Sửa sai" lặp: mỗi vòng đẩy các đứa vi phạm ràng buộc lên.
+    // Đúng theo định nghĩa, nhưng có thể cần O(n) vòng → O(n^2).
+    public int candy(int[] ratings) {
+        int n = ratings.length;
+        int[] candy = new int[n];
+        java.util.Arrays.fill(candy, 1);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (int i = 0; i &lt; n; i++) {
+                // Ràng buộc phía trái: rating cao hơn hàng xóm trái → phải nhiều kẹo hơn
+                if (i &gt; 0 &amp;&amp; ratings[i] &gt; ratings[i - 1] &amp;&amp; candy[i] &lt;= candy[i - 1]) {
+                    candy[i] = candy[i - 1] + 1;
+                    changed = true;
+                }
+                // Ràng buộc phía phải: rating cao hơn hàng xóm phải → phải nhiều kẹo hơn
+                if (i &lt; n - 1 &amp;&amp; ratings[i] &gt; ratings[i + 1] &amp;&amp; candy[i] &lt;= candy[i + 1]) {
+                    candy[i] = candy[i + 1] + 1;
+                    changed = true;
+                }
+            }
+        }
+        int sum = 0;
+        for (int c : candy) sum += c;
+        return sum;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ratings=[1,0,2], n=3: candy=[1,1,1].<br>
+  Vòng 1: i=0: rating 1&gt;0 và candy[0]=1 ≤ candy[1]=1 → candy[0]=2, changed. i=1: 0 không &gt; 1 (trái), 0 không &gt; 2 (phải) → giữ 1. i=2: 2&gt;0 nhưng candy[2]=1 &gt; candy[1]=1? không (cần &gt;) → kiểm tra: ratings[2]&gt;ratings[1] và candy[2]=1 ≤ candy[1]=1 → candy[2]=2, changed.<br>
+  Vòng 2: i=0: 1&gt;0, candy[0]=2 ≤ candy[1]=1? không → giữ. i=1: 0 không cao hơn ai → giữ 1. i=2: candy[2]=2 ≤ candy[1]=1? không → giữ. Không changed → dừng. Sum = 2+1+2 = 5 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — mỗi vòng quét n phần tử, số vòng ≤ n (vd dãy giảm dần  n−1,n−2,…,1 cần đẩy dần từng đứa từ phải sang trái, mỗi vòng chỉ đẩy được thêm một bậc). <strong>Space:</strong> O(n) cho mảng candy (bắt buộc nhớ phân phối).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, không cần phát minh, dễ chứng minh bằng "mọi vi phạm sẽ bị sửa". <strong>Nhược điểm:</strong> O(n²) — với n = 2×10⁴ là ~4×10⁸ thao tác, dễ TLE; lặp lại kiểm tra những cặp đã thỏa; không tận dụng cấu trúc "mỗi cặp chỉ cần xét một lần theo hướng đúng".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute sửa sai bằng cách lặp lại TOÀN BỘ kiểm tra — nhưng mỗi cặp (i−1, i) chỉ có MỘT ràng buộc định hướng (rating cao hơn → candy cao hơn). Khi bạn quét từ trái sang phải, mọi ràng buộc "phải hơn trái" (ratings[i] &gt; ratings[i−1]) đã có thể quyết định candy[i] ngay tại thời điểm gặp i, vì candy[i−1] đã cố định. Việc quét lại cả mảng để sửa những cặp "phải hơn trái" là thừa.</p>
+  <p><strong>Phép tính lặp lại:</strong> trong while-changed, mỗi vòng bạn kiểm tra lại cả n cặp mà phần lớn đã thỏa; nhiều cặp được kiểm tra O(n) lần dù chỉ cần 1 lần theo đúng hướng.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vòng while bằng ĐÚNG HAI lượt quét:<br>
+  – Lượt 1 (trái→phải): ghi "yêu cầu từ trái" — nếu ratings[i] &gt; ratings[i−1] thì candy[i] = candy[i−1]+1, ngược lại candy[i] = 1 (chưa xét phải, sẽ bị lượt 2 nâng lên nếu cần).<br>
+  – Lượt 2 (phải→trái): nếu ratings[i] &gt; ratings[i+1] thì candy[i] = max(candy[i], candy[i+1]+1) — max để KHÔNG phá ràng buộc đã đúng từ lượt 1.<br>
+  Hai lượt gộp thành O(n) vì mỗi lượt chỉ quét một lần, mỗi phần tử O(1).</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong><br>
+  (1) Brute nói: lặp sửa sai cho tới khi mọi cặp đúng. → Nhận ra: số vòng là do ta "quay lại" các cặp đã xong.<br>
+  (2) Mỗi cặp (i−1,i) chỉ ràng buộc theo HƯỚNG rating: ratings[i] &gt; ratings[i−1] thì candy[i] &gt; candy[i−1] — không có hướng ngược lại ở cặp đó (hướng ngược do cặp (i,i+1) phụ trách).<br>
+  (3) Vậy một lượt trái→phải xử lý xong TẤT CẢ ràng buộc kiểu "tăng sang phải"; một lượt phải→trái xử lý xong TẤT CẢ "tăng sang trái".<br>
+  (4) Gộp bằng max: candy[i] = max(yêu cầu từ trái, yêu cầu từ phải) — max là phép gộp duy nhất vừa thỏa cả hai phía, vừa không phá phía đã đúng (vì tăng candy[i] chỉ làm "lớn hơn hàng xóm trái" an toàn hơn khi ratings[i] &gt; ratings[i−1]; khi ratings[i] ≤ ratings[i−1] thì không có ràng buộc "phải lớn hơn trái" — chỉ cần candy[i] ≥ 1, và max không giảm giá trị nào).</p>
+  <p><strong>Invariant:</strong> sau lượt 1: với mọi i ≥ 1, nếu ratings[i] &gt; ratings[i−1] thì candy[i] &gt; candy[i−1]. Sau lượt 2: thêm với mọi i ≤ n−2, nếu ratings[i] &gt; ratings[i+1] thì candy[i] &gt; candy[i+1]; và mọi ràng buộc từ lượt 1 vẫn giữ vì max chỉ tăng candy[i].</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> hai lượt quét độc lập — lượt 1 áp ràng buộc "trái→phải", lượt 2 áp "phải→trái" bằng <code>max</code> để gộp mà không phá gì.</p>
+  <p><strong>Key Observation:</strong> mỗi cặp hàng xóm chỉ bị ràng buộc theo đúng một hướng (do rating), nên mỗi hướng cần đúng một lượt; max của hai yêu cầu là phân phối thỏa mãn toàn bộ với tổng tối thiểu vì ta không bao giờ tăng thừa — chỉ tăng khi ràng buộc bắt buộc.</p>
+  <pre class="pseudo"><code>OPTIMIZED(ratings):
+  n = ratings.length
+  candy = new int[n] filled with 1
+  // Lượt 1: trái → phải — rating tăng thì candy phải tăng
+  for i = 1 .. n-1:
+    if ratings[i] &gt; ratings[i-1]:
+      candy[i] = candy[i-1] + 1
+  // Lượt 2: phải → trái — rating giảm sang phải thì candy phải tăng khi nhìn từ phải
+  for i = n-2 .. 0:
+    if ratings[i] &gt; ratings[i+1]:
+      candy[i] = max(candy[i], candy[i+1] + 1)
+  return sum(candy)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Greedy two-pass: O(n) time, O(n) space.
+    // Lượt 1 ghi ràng buộc từ trái; lượt 2 gộp bằng max ràng buộc từ phải.
+    public int candy(int[] ratings) {
+        int n = ratings.length;
+        int[] candy = new int[n];
+        // Mọi đứa tối thiểu 1 viên — mảng khởi tạo sẵn 1
+        java.util.Arrays.fill(candy, 1);
+
+        // Quét trái → phải: nếu rating cao hơn hàng xóm TRÁI thì phải nhiều kẹo hơn nó
+        for (int i = 1; i &lt; n; i++) {
+            if (ratings[i] &gt; ratings[i - 1]) {
+                // candy[i-1] đã cố định từ lượt này → gán chắc chắn đúng
+                candy[i] = candy[i - 1] + 1;
+            }
+            // rating[i] &lt;= rating[i-1]: không ràng buộc "phải lớn hơn trái"
+            // → giữ 1 (hoặc giá trị nếu có — mới khởi tạo nên là 1)
+        }
+
+        // Quét phải → trái: nếu rating cao hơn hàng xóm PHẢI thì phải nhiều kẹo hơn nó.
+        // max để KHÔNG phá kết quả đúng của lượt 1.
+        for (int i = n - 2; i &gt;= 0; i--) {
+            if (ratings[i] &gt; ratings[i + 1]) {
+                candy[i] = Math.max(candy[i], candy[i + 1] + 1);
+            }
+        }
+
+        // Tổng kẹo — với n ≤ 2×10⁴, max sum = n(n+1)/2 ≈ 2×10⁸ < 2³¹ nên int đủ
+        int sum = 0;
+        for (int c : candy) {
+            sum += c;
+        }
+        return sum;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ratings=[1,0,2], n=3:<br>
+  Khởi tạo candy=[1,1,1].<br>
+  Lượt 1 (i=1..2): i=1: ratings[1]=0 không &gt; 1 → giữ. i=2: 2 &gt; 0 → candy[2]=candy[1]+1=2. → candy=[1,1,2].<br>
+  Lượt 2 (i=1..0): i=1: ratings[1]=0 không &gt; ratings[2]=2 → giữ. i=0: 1 &gt; 0 → candy[0]=max(1, candy[1]+1=2)=2. → candy=[2,1,2].<br>
+  Sum = 5 ✓.</p>
+  <p><strong>Dry run</strong> ratings=[1,2,2]: Lượt 1: i=1: 2&gt;1 → candy[1]=2; i=2: 2 không &gt; 2 → giữ 1. candy=[1,2,1]. Lượt 2: i=1: 2 không &gt; 2; i=0: 1 không &gt; 2. Sum=1+2+1=4 ✓ (đứa giữa bằng đứa phải — không ràng buộc).</p>
+  <p><strong>Edge cases:</strong> n=1 → cả hai vòng không chạy (hoặc vòng 1 chạy từ 1 tới &lt;1 là không), candy=[1], sum=1 ✓; toàn bằng nhau → không if nào đúng, sum=n ✓; dãy tăng dần [1,2,3]: lượt 1 → [1,2,3], lượt 2 không nâng gì → sum=6 ✓; dãy giảm dần [3,2,1]: lượt 1 giữ [1,1,1], lượt 2: i=1: 2&gt;1 → max(1,1+1)=2; i=0: 3&gt;2 → max(1,2+1)=3 → [3,2,1] sum=6 ✓; peak [1,3,2]: lượt 1 → [1,2,1]; lượt 2: i=1: 3&gt;2 → max(2,1+1)=2; i=0: 1 không &gt; 3 → [1,2,1] sum=4 ✓ (đúng: 1,2,1).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <div class="viz" data-viz="array" data-values="1,0,2" data-cursors="i:1" data-highlight="0,1,2" data-caption="Input ratings — mỗi lượt quét ghi yêu cầu candy theo một hướng"></div>
+  <p>Hình dưới mô tả hai lượt với ratings = [1,0,2]:</p>
+  <svg viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-pass Candy với ratings 1,0,2">
+    <defs>
+      <marker id="arrC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#4f8cff"/>
+      </marker>
+      <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#ffb454"/>
+      </marker>
+    </defs>
+    <!-- ratings row -->
+    <g font-family="monospace" font-size="16" text-anchor="middle">
+      <text x="30" y="24" fill="#9fb4d8" font-size="13" font-family="sans-serif">ratings:</text>
+      <rect x="80" y="36" width="70" height="44" rx="6" fill="#1b2a4a" stroke="#4f8cff" stroke-width="2"/>
+      <text x="115" y="64" fill="#fff">1</text>
+      <rect x="160" y="36" width="70" height="44" rx="6" fill="#1b2a4a" stroke="#4f8cff" stroke-width="2"/>
+      <text x="195" y="64" fill="#fff">0</text>
+      <rect x="240" y="36" width="70" height="44" rx="6" fill="#1b2a4a" stroke="#4f8cff" stroke-width="2"/>
+      <text x="275" y="64" fill="#fff">2</text>
+      <text x="370" y="64" fill="#9fb4d8" font-size="13" font-family="sans-serif">n=3</text>
+    </g>
+    <!-- pass 1 left to right -->
+    <text x="30" y="120" fill="#3dd68c" font-size="14" font-family="sans-serif">Lượt 1 (trái→phải):</text>
+    <path d="M115,140 L195,140" fill="none" stroke="#3dd68c" stroke-width="2.5" marker-end="url(#arrC)"/>
+    <path d="M195,140 L275,140" fill="none" stroke="#3dd68c" stroke-width="2.5" marker-end="url(#arrC)"/>
+    <text x="155" y="160" fill="#3dd68c" font-size="12" font-family="sans-serif">1≯0 → giữ</text>
+    <text x="235" y="160" fill="#3dd68c" font-size="12" font-family="sans-serif">2&gt;0 → c2=2</text>
+    <g font-family="monospace" font-size="16" text-anchor="middle">
+      <rect x="80" y="180" width="70" height="44" rx="6" fill="#0f2e1e" stroke="#3dd68c" stroke-width="2"/>
+      <text x="115" y="208" fill="#fff">1</text>
+      <rect x="160" y="180" width="70" height="44" rx="6" fill="#0f2e1e" stroke="#3dd68c" stroke-width="2"/>
+      <text x="195" y="208" fill="#fff">1</text>
+      <rect x="240" y="180" width="70" height="44" rx="6" fill="#0f2e1e" stroke="#3dd68c" stroke-width="2"/>
+      <text x="275" y="208" fill="#fff">2</text>
+      <text x="30" y="208" fill="#9fb4d8" font-size="13" font-family="sans-serif">candy:</text>
+    </g>
+    <!-- pass 2 right to left -->
+    <text x="30" y="260" fill="#ffb454" font-size="14" font-family="sans-serif">Lượt 2 (phải→trái, max):</text>
+    <path d="M275,278 L195,278" fill="none" stroke="#ffb454" stroke-width="2.5" marker-end="url(#arrR)"/>
+    <path d="M195,278 L115,278" fill="none" stroke="#ffb454" stroke-width="2.5" marker-end="url(#arrR)"/>
+    <text x="320" y="270" fill="#ffb454" font-size="12" font-family="sans-serif">i=1: 0≯2 giữ; i=0: 1&gt;0 → max(1,1+1)=2</text>
+    <g font-family="monospace" font-size="16" text-anchor="middle">
+      <rect x="80" y="292" width="70" height="36" rx="6" fill="#2e2410" stroke="#ffb454" stroke-width="2"/>
+      <text x="115" y="316" fill="#fff">2</text>
+      <rect x="160" y="292" width="70" height="36" rx="6" fill="#2e2410" stroke="#ffb454" stroke-width="2"/>
+      <text x="195" y="316" fill="#fff">1</text>
+      <rect x="240" y="292" width="70" height="36" rx="6" fill="#2e2410" stroke="#ffb454" stroke-width="2"/>
+      <text x="275" y="316" fill="#fff">2</text>
+      <text x="360" y="316" fill="#9fb4d8" font-size="13" font-family="sans-serif">sum = 5</text>
+    </g>
+  </svg>
+  <div class="viz" data-viz="array" data-values="2,1,2" data-highlight="0,1,2" data-caption="Kết quả candy=[2,1,2] — sum=5, mọi ràng buộc thỏa"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>candy[0]</th><th>candy[1]</th><th>candy[2]</th><th>Ghi chú</th></tr>
+    <tr><td>Khởi tạo</td><td>1</td><td>1</td><td>1</td><td>mỗi đứa ≥ 1</td></tr>
+    <tr><td>Sau lượt 1</td><td>1</td><td>1</td><td>2</td><td>ratings[2]&gt;ratings[1] → candy[2]=2</td></tr>
+    <tr><td>Sau lượt 2</td><td>2</td><td>1</td><td>2</td><td>ratings[0]&gt;ratings[1] → max(1, 1+1)=2</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — đúng 2 vòng quét, mỗi phần tử xử lý O(1) (một so sánh + có thể một max + một gán). Không sort, không vòng lặp lồng nhau. Ω(n) là lower bound vì phải đọc hết ratings.</li>
+    <li><strong>Space:</strong> O(n) auxiliary cho mảng candy trong lời giải này — mỗi candy[i] phụ thuộc hai hàng xóm nên phải giữ cả mảng (khác Jump Game II có thể gộp biến). Chỉ tính tổng thì có cách O(1) bằng cách đếm độ dốc (xem follow-up). Không tính input/output.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — hai vòng luôn chạy đủ, không phụ thuộc dữ liệu.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (while-changed)</th><th>Optimized (two-pass)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst case — O(n) vòng × O(n) mỗi vòng</td><td>O(n) — đúng 2 vòng</td></tr>
+    <tr><td>Space</td><td>O(n) — mảng candy</td><td>O(n) — mảng candy</td></tr>
+    <tr><td>Số lần kiểm tra cặp</td><td>O(n²) — kiểm tra lại cặp đã thỏa</td><td>O(n) — mỗi cặp theo đúng hướng 1 lần</td></tr>
+    <tr><td>Cơ chế</td><td>lặp sửa sai tới khi ổn định</td><td>áp ràng buộc cục bộ mỗi hướng một lượt + max</td></tr>
+    <tr><td>Với n=2×10⁴</td><td>~4×10⁸ thao tác — dễ TLE</td><td>~4×10⁴ thao tác — thoải mái</td></tr>
+  </table>
+  <p>Brute và optimized cùng O(n) space (cùng mảng candy) — điểm cải tiến thuần túy là TIME: từ O(n²) xuống O(n), nhờ nhận ra mỗi hướng cần quét đúng một lần thay vì lặp toàn bộ. Đây là bài kinh điển "tối ưu bằng cách gỡ cấu trúc lặp lại của constraint propagation".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant</strong> (cho từng lượt) + argument <strong>optimality</strong> của greedy (max = phân phối tối thiểu thỏa ràng buộc cục bộ).</p>
+  <p><strong>Invariant L1(i)</strong> (đầu vòng lượt 1 với chỉ số i, i chạy 1..n−1): với mọi j &lt; i, nếu ratings[j] &gt; ratings[j−1] thì candy[j] &gt; candy[j−1]; và với j &lt; i, candy[j] đã bằng giá trị cuối của lượt 1 tại j (chưa bị lượt 2 sửa).</p>
+  <ul>
+    <li><strong>Khởi tạo (i=1):</strong> không có j &lt; 1 → vô nghiệm đúng; candy[0]=1 cố định.</li>
+    <li><strong>Bảo toàn:</strong> giả sử L1(i) đúng. Xét i:<br>
+    • Nếu ratings[i] &gt; ratings[i−1]: gán candy[i] = candy[i−1]+1 &gt; candy[i−1] → ràng buộc cặp (i−1,i) đúng; candy[i−1] không đổi → các j &lt; i giữ.<br>
+    • Nếu ratings[i] ≤ ratings[i−1]: không có ràng buộc "candy[i] &gt; candy[i−1]" (chỉ khi rating cao hơn mới cần); candy[i]=1 thỏa "≥1".<br>
+    → L1(i+1) đúng.</li>
+    <li><strong>Kết thúc lượt 1 (i=n):</strong> mọi cặp tăng-sang-phải đã đúng — đúng invariant.</li>
+  </ul>
+  <p><strong>Invariant L2(i)</strong> (đầu vòng lượt 2 với chỉ số i, i chạy n−2..0): với mọi j &gt; i, candy[j] đã là giá trị cuối cùng (sau cả hai lượt); và mọi ràng buộc "tăng-sang-phải" VẪN đúng cho mọi cặp; với mọi j &gt; i, nếu ratings[j] &gt; ratings[j+1] thì candy[j] &gt; candy[j+1] (ràng buộc phải–trái đã xử lý cho các j &gt; i).</p>
+  <ul>
+    <li><strong>Khởi tạo (i=n−2):</strong> không có j &gt; n−2 → vô nghiệm; tất cả cặp phải–trái chưa xử lý nhưng chưa cần.</li>
+    <li><strong>Bảo toàn:</strong> giả sử L2(i+1) đúng. Xét i:<br>
+    • Nếu ratings[i] &gt; ratings[i+1]: candy[i] = max(candy[i], candy[i+1]+1). Vì candy[i+1] đã cuối (giả định) → candy[i] ≥ candy[i+1]+1 &gt; candy[i+1] → cặp (i,i+1) đúng.<br>
+    • Max KHÔNG giảm candy[i] → mọi ràng buộc "tăng-sang-phải" involving candy[i] (cặp (i−1,i) nếu ratings[i] &gt; ratings[i−1]): candy[i] mới ≥ candy[i] cũ &gt; candy[i−1] → vẫn đúng. Cặp (i,i+1) kiểu "tăng-sang-phải" nếu ratings[i+1] &gt; ratings[i]: ta không sửa candy[i+1] (đã cuối) và candy[i] chỉ tăng — không thể làm candy[i] ≥ candy[i+1] khi cần candy[i+1] &gt; candy[i]? Chờ: nếu ratings[i+1] &gt; ratings[i] thì ràng buộc là candy[i+1] &gt; candy[i]; max tăng candy[i] có thể VI PHẠM nếu candy[i] mới ≥ candy[i+1]! <br>
+    <strong>Giải quyết:</strong> nếu ratings[i+1] &gt; ratings[i] thì tại lượt 1, candy[i+1] đã = candy[i]+1 (vì tăng-sang-phải tại i+1). Sau lượt 1: candy[i+1] = candy[i]+1. Lượt 2 chỉ tăng candy[i] khi ratings[i] &gt; ratings[i+1] — KHÔNG đồng thời với ratings[i+1] &gt; ratings[i]. Vậy khi max tăng candy[i] thì ratings[i] &gt; ratings[i+1], cặp (i,i+1) "tăng-sang-phải" không tồn tại ở cặp này → không phá. Tương tự phân tích cho cặp khác. → L2(i−1) đúng.</li>
+    <li><strong>Kết thúc (i=−1):</strong> mọi cặp hai hướng đều đúng → phân phối thỏa toàn bộ ràng buộc. □</li>
+  </ul>
+  <p><strong>Optimality (tổng tối thiểu):</strong> mỗi candy[i] chỉ tăng khi một ràng buộc bắt buộc (rating cao hơn hàng xóm một bên); giá trị khởi tạo là 1 (lower bound); max chỉ lấy đúng giá trị lớn hơn của hai yêu cầu, không cộng thêm thừa. Vậy candy[i] = max(lower-bound 1, yêu cầu trái, yêu cầu phải) là giá trị NHỎ NHẤT thỏa tại i khi hàng xóm đã ở giá trị tối thiểu của họ — suy luận greedy từng cặp cho tổng tối thiểu toàn cục (các ràng buộc là bất đẳng thức tuyến tính, phương pháp hai lượt đạt nghiệm cực tiểu component-wise).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ quét một lượt (trái→phải) rồi trả sum:</strong> lượt 1 chỉ xử lý ràng buộc "cao hơn hàng xóm TRÁI" (ratings[i] &gt; ratings[i−1]) — bỏ sót hoàn toàn ràng buộc "cao hơn hàng xóm PHẢI" (ratings[i] &gt; ratings[i+1]). Ví dụ [3,2,1]: chỉ lượt 1 → [1,1,1] sum=3 nhưng đúng phải [3,2,1] sum=6 (đứa 3 &gt; 2 cần nhiều hơn đứa 2 — ràng buộc này chỉ thấy khi quét ngược). Hay [2,1,3]: lượt 1 → [1,1,2]; cần lượt 2 để nâng candy[0]: 2&gt;1 → max(1, 1+1)=2 → [2,1,2] sum=5. Bỏ lượt 2 sẽ sai cho mọi đỉnh/trụ bên trái bị hàng xóm phải "kéo xuống".</li>
+    <li><strong>Dùng gán candy[i] = candy[i+1]+1 thay vì max ở lượt 2:</strong> sẽ PHÁ kết quả lượt 1 khi candy[i] đã lớn hơn candy[i+1]+1. Ví dụ [1,2,3,2]: lượt 1 → candy=[1,2,3,1]; tại i=2, ratings[2]=3 &gt; ratings[3]=2 nên điều kiện lượt 2 kích hoạt, gán thẳng candy[2] = candy[3]+1 = 2 — hạ từ 3 xuống 2, phá ràng buộc candy[2] &gt; candy[1] (2 không &gt; 2) dù ratings[2] &gt; ratings[1]. Luôn <code>Math.max</code> để chỉ nâng, không bao giờ hạ.</li>
+    <li><strong>Quên khởi tạo candy[i]=1:</strong> gán 0 hoặc để mảng rỗng → trẻ "nhận 0 viên" vi phạm ràng buộc cơ bản, sum sai.</li>
+    <li><strong>So sánh sai chiều khi quét phải→trái:</strong> viết <code>if (ratings[i] &lt; ratings[i+1])</code> thay vì <code>ratings[i] &gt; ratings[i+1]</code> — điều kiện "rating cao hơn hàng xóm phải" bị đảo, gán sai cho thung lũng.</li>
+    <li><strong>Off-by-one vòng:</strong> lượt 1 chạy <code>for (i = 0; ...)</code> rồi đọc ratings[i−1] → ArrayIndexOutOfBounds với i=0; hoặc lượt 2 chạy tới i=n đọc ratings[i+1] sai. Chuẩn: lượt 1 từ 1, lượt 2 từ n−2.</li>
+    <li><strong>Trả về candy[n−1] hoặc max(candy) thay vì sum:</strong> đề bài hỏi TỔNG kẹo, không phải giá trị lớn nhất hay của đứa cuối.</li>
+    <li><strong>Sort theo rating rồi chia 1,2,3:</strong> bỏ ràng buộc "hàng xóm TRỰC TIẾP" — [1,3,2] sort → [1,2,3] chia [1,2,3] sum=6 nhưng đúng là [1,2,1] sum=4; và phân phối theo thứ tự gốc bị mất hoàn toàn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,0,2]</td><td>5</td><td>candy=[2,1,2]</td></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,2,2]</td><td>4</td><td>candy=[1,2,1], bằng nhau không ràng buộc</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>1 viên tối thiểu</td></tr>
+    <tr><td>Single (rating 0)</td><td>[0]</td><td>1</td><td>vẫn ≥1 dù rating 0</td></tr>
+    <tr><td>Min n=2 increase</td><td>[1,2]</td><td>3</td><td>[1,2]</td></tr>
+    <tr><td>Min n=2 decrease</td><td>[2,1]</td><td>3</td><td>[2,1]</td></tr>
+    <tr><td>Min n=2 equal</td><td>[2,2]</td><td>2</td><td>[1,1]</td></tr>
+    <tr><td>Increasing</td><td>[1,2,3]</td><td>6</td><td>[1,2,3] tăng dần</td></tr>
+    <tr><td>Decreasing</td><td>[3,2,1]</td><td>6</td><td>[3,2,1] giảm dần</td></tr>
+    <tr><td>Strict peak</td><td>[1,3,2]</td><td>4</td><td>[1,2,1] — đỉnh cần nhiều hơn hai bên</td></tr>
+    <tr><td>All equal</td><td>[5,5,5,5]</td><td>4</td><td>mỗi đứa 1, tổng=n</td></tr>
+    <tr><td>Zigzag</td><td>[1,3,2,2,1]</td><td>7</td><td>candy=[1,2,1,2,1] — cặp 2,2 bằng nhau không ràng buộc</td></tr>
+    <tr><td>Duplicates sides of peak</td><td>[2,1,2,1,2]</td><td>8</td><td>candy=[2,1,2,1,2] — đỉnh chỉ cần 2, thung lũng 1</td></tr>
+    <tr><td>Large input</td><td>20000 tăng dần</td><td>sum = n(n+1)/2 = 20000×20001/2 = 200010000</td><td>worst case sum, O(n) không timeout</td></tr>
+    <tr><td>Large equal</td><td>20000 toàn bằng</td><td>20000</td><td>không nâng gì</td></tr>
+    <tr><td>Boundary rating max</td><td>rating 0 và 10⁵ xen kẽ</td><td>theo lý thuyết two-pass</td><td>0 ≤ rating ≤ 10⁵, không tràn int với n=2×10⁴</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Đề bài
+        check(s.candy(new int[]{1,0,2}), 5, "example1");
+        check(s.candy(new int[]{1,2,2}), 4, "example2");
+        // Edge: single
+        check(s.candy(new int[]{1}), 1, "single");
+        check(s.candy(new int[]{0}), 1, "single-zero-rating");
+        // n = 2
+        check(s.candy(new int[]{1,2}), 3, "min-inc");
+        check(s.candy(new int[]{2,1}), 3, "min-dec");
+        check(s.candy(new int[]{2,2}), 2, "min-eq");
+        // Peak / valley / monotonic
+        check(s.candy(new int[]{1,2,3}), 6, "increasing");
+        check(s.candy(new int[]{3,2,1}), 6, "decreasing");
+        check(s.candy(new int[]{1,3,2}), 4, "strict-peak");
+        check(s.candy(new int[]{2,1,3}), 5, "valley-then-up");
+        // Duplicates
+        check(s.candy(new int[]{5,5,5,5}), 4, "all-equal");
+        check(s.candy(new int[]{1,3,2,2,1}), 7, "zigzag");
+        check(s.candy(new int[]{2,1,2,1,2}), 8, "dup-sides-peak");
+        // Tricky: các cặp rating bằng nhau xen kẽ (ratings[0]==ratings[1], ratings[2]==ratings[3], …)
+        check(s.candy(new int[]{4,4,3,3,2,2,1,1}), 11, "step-down-dups");
+        // Large: tăng dần n=20000 → sum = n(n+1)/2
+        int n = 20000;
+        int[] inc = new int[n];
+        for (int i = 0; i &lt; n; i++) inc[i] = i;
+        // sum1..n = n(n+1)/2
+        long wantInc = (long) n * (n + 1) / 2;
+        long gotInc = s.candy(inc);
+        if (gotInc != wantInc) {
+            throw new AssertionError("large-inc: got " + gotInc + " want " + wantInc);
+        }
+        // Large: toàn bằng
+        int[] eq = new int[n];
+        java.util.Arrays.fill(eq, 7);
+        check(s.candy(eq), n, "large-eq");
+        // Large: zigzag 0,100000,0,100000,...
+        int[] zz = new int[n];
+        for (int i = 0; i &lt; n; i++) zz[i] = (i % 2 == 0) ? 0 : 100000;
+        // candy: đỉnh 1,3,5,... phải cao hơn thung lũng
+        // pattern: [1,2,1,2,...] sum = n/2*1 + n/2*2 = 1.5n khi n chẵn
+        if (n % 2 != 0) throw new AssertionError("n even expected");
+        long wantZz = (long) n / 2 * 1 + (long) n / 2 * 2;
+        long gotZz = s.candy(zz);
+        if (gotZz != wantZz) {
+            throw new AssertionError("large-zigzag: got " + gotZz + " want " + wantZz);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về MẢNG candy thay vì chỉ tổng?</strong> — Hướng: code hiện đã xây mảng candy; chỉ cần trả candy[] thay vì sum. Suy nghĩ: API nào phù hợp hơn cho caller muốn biết phân phối cụ thể?</li>
+    <li><strong>Nếu ràng buộc là "≥" thay vì "&gt;" (rating cao hơn hoặc bằng thì kẹo ≥)?</strong> — Hướng: với "≥", cặp bằng nhau cũng ràng buộc — lượt 1 gán candy[i]=candy[i−1] khi ratings equal thay vì giữ 1. Liệu two-pass vẫn đúng? Invariant có đổi thế nào?</li>
+    <li><strong>Constraints nhỏ hơn cho O(1) space có được không?</strong> — Hướng: nếu chỉ cần tổng, có thể gộp hai lượt thành một pass với biến đếm "độ cao dãy tăng/giảm"? (Không đơn giản — thử với [1,2,1,2,1].) Suy nghĩ tại sao mảng O(n) thường vẫn cần.</li>
+    <li><strong>Generalize: children trên đồ thị thay vì hàng?</strong> — Hướng: ràng buộc "cao hơn hàng xóm" trên đồ thị tổng quát không còn "hai hướng quét" — chuyển sang gì? (Gợi ý: tính bậc vào/ra, topological-like, hoặc fixed-point iteration — liên hệ brute while-changed.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "phân phát kẹo với ràng buộc hàng xóm" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Phân phối lại với "người rating cao hơn láng giềng TRỰC TIẾP phải nhiều hơn" + tối thiểu hóa tổng → Greedy hai lượt (two-pass constraint propagation), không sort, không DP.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao một lượt quét không đủ, và hai lượt dùng max để gộp?</div>
+    <div class="fc-back">Mỗi đứa phụ thuộc hàng xóm TRÁI và PHẢI; một lượt chỉ thấy một phía. Lượt 1 ghi yêu cầu từ trái, lượt 2 gộp yêu cầu từ phải bằng max — max chỉ tăng candy nên KHÔNG phá ràng buộc phía đã đúng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện trong lượt 2 (phải→trái) là gì, và vì sao không được gán thẳng?</div>
+    <div class="fc-back"><code>if (ratings[i] &gt; ratings[i+1]) candy[i] = Math.max(candy[i], candy[i+1]+1)</code>. Gán thẳng (không max) sẽ hạ candy[i] đã đúng từ lượt 1 khi candy[i] đã lớn hơn candy[i+1]+1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của two-pass Candy? So với brute while-changed?</div>
+    <div class="fc-back">Two-pass: Time O(n) (2 vòng), Space O(n) (mảng candy). Brute while-changed: Time O(n²) worst (n vòng sửa sai × n mỗi vòng), cùng Space O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">ratings = [1,3,2] → candy = ? Tổng?</div>
+    <div class="fc-back">[1,2,1], sum = 4. Lượt 1: i=1 (3&gt;1) → candy[1]=2, i=2 giữ 1 → [1,2,1]. Lượt 2: i=1: 3&gt;2 → max(2, 1+1)=2 (không đổi); i=0: 1 không &gt; 3 → giữ. Đỉnh 3 cần &gt; hai bên → 2 &gt; 1 ✓.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với ratings = [1,0,2], phân phối candy thỏa mãn với tổng NHỎ NHẤT là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,1,2] — sum 4</button>
+    <button type="button" class="quiz-option" data-opt="B">[2,1,2] — sum 5</button>
+    <button type="button" class="quiz-option" data-opt="C">[3,1,3] — sum 7</button>
+    <button type="button" class="quiz-option" data-opt="D">[2,2,2] — sum 6</button>
+    <div class="quiz-explain">Giữa (rating 0) thấp hơn cả hai bên → 1. Trái (1)&gt;0 phải &gt;1 → 2. Phải (2)&gt;0 phải &gt;1 → 2. [1,1,2] sai vì candy[0]=1 không &gt; candy[1]=1 dù 1&gt;0. [3,1,3] thừa — không ai yêu cầu 3. [2,2,2] sai vì ratings[1]=0 không cao hơn ai → candy[1] chỉ cần 1; đặt 2 là thừa, phá tính tối thiểu của tổng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Nếu chỉ làm lượt 1 (trái→phải: ratings[i]&gt;ratings[i−1] thì candy[i]=candy[i−1]+1, else 1) rồi trả sum — input nào SAI?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,2,3]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1,2,2]</button>
+    <button type="button" class="quiz-option" data-opt="C">[3,2,1]</button>
+    <button type="button" class="quiz-option" data-opt="D">[5,5]</button>
+    <div class="quiz-explain">[3,2,1] giảm dần: lượt 1 không tăng gì → [1,1,1] sum=3, nhưng candy[0] phải &gt; candy[1] vì 3&gt;2 → cần [3,2,1] sum=6. Lượt 2 (phải→trái) chính là thứ sửa case này. [1,2,3] đúng với lượt 1; [1,2,2] và [5,5] không có ràng buộc "phải hơn trái" chưa xử lý ở lượt phải.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong lượt 2, tại sao PHẢI dùng Math.max(candy[i], candy[i+1]+1) thay vì gán thẳng candy[i] = candy[i+1]+1?</p>
+    <button type="button" class="quiz-option" data-opt="A">Gán thẳng có thể hạ candy[i] đã đúng từ lượt 1, phá ràng buộc trái</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ để code ngắn hơn, không ảnh hưởng kết quả</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì candy[i+1] có thể bằng 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì Math.max nhanh hơn phép gán</button>
+    <div class="quiz-explain">Lượt 1 có thể đã gán candy[i] lớn hơn candy[i+1]+1. Ví dụ [1,2,3,2]: lượt 1 → candy=[1,2,3,1]; tại i=2, ratings[2]=3 &gt; ratings[3]=2 nên điều kiện lượt 2 kích hoạt, gán thẳng candy[2] = candy[3]+1 = 2 — hạ từ 3 xuống 2, phá candy[2] &gt; candy[1] (2 không &gt; 2). Math.max(3, 2) = 3 giữ nguyên giá trị đúng. Max không bao giờ giảm, candy[i+1] ≥ 1 nên candy[i+1]+1 ≥ 2.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. ratings = [2,1,2,1,2] (n=5). candy đúng và sum?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,1,1,1,1] — sum 5</button>
+    <button type="button" class="quiz-option" data-opt="B">[2,1,2,1,2] — sum 8</button>
+    <button type="button" class="quiz-option" data-opt="C">[2,1,3,1,2] — sum 9</button>
+    <button type="button" class="quiz-option" data-opt="D">[3,1,3,1,3] — sum 11</button>
+    <div class="quiz-explain">Mỗi đỉnh (index 0,2,4) cao hơn hai thung lũng bên cạnh → candy đỉnh &gt; candy thung lũng; thung lũng thấp hơn hai bên nên chỉ cần 1. Lượt 1 (trái→phải): [1,1,2,1,2]. Lượt 2 (phải→trái): i=0: 2&gt;1 → max(1, candy[1]+1=2)=2; i=2: 2&gt;1 → max(2, 1+1)=2; các i khác giữ → [2,1,2,1,2] sum=8. [3,1,3,1,3] thừa — đỉnh chỉ cần 2 vì thung lũng là 1. [1,1,1,1,1] sai vì đỉnh không &gt; thung lũng. [2,1,3,1,2] sai vì candy[2]=3 thừa (candy[2] chỉ cần &gt; 1 hai bên).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Complexity của lời giải two-pass chuẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n log n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(1)</button>
+    <div class="quiz-explain">Đúng 2 vòng quét O(n); mảng candy bắt buộc O(n) vì mỗi giá trị phụ thuộc hai hàng xóm — không gộp được thành hằng số biến như Jump Game II. Không sort → không n log n.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

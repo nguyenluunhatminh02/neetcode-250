@@ -1,0 +1,478 @@
+<article class="lesson" id="lesson-184"
+  data-global-index="184"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="139"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Recursion; HashSet"
+  data-skills="Boolean DP; Memoization; Prefix segmentation">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/word-break/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">184. Word Break</h2>
+  <p class="lesson-summary">Cho một chuỗi và một từ điển các từ, hỏi có thể cắt chuỗi thành toàn bộ từ nằm trong từ điển hay không — bài kinh điển biến đệ quy chồng chập thành Boolean DP.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Word Break</td></tr>
+    <tr><td>LeetCode</td><td>#139</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (boolean reachability)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/word-break/">leetcode.com/problems/word-break</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Recursion; HashSet</td></tr>
+    <tr><td>Skills learned</td><td>Boolean DP; Memoization; Prefix segmentation</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String <code>s</code> và List&lt;String&gt; <code>wordDict</code>. <strong>Output:</strong> boolean — <code>true</code> nếu toàn bộ <code>s</code> có thể tách thành các từ trong <code>wordDict</code> (ghép đúng theo thứ tự, không bỏ ký tự nào), ngược lại <code>false</code>. <strong>Constraints:</strong> 1 ≤ s.length ≤ 300; 1 ≤ wordDict.length ≤ 1000; 1 ≤ wordDict[i].length ≤ 20; mọi chuỗi chỉ gồm chữ cái thường a–z.</p>
+    <textarea class="code-editor" spellcheck="false" rows="9">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>s="leetcode", dict=["leet","code"]</td><td>true</td></tr>
+      <tr><td>normal</td><td>s="applepenapple", dict=["apple","pen"]</td><td>true</td></tr>
+      <tr><td>normal</td><td>s="catsandog", dict=["cats","dog","sand","and","cat"]</td><td>false</td></tr>
+      <tr><td>single</td><td>s="a", dict=["a"]</td><td>true</td></tr>
+      <tr><td>boundary</td><td>s=300 ký tự "a", dict=["a"]</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một chuỗi ký tự <code>s</code> và một danh sách các từ <code>wordDict</code>, quyết định xem ta có thể <strong>ghép nối các từ trong từ điển lại với nhau</strong> để tạo ra đúng chuỗi <code>s</code> hay không. Cắt phải thỏa: (1) mỗi mảnh là một từ có trong từ điển, (2) ghép các mảnh theo thứ tự sẽ ra lại đúng <code>s</code> — không được thiếu ký tự, không được thừa ký tự, không được đổi thứ tự.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code> (1 ≤ |s| ≤ 300) và danh sách <code>wordDict</code> (1 ≤ m ≤ 1000 từ, mỗi từ 1–20 ký tự, toàn chữ thường).</li>
+    <li><strong>Output:</strong> một boolean — chỉ trả về <em>có hay không</em>, không yêu cầu liệt kê cách cắt.</li>
+    <li><strong>Constraints:</strong> |s| ≤ 300 là chốt quan trọng: mọi lời giải O(n²) hay O(n·m·L) đều thoải mái chạy &lt; 1 giây; bài chỉ thất bại khi rơi vào exponential.</li>
+    <li><strong>Edge cases:</strong> s chỉ 1 ký tự (từ điển có/không từ đó); từ trùng nhau trong dict (vô hại vì ta chỉ tra membership); một từ dài bằng cả s; nhiều cách cắt khác nhau cùng trả true (vd "aaaa" với ["a","aa"]).</li>
+    <li><strong>Điều khiến bài khó:</strong> số cách cắt chuỗi dài n theo cách chia mảnh là 2<sup>n−1</sup> — liệt kê tất cả là không khả thi. Bài khó ở chỗ nhận ra: <em>quyết định tại một vị trí cắt có ảnh hưởng tới phần còn lại dưới dạng bài con cùng cấu trúc</em> — đúng "hình" của Dynamic Programming.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "leetcode", dict = ["leet","code"] → cắt "leet" + "code" → ghép lại đúng "leetcode" ⇒ <strong>true</strong>. Ngược lại, s = "catsandog", dict = ["cats","dog","sand","and","cat"] → mọi cách thử đều lụt: "cats"+"and"+"og" (og không có), "cat"+"sand"+"og" (vẫn og), "cats"+"dog" (còn "and" ở giữa không nằm trọn) ⇒ <strong>false</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Để cả chuỗi <code>s</code> cắt được, <strong>vị trí cắt ĐẦU TIÊN</strong> của bạn nằm ở đâu — và nếu biết vị trí đó, phần còn lại của bài toán trông thế nào?</li>
+    <li>Nếu bạn gọi một hàm <code>canBreak(i)</code> = "từ vị trí i đến cuối cắt được không", thì điều kiện dừng và các lời gọi con của nó là gì?</li>
+    <li>Khi đệ quy trên chuỗi dài, bạn có bao nhiêu lần gọi lại <strong>cùng một vị trí i</strong> từ các nhánh khác nhau? Số đó tăng theo cấp số nhân hay tuyến tính?</li>
+    <li>Mỗi bài con <code>canBreak(i)</code> chỉ trả về true/false — bạn có thể "đóng băng" kết quả này lại để dùng lại không?</li>
+    <li>Nếu viết từ trái sang phải, bạn sẽ định nghĩa dp theo prefix hay theo vị trí bắt đầu? Phần tử <code>dp[0]</code> (chuỗi rỗng) nên mang giá trị gì — và nếu đặt sai thì hệ quả gì?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "có thể phân rã / ghép thành hay không" với kết quả true/false, các bài con trùng lặp (cùng vị trí bị tính lại nhiều lần), và chuỗi có độ dài khiêm tốn (≤ 300) — đây là hình kinh điển của <strong>1-D Dynamic Programming trên chuỗi</strong>, biến thể reachability. Dấu hiệu mạnh nhất: bạn viết đệ quy thử mọi vị trí cắt và nhận ra mình gọi lại đúng cùng <code>canBreak(j)</code> hàng chục lần → <em>overlapping subproblems</em>, hãy ghi nhớ (memoize) rồi chuyển sang bảng.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Cắt chuỗi tại một vị trí đầu tiên sẽ tách s thành "một từ" + "phần còn lại". Phần còn lại lại là một bài Word Break nhỏ hơn — hãy thử hình dung đệ quy theo cách này, rồi đếm xem bạn gọi bài con trùng bao nhiêu lần.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Định nghĩa <code>canBreak(i)</code>: "s[i..n) cắt được không". Điều kiện dừng: <code>canBreak(n) = true</code> (đã hết chuỗi). Vấn đề của đệ quy thô là <code>canBreak(i)</code> bị tính lại — hãy gắn một mảng ghi nhớ kết quả theo i, rồi hỏi: nếu đã nhớ mọi bài con nhỏ hơn, mình có thể tính bài lớn theo thứ tự nào cho tiện?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đảo chiều suy nghĩ: <code>dp[i]</code> = "prefix s[0..i) cắt được không", <code>dp[0] = true</code>. Với mỗi i, thử mọi từ <code>w</code> trong dict làm <em>đoạn CUỐI</em> của prefix: nếu <code>dp[i − |w|]</code> đúng và <code>s</code> kết thúc bằng <code>w</code> tại vị trí i thì <code>dp[i] = true</code>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — tại vị trí hiện tại <code>i</code>, thử <em>mọi</em> vị trí cắt <code>j &gt; i</code>: nếu đoạn <code>s[i..j)</code> nằm trong từ điển và phần <code>s[j..n)</code> cũng cắt được thì câu trả lời là true. Đây là cách "đệ quy tất cả các cách cắt" trung thực với đề bài, không có tối ưu nào bị giấu.</p>
+  <p><strong>Các bước:</strong> (1) nếu i đã chạm cuối chuỗi → true (đã ghép đủ); (2) với mỗi j từ i+1 đến n, lấy đoạn s[i..j); (3) nếu đoạn đó thuộc dict và canBreak(j) là true → true; (4) hết j mà không đâu đúng → false.</p>
+  <pre class="pseudo"><code>BRUTE(s, dict):
+  return canBreak(0)
+
+canBreak(i):
+  if i == n: return true
+  for j = i+1 .. n:
+    piece = s[i..j)
+    if piece in dict AND canBreak(j):
+      return true
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // Brute force: tại mỗi vị trí i thử mọi vị trí cắt j &gt; i.
+    // Điều kiện dừng: i == n nghĩa là đã cắt hết chuỗi -> true.
+    public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
+        return canBreak(s, wordDict, 0);
+    }
+
+    private boolean canBreak(String s, List&lt;String&gt; wordDict, int i) {
+        int n = s.length();
+        if (i == n) {
+            return true; // toàn bộ chuỗi trước i đã ghép được từ dict
+        }
+        // Thử mọi đoạn kết thúc tại j (i &lt; j &lt;= n)
+        for (int j = i + 1; j &lt;= n; j++) {
+            String piece = s.substring(i, j); // O(j - i) — cũng là chi phí
+            if (wordDict.contains(piece) &amp;&amp; canBreak(s, wordDict, j)) {
+                return true; // tìm thấy một cách cắt hợp lệ
+            }
+        }
+        return false; // hết cách thử -> không cắt được từ vị trí i
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "leetcode", dict = ["leet","code"] (n = 8): canBreak(0) → thử j=1 "l" không có dict; j=2 "le" không; j=3 "lee" không; j=4 "leet" có dict → canBreak(4): j=5 "c" không; j=6 "co" không; j=7 "cod" không; j=8 "code" có dict → canBreak(8): i==n → <strong>true</strong> ⇒ trả true. Đường đi tìm được: cắt tại 4 và 8.</p>
+  <p><strong>Dry run</strong> s = "catsandog" (n = 9): mọi nhánh đều kết thúc false — nhánh "cat"(j=3) thử "sand"(→7) rồi tại 7 các từ dài 3 đều vượt n; nhánh "cats"(j=4) thử "and"(→7) cùng kết cục; tại 7 chỉ còn thử "o"/"og" (không có trong dict), và không có nhánh nào ghép tới được vị trí bắt đầu bằng "do"/"dog" ⇒ <strong>false</strong>.</p>
+  <p><strong>Time Complexity:</strong> O(n · (n + m) · 2<sup>n</sup>) — cây đệ quy có tối đa O(2<sup>n</sup>) lời gọi (trường hợp xấu: dict chứa nhiều từ ngắn chồng chéo, ứng với ~2<sup>n−1</sup> cách chia mảnh); mỗi lời gọi duyệt ≤ n vị trí cắt j, mỗi lần thử tốn substring O(n) + List.contains O(m). <strong>Space Complexity:</strong> O(n) cho chiều sâu stack đệ quy (i tăng nên độ sâu ≤ n) + các substring tạm chỉ sống trong frame hiện tại.</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ tin vì bám đúng định nghĩa, chứng minh đúng dễ. <strong>Nhược điểm:</strong> exponential — với n = 300 bài này không bao giờ chạy xong; và bạn sẽ thấy cùng một <code>canBreak(j)</code> được tính đi tính lại từ hàng chục nhánh khác nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải phép tính nặng nào — mà là <em>số lời gọi trùng lặp</em>. Xét s = "aaaa...a" (n ký tự) với dict chứa "a": mỗi vị trí i có thể được gọi lại từ rất nhiều nhánh khác nhau (mọi cách cắt phía trước đều dẫn đến i). Số node trong cây đệ quy phình theo cấp số nhân, dù kết quả của <code>canBreak(i)</code> chỉ có 2 giá trị true/false và <strong>hoàn toàn không phụ thuộc vào đường đi đã đi tới i</strong>.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>canBreak(i)</code> với cùng một i luôn cho cùng một đáp án — đây chính xác là <em>overlapping subproblems</em>. Thêm vào đó, mỗi lời gọi lại duyệt mọi j &gt; i và gọi <code>substring</code> — chi phí lặp vô nghĩa nếu ta đã biết kết quả.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — memoization):</strong> thêm mảng <code>memo[i]</code> (giá trị khởi tạo "chưa tính"), trước khi đệ quy kiểm tra memo; sau khi tính thì ghi vào. Bây giờ mỗi i chỉ được tính đúng 1 lần, mỗi lần duyệt tối đa n vị trí j → tổng O(n²) lần thử đoạn, mỗi lần substring O(n) + <code>List.contains</code> O(m) → O(n²·(n + m)) (đã từ exponential xuống đa thức). Đây là cây cầu tự nhiên: <strong>đệ quy + memo = DP</strong>.</p>
+  <p><strong>Chuỗi suy luận liên tục (bước 2 — bottom-up):</strong> memoization vẫn giữ recursion stack và tính theo thứ tự "từ trên xuống" — nhưng các bài con nhỏ (i lớn, gần cuối) luôn được gọi trước khi bài lớn dùng tới. Đảo ngược thứ tự tính: điền <code>dp[i]</code> theo i tăng dần từ 0 → n, mỗi dp[i] chỉ phụ thuộc các dp[i'] với i' &lt; i đã điền xong → không cần đệ quy, không cần stack, cache-friendly. Đây là chuyển đổi <em>top-down memo → bottom-up table</em> cổ điển.</p>
+  <p><strong>Định hướng trạng thái &amp; công thức truy vết:</strong> giữ nguyên ý nghĩa "prefix" cho rõ ràng: <code>dp[i]</code> = prefix s[0..i) cắt được không. dp[0] = true (chuỗi rỗng — mảnh ghép "vô hình" luôn hợp lệ, và nó là điểm xuất phát để mọi từ đầu tiên được "ghép vào"). Với i &gt; 0: <code>dp[i] = true</code> nếu tồn tại từ w trong dict sao cho <code>dp[i − |w|]</code> đúng và s kết thúc bằng w tại i. Cụ thể: <code>dp[i] = OR over w∈dict of (i ≥ |w| ∧ dp[i−|w|] ∧ s.startsWith(w, i−|w|))</code>.</p>
+  <p><strong>Invariant của vòng ngoài:</strong> sau khi xử lý xong vị trí i, mọi <code>dp[j]</code> với j ≤ i đã mang giá trị đúng — vì dp[i] chỉ đọc dp[j] với j &lt; i (đã chốt) và không bao giờ ghi lại các vị trí đã xét. Đáp án cuối là dp[n].</p>
+  <p><strong>Tối ưu phụ (chi phí tra cứu):</strong> bản thân forward-DP phía trên không gọi <code>contains</code> — nó so khớp <code>startsWith</code> với từng từ. Việc copy <code>wordDict</code> vào <code>HashSet</code> chủ đích để (1) khử trùng: từ bị lặp trong List chỉ được thử một lần, (2) chuẩn bị cho các biến thể tra membership <code>O(1)</code> (brute force dùng <code>wordDict.contains</code> O(m); công thức tra ngược <code>dp[i−|w|]</code> + <code>s.substring</code> trong set cũng dùng HashSet). Với inner loop duyệt từ có length ≤ 20 và <code>startsWith</code> O(L) ≤ O(20), tổng chi phí O(n · m · L) rất nhẹ với n ≤ 300, m ≤ 1000, L ≤ 20.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP 1 chiều trên prefix — <code>dp[i]</code> trả lời "prefix độ dài i có cắt được không", điền từ trái sang phải, mỗi ô chỉ đọc các ô đứng trước.</p>
+  <p><strong>Key Observation:</strong> dp[i] đúng khi và chỉ khi tồn tại một "cắt cuối cùng" tại i: đoạn từ <code>i−|w|</code> đến i là một từ w trong dict <em>và</em> prefix trước đó đã cắt được. Quét mọi từ trong dict là đủ vì dict chỉ có ≤ 1000 từ, mỗi từ ≤ 20 ký tự.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, dict):
+  n = |s|
+  dictSet = HashSet(dict)          // membership O(1)
+  dp[0..n] = false
+  dp[0] = true                     // chuỗi rỗng luôn cắt được
+  for i = 0 .. n-1:
+    if not dp[i]: continue         // prefix chưa hợp lệ thì không mở rộng
+    for w in dict:
+      end = i + |w|
+      if end &lt;= n and s.startsWith(w, i):
+        dp[end] = true             // nối w vào sau prefix hợp lệ
+  return dp[n]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
+        int n = s.length();
+        Set&lt;String&gt; dict = new HashSet&lt;&gt;(wordDict); // khử trùng — mỗi từ duy nhất chỉ thử 1 lần
+
+        // dp[i] = prefix s[0..i) có thể tách thành các từ trong dict hay không
+        boolean[] dp = new boolean[n + 1];
+        dp[0] = true; // chuỗi rỗng luôn "cắt được" — mảnh ghép nền của quy hoạch
+
+        for (int i = 0; i &lt; n; i++) {
+            if (!dp[i]) {
+                continue; // prefix chưa hợp lệ thì không thể kéo dài bằng cách nào
+            }
+            // dp[i] đúng: thử nối mỗi từ w vào sau vị trí i
+            for (String w : dict) {
+                int end = i + w.length();
+                if (end &lt;= n &amp;&amp; s.startsWith(w, i)) {
+                    dp[end] = true; // prefix dài end cũng hợp lệ
+                }
+            }
+        }
+        return dp[n]; // dp[n] = toàn chuỗi s
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "leetcode", dict = ["leet","code"]: dp[0]=T. i=0: "leet" startsWith(0) → dp[4]=T; "code" không khớp tại 0. i=1,2,3: dp false → skip. i=4: "code" startsWith(4) → dp[8]=T. i=5..7 skip. Trả dp[8] = <strong>true</strong> ✓ (cách cắt: "leet"+"code").</p>
+  <p><strong>Dry run</strong> s = "catsandog": dp[0]=T → "cat"→dp[3]=T, "cats"→dp[4]=T. i=3: "sand" khớp tại 3 → dp[7]=T. i=4: "and" khớp tại 4 → dp[7]=T (đã T). i=7: mọi từ dài ≥ 3 đều vượt n=9 → không set gì. i=5,6: dp false (không có đường nào điền dp[5], dp[6] — vì "san"/"sand" không nối được từ dp[0..4] đúng cách). Không có cách nào set dp[9] ⇒ trả <strong>false</strong> ✓.</p>
+  <p><strong>Edge cases:</strong> |s| = 1: dp[0]=T, chỉ cần một từ 1 ký tự khớp → dp[1]; dict không có từ đó → dp[1] vẫn false. Từ trùng trong dict: HashSet khử trùng, vô hại. Một từ bằng cả s: i=0 khớp ngay → dp[n]=T. Dict có từ rỗng? Theo constraints từ có length ≥ 1 nên không cần lo; nếu có, <code>startsWith</code> luôn true nhưng end = i không tiến — không gây sai, chỉ thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hai hàng: trên là các ký tự của s, dưới là bảng dp. Mũi tên thể hiện "cắt cuối cùng": một mũi tên từ ô dp[i] sang dp[j] nghĩa là đoạn s[i..j) là một từ hợp lệ và dp[i] đã đúng — nên dp[j] được bật.</p>
+  <div class="viz" data-viz="array" data-values="l,e,e,t,c,o,d,e" data-highlight="0,1,2,3,4,5,6,7" data-caption="Chuỗi s = \"leetcode\" — cắt thành \"leet\" (ô 0→4) và \"code\" (ô 4→8)"></div>
+  <svg viewBox="0 0 760 300" role="img" aria-label="Bảng DP cho Word Break với chuỗi leetcode" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+    <!-- hàng chữ -->
+    <g font-family="monospace" font-size="18">
+      <text x="20" y="40" fill="#888">s[i]:</text>
+      <rect x="80" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="105" y="40" fill="#e5e7eb">l</text>
+      <rect x="150" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="175" y="40" fill="#e5e7eb">e</text>
+      <rect x="220" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="245" y="40" fill="#e5e7eb">e</text>
+      <rect x="290" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="315" y="40" fill="#e5e7eb">t</text>
+      <rect x="360" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="385" y="40" fill="#e5e7eb">c</text>
+      <rect x="430" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="455" y="40" fill="#e5e7eb">o</text>
+      <rect x="500" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="525" y="40" fill="#e5e7eb">d</text>
+      <rect x="570" y="16" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="595" y="40" fill="#e5e7eb">e</text>
+    </g>
+    <!-- mũi tên cắt -->
+    <defs>
+      <marker id="arr184" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#22c55e"/>
+      </marker>
+    </defs>
+    <path d="M 115 60 Q 245 92 325 60" fill="none" stroke="#22c55e" stroke-width="2.5" marker-end="url(#arr184)"/>
+    <text x="200" y="98" font-family="monospace" font-size="16" fill="#22c55e">"leet"</text>
+    <path d="M 395 60 Q 525 92 605 60" fill="none" stroke="#22c55e" stroke-width="2.5" marker-end="url(#arr184)"/>
+    <text x="470" y="98" font-family="monospace" font-size="16" fill="#22c55e">"code"</text>
+    <!-- hàng dp -->
+    <g font-family="monospace" font-size="16">
+      <text x="20" y="185" fill="#888">dp[i]:</text>
+      <rect x="80" y="150" width="70" height="34" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+      <text x="104" y="173" fill="#86efac">T</text>
+      <rect x="150" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="172" y="173" fill="#6b7280">F</text>
+      <rect x="220" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="242" y="173" fill="#6b7280">F</text>
+      <rect x="290" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="312" y="173" fill="#6b7280">F</text>
+      <rect x="360" y="150" width="70" height="34" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+      <text x="384" y="173" fill="#86efac">T</text>
+      <rect x="430" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="452" y="173" fill="#6b7280">F</text>
+      <rect x="500" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="522" y="173" fill="#6b7280">F</text>
+      <rect x="570" y="150" width="70" height="34" fill="#1f2937" stroke="#4b5563"/>
+      <text x="592" y="173" fill="#6b7280">F</text>
+      <!-- dp[8] riêng bên phải thể hiện "toàn chuỗi" -->
+      <rect x="650" y="150" width="70" height="34" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+      <text x="672" y="173" fill="#86efac">T</text>
+      <text x="646" y="205" fill="#888" font-size="13">dp[8]</text>
+      <text x="76" y="205" fill="#888" font-size="13">0</text>
+      <text x="146" y="205" fill="#888" font-size="13">1</text>
+      <text x="216" y="205" fill="#888" font-size="13">2</text>
+      <text x="286" y="205" fill="#888" font-size="13">3</text>
+      <text x="356" y="205" fill="#888" font-size="13">4</text>
+      <text x="426" y="205" fill="#888" font-size="13">5</text>
+      <text x="496" y="205" fill="#888" font-size="13">6</text>
+      <text x="566" y="205" fill="#888" font-size="13">7</text>
+    </g>
+    <!-- mũi tên dp -->
+    <path d="M 115 230 Q 245 262 395 230" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr184)"/>
+    <text x="205" y="278" font-family="monospace" font-size="15" fill="#38bdf8">dp[0] + "leet" → dp[4]</text>
+    <path d="M 395 230 Q 540 262 685 230" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr184)"/>
+    <text x="470" y="296" font-family="monospace" font-size="15" fill="#38bdf8">dp[4] + "code" → dp[8] = true</text>
+  </svg>
+  <p><strong>Đọc sơ đồ:</strong> dp[0] bật (nền); vì dp[0] bật và "leet" khớp tại 0 → dp[4] bật; vì dp[4] bật và "code" khớp tại 4 → dp[8] bật. Các ô dp[1], dp[2], dp[3], dp[5], dp[6], dp[7] không có "cắt cuối cùng" hợp lệ nên tắt. Đáp án = ô cuối cùng dp[n].</p>
+  <p>Bảng step-by-step cho s = "catsandog" (kết quả false):</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>dp[i] trước bước</th><th>Từ thử khớp tại i</th><th>dp được bật</th></tr>
+    <tr><td>0</td><td>T (nền)</td><td>cat → 3, cats → 4</td><td>dp[3]=T, dp[4]=T</td></tr>
+    <tr><td>1,2</td><td>F</td><td>— (skip)</td><td>không đổi</td></tr>
+    <tr><td>3</td><td>T</td><td>sand → 7 (s[3..7)="sand")</td><td>dp[7]=T</td></tr>
+    <tr><td>4</td><td>T</td><td>and → 7 (s[4..7)="and")</td><td>dp[7] đã T</td></tr>
+    <tr><td>5,6</td><td>F</td><td>— (skip)</td><td>không đổi</td></tr>
+    <tr><td>7</td><td>T</td><td>mọi từ dài ≥3 đều vượt n=9</td><td>không đổi</td></tr>
+    <tr><td>8</td><td>F</td><td>— (skip)</td><td>không đổi</td></tr>
+    <tr><td>—</td><td colspan="3">Kết thúc vòng: dp[9] chưa bao giờ được bật ⇒ <strong>false</strong></td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n · m · L) — vòng ngoài chạy n vị trí; với mỗi vị trí dp[i]=true, vòng trong duyệt m từ của dict, mỗi lần so khớp <code>startsWith</code> tốn O(L) (L = từ dài nhất ≤ 20). Vị trí dp[i]=false thì <code>continue</code> ngay nên thực tế còn rẻ hơn. Với n ≤ 300, m ≤ 1000, L ≤ 20: tối đa 300·1000·20 = ~6·10<sup>6</sup> phép so ký tự — thoải mái.</li>
+    <li><strong>Space (optimized):</strong> O(n + m) — mảng dp n+1 phần tử boolean + m tham chiếu String trong HashSet. HashSet không sao chép nội dung chuỗi (String bất biến, chỉ giữ tham chiếu tới input) nên phần m·L ký tự đã nằm trong input — không tính input → auxiliary chỉ O(n + m), biến tạm O(1).</li>
+    <li><strong>Best case:</strong> dp[0] bật ngay và một từ dài bằng cả s khớp → duyệt hết dict đúng 1 lần tại i=0 (các i còn lại dp[i]=false → skip) → ~O(m·L). <strong>Worst case:</strong> nhiều vị trí dp[i]=true → chạm cận trên O(n·m·L). Cả hai đều ở mức đa thức, không exponential.</li>
+    <li><strong>Brute force (tham chiếu):</strong> O(n·(n+m)·2<sup>n</sup>) time — O(2<sup>n</sup>) lời gọi đệ quy (≈ 2<sup>n−1</sup> cách chia mảnh trường hợp xấu), mỗi lời gọi ≤ n vị trí j, mỗi lần thử substring O(n) + <code>List.contains</code> O(m); space O(n) stack.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy thuần)</th><th>Optimized (boolean DP bottom-up)</th></tr>
+    <tr><td>Time</td><td>O(n · (n + m) · 2<sup>n</sup>) — exponential</td><td>O(n · m · L) — đa thức</td></tr>
+    <tr><td>Space</td><td>O(n) stack đệ quy</td><td>O(n + m) bảng dp + HashSet (tham chiếu)</td></tr>
+    <tr><td>Bài con trùng lặp</td><td>không nhớ → tính lại vô hạn nhánh</td><td>mỗi dp[i] chốt đúng 1 lần</td></tr>
+    <tr><td>Thứ tự tính</td><td>top-down, tùy đường gọi</td><td>bottom-up, i tăng dần, cache-friendly</td></tr>
+    <tr><td>n = 300 (max constraint)</td><td>không bao giờ chạy xong</td><td>vài chục ms</td></tr>
+  </table>
+  <p>Nhận xét: điểm mấu chốt không phải tối ưu hằng số mà là <em>loại bỏ tính lại</em> — một kỹ thuật DP mang tính mẫu chuẩn (template) cho mọi bài "reachability trên chuỗi/mảng".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Mathematical Induction theo chỉ số i trên mảng dp (phù hợp vì dp điền tuần tự 0 → n và mỗi ô chỉ phụ thuộc ô đứng trước — không có optimal substructure lồng phức tạp cần greedy choice).</p>
+  <p><strong>Giả thiết (claim):</strong> sau khi vòng lặp xử lý đến vị trí i (tức đã thực hiện các bước với mọi i' &lt; i), với mọi j ≤ i: <code>dp[j] = true</code> ⇔ prefix s[0..j) có thể tách thành các từ trong dict.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> dp[0] = true. Prefix rỗng (j = 0) luôn tách được — ghép "không có mảnh nào" cho đúng chuỗi rỗng, đây là convention chuẩn và là tiền đề để chuỗi bắt đầu bằng một từ hợp lệ được bật. Không có j &lt; 0 nào cần xét. Claim đúng.</li>
+    <li><strong>Bước nhảy / Giả định quy nạp:</strong> giả sử claim đúng cho mọi j ≤ i−1, tức dp[j] đã mang giá trị đúng với mọi j &lt; i. Xét dp[i] (i ≥ 1).</li>
+    <li><strong>Bảo toàn — "nếu" (dp[i]=true ⇒ cắt được):</strong> dp[i] chỉ được set thành true tại một bước khi tồn tại w ∈ dict với end = i, <code>dp[i−|w|]</code> = true (tại thời điểm đó, và dp không bao giờ bị ghi lại từ true xuống false — invariant: giá trị dp chỉ đổi F→T). Theo giả định quy nạp, prefix s[0..i−|w|) cắt được; <code>s.startsWith(w, i−|w|)</code> nghĩa là đoạn s[i−|w|..i) = w ∈ dict. Nối w vào cách cắt đó → được cách cắt hợp lệ của s[0..i). ✓</li>
+    <li><strong>Bảo toàn — "chỉ nếu" (cắt được ⇒ dp[i]=true):</strong> giả sử prefix s[0..i) có ít nhất một cách cắt hợp lệ. Gọi w là từ <em>cuối cùng</em> trong cách cắt đó, nên w ∈ dict và w chiếm đoạn s[i−|w|..i). Phần còn lại s[0..i−|w|) cũng là một cách cắt hợp lệ → theo giả định quy nạp dp[i−|w|] = true. Khi vòng lặp tới i'=i−|w| (đã có dp[i']=true), inner loop sẽ thử đúng w: end = i ≤ n, startsWith(w, i−|w|) đúng → dp[i] được set true. ✓</li>
+    <li><strong>Kết luận:</strong> bằng quy nạp, dp[n] = true ⇔ toàn bộ s cắt được. Hàm trả về dp[n] nên luôn đúng. □</li>
+  </ul>
+  <p><em>Lưu ý invariant phụ:</em> dp[i] chỉ bị ghi một chiều (false → true), không bao giờ tắt lại — do đó thời điểm "dp[i−|w|] đã đúng" trong hướng "chỉ nếu" luôn được giữ tới hết vòng lặp.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đặt dp[0] = false (hoặc quên khởi tạo):</strong> dp[0] là "chuỗi rỗng cắt được" — nếu false thì không bao giờ có vị trí đầu tiên được bật, mọi đáp án thành false (trừ khi bạn lại xử lý riêng). Phải là <code>dp[0] = true</code>.</li>
+    <li><strong>Sai ranh giới khi trộn 2 hướng công thức:</strong> có 2 cách viết — (a) forward như code bài này: dp[i] đúng thì nối w vào sau → kiểm <code>s.startsWith(w, i)</code> (chính xác); (b) tra ngược: dp[i] = OR dp[i−|w|] ∧ <code>s.startsWith(w, i − w.length())</code> — phải trừ |w|. Trộn lẫn 2 hướng (dùng startsWith(w, i−|w|) trong forward, hoặc quên trừ |w| trong backward) → lệch một ký tự, đáp án sai âm thầm với chuỗi dài.</li>
+    <li><strong>Trả dp[n−1] thay vì dp[n]:</strong> vì dp có n+1 phần tử với dp[0] là mốc "rỗng", phần tử cuối cùng hợp lệ là dp[n]. Trả dp[n−1] là "cắt được prefix n-1 ký tự" — sai với toàn chuỗi.</li>
+    <li><strong>Giải greedy "cắt từ dài nhất / từ ngắn nhất" trước:</strong> greedy sai. Ví dụ s = "abcd", dict = ["ab","abc","cd"]: chọn "abc" (dài nhất tại 0) → còn "d" không có trong dict → kết luận false, nhưng cách đúng là "ab"+"cd" ⇒ true. Cắt đầu tiên ảnh hưởng tới phần sau nên phải xét tất cả, không được tham lam.</li>
+    <li><strong>Quên kiểm tra ranh giới mảng dp:</strong> hai rủi ro thật — (a) công thức tra ngược mà quên <code>i ≥ |w|</code> → truy cập <code>dp[i − |w|]</code> với chỉ số âm → ArrayIndexOutOfBoundsException; (b) khai báo <code>dp = new boolean[n]</code> thay vì <code>n+1</code> (dp[0] là mốc "rỗng") → trả dp[n] cũng out-of-bounds. Lưu ý: trong forward-DP của bài, <code>startsWith(w, i)</code> tự trả false khi i+|w| &gt; n nên kiểm <code>end ≤ n</code> chủ yếu là làm rõ ý định — đừng lầm tưởng startsWith "vẫn true" ngoài chuỗi.</li>
+    <li><strong>Dùng <code>wordDict.contains()</code> (List) trong vòng lặp kép:</strong> contains O(m) mỗi lần → trong đệ quy brute (tổng O(n·2<sup>n</sup>) lần thử) đẩy phần membership lên O(m·n·2<sup>n</sup>); trong DP tra cặp (i, j) → O(n²·m·L) vô tình. Copy sang HashSet để membership O(1) — đặc biệt khi dict tới 1000 từ.</li>
+    <li><strong>Đệ quy không memo rồi ngạc nhiên vì TLE:</strong> exponential 2<sup>n</sup> với n = 300 là không tưởng. Nếu bắt buộc đệ quy, ít nhất phải có mảng memo — và sau đó chuyển sang bottom-up cho chắc.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (true)</td><td>s="leetcode", dict=["leet","code"]</td><td>true</td><td>ví dụ đề bài</td></tr>
+    <tr><td>Normal (true, từ lặp)</td><td>s="applepenapple", dict=["apple","pen"]</td><td>true</td><td>"apple" dùng 2 lần — từ được phép tái sử dụng</td></tr>
+    <tr><td>Normal (false)</td><td>s="catsandog", dict=["cats","dog","sand","and","cat"]</td><td>false</td><td>greedy cũng ra false ở đây — trùng đáp án đúng, nhưng chỉ là may mắn; abcd mới là trap thật</td></tr>
+    <tr><td>Single element</td><td>s="a", dict=["a"]</td><td>true</td><td>nhỏ nhất</td></tr>
+    <tr><td>Single element (miss)</td><td>s="a", dict=["b"]</td><td>false</td><td>1 ký tự không có trong dict</td></tr>
+    <tr><td>Overlapping words</td><td>s="aaaaaaa", dict=["aaaa","aaa"]</td><td>true</td><td>nhiều cách cắt cùng đúng — dp xử lý sạch</td></tr>
+    <tr><td>Greedy trap</td><td>s="abcd", dict=["ab","abc","cd"]</td><td>true</td><td>greedy dài nhất chọn "abc" rồi chết</td></tr>
+    <tr><td>Duplicates in dict</td><td>s="aa", dict=["a","a"]</td><td>true</td><td>từ trùng trong List — HashSet khử</td></tr>
+    <tr><td>Boundary (max n)</td><td>s = 300 ký tự "a", dict=["a"]</td><td>true</td><td>đúng constraint trên của s</td></tr>
+    <tr><td>Boundary (từ = cả s)</td><td>s="word", dict=["word"]</td><td>true</td><td>một từ dài bằng input</td></tr>
+    <tr><td>Large input (false nặng)</td><td>s = 300 ký tự "a", dict=["b"]</td><td>false</td><td>mọi dp[i&gt;0] tắt — kiểm tra không TLE</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness được ghép ngay sau class-đầu-tiên Solution (đã có import java.util.*) — không thêm import ở đây.
+class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal
+        check(s.wordBreak("leetcode", Arrays.asList("leet", "code")), true, "normal-true");
+        check(s.wordBreak("applepenapple", Arrays.asList("apple", "pen")), true, "reuse-word");
+        check(s.wordBreak("catsandog", Arrays.asList("cats", "dog", "sand", "and", "cat")), false, "normal-false");
+
+        // Single element
+        check(s.wordBreak("a", Arrays.asList("a")), true, "single-hit");
+        check(s.wordBreak("a", Arrays.asList("b")), false, "single-miss");
+
+        // Overlapping / many ways
+        check(s.wordBreak("aaaaaaa", Arrays.asList("aaaa", "aaa")), true, "overlap");
+
+        // Greedy trap: longest-first fails, DP succeeds
+        check(s.wordBreak("abcd", Arrays.asList("ab", "abc", "cd")), true, "greedy-trap");
+
+        // Duplicates in dict
+        check(s.wordBreak("aa", Arrays.asList("a", "a")), true, "dup-dict");
+
+        // Boundary: max length 300
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 300; i++) {
+            sb.append('a');
+        }
+        String maxS = sb.toString();
+        check(s.wordBreak(maxS, Arrays.asList("a")), true, "max-n-true");
+        check(s.wordBreak(maxS, Arrays.asList("b")), false, "max-n-false");
+
+        // Word equals whole input
+        check(s.wordBreak("word", Arrays.asList("word")), true, "word-equals-s");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về TẤT CẢ các cách cắt (Word Break II):</strong> dp boolean giờ không đủ vì bạn cần liệt kê. Hướng suy nghĩ: thay <code>dp[i]</code> boolean bằng "danh sách index bắt đầu của từ cuối" hoặc chạy backtracking từ n về 0 chỉ trên các ô dp[i]=true — chú ý prune để tránh phình exponential với input nhiều cách cắt.</li>
+    <li><strong>wordDict rất lớn (10<sup>5</sup> từ) thì sao?</strong> Hướng: đừng duyệt toàn bộ dict mỗi ô — duyệt theo độ dài có thể của từ (≤ 20) và tra substring trong HashSet, hoặc xây Trie cho các từ để đi một lượt chuỗi; so sánh complexity O(n·m·L) với O(n·L²) (HashSet theo độ dài: mỗi vị trí thử ≤ L độ dài, mỗi lần substring + hash O(L)) hay O(n·L) với Trie.</li>
+    <li><strong>Nếu mỗi từ có chi phí (vd trọng số) và cần cách cắt "rẻ nhất"?</strong> Hướng: đổi dp boolean sang dp số nguyên — dp[i] = min chi phí cắt prefix; công thức chuyển sang min thay vì OR, khởi tạo dp[0]=0 và phần còn lại = +∞; đây là liên hệ tới shortest path trên đồ thị các vị trí.</li>
+    <li><strong>S dài tới 10<sup>6</sup> nhưng dict chỉ 100 từ?</strong> Hướng: giữ O(n·m·L) với constant nhỏ, hoặc Aho–Corasick nếu cần quét mọi từ khớp tại mỗi vị trí trong một pass — hỏi phỏng vấn viên giới hạn thực tế trước khi tối ưu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ý nghĩa trạng thái dp[i] trong Word Break và giá trị nền?</div>
+    <div class="fc-back">dp[i] = "prefix s[0..i) có thể tách thành từ trong dict không"; dp[0] = true (chuỗi rỗng luôn cắt được) — đây là điểm xuất phát để bật các vị trí đầu tiên.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao đệ quy thử mọi vị trí cắt lại exponential, và cách sửa đầu tiên là gì?</div>
+    <div class="fc-back">Vì cùng một <code>canBreak(i)</code> bị tính lại từ hàng chục nhánh (overlapping subproblems), số cách chia mảnh = 2<sup>n−1</sup>. Sửa: thêm memo theo i → mỗi i tính đúng 1 lần, tổng O(n²) lần thử → đa thức O(n²·(n + m)) với List.contains + substring; rồi chuyển bottom-up thành mảng dp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức truy vết dp[i] theo từ w?</div>
+    <div class="fc-back">dp[i] = OR với mọi w ∈ dict của (i ≥ |w| ∧ dp[i−|w|] ∧ s.startsWith(w, i−|w|)) — tức đoạn CUỐI của prefix phải là một từ hợp lệ và phần trước đã cắt được.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao greedy "cắt từ khớp dài nhất tại vị trí hiện tại" sai cho Word Break?</div>
+    <div class="fc-back">Cắt đầu tiên quyết định bài con còn lại; chọn sai khiến phần sau không cắt được dù có cách đúng. Ví dụ s="abcd", dict=["ab","abc","cd"]: greedy lấy "abc" → kẹt ở "d", nhưng "ab"+"cd" đúng. Phải xét mọi khả năng (DP).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải DP bottom-up?</div>
+    <div class="fc-back">Time O(n·m·L) (n vị trí × m từ × so khớp O(L)), Space O(n + m) cho dp + HashSet (chỉ tham chiếu) — thoải mái với n ≤ 300, m ≤ 1000, L ≤ 20.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong bảng dp theo prefix, dp[0] nên được khởi tạo là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">false — chưa cắt được ký tự nào</button>
+    <button type="button" class="quiz-option" data-opt="B">true — chuỗi rỗng luôn "cắt được"</button>
+    <button type="button" class="quiz-option" data-opt="C">true nếu dict không rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">null / chưa khởi tạo, ghi sau</button>
+    <div class="quiz-explain">dp[0] = true là mảng ghép nền: "cách cắt" của chuỗi rỗng là không ghép gì cả — luôn hợp lệ. Nhờ dp[0] đúng, các từ bắt đầu từ vị trí 0 mới được bật (dp[|w|] = true). Nếu dp[0] = false thì mọi ô sau không bao giờ bật được từ đầu chuỗi. Đáp án C sai vì dp[0] không phụ thuộc nội dung dict.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với s = "abcd", wordDict = ["ab", "abc", "cd"], giải greedy "chọn từ khớp dài nhất tại vị trí hiện tại" cho kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì luôn có từ khớp</button>
+    <button type="button" class="quiz-option" data-opt="B">true — "abc" rồi "d" được xử lý sau</button>
+    <button type="button" class="quiz-option" data-opt="C">false — nhưng đáp án đúng là true</button>
+    <button type="button" class="quiz-option" data-opt="D">false — và đáp án đúng cũng là false</button>
+    <div class="quiz-explain">Tại vị trí 0, "abc" dài hơn "ab" nên greedy chọn "abc", còn lại "d" không có trong dict → greedy kết luận false. Nhưng cách cắt đúng là "ab" + "cd" ⇒ true. Đây là minh họa kinh điển: tham lam ở bước đầu làm hỏng bài con phía sau, nên phải dùng DP xét mọi khả năng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time complexity của lời giải DP bottom-up (n = |s|, m = |wordDict|, L = từ dài nhất) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n · m · L)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(2<sup>n</sup>)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n² · m)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n · log m)</button>
+    <div class="quiz-explain">Vòng ngoài n vị trí; mỗi vị trí dp[i]=true duyệt m từ; mỗi lần so khớp startsWith tốn O(L). Tổng O(n·m·L). O(2<sup>n</sup>) là của brute force không memo; O(n²·m) không khớp cấu trúc code (không có vòng j phụ theo vị trí trong chuỗi với hệ số n); O(n·log m) chỉ đúng nếu có binary search kiểu gì đó — ở đây membership HashSet O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đâu là lý do đúng khiến bài con <code>canBreak(i)</code> có thể bị tính lại nhiều lần trong đệ quy không memo?</p>
+    <button type="button" class="quiz-option" data-opt="A">vì substring tạo chuỗi mới mỗi lần gọi</button>
+    <button type="button" class="quiz-option" data-opt="B">vì wordDict chứa các từ trùng nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">vì i có thể nhận giá trị âm</button>
+    <button type="button" class="quiz-option" data-opt="D">vì nhiều nhánh cắt khác nhau hội tụ về cùng một vị trí i</button>
+    <div class="quiz-explain">Đúng là overlapping subproblems: mỗi cách cắt chuỗi phía trước đều dẫn đến cùng vị trí i, và đáp án canBreak(i) không phụ thuộc đường đi. Số nhánh phình theo cấp số nhân. A là chi phí kèm theo (có thật nhưng không phải nguyên nhân tính lại), B và C sai về bản chất đề bài.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

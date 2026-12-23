@@ -1,0 +1,247 @@
+<div class="topic-page" data-topic-slug="tries">
+
+  <header class="topic-header" data-tsec="hero">
+    <h1>Tries</h1>
+    <p class="topic-lead">Trie (prefix tree) là cây nhị phân… không — là cây n-ary, nơi mỗi cạnh là một ký tự, và đường đi từ root xuống chính là một chuỗi. Topic này gồm 4 bài, đi từ việc tự dựng Trie (Bài 127), mở rộng bằng wildcard (Bài 128), ghép với Dynamic Programming (Bài 129), và cuối cùng là áp lên lưới ô (Bài 130 Word Search II — bài Hard "huyền thoại" của NeetCode 250). Học xong topic, bạn sẽ giải quyết được mọi bài dạng "nhiều chuỗi + thao tác prefix" bằng một template duy nhất.</p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>Tries trả lời một câu hỏi rất hẹp nhưng cực kỳ phổ biến: <strong>"Làm sao tra cứu nhanh các chuỗi, đặc biệt là theo tiền tố (prefix), khi có rất nhiều chuỗi phải xử lý?"</strong>. Cụ thể, 4 bài trong topic rơi vào 5 dạng sau:</p>
+    <ol>
+      <li><strong>Thiết kế cấu trúc dữ liệu cho chuỗi</strong> — Bài 127 <em>Implement Trie (Prefix Tree)</em> (LC 208): tự viết Trie với 3 thao tác <code>insert</code>, <code>search</code>, <code>startsWith</code>. Đây là bài "khai trương" — mọi bài sau đều mượn lại template này.</li>
+      <li><strong>Tra cứu có ký tự đặc biệt (wildcard)</strong> — Bài 128 <em>Design Add and Search Words Data Structure</em> (LC 211): <code>search</code> nhận chuỗi trong đó ký tự <code>.</code> khớp với bất kỳ ký tự nào → Trie thuần túy không đủ, phải DFS thêm trên cây.</li>
+      <li><strong>Phân đoạn chuỗi tối ưu (segmentation)</strong> — Bài 129 <em>Extra Characters in a String</em> (LC 2707): bỏ số ký tự SAO CHO phần còn lại ghép được toàn bộ từ dictionary. Trie đóng vai trò "bộ kiểm tra từ có tồn tại không" bên trong một bài Dynamic Programming 1-D.</li>
+      <li><strong>Tìm nhiều từ trên một cấu trúc 2-D</strong> — Bài 130 <em>Word Search II</em> (LC 212): bảng chữ cái, tìm TẤT CẢ từ của dictionary (từng ô 4 hướng). DFS từng từ một sẽ TLE → dùng Trie để "chặn" sớm (pruning).</li>
+      <li><strong>Dạng biến thể về sau</strong>: autocomplete, từ điển bìa sách, kiểm tra chính tả, LCP (longest common prefix) của nhiều chuỗi — cùng một lõi: chia ký tự trên cạnh cây, trùng prefix thì đi chung một nhánh.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <ul>
+      <li><strong>Phỏng vấn:</strong> Trie không phải "topic hay gặp nhất" như Arrays hay Hashing, nhưng nó là ranh giới giữa ứng viên khá và giỏi. Một câu "thiết kế autocomplete cho 1 triệu từ"几乎 luôn đòi Trie. Ở mức Medium, LC 208/211 là bài design kinh điển; LC 212 (Word Search II) lọt top bài Hard được phỏng vấn lại nhiều nhất vì nó gộp 3 kỹ năng: Backtracking trên lưới + Trie + pruning.</li>
+      <li><strong>Thực tế:</strong> mọi hệ thống gợi ý từ khóa (search box của Google, gợi ý tên file, kiểm tra chính tả của word processor, bộ từ điển game Scrabble) đều là Trie hoặc biến thể (DAWG, Patricia Trie). Khi bạn gõ "alu" và dropdown hiện "algorithm, allocate" — đó chính là <code>startsWith("alu")</code>.</li>
+      <li><strong>Tư duy:</strong> Topic này ép bạn nghĩ theo "share common work" — 5000 từ chung prefix "con" thì chỉ tốn O(3) node thay vì 5000 chuỗi rời rạc. Đây là tư duy amortization mà Heap và DP cũng dùng.</li>
+      <li><strong>Cầu nối lộ trình:</strong> nằm ở vị trí #9 trong 18 topic — sau khi thành thạo Trees &amp; Backtracking (đệ quy trên cây), trước khi bước vào Heap và Graphs phức tạp hơn. Nó chứng minh bạn đã "thuần thục recursion trên cây" trước khi đi xa.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <ul>
+      <li><strong>Trees (Topic 7) — BẮT BUỘC:</strong> Trie là một cây, nên mọi thao tác đều là duyệt cây. Bạn phải vững: node là gì, đệ quy post-order/pre-order, base case khi node = null. Nếu còn lẫn lộn "khi nào dừng đệ quy", quay lại Trees trước.</li>
+      <li><strong>Backtracking (Topic 8) — cần cho Bài 130:</strong> pattern "chọn → khám phá → hủy lựa chọn" (undo visited) chính là phần DFS trên lưới của Word Search II. Chưa thuộc pattern này thì Bài 130 sẽ choáng.</li>
+      <li><strong>Recursion &amp; mảng 2-D:</strong> xử lý grid <code>board[r][c]</code>, mảng <code>int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}}</code>, đánh dấu <code>visited</code> rồi gỡ ra.</li>
+      <li><strong>HashMap/HashSet (Topic 1) — nên có:</strong> hiểu tại sao lookup O(1) của HashSet vẫn "kém" Trie khi bạn cần theo TIỀN TỐ chứ không cần cả chuỗi.</li>
+      <li><strong>Dynamic Programming 1-D — cần cho Bài 129:</strong> định nghĩa <code>dp[i]</code> rõ ràng ("số ký tự bỏ ít nhất để phân đoạn xong prefix độ dài i"). Không nhất thiết phải thuộc DP trước, nhưng nên đọc qua 1-D DP trước khi làm bài 129.</li>
+    </ul>
+    <p><strong>Gợi ý thứ tự học:</strong> Trees → Backtracking → 1-D DP (nhanh) → Tries.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Trie node (cốt lõi):</strong> mỗi node chứa mảng con <code>children[26]</code> (index = ký tự - 'a') và cờ <code>isEnd</code> (kết thúc một từ đầy đủ). <em>Vì sao hợp:</em> 26 nhánh cố định → tra cứu ký tự kế tiếp là O(1) trực tiếp, không cần hash; cờ <code>isEnd</code> phân biệt "tiền tố của từ khác" với "chính nó là từ" — đây chính là lỗi sai #1 của người mới (xem §7).</li>
+      <li><strong>HashMap children thay vì mảng 26:</strong> khi alphabet không cố định hoặc ký tự hiếm (unicode, bytes). <em>Vì sao cân nhắc:</em> tiết kiệm bộ nhớ khi mỗi node chỉ có 1–2 nhánh, nhưng đổi lại là O(1) trung bình thay vì O(1) chắc chắn.</li>
+      <li><strong>HashSet/HashMap các từ:</strong> đối thủ trực tiếp của Trie. <em>Vì sao vẫn không đủ:</em> HashSet tra "cả chuỗi có tồn tại" thì nhanh, nhưng KHÔNG trả lời được "có từ nào BẮT ĐẦU bằng prefix này không" — trừ khi bạn cạo hết mọi tiền tố ra (2^n tiền tố, không tưởng). Trie trả lời cả hai bằng cùng một đường đi.</li>
+      <li><strong>Mảng DP 1-D:</strong> bài 129 dùng <code>dp[i]</code> = ít ký tự phải bỏ để xử lý <code>s[0..i)</code>. <em>Vì sao ghép được với Trie:</em> mỗi vị trí i, ta duyệt node trên Trie theo các j &lt; i để kiểm tra <code>s[j..i)</code> có phải từ không — Trie biến việc tra dictionary từ O(len) thành nhánh đi xuống O(1)/ký tự, và sớm dừng khi nhánh đứt.</li>
+      <li><strong>Stack/đệ quy DFS trên lưới:</strong> bài 130. <em>Vì sao hợp:</em> đường đi word trên lưới là bài toán đi nhánh của cây — và Trie chính là "bản đồ nhánh" cho phép ta cắt ngay khi ô tiếp theo không có trong dictionary.</li>
+      <li><strong>Cấu trúc "word ends here" list:</strong> ở Word Search II, node Trie không chỉ có <code>isEnd</code> mà còn lưu <code>word</code> (hoặc index vào danh sách) để khi DFS đến node end thì gom kết quả ngay — tránh phải reconstruct chuỗi.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+    <ul>
+      <li>
+        <p><strong>Pattern A — Trie build &amp; traverse (template nền).</strong></p>
+        <p><em>Dấu hiệu:</em> nhiều chuỗi, hỏi theo prefix (<code>startsWith</code>, "mật khẩu bắt đầu bằng", "autocomplete"), hoặc yêu cầu "thiết kế cấu trúc" với insert/search lặp lại.<br>
+        <em>Cách làm:</em> bắt đầu từ <code>root</code>; mỗi ký tự <code>c</code> của chuỗi: nếu <code>children[c-'a'] == null</code> thì tạo node mới, đi xuống; cuối chuỗi set <code>isEnd = true</code>. Search cũng y hệt nhưng nếu đứt giữa chừng → false; hết chuỗi mà <code>isEnd == false</code> → chỉ là tiền tố, không phải từ. Độ phức tạp: mỗi thao tác O(L), L = độ dài chuỗi — <strong>độc lập với số từ đã lưu</strong>.</p>
+      </li>
+      <li>
+        <p><strong>Pattern B — Trie + DFS cho wildcard.</strong></p>
+        <p><em>Dấu hiệu:</em> chuỗi cần tìm chứa ký tự đại diện <code>.</code> / <code>?</code> / <code>*</code> khớp "bất kỳ ký tự nào".<br>
+        <em>Cách làm:</em> đi Trie từng ký tự như Pattern A, nhưng khi gặp <code>.</code> thì DFS sang TẤT CẢ <code>children[i] != null</code> (i = 0..25) với ký tự kế tiếp của pattern; một nhánh true là true ngay (short-circuit). Đây là bài 128 — "Trie vốn là cây, wildcard biến việc tìm 1 nhánh thành duyệt nhiều nhánh".</p>
+      </li>
+      <li>
+        <p><strong>Pattern C — Trie kiểm tra từ + DP phân đoạn.</strong></p>
+        <p><em>Dấu hiệu:</em> "chia/chèn chuỗi thành các từ thuộc dictionary", "số ký tự phải bỏ", kết hợp với tối ưu (ít nhất, nhiều nhất).<br>
+        <em>Cách làm:</em> DP bên ngoài (chọn ranh giới phân đoạn), Trie bên trong (kiểm tra <code>s[j..i)</code> có trong dict không mà không cần slice chuỗi đắt đỏ). Mỗi vị trí i, leo Trie từ gốc theo j giảm dần, nhánh đứt là dừng sớm. Bài 129.</p>
+      </li>
+      <li>
+        <p><strong>Pattern D — Grid DFS + Trie pruning (gộp Backtracking).</strong></p>
+        <p><em>Dấu hiệu:</em> "tìm TẤT CẢ từ của dictionary trên bảng chữ cái", nhiều từ, word search nhưng kết quả là danh sách.<br>
+        <em>Cách làm:</em> duyệt mọi ô làm điểm xuất phát, DFS 4 hướng; đồng thời đi song song trên Trie — mỗi ô board đi cùng 1 node Trie. Khi node Trie không có nhánh cho ký tự ô → cắt (prune), thoát ngay. Khi gặp node <code>isEnd</code> → gom từ vào kết quả (và thường xóa <code>isEnd</code> đi để tránh trùng). Đây là bài 130.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table class="overview-table">
+      <tr><th>Câu chữ trong đề</th><th>Nghĩ đến gì</th></tr>
+      <tr><td>"insert", "search", "<strong>startsWith</strong>", "prefix"</td><td>Pattern A — Trie thuần. Đây là bài 128/208.</td></tr>
+      <tr><td>"thiết kế một data structure" + thao tác trên <strong>chuỗi</strong> (không phải số)</td><td>Cấu trúc design cho chuỗi → cân nhắc Trie trước HashMap.</td></tr>
+      <tr><td>chuỗi cần tìm có ký tự "<strong>.</strong>" nghĩa là wildcard</td><td>Pattern B — Trie + DFS branch mọi nhánh con.</td></tr>
+      <tr><td>"chia chuỗi thành các từ có trong dictionary", "bỏ ít ký tự nhất"</td><td>Pattern C — DP 1-D + Trie kiểm tra từ (bài 129).</td></tr>
+      <tr><td>"tìm <strong>tất cả</strong> các word trong bảng chữ cái", "grid", "cho phép ô lặp lại nhưng word thì không"</td><td>Pattern D — Backtracking trên lưới + Trie pruning (bài 130).</td></tr>
+      <tr><td>dictionary rất lớn, nhiều word trùng prefix, TLE với HashSet</td><td>Trie chia sẻ prefix — thay <code>set.contains(s)</code> bằng đường đi trên cây.</td></tr>
+      <tr><td>"common prefix của nhiều chuỗi", "autocomplete", "bảng điều gợi ý"</td><td>Trie hoặc sort + so sánh cặp; số chuỗi lớn → Trie.</td></tr>
+      <tr><td>Limited alphabet (chỉ 'a'–'z') + constraints về tổng độ dài (vd ≤ 10^4)</td><td>Trie <code>children[26]</code> vừa khít: tổng node ≤ tổng độ dài, O(total chars) bộ nhớ.</td></tr>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Quên cờ <code>isEnd</code> (endOfWord) — lỗi kinh điển nhất.</strong> Chỉ đánh dấu node cuối mà không cờ → <code>search("ap")</code> trả true sau khi <code>insert("app")</code>, dù "ap" không phải từ. Luôn nhớ: node tồn tại ≠ chuỗi đó là từ.</li>
+      <li><strong>Sai index mảng children.</strong> <code>children[c - 'a']</code> nhưng khi truy cập lại dùng <code>c</code> thay vì <code>c - 'a'</code>, hoặc trộn ký tự hoa/thường, hoặc giả định toàn bộ input là chữ cái trong khi đề không nói. Chốt một quy ước (thường là lowercase a–z) và áp dụng nhất quán.</li>
+      <li><strong>Không set <code>isEnd</code> khi word đã tồn tại / insert lại word trùng.</strong> insert lần 2 của cùng từ phải đảm bảo <code>isEnd</code> vẫn true, không được "reset" cây. Tương tự, khi xóa khỏi kết quả (bài 130) đặt <code>isEnd = false</code> nhưng node vẫn giữ cho word khác mượn nhánh.</li>
+      <li><strong>DFS wildcard không dừng đúng chỗ.</strong> Ở bài 128, khi pattern hết ký tự mà node hiện tại chưa phải end → phải false; và khi <code>.</code> duyệt children thì một nhánh true phải short-circuit cả hai vòng lặp (thường thiếu cờ found, trả kết quả sai cho nhánh sau).</li>
+      <li><strong>Word Search II: quên visited khi đi trên lưới.</strong> Ô đã đi phải đánh dấu (đặt '#' hoặc visited[r][c]=true) rồi <strong>undo</strong> sau khi thử xong — nếu không, word "aa" tìm được chỉ bằng cách đi lại đúng ô đó 2 lần. Lỗi undo thiếu cũng làm mất kết quả của nhánh khác.</li>
+      <li><strong>Word Search II: không prune → TLE.</strong> Vẫn duyệt toàn bộ DFS dù ký tự ô tiếp theo không có trong Trie. Phải đi song song board-Trie: nhánh Trie đứt = cắt cả nhánh lưới. Đây là lý do "word search bình thường" (LC 79, 1 word) khác hẳn LC 212 (nhiều words).</li>
+      <li><strong>Trả trùng kết quả ở Word Search II.</strong> Một từ có thể khớp từ nhiều ô xuất phát, hoặc word này là tiền tố của word khác → khi nhận node <code>isEnd</code>, đưa <code>word</code> vào set/kết quả rồi set <code>isEnd=false</code> (hoặc dùng <code>Set<String></code> để dedupe).</li>
+      <li><strong>DP + Trie ở bài 129: sai hướng duyệt.</strong> Với <code>dp[i]</code> = số ký tự bỏ ít nhất cho <code>s[0..i)</code>, phải thử mọi ranh giới <code>j</code> sao cho <code>s[j..i)</code> ∈ dict, cập nhật <code>dp[i] = min(dp[i], dp[j])</code> (vì đoạn [j,i) giữ nguyên) — hoặc định nghĩa "bỏ 1 ký tự" bằng <code>dp[i-1] + 1</code>. Trộn hai hướng định nghĩa là lỗi phổ biến.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>← Topic 7 (Trees) — nền tảng trực tiếp:</strong> Trie về bản chất là một cây nhiều con. Mọi thao tác insert/search đều là duyệt cây; sai cấu trúc đệ quy ở Trees thì Trie cũng sai theo. Bài 130 dùng chính pattern Tree DFS.</li>
+      <li><strong>← Topic 8 (Backtracking) — nằm NGAY TRƯỚC trong lộ trình:</strong> thứ tự 18 topic đặt Backtracking (#8) → Tries (#9) là có lý do: bài 130 Word Search II = Backtracking trên lưới + Trie. Hoàn thành Backtracking trước, bạn chỉ cần thêm phần "đi cùng Trie" thay vì học DFS lưới từ đầu.</li>
+      <li><strong>→ Topic 10 (Heap / Priority Queue) — nằm SAU:</strong> sau Trie là Heap. Cả hai đều là "cấu trúc dữ liệu được thiết kế cho một truy vấn cụ thể": Trie cho prefix, Heap cho min/max liên tục. Tư duy "chọn cấu trúc theo truy vấn" là sợi chỉ đỏ xuyên suốt.</li>
+      <li><strong>→ Topic 11 (Graphs):</strong> bài 130 thực chất là graph traversal trên lưới; và nhiều bài Graphs (vd tìm đường, word ladder) khi bị giới hạn chuỗi cũng có thể dùng Trie để tối ưu bước nhảy.</li>
+      <li><strong>↔ Topic 1 (Arrays &amp; Hashing):</strong> đối thủ thường gặp. Trong signals (§6) có bảng so sánh: HashSet O(1) cho truy vấn toàn chuỗi, Trie O(L) cho truy vấn tiền tố — biết khi nào chọn cái nào là câu hỏi phỏng vấn hay gặp.</li>
+      <li><strong>↔ Topic 13 (1-D DP):</strong> bài 129 chính là bài 1-D DP được "nhiên liệu" bằng Trie. Hoàn thành tốt topic này thì sang 1-D DP bạn đã có 1 ví dụ mạnh.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>4 bài theo đúng thứ tự NeetCode 250. Dưới đây do app.js tự dựng từ <code>NC250.problems</code> — đừng viết tay link. <strong>Cách đọc mỗi bài:</strong> mở ở chế độ <em>Learn</em> để nắm brute force → optimization, chuyển sang <em>Think First</em> để tự đoán pattern trước khi lộ đáp án, rồi <em>Practice</em> code lại từ đầu, cuối cùng <em>Revision</em>/<em>Quiz</em> để củng cố. Đánh dấu hoàn thành khi bạn code lại được mà không nhìn lời giải.</p>
+    <ul class="lesson-list" data-lesson-list="tries"></ul>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <p><strong>Cách phân bổ:</strong> topic có 4 bài — 0 Easy, 3 Medium, 1 Hard (theo <code>problems.json</code>). Vì không có bài Easy, cột <strong>Beginner không có bài chính thức</strong>: nó đóng vai trò là giai đoạn "dựng template" — bạn tự viết lại Trie từ trí nhớ và đọc kỹ Bài 127. Ba bài Medium phân vào Intermediate, bài Hard duy nhất vào Advanced. Mức độ tăng dần đúng theo logic: thiết kế (127) → mở rộng thao tác (128) → ghép DP (129) → ghép Backtracking + optimize (130).</p>
+    <div class="roadmap-cols roadmap">
+      <div class="roadmap-col" data-level="Beginner">
+        <h4>Beginner — dựng template</h4>
+        <ul>
+          <li>0 bài Easy trong topic — dùng thời gian này để: viết lại <code>class Trie</code> (insert/search/startsWith) từ trắng, không nhìn code.</li>
+          <li>Ôn lại Trees: đệ quy trên cây, null check, base case.</li>
+          <li>Đọc kỹ Bài 127 ở chế độ Learn (xem như "bài đọc mẫu", chưa tính bài tập).</li>
+        </ul>
+      </div>
+      <div class="roadmap-col" data-level="Intermediate">
+        <h4>Intermediate — 3 bài Medium</h4>
+        <ul>
+          <li><strong>1.</strong> Implement Trie (Prefix Tree) — #127 (Medium)</li>
+          <li><strong>2.</strong> Design Add and Search Words — #128 (Medium)</li>
+          <li><strong>3.</strong> Extra Characters in a String — #129 (Medium)</li>
+        </ul>
+      </div>
+      <div class="roadmap-col" data-level="Advanced">
+        <h4>Advanced — 1 bài Hard</h4>
+        <ul>
+          <li><strong>4.</strong> Word Search II — #130 (Hard)</li>
+          <li>Yêu cầu: gộp Backtracking + Trie pruning, qua được test lớn mà không TLE.</li>
+          <li>Extension: giải thích vì sao DFS từng word một bị TLE (tính tổng độ dài × số ô).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 880 460" role="img" aria-label="Sơ đồ liên kết tri thức topic Tries">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
+        </marker>
+        <style>
+          .nd { fill: #1f6feb; stroke: #0d419d; stroke-width: 1.5; }
+          .nd-base { fill: #238636; stroke: #116329; stroke-width: 1.5; }
+          .nd-pat { fill: #9e6a03; stroke: #6e4a00; stroke-width: 1.5; }
+          .nd-adv { fill: #8957e5; stroke: #5b34c4; stroke-width: 1.5; }
+          .lb { fill: #ffffff; font: 600 13px 'Segoe UI', sans-serif; text-anchor: middle; }
+          .lb-s { fill: #e6edf3; font: 12px 'Segoe UI', sans-serif; text-anchor: middle; }
+          .ed { stroke: #8b949e; stroke-width: 2; fill: none; marker-end: url(#arr); }
+          .cap { fill: #9da7b3; font: 12px 'Segoe UI', sans-serif; text-anchor: middle; }
+        </style>
+      </defs>
+
+      <!-- nền -->
+      <text class="cap" x="440" y="24">Kiến thức nền → Patterns → Bài tập → Topic tiếp theo</text>
+
+      <!-- lớp 1: nền -->
+      <rect class="nd-base" x="30" y="55" width="180" height="54" rx="8"/>
+      <text class="lb" x="120" y="78">Topic 7: Trees</text>
+      <text class="lb-s" x="120" y="98">duyệt cây, đệ quy</text>
+
+      <rect class="nd-base" x="30" y="135" width="180" height="54" rx="8"/>
+      <text class="lb" x="120" y="158">Topic 8: Backtracking</text>
+      <text class="lb-s" x="120" y="178">chọn → khám phá → undo</text>
+
+      <!-- lớp 2: cấu trúc -->
+      <rect class="nd" x="310" y="95" width="220" height="60" rx="8"/>
+      <text class="lb" x="420" y="120">Trie: node + children[26]</text>
+      <text class="lb-s" x="420" y="140">insert / search / startsWith</text>
+
+      <!-- lớp 3: patterns -->
+      <rect class="nd-pat" x="90" y="245" width="170" height="54" rx="8"/>
+      <text class="lb" x="175" y="267">A. Build &amp; Traverse</text>
+      <text class="lb-s" x="175" y="287">Pattern nền</text>
+
+      <rect class="nd-pat" x="290" y="245" width="170" height="54" rx="8"/>
+      <text class="lb" x="375" y="267">B. Trie + DFS '.'</text>
+      <text class="lb-s" x="375" y="287">wildcard</text>
+
+      <rect class="nd-pat" x="490" y="245" width="170" height="54" rx="8"/>
+      <text class="lb" x="575" y="267">C. Trie + DP</text>
+      <text class="lb-s" x="575" y="287">phân đoạn chuỗi</text>
+
+      <rect class="nd-pat" x="690" y="245" width="170" height="54" rx="8"/>
+      <text class="lb" x="775" y="267">D. Grid DFS + prune</text>
+      <text class="lb-s" x="775" y="287">gộp Backtracking</text>
+
+      <!-- lớp 4: bài tập -->
+      <rect class="nd" x="90" y="345" width="170" height="54" rx="8"/>
+      <text class="lb" x="175" y="367">#127 Implement Trie</text>
+      <text class="lb-s" x="175" y="387">Medium · LC 208</text>
+
+      <rect class="nd" x="290" y="345" width="170" height="54" rx="8"/>
+      <text class="lb" x="375" y="367">#128 Add &amp; Search Words</text>
+      <text class="lb-s" x="375" y="387">Medium · LC 211</text>
+
+      <rect class="nd" x="490" y="345" width="170" height="54" rx="8"/>
+      <text class="lb" x="575" y="367">#129 Extra Characters</text>
+      <text class="lb-s" x="575" y="387">Medium · LC 2707</text>
+
+      <rect class="nd-adv" x="690" y="345" width="170" height="54" rx="8"/>
+      <text class="lb" x="775" y="367">#130 Word Search II</text>
+      <text class="lb-s" x="775" y="387">Hard · LC 212</text>
+
+      <!-- lớp 5: topic tiếp theo -->
+      <rect class="nd-base" x="330" y="420" width="220" height="34" rx="8"/>
+      <text class="lb" x="440" y="442">Topic 10: Heap / Priority Queue</text>
+
+      <!-- edges -->
+      <path class="ed" d="M 210 82 C 260 82, 280 110, 310 118"/>
+      <path class="ed" d="M 210 162 C 260 162, 280 135, 310 130"/>
+      <path class="ed" d="M 400 155 C 380 190, 260 210, 200 245"/>
+      <path class="ed" d="M 415 155 C 405 195, 395 215, 385 245"/>
+      <path class="ed" d="M 435 155 C 500 195, 545 215, 568 245"/>
+      <path class="ed" d="M 450 155 C 600 185, 720 210, 768 245"/>
+      <path class="ed" d="M 175 299 L 175 345"/>
+      <path class="ed" d="M 375 299 L 375 345"/>
+      <path class="ed" d="M 575 299 L 575 345"/>
+      <path class="ed" d="M 775 299 L 775 345"/>
+      <path class="ed" d="M 775 399 C 775 435, 600 437, 550 437"/>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức của Tries: Trees &amp; Backtracking (nền) → template Trie → 4 pattern A–D → bài tập #127–#130 → chuyển tiếp sang Heap. Pattern B phục vụ bài 128, pattern C bài 129, pattern D (nền Backtracking) bài 130.</figcaption>
+  </figure>
+
+</div>

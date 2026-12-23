@@ -1,0 +1,589 @@
+<article class="lesson" id="lesson-072"
+  data-global-index="72"
+  data-topic-slug="binary-search"
+  data-index-in-topic="14"
+  data-difficulty="Hard"
+  data-leetcode="1095"
+  data-pattern="Binary Search"
+  data-estimated-min="60"
+  data-prerequisites="Binary Search cơ bản (bài 59); Tìm peak trong mảng xoay (bài 66); Hiểu interface/API ở Java"
+  data-skills="Modified Binary Search; Peak finding; Phase decomposition; Mountain shape reasoning; API-driven search">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/find-in-mountain-array/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">72. Find in Mountain Array</h2>
+  <p class="lesson-summary">Tìm chỉ số nhỏ nhất của target trong mảng hình núi (tăng đến đỉnh rồi giảm) chỉ qua API get/length — chia bài thành 3 phase Binary Search: tìm đỉnh, tìm nửa trái tăng, tìm nửa phải giảm.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Find in Mountain Array</td></tr>
+    <tr><td>LeetCode</td><td>#1095</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Modified Binary Search (peak finding + two-phase search)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/find-in-mountain-array/">leetcode.com/problems/find-in-mountain-array</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search cơ bản (bài 59); Tìm peak trong mảng xoay (bài 66); Hiểu interface/API ở Java</td></tr>
+    <tr><td>Skills learned</td><td>Modified Binary Search; Peak finding; Phase decomposition; Mountain shape reasoning; API-driven search</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int target và object <code>MountainArray</code> (chỉ có 2 method: <code>get(index)</code> trả giá trị tại index, <code>length()</code> trả độ dài). Mảng đảm bảo là mountain array: tăng nghiêm ngặt tới một đỉnh duy nhất rồi giảm nghiêm ngặt.</p>
+    <p><strong>Output:</strong> int — chỉ số NHỎ NHẤT của target trong mảng, hoặc −1 nếu không tồn tại. (Một giá trị có thể xuất hiện 2 lần (trái đỉnh và phải đỉnh) — phải trả index nhỏ hơn.)</p>
+    <p><strong>Constraints:</strong> 3 ≤ n ≤ 10<sup>4</sup>; 0 ≤ arr[i] ≤ 10<sup>6</sup>; 0 ≤ target ≤ 10<sup>6</sup>; arr là mountain array hợp lệ; mỗi giá trị xuất hiện tối đa 2 lần (1 bên trái đỉnh + 1 bên phải). Yêu cầu thực tế: số lần gọi <code>get</code> phải O(log n) — không được quét tuyến tính (LeetCode giới hạn 100 lần gọi get).</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Mục tiêu: O(log n) lần gọi get() — chia thành 3 phase Binary Search
+// interface MountainArray { int get(int index); int length(); }
+class Solution {
+    public int findInMountainArray(int target, MountainArray mountainArr) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (target bên trái đỉnh)</td><td>arr=[1,2,3,4,5,3,1], target=3</td><td>2</td></tr>
+      <tr><td>không tồn tại</td><td>arr=[0,1,2,4,2,1], target=3</td><td>−1</td></tr>
+      <tr><td>target = đỉnh</td><td>arr=[1,2,3,4,3,2,1], target=4</td><td>3</td></tr>
+      <tr><td>trùng 2 bên → lấy index nhỏ</td><td>arr=[1,2,3,2,1], target=2</td><td>1</td></tr>
+      <tr><td>n nhỏ nhất (n=3)</td><td>arr=[1,3,1], target=1</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn được cho một mảng <strong>mountain array</strong> — tức mảng tăng nghiêm ngặt (mỗi phần tử lớn hơn phần tử trước) cho tới một <strong>đỉnh (peak)</strong> duy nhất, rồi giảm nghiêm ngặt sau đỉnh đó. Ví dụ <code>[1,2,3,4,5,3,1]</code> có đỉnh là 5 tại index 4. Bạn không được truy cập mảng trực tiếp mà chỉ qua API: <code>mountainArr.get(i)</code> trả giá trị tại index i, và <code>mountainArr.length()</code> trả độ dài. Nhiệm vụ: tìm <strong>chỉ số nhỏ nhất</strong> mà giá trị tại đó bằng <code>target</code>, hoặc −1 nếu target không có trong mảng.</p>
+  <ul>
+    <li><strong>Input:</strong> int target và interface MountainArray (get/length). Mảng luôn là mountain array hợp lệ, n ≥ 3.</li>
+    <li><strong>Output:</strong> một số nguyên — min index của target, hoặc −1.</li>
+    <li><strong>Constraints:</strong> n ≤ 10<sup>4</sup>, giá trị ≤ 10<sup>6</sup>. Quan trọng hơn Big-O: LeetCode giới hạn số lần gọi <code>get()</code> (thường 100 lần) — O(log n) ≈ 4 × log₂(10⁴) ≈ 56 lần là ổn, còn O(n) = 10<sup>4</sup> lần sẽ bị TLE / giới hạn vượt quá. Đây là lý do bài Hard: không phải algorithm khó mà là <strong>phải biết cách tận dụng cấu trúc núi để giảm số lần truy cập</strong>.</li>
+    <li><strong>Edge cases:</strong> target bằng đỉnh; target chỉ nằm bên phải đỉnh; target không tồn tại; giá trị xuất hiện cả hai bên đỉnh (phải trả index bên trái vì nhỏ hơn); n = 3 (mountain nhỏ nhất: [a, b, c] với a &lt; b &gt; c); target bằng phần tử đầu hoặc cuối mảng.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) không truy cập mảng trực tiếp được — mỗi get() đều "đắt", phải đếm số lần gọi; (2) mảng không đơn điệu toàn cục — Binary Search cổ điển chỉ áp dụng được trên từng đoạn đơn điệu (tăng hoặc giảm); (3) phải xử lý đồng thời peak finding + 2 lần search, nhưng vẫn giữ O(log n) tổng; (4) yêu cầu min index khi một giá trị có thể nằm 2 bên đỉnh.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> arr = [1,2,3,4,5,3,1], target = 3. Đỉnh là 5 (index 4). Giá trị 3 xuất hiện ở index 2 (bên trái, tăng) và index 5 (bên phải, giảm). Min index = 2. Nếu target = 4 → chỉ có ở index 3 → 3. Nếu target = 6 → không có → −1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Mảng mountain có tính chất đơn điệu nào trên từng đoạn?</strong> — Từ index 0 tới đỉnh: tăng nghiêm ngặt. Từ đỉnh tới n−1: giảm nghiêm ngặt. Binary Search cần mảng đơn điệu — vậy ta có thể áp dụng nó mấy lần, trên đoạn nào?</li>
+    <li><strong>Tại sao không quét tuyến tính bằng get(0), get(1), …?</strong> — Với n = 10<sup>4</sup> nhưng giới hạn chỉ ~100 lần get, O(n) chắc chắn vượt ngân sách. Phải giảm số lần gọi xuống O(log n). Vậy bước đầu tiên nên làm gì trước khi tìm target?</li>
+    <li><strong>Không biết đỉnh ở đâu — làm sao tìm đỉnh bằng Binary Search?</strong> — Giả sử so sánh get(mid) với get(mid+1): nếu get(mid) &lt; get(mid+1) thì ta đang ở sườn tăng → đỉnh ở bên phải; nếu get(mid) &gt; get(mid+1) thì đỉnh ở mid hoặc bên trái. Đây chính là pattern "tìm maximum trong mảng xoay" (bài 66 Find Minimum in Rotated Sorted Array — chỉ đảo chiều so sánh).</li>
+    <li><strong>Sau khi biết đỉnh, tìm target cần mấy bước Binary Search nữa?</strong> — Đoạn trái [0..peak] tăng → Binary Search chuẩn. Đoạn phải [peak+1..n−1] giảm → Binary Search với so sánh đảo (get(mid) &gt; target thì đi phải vì giá trị đang giảm về target). Tổng: 3 phase, mỗi phase O(log n).</li>
+    <li><strong>Vì sao phải tìm MIN index khi giá trị có thể xuất hiện cả hai bên?</strong> — arr=[1,2,3,2,1], target=2 → index 1 và 3. Đề bài yêu cầu 1. Chiến lược: tìm bên trái TRƯỚC; nếu thấy thì return ngay (vì mọi index bên trái &lt; mọi index bên phải). Chỉ search bên phải khi bên trái chắc chắn không có.</li>
+    <li><strong>Liệu peak có trùng với target cần tìm không?</strong> — Có. Khi search đoạn trái [0..peak], đỉnh nằm trong range đó (hi = peak), nên nhánh get(mid) == target bắt được đỉnh mà không cần nhánh riêng.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "mountain array" / "tăng tới đỉnh rồi giảm" + "tìm target" + "chỉ được dùng API get/length" + ràng buộc số lần gọi get → đây là <strong>Modified Binary Search theo phase</strong>: (1) tìm peak bằng Binary Search, (2) search đoạn tăng, (3) search đoạn giảm. Không dùng HashMap (không đếm được toàn bộ giá trị vì giới hạn get), không dùng Two Pointers (không phải bài tổng).</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> không cần mảng phụ — chỉ biến lo/hi/mid/peak. Auxiliary space O(1). "Cấu trúc dữ liệu" ở đây chính là <strong>hình dạng mountain</strong> và việc chia phase — chứ không phải container nào.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bước đầu tiên: dùng Binary Search để TÌM ĐỈNH của mountain array (phần tử lớn nhất). Gợi ý so sánh get(mid) với get(mid+1) để biết đang ở sườn tăng hay sườn giảm. Đây là biến thể của bài "tìm phần tử lớn nhất trong mảng đã xoay".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Sau khi có peak: đoạn [0..peak] tăng dần → Binary Search chuẩn để tìm target. Nếu thấy → return ngay (đảm bảo min index vì mọi index bên trái đều nhỏ hơn bên phải). Nếu không thấy, mới search đoạn [peak+1..n−1] vốn GIẢM dần — nhớ đảo chiều so sánh: get(mid) &gt; target nghĩa là target (nếu có) nằm phía phải (giá trị đang giảm về target).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chi tiết phase peak: while (lo &lt; hi) { mid = lo + (hi−lo)/2; if (get(mid) &lt; get(mid+1)) lo = mid+1; else hi = mid; } → lo == hi == peak. Phase trái: chuẩn [0, peak]. Phase phải: đảo [peak+1, n−1]. Nếu cả 3 phase không thấy → −1. Tổng số lần get ≈ 4 × log₂(n) ≈ 56 với n=10⁴ — nằm trong ngân sách 100 (phase 1 tốn 2 get/vòng nên hằng số là 4, không phải 3).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> quét tuyến tính từng index, gọi <code>get(i)</code> mỗi bước, so với target. Gặp index đầu tiên có giá trị bằng target thì trả về ngay — index đầu tiên chính là min index vì quét từ trái sang phải. Đây là cách trực tiếp nhất từ định nghĩa "tìm min index của target".</p>
+  <p><strong>Tại sao nghĩ ra:</strong> khi đề bài giới hạn API và có cấu trúc đặc biệt, phản xạ đầu tiên vẫn là "duyệt hết cho chắc chắn đúng" — baseline để so sánh, và cũng chứng minh được tính đúng đắn tuyệt đối (không phụ thuộc mountain shape).</p>
+  <p><strong>Các bước:</strong> (1) n = length(); (2) for i từ 0 đến n−1; (3) nếu get(i) == target thì return i; (4) duyệt hết không gặp → return −1.</p>
+  <pre class="pseudo"><code>BRUTE(target, arr):
+  n = arr.length()
+  for i = 0 .. n-1:
+    if arr.get(i) == target:
+      return i          // index đầu tiên = min index
+  return -1</code></pre>
+  <pre class="code-block" data-lang="java"><code>interface MountainArray {
+    int get(int index);
+    int length();
+}
+
+class BruteSearch {
+    // Brute force: quét tuyến tính từng index — không dùng cấu trúc mountain
+    // Số lần gọi get: O(n) — với n=10^4 sẽ vượt giới hạn ~100 lần của LeetCode
+    public static int findInMountainArray(int target, MountainArray mountainArr) {
+        int n = mountainArr.length();
+        for (int i = 0; i &lt; n; i++) {
+            // Gặp target đầu tiên → đó chính là min index (quét từ trái sang phải)
+            if (mountainArr.get(i) == target) {
+                return i;
+            }
+        }
+        return -1; // duyệt hết mà không thấy
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> arr=[1,2,3,4,5,3,1], target=3: i=0→1; i=1→2; i=2→3==3 → return 2 ✓ (dừng sớm, không cần xem index 5).<br>
+  arr=[0,1,2,4,2,1], target=3: i=0..5 lần lượt 0,1,2,4,2,1 — không có 3 → return −1 ✓ (6 lần get).<br>
+  arr=[1,2,3,2,1], target=2: i=0→1; i=1→2==2 → return 1 ✓ (min index, không trả 3).</p>
+  <p><strong>Time Complexity:</strong> O(n) — worst case phải gọi get() n lần (target không tồn tại hoặc ở cuối). Best case O(1) khi get(0)==target. Lý do O(n): mỗi bước chỉ loại bỏ 1 index, không dùng thông tin đơn điệu nào.<br>
+  <strong>Space Complexity:</strong> O(1) — chỉ biến i và n, không cấp phát gì.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ đơn giản, luôn đúng với mọi input (kể cả mountain shape không chuẩn), chứng minh min index tự nhiên nhờ quét trái→phải. <strong>Nhược điểm:</strong> với n=10<sup>4</sup> cần tới 10<sup>4</sup> lần get — vượt ngân sách ~100 lần của LeetCode. Brute force ở đây KHÔNG qua được test — chính điều đó buộc ta phải tối ưu. Đây là bài hiếm mà "đúng nhưng vẫn fail" vì ràng buộc số lần truy cập.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute quét từng index một, mỗi bước chỉ loại 1 ứng viên và gọi 1 lần get(). Với n=10<sup>4</sup> và giới hạn ~100 lần get, O(n) chắc chắn fail. Nguyên nhân gốc: brute <strong>không dùng cấu trúc mountain</strong> — mảng vốn đơn điệu trên từng đoạn, mỗi phép so sánh có thể loại bỏ một NỬA khoảng, không phải một phần tử.</p>
+  <p><strong>Phép tính lặp lại:</strong> gọi get(i), get(i+1), get(i+2)… tuần tự — mỗi lần chỉ biết "index này có/không phải target". Nếu thay bằng Binary Search trên đoạn đơn điệu, mỗi get() cho thông tin về phía nào cần tìm tiếp → loại ~½ khoảng.</p>
+  <p><strong>Chuỗi suy luận LIÊN TỤC từ brute → optimized (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute quét i=0..n−1, mỗi bước loại 1 index → O(n) lần get. Không dùng tính chất gì của mảng.</li>
+    <li>Quan sát 1: mountain array = đoạn TĂNG [0..peak] nối đoạn GIẢM [peak..n−1]. Binary Search yêu cầu mảng đơn điệu — toàn mảng KHÔNG đơn điệu, nhưng TỪNG ĐOẠN thì có. → Chia mảng thành 2 đoạn, mỗi đoạn search được bằng Binary Search.</li>
+    <li>Quan sát 2: chưa biết peak ở đâu. Nhưng với mọi mid, so sánh get(mid) với get(mid+1): nếu get(mid) &lt; get(mid+1) thì ta đang ở sườn TĂNG → peak nằm bên phải mid; nếu get(mid) &gt; get(mid+1) thì đang ở sườn GIẢM → peak ở mid hoặc bên trái. Đây chính là Binary Search tìm peak (cùng pattern với bài 66 Find Minimum in Rotated Sorted Array, chỉ đảo dấu so sánh). → Tìm peak bằng O(log n) lần get.</li>
+    <li>Quan sát 3: đã có peak → đoạn [0..peak] tăng → Binary Search chuẩn tìm target: get(mid)==target → return; get(mid)&lt;target → lo=mid+1; get(mid)&gt;target → hi=mid−1. O(log n) lần get.</li>
+    <li>Quan sát 4: nếu target không ở đoạn trái (chắc chắn không có vì đã search hết), thử đoạn phải [peak+1..n−1] vốn GIẢM. Binary Search trên mảng giảm: get(mid)==target → return; get(mid)&gt;target → target (nếu có) nằm phía phải (giá trị đang giảm về target) → lo=mid+1; get(mid)&lt;target → hi=mid−1. O(log n) lần get.</li>
+    <li>Quan sát 5 (min index): giá trị có thể nằm cả 2 bên (vd [1,2,3,2,1], value 2 ở index 1 và 3). Search đoạn trái TRƯỚC, thấy thì return ngay — mọi index bên trái &lt; mọi index bên phải. Chỉ search phải khi trái miss. → Tự động trả min index.</li>
+    <li>Tổng số lần get: peak (2 get/vòng) + left + right ≈ 2·log₂n + log₂n + log₂n = 4 × log₂(n) ≈ 4 × 14 = 56 với n=10<sup>4</sup> — nằm trong ngân sách ~100. Đây là optimized.</li>
+  </ol>
+  <p><strong>Invariant (để code không sai):</strong></p>
+  <ul>
+    <li><em>Phase peak:</em> peak luôn nằm trong [lo, hi]; khi lo == hi thì lo là peak chính xác. Khởi tạo [0, n−1] đúng vì peak tồn tại (mountain array hợp lệ).</li>
+    <li><em>Phase left:</em> nếu target tồn tại trong [0..peak] thì chỉ số của nó nằm trong [lo, hi] hiện tại. Tìm thấy → return (min index). Hết khoảng → target không có bên trái.</li>
+    <li><em>Phase right:</em> nếu target tồn tại trong [peak+1..n−1] thì chỉ số nằm trong [lo, hi]. Tìm thấy → return. Hết khoảng → target không tồn tại → −1.</li>
+  </ul>
+  <p><strong>Điểm then chốt tránh nhảy cóc:</strong> KHÔNG viết "quét hết để tìm peak rồi mới binary search" (peak O(n) phá vỡ ngân sách). Không viết "binary search trên toàn mảng với so sánh đặc biệt" vì toàn mảng không đơn điệu — không có điều kiện so sánh duy nhất đúng cho mọi mid. Cách an toàn là <strong>tách 3 phase rõ ràng</strong>, mỗi phase là Binary Search chuẩn trên một đoạn đã biết đơn điệu (hoặc biết cách so sánh đảo). Đây là cách viết dễ chứng minh, dễ debug, và là chuẩn phỏng vấn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> 3 phase Binary Search — (1) tìm peak bằng so sánh get(mid) vs get(mid+1); (2) Binary Search chuẩn trên đoạn tăng [0..peak]; (3) Binary Search đảo trên đoạn giảm [peak+1..n−1]. Search trái trước để đảm bảo min index.</p>
+  <p><strong>Key Observation:</strong> mountain array = tăng + giảm; mỗi đoạn đơn điệu nên Binary Search áp dụng được. Peak tìm được bằng O(log n) nhờ so sánh láng giềng mid/mid+1. Ngân sách get ≈ 4·log n ≈ 56 ≪ 100.</p>
+  <pre class="pseudo"><code>OPTIMIZED(target, arr):
+  n = arr.length()
+
+  // Phase 1: tìm peak
+  lo = 0, hi = n - 1
+  while lo &lt; hi:
+    mid = lo + (hi - lo) / 2
+    if arr.get(mid) &lt; arr.get(mid + 1):
+      lo = mid + 1          // sườn tăng → peak bên phải
+    else:
+      hi = mid              // sườn giảm / đã ở peak → peak ở mid hoặc trái
+  peak = lo
+
+  // Phase 2: tìm target trong đoạn TĂNG [0, peak]
+  lo = 0, hi = peak
+  while lo &lt;= hi:
+    mid = lo + (hi - lo) / 2
+    val = arr.get(mid)
+    if val == target: return mid      // thấy → min index (bên trái)
+    if val &lt; target: lo = mid + 1
+    else: hi = mid - 1
+
+  // Phase 3: tìm target trong đoạn GIẢM [peak+1, n-1]
+  lo = peak + 1, hi = n - 1
+  while lo &lt;= hi:
+    mid = lo + (hi - lo) / 2
+    val = arr.get(mid)
+    if val == target: return mid
+    if val &gt; target: lo = mid + 1     // mảng giảm: còn lớn hơn → đi phải
+    else: hi = mid - 1
+
+  return -1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>interface MountainArray {
+    int get(int index);
+    int length();
+}
+
+class Solution {
+    /**
+     * Tìm chỉ số nhỏ nhất của target trong mountain array, chỉ qua API get/length.
+     * 3 phase Binary Search: peak + đoạn tăng + đoạn giảm.
+     * Time O(log n) lần get, Space O(1).
+     */
+    public int findInMountainArray(int target, MountainArray mountainArr) {
+        int n = mountainArr.length();
+
+        // ===== Phase 1: tìm peak (đỉnh núi) =====
+        // So sánh get(mid) với get(mid+1):
+        //   nếu tăng → peak nằm bên phải mid
+        //   nếu giảm → peak ở mid hoặc bên trái
+        // Giống bài 66 Find Minimum in Rotated Sorted Array, chỉ đảo dấu.
+        int lo = 0;
+        int hi = n - 1;
+        while (lo &lt; hi) {
+            int mid = lo + (hi - lo) / 2; // tránh overflow
+            if (mountainArr.get(mid) &lt; mountainArr.get(mid + 1)) {
+                lo = mid + 1; // đang ở sườn tăng → peak &gt; mid
+            } else {
+                hi = mid;     // đang ở sườn giảm hoặc đã ở peak → peak ≤ mid
+            }
+        }
+        int peak = lo; // lo == hi == index phần tử lớn nhất
+
+        // ===== Phase 2: Binary Search trên đoạn TĂNG [0, peak] =====
+        // Đoạn này tăng nghiêm ngặt → so sánh chuẩn như bài 59.
+        // Search TRƯỚC để đảm bảo min index khi giá trị nằm cả 2 bên.
+        lo = 0;
+        hi = peak;
+        while (lo &lt;= hi) {
+            int mid = lo + (hi - lo) / 2;
+            int val = mountainArr.get(mid);
+            if (val == target) {
+                return mid; // thấy ở bên trái → chắc chắn là min index
+            } else if (val &lt; target) {
+                lo = mid + 1; // target (nếu có) lớn hơn → đi phải
+            } else {
+                hi = mid - 1; // target (nếu có) nhỏ hơn → đi trái
+            }
+        }
+
+        // ===== Phase 3: Binary Search trên đoạn GIẢM [peak+1, n-1] =====
+        // Đoạn này GIẢM nghiêm ngặt → đảo chiều so sánh:
+        //   val > target → giá trị đang giảm, target (nếu có) nằm phía phải
+        //   val &lt; target → target (nếu có) nằm phía trái
+        lo = peak + 1;
+        hi = n - 1;
+        while (lo &lt;= hi) {
+            int mid = lo + (hi - lo) / 2;
+            int val = mountainArr.get(mid);
+            if (val == target) {
+                return mid; // chỉ tới đây khi bên trái chắc chắn miss → không lo min index
+            } else if (val &gt; target) {
+                lo = mid + 1; // mảng giảm: còn lớn hơn target → đi phải tìm giá trị nhỏ hơn
+            } else {
+                hi = mid - 1; // val &lt; target → đi trái tìm giá trị lớn hơn
+            }
+        }
+
+        return -1; // không có ở cả 2 đoạn
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> arr=[1,2,3,4,5,3,1], target=3:</p>
+  <ul>
+    <li><em>Phase 1 (peak):</em> lo=0,hi=6. mid=3, get(3)=4 &lt; get(4)=5 → lo=4. lo=4,hi=6, mid=5, get(5)=3 &lt; get(6)=1? Không (3&gt;1) → hi=5. lo=4,hi=5, mid=4, get(4)=5 &lt; get(5)=3? Không → hi=4. lo=hi=4 → peak=4.</li>
+    <li><em>Phase 2 ([0..4] = [1,2,3,4,5] tăng):</em> lo=0,hi=4, mid=2, val=3==3 → return 2 ✓. (Dừng sớm — không cần phase 3.)</li>
+  </ul>
+  <p><strong>Dry run</strong> arr=[0,1,2,4,2,1], target=3:</p>
+  <ul>
+    <li>Phase 1: … → peak=3 (giá trị 4). Phase 2 [0..3]=[0,1,2,4]: mid=1→1&lt;3→lo=2; mid=2→2&lt;3→lo=3; mid=3→4&gt;3→hi=2; lo&gt;hi → miss. Phase 3 [4..5]=[2,1] giảm: mid=4, val=2&lt;3→hi=3; lo&gt;hi → miss. Return −1 ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> arr=[1,2,3,2,1], target=2 (trùng 2 bên): Phase 1 → peak=2 (giá trị 3). Phase 2 [0..2]=[1,2,3]: mid=1, val=2==2 → return 1 ✓ (min index, không trả 3).</p>
+  <p><strong>Dry run</strong> arr=[1,3,1], target=1 (n=3, min index bên trái): Phase 1: lo=0,hi=2, mid=1, get(1)=3 &lt; get(2)=1? Không → hi=1. lo=0,hi=1, mid=0, get(0)=1 &lt; get(1)=3? Có → lo=1. peak=1. Phase 2 [0..1]=[1,3]: mid=0, val=1==1 → return 0 ✓ (không trả 2).</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>target = đỉnh:</strong> đỉnh nằm trong range phase 2 (hi=peak) → bắt được, không cần phase 3.</li>
+    <li><strong>target chỉ bên phải:</strong> phase 2 miss chắc chắn (đã duyệt hết đoạn tăng), phase 3 tìm thấy. Min index vẫn đúng vì giá trị không có bên trái.</li>
+    <li><strong>target không tồn tại:</strong> cả 2 phase search hết khoảng → −1. Không return sớm sai.</li>
+    <li><strong>trùng 2 bên:</strong> phase 2 thấy trước → trả index bên trái (nhỏ hơn). Phase 3 chỉ chạy khi phase 2 miss.</li>
+    <li><strong>n = 3 (nhỏ nhất):</strong> phase 1: lo=0,hi=2 vẫn hoạt động (mid+1 ≤ hi luôn vì lo &lt; hi). Mọi phase chạy đúng.</li>
+    <li><strong>target = 0 hoặc value lớn nhất 10<sup>6</sup>:</strong> so sánh int bình thường, không overflow (giá trị ≤ 10<sup>6</sup> ≪ Integer.MAX_VALUE).</li>
+    <li><strong>phase 1 khi peak = 0 hoặc peak = n−1:</strong> mountain array hợp lệ luôn có peak ở trong [0, n−1]; nếu peak=0 thì mảng giảm ngay từ đầu (được phép với n≥3? — thực tế mountain yêu cầu tăng rồi giảm, peak không thể ở biên theo định nghĩa chặt, nhưng code vẫn an toàn vì phase 2/3 xử lý range rỗng đúng: [0..0] hoặc [n..n−1] → while không chạy → −1/phase tiếp).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô tả arr = [1,2,3,4,5,3,1] với target = 3: phase 1 tìm đỉnh, phase 2 Binary Search trên sườn tăng tìm thấy tại index 2.</p>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5,3,1" data-cursors="lo:0;mid:3;hi:6" data-highlight="0,1,2,3,4,5,6" data-caption="Phase 1 bước 1: lo=0, mid=3, hi=6. get(3)=4 &lt; get(4)=5 → sườn tăng → peak bên phải → lo=4"></div>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5,3,1" data-cursors="lo:4;mid:5;hi:6" data-highlight="4,5,6" data-caption="Phase 1 bước 2: lo=4, mid=5. get(5)=3 &gt; get(6)=1 → sườn giảm → hi=5. Tiếp tục tới lo=hi=4 → peak=4 (giá trị 5)"></div>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5,3,1" data-cursors="lo:0;mid:2;hi:4" data-highlight="0,1,2" data-caption="Phase 2: search đoạn TĂNG [0..4]. mid=2, get(2)=3 == target → return 2 (min index)"></div>
+  <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 3 phase Binary Search trên mountain array">
+    <rect x="0" y="0" width="720" height="300" fill="#12141a" rx="8"/>
+    <text x="20" y="28" fill="#e8eaf0" font-family="monospace" font-size="14">3 phase Binary Search — arr = [1,2,3,4,5,3,1]</text>
+    <!-- mountain shape -->
+    <text x="40" y="60" fill="#7dd3a0" font-family="monospace" font-size="12">Sườn TĂNG [0..peak] — Binary Search chuẩn:</text>
+    <rect x="40" y="72" width="50" height="30" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="55" y="92" fill="#cde" font-family="monospace" font-size="12">1</text>
+    <rect x="95" y="72" width="50" height="30" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="110" y="92" fill="#cde" font-family="monospace" font-size="12">2</text>
+    <rect x="150" y="72" width="50" height="30" fill="#2a5a3f" stroke="#7dd3a0" stroke-width="2"/>
+    <text x="165" y="92" fill="#cde" font-family="monospace" font-size="12">3</text>
+    <rect x="205" y="72" width="50" height="30" fill="#1e3a2f" stroke="#7dd3a0"/>
+    <text x="220" y="92" fill="#cde" font-family="monospace" font-size="12">4</text>
+    <rect x="260" y="72" width="50" height="30" fill="#3a5a2e" stroke="#f0a050" stroke-width="2"/>
+    <text x="275" y="92" fill="#cde" font-family="monospace" font-size="12">5</text>
+    <!-- peak mark -->
+    <line x1="285" y1="62" x2="285" y2="72" stroke="#f0a050" stroke-width="2"/>
+    <text x="268" y="120" fill="#f0a050" font-family="monospace" font-size="11">peak=4</text>
+    <!-- right -->
+    <text x="340" y="60" fill="#e8b86d" font-family="monospace" font-size="12">Sườn GIẢM [peak+1..n−1] — Binary Search đảo:</text>
+    <rect x="340" y="72" width="50" height="30" fill="#3a2e1e" stroke="#e8b86d"/>
+    <text x="355" y="92" fill="#cde" font-family="monospace" font-size="12">3</text>
+    <rect x="395" y="72" width="50" height="30" fill="#3a2e1e" stroke="#e8b86d"/>
+    <text x="410" y="92" fill="#cde" font-family="monospace" font-size="12">1</text>
+    <!-- target highlight on left -->
+    <text x="40" y="155" fill="#e8eaf0" font-family="monospace" font-size="13">Phase 2 tìm target=3 trên [0..4]:</text>
+    <text x="40" y="178" fill="#7dd3a0" font-family="monospace" font-size="12">mid = 0 + (4−0)/2 = 2 → get(2) = 3 == target → return 2 ✓</text>
+    <text x="40" y="205" fill="#e8eaf0" font-family="monospace" font-size="13">Nếu target trùng 2 bên (vd arr=[1,2,3,2,1], target=2 ở index 1 và 3):</text>
+    <text x="40" y="228" fill="#7dd3a0" font-family="monospace" font-size="12">Phase 2 [0..2]=[1,2,3]: mid=1, get(1)=2 == target → return 1 ✓ (min index, không chạy phase 3)</text>
+    <text x="40" y="255" fill="#e8eaf0" font-family="monospace" font-size="13">Nếu target chỉ bên phải (vd arr=[1,3,5,4,2], target=4):</text>
+    <text x="40" y="278" fill="#e8b86d" font-family="monospace" font-size="12">Phase 2 [0..2]=[1,3,5] miss → Phase 3 [3..4]=[4,2] giảm: mid=3, get(3)=4 → return 3</text>
+  </svg>
+  <p>Bảng step-by-step phase 1 (tìm peak) với arr=[1,2,3,4,5,3,1]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>mid</th><th>hi</th><th>get(mid)</th><th>get(mid+1)</th><th>Quyết định</th></tr>
+    <tr><td>1</td><td>0</td><td>3</td><td>6</td><td>4</td><td>5</td><td>4 &lt; 5 → tăng → lo=4</td></tr>
+    <tr><td>2</td><td>4</td><td>5</td><td>6</td><td>3</td><td>1</td><td>3 &gt; 1 → giảm → hi=5</td></tr>
+    <tr><td>3</td><td>4</td><td>4</td><td>5</td><td>5</td><td>3</td><td>5 &gt; 3 → giảm → hi=4</td></tr>
+    <tr><td>4</td><td>4</td><td>—</td><td>4</td><td>—</td><td>—</td><td>lo==hi → peak=4</td></tr>
+  </table>
+  <p>Bảng phase 2 (tìm target=3 trên đoạn tăng [0..4] = [1,2,3,4,5]):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>mid</th><th>hi</th><th>get(mid)</th><th>Quyết định</th></tr>
+    <tr><td>1</td><td>0</td><td>2</td><td>4</td><td>3</td><td>== target → return 2 ✓</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized: O(log n) lần gọi get().</strong> Phase 1: Binary Search trên [0, n−1] → ≤ ⌈log₂ n⌉ vòng, mỗi vòng 2 lần get (mid và mid+1). Phase 2: Binary Search trên [0, peak] → ≤ ⌈log₂(peak+1)⌉ vòng, mỗi vòng 1 lần get. Phase 3: Binary Search trên [peak+1, n−1] → ≤ ⌈log₂(n−peak)⌉ vòng. Tổng ≈ 2·log n + log n + log n = 4·log n ≈ 56 lần get với n=10<sup>4</sup> (log₂ 10⁴ ≈ 14) — vẫn trong giới hạn 100. Best case O(log n) (phase 1 vẫn phải chạy; phase 2 có thể thấy ngay). Worst case O(log n) (target không tồn tại → chạy hết cả 3 phase). Không phụ thuộc dữ liệu giá trị, chỉ phụ thuộc n.</li>
+    <li><strong>Space — Optimized: O(1) auxiliary.</strong> Chỉ các biến nguyên lo, hi, mid, peak, val — không cấp phát mảng, không đệ quy (không tốn stack). Không tính output (một int) và không tính object MountainArray (do caller quản lý).</li>
+    <li><strong>Brute Time: O(n) lần get</strong> — worst case 10<sup>4</sup> lần ≫ giới hạn 100 → fail test. <strong>Brute Space: O(1).</strong></li>
+    <li><strong>Tại sao không thể tốt hơn O(log n) trong mô hình so sánh?</strong> Mỗi lần get() chỉ trả 1 giá trị; với Binary Search trên đoạn đơn điệu, mỗi so sánh loại ~½ khoảng → cần ít nhất ⌈log₂ n⌉ lần để phân biệt n vị trí (lower bound của binary decision tree). Phase 1 bắt buộc vì chưa biết peak; 2 phase search thêm 2 lần log n. Tổng O(log n) là bất khả cải thiện trong mô hình này (với hằng số ~3-4 phase).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (linear scan)</th><th>Optimized (3-phase Binary Search)</th></tr>
+    <tr><td>Time (số lần get)</td><td>O(n) — worst 10 000 lần</td><td>O(log n) — worst ~56 lần</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Cơ chế loại</td><td>1 index / bước</td><td>~½ khoảng / bước</td></tr>
+    <tr><td>Dùng cấu trúc mountain?</td><td>Không</td><td>Có — 3 phase theo tăng/giảm</td></tr>
+    <tr><td>Đạt giới hạn ~100 get?</td><td>Không (10 000 ≫ 100)</td><td>Có (~56 ≤ 100)</td></tr>
+    <tr><td>Phù hợp phỏng vấn?</td><td>Chỉ làm baseline</td><td>Đáp án mong đợi</td></tr>
+  </table>
+  <p>Điểm mấu chốt: cùng auxiliary space O(1), nhưng số lần truy cập giảm từ tuyến tính xuống logarit — nhờ chia bài theo hình dạng mountain và áp dụng Binary Search đúng đoạn đơn điệu. Đây là bài điển hình cho pattern "decompose theo shape rồi search từng phase".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là 3 vòng lặp thu hẹp khoảng tìm kiếm liên tiếp, và ta cần chứng minh: (a) peak tìm được đúng, (b) phase 2/3 không bỏ sót target, (c) min index được trả về khi giá trị trùng 2 bên.</p>
+  <p><strong>Chứng minh Phase 1 (tìm peak):</strong></p>
+  <p><strong>Invariant P:</strong> tại đầu mỗi vòng while (khi lo &lt; hi), <em>peak (index phần tử lớn nhất) nằm trong khoảng [lo, hi]</em>.</p>
+  <ul>
+    <li><em>Khởi tạo:</em> lo=0, hi=n−1. Mountain array có peak ∈ [0, n−1] → P đúng.</li>
+    <li><em>Bảo toàn:</em> giả sử P đúng, mid = lo + (hi−lo)/2 &lt; hi (vì lo &lt; hi). So sánh get(mid) vs get(mid+1):
+      <ul>
+        <li>Nếu get(mid) &lt; get(mid+1): mid đang ở sườn tăng nghiêm ngặt → phần tử lớn nhất KHÔNG thể ở [lo..mid] (vì get(mid+1) &gt; get(mid) và mọi phần tử trước mid còn nhỏ hơn get(mid) theo tính chất tăng trên sườn này — kỹ thuật hơn: peak không thể ≤ mid vì nếu peak ≤ mid thì sườn sau peak phải bắt đầu trước hoặc tại mid, mâu thuẫn với get(mid) &lt; get(mid+1) nghĩa là mid vẫn đang tăng). Đặt lo = mid+1 → peak ∈ [mid+1, hi] ⊆ [lo, hi]. P giữ.</li>
+        <li>Nếu get(mid) ≥ get(mid+1): mid ở sườn giảm hoặc chính là peak → peak ∈ [lo, mid]. Đặt hi = mid → P giữ.</li>
+      </ul>
+    </li>
+    <li><em>Kết luận:</em> vòng dừng khi lo == hi; theo P, peak = lo. □ (Phase 1)</li>
+  </ul>
+  <p><strong>Chứng minh Phase 2 (search đoạn tăng [0..peak]):</strong></p>
+  <p><strong>Invariant L:</strong> nếu target tồn tại trong arr[0..peak] thì <em>chỉ số của target nằm trong [lo, hi]</em> (khi lo ≤ hi).</p>
+  <ul>
+    <li><em>Khởi tạo:</em> lo=0, hi=peak — nếu target ở đoạn này thì index ∈ [0, peak]. L đúng.</li>
+    <li><em>Bảo toàn:</em> arr[0..peak] tăng nghiêm ngặt. Với mid ∈ [lo, hi]:
+      <ul>
+        <li>get(mid) == target → return mid. Đúng vì mid ∈ [lo, hi] ⊆ [0, peak]. (Và đây là min index khi giá trị trùng 2 bên, vì ta search bên trái trước.)</li>
+        <li>get(mid) &lt; target: do tăng, mọi index ≤ mid có giá trị ≤ get(mid) &lt; target → target (nếu có) phải ở [mid+1, hi]. Đặt lo=mid+1 → L giữ.</li>
+        <li>get(mid) &gt; target: tương tự mọi index ≥ mid có giá trị ≥ get(mid) &gt; target → target (nếu có) ở [lo, mid−1]. Đặt hi=mid−1 → L giữ.</li>
+      </ul>
+    </li>
+    <li><em>Kết luận:</em> khi lo &gt; hi mà chưa return: theo L, target không tồn tại trong [0..peak] (nếu tồn tại thì khoảng sẽ không rỗng). □ (Phase 2)</li>
+  </ul>
+  <p><strong>Chứng minh Phase 3 (search đoạn giảm [peak+1, n−1]):</strong></p>
+  <p><strong>Invariant R:</strong> nếu target tồn tại trong arr[peak+1..n−1] thì <em>chỉ số của target nằm trong [lo, hi]</em>.</p>
+  <ul>
+    <li><em>Khởi tạo:</em> lo=peak+1, hi=n−1. R đúng tương tự.</li>
+    <li><em>Bảo toàn:</em> arr[peak+1..n−1] giảm nghiêm ngặt. Với mid:
+      <ul>
+        <li>get(mid) == target → return mid. Đúng. (Chỉ chạy khi phase 2 miss — theo L, target không có ở [0..peak] — nên mọi index của target (nếu có) ở đoạn phải; nếu giá trị trùng 2 bên thì phase 2 đã bắt mất index trái rồi, giờ trả index phải là chính xác vì min index đã miss.)</li>
+        <li>get(mid) &gt; target: đoạn giảm, index &gt; mid có giá trị &lt; get(mid); target (nếu có) cần giá trị = target &lt; get(mid) → nằm ở [mid+1, hi]. Đặt lo=mid+1.</li>
+        <li>get(mid) &lt; target: mọi index &lt; mid (trong đoạn) có giá trị &gt; get(mid); target (nếu có) lớn hơn → nằm ở [lo, mid−1]. Đặt hi=mid−1.</li>
+      </ul>
+    </li>
+    <li><em>Kết luận:</em> lo &gt; hi mà chưa return → target không có ở đoạn phải. Theo L và R, target không tồn tại → return −1 đúng. □</li>
+  </ul>
+  <p><strong>Min index (kết hợp):</strong> nếu target xuất hiện cả 2 bên, phase 2 chạy trước và return index bên trái (nhỏ hơn mọi index bên phải). Phase 3 chỉ chạy khi phase 2 chắc chắn miss → chỉ trả index bên phải khi target KHÔNG có bên trái → index trả về luôn là min. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quét tuyến tính bằng get(0)..get(n−1) và tưởng qua được:</strong> đúng logic nhưng n=10<sup>4</sup> ≫ giới hạn ~100 lần get → fail test. Bài này "đúng nhưng vẫn sai" vì ràng buộc số lần truy cập, không phải vì algorithm sai. Phải tối ưu xuống O(log n) lần get.</li>
+    <li><strong>Sai điều kiện phase 1: dùng while (lo &lt; hi) nhưng gán hi = mid − 1:</strong> với [1,2,3,4,5,3,1], nếu get(mid) ≥ get(mid+1) mà đặt hi=mid−1 thì có thể bỏ qua peak khi peak == mid. Đúng là hi = mid (giữ mid lại làm ứng viên peak). Tương tự, khi tăng thì lo = mid+1 (loại mid vì peak &gt; mid).</li>
+    <li><strong>Quên peak+1 khi search đoạn phải hoặc dùng hi = peak cho cả 2 phase:</strong> phase 3 phải là [peak+1, n−1]. Nếu đặt [peak, n−1] thì phase 3 tìm lại peak (thừa — peak đã checked ở phase 2), và nếu đặt [peak, n−1] với target khác thì vẫn đúng nhưng phung phí; nghiêm trọng hơn là đặt [peak+1, peak] sai khi peak = n−1 → range rỗng, while không chạy, OK thực ra — nhưng đặt sai [0, peak] cho phase 3 thì hoàn toàn sai. Luôn tách rõ 2 range.</li>
+    <li><strong>Không đảo chiều so sánh khi search đoạn giảm:</strong> dùng y hệt template Binary Search tăng (val &lt; target → lo=mid+1) cho đoạn [peak+1..n−1] đang GIẢM → kết luận sai hướng, bỏ sót target. Với arr=[1,3,5,4,2], target=4: mid ở đoạn phải, val=2 (nếu mid trúng 2) &lt; 4 → nhầm tưởng đi phải nhưng giá trị đang giảm, 4 nằm bên trái. Phải nhớ: mảng giảm → val &gt; target thì đi phải (tìm giá trị nhỏ hơn), val &lt; target thì đi trái.</li>
+    <li><strong>Trả index lớn hơn khi giá trị trùng 2 bên:</strong> search đoạn phải trước (hoặc search cả 2 rồi lấy index lớn) → với [1,2,3,2,1], target=2 trả 3 thay vì 1. Đề bài yêu cầu min index. Giải pháp: search đoạn tăng TRƯỚC, return ngay khi thấy.</li>
+    <li><strong>Phase 1 dùng get(mid) &lt;= get(mid+1) với == :</strong> thực tế mountain array tăng nghiêm ngặt nên get(mid) == get(mid+1) không xảy ra — nhưng nếu code so sánh với &lt; thì nhánh else bắt get(mid) ≥ get(mid+1), vẫn đúng. Vấn đề thực sự là viết &lt; thay vì so sánh đúng cặp (mid, mid+1) — ví dụ nhầm get(mid) vs get(mid−1) gây sai ranh giới khi mid = lo.</li>
+    <li><strong>Quên mid+1 có thể vượt hi:</strong> trong phase 1, điều kiện while (lo &lt; hi) đảm bảo mid &lt; hi nên mid+1 ≤ hi — an toàn. Nhưng nếu viết while (lo &lt;= hi) cho phase 1 thì mid có thể == hi → get(mid+1) ArrayIndexOutOfBounds. Phải giữ while (lo &lt; hi) cho peak finding.</li>
+    <li><strong>Không tính số lần get và vượt ngân sách dù O(log n) với hằng số lớn:</strong> viết đệ quy 2 nhánh mỗi vòng gọi get nhiều lần, hoặc 4 phase thừa → có thể vượt 100. Đo đếm: phase 1 ~2·log n, phase 2 ~log n, phase 3 ~log n ≈ 4·14 = 56. Giữ hằng số nhỏ, không gọi get thừa trong điều kiện.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (target bên trái đỉnh)</td><td>arr=[1,2,3,4,5,3,1], target=3</td><td>2</td><td>đề bài kinh điển; trùng 2 bên nhưng phase 2 bắt trước</td></tr>
+    <tr><td>Không tồn tại</td><td>arr=[0,1,2,4,2,1], target=3</td><td>−1</td><td>cả 2 phase miss</td></tr>
+    <tr><td>target = đỉnh</td><td>arr=[1,2,3,4,3,2,1], target=4</td><td>3</td><td>đỉnh nằm trong range phase 2</td></tr>
+    <tr><td>Trùng 2 bên → min index</td><td>arr=[1,2,3,2,1], target=2</td><td>1</td><td>không trả 3</td></tr>
+    <tr><td>Single-ish (n=3, min index)</td><td>arr=[1,3,1], target=1</td><td>0</td><td>n nhỏ nhất; 1 ở index 0 và 2 → trả 0</td></tr>
+    <tr><td>n=3, target = peak</td><td>arr=[1,3,1], target=3</td><td>1</td><td>đỉnh duy nhất</td></tr>
+    <tr><td>Target chỉ bên phải</td><td>arr=[1,3,5,4,2], target=4</td><td>3</td><td>phase 2 miss, phase 3 tìm thấy</td></tr>
+    <tr><td>Target = đầu mảng</td><td>arr=[1,2,3,4,3,2,1], target=1</td><td>0</td><td>min index bên trái, không trả 6</td></tr>
+    <tr><td>Target = cuối mảng</td><td>arr=[1,3,5,4,2], target=2</td><td>4</td><td>phase 2 miss, phase 3 trả index cuối</td></tr>
+    <tr><td>Không tồn tại, target &gt; mọi giá trị</td><td>arr=[1,2,3,2,1], target=99</td><td>−1</td><td>out of range</td></tr>
+    <tr><td>Không tồn tại, target &lt; mọi giá trị</td><td>arr=[5,6,7,6,5], target=0</td><td>−1</td><td>out of range</td></tr>
+    <tr><td>Large input</td><td>n=10 000, peak ở giữa, target tồn tại</td><td>index đúng</td><td>kiểm tra không vượt ~100 lần get, đúng O(log n)</td></tr>
+  </table>
+  <p>Harness Java dưới đây ghép với <code>class Solution</code> optimized (extract_java tự nối), chạy thật bằng <code>javac --release 17</code> + <code>java</code>, in "ALL TESTS PASSED" khi mọi assert đúng. Harness tự định nghĩa <code>TestMountain</code> implements <code>MountainArray</code> để mô phỏng API.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Triển khai MountainArray để test — mô phỏng API của LeetCode
+        // (class cục bộ trong main để extract_java nhận đúng class chứa main)
+        class TestMountain implements MountainArray {
+            private final int[] data;
+            TestMountain(int[] data) { this.data = data; }
+            public int get(int index) { return data[index]; }
+            public int length() { return data.length; }
+        }
+        Solution s = new Solution();
+
+        // Normal: target bên trái đỉnh, trùng 2 bên → min index
+        check(s.findInMountainArray(3, new TestMountain(new int[]{1, 2, 3, 4, 5, 3, 1})), 2, "classic-left");
+        // Không tồn tại
+        check(s.findInMountainArray(3, new TestMountain(new int[]{0, 1, 2, 4, 2, 1})), -1, "missing");
+        // target = đỉnh
+        check(s.findInMountainArray(4, new TestMountain(new int[]{1, 2, 3, 4, 3, 2, 1})), 3, "peak-target");
+        // Trùng 2 bên → min index = 1 (không phải 3)
+        check(s.findInMountainArray(2, new TestMountain(new int[]{1, 2, 3, 2, 1})), 1, "min-index-mirror");
+        // n = 3, target = 1 ở cả 2 bên → 0
+        check(s.findInMountainArray(1, new TestMountain(new int[]{1, 3, 1})), 0, "n3-mirror");
+        // n = 3, target = peak
+        check(s.findInMountainArray(3, new TestMountain(new int[]{1, 3, 1})), 1, "n3-peak");
+        // Target chỉ bên phải
+        check(s.findInMountainArray(4, new TestMountain(new int[]{1, 3, 5, 4, 2})), 3, "right-only");
+        // Target = đầu mảng (không trả index cuối)
+        check(s.findInMountainArray(1, new TestMountain(new int[]{1, 2, 3, 4, 3, 2, 1})), 0, "head");
+        // Target lớn hơn mọi giá trị
+        check(s.findInMountainArray(99, new TestMountain(new int[]{1, 2, 3, 2, 1})), -1, "too-big");
+        // Target nhỏ hơn mọi giá trị
+        check(s.findInMountainArray(0, new TestMountain(new int[]{5, 6, 7, 6, 5})), -1, "too-small");
+        // Mountain lệch (peak gần biên phải): [1,2,4,3]
+        check(s.findInMountainArray(3, new TestMountain(new int[]{1, 2, 4, 3})), 3, "peak-near-right");
+        check(s.findInMountainArray(2, new TestMountain(new int[]{1, 2, 4, 3})), 1, "left-of-peak-near-right");
+        // Large: n = 10000, peak = 5000, giá trị 0..4999 rồi 5000..0 (đơn giản hóa: i cho i&lt;peak, 2*peak-i cho i≥peak)
+        int n = 10000;
+        int peakVal = 5000;
+        int[] big = new int[n];
+        for (int i = 0; i &lt; n; i++) {
+            big[i] = (i &lt;= peakVal) ? i : (2 * peakVal - i);
+        }
+        // peak = 5000, giá trị = 5000. target = 4999 xuất hiện ở index 4999 (trái) và 5001 (phải) → min = 4999
+        check(s.findInMountainArray(4999, new TestMountain(big)), 4999, "large-mirror");
+        // target = 0 ở index 0 (đầu)
+        check(s.findInMountainArray(0, new TestMountain(big)), 0, "large-head");
+        // target không tồn tại (giá trị lẻ không xuất hiện? 0..5000 đều có — dùng 10001)
+        check(s.findInMountainArray(10001, new TestMountain(big)), -1, "large-miss");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if mountain array có thể bằng nhau ở 2 bên nhưng đề bài yêu cầu TẤT CẢ index (không chỉ min)?</strong> — Hướng suy luận: sau khi tìm thấy một index, làm sao tìm tiếp index bên kia? Liệu có thể mở rộng phase 2/3 thành search tất cả occurrence? Mountain shape cho phép tối đa 2 occurrence (mỗi bên 1) — suy nghĩ về cách tìm occurrence thứ 2 có cần Binary Search thêm không, hay chỉ cần linear quét đoạn nhỏ?</li>
+    <li><strong>What nếu ta không được gọi get(mid+1) (chỉ get một index mỗi phép so sánh)?</strong> — Hướng: phase 1 hiện dùng 2 get mỗi vòng. Có cách nào chỉ dùng 1 get mỗi vòng để tìm peak không? (Gợi ý: so sánh get(mid) với get(mid−1) hoặc với get(lo)/get(hi) — đánh đổi số vòng vs số get mỗi vòng.)</li>
+    <li><strong>What nếu mảng có nhiều đỉnh (multi-peak / "W shape") thay vì 1 peak?</strong> — Hướng: Binary Search tìm peak đơn lẻ còn hoạt động không? Cần đổi strategy nào? (Đây là bài harder — suy nghĩ về local max finding trong mảng không đơn điệu.)</li>
+    <li><strong>What nếu ngân sách get chỉ còn O(1), không phải O(log n)?</strong> — Liệu có cách nào tìm target với constant lần get? (Gợi ý: chắc chắn không — lower bound Ω(log n) cho search trong khoảng n phần tử với mô hình so sánh. Chứng minh bằng decision tree.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mountain array có cấu trúc gì? Áp dụng Binary Search như thế nào?</div>
+    <div class="fc-back">Tăng nghiêm ngặt tới 1 peak rồi giảm nghiêm ngặt. Toàn mảng KHÔNG đơn điệu → không binary search trực tiếp. Chia 3 phase: (1) tìm peak O(log n), (2) search đoạn tăng [0..peak], (3) search đoạn giảm [peak+1..n−1].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao tìm peak bằng Binary Search? Điều kiện so sánh?</div>
+    <div class="fc-back">while (lo &lt; hi): mid = lo+(hi−lo)/2; nếu get(mid) &lt; get(mid+1) thì đang tăng → lo=mid+1; else hi=mid. Dừng khi lo==hi → peak. Giống bài 66 Find Minimum in Rotated, chỉ đảo dấu so sánh.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải search đoạn tăng trước, rồi mới đoạn giảm? Và so sánh đoạn giảm khác gì?</div>
+    <div class="fc-back">Search trái trước → trả min index khi giá trị trùng 2 bên (mọi index trái &lt; index phải). Đoạn giảm: đảo chiều — get(mid) &gt; target thì đi phải (giá trị đang giảm về target), get(mid) &lt; target thì đi trái.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity Time/Space optimized? Vì sao O(log n) là lower bound?</div>
+    <div class="fc-back">Time O(log n) lần get (3 phase × log n, hằng số ~4). Space O(1) auxiliary. Lower bound: mỗi get trả 1 giá trị; decision tree binary trên n phần tử cần ≥ ⌈log₂ n⌉ tầng để phân biệt n vị trí.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất với phase 1 peak finding?</div>
+    <div class="fc-back">Dùng while (lo &lt;= hi) gây get(mid+1) vượt hi khi mid==hi; hoặc gán hi = mid−1 khi sườn giảm (bỏ mất peak==mid); hoặc quên peak+1 khi set range phase 3.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. arr = [1,2,3,4,5,3,1], target = 3. Sau phase 1, peak = bao nhiêu? Và phase 2 tìm thấy target ở index nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">peak=5, phase 2 không thấy (3 chỉ ở index 5)</button>
+    <button type="button" class="quiz-option" data-opt="B">peak=4, phase 2 thấy ở index 2</button>
+    <button type="button" class="quiz-option" data-opt="C">peak=3, phase 2 thấy ở index 4</button>
+    <button type="button" class="quiz-option" data-opt="D">peak=6, phase 2 không thấy</button>
+    <div class="quiz-explain">Phase 1: get(mid) &lt; get(mid+1) → đi phải, kết thúc lo=hi=4 (giá trị 5). Phase 2 search [0..4] = [1,2,3,4,5] tăng: mid=2, get(2)=3==target → return 2. A sai vì 3 ở cả index 2 và 5, nhưng phase 2 bắt index 2 trước; C sai vì peak là index 4 không phải 3; D sai vì peak không thể n−1 với mountain đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với arr=[1,2,3,2,1], target=2 (xuất hiện ở index 1 và 3), thuật toán optimized trả về gì và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">3 — vì phase 3 search đoạn phải trước</button>
+    <button type="button" class="quiz-option" data-opt="B">1 hoặc 3 tùy implementation — cả 2 đều đúng theo đề</button>
+    <button type="button" class="quiz-option" data-opt="C">1 — vì phase 2 (đoạn tăng) search trước và return ngay khi thấy</button>
+    <button type="button" class="quiz-option" data-opt="D">−1 — vì giá trị xuất hiện 2 lần nên thuật toán không chắc chắn</button>
+    <div class="quiz-explain">Đề bài yêu cầu MIN index. Phase 2 search [0..peak] trước: mid=1, get(1)=2==target → return 1, chưa chạy phase 3. A sai vì phase 3 chỉ chạy khi phase 2 miss; B sai vì đề bài yêu cầu đúng 1 đáp án (min); D sai vì mountain array cho phép giá trị trùng 2 bên, thuật toán vẫn xử lý được.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đoạn phải [peak+1..n−1] đang GIẢM. Khi get(mid) &gt; target, nên làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">lo = mid + 1 — vì mảng giảm, target (nếu có) nằm phía giá trị nhỏ hơn (bên phải)</button>
+    <button type="button" class="quiz-option" data-opt="B">hi = mid − 1 — dùng template Binary Search tăng y hệt</button>
+    <button type="button" class="quiz-option" data-opt="C">return mid — vì get(mid) gần target nhất</button>
+    <button type="button" class="quiz-option" data-opt="D">đảo ngược mảng rồi binary search bình thường</button>
+    <div class="quiz-explain">Mảng giảm: index lớn hơn → giá trị nhỏ hơn. get(mid) &gt; target nghĩa là target (nếu có) cần giá trị nhỏ hơn nữa → đi phải (lo=mid+1). B sai vì dùng nhầm template mảng tăng; C sai vì chưa chắc == target; D sai vì đảo mảng sẽ vi phạm giới hạn get (phải quét để đảo, tốn O(n)).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Vì sao phase 1 phải dùng while (lo &lt; hi) thay vì while (lo &lt;= hi)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì peak luôn nằm ở biên nên không cần lo==hi</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì while (lo &lt;= hi) sẽ không bao giờ dừng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì ta cần chính xác n−1 vòng lặp</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì với lo==hi, mid=hi sẽ làm get(mid+1) vượt ra ngoài mảng</button>
+    <div class="quiz-explain">Phase 1 so sánh get(mid) với get(mid+1). Nếu while (lo &lt;= hi), khi lo==hi thì mid=hi → mid+1 = hi+1 có thể = n → ArrayIndexOutOfBounds. Với while (lo &lt; hi), điều kiện lo &lt; hi đảm bảo mid &lt; hi nên mid+1 ≤ hi &lt; n — an toàn. A/B/C sai: peak có thể ở giữa, vòng lặp vẫn dừng bình thường với cả hai điều kiện (nếu viết cẩn thận), và số vòng là O(log n) không phải cố định n−1.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Số lần gọi get() của optimized với n=10<sup>4</sup> xấp xỉ bao nhiêu? Vì sao brute fail?</p>
+    <button type="button" class="quiz-option" data-opt="A">~10 000 lần — cả hai đều O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">~56 lần (≈4·log₂n) — brute cần 10 000 ≫ giới hạn ~100</button>
+    <button type="button" class="quiz-option" data-opt="C">~3 lần — chỉ 1 get mỗi phase</button>
+    <button type="button" class="quiz-option" data-opt="D">~100 lần — đúng bằng giới hạn, cả hai đều qua</button>
+    <div class="quiz-explain">Phase 1: ~2·log₂(10⁴)≈28 lần get (2 mỗi vòng); phase 2: ~14; phase 3: ~14 → tổng ~56 ≤ 100. Brute: 10 000 lần get ≫ 100 → fail. A sai vì optimized là O(log n); C sai vì mỗi phase cần nhiều hơn 1 get; D sai vì brute không bao giờ chỉ dùng 100 lần với n=10⁴.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

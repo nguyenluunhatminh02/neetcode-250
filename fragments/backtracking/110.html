@@ -1,0 +1,422 @@
+<article class="lesson" id="lesson-110"
+  data-global-index="110"
+  data-topic-slug="backtracking"
+  data-index-in-topic="1"
+  data-difficulty="Easy"
+  data-leetcode="1863"
+  data-pattern="Backtracking"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Recursion; Bitwise XOR"
+  data-skills="Backtracking; Subset enumeration; XOR tích lũy; State propagation (i, cur)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/sum-of-all-subsets-xor-totals/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">110. Sum of All Subsets XOR Total</h2>
+  <p class="lesson-summary">Tính tổng của XOR mọi subset của mảng — bài mở đầu topic Backtracking: từ cách liệt kê "đúng một lần" đến cây DFS mang theo XOR tích lũy.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Sum of All Subsets XOR Total</td></tr>
+    <tr><td>LeetCode</td><td>#1863</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking (subset enumeration)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/sum-of-all-subsets-xor-totals/">leetcode.com/problems/sum-of-all-subsets-xor-totals</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Bitwise XOR</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; Subset enumeration; XOR tích lũy; State propagation (i, cur)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng nums gồm các số nguyên không âm, xét mọi subset của nums (kể cả tập rỗng), tính XOR của từng subset rồi cộng tất cả các XOR đó lại — trả về tổng.</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ n ≤ 12, 1 ≤ nums[i] ≤ 20). <strong>Output:</strong> <code>int</code> — tổng XOR của mọi subset. <strong>Constraints:</strong> n tối đa 12 nên số subset tối đa 2<sup>12</sup> = 4096.</p>
+    <textarea class="code-editor" spellcheck="false" rows="9">// Viết lời giải của bạn tại đây
+class Solution {
+    public int subsetXORSum(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,3]</td><td>6</td></tr>
+      <tr><td>normal</td><td>[5,1,6]</td><td>28</td></tr>
+      <tr><td>single</td><td>[7]</td><td>7</td></tr>
+      <tr><td>duplicates</td><td>[2,2]</td><td>4</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với một mảng gồm n số nguyên không âm, hãy xét <strong>tất cả các subset</strong> của mảng — mỗi phần tử có hai lựa chọn "có mặt" hoặc "không có mặt", nên tổng cộng có 2<sup>n</sup> subset (kể cả tập rỗng). Với mỗi subset, tính <strong>XOR</strong> của các phần tử trong nó (tập rỗng có XOR bằng 0). Cuối cùng, <strong>cộng dồn</strong> tất cả các XOR đó thành một con số duy nhất và trả về.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>nums</code> không rỗng (1 ≤ n ≤ 12), mỗi phần tử trong [1, 20].</li>
+    <li><strong>Output:</strong> một <code>int</code> — tổng của 2<sup>n</sup> giá trị XOR; không sửa mảng gốc.</li>
+    <li><strong>Constraints:</strong> n ≤ 12 nghĩa là tối đa 4096 subset — vừa sức duyệt hết (O(2<sup>n</sup>)), nhưng O(n·2<sup>n</sup>) với hằng số lớn vẫn nên tránh.</li>
+    <li><strong>Edge cases:</strong> n = 1 (subset rỗng + subset 1 phần tử); toàn phần tử giống nhau (subset khác vị trí vẫn là subset khác nhau — XOR của subset có 2 phần tử bằng nhau = 0); phần tử bằng 20 (giá trị lớn nhất theo constraints).</li>
+    <li><strong>Điều khiến bài khó:</strong> "mọi subset" nghe như phải <em>lập danh sách</em> 2<sup>n</sup> mảng con rồi tính từng cái — đó chính là bẫy làm code chậm và dài; cái khó là nhận ra mình chỉ cần <em>tổng</em>, không cần <em>giữ lại</em> subset nào.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,3]. Các subset: {} → XOR 0; {1} → 1; {3} → 3; {1,3} → 1^3 = 2. Tổng = 0 + 1 + 3 + 2 = <strong>6</strong> ✓</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với n phần tử, mỗi phần tử có mấy lựa chọn khi xây một subset — và điều đó nói gì về số lượng subset?</strong> (Trả lời nhanh: 2 lựa chọn × n phần tử → 2<sup>n</sup> subset; với n = 12 thì 4096 — duyệt hết được.)</li>
+    <li><strong>Đề bài hỏi "tổng các XOR" — bạn có thật sự cần GIỮ LẠI từng subset để cộng dồn, hay chỉ cần một con số tích lũy?</strong></li>
+    <li><strong>Nếu đã biết XOR của "phần đã chọn" đến thời điểm i, khi quyết định chọn thêm nums[i] thì XOR mới là bao nhiêu — và tốn bao nhiêu thời gian?</strong></li>
+    <li><strong>Hai subset "cha" và "con" trong cây quyết định (khác nhau đúng một phần tử) có liên hệ XOR thế nào — bạn có thể tận dụng để khỏi tính lại từ đầu không?</strong></li>
+    <li><strong>Trạng thái nào bạn phải mang theo khi đi đệ quy, để tại bất kỳ thời điểm nào cũng biết đúng "mình đang ở đâu và đã chọn gì"?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài dùng từ "mọi subset" / "every subset" / "tổng trên tập con" → đây là bài <em>enumerate subsets</em> — pattern kinh điển của Backtracking: mỗi phần tử một nhánh "chọn / không chọn", duyệt hết cây quyết định độ sâu n. XOR ở đây chỉ là phép toán trên từng leaf — chìa khóa là <strong>không tính lại từ đầu ở mỗi leaf</strong>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy hình dung cây quyết định: ở độ sâu i, bạn đối mặt với nums[i] và có đúng 2 nhánh — "bỏ qua nums[i]" hoặc "chọn nums[i]". Mỗi đường từ gốc đến lá là một subset. Bài này không yêu cầu in ra các subset, chỉ cần một con số cuối cùng.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">XOR có hai tính chất bạn cần: (1) x ^ x = 0, x ^ 0 = x; (2) thêm phần tử vào subset là <code>cur ^ nums[i]</code> — O(1), không phải quét lại. Vậy khi đi xuống một nhánh, bạn chỉ cần cập nhật biến <code>cur</code> thay vì xây lại subset từ đầu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Viết hàm <code>dfs(i, cur)</code>: i là chỉ số đang xét, cur là XOR tích lũy của các phần tử đã chọn. Khi i chạm nums.length thì subset đã hoàn chỉnh — cộng <code>cur</code> vào tổng. Trước đó, gọi đệ quy cả hai nhánh: <code>dfs(i+1, cur)</code> (bỏ qua) và <code>dfs(i+1, cur ^ nums[i])</code> (chọn). State được truyền bằng giá trị nên "un-choose" tự động sạch sẽ.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất theo đúng nghĩa đen của đề — <em>lập danh sách mọi subset, rồi tính XOR từng cái bằng cách quét các phần tử của subset đó, rồi cộng lại</em>. Đây là "dịch một lời một" từ đề bài sang code: không cần thông minh, chỉ cần đúng.</p>
+  <p><strong>Các bước:</strong> (1) bắt đầu với danh sách chứa đúng một subset rỗng; (2) với mỗi phần tử x của nums, nhân đôi danh sách — mỗi subset cũ tạo ra hai subset mới: giữ nguyên và thêm x vào (bản sao); (3) giờ danh sách có 2<sup>n</sup> subset; (4) với mỗi subset, quét nó để tính XOR; (5) cộng dồn vào tổng.</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  subsets = [[]]                     // danh sách subset, khởi tạo bằng tập rỗng
+  for x in nums:                     // mỗi phần tử nhân đôi số subset
+    for each s in subsets (bản chụp):
+      subsets.add(s + [x])           // thêm x vào bản sao của s
+  total = 0
+  for s in subsets:                  // với MỖI subset...
+    xor = 0
+    for v in s:                      // ...quét lại từ đầu
+      xor = xor ^ v
+    total = total + xor
+  return total</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public int subsetXORSum(int[] nums) {
+        // Brute force: sinh mọi subset rồi quét tính XOR từng cái
+        List&lt;List&lt;Integer&gt;&gt; subsets = new ArrayList&lt;&gt;();
+        subsets.add(new ArrayList&lt;&gt;());            // subset rỗng
+        for (int x : nums) {
+            int sizeNow = subsets.size();           // chụp kích thước TRƯỚC khi thêm mới
+            for (int i = 0; i &lt; sizeNow; i++) {
+                List&lt;Integer&gt; copy = new ArrayList&lt;&gt;(subsets.get(i));
+                copy.add(x);                        // subset mới = bản sao cũ + x
+                subsets.add(copy);
+            }
+        }
+        int total = 0;
+        for (List&lt;Integer&gt; s : subsets) {
+            int xor = 0;
+            for (int v : s) {
+                xor ^= v;                           // quét lại subset từ đầu mỗi lần
+            }
+            total += xor;
+        }
+        return total;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3]: subsets bắt đầu [[]]; x=1 → [[],[1]]; x=3 → [[],[1],[3],[1,3]]. XOR từng cái: 0, 1, 3, 1^3=2 → total = 0+1+3+2 = <strong>6</strong> ✓</p>
+  <p><strong>Time Complexity:</strong> O(n·2<sup>n</sup>) — có 2<sup>n</sup> subset, mỗi subset quét tối đa n phần tử để tính XOR (tổng kích thước mọi subset = n·2<sup>n−1</sup>). <strong>Space:</strong> O(n·2<sup>n</sup>) — lưu cả 2<sup>n</sup> subset, mỗi cái tối đa n phần tử.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ chứng minh đúng — code gần như dịch nguyên đề bài. <strong>Nhược điểm:</strong> (1) tốn bộ nhớ khủng khiếp vì giữ mọi subset dù đề bài chỉ cần <em>tổng</em>; (2) XOR bị tính lại từ đầu cho mỗi subset, trong khi các subset chia sẻ phần lớn phần tử với nhau — công sức bị lặp vô ích.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> quan sát lại hai vòng lặp cuối của brute — bạn <em>lưu</em> 2<sup>n</sup> subset (space O(n·2<sup>n</sup>)) rồi <em>quét lại</em> từng cái để tính XOR (thêm O(n) mỗi cái). Nhưng đề bài chỉ hỏi một con số: <strong>tổng</strong>. Không ai đọc danh sách subset của bạn — lưu chúng là lãng phí vô điều kiện.</p>
+  <p><strong>Phép tính lặp:</strong> tính XOR của mỗi subset bằng cách quét từ đầu là thừa. XOR có tính chất "cập nhật tại chỗ": nếu đã biết XOR của một subset cha, thì XOR của subset con (cha thêm đúng một phần tử x) chỉ là <code>cha ^ x</code> — O(1). Và vì x ^ x = 0, bạn cũng có thể "gỡ" phần tử ra bằng đúng phép ^ đó nếu cần hoàn tác. Brute đang vứt bỏ liên hệ cha–con này đi bằng cách lưu mảng rời rạc rồi tính lại.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li><strong>Bỏ lưu trữ:</strong> vì chỉ cần tổng, ta duyệt subset "trên đường đi" rồi cộng dồn ngay — không bao giờ phải giữ danh sách. Space rớt từ O(n·2<sup>n</sup>) xuống O(n) (độ sâu recursion).</li>
+    <li><strong>Thay "xây subset rồi quét" bằng "mang XOR theo":</strong> mỗi khi chọn nums[i], cập nhật <code>cur = cur ^ nums[i]</code> — O(1) thay vì O(k) với k = kích thước subset. Time phần XOR rớt từ O(n·2<sup>n</sup>) xuống O(2<sup>n</sup>).</li>
+    <li><strong>Tổ chức lại thành cây quyết định có state:</strong> hàm <code>dfs(i, cur)</code> — tại chỉ số i, ta biết chính xác "đã xét xong 0..i-1 và XOR của phần đã chọn là cur". Đây chính là <strong>state propagation</strong> của Backtracking: trạng thái đủ để tiếp tục, không cần lịch sử đầy đủ.</li>
+    <li><strong>Hai nhánh tại mỗi nút:</strong> bỏ qua nums[i] → <code>dfs(i+1, cur)</code>; chọn nums[i] → <code>dfs(i+1, cur ^ nums[i])</code>. State được <em>truyền bằng giá trị</em> nên nhánh thứ hai không làm bẩn nhánh thứ nhất — "un-choose" tự động, không cần code hoàn tác tường minh.</li>
+    <li><strong>Lá cây:</strong> khi i = n, <code>cur</code> chính là XOR của đúng một subset — cộng <code>cur</code> vào tổng và quay về.</li>
+  </ol>
+  <p><strong>Invariant (dẫn chứng cho bước 4):</strong> tại thời điểm gọi <code>dfs(i, cur)</code>, <code>cur</code> bằng đúng XOR của các phần tử được chọn trong nums[0..i−1] trên đường đi hiện tại — không hơn, không kém. Mọi subset của nums[0..i−1] xuất hiện đúng một lần qua các lời gọi, nên việc cộng <code>cur</code> ở lá sẽ đếm đúng 2<sup>n</sup> giá trị XOR một lần mỗi cái.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duyệt cây quyết định take/skip bằng DFS, mang theo <code>cur</code> — XOR tích lũy của phần đã chọn — cập nhật O(1) mỗi khi chọn một phần tử; tại lá (i = n) cộng <code>cur</code> vào tổng. Không lưu subset nào.</p>
+  <p><strong>Key Observation:</strong> XOR của subset con = XOR của subset cha ^ phần tử mới (vì a ^ b ^ b = a, phép XOR "vừa thêm vừa gỡ" đều là ^). Nhờ đó state tối thiểu chỉ gồm 2 biến: chỉ số <code>i</code> và XOR tích lũy <code>cur</code> — đủ để biết mình đang ở đâu trong cây mà không cần nhớ đường đi.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  return DFS(0, 0)
+
+DFS(i, cur):
+  if i == nums.length:
+    return cur                    // subset hoàn chỉnh → giá trị XOR của nó
+  skip = DFS(i + 1, cur)          // nhánh KHÔNG chọn nums[i]
+  take = DFS(i + 1, cur ^ nums[i])// nhánh CHỌN nums[i] — cập nhật O(1)
+  return skip + take              // tổng của hai cây con</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int subsetXORSum(int[] nums) {
+        return dfs(nums, 0, 0);
+    }
+
+    // Trả về TỔNG XOR của mọi subset tạo từ nums[i..n-1],
+    // với XOR tích lũy hiện tại là cur (XOR của các phần tử đã chọn trước i).
+    private int dfs(int[] nums, int i, int cur) {
+        if (i == nums.length) {
+            // Đã quyết định xong n phần tử: cur chính là XOR của subset này
+            return cur;
+        }
+        // Nhánh 1: bỏ qua nums[i] — cur giữ nguyên
+        int skip = dfs(nums, i + 1, cur);
+        // Nhánh 2: chọn nums[i] — XOR cập nhật O(1); truyền bằng giá trị
+        // nên nhánh 1 không bị ảnh hưởng (không cần "un-choose" tường minh)
+        int take = dfs(nums, i + 1, cur ^ nums[i]);
+        return skip + take;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3]: dfs(0,0) = dfs(1,0) + dfs(1,1).
+  dfs(1,0) = dfs(2,0) + dfs(2,0^3=3) = 0 + 3 = 3.
+  dfs(1,1) = dfs(2,1) + dfs(2,1^3=2) = 1 + 2 = 3.
+  Tổng = 3 + 3 = <strong>6</strong> ✓ (tương ứng 4 leaf: cur = 0, 3, 1, 2).</p>
+  <p><strong>Edge cases:</strong> n = 1 → dfs(0,0) = dfs(1,0) + dfs(1,nums[0]) = 0 + nums[0] = nums[0] ✓ (subset {} và {nums[0]}); toàn phần tử giống nhau — vẫn đúng vì subset được phân biệt theo <em>vị trí</em>, không theo giá trị; nums[i] = 20 — XOR tích lũy không bao giờ vượt 5 bit với constraints này, tổng max ≈ 40960 &lt; 2<sup>31</sup> nên <code>int</code> không tràn.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <div class="viz" data-viz="array" data-values="1,3" data-cursors="i:0" data-caption="Input nums — DFS quét theo chỉ số i, mang theo XOR tích lũy cur"></div>
+  <p>Cây quyết định cho nums = [1,3] — mỗi nút ghi (i, cur), mỗi nhánh là một quyết định take/skip, mỗi lá ghi giá trị <code>cur</code> được cộng vào tổng:</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây quyết định DFS cho nums bằng 1, 3 với các giá trị XOR tích lũy tại từng nút">
+    <!-- edges -->
+    <line x1="340" y1="46" x2="180" y2="104" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="340" y1="46" x2="500" y2="104" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="180" y1="140" x2="100" y2="198" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="180" y1="140" x2="260" y2="198" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="500" y1="140" x2="420" y2="198" stroke="#94a3b8" stroke-width="1.5"/>
+    <line x1="500" y1="140" x2="580" y2="198" stroke="#94a3b8" stroke-width="1.5"/>
+    <!-- edge labels -->
+    <text x="245" y="70" font-size="12" fill="#64748b">skip 1</text>
+    <text x="415" y="70" font-size="12" fill="#64748b">take 1</text>
+    <text x="120" y="164" font-size="12" fill="#64748b">skip 3</text>
+    <text x="215" y="164" font-size="12" fill="#64748b">take 3</text>
+    <text x="340" y="164" font-size="12" fill="#64748b">skip 3</text>
+    <text x="545" y="164" font-size="12" fill="#64748b">take 3</text>
+    <!-- root -->
+    <rect x="285" y="14" width="110" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="340" y="35" font-size="13" fill="#e2e8f0" text-anchor="middle" font-family="monospace">i=0, cur=0</text>
+    <!-- level 1 -->
+    <rect x="125" y="104" width="110" height="32" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="180" y="125" font-size="13" fill="#e2e8f0" text-anchor="middle" font-family="monospace">i=1, cur=0</text>
+    <rect x="445" y="104" width="110" height="32" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="500" y="125" font-size="13" fill="#e2e8f0" text-anchor="middle" font-family="monospace">i=1, cur=1</text>
+    <!-- leaves -->
+    <rect x="55" y="198" width="90" height="32" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="100" y="219" font-size="13" fill="#dcfce7" text-anchor="middle" font-family="monospace">i=2, cur=0</text>
+    <rect x="215" y="198" width="90" height="32" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="260" y="219" font-size="13" fill="#dcfce7" text-anchor="middle" font-family="monospace">i=2, cur=3</text>
+    <rect x="375" y="198" width="90" height="32" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="420" y="219" font-size="13" fill="#dcfce7" text-anchor="middle" font-family="monospace">i=2, cur=1</text>
+    <rect x="535" y="198" width="90" height="32" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="580" y="219" font-size="13" fill="#dcfce7" text-anchor="middle" font-family="monospace">i=2, cur=2</text>
+    <!-- contributions -->
+    <text x="100" y="255" font-size="13" fill="#4ade80" text-anchor="middle">+0</text>
+    <text x="260" y="255" font-size="13" fill="#4ade80" text-anchor="middle">+3</text>
+    <text x="420" y="255" font-size="13" fill="#4ade80" text-anchor="middle">+1</text>
+    <text x="580" y="255" font-size="13" fill="#4ade80" text-anchor="middle">+2</text>
+    <text x="340" y="288" font-size="14" fill="#f8fafc" text-anchor="middle" font-family="monospace">Tổng = 0 + 3 + 1 + 2 = 6</text>
+  </svg>
+  <p><strong>Đọc bức ảnh:</strong> 4 lá tương ứng 4 subset ({}, {3}, {1}, {1,3}) — nhưng ta không hề "lưu" danh sách subset; mỗi lá chỉ trả về một <code>cur</code> và hai nút cha cộng chúng lại. So với brute: không có List&lt;List&gt; nào được tạo, không có vòng lặp quét lại nào chạy.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(2<sup>n</sup>)</strong> — cây nhị phân đầy đủ độ sâu n có 2<sup>n+1</sup> − 1 nút; mỗi nút làm O(1) việc (hai phép ^ và hai lời gọi). So với brute O(n·2<sup>n</sup>): tiết kiệm đúng hệ số n vì không còn quét lại từng subset.</li>
+    <li><strong>Space (optimized): O(n)</strong> — chỉ gồm stack recursion (độ sâu tối đa n) + vài biến cur/i. Không có cấu trúc dữ liệu phụ nào khác; output chỉ là một <code>int</code>.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(2<sup>n</sup>) — cây quyết định luôn đầy đủ 2<sup>n</sup> lá bất kể dữ liệu, không có nhánh nào bị cắt (không có pruning khả dĩ với đề bài này).</li>
+    <li><strong>Honest caveat:</strong> O(2<sup>n</sup>) đã "đủ tốt" với n ≤ 12 (4096 lá), nhưng vẫn chưa phải tối ưu tuyệt đối — tồn tại cách O(n) nhờ đóng góp từng bit (xem Follow-up). Backtracking ở đây là bài học <em>pattern</em>, không phải đỉnh tối ưu asymptotic của bài này.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (lưu + quét lại)</th><th>Optimized (DFS tích lũy)</th></tr>
+    <tr><td>Time</td><td>O(n·2<sup>n</sup>)</td><td>O(2<sup>n</sup>)</td></tr>
+    <tr><td>Space</td><td>O(n·2<sup>n</sup>)</td><td>O(n)</td></tr>
+    <tr><td>Lưu subset?</td><td>Có — 2<sup>n</sup> mảng con</td><td>Không — chỉ tổng tích lũy</td></tr>
+    <tr><td>Tính XOR?</td><td>Quét lại từ đầu mỗi subset</td><td>Cập nhật O(1) khi chọn</td></tr>
+    <tr><td>n = 12 thực tế</td><td>≈ 4096 × ~6 phần tử ≈ 24K phép XOR + RAM cho 4096 list</td><td>≈ 8191 nút, mỗi nút 2 phép ^</td></tr>
+  </table>
+  <p>Với n = 12 cả hai đều chạy được — nhưng bạn thấy rõ hướng đi: <em>bỏ việc thừa, giữ việc cần</em> chính là toàn bộ nghệ thuật tối ưu ở bài này, và nó lặp lại trong mọi bài Backtracking khó hơn sau này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Induction (quy nạp trên độ sâu còn lại của recursion) — phù hợp vì thuật toán là đệ quy và ta cần chứng minh mỗi lời gọi trả về đúng tổng cho cây con của nó.</p>
+  <p><strong>Phải chứng minh:</strong> <code>dfs(i, cur)</code> trả về Σ XOR(T) với mọi subset T của nums[i..n−1] được "ghép nối" với XOR tích lũy cur — cụ thể là Σ (cur ⊕ xor(T)).</p>
+  <ul>
+    <li><strong>Cơ sở (i = n):</strong> không còn phần tử nào để quyết định; duy nhất subset T = ∅ có xor = 0, nên tổng cần trả = cur ⊕ 0 = cur. Code trả về <code>cur</code> ✓.</li>
+    <li><strong>Giả định quy nạp:</strong> giả sử mọi lời gọi <code>dfs(i+1, ·)</code> trả về đúng.</li>
+    <li><strong>Bước quy nạp:</code> mọi subset T của nums[i..n−1] rơi vào đúng một trong hai trường hợp: (a) i ∉ T → T cũng là subset của nums[i+1..n−1], được nhánh <code>skip</code> đếm, đóng góp cur ⊕ xor(T); (b) i ∈ T → T = {nums[i]} ∪ T′ với T′ ⊆ nums[i+1..n−1], được nhánh <code>take</code> đếm với cur′ = cur ⊕ nums[i], đóng góp cur ⊕ nums[i] ⊕ xor(T′) = cur ⊕ xor(T). Hai nhánh phân hoạch TÁCH BIỆT và BAO PHỦ toàn bộ → <code>skip + take</code> bằng đúng tổng cần chứng minh.</li>
+    <li><strong>Kết luận:</strong> lời gọi đầu <code>dfs(0, 0)</code> với cur = 0 cho Σ xor(T) với mọi T ⊆ nums — đúng yêu cầu đề bài (tập rỗng đóng góp 0, không ảnh hưởng). □</li>
+  </ul>
+  <p><strong>Liên hệ invariant ở mục E:</strong> "cur = XOR của phần đã chọn trước i" chính là điều kiện vòng lặp (loop invariant) tương đương — cơ sở và bước quy nạp duy trì đúng invariant đó tại mỗi lời gọi.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ đi một nhánh (quên skip hoặc quên take):</strong> viết mỗi <code>dfs(i+1, cur ^ nums[i])</code> mà quên <code>dfs(i+1, cur)</code> (hoặc ngược lại) → duyệt 2<sup>n−1</sup> thay vì 2<sup>n</sup> subset, kết quả bằng đúng nửa tổng. Tại sao mắc: khi tập trung vào "phép XOR mới" dễ quên nhánh "giữ nguyên" — nhưng bỏ qua cũng là một quyết định hợp lệ của subset.</li>
+    <li><strong>Dừng sai ranh giới lá:</strong> dùng <code>if (i == nums.length - 1)</code> thay vì <code>i == nums.length</code> → xử lý thiếu phần tử cuối: không bao giờ có subset chứa (hoặc không chứa) nums[n−1] theo cả hai cách. Tại sao mắc: confusion giữa "chỉ số phần tử cuối" (n−1) và "vượt quá phần tử cuối" (n) — ranh giới đệ quy kinh điển.</li>
+    <li><strong>Tính lại XOR từ đầu ở mỗi leaf:</strong> giữ cây DFS nhưng lại xây mảng path rồi quét nó để tính XOR khi đến lá → vẫn O(n·2<sup>n</sup>), mất hết ưu điểm. Tại sao mắc: chuyển từ brute sang optimized "nửa vời" — đổi cấu trúc duyệt nhưng không tận dụng tính chất cập nhật O(1) của XOR.</li>
+    <li><strong>Dùng <code>+</code> thay <code>^</code> khi tích lũy:</strong> viết <code>cur + nums[i]</code> (hoặc <code>total + cur</code> quên XOR) → kết quả sai ngay với [1,3]: 1+3=4 ≠ 1^3=2. Tại sao mắc: hai phép toán đều "gộp" hai số, nhưng XOR có luật khác cộng — bài toán yêu cầu XOR của subset rồi mới <em>cộng</em> các XOR lại; hai tầng phép toán khác nhau, dễ trộn.</li>
+    <li><strong>Quên reset state khi dùng biến thành viên:</strong> nếu viết <code>private int total;</code> mà quên <code>total = 0</code> đầu <code>subsetXORSum</code> → lần gọi thứ hai trở đi bị dính kết quả lần trước (test leak). Tại sao mắc: LeetCode mỗi test một instance mới nên có thể "vượt qua" local, nhưng khi bạn tự chạy nhiều case trong một main thì hỏng ngay.</li>
+    <li><strong>Sai signature LeetCode:</strong> đặt tên method khác <code>subsetXORSum</code> hoặc nhận tham số khác <code>int[] nums</code> → compile OK local nhưng LeetCode reject. Tại sao mắc: làm bài theo thói quen đặt tên tự chọn; luôn đối chiếu signature với đề bài trước khi submit.</li>
+    <li><strong>Phân biệt subset theo giá trị thay vì theo vị trí:</strong> với [2,2] nghĩ "hai phần tử giống nhau thì subset trùng" rồi loại bớt → sai: {nums[0]} và {nums[1]} là hai subset khác nhau dù cùng XOR. Tại sao mắc: định nghĩa tập con của mảng là theo <em>chỉ số</em>; phần tử trùng giá trị vẫn tạo subset riêng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,3]</td><td>6</td><td>đề bài cho — 0+1+3+2</td></tr>
+    <tr><td>Normal</td><td>[5,1,6]</td><td>28</td><td>đề bài cho</td></tr>
+    <tr><td>Normal</td><td>[3,4,5,6,7,8]</td><td>480</td><td>n = 6, kiểm tra quy mô trung bình</td></tr>
+    <tr><td>Single element</td><td>[7]</td><td>7</td><td>n=1: {} → 0, {7} → 7</td></tr>
+    <tr><td>Single (min value)</td><td>[1]</td><td>1</td><td>giá trị nhỏ nhất theo constraints</td></tr>
+    <tr><td>Duplicates</td><td>[2,2]</td><td>4</td><td>subset theo vị trí: 0+2+2+0</td></tr>
+    <tr><td>Duplicates</td><td>[3,3,3]</td><td>12</td><td>4 subset có XOR=3 (cỡ lẻ), 4 subset XOR=0</td></tr>
+    <tr><td>Boundary value</td><td>[20]</td><td>20</td><td>nums[i] max = 20</td></tr>
+    <tr><td>Large input</td><td>1..12 (n=12)</td><td>30720</td><td>2<sup>12</sup> = 4096 subset — tối đa theo constraints</td></tr>
+    <tr><td>Large input</td><td>12 phần tử = 20</td><td>40960</td><td>toàn giá trị max, kiểm tra không tràn int</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.subsetXORSum(new int[]{1, 3}), 6, "normal [1,3]");
+        check(s.subsetXORSum(new int[]{5, 1, 6}), 28, "normal [5,1,6]");
+        check(s.subsetXORSum(new int[]{3, 4, 5, 6, 7, 8}), 480, "normal n=6");
+        check(s.subsetXORSum(new int[]{7}), 7, "single 7");
+        check(s.subsetXORSum(new int[]{1}), 1, "single min value");
+        check(s.subsetXORSum(new int[]{2, 2}), 4, "duplicates [2,2]");
+        check(s.subsetXORSum(new int[]{3, 3, 3}), 12, "all-same [3,3,3]");
+        check(s.subsetXORSum(new int[]{20}), 20, "boundary max value");
+        int[] big = new int[12];
+        for (int i = 0; i &lt; 12; i++) big[i] = i + 1;
+        check(s.subsetXORSum(big), 30720, "large n=12 distinct");
+        int[] allMax = new int[12];
+        java.util.Arrays.fill(allMax, 20);
+        check(s.subsetXORSum(allMax), 40960, "large n=12 all-20");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Có cách giải O(n) time không?</strong> — n ≤ 12 thì 2<sup>n</sup> ổn, nhưng nếu n = 40 thì sao? <em>Hướng suy luận:</em> nhìn vào từng bit của kết quả — một bit nào đó "tham gia" vào tổng bao nhiêu lần? Mỗi subset quyết định bit đó bật/tắt ra sao, và khi có ít nhất một phần tử mang bit đó thì nửa subset còn lại "cân" thế nào?</li>
+    <li><strong>Thay vì tổng, hãy đếm số subset có XOR bằng đúng k (Count Subsets with XOR = K).</strong> — <em>Hướng suy luận:</em> state (i, cur) bạn đã có sẵn; giờ tại lá thay vì <code>return cur</code> thì làm gì để chỉ đếm những lá thỏa <code>cur == k</code>? Đây là bài Medium kinh điển dùng đúng khung này.</li>
+    <li><strong>Chỉ xét subset có số phần tử LẺ (hoặc CHẴN) — tổng XOR của chúng?</strong> — <em>Hướng suy luận:</em> cây DFS giữ nguyên, nhưng mỗi nhánh "take" làm thay đổi độ dài chẵn/lẻ của subset thế nào — bạn cần thêm biến nào vào state, và invariant có đổi không?</li>
+    <li><strong>Viết lại bằng vòng lặp bitmask, không đệ quy.</strong> — <em>Hướng suy luận:</em> mask từ 0 đến 2<sup>n</sup>−1, bit i bật ⇔ nums[i] thuộc subset; tính XOR mỗi mask bằng cách quét n bit — bạn được lại O(n·2<sup>n</sup>). Làm sao để giữ O(2<sup>n</sup>) với vòng lặp? (Gợi ý: mask i và i+1 khác nhau bao nhiêu bit — Gray code suy nghĩ gì?)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">State của DFS trong bài "tổng XOR mọi subset" gồm những gì — và tại sao chỉ cần vậy?</div>
+    <div class="fc-back">Chỉ (i, cur): i = chỉ số đang xét, cur = XOR tích lũy của phần đã chọn trước i. Vì XOR cập nhật O(1) khi thêm phần tử (cur ^ x) và đề bài chỉ cần tổng — không cần nhớ đường đi đầy đủ hay giữ subset.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào hàm dfs trả về cur — và giá trị đó đại diện cho gì?</div>
+    <div class="fc-back">Khi i == nums.length (đã quyết định xong n phần tử): cur chính là XOR của đúng một subset hoàn chỉnh — giá trị được cộng vào tổng của cây con cha.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao không cần viết lệnh "un-choose" (hoàn tác) trong lời giải này?</div>
+    <div class="fc-back">Vì state được truyền bằng giá trị vào lời gọi: nhánh take nhận cur ^ nums[i], còn biến cur của nhánh skip không bị đụng tới. (Nếu bạn ghi state vào biến thành viên thì phải ^ lại để undo — hai phong cách, cùng kết quả.)</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute vs optimized cho bài này?</div>
+    <div class="fc-back">Brute (lưu mọi subset rồi quét XOR): O(n·2^n) time, O(n·2^n) space. Optimized (DFS tích lũy): O(2^n) time (2^n lá × O(1)), O(n) space (độ sâu recursion).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài này thuộc pattern Backtracking?</div>
+    <div class="fc-back">Đề hỏi trên "mọi subset" — mỗi phần tử một quyết định độc lập chọn/không chọn → cây quyết định độ sâu n, 2^n lá; duyệt take/skip đệ quy chính là backtracking (kể cả khi không cần hoàn tác tường minh).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với nums = [1,3], tổng XOR của mọi subset bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">6</button>
+    <button type="button" class="quiz-option" data-opt="B">4</button>
+    <button type="button" class="quiz-option" data-opt="C">7</button>
+    <button type="button" class="quiz-option" data-opt="D">2</button>
+    <div class="quiz-explain">4 subset: {} → 0, {1} → 1, {3} → 3, {1,3} → 1^3 = 2. Tổng = 0+1+3+2 = 6. (B=4 là 1+3 — quên XOR của {1,3} khác cộng; C=7 là 1+3+2+1 — tính thừa; D=2 chỉ là XOR của {1,3}.)</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong dfs(i, cur), điều kiện nào đánh dấu đã đến một subset hoàn chỉnh?</p>
+    <button type="button" class="quiz-option" data-opt="A">i == 0</button>
+    <button type="button" class="quiz-option" data-opt="B">cur == 0</button>
+    <button type="button" class="quiz-option" data-opt="C">i == nums.length</button>
+    <button type="button" class="quiz-option" data-opt="D">cur == nums[i]</button>
+    <div class="quiz-explain">i == nums.length nghĩa là đã đưa ra quyết định cho cả n phần tử — cur lúc đó là XOR của subset vừa hoàn chỉnh. (A: mới bắt đầu; B: cur==0 có thể xảy ra ở mọi độ sâu — không phải ranh giới; D: vô nghĩa khi i đã vượt mảng.)</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. So với brute force (lưu mọi subset rồi quét XOR), optimized solution thay đổi gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Thời gian O(2^n) → O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Space O(n) → O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Bỏ hẳn đệ quy, dùng HashMap</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n·2^n) → O(2^n), space O(n·2^n) → O(n)</button>
+    <div class="quiz-explain">Chỉ bỏ hai việc thừa: không lưu subset (space) và không quét lại XOR (time), giữ nguyên duyệt 2^n lá. (A sai — vẫn 2^n, không phải O(n); B sai — space là O(n) stack, không phải O(1); C sai — đệ quy vẫn là cốt lõi.)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Tại sao nhánh "take" có thể viết là dfs(i+1, cur ^ nums[i]) mà không cần hoàn tác sau đó?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì XOR có tính giao hoán</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì state được truyền bằng giá trị — nhánh skip nhận cur nguyên vẹn, không bị sửa</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì nums[i] luôn bằng 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ta dùng vòng lặp thay vì đệ quy</button>
+    <div class="quiz-explain">cur ^ nums[i] tạo giá trị MỚI truyền vào lời gọi con; biến cur ở lời gọi hiện tại không đổi, nên nhánh skip (chạy với cur cũ) hoàn toàn sạch. (A đúng bản chất XOR nhưng không phải lý do không cần undo; C, D sai sự thật.)</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Với nums = [2,2] (hai phần tử trùng giá trị), tổng XOR mọi subset là?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">8</button>
+    <div class="quiz-explain">Subset phân biệt theo VỊ TRÍ: {} → 0, {nums[0]} → 2, {nums[1]} → 2, {nums[0],nums[1]} → 2^2 = 0. Tổng = 0+2+2+0 = 4. (B=2 là chỉ đếm một trong hai singleton; C=0 là quên hai singleton; D=8 là dùng cộng thay XOR.)</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

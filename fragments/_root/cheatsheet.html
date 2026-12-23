@@ -1,0 +1,973 @@
+<div class="cheatsheet-page">
+  <header class="cheatsheet-hero" data-tsec="hero">
+    <h1>Pattern Cheatsheet — 17 lối tư duy giải bài</h1>
+    <p class="cheatsheet-lead">Bảng tra nhanh 17 algorithm pattern phủ toàn bộ NeetCode 250. Cách dùng: đọc đề, quét phần <strong>How to recognize</strong> để nhận ra dấu hiệu (từ khóa, dạng dữ liệu, ràng buộc), đối chiếu <strong>When to use</strong> để xác nhận pattern, rồi lấy <strong>General template</strong> làm khung code — sửa template theo invariant của bài, đừng học thuộc máy móc. Mỗi card còn nêu Time Complexity typical và lỗi thường gặp để bạn tự kiểm tra trước khi submit.</p>
+  </header>
+
+  <section class="pattern-card" data-pattern="Hashing">
+    <h3>Hashing</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi bạn cần tra cứu "đã từng gặp phần tử này chưa?", đếm tần suất, gom nhóm theo khóa, hoặc biến "kiểm tra tồn tại" từ O(n) xuống O(1) trung bình. Phù hợp khi đề bài yêu cầu tìm cặp có tổng, kiểm tra trùng lặp, hay nhóm các phần tử tương đương (anagram).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài có từ khóa: "duplicate", "pair sum to target", "group by", "frequency", "count distinct".</li>
+        <li>Brute force phải lồng 2 vòng (quét tìm "một thằng còn lại") → chính là lúc HashMap sinh ra.</li>
+        <li>Nhận một phần tử và cần biết ngay phần tử kia đã xuất hiện ở đâu / bao nhiêu lần.</li>
+        <li>Yêu cầu O(1) trung bình cho contains/insert/delete (Design HashSet/HashMap).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Đổi truy vấn tìm kiếm bằng tra bảng băm: lưu "thông tin đã thấy" (index, tần suất, chữ ký) vào HashMap/HashSet để mỗi phần tử mới chỉ tốn O(1) kiểm tra. Bí quyết là chọn đúng khóa: khóa là giá trị phần tử khi tìm cặp, là "chữ ký đã chuẩn hóa" khi gom anagram (chuỗi sắp xếp ký tự), là need = target - x khi tìm complement.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: tìm cặp (i, j) sao cho nums[i] + nums[j] == target
+// Invariant: map chứa mọi phần tử đã quét ĐẾN CHỈ SỐ CHƯA XỬ LÝ.
+import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;(); // value -&gt; index
+        for (int i = 0; i &lt; nums.length; i++) {
+            int need = target - nums[i];               // complement
+            if (seen.containsKey(need)) {              // đã gặp "đối" chưa?
+                return new int[]{seen.get(need), i};
+            }
+            seen.put(nums[i], i);                      // lưu rồi mới đi tiếp
+        }
+        return new int[]{}; // không có cặp nào
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n) với n phần tử (mỗi phần tử 1 put + 1 get, mỗi thao tác O(1) trung bình); Space O(n) cho map. Worst case mọi key xung đột trong 1 bucket → O(n²) nhưng thực tế hiếm. Nhóm anagram: O(n · k log k) với k = độ dài chuỗi (sort từng chuỗi làm khóa).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Put phần tử TRƯỚC khi kiểm tra complement → tự match chính nó (ví dụ target = 2×nums[i]).</li>
+        <li>Dùng HashMap khi chỉ cần biết "từng thấy" → lãng phí, nên dùng HashSet.</li>
+        <li>Khóa không chuẩn hóa: "listen" ≠ "silent" nếu không sort ký tự; "A" ≠ "a" nếu đề bài phân biệt hoa thường.</li>
+        <li>Quên xử lý duplicate: "mỗi giá trị chỉ dùng 1 lần" thì phải xóa key sau khi dùng.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="01-arrays-and-hashing/01-10.html#lesson-004">Two Sum</a> ·
+      <a href="01-arrays-and-hashing/01-10.html#lesson-002">Contains Duplicate</a> ·
+      <a href="01-arrays-and-hashing/01-10.html#lesson-003">Valid Anagram</a> ·
+      <a href="01-arrays-and-hashing/11-20.html#lesson-018">Longest Consecutive Sequence</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Two Pointers">
+    <h3>Two Pointers</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi mảng/chuỗi đã sắp xếp (hoặc có thể sắp xếp mà thứ tự không quan trọng), hoặc khi cần quét 2 đầu đối diện / 2 dải cùng chiều. Phù hợp để tìm cặp có tổng, gộp 2 dãy, đảo chỗ tại chỗ — mọi lời giải lồng 2 vòng O(n²) trên mảng sắp xếp thường chuyển thành O(n) bằng 2 con trỏ.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài có "sorted array", "in-place", "reverse", "merge", "palindrome".</li>
+        <li>Brute force sinh mọi cặp (i, j) nhưng dữ liệu đã có trật tự → di chuyển 1 con trỏ là đủ.</li>
+        <li>Cần giữ 2 vị trí (đầu/cuối, nhanh/chậm) và so sánh giá trị tại đó để quyết định hướng di chuyển.</li>
+        <li>Yêu cầu ghi kết quả vào mảng gốc, không dùng O(n) extra (two pointers gộp tại chỗ).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Thay vì quét mọi cặp, đặt 2 con trỏ vào những vị trí "biết chắc" (2 đầu, hoặc i chậm / j nhanh) và mỗi bước DI CHUYỂN 1 con trỏ dựa trên so sánh giá trị. Invariant: mọi cặp liên quan chưa xét đều nằm trong vùng giữa 2 con trỏ. Tổng số bước di chuyển ≤ n nên tổng thể O(n).</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: trên mảng SẮP XẾP, tìm 2 phần tử có tổng = target (giống Two Sum II)
+// Invariant: mọi cặp có tổng &lt; target phải nằm bên trái l; mọi cặp &gt; target nằm bên phải r.
+class Solution {
+    public int[] twoSumSorted(int[] numbers, int target) {
+        int l = 0, r = numbers.length - 1;           // 2 đầu đối diện
+        while (l &lt; r) {
+            int sum = numbers[l] + numbers[r];
+            if (sum == target) {
+                return new int[]{l + 1, r + 1};       // indexing theo đề bài
+            } else if (sum &lt; target) {
+                l++; // tổng quá nhỏ → cần phần tử lớn hơn từ bên trái
+            } else {
+                r--; // tổng quá lớn → cần phần tử nhỏ hơn từ bên phải
+            }
+        }
+        return new int[]{};                           // không có cặp nào
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n) vì mỗi bước chỉ tăng l hoặc giảm r, tổng số lần di chuyển tối đa n. Space O(1) (không tính output). Nếu phải sort trước: O(n log n) — chỉ hợp khi đề bài cho phép mất thứ tự.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Điều kiện vòng lặp sai: dùng <code>l &lt;= r</code> khi không được dùng cùng 1 phần tử 2 lần → tự ghép với chính nó.</li>
+        <li>Con trỏ "lùi" sai phía: sum &gt; target mà vẫn tăng l → vòng lặp không hội tụ.</li>
+        <li>Quên dữ liệu phải sắp xếp trước khi áp pattern (đề bài không sorted mà vẫn 2 đầu).</li>
+        <li>Trong 3Sum: bỏ qua bước skip duplicate → kết quả trùng lặp.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="02-two-pointers/01-10.html#lesson-024">Valid Palindrome</a> ·
+      <a href="02-two-pointers/01-10.html#lesson-030">3Sum</a> ·
+      <a href="02-two-pointers/11-13.html#lesson-033">Container With Most Water</a> ·
+      <a href="02-two-pointers/11-13.html#lesson-035">Trapping Rain Water</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Sliding Window">
+    <h3>Sliding Window</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi cần tìm dải con (subarray/substring) thỏa điều kiện "tối ưu nhất": dài nhất, ngắn nhất, hay thỏa ràng buộc liên tục. Áp dụng khi cửa sổ [left..right] có thể cập nhật trạng thái theo từng bước mà không cần tính lại từ đầu — mọi bài "quét mọi dải con liên tiếp" O(n²) trở thành O(n).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài có "subarray", "substring", "consecutive", "window", "at most K distinct".</li>
+        <li>Brute force quét mọi điểm bắt đầu rồi kéo dài sang phải → bị trùng tính toán giữa 2 dải chồng nhau.</li>
+        <li>Điều kiện dải được duy trì khi thêm phần tử bên phải (expand) và mất khi loại phần tử bên trái (shrink).</li>
+        <li>Tính chất thay đổi O(1) khi thêm/mỗi phần tử: count duy nhất, sum, max…</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Giữ cửa sổ [left..right] và invariant: trạng thái cửa sổ LUÔN ĐÚNG với đoạn [left..right] hiện tại. Vòng ngoài kéo right sang phải (thêm phần tử), vòng trong thu left khi cửa sổ không còn hợp lệ. Vì left/right chỉ tăng, mỗi phần tử vào-ra cửa sổ đúng 1 lần → O(n). Window invariant là chìa khóa: nếu không viết ra được "cửa sổ luôn thỏa X", bạn chưa hiểu bài.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: cửa sổ dài nhất có tối đa k phần tử KHÁC NHAU
+// Invariant: sau mỗi bước, map count mô tả ĐÚNG dải [left..right].
+import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int longestSubarrayWithAtMostKDistinct(String s, int k) {
+        Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
+        int left = 0, best = 0;
+        for (int right = 0; right &lt; s.length(); right++) {
+            // 1) MỞ RỘNG: thêm s[right] vào cửa sổ
+            char c = s.charAt(right);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+
+            // 2) THU HẸP: duy trì invariant (số distinct &lt;= k)
+            while (count.size() &gt; k) {
+                char d = s.charAt(left);
+                count.merge(d, -1, Integer::sum);
+                if (count.get(d) == 0) count.remove(d);
+                left++;
+            }
+            // 3) CẬP NHẬT kết quả với cửa sổ hợp lệ hiện tại
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n): mỗi con trỏ đi từ 0 đến n, mỗi lần vào/ra cửa sổ là O(1) (hoặc O(log n) nếu dùng TreeMap). Space O(k) cho trạng thái cửa sổ (k distinct phần tử), xấu nhất O(n).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Không viết invariant → không biết khi nào phải thu left, thêm bao nhiêu phần tử vào count.</li>
+        <li>Cập nhật kết quả TRƯỚC khi thu hẹp → ghi nhận cửa sổ vi phạm ràng buộc.</li>
+        <li>Quên xóa key khi count về 0 → distinct bị đếm sai (map.size() lớn hơn thực).</li>
+        <li>Trộn "cửa sổ cố định kích thước" (không cần while thu) với "cửa sổ biến đổi" — chọn sai biến thể.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="03-sliding-window/01-09.html#lesson-038">Longest Substring Without Repeating Characters</a> ·
+      <a href="03-sliding-window/01-09.html#lesson-041">Minimum Size Subarray Sum</a> ·
+      <a href="03-sliding-window/01-09.html#lesson-043">Minimum Window Substring</a> ·
+      <a href="03-sliding-window/01-09.html#lesson-044">Sliding Window Maximum</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Stack">
+    <h3>Stack</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi cần xử lý phần tử MỚI NHẤT trước (LIFO): khớp ngoặc, tính biểu thức postfix, tìm phần tử "gần hơn bên trái" (monotonic stack), mô phỏng thao tác undo, hay duyệt cây theo kiểu lặp. Đặc biệt mạnh khi mỗi phần tử "đóng" (pop) đúng một phần tử đã mở trước đó.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"Matching pairs": ngoặc, thẻ, mở-đóng tương ứng → stack giữ dấu hiệu "đang mở".</li>
+        <li>"Nearest greater/smaller element", "next warmer day", "histogram" → monotonic stack.</li>
+        <li>Đề bài có thao tác "undo", "most recent", "ngược chiều thời gian".</li>
+        <li>Recursive có thể convert sang iterative mà cần giữ trạng thái giữa chừng.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Stack giữ "những phần tử chưa được xử lý/đóng", và phần tử đến sau được xử lý trước. Monotonic variant: duy trì stack tăng dần (hoặc giảm dần) — mỗi phần tử bị pop đúng 1 lần khi gặp "kẻ mạnh hơn", nên tổng O(n). Invariant của mono-stack: các phần tử trong stack LUÔN có trật tự giá trị và là ứng cử viên chưa có câu trả lời.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: monotonic stack — với mỗi i, tìm j &lt; i gần nhất có a[j] &gt;= a[i]
+// (dạng "greater element từ bên trái"); stack GIẢM DẦN từ đáy lên.
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+
+class Solution {
+    public int[] prevGreaterOrEqual(int[] nums) {
+        int n = nums.length;
+        int[] prevGreater = new int[n];
+        Arrays.fill(prevGreater, -1);          // -1 = không có
+        Deque&lt;Integer&gt; stk = new ArrayDeque&lt;&gt;(); // chỉ chứa index
+
+        for (int i = 0; i &lt; n; i++) {
+            // pop mọi thằng NHỎ HƠN nums[i]: nó không còn cơ hội
+            // làm "greater" cho chừng nào nums[i] còn ở đây
+            while (!stk.isEmpty() &amp;&amp; nums[stk.peek()] &lt; nums[i]) {
+                stk.pop();
+            }
+            prevGreater[i] = stk.isEmpty() ? -1 : stk.peek();
+            stk.push(i);
+        }
+        return prevGreater;
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n) cho monotonic stack (mỗi index push đúng 1 lần, pop tối đa 1 lần). Đánh giá biểu thức O(n). Space O(n) worst case (stack tăng dần hoàn toàn).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Stack lưu giá trị thay vì index → không tính được khoảng cách/chiều.</li>
+        <li>So sánh sai chiều (stack tăng trong khi cần giảm) → invariant vỡ, kết quả sai.</li>
+        <li>Quên xử lý stack còn lại sau vòng lặp (với bài cần kết quả cho mọi phần tử).</li>
+        <li>Phân biệt sai khi cần "≥" hay "&gt;" strict — đọc kỹ điều kiện tie.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="04-stack/01-10.html#lesson-046">Valid Parentheses</a> ·
+      <a href="04-stack/01-10.html#lesson-050">Evaluate Reverse Polish Notation</a> ·
+      <a href="04-stack/01-10.html#lesson-052">Daily Temperatures</a> ·
+      <a href="04-stack/11-14.html#lesson-058">Largest Rectangle in Histogram</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Binary Search">
+    <h3>Binary Search</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi không gian tìm kiếm có trật tự: mảng đã sort, hàm đơn điệu (đáp án tăng dần theo tham số), hay bài "tìm min/max của điều kiện" (binary search trên answer). Mọi bài duyệt tuần tự trên miền giá trị đơn điệu O(range) có thể xuống O(log range).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"sorted array", "find position", "first/last occurrence", "insert into".</li>
+        <li>Đề bài có predicate P(x) đơn điệu: mọi x ≥ x₀ đều thỏa (hoặc đều không) → tìm biên.</li>
+        <li>"Minimize the maximum", "maximize the minimum", "khi nào hoàn thành được trong T" → binary search trên answer.</li>
+        <li>Constraint cho phép O(log n) hoặc O(log(maxVal)) thay vì O(n)/O(maxVal).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Mỗi bước loại bỏ 1 nửa miền tìm kiếm bằng cách so sánh mid với đích. Invariant: lời giải LUÔN nằm trong [lo, hi]; kết thúc khi [lo, hi] thu về đúng phần tử (hoặc về 1 biên: first true / last false). Với "search on answer": chọn mid, chạy check(mid) O(n), giữ nửa có khả năng chứa câu trả lời tối ưu.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: tìm VỊ TRÍ ĐẦU TIÊN mà predicate(x) == true trên miền [lo, hi]
+// Invariant: lời giải luôn nằm trong [lo, hi]; khi thoát, lo == hi.
+// Dùng cho cả "first &gt;= target" lẫn "min capacity thỏa điều kiện".
+
+class Solution {
+    // pred(x) = "với tham số x, bài toán có đạt được / thỏa không?"
+    static boolean pred(long x) { /* ... */ return x &gt;= 42; }
+
+    static long lowerBound(long lo, long hi) {
+        while (lo &lt; hi) {
+            long mid = lo + (hi - lo) / 2;   // tránh tràn: mid = (lo+hi)/2
+            if (pred(mid)) {
+                hi = mid;                    // mid có thể là đáp án → thu về mid
+            } else {
+                lo = mid + 1;                // mid chắc chắn sai → bỏ hẳn
+            }
+        }
+        return lo; // lo == hi: vị trí đầu tiên pred true (hoặc hi+1 nếu không có)
+    }
+
+    // Ví dụ: tìm index đầu tiên trong sorted arr có arr[i] &gt;= target
+    static int firstGreaterOrEqual(int[] arr, int target) {
+        int lo = 0, hi = arr.length;         // hi mở: đáp án có thể là arr.length
+        while (lo &lt; hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] &gt;= target) hi = mid;
+            else lo = mid + 1;
+        }
+        return lo;
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(log n) trên mảng n phần tử; O(log R) khi search answer với miền [0, R] (kiểm tra mỗi mid tốn O(n) → tổng O(n log R)). Space O(1) cho iterative, O(log n) cho recursive (stack).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li><code>mid = (lo + hi) / 2</code> tràn với số lớn → dùng <code>lo + (hi - lo) / 2</code>.</li>
+        <li>Vòng lặp <code>lo &lt; hi</code> mà cập nhật sai nhánh (hi = mid vs hi = mid - 1) → mất đáp án ở biên.</li>
+        <li>Không xác định rõ đang tìm first hay last → nhầm giữa 2 biến thể close/open interval.</li>
+        <li>Áp lên dữ liệu KHÔNG đơn điệu (mảng chưa sort, hàm không monotonic) → nửa loại bỏ có thể chứa đáp án.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="05-binary-search/01-10.html#lesson-059">Binary Search</a> ·
+      <a href="05-binary-search/01-10.html#lesson-064">Koko Eating Bananas</a> ·
+      <a href="05-binary-search/01-10.html#lesson-067">Search in Rotated Sorted Array</a> ·
+      <a href="05-binary-search/11-14.html#lesson-070">Split Array Largest Sum</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Linked List Manipulation">
+    <h3>Linked List Manipulation</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi thao tác trên dãy liên kết: đảo, gộp, chèn/xóa node, tìm node giữa/cycle, hay thiết kế LRU/LFU. Khi đề bài yêu cầu O(1) extra space cho việc chèn/xóa, hoặc dữ liệu vốn đã là LinkedList với các thao tác pointer.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài trao đổi <code>ListNode</code>, "in-place", "without extra array".</li>
+        <li>Cần "node trước node hiện tại" → dummy head + prev pointer.</li>
+        <li>"Nth from end", "middle", "cycle" → fast/slow (two pointers trên list).</li>
+        <li>Gộp 2 dãy đã sắp xếp, đảo 1 đoạn, reorder interleaving.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Chỉ thay đổi ĐỐI LIÊN next (và random), không copy node. Hai công cụ: (1) <strong>dummy node</strong> trước head để không phải viết nhánh riêng cho việc xóa/head đổi; (2) <strong>fast/slow</strong> để tìm middle (fast = 2x, slow = 1x) và phát hiện cycle (Floyd). Luôn lưu <code>next</code> của node trước khi ghi đè <code>next</code>.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: đảo linked list tại chỗ — lưu next trước khi reverse
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int v) { val = v; }
+}
+
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;       // đầu mới (đảo xong sẽ trỏ vào đây)
+        ListNode curr = head;
+        while (curr != null) {
+            ListNode next = curr.next;   // 1) GHI LẠI trước khi ghi đè
+            curr.next = prev;            // 2) Đảo hướng trỏ
+            prev = curr;                 // 3) Bước prev
+            curr = next;                 // 4) Bước curr
+        }
+        return prev;                     // prev là head mới (rỗng nếu list rỗng)
+    }
+
+    // Fast/slow: tìm node giữa (dùng cho middle / cycle detection)
+    public ListNode findMiddle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null &amp;&amp; fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;       // fast đi 2 bước
+        }
+        return slow;                     // slow ở giữa (hoặc cycle nếu fast gặp slow)
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n) cho đảo/duyệt/gộp mỗi list đúng 1 lần. Fast/slow: O(n) thời gian, O(1) space. Merge K lists bằng heap: O(N log K) với N tổng số node. Reverse in-place: O(1) auxiliary space.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Ghi đè <code>curr.next</code> mà không lưu <code>next</code> → mất nửa sau của list, infinite loop.</li>
+        <li>Quên dummy head → phải xử lý nhiều nhánh cho edge case node đầu bị xóa.</li>
+        <li>Xóa node mà không cập nhật prev đúng khi prev cũng bị ảnh hưởng.</li>
+        <li>Fast/slow: điều kiện <code>fast != null &amp;&amp; fast.next != null</code> thiếu 1 nhánh → NPE.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="06-linked-list/01-10.html#lesson-073">Reverse Linked List</a> ·
+      <a href="06-linked-list/01-10.html#lesson-075">Linked List Cycle</a> ·
+      <a href="06-linked-list/01-10.html#lesson-077">Remove Nth Node From End of List</a> ·
+      <a href="06-linked-list/11-14.html#lesson-083">LRU Cache</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Tree DFS">
+    <h3>Tree DFS</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi cần trả lời câu hỏi về MỘT nhánh/path: chiều cao, path sum, validate BST, serialize, đếm node thỏa điều kiện — tức là "đi sâu 1 hướng rồi quay lui". Phù hợp khi dữ liệu là binary tree/BST và kết quả của node phụ thuộc kết quả của con (duyệt hậu thứ tự).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài có "binary tree", "root to leaf path", "subtree", "ancestor", "depth".</li>
+        <li>Đáp án = f(con trái) + f(con phải) (hoặc max/min của 2 con) → postorder.</li>
+        <li>Phân bố theo thứ tự duyệt: inorder với BST (kết quả tăng dần), preorder với "xây lại cây".</li>
+        <li>Không cần level-by-level → không cần queue.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Đệ quy: xử lý cây con rồi gộp về node hiện tại (postorder), hoặc node hiện tại trước rồi con (preorder). Mỗi node được thăm đúng 1 lần → O(n). Bài "path qua node" tách thành: giá trị tốt nhất nhánh DƯỚI node + trả về giá trị nhánh TỐT NHẤT cho node cha (tránh double-count path).</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: DFS hậu thứ tự — trả giá trị "từ node này đi xuống" cho cha,
+// đồng thời cập nhật đáp án toàn cục tại mỗi node.
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int v) { val = v; }
+}
+
+class Solution {
+    private int best = Integer.MIN_VALUE;   // đáp án toàn cục
+
+    public int maxPathSum(TreeNode root) {
+        gain(root);                         // gain(x): max path bắt đầu tại x đi xuống
+        return best;
+    }
+
+    /** Postorder: tính gain của 2 con trước, rồi gộp tại node hiện tại. */
+    private int gain(TreeNode node) {
+        if (node == null) return 0;
+        int left = Math.max(0, gain(node.left));   // con âm → bỏ, cắt nhánh
+        int right = Math.max(0, gain(node.right));
+        best = Math.max(best, node.val + left + right); // path "quanh" node này
+        return node.val + Math.max(left, right);        // trả về cho cha: 1 nhánh
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n) mỗi node thăm 1 lần. Space O(h) cho stack đệ quy (h = chiều cao), O(n) worst case cây lệch; O(log n) nếu cây cân bằng. Không đệ quy (explicit stack) vẫn O(h) nhưng tránh stack overflow với cây cực sâu.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Đệ quy không có base case <code>node == null</code> → NPE.</li>
+        <li>Trả về giá trị sai cho hàm cha (trả "đáp án toàn cục" thay vì "giá trị nhánh tốt nhất") → path bị đếm 2 lần.</li>
+        <li>Validate BST chỉ so với node cha mà không truyền down min/max → sai với cây không phải BST.</li>
+        <li>Với BST: inorder phải tăng dần nghiêm ngặt — so sánh sai &lt;/&gt; khi có duplicate.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="07-trees/01-10.html#lesson-087">Binary Tree Inorder Traversal</a> ·
+      <a href="07-trees/11-20.html#lesson-103">Validate Binary Search Tree</a> ·
+      <a href="07-trees/21-23.html#lesson-108">Binary Tree Maximum Path Sum</a> ·
+      <a href="07-trees/01-10.html#lesson-095">Subtree of Another Tree</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Tree BFS">
+    <h3>Tree BFS</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi đáp án cần xử lý theo TỪNG LEVEL: level order, right side view, width/max width, đếm theo độ sâu, hay shortest path trên cây/đồ thị unweighted. Nếu câu hỏi là "mức gần nhất", "theo hàng ngang", "mỗi level 1 kết quả" → BFS.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"level order", "each level", "left/right side view", "zigzag", "width".</li>
+        <li>"Shortest path" trên đồ thị không có trọng số (hoặc trọng số đều 1).</li>
+        <li>Đề bài muốn in/ghi kết quả theo độ sâu tăng dần.</li>
+        <li>Đường ngắn nhất số bước (rotting oranges, open the lock) — BFS lan từ nguồn.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Queue thăm node theo thứ tự độ sâu tăng dần; mỗi vòng lặp xử lý đúng 1 level bằng cách ghi nhận <code>queue.size()</code> trước khi dequeue. Level được xử lý hoàn chỉnh rồi mới sang level kế → invariant: mọi node trong queue đều cách nguồn đúng số bước bằng level hiện tại. Do đó lần đầu chạm node = đường ngắn nhất.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: level-order — mỗi vòng for là 1 level đầy đủ
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int v) { val = v; }
+}
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        if (root == null) return result;
+
+        Deque&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.add(root);
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();   // SNAPSHOT size = số node của level này
+            List&lt;Integer&gt; level = new ArrayList&lt;&gt;(levelSize);
+            for (int i = 0; i &lt; levelSize; i++) {
+                TreeNode node = queue.poll();   // dequeue node level hiện tại
+                level.add(node.val);
+                if (node.left != null)  queue.add(node.left);   // con = level kế
+                if (node.right != null) queue.add(node.right);
+            }
+            result.add(level);                  // level hoàn chỉnh → lưu
+        }
+        return result;
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n): mỗi node vào/ra queue 1 lần. Space O(w) với w = max width (level rộng nhất); worst case O(n) khi cây đầy ở level cuối. Với đồ thị: O(V + E).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Dùng vòng lặp trên queue mà không snapshot size → trộn 2 level vào 1 mảng.</li>
+        <li>Đánh dấu visited SAU khi enqueue hàng loạt → enqueue trùng (double count).</li>
+        <li>Quên kiểm tra <code>root == null</code> / queue rỗng.</li>
+        <li>Dùng DFS khi đề bài đòi shortest path unweighted → mất tính chất "đầu tiên là ngắn nhất".</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="07-trees/11-20.html#lesson-099">Binary Tree Level Order Traversal</a> ·
+      <a href="07-trees/11-20.html#lesson-100">Binary Tree Right Side View</a> ·
+      <a href="07-trees/11-20.html#lesson-102">Count Good Nodes in Binary Tree</a> ·
+      <a href="11-graphs/01-10.html#lesson-150">Rotting Oranges</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Backtracking">
+    <h3>Backtracking</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi cần SINH MỌI cách sắp/chọn (subsets, permutations, combinations) hoặc tìm lời giải trong không gian quyết định lớn bằng cách thử từng lựa chọn rồi quay lui. Phù hợp khi brute force liệt kê là đủ về mặt đúng nhưng cần cắt nhánh (prune) để chạy được.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"Return ALL …": mọi subsets, mọi permutation, mọi cách chia, mọi đường đi thỏa điều kiện.</li>
+        <li>Đề bài dạng "chọn hay không chọn từng phần tử", "điền vào ô trống", "đặt quân trên bàn cờ".</li>
+        <li>Quy hoạch đệ quy nhưng trạng thái phụ thuộc tập lựa chọn đã dùng → cần undo.</li>
+        <li>Constraint chặt cho phép cắt nhánh sớm ("sum vượt → dừng", "col/diag đã dùng").</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — 3 thao tác lặp: <strong>CHỌN</strong> (đẩy lựa chọn vào path) → <strong>KHÁM PHÁ</strong> (gọi đệ quy) → <strong>HỦY CHỌN</strong> (pop, quay lui). Invariant: khi quay lui, trạng thái phải TRỞ LẠI y hệt trước khi chọn — đó là lý do luôn "undo" sau đệ quy. Thêm index bắt đầu (start) để tránh sinh tập con trùng lặp.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: liệt kê tất cả tập con (Subsets) — choose / explore / un-choose
+import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsets(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        List&lt;Integer&gt; path = new ArrayList&lt;&gt;();
+        bt(nums, 0, path, result);
+        return result;
+    }
+
+    private void bt(int[] nums, int start, List&lt;Integer&gt; path,
+                    List&lt;List&lt;Integer&gt;&gt; result) {
+        result.add(new ArrayList&lt;&gt;(path));   // mỗi lần vào = 1 tập hợp hợp lệ
+
+        for (int i = start; i &lt; nums.length; i++) {
+            path.add(nums[i]);               // 1) CHỌN nums[i]
+            bt(nums, i + 1, path, result);   // 2) KHÁM PHÁ (chỉ chọn về sau → không trùng)
+            path.remove(path.size() - 1);    // 3) HỦY CHỌN — khôi phục invariant
+        }
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(2^n) cho subsets (mỗi phần tử chọn/không), O(n!) cho permutations, phụ thuộc số lá thực tế sau prune. Space O(n) cho path (chiều sâu đệ quy), không tính output.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Quên <code>path.remove(...)</code> sau đệ quy → kết quả các nhánh sau bị dính lựa chọn trước.</li>
+        <li>Không truyền start (luôn bắt đầu từ 0) → sinh tập con trùng lặp (2^n thay vì distinct).</li>
+        <li>Không sort + skip duplicate khi đề bài yêu cầu kết quả không trùng (Subsets II, Permutations II).</li>
+        <li>Không prune khi sum vượt target → TLE trên input lớn (cần cắt nhánh tại chỗ).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="08-backtracking/01-10.html#lesson-111">Subsets</a> ·
+      <a href="08-backtracking/01-10.html#lesson-115">Permutations</a> ·
+      <a href="08-backtracking/01-10.html#lesson-118">Generate Parentheses</a> ·
+      <a href="08-backtracking/11-17.html#lesson-124">N Queens</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Graph DFS/BFS">
+    <h3>Graph DFS/BFS</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi dữ liệu là đồ thị (explicit edges) hoặc dạng lưới/grid cần thăm mọi ô liên thông: đếm đảo, tô màu vùng, tìm đường, clone đồ thị, lan truyền (multi-source BFS). DFS để thăm toàn bộ thành phần/thu thập kết quả, BFS khi cần độ sâu/số bước ngắn nhất.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Ma trận grid "đi 4/8 hướng", "island", "region", "flood fill".</li>
+        <li>Đề bài có danh sách cạnh/khối lượng, "connected", "component", "reachable".</li>
+        <li>Brute force quét lại từ mỗi ô → gom thành 1 lần thăm với visited[] là optimize.</li>
+        <li>"Số bước tối thiểu" với mọi bước cùng chi phí → BFS; "liệt kê/tô vùng" → DFS.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Visited[] bảo đảm mỗi node vào queue/stack đúng 1 lần, biến việc quét lặp lại thành O(V+E) (hoặc O(m·n) với grid). DFS đệ quy gọn cho lưới; BFS cho shortest path. Đa nguồn BFS (khởi tạo nhiều nguồn cùng lúc) cho bài "lan từ mọi nguồn 1 lúc".</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: DFS đệ quy trên grid — thăm toàn bộ 1 "đảo" rồi đếm
+class Solution {
+    private static final int[][] DIRS = {{1,0},{-1,0},{0,1},{0,-1}};
+
+    public int numIslands(char[][] grid) {
+        int islands = 0;
+        for (int r = 0; r &lt; grid.length; r++) {
+            for (int c = 0; c &lt; grid[0].length; c++) {
+                if (grid[r][c] == '1') {      // ô chưa thăm
+                    islands++;
+                    sink(grid, r, c);          // đánh dấu toàn bộ đảo này
+                }
+            }
+        }
+        return islands;
+    }
+
+    /** Đánh dấu '1' → '0' để khỏi cần mảng visited riêng (in-place). */
+    private void sink(char[][] grid, int r, int c) {
+        if (r &lt; 0 || r &gt;= grid.length || c &lt; 0 || c &gt;= grid[0].length
+                || grid[r][c] != '1') {
+            return;                            // base case: ngoài lưới hoặc đã thăm
+        }
+        grid[r][c] = '0';                      // visited ngay khi vào
+        for (int[] d : DIRS) {
+            sink(grid, r + d[0], c + d[1]);    // lan sang 4 hướng
+        }
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(V+E) với đồ thị kề; grid m×n: O(m·n) vì mỗi ô xử lý O(1). Space O(min(V, m·n)) cho visited/stack, worst case O(m·n) khi cả grid là 1 đảo (đệ quy stack depth).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Đánh dấu visited SAU khi gọi đệ quy → quay vòng, infinite recursion trên ô kề.</li>
+        <li>Đọc ô hiện tại trong grid đã bị sửa (in-place mark) mà quên đổi điều kiện base case.</li>
+        <li>Multi-source BFS: quên đẩy TẤT CẢ nguồn vào queue trước khi vòng lặp (độ sâu sẽ sai).</li>
+        <li>DFS cho shortest path unweighted → không đảm bảo lời giải ngắn nhất.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="11-graphs/01-10.html#lesson-146">Number of Islands</a> ·
+      <a href="11-graphs/01-10.html#lesson-148">Clone Graph</a> ·
+      <a href="11-graphs/01-10.html#lesson-150">Rotting Oranges</a> ·
+      <a href="11-graphs/11-20.html#lesson-153">Open the Lock</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Topological Sort">
+    <h3>Topological Sort</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi có tập việc với ràng buộc thứ tự (prerequisites, dependencies, khóa học, build order): sắp xếp node sao cho mọi cạnh u→v thì u đứng trước v. Hoạt động chính xác khi đồ thị CÓ HƯỚNG và không có cycle — nếu có cycle thì không tồn tại topo order.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"A phải làm trước B", "prerequisite", "dependency", "order of courses".</li>
+        <li>Đề bài hỏi "liệu có thứ tự thỏa tất cả ràng buộc?" (kiểm tra cycle) hoặc "trả về một thứ tự".</li>
+        <li>Edges biểu diễn quan hệ "phải trước/sau" thay vì "khoảng cách".</li>
+        <li>Cần topological order để DP trên DAG (tính giá trị theo thứ tự dependencies).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — 2 cách: (1) <strong>Kahn</strong>: BFS, node nào in-degree = 0 (không còn phụ thuộc) thì lấy ra, giảm in-degree của hàng xóm — có cycle khi còn node nhưng queue rỗng; (2) DFS + ngăn xếp, đẩy node vào stack sau khi thăm xong con. Cả hai O(V+E).</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: Kahn's algorithm — BFS theo in-degree
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+class Solution {
+    /** numCourses: số node [0..n-1]; prerequisites[i] = [a, b] nghĩa là b trước a. */
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; numCourses; i++) graph.add(new ArrayList&lt;&gt;());
+        int[] inDegree = new int[numCourses];
+        for (int[] e : prerequisites) {   // e = [course, prereq]
+            graph.get(e[1]).add(e[0]);    // prereq -&gt; course
+            inDegree[e[0]]++;
+        }
+
+        Deque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        for (int i = 0; i &lt; numCourses; i++) {
+            if (inDegree[i] == 0) queue.add(i);   // node không còn phụ thuộc
+        }
+
+        int[] order = new int[numCourses];
+        int placed = 0;
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order[placed++] = u;
+            for (int v : graph.get(u)) {
+                inDegree[v]--;                    // gỡ cạnh u -&gt; v
+                if (inDegree[v] == 0) queue.add(v);
+            }
+        }
+        return placed == numCourses ? order : new int[0]; // còn node = có cycle
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(V + E): mỗi node 1 lần enqueue, mỗi cạnh 1 lần giảm in-degree. Space O(V + E) cho graph + in-degree + queue. DFS variant cùng độ phức tạp.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Quên kiểm tra cycle: phải đối chiếu <code>placed == n</code>, không thì trả mảng rỗng/indicator.</li>
+        <li>Đảo chiều cạnh (nghiên thức → học phần) → thứ tự bị ngược.</li>
+        <li>DFS không phân biệt "đang thăm" vs "đã thăm" → phát hiện sai cycle.</li>
+        <li>Với bài nhiều đáp án: chọn đúng hình thức output (mảng bất kỳ hợp lệ vs "mọi thứ tự").</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="11-graphs/11-20.html#lesson-154">Course Schedule</a> ·
+      <a href="11-graphs/11-20.html#lesson-155">Course Schedule II</a> ·
+      <a href="11-graphs/11-20.html#lesson-156">Graph Valid Tree</a> ·
+      <a href="12-advanced-graphs/01-10.html#lesson-169">Alien Dictionary</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Union Find">
+    <h3>Union Find</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng cho đồ thị VÔ HƯỚNG khi cần kết nối/thành phần liên thông theo thời gian thật: gom nhóm (accounts merge), phát hiện redundant edge, kiểm tra cây hợp lệ, hay duy trì "2 node có cùng nhóm không?". Khi bạn chỉ cần hỏi "có cùng thành phần?" chứ không cần liệt kê đường đi.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Union nhiều cặp rồi hỏi "có cùng nhóm / thêm edge này tạo cycle?"</li>
+        <li>"Connected components", "merge accounts/groups/regions" lặp đi lặp lại.</li>
+        <li>Đề bài thêm cạnh từng cái, cần trả lời truy vấn online (thêm rồi hỏi ngay).</li>
+        <li>DFS/BFS phải chạy nhiều lần từ nhiều nguồn → gộp thành 1 DSU.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Mỗi nhóm 1 đại diện (root). <code>find</code> đi lên cha đến khi gặp root; <code>union</code> gộp 2 root. Hai optimization làm thao tác gần O(1): <strong>path compression</strong> (find gập mọi node trên đường thẳng vào root) + <strong>union by rank</strong> (gắn cây nhỏ vào cây lớn). Kết hợp: inverse Ackermann α(n) — thực tế coi như hằng số.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: Disjoint Set Union với path compression + union by rank
+class UnionFind {
+    private final int[] parent;
+    private final int[] rank;
+
+    UnionFind(int n) {
+        parent = new int[n];
+        rank = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;   // mỗi node là 1 nhóm
+    }
+
+    /** Find root của x, gập đường thẳng vào root (path compression). */
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);   // đệ quy: mọi node trên đường → cha trực tiếp
+        }
+        return parent[x];
+    }
+
+    /** Gộp nhóm của a và b; trả về true nếu vừa gộp (false nếu đã cùng nhóm). */
+    boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;              // đã cùng nhóm
+        if (rank[ra] &lt; rank[rb]) {               // union by rank: cây thấp gắn vào cao
+            parent[ra] = rb;
+        } else if (rank[ra] &gt; rank[rb]) {
+            parent[rb] = ra;
+        } else {
+            parent[rb] = ra;
+            rank[ra]++;                          // rank tăng chỉ khi 2 cây bằng chiều cao
+        }
+        return true;
+    }
+
+    boolean connected(int a, int b) { return find(a) == find(b); }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — Gần O(1) mỗi thao tác (amortized O(α(n)), α ≈ 4 trong thực tế). N thao tác: O(N·α(n)). Space O(n). So với DFS mỗi truy vấn O(V+E), DSU đặc biệt lợi khi nhiều truy vấn union/find đan xen.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Quên path compression hoặc union by rank → worst case O(n) mỗi find (chuỗi dài).</li>
+        <li>Trả về root thay vì rank khi so sánh (hoặc ghi nhầm rank/size).</li>
+        <li>Union sai chiều: gắn cây lớn vào cây nhỏ → chiều cao tăng, optimization mất tác dụng.</li>
+        <li>Quên kiểm tra <code>ra == rb</code> → tưởng thêm edge nhưng đã cùng nhóm (bài redundant edge).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="11-graphs/11-20.html#lesson-158">Number of Connected Components in an Undirected Graph</a> ·
+      <a href="11-graphs/11-20.html#lesson-159">Redundant Connection</a> ·
+      <a href="11-graphs/11-20.html#lesson-160">Accounts Merge</a> ·
+      <a href="12-advanced-graphs/01-10.html#lesson-173">Greatest Common Divisor Traversal</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Heap">
+    <h3>Heap</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi cần lấy liên tục phần tử nhỏ nhất/lớn nhất (top-K, kth largest, merge K dãy), mô phỏng "luôn lấy phần tử ưu tiên cao nhất", hoặc cần cấu trúc trung gian để giữ K phần tử tốt nhất trong lúc quét (thay vì sort toàn bộ). Phù hợp khi dữ liệu stream và không lưu được hết.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"Kth largest/smallest", "top K frequent", "K closest" → giữ heap size K.</li>
+        <li>"Always pick the largest available", "minimize waiting", "schedule by earliest deadline".</li>
+        <li>Brute force sort mỗi lần lấy phần tử tiếp theo → thay bằng PriorityQueue.</li>
+        <li>Trộn K dãy đã sort, "median from stream" → min-heap/max-heap.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Heap min (PriorityQueue mặc định Java) cho "nhỏ nhất trước", heap max cho "lớn nhất trước" (đảo comparator). Top-K: giữ đúng K phần tử trong heap size K, mỗi phần tử push/pop O(log K) → O(n log K). Invariant của min-heap size K: đỉnh = phần tử nhỏ nhất trong nhóm K lớn nhất đang giữ.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: tìm K largest — min-heap giữ K phần tử lớn nhất đã thấy
+import java.util.PriorityQueue;
+
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        // Min-heap: đỉnh = NHỎ NHẤT trong K phần tử lớn nhất hiện tại.
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;(k);
+        for (int x : nums) {
+            minHeap.offer(x);
+            if (minHeap.size() &gt; k) {
+                minHeap.poll();          // vứt phần tử nhỏ nhất của nhóm K
+            }
+        }
+        // Invariant: heap chứa đúng K phần tử lớn nhất đã quét → đỉnh = k-th largest
+        return minHeap.peek();
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — Top-K: O(n log k) time, O(k) space. Merge K list size N: O(N log K). Heapify mảng: O(n) bằng build-heap. Mỗi offer/poll: O(log size).</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Giữ nhầm hướng heap: min-heap size K cho bài "K smallest" nhưng dùng cho "K largest" (và ngược lại).</li>
+        <li>Không kiểm tra <code>size &gt; k</code> → heap giữ toàn bộ n phần tử, thành O(n log n).</li>
+        <li>Comparator sai với object (so sánh theo trường không đúng → thứ tự sai).</li>
+        <li>Dùng sort O(n log n) khi đề bài đòi O(n log k) hoặc stream (không lưu hết dữ liệu).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="10-heap-priority-queue/01-10.html#lesson-134">Kth Largest Element in an Array</a> ·
+      <a href="10-heap-priority-queue/01-10.html#lesson-133">K Closest Points to Origin</a> ·
+      <a href="10-heap-priority-queue/01-10.html#lesson-135">Task Scheduler</a> ·
+      <a href="10-heap-priority-queue/11-12.html#lesson-141">Find Median From Data Stream</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Greedy">
+    <h3>Greedy</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi lựa chọn "tốt nhất ngay tại thời điểm này" có thể chứng minh không làm hỏng đáp án tối ưu toàn cục: nhặt tiền lớn nhất trước, nhảy xa nhất có thể, chọn việc kết thúc sớm nhất. Bài thường có cấu trúc cho phép chứng minh "đổi cho thấy lời giải bất kỳ không tốt hơn greedy".</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài hỏi "ít nhất / nhiều nhất" với ràng buộc có thể sắp xếp (thời gian, kích thước, ưu tiên).</li>
+        <li>Sort theo 1 tiêu chí rồi quét 1 lượt, luôn chốt quyết định tại chỗ.</li>
+        <li>Brute force xét mọi tổ hợp nhưng có "exchange argument": đổi được về lời giải greedy.</li>
+        <li>Có tính chất "prefix tốt nhất luôn mở rộng được": max-so-far, reach farthest.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Tại mỗi bước chọn phương án thỏa điều kiện cục bộ "không thể tốt hơn nếu hoán đổi với bất kỳ phương án nào còn lại", rồi chứng minh lựa chọn đó không mất cơ hội (greedy choice property + optimal substructure). Nếu không chứng minh được, hãy nghi ngờ — nhiều bài cần DP thay greedy.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: Jump Game — giữ "reach" = xa nhất đi được từ đầu; greedy từng bước
+class Solution {
+    public boolean canJump(int[] nums) {
+        int reach = 0;                    // xa nhất có thể tới với các bước đã xét
+        for (int i = 0; i &lt; nums.length; i++) {
+            if (i &gt; reach) {
+                return false;             // kẹt tại i: không tới được → mọi cách đều sai
+            }
+            reach = Math.max(reach, i + nums[i]);   // chọn bước nhảy xa nhất tại i
+            if (reach &gt;= nums.length - 1) {
+                return true;              // đã chắc tới đích → chốt
+            }
+        }
+        return true;
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — Thường O(n) sau khi sort O(n log n) (nếu cần sort); ví dụ Jump Game: O(n) time, O(1) space. Việc chứng minh đúng-sai cần trao đổi lời giải (exchange argument) — không phải tính toán Big-O.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Áp greedy khi thiếu exchange argument → đáp án sai trên test ẩn (cần DP/brute force kiểm chứng).</li>
+        <li>Sort theo tiêu chí sai (so sánh start thay vì end cho interval scheduling).</li>
+        <li>Quên edge case mảng rỗng / 1 phần tử / tất cả bằng nhau.</li>
+        <li>Cập nhật biến "tốt nhất" sai thứ tự (trước/sau khi xét phần tử hiện tại) → off-by-one.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="15-greedy/01-10.html#lesson-211">Jump Game</a> ·
+      <a href="15-greedy/01-10.html#lesson-214">Gas Station</a> ·
+      <a href="15-greedy/11-14.html#lesson-218">Partition Labels</a> ·
+      <a href="16-intervals/01-07.html#lesson-223">Non Overlapping Intervals</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Dynamic Programming">
+    <h3>Dynamic Programming</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi bài có <strong>optimal substructure</strong> (đáp án lớn gộp từ đáp án con) và <strong>overlapping subproblems</strong> (nhiều nhánh đệ quy tính lại cùng một trạng thái). Nhận diện qua: đếm số cách, tìm max/min theo bước, "chọn hay không", chuỗi con chung, khoảng con — với n vừa phải (≤ 10³–10⁴).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"Number of ways", "minimum cost/coins/steps", "longest … subsequence/subarray".</li>
+        <li>Đệ quy naively: nhiều nhánh gọi lại state giống nhau → memoize.</li>
+        <li>Chọn từng phần tử với ràng buộc "không chọn 2 cái kề/đã dùng" → dp[i] dựa dp[i-1]/dp[i-2].</li>
+        <li>2 chuỗi/2 chỉ số (i, j) → dp 2D (LCS, edit distance, interleaving).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — (1) Định nghĩa state rõ ràng: <code>dp[i] = đáp án tối ưu cho tiền tố length i</code>; (2) Viết <strong>recurrence</strong> liên kết state với state nhỏ hơn; (3) Chọn thứ tự duyệt để state nhỏ hơn đã tính; (4) Khởi tạo base case đúng. Từ recursion → memoization → bottom-up → rolling array 1D.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: Coin Change — dp[t] = số đồng ít nhất tạo ra tổng t
+// Recurrence: dp[t] = min(dp[t - coin] + 1) với mọi coin
+// Base: dp[0] = 0, dp[t&gt;0] = ∞ (chưa tìm ra)
+import java.util.Arrays;
+
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);   // "vô hạn" an toàn (amount+1 đồng là không thể)
+        dp[0] = 0;                     // base case: tổng 0 cần 0 đồng
+
+        for (int t = 1; t &lt;= amount; t++) {
+            for (int coin : coins) {
+                if (coin &lt;= t) {
+                    dp[t] = Math.min(dp[t], dp[t - coin] + 1);
+                }
+            }
+        }
+        return dp[amount] &gt; amount ? -1 : dp[amount];   // ∞ → không tạo được
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n · states): coin change O(amount × len(coins)); 1D O(n); 2D O(n × m). Space có thể hạ từ 2D→1D→2 biến khi recurrence chỉ phụ thuộc hàng trước. Memoized recursion cùng độ phức tạp.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>State không đủ thông tin (thiếu chỉ số "đã dùng chưa", "vị trí chẵn/lẻ") → sai đáp án.</li>
+        <li>Base case sai / giá trị khởi tạo vô hạn quá nhỏ → min bị sai khi cộng +1.</li>
+        <li>Thứ tự duyệt sai: dp[t] phụ thuộc dp[t] (dùng đúng tổng t) mà duyệt tăng dần → dùng nhầm chính nó.</li>
+        <li>Quên 2 nhánh "chọn / không chọn" hoặc đếm trùng cách (coin có thứ tự vs không).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="13-1d-dynamic-programming/01-10.html#lesson-177">House Robber</a> ·
+      <a href="13-1d-dynamic-programming/01-10.html#lesson-182">Coin Change</a> ·
+      <a href="14-2d-dynamic-programming/01-10.html#lesson-194">Longest Common Subsequence</a> ·
+      <a href="14-2d-dynamic-programming/11-16.html#lesson-204">Edit Distance</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Intervals">
+    <h3>Intervals</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi dữ liệu là đoạn [start, end]: gộp các đoạn chồng nhau, chèn đoạn mới, đếm số đoạn đồng thời phủ một thời điểm, xóa ít đoạn nhất để không còn chồng, hay tìm đoạn nhỏ nhất chứa query. Mọi bài interval gần như luôn bắt đầu bằng sort theo start (hoặc end).</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>Đề bài có mảng cặp [start, end], "merge", "overlap", "non-overlapping", "rooms".</li>
+        <li>Phải quyết định chèn/gộp/xóa dựa trên so sánh end của đoạn trước với start của đoạn sau.</li>
+        <li>Meeting rooms / số phòng tối thiểu → sweep line theo start, theo dõi end.</li>
+        <li>Query "nhỏ nhất interval chứa q" → sort query hoặc sort interval + pointer.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Sort để biến dữ liệu lộn xộn thành chuỗi có trật tự, rồi quét 1 lượt với "đoạn hiện tại" [curStart, curEnd]. Invariant: mọi đoạn đã xử lý đều được gộp/kiểm tra xong, chỉ đoạn cuối cùng có thể chưa đóng. Với non-overlapping: sort theo end, giữ greedily đoạn kết thúc sớm nhất.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: Merge Intervals — sort theo start, gộp dần dải [curStart, curEnd]
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        if (intervals.length == 0) return new int[0][];
+
+        Arrays.sort(intervals, (a, b) -&gt; Integer.compare(a[0], b[0])); // sort by start
+        List&lt;int[]&gt; merged = new ArrayList&lt;&gt;();
+        int curStart = intervals[0][0], curEnd = intervals[0][1];
+
+        for (int i = 1; i &lt; intervals.length; i++) {
+            int s = intervals[i][0], e = intervals[i][1];
+            if (s &lt;= curEnd) {              // chồng (hoặc chạm) với dải hiện tại
+                curEnd = Math.max(curEnd, e);   // kéo dài end nếu đoạn sau dài hơn
+            } else {                        // không chồng → đóng dải, bắt đầu mới
+                merged.add(new int[]{curStart, curEnd});
+                curStart = s;
+                curEnd = e;
+            }
+        }
+        merged.add(new int[]{curStart, curEnd});   // đừng quên dải cuối
+        return merged.toArray(new int[0][]);
+    }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — O(n log n) do sort; phần quét O(n). Meeting Rooms II có thể làm bằng sweep line O(n log n) hoặc heap O(n log n). Space O(n) cho output, O(1) auxiliary ngoài đó.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Quên sort → quét lung tung, gộp sai (dữ liệu không theo thứ tự start).</li>
+        <li>Điều kiện chồng sai: <code>s &lt;= curEnd</code> vs <code>s &lt; curEnd</code> — đoạn chạm đúng endpoint có tính chồng không? Đọc đề.</li>
+        <li>Quên thêm dải cuối cùng sau vòng lặp.</li>
+        <li>Sort theo start thay vì end cho bài "xóa ít nhất để không chồng" (cần end để chọn kết thúc sớm).</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="16-intervals/01-07.html#lesson-222">Merge Intervals</a> ·
+      <a href="16-intervals/01-07.html#lesson-221">Insert Interval</a> ·
+      <a href="16-intervals/01-07.html#lesson-223">Non Overlapping Intervals</a> ·
+      <a href="16-intervals/01-07.html#lesson-225">Meeting Rooms II</a>
+    </div>
+  </section>
+
+  <section class="pattern-card" data-pattern="Bit Manipulation">
+    <h3>Bit Manipulation</h3>
+    <div class="pc-block" data-pc="when">When to use — Dùng khi thao tác trên bit tiết kiệm O(n) thành O(1)/O(word): đếm/xác định bit, XOR để khử cặp, mask để duyệt subset, tính sum không carry, hay khai thác tính chất của bù 2 (sign bit, overflow). Phù hợp với "in constant extra space" và constraint 0 ≤ n &lt; 2³¹.</div>
+    <div class="pc-block" data-pc="recognize">How to recognize —
+      <ul>
+        <li>"XOR", "without using + and -", "flip bits", "power of two".</li>
+        <li>Đề bài yêu cầu O(1) space trên mảng toàn số → thường là XOR/đánh dấu tại chỗ.</li>
+        <li>"Bitwise AND of range", "count bits", "reverse bits" — thao tác trên từng bit.</li>
+        <li>Duyệt mọi subset bằng mask 0..2ⁿ-1; kiểm tra bit k bằng (n &gt;&gt; k) &amp; 1.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="core">Core idea — Biết identity: <code>x ^ x = 0</code>, <code>x ^ 0 = x</code> (gộp cặp biến mất, phần tử đơn còn lại lộ ra); <code>n &amp; (n-1)</code> xoá bit 1 thấp nhất (đếm bit / power of 2); <code>-n = ~n + 1</code> (bù 2). Chọn phép toán khớp với "câu hỏi bit" thay vì xử lý kiểu decimal rồi vét.</div>
+    <div class="pc-block" data-pc="template">General template in Java
+      <pre class="code-block" data-lang="java"><code>// Template: các thao tác bit thường dùng (Single Number, đếm bit, kiểm tra)
+class Solution {
+    /** Bài: mỗi số xuất hiện 2 lần, 1 số xuất hiện 1 lần → tìm số đơn (XOR toàn bộ). */
+    public int singleNumber(int[] nums) {
+        int x = 0;
+        for (int n : nums) {
+            x ^= n;      // x ^ a ^ a = x (cặp hủy), x ^ b = b (số đơn còn lại)
+        }
+        return x;
+    }
+
+    /** Đếm số bit 1 của n: n &amp; (n-1) xoá đúng 1 bit 1 mỗi lần. */
+    public int countBits(int n) {
+        int count = 0;
+        while (n != 0) {
+            n &= (n - 1);   // xoá bit 1 thấp nhất: 10100 → 10000
+            count++;
+        }
+        return count;
+    }
+
+    /** Kiểm tra n có phải lũy thừa của 2: đúng khi có đúng 1 bit 1. */
+    public boolean isPowerOfTwo(int n) {
+        return n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0;   // 8=1000, 8&amp;7=0000
+    }
+
+    /** Lấy bit thứ k (0-indexed, từ phải). */
+    static int getBit(int n, int k) { return (n &gt;&gt; k) &amp; 1; }
+}</code></pre>
+    </div>
+    <div class="pc-block" data-pc="complexity">Time Complexity — Hầu hết O(word size) = O(32) = O(1) cho mỗi truy vấn bit; XOR linear O(n) với mảng; duyệt subset bằng mask O(2ⁿ · n). Space O(1) auxiliary.</div>
+    <div class="pc-block" data-pc="mistakes">Common mistakes —
+      <ul>
+        <li>Quên <code>n &gt; 0</code> với power-of-two: 0 cho (0 &amp; -1)==0 → true sai với định nghĩa phổ biến.</li>
+        <li>Dùng <code>/</code> và <code>%</code> thay vì <code>&gt;&gt;</code>/<code>&amp;</code> khi đề bài cấm toán tử đó.</li>
+        <li>Shift tràn/sign: <code>1 &lt;&lt; 31</code> với int là số âm; cần 1L &lt;&lt; 31 với long.</li>
+        <li>Quên ngoặc: <code>n &amp; n-1</code> phải là <code>n &amp; (n - 1)</code> theo đúng priority.</li>
+      </ul>
+    </div>
+    <div class="pc-block" data-pc="problems">Representative problems —
+      <a href="18-bit-manipulation/01-10.html#lesson-241">Single Number</a> ·
+      <a href="18-bit-manipulation/01-10.html#lesson-246">Missing Number</a> ·
+      <a href="18-bit-manipulation/01-10.html#lesson-247">Sum of Two Integers</a> ·
+      <a href="18-bit-manipulation/01-10.html#lesson-249">Bitwise AND of Numbers Range</a>
+    </div>
+  </section>
+</div>

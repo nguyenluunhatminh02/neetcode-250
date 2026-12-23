@@ -1,0 +1,652 @@
+<article class="lesson" id="lesson-172"
+  data-global-index="172"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="9"
+  data-difficulty="Hard"
+  data-leetcode="2392"
+  data-pattern="Topological Sort"
+  data-estimated-min="60"
+  data-prerequisites="Graph basics; Directed graph; BFS; Array"
+  data-skills="Topological Sort (Kahn); Cycle detection; Partial order to matrix; Index mapping">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Topological Sort</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/build-a-matrix-with-conditions/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">172. Build a Matrix With Conditions</h2>
+  <p class="lesson-summary">Xây ma trận k×k chứa đúng k số 1..k (các ô còn lại là 0) sao cho mọi điều kiện "số A phải nằm trên số B" và "số C phải nằm trước số D" được thỏa — hoặc kết luận không tồn tại và trả về ma trận rỗng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Build a Matrix With Conditions</td></tr>
+    <tr><td>LeetCode</td><td>#2392</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Topological Sort (Kahn's algorithm)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/build-a-matrix-with-conditions/">leetcode.com/problems/build-a-matrix-with-conditions</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph basics; Directed graph; BFS; Array</td></tr>
+    <tr><td>Skills learned</td><td>Topological Sort (Kahn); Cycle detection; Partial order to matrix; Index mapping</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho số nguyên dương <code>k</code> và hai danh sách điều kiện: <code>rowConditions</code> dạng <code>[above, below]</code> (số <code>above</code> phải nằm ở hàng phía TRÊN số <code>below</code>), <code>colConditions</code> dạng <code>[left, right]</code> (số <code>left</code> phải nằm ở cột phía TRÁI số <code>right</code>). Hãy dựng ma trận k×k mà mỗi số trong 1..k xuất hiện đúng MỘT lần, các ô còn lại bằng 0, thỏa mọi điều kiện; nếu không thể thì trả mảng rỗng.</p>
+    <p><strong>Input:</strong> <code>int k</code> (2 ≤ k ≤ 400), <code>int[][] rowConditions</code>, <code>int[][] colConditions</code> (mỗi phần tử [u, v], 1 ≤ u,v ≤ k, u ≠ v; mỗi tập có 1 – 10<sup>4</sup> cặp).</p>
+    <p><strong>Output:</strong> <code>int[][]</code> — ma trận k×k thỏa điều kiện, hoặc mảng rỗng <code>[]</code> nếu không tồn tại.</p>
+    <p><strong>Constraints:</strong> mỗi số 1..k xuất hiện đúng một lần trong toàn ma trận; điều kiện hàng và điều kiện cột độc lập với nhau; có thể có nhiều ma trận đúng — chỉ cần trả về một cái.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[][] buildMatrix(int k, int[][] rowConditions, int[][] colConditions) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>k=3, row=[[1,2],[3,2]], col=[[2,1],[3,2]]</td><td>bất kỳ ma trận 3×3 hợp lệ (vd [[0,0,1],[3,0,0],[0,2,0]])</td></tr>
+      <tr><td>example 2 (cycle)</td><td>k=3, row=[[1,2],[2,3],[3,1],[2,3]], col=[[2,1]]</td><td>[]</td></tr>
+      <tr><td>no conditions (ngoài constraints)</td><td>k=2, row=[], col=[]</td><td>ma trận 2×2 với {1,2} mỗi số 1 lần</td></tr>
+      <tr><td>chain</td><td>k=4, row=[[1,2],[2,3],[3,4]], col=[[4,3],[3,2],[2,1]]</td><td>hàng tăng dần 1→4, cột nghịch 4→1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài bằng lời mình:</strong> Hãy lắp một bảng k×k — giống bàn cờ với k hàng và k cột — bằng cách đặt đúng k con số 1, 2, …, k vào k ô khác nhau (mỗi số đúng một ô), mọi ô trống còn lại ghi 0. Vị trí đặt số không được tùy tiện: bạn được hai tập luật. Tập luật "hàng" nói rằng có những cặp số mà số thứ nhất phải nằm ở một hàng cao hơn (nhỏ hơn chỉ số hàng) số thứ hai. Tập luật "cột" tương tự nhưng theo chiều ngang: số thứ nhất phải nằm ở cột trái (nhỏ hơn chỉ số cột) số thứ hai. Nếu có cách đặt thỏa tất cả luật thì trả về một bảng đúng; nếu luật mâu thuẫn nhau (vd buộc A trên B, B trên C, đồng thời C trên A) thì trả về mảng rỗng.</p>
+  <ul>
+    <li><strong>Input:</strong> số <code>k</code> (2 ≤ k ≤ 400) và hai mảng điều kiện; mỗi điều kiện là một cặp số trong [1, k], hai số trong cặp luôn khác nhau.</li>
+    <li><strong>Output:</strong> ma trận k×k với đúng k số khác 0, hoặc mảng rỗng nếu vô nghiệm. Đề bài chấp nhận BẤT KỲ ma trận đúng nào — không có duy nhất.</li>
+    <li><strong>Constraints:</strong> k tới 400 (ma trận 400×400 = 160 000 ô vẫn ổn); mỗi tập điều kiện 1 – 10<sup>4</sup> cặp (cặp có thể lặp lại — chính example 2 của LC đã có [2,3] hai lần); các số luôn trong [1,k].</li>
+    <li><strong>Edge cases:</strong> một số không xuất hiện trong bất kỳ điều kiện nào (chúng tự do đứng bất kỳ đâu — nếu seed queue chỉ từ tập conditions thì sẽ bị quên); input rỗng (ngoài constraints: LC cam kết mỗi tập ít nhất 1 cặp, nhưng thuật toán vẫn phải chịu được); đúng 1 điều kiện; điều kiện trùng lặp cùng một cặp; chu trình hàng (ví dụ 1 trên 2, 2 trên 3, 3 trên 1) → trả []; chỉ một trong hai tập có chu trình → cũng trả []; chuỗi ràng buộc 1→2→…→k buộc thứ tự hoàn toàn.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) phải nhận ra điều kiện hàng và điều kiện cột là HAI bài toán độc lập rồi mới ghép lại; (2) phải nhận ra "đặt số theo thứ tự thỏa điều kiện" chính là bài Topological Sort kinh điển; (3) phải biết khi nào KHÔNG tồn tại (chu trình) và cách chứng minh sự tồn tại đó đủ để lắp ma trận mà không đụng nhau.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (example 1):</strong> k = 3, điều kiện hàng <code>[[1,2],[3,2]]</code> (1 trên 2; 3 trên 2), điều kiện cột <code>[[2,1],[3,2]]</code> (2 trái 1; 3 trái 2). Một cách đặt đúng:</p>
+  <pre class="pseudo"><code>      cột0  cột1  cột2
+hàng0 [  0,    0,    1 ]
+hàng1 [  3,    0,    0 ]
+hàng2 [  0,    2,    0 ]</code></pre>
+  <p>Kiểm tra: số 1 ở hàng 0, số 2 ở hàng 2 → 1 trên 2 ✓; số 3 ở hàng 1, số 2 ở hàng 2 → 3 trên 2 ✓. Cột: số 2 ở cột 1, số 1 ở cột 2 → 2 trái 1 ✓; số 3 ở cột 0, số 2 ở cột 1 → 3 trái 2 ✓. Mỗi số xuất hiện đúng một lần ✓. (LeetCode cho một ma trận khác trong ví dụ — cũng đúng; đáp án không duy nhất.)</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Một điều kiện <code>[above, below]</code> nói gì về HAI chỉ số hàng của hai số đó — chỉ số nào phải nhỏ hơn chỉ số nào?</strong> Nếu viết thành bất đẳng thức, bạn sẽ có dạng gì?</li>
+    <li><strong>Tập điều kiện hàng chỉ ràng buộc chỉ số HÀNG, còn tập điều kiện cột chỉ ràng buộc chỉ số CỘT — hai tập này có "đụng" vào nhau ở chỗ nào không?</strong> Điều đó cho phép bạn tách bài toán thành mấy bài con độc lập?</li>
+    <li><strong>Nếu bạn đã biết số nào nằm ở hàng nào (một hoán vị của 1..k trên k hàng), làm thế nào để nhanh chóng kiểm tra tất cả điều kiện hàng?</strong></li>
+    <li><strong>Khi nào việc gán thứ tự hàng là KHÔNG THỂ — điều kiện nào dẫn tới mâu thuẫn trực tiếp, và mâu thuẫn đó nhìn dưới dạng đồ thị là gì?</strong></li>
+    <li><strong>Bạn sẽ dùng cấu trúc dữ liệu nào để luôn lấy ra một số mà mọi "tiền lệ" của nó (số phải nằm trước nó) đã được xử lý xong?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài toàn là quan hệ "phải nằm trước / nằm trên" giữa các phần tử (một loại partial order), hỏi "xây một sắp xếp thỏa tất cả quan hệ" + "báo cáo khi không thể" → dấu hiệu kinh điển của <strong>Topological Sort</strong> với chu trình = không tồn tại lời giải. Constraints k ≤ 400, 10<sup>4</sup> điều kiện càng khẳng định: O(k + số điều kiện) là vừa tầm, còn liệt kê hoán vị là k! — không tưởng.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy chuyển mỗi điều kiện <code>[above, below]</code> thành một bất đẳng thức về chỉ số hàng: <code>row[above] &lt; row[below]</code>. Tương tự với cột. Bài toán giờ là: tìm hai "bảng chỉ số" độc lập, mỗi bảng ánh xạ số 1..k sang một vị trí 0..k−1 thỏa toàn bộ bất đẳng thức.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Bất đẳng thức <code>row[above] &lt; row[below]</code> nghĩa là "above phải xuất hiện TRƯỚC below trong một dãy sắp xếp". Tập mọi cặp quan hệ "phải trước" trên một tập phần tử chính là một directed graph: có cạnh u → v khi u phải trước v. Một thứ tự thỏa tất cả cạnh = một <em>topological order</em> của đồ thị. Nếu đồ thị có chu trình thì không có thứ tự nào → không có ma trận.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng Kahn's algorithm (BFS theo indegree) trên đồ thị hàng → ra một hoán vị <code>order</code>; gán <code>rowOf[order[i]] = i</code>. Làm y hệt với đồ thị cột → <code>colOf</code>. Đặt số x vào ô <code>[rowOf[x]][colOf[x]]</code> là x, còn lại 0. Kiểm tra: nếu size của bất kỳ order nào &lt; k thì có chu trình → trả [].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> suy nghĩ trực tiếp nhất xuất phát từ chính định nghĩa — "tìm một cách đặt thỏa mọi điều kiện". Vậy thì cứ thử! Mỗi cách đặt hàng là một hoán vị của 1..k trên k hàng (số nào vào hàng nào), mỗi cách đặt cột cũng vậy. Liệt kê mọi cặp (hoán vị hàng, hoán vị cột), với mỗi cặp kiểm tra toàn bộ điều kiện, cặp đầu tiên thỏa thì dựng ma trận và trả về. Không thỏa bất kỳ cặp nào → trả []. Đây là lời giải "đúng ngay, không cần mưu lược" — đúng bản chất bài toán, chỉ là cực chậm.</p>
+  <p><strong>Các bước:</strong> (1) liệt kê mọi hoán vị của {1..k} làm thứ tự hàng; (2) liệt kê mọi hoán vị làm thứ tự cột; (3) với mỗi cặp: xây mảng <code>rowAt[số]</code>, <code>colAt[số]</code> từ hai hoán vị rồi quét mọi điều kiện, <code>rowAt[above] &lt; rowAt[below]</code> và <code>colAt[left] &lt; colAt[right]</code> phải đúng với MỌI cặp; (4) cặp nào thỏa → dựng ma trận tại <code>[rowAt[x]][colAt[x]] = x</code> và trả về; (5) hết cặp → trả [].</p>
+  <pre class="pseudo"><code>BRUTE(k, rowCond, colCond):
+  rows = tất cả hoán vị của 1..k        // k! dãy
+  cols = tất cả hoán vị của 1..k        // k! dãy
+  for mỗi rowOrder trong rows:
+    for mỗi colOrder trong cols:
+      nếu satisfies(rowOrder, colOrder, rowCond, colCond):
+        dựng ma trận từ rowOrder, colOrder
+        return ma trận
+  return []                             // không có hoán vị nào thỏa
+
+satisfies(rowOrder, colOrder, ...):
+  rowAt[x] = chỉ số hàng của x trong rowOrder
+  colAt[x] = chỉ số cột  của x trong colOrder
+  với mỗi [a,b] trong rowCond: yêu cầu rowAt[a] &lt; rowAt[b]
+  với mỗi [a,b] trong colCond: yêu cầu colAt[a] &lt; colAt[b]
+  trả về đúng khi mọi yêu cầu đạt</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // BRUTE FORCE: thử mọi hoán vị hàng × mọi hoán vị cột, trả về ma trận
+    // đầu tiên thỏa toàn bộ điều kiện. Đúng nhưng chỉ khả thi với k rất nhỏ.
+    public int[][] buildMatrix(int k, int[][] rowConditions, int[][] colConditions) {
+        List&lt;Integer&gt; nums = new ArrayList&lt;&gt;();
+        for (int i = 1; i &lt;= k; i++) {
+            nums.add(i);
+        }
+        // Liệt kê mọi hoán vị của 1..k (mỗi dãy là thứ tự số theo hàng, theo cột)
+        List&lt;List&lt;Integer&gt;&gt; rowOrders = new ArrayList&lt;&gt;();
+        permute(nums, new ArrayList&lt;&gt;(), rowOrders);
+        List&lt;List&lt;Integer&gt;&gt; colOrders = new ArrayList&lt;&gt;();
+        permute(nums, new ArrayList&lt;&gt;(), colOrders);
+
+        for (List&lt;Integer&gt; rowOrder : rowOrders) {
+            for (List&lt;Integer&gt; colOrder : colOrders) {
+                if (satisfies(rowOrder, colOrder, rowConditions, colConditions)) {
+                    // rowOrder.get(i) = số nằm ở hàng i; colOrder.get(j) = số nằm ở cột j
+                    int[][] matrix = new int[k][k];
+                    for (int i = 0; i &lt; k; i++) {
+                        for (int j = 0; j &lt; k; j++) {
+                            if (rowOrder.get(i) == colOrder.get(j)) {
+                                matrix[i][j] = rowOrder.get(i);
+                            }
+                        }
+                    }
+                    return matrix;
+                }
+            }
+        }
+        return new int[0][0]; // hết hoán vị mà vẫn chưa thỏa → không tồn tại
+    }
+
+    // Kiểm tra một cặp hoán vị có thỏa mọi điều kiện hay không
+    private boolean satisfies(List&lt;Integer&gt; rowOrder, List&lt;Integer&gt; colOrder,
+                              int[][] rowCond, int[][] colCond) {
+        int k = rowOrder.size();
+        int[] rowAt = new int[k + 1]; // rowAt[x] = hàng của số x
+        int[] colAt = new int[k + 1]; // colAt[x] = cột  của số x
+        for (int i = 0; i &lt; k; i++) {
+            rowAt[rowOrder.get(i)] = i;
+            colAt[colOrder.get(i)] = i;
+        }
+        for (int[] c : rowCond) {
+            if (rowAt[c[0]] &gt;= rowAt[c[1]]) return false; // "above" phải đứng TRƯỚC
+        }
+        for (int[] c : colCond) {
+            if (colAt[c[0]] &gt;= colAt[c[1]]) return false;
+        }
+        return true;
+    }
+
+    // Sinh mọi hoán vị của nums vào danh sách out (backtracking)
+    private void permute(List&lt;Integer&gt; nums, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; out) {
+        if (cur.size() == nums.size()) {
+            out.add(new ArrayList&lt;&gt;(cur));
+            return;
+        }
+        for (int i = 0; i &lt; nums.size(); i++) {
+            int x = nums.get(i);
+            if (cur.contains(x)) continue; // mỗi số chỉ dùng một lần
+            cur.add(x);
+            permute(nums, cur, out);
+            cur.remove(cur.size() - 1); // quay lui
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> k=2, không có điều kiện nào: <code>rowOrders</code> = [[1,2],[2,1]], <code>colOrders</code> tương tự. Cặp đầu ([1,2] hàng, [1,2] cột) thỏa (không có điều kiện để vi phạm) → matrix[0][0]=1, matrix[1][1]=2 → [[1,0],[0,2]]. Trả về ngay, không cần nhìn các cặp sau.</p>
+  <p><strong>Dry run</strong> example 2 (chu trình): vẫn liệt kê 6×6 = 36 cặp hoán vị cho k=3; mọi cặp đều vi phạm ít nhất một điều kiện hàng (1 trên 2, 2 trên 3, 3 trên 1 không thể cùng đúng — tổng quát row[1]&lt;row[2]&lt;row[3]&lt;row[1] vô lý) → trả [].</p>
+  <p><strong>Time Complexity:</strong> O(k! · k! · (k + n + m)) — có k! hoán vị hàng, k! hoán vị cột = k!·k! cặp; mỗi cặp gọi <code>satisfies</code> tốn O(k + n + m) (điền hai mảng rowAt/colAt O(k) rồi quét n + m điều kiện); việc sinh hoán vị tốn O(k!·k²) — nhỏ hơn hạng kiểm tra. Với k = 10 đã là ~10<sup>13</sup> cặp; k = 400 thì k! không viết hết ra số. <strong>Space:</strong> O(k! · k) để trữ hai danh sách hoán vị (k! dãy, mỗi dãy k phần tử).</p>
+  <p><strong>Ưu điểm:</strong> trung thực với định nghĩa — đúng là đang "tìm cách đặt"; dễ hiểu, dễ tin là đúng. <strong>Nhược điểm:</strong> không khả thi với bất kỳ k nào thực tế; đồng thời nó bỏ qua hoàn toàn cấu trúc của điều kiện — đó chính là chỗ tối ưu sẽ khai thác.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> Brute force đếm được CÁCH ĐẶT (k! × k! hoán vị) trong khi đề bài chỉ cho QUAN HỆ GIỮA CÁC SỐ (n + m điều kiện, mỗi điều kiện một cặp). Chúng ta đang trả giá cho việc quên mất thông tin: tập điều kiện vốn đã thu hẹp không gian lời giải rất mạnh, nhưng vòng lặp hoán vị không hề lợi dụng nó — mọi hoán vị đều được thử mù quáng, kể cả những hoán vị vi phạm ngay điều kiện đầu tiên.</p>
+  <p><strong>Phép tính lặp lại vô nghĩa:</strong> Trong hai vòng lặp lồng nhau, phép kiểm tra <code>satisfies</code> lặp lại O(k + n + m) với hầu như cùng một dữ liệu; tệ hơn, phần lớn thời gian bị tiêu vào việc tạo ra các hoán vị mà ta biết trước là sai. Với k=400, việc "liệt kê rồi loại" là không thể — phải đổi sang "xây thẳng lời giải từ điều kiện".</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong></p>
+  <ol>
+    <li><strong>Điều kiện thực chất là gì?</strong> Viết lại <code>[above, below]</code> thành <code>rowAt[above] &lt; rowAt[below]</code> — một bất đẳng thức thứ tự. Toàn bộ tập điều kiện hàng = tập bất đẳng thức "phải đứng trước" trên tập số {1..k}. Tương tự cho cột. Vậy mỗi tập là một <strong>partial order</strong> (thứ tự từng phần).</li>
+    <li><strong>Tách bài toán:</strong> <code>rowAt</code> chỉ xuất hiện trong điều kiện hàng, <code>colAt</code> chỉ trong điều kiện cột — hai tập biến không giao nhau. Suy ra: gán hàng và gán cột là hai bài toán HOÀN TOÀN ĐỘC LẬP, chỉ gặp nhau ở bước cuối cùng (đặt số vào ô giao). Lợi ích: chỉ cần giải "tìm hoán vị thỏa quan hệ" một lần, áp dụng hai lần.</li>
+    <li><strong>Hoán vị thỏa quan hệ = ?</strong> Brute force tìm hoán vị bằng cách liệt kê k! ứng viên. Nhưng partial order nói rõ: mỗi điều kiện <code>u phải trước v</code> là một ràng buộc — nếu coi số là đỉnh và điều kiện là cạnh có hướng u → v, thì một hoán vị thỏa tất cả điều kiện đúng nghĩa là một <strong>topological order</strong> của đồ thị đó. Topological Sort tìm MỘT hoán vị đúng đó trực tiếp bằng O(k + số cạnh), không cần đếm phần còn lại.</li>
+    <li><strong>Lưu trung gian:</strong> Một lần quét Kahn ta có dãy <code>order</code> (thứ tự hợp lệ); đổi thành mảng tra cứu <code>rowAt[order[i]] = i</code> để tra O(1) thay vì indexOf. Tương tự <code>colAt</code>. Hai mảng O(k) này là "trung gian" mà brute force không hề có — chúng chính là dạng lưu trữ phù hợp với truy vấn "số x nằm ở hàng/cột nào?"</li>
+    <li><strong>Không tồn tại = chu trình:</strong> Kahn dừng sớm khi còn đỉnh nhưng không còn đỉnh indegree 0 — đó chính là bằng chứng chu trình (mọi đỉnh còn lại đều có một "tiền lệ" còn lại trong tập con, nghĩa là vòng khép kín). Số đỉnh xử lý được &lt; k ⟺ đồ thị có chu trình ⟺ không có hoán vị nào ⟺ trả []. Đây là điều kiện RỒNG, không phải cố gắng rồi thất bại — O(k + n).</li>
+    <li><strong>Gộp hai thứ tự:</strong> Hai topological order luôn tạo được ma trận không xung đột: vì mỗi order là hoán vị (mọi số khác hàng, khác cột), hai số khác nhau không bao giờ cùng ô. Đặt <code>matrix[rowAt[x]][colAt[x]] = x</code> thỏa cả hai tập điều kiện đồng thời — đó là lý do bước gộp cuối không cần kiểm lại gì.</li>
+  </ol>
+  <p><strong>Invariant của Kahn (chuẩn bị cho Proof):</strong> tại mọi thời điểm, dãy <code>order</code> đã ghi là một phần đầu của một topological order hợp lệ; mọi cạnh từ đỉnh đã ghi tới đỉnh chưa ghi đều chưa bị phá — vì đỉnh đã ghi chỉ được lấy ra khi indegree về nó đã về 0 (tức mọi tiền lệ đã nằm trong <code>order</code>).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Chuyển điều kiện thành đồ thị có hướng; Topological Sort (Kahn's algorithm) cho mỗi đồ thị; vị trí trong topological order chính là chỉ số hàng/cột; lắp hai thứ tự vào nhau tại ô giao.</p>
+  <p><strong>Key Observation:</strong> "Thỏa toàn bộ điều kiện thứ tự" ⟺ "là topological order"; và hai bài toán hàng/cột độc lập nên giải được tách riêng. Nếu bất kỳ đồ thị nào có chu trình thì không tồn tại lời giải → trả mảng rỗng ngay.</p>
+  <pre class="pseudo"><code>OPTIMIZED(k, rowCond, colCond):
+  rowOrder = TOPO(k, rowCond)      // Kahn: đỉnh 1..k, cạnh above → below
+  colOrder = TOPO(k, colCond)      // Kahn: cạnh left → right
+  nếu |rowOrder| &lt; k hoặc |colOrder| &lt; k:
+    return []                     // có chu trình → vô nghiệm
+  rowOf[rowOrder[i]] = i           // số → hàng
+  colOf[colOrder[i]] = i           // số → cột
+  matrix = k×k toàn 0
+  với mỗi x từ 1..k:
+    matrix[rowOf[x]][colOf[x]] = x
+  return matrix
+
+TOPO(k, cond):                    // Kahn's algorithm — BFS theo indegree
+  graph[u] chứa mọi v có điều kiện [u,v]; indegree[v]++
+  queue = mọi đỉnh i ∈ 1..k có indegree = 0
+  order = []
+  khi queue không rỗng:
+    u = lấy đầu queue; append u vào order
+    với mỗi v kề u: indegree[v]--; nếu về 0 thì đẩy v vào queue
+  trả về order                    // |order| &lt; k ⟺ có chu trình</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // Kahn's algorithm: trả về một topological order của 1..k theo conditions.
+    // |result| &lt; k nghĩa là đồ thị có chu trình → không tồn tại ma trận.
+    private List&lt;Integer&gt; topoSort(int k, int[][] conditions) {
+        List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;(k + 1);
+        for (int i = 0; i &lt;= k; i++) {
+            graph.add(new ArrayList&lt;&gt;());
+        }
+        int[] indegree = new int[k + 1];
+        for (int[] c : conditions) {
+            // u phải đứng trước v ⇒ cạnh có hướng u → v
+            graph.get(c[0]).add(c[1]);
+            indegree[c[1]]++;
+        }
+        ArrayDeque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        // QUAN TRỌNG: seed MỌI đỉnh 1..k có indegree 0 — kể cả số không
+        // xuất hiện trong bất kỳ điều kiện nào (chúng tự do đứng bất kỳ đâu)
+        for (int i = 1; i &lt;= k; i++) {
+            if (indegree[i] == 0) {
+                queue.add(i);
+            }
+        }
+        List&lt;Integer&gt; order = new ArrayList&lt;&gt;(k);
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);
+            for (int v : graph.get(u)) {
+                if (--indegree[v] == 0) {
+                    queue.add(v); // mọi tiền lệ của v đã được xử lý
+                }
+            }
+        }
+        return order; // nếu size &lt; k thì tồn tại chu trình
+    }
+
+    public int[][] buildMatrix(int k, int[][] rowConditions, int[][] colConditions) {
+        List&lt;Integer&gt; rowOrder = topoSort(k, rowConditions);
+        List&lt;Integer&gt; colOrder = topoSort(k, colConditions);
+        if (rowOrder.size() &lt; k || colOrder.size() &lt; k) {
+            return new int[0][0]; // một trong hai đồ thị có chu trình
+        }
+        // Chuyển thứ tự thành mảng tra cứu: số → chỉ số hàng / cột
+        int[] rowOf = new int[k + 1];
+        int[] colOf = new int[k + 1];
+        for (int i = 0; i &lt; k; i++) {
+            rowOf[rowOrder.get(i)] = i;
+            colOf[colOrder.get(i)] = i;
+        }
+        int[][] matrix = new int[k][k];
+        for (int x = 1; x &lt;= k; x++) {
+            // Mỗi số xuất hiện đúng một lần; hai topological order đều là
+            // hoán vị nên hai số khác nhau không bao giờ trùng ô
+            matrix[rowOf[x]][colOf[x]] = x;
+        }
+        return matrix;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> example 1: k=3, row=[[1,2],[3,2]], col=[[2,1],[3,2]].</p>
+  <ul>
+    <li><code>topoSort</code> hàng: indegree 1:0, 3:0, 2:2 → queue [1,3] → order [1,3,2] → <code>rowOf: 1→0, 3→1, 2→2</code>.</li>
+    <li><code>topoSort</code> cột: cạnh 2→1, 3→2; indegree 3:0, 2:1, 1:1 → queue [3] → [3] rồi 2 → [3,2] rồi 1 → order [3,2,1] → <code>colOf: 3→0, 2→1, 1→2</code>.</li>
+    <li>Đặt: x=1 → [0][2]=1; x=3 → [1][0]=3; x=2 → [2][1]=2. Ma trận [[0,0,1],[3,0,0],[0,2,0]] — đúng cả 4 điều kiện (khác đáp án minh họa của LeetCode nhưng đều là lời giải hợp lệ).</li>
+  </ul>
+  <p><strong>Dry run</strong> example 2: hàng có cạnh 1→2, 2→3, 3→1 (kèm cặp [2,3] lặp lại). Tính indegree: indeg[1] = 1 (từ 3→1), indeg[2] = 1 (từ 1→2), indeg[3] = 2 (từ hai cạnh 2→3) — không đỉnh nào bằng 0 → queue rỗng ngay từ lúc seed, order = [] (size 0 &lt; 3) → trả []. Chu trình kín 1→2→3→1 khiến mọi đỉnh đều còn ít nhất một tiền lệ — đúng tiên đoán của chứng minh: queue rỗng mà chưa đủ k đỉnh ⟺ có chu trình.</p>
+  <p><strong>Edge cases:</strong> không có điều kiện → mọi đỉnh indegree 0, order = [1..k], ma trận đường chéo (một trong vô số cách); chu trình cột nhưng hàng OK → vẫn []; k=2 nhỏ nhất; điều kiện trùng lặp cùng cặp (indegree tăng 2, hai cạnh giảm 2 lần — vẫn đúng); chuỗi 1→2→…→k buộc rowOf[x]=x−1 hoàn toàn; số không nằm trong điều kiện nào được seed từ đầu, không bao giờ bị "quên".</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hai đồ thị topological (trái) và ma trận kết quả (phải) với example 1 — mũi tên u → v nghĩa là "u phải trước v"; vị trí số trong topological order cho chỉ số hàng (đồ thị hàng) và chỉ số cột (đồ thị cột):</p>
+  <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị điều kiện hàng, đồ thị điều kiện cột và ma trận kết quả">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#7aa2f7"/>
+      </marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#9ece6a"/>
+      </marker>
+    </defs>
+    <!-- Row graph -->
+    <text x="90" y="24" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">Đồ thị HÀNG</text>
+    <text x="90" y="42" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">1→2, 3→2</text>
+    <circle cx="40" cy="80" r="16" fill="#1a1b26" stroke="#7aa2f7" stroke-width="2"/>
+    <text x="40" y="85" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">1</text>
+    <circle cx="40" cy="170" r="16" fill="#1a1b26" stroke="#7aa2f7" stroke-width="2"/>
+    <text x="40" y="175" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">3</text>
+    <circle cx="140" cy="125" r="16" fill="#1a1b26" stroke="#7aa2f7" stroke-width="2"/>
+    <text x="140" y="130" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">2</text>
+    <line x1="56" y1="86" x2="122" y2="118" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="56" y1="164" x2="122" y2="133" stroke="#7aa2f7" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="90" y="230" text-anchor="middle" fill="#9ece6a" font-size="12" font-family="sans-serif">order: 1, 3, 2</text>
+    <text x="90" y="248" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">rowOf: 1→0, 3→1, 2→2</text>
+    <!-- Col graph -->
+    <text x="330" y="24" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">Đồ thị CỘT</text>
+    <text x="330" y="42" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">2→1, 3→2</text>
+    <circle cx="290" cy="80" r="16" fill="#1a1b26" stroke="#9ece6a" stroke-width="2"/>
+    <text x="290" y="85" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">3</text>
+    <circle cx="370" cy="125" r="16" fill="#1a1b26" stroke="#9ece6a" stroke-width="2"/>
+    <text x="370" y="130" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">2</text>
+    <circle cx="370" cy="200" r="16" fill="#1a1b26" stroke="#9ece6a" stroke-width="2"/>
+    <text x="370" y="205" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">1</text>
+    <line x1="306" y1="88" x2="354" y2="116" stroke="#9ece6a" stroke-width="2" marker-end="url(#ag)"/>
+    <line x1="370" y1="141" x2="370" y2="184" stroke="#9ece6a" stroke-width="2" marker-end="url(#ag)"/>
+    <text x="330" y="248" text-anchor="middle" fill="#9ece6a" font-size="12" font-family="sans-serif">order: 3, 2, 1</text>
+    <text x="330" y="266" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">colOf: 3→0, 2→1, 1→2</text>
+    <!-- Matrix -->
+    <text x="600" y="24" text-anchor="middle" fill="#c0caf5" font-size="14" font-family="sans-serif">Ma trận: matrix[rowOf][colOf]=x</text>
+    <g font-family="monospace" font-size="15" text-anchor="middle">
+      <rect x="520" y="50" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <rect x="576" y="50" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <rect x="632" y="50" width="56" height="50" fill="#28344a" stroke="#7aa2f7" stroke-width="2"/>
+      <rect x="520" y="100" width="56" height="50" fill="#28344a" stroke="#7aa2f7" stroke-width="2"/>
+      <rect x="576" y="100" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <rect x="632" y="100" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <rect x="520" y="150" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <rect x="576" y="150" width="56" height="50" fill="#28344a" stroke="#9ece6a" stroke-width="2"/>
+      <rect x="632" y="150" width="56" height="50" fill="#16161e" stroke="#414868"/>
+      <text x="660" y="80" fill="#c0caf5">1</text>
+      <text x="548" y="130" fill="#c0caf5">3</text>
+      <text x="604" y="180" fill="#c0caf5">2</text>
+      <text x="548" y="80" fill="#565f89">0</text>
+      <text x="604" y="80" fill="#565f89">0</text>
+      <text x="604" y="130" fill="#565f89">0</text>
+      <text x="660" y="130" fill="#565f89">0</text>
+      <text x="548" y="180" fill="#565f89">0</text>
+      <text x="660" y="180" fill="#565f89">0</text>
+    </g>
+    <text x="600" y="235" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">1: (rowOf=0, colOf=2) → [0][2]</text>
+    <text x="600" y="252" text-anchor="middle" fill="#565f89" font-size="11" font-family="sans-serif">3: (1, 0) → [1][0]; 2: (2, 1) → [2][1]</text>
+    <!-- arrows from orders to matrix -->
+    <line x1="170" y1="240" x2="470" y2="140" stroke="#414868" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="400" y1="255" x2="505" y2="190" stroke="#414868" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="330" y="320" text-anchor="middle" fill="#7aa2f7" font-size="12" font-family="sans-serif">rowOf quyết định CHỈ SỐ HÀNG · colOf quyết định CHỈ SỐ CỘT · giao ô = vị trí số</text>
+  </svg>
+  <p><strong>Cách đọc:</strong> topological order của đồ thị hàng cho biết số nào "nhỏ hàng" hơn — lấy index trong order làm rowOf; y hệt với cột. Ô giao của hai index chính là nơi con số được đặt; các mũi tên đứt nét thể hiện bước "ghép" hai thứ tự độc lập vào một ma trận duy nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(k + n + m + k²). Xây đồ thị: quét n + m điều kiện, mỗi điều kiện O(1). Kahn: mỗi đỉnh 1..k được đẩy/ lấy khỏi queue đúng một lần, mỗi cạnh được xét đúng một lần → O(k + n + m). Đổ hai order vào mảng tra O(k). Bước cuối dựng ma trận k×k và gán k số: O(k²) — không thể tránh vì phải TRẢ VỀ ma trận k×k (k² ô). Vậy thành phần chi phối là O(k² + n + m).</li>
+    <li><strong>Space:</strong> O(k + n + m) auxiliary — graph adjacency (n + m cạnh), indegree O(k), hai order O(k), hai mảng rowOf/colOf O(k). Không gian output O(k²) cho chính ma trận (bắt buộc). Không đệ quy → không lo stack overflow với k = 400.</li>
+    <li><strong>Best/Avg/Worst:</strong> gần như cố định O(k² + n + m) — Kahn xét mỗi đỉnh đúng một lần và mỗi cạnh đúng một lần, không phụ thuộc giá trị input (khác Dijkstra phải phụ thuộc heap). Ngoại lệ duy nhất: đồ thị có chu trình thì queue rỗng sớm → dừng sớm và còn bỏ luôn bước dựng ma trận O(k²) → nhanh hơn, nhưng cùng bậc big-O.</li>
+    <li><strong>Vì sao không tốt hơn được:</strong> đầu ra đã Ω(k²); đầu vào đã Ω(n + m) phải đọc. Bài tối ưu về mặt asymptotics.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (liệt kê hoán vị)</th><th>Optimized (Kahn × 2)</th></tr>
+    <tr><td>Time</td><td>O(k! · k! · (k+n+m)) — không khả thi với k ≥ 10</td><td>O(k² + n + m)</td></tr>
+    <tr><td>Space</td><td>O(k! · k) — trữ toàn bộ hoán vị</td><td>O(k + n + m)</td></tr>
+    <tr><td>Cách tìm thứ tự</td><td>thử mù mọi hoán vị rồi lọc</td><td>xây thẳng một topological order từ điều kiện</td></tr>
+    <tr><td>Phát hiện vô nghiệm</td><td>thử hết rồi mới biết</td><td>đếm đỉnh đã xử lý &lt; k → có chu trình</td></tr>
+    <tr><td>k = 400</td><td>impossible (k! ~ 10<sup>868</sup>)</td><td>vài chục ms</td></tr>
+    <tr><td>Tính biểu đạt</td><td>enumerate-and-test</td><td>partial order → topological sort, lặp 2 lần</td></tr>
+  </table>
+  <p>Bài này là minh họa điển hình cho lợi ích của <em>biểu diễn lại vấn đề</em> (reformulation): từ "tìm cách đặt" sang "tìm topological order" — cùng bài toán, từ không khả thi thành O(k²).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp chứng minh:</strong> Kết hợp <em>Necessity &amp; Sufficiency</em> (điều kiện cần và đủ) với <em>Loop Invariant</em> của Kahn's algorithm — phù hợp vì bài toán có hai vế: (1) trả [] đúng khi và chỉ khi vô nghiệm; (2) khi có nghiệm, ma trận dựng ra thỏa mọi điều kiện.</p>
+  <p><strong>Định nghĩa:</strong> Gọi <code>rowAt(x)</code> là chỉ số hàng của số x trong ma trận M thỏa điều kiện (tồn tại). Tương tự <code>colAt(x)</code>.</p>
+  <p><strong>Phần 1 — Điều kiện cần: M tồn tại ⟹ cả hai đồ thị không có chu trình.</strong></p>
+  <ul>
+    <li>Giả sử có chu trình hàng: x₁ → x₂ → … → x_t → x₁. Điều kiện hàng suy ra <code>rowAt(x₁) &lt; rowAt(x₂) &lt; … &lt; rowAt(x₁)</code> — bất đẳng thức vô lý (vô phản chứng). Tương tự với chu trình cột. Vậy đồ thị hàng và đồ thị cột đều phải là DAG. □</li>
+  </ul>
+  <p><strong>Phần 2 — Kahn sinh đúng một topological order khi đồ thị là DAG.</strong></p>
+  <ul>
+    <li><strong>Loop invariant:</strong> trước mỗi lần lấy đỉnh ra, (a) mọi cạnh u → v với u đã nằm trong <code>order</code> đều thỏa "u đứng trước v" trong <code>order</code> ∪ queue; (b) indegree[v] bằng số tiền lệ của v chưa nằm trong <code>order</code>.</li>
+    <li><strong>Khởi tạo:</strong> <code>order</code> rỗng, invariant (a) vô nghiệm đúng; (b) đúng vì indegree ban đầu là tổng số tiền lệ.</li>
+    <li><strong>Bảo toàn:</strong> lấy u ra (indegree[u] = 0 nghĩa là mọi tiền lệ của u đã trong <code>order</code> → appending u giữ (a)); mỗi lần giảm indegree[v] đúng bằng việc loại một tiền lệ của v khỏi tập "chưa trong order" → (b) giữ. Đẩy v vào queue khi indegree về 0 nghĩa là mọi tiền lệ đã xử lý.</li>
+    <li><strong>Kết thúc — DAG:</strong> đồ thị hữu hạn không chu trình luôn còn đỉnh indegree 0 (nếu không, tập đỉnh chưa lấy đều có tiền lệ trong chính nó → tồn tại chu trình, mâu thuẫn). Vì vậy Kahn lấy ra đủ k đỉnh → <code>order</code> là hoán vị của 1..k thỏa mọi cạnh: <code>rowAt(u) &lt; rowAt(v)</code> với mọi điều kiện [u,v].</li>
+    <li><strong>Kết thúc — có chu trình:</strong> nếu queue rỗng mà chưa đủ k đỉnh, mọi đỉnh còn lại đều có tiền lệ trong chính tập còn lại → đi theo tiền lệ mãi trong tập hữu hạn → lặp lại đỉnh → chu trình. Tức <code>|order| &lt; k</code> ⟺ có chu trình. □</li>
+  </ul>
+  <p><strong>Phần 3 — Điều kiện đủ: cả hai DAG ⟹ ma trận dựng ra đúng.</strong></p>
+  <ul>
+    <li>Kahn cho <code>rowOrder</code>, <code>colOrder</code>, mỗi cái là hoán vị 1..k thỏa đúng tập điều kiện tương ứng (Phần 2). Gán <code>rowOf[x]</code> = vị trí của x trong rowOrder, <code>colOf[x]</code> tương tự, đặt <code>M[rowOf[x]][colOf[x]] = x</code>.</li>
+    <li><em>Điều kiện hàng:</em> với mọi [a,b], a nằm trước b trong rowOrder → rowOf(a) &lt; rowOf(b) → a ở hàng trên b. Tương tự cột.</li>
+    <li><em>Mỗi số đúng một lần &amp; không đè nhau:</em> rowOrder, colOrder đều là hoán vị → rowOf đơn ánh; hai số khác nhau khác hàng → không thể cùng một ô; mỗi số được gán đúng một lần trong vòng lặp x = 1..k.</li>
+    <li>Kết luận: M thỏa toàn bộ yêu cầu. Kết hợp Phần 1–3: thuật toán trả [] đúng khi vô nghiệm, và trả ma trận đúng khi có nghiệm. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra chu trình ở MỘT trong hai đồ thị:</strong> chỉ gọi <code>if (rowOrder.size() &lt; k)</code> mà quên <code>colOrder</code> → với example 2 mà chu trình nằm ở cột, thuật toán trả ma trận sai. Phải kiểm cả hai — mỗi đồ thị có thể vô nghiệm độc lập.</li>
+    <li><strong>Seed queue chỉ với đỉnh xuất hiện trong điều kiện:</strong> số không nằm trong bất kỳ điều kiện nào có indegree 0 từ đầu; nếu chỉ lấy đỉnh từ tập <code>conditions</code>, các số này bị bỏ sót → <code>order.size() &lt; k</code> oan, trả [] sai (vd k=4 mà chỉ có một cặp [1,2]: số 3,4 có indegree 0 nhưng không nằm trong conditions sẽ bị quên). Phải lặp <code>for (int i = 1; i &lt;= k; i++)</code>.</li>
+    <li><strong>Sai mapping chỉ số ↔ giá trị:</strong> số chạy từ 1..k nhưng mảng 0..k−1; ghi <code>rowOf[rowOrder.get(i)] = i</code> đúng, còn <code>rowOf[i] = rowOrder.get(i)</code> thì ngược — sẽ gán sai hàng, điều kiện "trên/dưới" bị đảo. Luôn nhớ: phần tử của order là SỐ, vị trí trong order là CHỈ SỐ.</li>
+    <li><strong>Điền sai kiểu ma trận:</strong> lầm tưởng mỗi hàng chứa hoán vị 1..k (như Latin square) và ghi <code>matrix[i][j] = rowOrder.get(j)</code> — vi phạm "mỗi số xuất hiện đúng MỘT lần" (số bị lặp k lần). Đề bài chỉ đặt k số vào k ô, ô còn lại 0. Đúng là <code>matrix[rowOf[x]][colOf[x]] = x</code>.</li>
+    <li><strong>Đệ quy DFS topological với cờ visited toàn cục sai:</strong> ghi nhớ "đã visit" khi lần đầu chạm đỉnh mà không phân biệt "đang trên stack hiện tại" → chu trình bị bỏ qua, trả ma trận vô nghiệm. Kahn (BFS indegree) tránh được lỗi này vì chu trình biểu hiện trực tiếp qua queue rỗng. Nếu dùng DFS, phải có cờ 3 trạng thái (chưa / đang xử lý / xong).</li>
+    <li><strong>Điều kiện trùng lặp:</strong> cùng cặp [1,2] xuất hiện 2 lần khiến indegree[2] = 2. Với Kahn điều này vẫn đúng (2 cạnh, 2 lần decrement). Nhưng nếu tối ưu kiểu "chỉ thêm cạnh khi chưa có" mà lại không đồng bộ decrement, hai cách xử lý lệch nhau → deadlock giả. Chọn một cách nhất quán: hoặc cho phép đa cạnh, hoặc dùng Set cạnh.</li>
+    <li><strong>Gộp hai tập điều kiện thành một đồ thị duy nhất:</strong> thêm cạnh cả hàng lẫn cột vào cùng một graph rồi topo một lần → chu trình giả (ví dụ hàng yêu cầu 1 trước 2, cột yêu cầu 2 trước 1 — hoàn toàn hợp lệ vì hai thứ tự độc lập). Hai đồ thị phải tách bạch.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (example 1)</td><td>k=3, row=[[1,2],[3,2]], col=[[2,1],[3,2]]</td><td>ma trận 3×3 hợp lệ</td><td>đề bài cho; có nhiều đáp án đúng</td></tr>
+    <tr><td>Edge — chu trình hàng (example 2)</td><td>k=3, row=[[1,2],[2,3],[3,1],[2,3]], col=[[2,1]]</td><td>[]</td><td>1&lt;2&lt;3&lt;1 vô lý</td></tr>
+    <tr><td>Edge — chu trình cột</td><td>k=3, row=[[1,2]], col=[[1,2],[2,3],[3,1]]</td><td>[]</td><td>chu trình chỉ ở cột</td></tr>
+    <tr><td>Edge — k=2 nhỏ nhất; input rỗng</td><td>k=2, row=[], col=[]</td><td>ma trận 2×2, {1,2} mỗi số 1 lần</td><td>k nhỏ nhất theo constraints; input rỗng nằm ngoài constraints (LC cho mỗi tập ít nhất 1 cặp) — kiểm tra khả năng chịu được</td></tr>
+    <tr><td>Duplicates (điều kiện trùng)</td><td>k=3, row=[[1,2],[1,2]], col=[[2,1],[2,1]]</td><td>ma trận 3×3 hợp lệ</td><td>cặp lặp không tạo chu trình giả</td></tr>
+    <tr><td>Chain (thứ tự buộc hoàn toàn)</td><td>k=4, row=[[1,2],[2,3],[3,4]], col=[[4,3],[3,2],[2,1]]</td><td>hàng 1→4, cột 4→1</td><td>rowOf[x]=x−1 bắt buộc</td></tr>
+    <tr><td>Boundary (k=400)</td><td>chuỗi hàng 1→2→…→400 (399 cặp) + chuỗi cột nghịch 400→…→1 (399 cặp)</td><td>ma trận 400×400 hợp lệ: số x ở hàng x−1, cột 400−x</td><td>không timeout, đúng độ dài</td></tr>
+    <tr><td>Không tồn tại nhưng hàng OK</td><td>k=3, row=[], col=[[1,2],[2,3],[3,1]]</td><td>[]</td><td>kiểm tra đúng chỗ trả rỗng</td></tr>
+  </table>
+  <p>Harness dưới đây tự dựng điều kiện từ input, gọi <code>Solution.buildMatrix</code> và <strong>kiểm tra độc lập</strong>: (a) đúng kích thước hoặc rỗng đúng lúc; (b) mỗi số 1..k xuất hiện đúng một lần; (c) mọi điều kiện hàng/cột thực sự thỏa bằng cách tra lại vị trí — không tin lời giải mù quáng.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // Kiểm tra ma trận trả về có THỰC SỰ thỏa input không (verify độc lập)
+    static void verify(int k, int[][] rowCond, int[][] colCond, int[][] mat, String name) {
+        if (mat == null || mat.length == 0) {
+            throw new AssertionError(name + ": unexpected empty result");
+        }
+        if (mat.length != k) throw new AssertionError(name + ": expected " + k + " rows");
+        int[] rowAt = new int[k + 1];
+        int[] colAt = new int[k + 1];
+        for (int t = 0; t &lt;= k; t++) {
+            rowAt[t] = -1;
+            colAt[t] = -1;
+        }
+        for (int i = 0; i &lt; k; i++) {
+            if (mat[i].length != k) throw new AssertionError(name + ": row " + i + " bad length");
+            for (int j = 0; j &lt; k; j++) {
+                int x = mat[i][j];
+                if (x == 0) continue;
+                if (x &lt; 1 || x &gt; k) throw new AssertionError(name + ": bad value " + x);
+                if (rowAt[x] != -1) throw new AssertionError(name + ": duplicate " + x);
+                rowAt[x] = i;
+                colAt[x] = j;
+            }
+        }
+        for (int x = 1; x &lt;= k; x++) {
+            if (rowAt[x] == -1) throw new AssertionError(name + ": missing number " + x);
+        }
+        for (int[] c : rowCond) {
+            if (!(rowAt[c[0]] &lt; rowAt[c[1]])) {
+                throw new AssertionError(name + ": row condition violated [" + c[0] + "," + c[1] + "]");
+            }
+        }
+        for (int[] c : colCond) {
+            if (!(colAt[c[0]] &lt; colAt[c[1]])) {
+                throw new AssertionError(name + ": col condition violated [" + c[0] + "," + c[1] + "]");
+            }
+        }
+    }
+
+    static void expectEmpty(int[][] mat, String name) {
+        if (mat == null || mat.length != 0) {
+            throw new AssertionError(name + ": expected empty result");
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Normal — example 1: chu trình không có, ma trận phải hợp lệ
+        int[][] m1 = s.buildMatrix(3,
+            new int[][]{{1, 2}, {3, 2}},
+            new int[][]{{2, 1}, {3, 2}});
+        verify(3, new int[][]{{1, 2}, {3, 2}}, new int[][]{{2, 1}, {3, 2}}, m1, "example1");
+
+        // 2) Edge — chu trình hàng (example 2) → []
+        int[][] m2 = s.buildMatrix(3,
+            new int[][]{{1, 2}, {2, 3}, {3, 1}, {2, 3}},
+            new int[][]{{2, 1}});
+        expectEmpty(m2, "row-cycle");
+
+        // 3) Edge — chu trình chỉ ở cột → []
+        int[][] m3 = s.buildMatrix(3,
+            new int[][]{{1, 2}},
+            new int[][]{{1, 2}, {2, 3}, {3, 1}});
+        expectEmpty(m3, "col-cycle");
+
+        // 4) Smallest k — k=2, không điều kiện
+        int[][] m4 = s.buildMatrix(2, new int[][]{}, new int[][]{});
+        verify(2, new int[][]{}, new int[][]{}, m4, "k2-empty-cond");
+
+        // 5) Duplicates — cùng cặp điều kiện lặp lại vẫn OK
+        int[][] m5 = s.buildMatrix(3,
+            new int[][]{{1, 2}, {1, 2}},
+            new int[][]{{2, 1}, {2, 1}});
+        verify(3, new int[][]{{1, 2}, {1, 2}}, new int[][]{{2, 1}, {2, 1}}, m5, "duplicate-conds");
+
+        // 6) Chain — thứ tự hàng bắt buộc 1,2,3,4; cột bắt buộc 4,3,2,1
+        int[][] m6 = s.buildMatrix(4,
+            new int[][]{{1, 2}, {2, 3}, {3, 4}},
+            new int[][]{{4, 3}, {3, 2}, {2, 1}});
+        verify(4, new int[][]{{1, 2}, {2, 3}, {3, 4}},
+                  new int[][]{{4, 3}, {3, 2}, {2, 1}}, m6, "chain");
+        // Với chuỗi full, đáp án gần như bị buộc: kiểm tra thêm bất đẳng thức
+        for (int x = 1; x &lt;= 4; x++) {
+            for (int i = 0; i &lt; 4; i++) {
+                for (int j = 0; j &lt; 4; j++) {
+                    if (m6[i][j] == x &amp;&amp; (i != x - 1)) {
+                        throw new AssertionError("chain: number " + x + " at row " + i);
+                    }
+                }
+            }
+        }
+
+        // 7) Boundary — k=400, chuỗi 1→…→400 cả hàng và cột (399+399 điều kiện)
+        int K = 400;
+        int[][] bigRow = new int[K - 1][2];
+        int[][] bigCol = new int[K - 1][2];
+        for (int i = 1; i &lt; K; i++) {
+            bigRow[i - 1] = new int[]{i, i + 1};
+            bigCol[i - 1] = new int[]{i + 1, i}; // cột nghịch: i+1 trái i
+        }
+        int[][] m7 = s.buildMatrix(K, bigRow, bigCol);
+        verify(K, bigRow, bigCol, m7, "k400-chain");
+
+        // 8) Hàng OK nhưng cột chu trình → []
+        int[][] m8 = s.buildMatrix(3, new int[][]{}, new int[][]{{1, 2}, {2, 3}, {3, 1}});
+        expectEmpty(m8, "row-ok-col-cycle");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu mỗi số phải xuất hiện đúng MỘT LẦN MỖI HÀNG (ma trận dạng Latin square) thay vì đúng một lần toàn ma trận thì sao?</strong> — Hướng suy nghĩ: điều kiện hàng/cột giờ nói về thứ tự của CÁC VỊ TRÍ, bạn sẽ xây đồ thị trên "cặp (số, hàng)" chứ không chỉ trên số; topological sort vẫn là xương sống nhưng số đỉnh tăng lên.</li>
+    <li><strong>Điều kiện đổi thành "không bắt buộc chặt" — <code>row[above] ≤ row[below]</code> (cho phép cùng hàng)?</strong> — Hướng: quan hệ ≤ cho phép hai số cùng hàng; chu trình có còn là điều kiện vô nghiệm không, và bạn có cần gom đỉnh strongly connected trước không? (Gợi ý: nghĩ tới SCC / nén đồ thị.)</li>
+    <li><strong>k lớn tới 10<sup>5</sup> nên không thể trả ma trận k×k — hãy trả về HAI topological order thay vì ma trận?</strong> — Hướng: bài giờ tinh gọn còn đúng bản chất; độ phức tạp còn lại O(k + n + m) và bạn chứng minh hai order luôn "ghép được" bằng argument nào?</li>
+    <li><strong>Có bao nhiêu ma trận thỏa điều kiện?</strong> — Hướng: mỗi ma trận tương ứng một cặp (topological order hàng, topological order cột) — đếm số topological order của một DAG là bài toán đã biết khó (liên quan #P); bạn có thể ước lượng / đếm cho đồ thị rất đặc biệt (chuỗi, cây) không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện <code>[above, below]</code> trong bài được chuyển thành gì?</div>
+    <div class="fc-back">Bất đẳng thức chỉ số hàng <code>rowAt[above] &lt; rowAt[below]</code>, tương ứng cạnh có hướng above → below trong đồ thị; thỏa tất cả điều kiện = tìm topological order.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao hàng và cột xử lý ĐỘC LẬP được, và ghép lại bằng cách nào?</div>
+    <div class="fc-back">Điều kiện hàng chỉ đụng rowAt, điều kiện cột chỉ đụng colAt — không giao biến. Ghép: mỗi đồ thị topo một lần, rồi đặt số x vào ô [rowOf[x]][colOf[x]]; hai order đều là hoán vị nên không số nào trùng ô.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu "không tồn tại ma trận" trong Kahn's algorithm là gì?</div>
+    <div class="fc-back">Queue rỗng nhưng <code>order.size() &lt; k</code> — tức các đỉnh còn lại đều có tiền lệ trong chính chúng → có chu trình. Kiểm tra với CẢ HAI đồ thị hàng và cột.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi seed queue trong topoSort cho bài này?</div>
+    <div class="fc-back">Chỉ lấy đỉnh xuất hiện trong conditions — số không nằm trong điều kiện nào có indegree 0 ngay từ đầu và phải được đẩy vào queue từ vòng <code>for i = 1..k</code>, nếu không sẽ bị bỏ sót → trả [] sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Kahn cho bài này?</div>
+    <div class="fc-back">Time O(k² + n + m) (k² là bắt buộc vì phải xuất ma trận k×k), auxiliary space O(k + n + m) — so với brute O(k!·k!·(k+n+m)) là bước nhảy từ "không tưởng" sang "tối ưu asymptotic".</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với k=3, rowConditions=[[1,2],[3,2]], thuật toán topoSort hàng (Kahn, seed 1..k tăng dần) trả về order nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[3, 1, 2]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1, 3, 2]</button>
+    <button type="button" class="quiz-option" data-opt="C">[2, 1, 3]</button>
+    <button type="button" class="quiz-option" data-opt="D">[1, 2, 3]</button>
+    <div class="quiz-explain">indegree: 1→0, 3→0, 2→2. Queue ban đầu [1,3]: lấy 1 (order [1], indeg 2 còn 1), lấy 3 (order [1,3], indeg 2 về 0), lấy 2 → [1,3,2]. Đáp án A cũng là một topological order hợp lệ, nhưng seed tăng dần lấy 1 trước 3 nên thuật toán trả về B; C vi phạm vì 2 phải đứng sau cả 1 và 3; D sai vì có cạnh 3→2 nên 3 phải được lấy TRƯỚC 2, nhưng [1,2,3] lại đặt 2 trước 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điều kiện hàng là DAG nhưng đồ thị cột có chu trình. Lời giải đúng nên làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vẫn trả ma trận vì hàng không sao</button>
+    <button type="button" class="quiz-option" data-opt="B">Bỏ qua điều kiện cột, điền cột tùy tiện</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả mảng rỗng — một tập điều kiện vô nghiệm là đủ để không tồn tại ma trận</button>
+    <button type="button" class="quiz-option" data-opt="D">Ném exception</button>
+    <div class="quiz-explain">Hai tập điều kiện phải ĐỒNG THỜI thỏa mới có ma trận. Chu trình cột nghĩa là không có cách gán cột nào đúng → không tồn tại lời giải → return []. Đề bài quy định trả mảng rỗng, không phải exception.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Số 5 không xuất hiện trong BẤT KỲ điều kiện nào (k=10). Điều gì xảy ra với số 5 trong Kahn's algorithm?</p>
+    <button type="button" class="quiz-option" data-opt="A">indegree[5]=0 từ đầu, được đẩy vào queue ngay khi seed → có mặt trong order</button>
+    <button type="button" class="quiz-option" data-opt="B">Bị bỏ sót, order.size() sẽ là 9 → trả [] sai</button>
+    <button type="button" class="quiz-option" data-opt="C">Tự động nhận chỉ số hàng bằng 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Gây chu trình vì không có cạnh</button>
+    <div class="quiz-explain">Đỉnh không có điều kiện có indegree 0 ngay; nếu seed bằng vòng for i=1..k thì nó vào queue và xuất hiện trong order (ở vị trí tùy theo thứ tự lấy). Đây chính là lý do không được seed chỉ từ tập conditions — nếu không, số này bị quên → lỗi lặp 2.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Ma trận dựng bởi <code>matrix[rowOf[x]][colOf[x]] = x</code> với x = 1..k có tính chất nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi hàng chứa đúng hoán vị 1..k</button>
+    <button type="button" class="quiz-option" data-opt="B">Mỗi số xuất hiện đúng k lần</button>
+    <button type="button" class="quiz-option" data-opt="C">Mỗi cột chứa đúng hoán vị 1..k</button>
+    <button type="button" class="quiz-option" data-opt="D">Mỗi số xuất hiện đúng một lần; các ô còn lại là 0</button>
+    <div class="quiz-explain">rowOf là hoán vị nên mỗi số nằm đúng một hàng, mỗi cột cũng vậy — đúng k số vào k ô khác nhau, toàn bộ k²−k ô còn lại bằng 0. A, C mô tả Latin square (không phải đề bài này); B trái với "xuất hiện đúng một lần".</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. So sánh brute (liệt kê hoán vị) với Kahn cho k=400, mỗi tập 10^4 điều kiện — nhận xét nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cả hai đều O(k² + n + m) trong thực tế</button>
+    <button type="button" class="quiz-option" data-opt="B">Brute là O(k!·k!·(k+n+m)) — không khả thi; Kahn là O(k² + n + m)</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute nhanh hơn vì k! nhỏ với k=400</button>
+    <button type="button" class="quiz-option" data-opt="D">Kahn tốn O(k!) bộ nhớ để lưu hoán vị</button>
+    <div class="quiz-explain">k! với k=400 xấp xỉ 10^868 — liệt kê là bất khả thi. Kahn chỉ lưu đồ thị + indegree + order: O(k + n + m) auxiliary, cộng O(k²) để dựng ma trận. Kahn không bao giờ đếm hoán vị (B).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

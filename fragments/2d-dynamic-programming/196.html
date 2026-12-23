@@ -1,0 +1,476 @@
+<article class="lesson" id="lesson-196"
+  data-global-index="196"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="309"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="55"
+  data-prerequisites="1-D DP (House Robber, Climbing Stairs); State machine; Mảng 1 chiều"
+  data-skills="State-machine DP; Transition design; Space optimization với rolling variables">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">196. Best Time to Buy and Sell Stock with Cooldown</h2>
+  <p class="lesson-summary">Tìm lợi nhuận lớn nhất khi mua/bán cổ phiếu với ràng buộc "sau khi bán phải nghỉ 1 ngày" — bài kinh điển để học mô hình state-machine DP.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Best Time to Buy and Sell Stock with Cooldown</td></tr>
+    <tr><td>LeetCode</td><td>#309</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (state machine)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/">leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>1-D DP (House Robber, Climbing Stairs); State machine; Mảng 1 chiều</td></tr>
+    <tr><td>Skills learned</td><td>State-machine DP; Transition design; Space optimization với rolling variables</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] prices (1 ≤ prices.length ≤ 5000, 0 ≤ prices[i] ≤ 1000). <strong>Output:</strong> int — lợi nhuận lớn nhất có thể đạt được. <strong>Constraints:</strong> không được giữ nhiều hơn 1 cổ phiếu cùng lúc; sau khi BÁN phải COOLDOWN 1 ngày (không được mua vào ngày tiếp theo); có thể mua-bán bao nhiêu lần tuỳ ý.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxProfit(int[] prices) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3,0,2]</td><td>3 (mua@1, bán@3, cooldown, mua@0, bán@2)</td></tr>
+      <tr><td>single</td><td>[1]</td><td>0</td></tr>
+      <tr><td>decreasing</td><td>[5,4,3,2,1]</td><td>0</td></tr>
+      <tr><td>boundary</td><td>[1,2,4]</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>prices</code> với <code>prices[i]</code> là giá cổ phiếu vào ngày thứ i. Bạn được phép thực hiện <strong>bất kỳ số lần mua-bán nào</strong>, nhưng phải tuân 3 luật:</p>
+  <ul>
+    <li><strong>Không được giữ nhiều cổ phiếu cùng lúc</strong> — trước khi mua lần tiếp theo, phải bán cổ phiếu đang giữ.</li>
+    <li><strong>Sau khi bán, ngày kế tiếp là "cooldown"</strong> — không được mua vào ngày ngay sau ngày bán.</li>
+    <li><strong>Mỗi lần mua tốn prices[i], mỗi lần bán nhận prices[j]</strong> — lợi nhuận của một cặp mua@i bán@j là prices[j] − prices[i].</li>
+  </ul>
+  <p><strong>Input:</strong> mảng prices, độ dài 1..5000, giá trị 0..1000.</p>
+  <p><strong>Output:</strong> số nguyên — tổng lợi nhuận lớn nhất (nếu không thể có lời thì trả về 0 — đơn giản là không mua gì cả).</p>
+  <p><strong>Edge cases:</strong> (1) n = 1 → không thể bán → 0; (2) n = 2 → chỉ có 1 cơ hội mua-bán, nếu prices[1] &gt; prices[0] thì lời, không thì 0; (3) giá giảm liên tục → không giao dịch, lời = 0; (4) giá tăng liên tục → nhưng vẫn bị ràng buộc cooldown giữa các lần bán.</p>
+  <p><strong>Điều khiến bài khó:</strong> khác với bài "Best Time to Buy and Sell Stock II" (không cooldown, chỉ cần cộng mọi đợt tăng), ở đây <em>quyết định bán hôm nay ảnh hưởng đến quyền mua ngày mai</em>. Đây là dấu hiệu của <strong>state machine</strong>: trạng thái hiện tại phụ thuộc vào <em>hành động vừa làm</em>, không chỉ phụ thuộc vào giá hiện tại. Bạn không thể chỉ giữ "lợi nhuận tích luỹ" — phải biết hôm nay mình đang ở trạng thái nào (đang giữ / vừa bán / đang nghỉ).</p>
+  <p><strong>Ví dụ:</strong> prices = [1,2,3,0,2]. Một lịch trình tối ưu: ngày 0 mua@1, ngày 1 bán@2 (lời 1), ngày 2 cooldown, ngày 3 mua@0, ngày 4 bán@2 (lời 2) → tổng = 3. Lưu ý ngày 2 là cooldown nên KHÔNG mua được, phải chờ sang ngày 3.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Ở cuối ngày thứ i, có <strong>bao nhiêu trạng thái</strong> khác nhau mà bạn có thể đang ở? Gợi ý: nghĩ theo "bạn có đang giữ cổ phiếu không?" và "nếu không giữ, thì hôm qua bạn vừa làm gì?"</li>
+    <li>Nếu bạn đang <em>giữ cổ phiếu</em> ở cuối ngày i, thì điều đó đến từ đâu — bạn đã giữ từ ngày i−1, hay bạn mới mua vào ngày i? Và nếu mới mua, thì ngày i−1 bạn phải ở trạng thái nào?</li>
+    <li>Nếu bạn <em>vừa bán</em> ở ngày i, thì ngày i+1 bạn bị buộc vào trạng thái nào? Điều này ảnh hưởng thế nào đến transition của ngày i+2?</li>
+    <li>Giữa "không giữ cổ phiếu và được phép mua" với "không giữ cổ phiếu nhưng đang cooldown" — hai trạng thái này có thực sự khác nhau không? Khác nhau ở transition nào?</li>
+    <li>Nếu bạn gọi <code>hold[i]</code>, <code>sold[i]</code>, <code>rest[i]</code> lần lượt là lợi nhuận lớn nhất có thể ở cuối ngày i trong 3 trạng thái, bạn viết được công thức truy hồi cho từng giá trị chưa?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> bài có <em>quyết định theo ngày</em>, <em>trạng thái hiện tại phụ thuộc vào hành động trước đó</em> (vừa bán → ngày mai bị khoá mua), và cần <em>tối ưu tổng lợi nhuận</em> → <strong>State-machine DP</strong>. Đây là biến thể của "House Robber II" (cũng có ràng buộc giữa hai ngày liên tiếp) nhưng với 3 trạng thái thay vì 2.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy vẽ 3 trạng thái có thể có ở cuối mỗi ngày: (1) đang giữ 1 cổ phiếu, (2) vừa mới bán hôm nay (ngày mai sẽ cooldown), (3) không giữ và không bị cooldown (ngày mai có thể mua). Bạn chỉ cần 3 biến, mỗi biến là "lợi nhuận tốt nhất có thể nếu kết thúc ngày i ở trạng thái đó".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Viết transition: <code>hold[i]</code> đến từ đâu? Hoặc bạn giữ từ hôm qua (<code>hold[i−1]</code>), hoặc bạn mới mua hôm nay — và để mua hôm nay thì hôm qua bạn phải ở trạng thái "rest" (không bị cooldown). Vậy <code>hold[i] = max(hold[i−1], rest[i−1] − prices[i])</code>. Tương tự, <code>sold[i]</code> chỉ đến từ <code>hold[i−1] + prices[i]</code> (bán cổ phiếu đang giữ).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Còn <code>rest[i]</code>: hoặc bạn đã rest từ hôm qua (<code>rest[i−1]</code>), hoặc hôm qua bạn vừa bán và hôm nay là cooldown (<code>sold[i−1]</code>). Vậy <code>rest[i] = max(rest[i−1], sold[i−1])</code>. Base case: ngày 0 — <code>hold[0] = −prices[0]</code> (nếu mua ngày đầu), <code>sold[0] = −∞</code> (không thể bán ngày đầu), <code>rest[0] = 0</code>. Đáp án = <code>max(sold[n−1], rest[n−1])</code> (cuối cùng không ai muốn giữ cổ phiếu trên tay).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> duyệt mọi khả năng — tại mỗi ngày i, nếu chưa giữ cổ phiếu thì có thể (a) không làm gì, hoặc (b) mua; nếu đang giữ thì có thể (a) giữ tiếp, hoặc (b) bán (và nhảy qua ngày i+1 do cooldown). Đây là đệ quy có nhớ (memoization) theo (ngày, trạng thái đang giữ hay không).</p>
+  <p><strong>Các bước:</strong> (1) hàm <code>dfs(i, holding)</code> trả lợi nhuận lớn nhất từ ngày i trở đi, với <code>holding</code> cho biết có đang giữ cổ phiếu không; (2) nếu không giữ: chọn max(bỏ qua ngày i → dfs(i+1, false), mua → −prices[i] + dfs(i+1, true)); (3) nếu đang giữ: chọn max(giữ → dfs(i+1, true), bán → prices[i] + dfs(i+2, false) — nhảy 2 ngày vì cooldown).</p>
+  <pre class="pseudo"><code>BRUTE(prices):
+  memo = map()
+  function dfs(i, holding):
+    if i >= n: return 0
+    if (i, holding) in memo: return memo[(i, holding)]
+    # Option 1: skip today
+    skip = dfs(i + 1, holding)
+    if holding:
+      # Option 2: sell today, cooldown 1 day
+      act = prices[i] + dfs(i + 2, false)
+    else:
+      # Option 2: buy today
+      act = -prices[i] + dfs(i + 1, true)
+    memo[(i, holding)] = max(skip, act)
+    return memo[(i, holding)]
+  return dfs(0, false)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: đệ quy + memoization theo (ngày, holding)
+    // Mỗi ngày có 2 lựa chọn, cooldown được xử lý bằng cách nhảy i+2 khi bán
+    public int maxProfit(int[] prices) {
+        int n = prices.length;
+        int[][] memo = new int[n][2];
+        for (int[] row : memo) java.util.Arrays.fill(row, Integer.MIN_VALUE);
+        return dfs(0, 0, prices, memo);
+    }
+
+    private int dfs(int i, int holding, int[] prices, int[][] memo) {
+        if (i >= prices.length) return 0;
+        if (memo[i][holding] != Integer.MIN_VALUE) return memo[i][holding];
+
+        // Lựa chọn 1: bỏ qua ngày i, giữ nguyên trạng thái
+        int skip = dfs(i + 1, holding, prices, memo);
+
+        // Lựa chọn 2: hành động (mua hoặc bán)
+        int act;
+        if (holding == 1) {
+            // Đang giữ → bán hôm nay, ngày mai cooldown nên nhảy tới i+2
+            act = prices[i] + dfs(i + 2, 0, prices, memo);
+        } else {
+            // Không giữ → mua hôm nay
+            act = -prices[i] + dfs(i + 1, 1, prices, memo);
+        }
+        memo[i][holding] = Math.max(skip, act);
+        return memo[i][holding];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> prices = [1,2,3,0,2] — gọi <code>dfs(i, holding)</code> (lợi nhuận lớn nhất từ ngày i trở đi), tính từ đáy lên để thấy rõ từng giá trị:</p>
+  <table class="dryrun-table">
+    <tr><th>Trạng thái</th><th>skip</th><th>act</th><th>= max</th></tr>
+    <tr><td>dfs(4,1) — giữ, giá 2</td><td>dfs(5,1)=0</td><td>2+dfs(6,0)=2</td><td>2</td></tr>
+    <tr><td>dfs(4,0) — không giữ, giá 2</td><td>dfs(5,0)=0</td><td>−2+dfs(5,1)=−2</td><td>0</td></tr>
+    <tr><td>dfs(3,1) — giữ, giá 0</td><td>dfs(4,1)=2</td><td>0+dfs(5,0)=0</td><td>2</td></tr>
+    <tr><td>dfs(3,0) — không giữ, giá 0</td><td>dfs(4,0)=0</td><td>−0+dfs(4,1)=2</td><td>2</td></tr>
+    <tr><td>dfs(2,1) — giữ, giá 3</td><td>dfs(3,1)=2</td><td>3+dfs(4,0)=3</td><td>3</td></tr>
+    <tr><td>dfs(2,0) — không giữ, giá 3</td><td>dfs(3,0)=2</td><td>−3+dfs(3,1)=−1</td><td>2</td></tr>
+    <tr><td>dfs(1,1) — giữ, giá 2</td><td>dfs(2,1)=3</td><td>2+dfs(3,0)=4</td><td>4</td></tr>
+    <tr><td>dfs(1,0) — không giữ, giá 2</td><td>dfs(2,0)=2</td><td>−2+dfs(2,1)=1</td><td>2</td></tr>
+    <tr><td><strong>dfs(0,0) — đầu</strong></td><td>dfs(1,0)=2</td><td>−1+dfs(1,1)=3</td><td><strong>3</strong></td></tr>
+  </table>
+  <p>Đường tối ưu tương ứng: mua@1 (dfs(0,0) chọn nhánh act), bán@2 → dfs(3,0)=2 (mua@0 ngày 3, bán@2 ngày 4) → tổng = −1 + 2 + 2 = 3.</p>
+  <p><strong>Time Complexity:</strong> O(n) — có 2n trạng thái (n ngày × 2 giá trị holding), mỗi trạng thái tính 1 lần nhờ memo. <strong>Space:</strong> O(n) cho bảng memo + O(n) stack đệ quy.</p>
+  <p><strong>Ưu điểm:</strong> ngắn, đúng với định nghĩa, dễ chứng minh bằng đệ quy; memo giúp mỗi trạng thái chỉ tính 1 lần nên tổng thời gian vẫn O(n). <strong>Nhược điểm:</strong> là đệ quy nên stack depth O(n) — với n lên tới 5000 có nguy cơ <code>StackOverflowError</code>; mảng memo 2 chiều tốn O(n) bộ nhớ trong khi truy hồi chỉ cần giá trị vài ngày lân cận.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> memoization đã giảm từ O(2ⁿ) xuống O(n), nhưng (1) đệ quy vẫn tốn O(n) stack, (2) mảng memo 2 chiều là thừa vì công thức truy hồi chỉ nhìn lại <em>ngày i−1</em> và <em>i−2</em> (qua nhánh bán nhảy i+2), (3) khi viết xuôi (bottom-up), trạng thái "không giữ cổ phiếu" phải tách thành 2 (vừa bán / đang nghỉ) để enforce cooldown — thành 3 biến đơn, mỗi biến chỉ phụ thuộc giá trị hôm qua.</p>
+  <p><strong>Phép tính lặp lại:</strong> nhìn lại công thức brute, <code>dfs(i, 0)</code> và <code>dfs(i, 1)</code> chỉ phụ thuộc vào <code>dfs(i+1, ·)</code> và <code>dfs(i+2, ·)</code>. Nếu viết xuôi từ trái sang phải (bottom-up), ta chỉ cần giá trị của ngày trước — tức là <em>rolling variables</em>.</p>
+  <p><strong>Cách lưu trung gian — State Machine:</strong> thay vì hỏi "từ ngày i trở đi lời bao nhiêu", ta hỏi "kết thúc ngày i, nếu đang ở trạng thái X thì lợi nhuận tích luỹ tối đa là bao nhiêu?". Có đúng 3 trạng thái rời nhau:</p>
+  <ul>
+    <li><code>hold</code>: đang giữ 1 cổ phiếu (hoặc đã giữ từ trước, hoặc mới mua hôm nay từ trạng thái rest).</li>
+    <li><code>sold</code>: vừa bán hôm nay → ngày mai là cooldown.</li>
+    <li><code>rest</code>: không giữ, không bị cooldown → ngày mai có thể mua.</li>
+  </ul>
+  <p><strong>Transition (suy luận từng cái một):</strong></p>
+  <ul>
+    <li><code>hold[i] = max(hold[i−1], rest[i−1] − prices[i])</code> — hoặc giữ từ hôm qua, hoặc hôm nay mới mua (điều kiện: hôm qua phải ở rest, vì nếu hôm qua sold thì hôm nay là cooldown, không mua được).</li>
+    <li><code>sold[i] = hold[i−1] + prices[i]</code> — chỉ có 1 cách: đang giữ hôm qua, bán hôm nay.</li>
+    <li><code>rest[i] = max(rest[i−1], sold[i−1])</code> — hoặc tiếp tục rest, hoặc hôm qua vừa bán và hôm nay là cooldown (sau cooldown thì chuyển sang rest).</li>
+  </ul>
+  <p><strong>Invariant:</strong> sau khi xử lý xong ngày i, <code>hold/sold/rest</code> lần lượt là lợi nhuận lớn nhất có thể nếu <em>bắt buộc</em> kết thúc ngày i ở trạng thái tương ứng. Đáp án cuối là <code>max(sold, rest)</code> — không ai muốn kết thúc với cổ phiếu trên tay (vì giữ mà không bán thì chưa hiện thực hoá lời).</p>
+  <p>Đây chính là mô hình <strong>State-Machine DP</strong>: mỗi ngày là một bước chuyển giữa các trạng thái hữu hạn, và ta tìm đường đi có tổng trọng số lớn nhất. So với "House Robber" (2 trạng thái: rob/skip), bài này có 3 trạng thái vì cần phân biệt "vừa bán" và "đang nghỉ" — chính ràng buộc cooldown tạo ra sự khác biệt.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mô hình 3 trạng thái <code>hold / sold / rest</code>, cập nhật rolling mỗi ngày — không cần mảng DP, không cần đệ quy.</p>
+  <p><strong>Key Observation:</strong> ràng buộc cooldown chỉ ảnh hưởng đến transition "mua sau khi bán" — bằng cách tách trạng thái "vừa bán" ra riêng, ta biến ràng buộc <em>giữa 2 ngày</em> thành transition <em>trong trạng thái</em>, và DP trở lại đơn giản.</p>
+  <pre class="pseudo"><code>OPTIMIZED(prices):
+  if n &lt; 2: return 0
+  hold = -prices[0]   # ngày 0 nếu mua
+  sold = -infinity    # ngày 0 không thể bán
+  rest = 0            # ngày 0 không làm gì
+  for i = 1 .. n-1:
+    next_hold = max(hold, rest - prices[i])
+    next_sold = hold + prices[i]
+    next_rest = max(rest, sold)
+    hold, sold, rest = next_hold, next_sold, next_rest
+  return max(sold, rest)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // State-machine DP với 3 biến rolling: O(n) time, O(1) space
+    public int maxProfit(int[] prices) {
+        int n = prices.length;
+        if (n < 2) return 0;
+
+        // Trạng thái ngày 0
+        int hold = -prices[0];              // đã mua ngày đầu
+        int sold = Integer.MIN_VALUE / 2;   // −∞: không thể bán ngày đầu; /2 để sentinel an toàn nếu lỡ tham gia phép trừ
+        int rest = 0;                       // không làm gì
+
+        for (int i = 1; i < n; i++) {
+            // Lưu giá trị cũ trước khi ghi đè — vì cả 3 đều dùng giá trị ngày i-1
+            int prevHold = hold;
+            int prevSold = sold;
+            int prevRest = rest;
+
+            // hold: hoặc giữ từ hôm qua, hoặc hôm nay mới mua (chỉ mua được từ rest)
+            hold = Math.max(prevHold, prevRest - prices[i]);
+            // sold: chỉ đến từ việc bán cổ phiếu đang giữ hôm qua
+            sold = prevHold + prices[i];
+            // rest: hoặc tiếp tục rest, hoặc hôm qua vừa bán (hôm nay cooldown → chuyển sang rest)
+            rest = Math.max(prevRest, prevSold);
+        }
+        // Cuối cùng, không ai muốn giữ cổ phiếu trên tay → chọn max(sold, rest)
+        return Math.max(sold, rest);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> prices = [1,2,3,0,2]:</p>
+  <ul>
+    <li>Khởi tạo: hold = −1, sold = −∞, rest = 0.</li>
+    <li>i=1 (giá 2): hold = max(−1, 0−2) = −1; sold = −1+2 = 1; rest = max(0, −∞) = 0.</li>
+    <li>i=2 (giá 3): hold = max(−1, 0−3) = −1; sold = −1+3 = 2; rest = max(0, 1) = 1.</li>
+    <li>i=3 (giá 0): hold = max(−1, 1−0) = 1; sold = −1+0 = −1; rest = max(1, 2) = 2.</li>
+    <li>i=4 (giá 2): hold = max(1, 2−2) = 1; sold = 1+2 = 3; rest = max(2, −1) = 2.</li>
+    <li>Kết quả: max(3, 2) = <strong>3</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n = 1: trả về 0 ngay (không thể bán).</li>
+    <li>n = 2, giá tăng (vd [1,5]): hold = −1, sold = 4, rest = 0 → trả 4 ✓.</li>
+    <li>Giá giảm liên tục [5,4,3,2,1]: mỗi ngày giá thấp hơn nên nhánh "mua hôm nay" (0−prices[i] = −4, −3, −2, −1) luôn lớn hơn hold cũ → hold tăng −5 → −4 → −3 → −2 → −1, sold luôn = −1, rest = 0 → trả 0 ✓.</li>
+    <li>Giá bằng nhau [2,2,2]: hold = −2, sold = 0, rest = 0 → trả 0 ✓.</li>
+    <li>Tràn số: sold khởi tạo bằng <code>Integer.MIN_VALUE / 2</code> (−∞ an toàn). Trong code này sentinel chỉ đi vào <code>Math.max</code> nên <code>Integer.MIN_VALUE</code> thuần cũng cho đúng kết quả; chia 2 là thói quen phòng ngừa — nếu lầm lỡ viết <code>sentinel − prices[i]</code> thì <code>MIN_VALUE − x</code> sẽ tràn thành số dương lớn, còn <code>MIN_VALUE/2 − x</code> vẫn âm sâu. (Lưu ý: <code>MIN_VALUE + prices[i]</code> với giá ≥ 0 lại KHÔNG tràn.)</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>State machine với 3 trạng thái và các transition theo giá cổ phiếu ngày thứ i:</p>
+  <svg viewBox="0 0 640 320" width="100%" style="max-width:640px; background:#0f172a; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px;" role="img" aria-label="State machine DP cho bài Cooldown">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+      </marker>
+    </defs>
+    <!-- Hold -->
+    <circle cx="120" cy="160" r="52" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+    <text x="120" y="155" text-anchor="middle" fill="#dbeafe" font-weight="700">HOLD</text>
+    <text x="120" y="175" text-anchor="middle" fill="#93c5fd" font-size="11">đang giữ stock</text>
+    <!-- Sold -->
+    <circle cx="320" cy="80" r="52" fill="#7c2d12" stroke="#fb923c" stroke-width="2"/>
+    <text x="320" y="75" text-anchor="middle" fill="#fed7aa" font-weight="700">SOLD</text>
+    <text x="320" y="95" text-anchor="middle" fill="#fdba74" font-size="11">vừa bán hôm nay</text>
+    <!-- Rest -->
+    <circle cx="520" cy="200" r="52" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+    <text x="520" y="195" text-anchor="middle" fill="#bbf7d0" font-weight="700">REST</text>
+    <text x="520" y="215" text-anchor="middle" fill="#86efac" font-size="11">không giữ, được mua</text>
+    <!-- hold -> hold (keep) -->
+    <path d="M 75 130 Q 40 160 75 190" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="20" y="165" fill="#cbd5e1" font-size="11">keep</text>
+    <!-- hold -> sold (sell) -->
+    <path d="M 160 125 Q 230 80 270 80" fill="none" stroke="#fb923c" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="200" y="95" fill="#fdba74" font-size="11" font-weight="600">sell +prices[i]</text>
+    <!-- sold -> rest (cooldown) -->
+    <path d="M 365 115 Q 440 160 475 185" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="410" y="145" fill="#86efac" font-size="11" font-weight="600">cooldown</text>
+    <!-- rest -> rest (skip) -->
+    <path d="M 565 230 Q 600 200 565 170" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="600" y="205" fill="#cbd5e1" font-size="11">skip</text>
+    <!-- rest -> hold (buy) -->
+    <path d="M 470 225 Q 300 280 165 195" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="300" y="270" fill="#93c5fd" font-size="11" font-weight="600">buy −prices[i]</text>
+    <!-- Chú thích -->
+    <text x="320" y="305" text-anchor="middle" fill="#94a3b8" font-size="11">Lưu ý: KHÔNG có cạnh sold → hold (vì cooldown cấm mua ngay sau bán)</text>
+  </svg>
+  <p>Bảng trace cho prices = [1,2,3,0,2]:</p>
+  <table class="dryrun-table">
+    <tr><th>Ngày i</th><th>Giá</th><th>hold</th><th>sold</th><th>rest</th><th>Ghi chú</th></tr>
+    <tr><td>0</td><td>1</td><td>−1</td><td>−∞</td><td>0</td><td>khởi tạo</td></tr>
+    <tr><td>1</td><td>2</td><td>−1</td><td>1</td><td>0</td><td>bán@2 lời 1</td></tr>
+    <tr><td>2</td><td>3</td><td>−1</td><td>2</td><td>1</td><td>bán@3 lời 2, rest nhận giá trị sold cũ</td></tr>
+    <tr><td>3</td><td>0</td><td>1</td><td>−1</td><td>2</td><td>mua@0 từ rest=1 → hold=1</td></tr>
+    <tr><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td><td>bán@2 từ hold=1 → sold=3</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — vòng lặp chạy đúng n−1 bước, mỗi bước thực hiện 3 phép <code>Math.max</code> và vài phép cộng/trừ, tất cả O(1). Không thể tốt hơn vì phải đọc hết input.</li>
+    <li><strong>Space (auxiliary):</strong> O(1) — chỉ 3 biến <code>hold, sold, rest</code> và 3 biến tạm <code>prevHold, prevSold, prevRest</code>. Không dùng mảng DP.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — không phụ thuộc dữ liệu input (luôn duyệt hết mảng).</li>
+    <li><strong>Tại sao O(1) space khả thi:</strong> transition của ngày i chỉ phụ thuộc vào ngày i−1, nên ta chỉ cần giữ "phiên bản hôm qua" — kỹ thuật <em>rolling variables</em>, tương tự House Robber.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy + memo)</th><th>Optimized (state machine)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(n) memo + O(n) stack</td><td>O(1)</td></tr>
+    <tr><td>Số trạng thái</td><td>2 (holding ∈ {0,1}) × n ngày</td><td>3 (hold/sold/rest) rolling</td></tr>
+    <tr><td>Stack overflow risk</td><td>Có (n = 5000)</td><td>Không</td></tr>
+    <tr><td>Tính biểu đạt</td><td>gần định nghĩa bài toán</td><td>state machine rõ ràng</td></tr>
+  </table>
+  <p>Cải tiến chính không phải asymptotic time (cùng O(n)) mà là <em>space từ O(n) xuống O(1)</em> và loại bỏ rủi ro stack overflow — quan trọng khi n = 5000.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant trên 3 biến <code>hold, sold, rest</code> sau mỗi vòng lặp.</p>
+  <p><strong>Invariant:</strong> sau khi xử lý xong ngày i, <code>hold</code> (tương ứng <code>sold</code>, <code>rest</code>) bằng lợi nhuận lớn nhất có thể nếu <em>bắt buộc</em> kết thúc ngày i ở trạng thái HOLD (tương ứng SOLD, REST) — tuân thủ mọi ràng buộc cooldown và không giữ nhiều cổ phiếu.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> <code>hold = −prices[0]</code> (mua ngày đầu, lời = −prices[0]); <code>sold = −∞</code> (không thể bán ngày đầu — vô lý nên gán −∞); <code>rest = 0</code> (không làm gì, lời 0). Invariant đúng.</li>
+    <li><strong>Bảo toàn (i−1 → i):</strong>
+      <ul>
+        <li>Muốn kết thúc ngày i ở HOLD: hoặc đã HOLD từ i−1 và giữ nguyên (lời = hold[i−1]), hoặc đang REST ở i−1 và mua hôm nay (lời = rest[i−1] − prices[i]). KHÔNG thể từ SOLD ở i−1 vì hôm nay là cooldown. → <code>hold[i] = max(hold[i−1], rest[i−1] − prices[i])</code> đúng.</li>
+        <li>Muốn kết thúc ngày i ở SOLD: phải đang HOLD ở i−1 và bán hôm nay (lời = hold[i−1] + prices[i]). Đây là cách DUY NHẤT. → <code>sold[i] = hold[i−1] + prices[i]</code> đúng.</li>
+        <li>Muốn kết thúc ngày i ở REST: hoặc đã REST ở i−1 và skip (lời = rest[i−1]), hoặc SOLD ở i−1 và hôm nay là cooldown (lời = sold[i−1]). KHÔNG thể từ HOLD vì HOLD phải qua SOLD trước. → <code>rest[i] = max(rest[i−1], sold[i−1])</code> đúng.</li>
+      </ul>
+    </ul>
+    <li><strong>Kết luận (i = n−1):</strong> đáp án là <code>max(sold, rest)</code> — tại sao không xét <code>hold</code>? Vì mọi lịch trình kết thúc ngày n−1 ở trạng thái HOLD đều có thể <em>bán ngay ngày cuối</em> (việc bán luôn được phép, giá ≥ 0 nên lời không giảm) để chuyển sang SOLD — lịch trình tối ưu không bao giờ kết thúc mà vẫn ôm cổ phiếu. (Thực ra <code>hold ≤ rest</code> luôn đúng, nên kể cả khi lỡ cộng <code>hold</code> vào thì số cũng không đổi — nhưng <code>max(sold, rest)</code> mới là đáp án có ý nghĩa.) □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cooldown — giải như Stock II:</strong> cộng mọi <code>prices[i] − prices[i−1]</code> &gt; 0. Sai vì bỏ qua ràng buộc "sau khi bán phải nghỉ 1 ngày". Dấu hiệu: test [1,2,3,0,2] cho ra 4 (1→2, 2→3, 0→2) thay vì 3.</li>
+    <li><strong>Chỉ dùng 2 trạng thái (hold / not-hold):</strong> không phân biệt "vừa bán" và "đang nghỉ" → khi mua lại sẽ mua ngay ngày sau bán, vi phạm cooldown. Đây là lỗi thiết kế state machine.</li>
+    <li><strong>Update 3 biến cùng lúc không dùng biến tạm:</strong> viết <code>hold = max(hold, rest − prices[i]); sold = hold + prices[i];</code> — biến <code>hold</code> mới được dùng ngay cho <code>sold</code>, sai vì <code>sold</code> phải dùng <code>hold</code> CŨ. Phải lưu <code>prevHold, prevSold, prevRest</code>.</li>
+    <li><strong>Để sentinel −∞ tham gia phép trừ:</strong> <code>Integer.MIN_VALUE − prices[i]</code> tràn (underflow) thành số dương lớn, phá vỡ <code>Math.max</code> — đó mới là tai họa thật sự. Dùng <code>Integer.MIN_VALUE / 2</code> hoặc <code>−1_000_000_000</code> làm "−∞ an toàn": chia 2 trước thì trừ bao nhiêu cũng vẫn âm sâu. (Nhầm lẫn thường gặp: <code>MIN_VALUE + prices[i]</code> với giá ≥ 0 lại KHÔNG tràn — cộng số không âm vào MIN_VALUE không vượt biên dưới.)</li>
+    <li><strong>Chốt đáp án bằng <code>max(hold, sold, rest)</code>:</strong> về khái niệm sai — <code>hold</code> là lợi nhuận chưa bán, chưa phải tiền thật. (Thú vị: vì mọi giá ≥ 0 nên <code>hold ≤ rest</code> luôn đúng — <code>hold[i] = max(hold[i−1], rest[i−1] − prices[i]) ≤ rest[i]</code> — nên số cuối vẫn không đổi; nhưng chốt <code>max(sold, rest)</code> mới thể hiện đúng ý nghĩa "chỉ tính lời đã hiện thực hoá hoặc trạng thái chờ mua".)</li>
+    <li><strong>Off-by-one với cooldown:</strong> trong cách viết đệ quy nhảy <code>i+2</code> khi bán, nếu quên +2 thì thành Stock II; nếu +3 thì quá chặt. Luôn kiểm tra bằng ví dụ nhỏ [1,2,3,0,2].</li>
+    <li><strong>Không kiểm tra n &lt; 2:</strong> với n = 1 thì vòng lặp <code>for (i = 1; i &lt; n)</code> không chạy, và <code>max(sold, rest)</code> với <code>rest = 0</code> vẫn trả đúng 0 — nên early return <code>if (n &lt; 2) return 0</code> chỉ là phòng ngừa thêm. Nguy cơ thật là nếu <code>rest</code> bị khởi tạo sai (không phải 0) thì kết quả của mảng 1 phần tử sẽ sai. Giữ early return và luôn test n = 1.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,2,3,0,2]</td><td>3</td><td>mua@1, bán@2, cooldown, mua@0, bán@2</td></tr>
+    <tr><td>Single day</td><td>[1]</td><td>0</td><td>không thể bán</td></tr>
+    <tr><td>Two days up</td><td>[1,5]</td><td>4</td><td>mua@1 bán@5</td></tr>
+    <tr><td>Two days down</td><td>[5,1]</td><td>0</td><td>không giao dịch</td></tr>
+    <tr><td>Decreasing</td><td>[5,4,3,2,1]</td><td>0</td><td>giá giảm liên tục</td></tr>
+    <tr><td>Cooldown matters</td><td>[1,2,4]</td><td>3</td><td>chỉ 1 giao dịch, không cần cooldown</td></tr>
+    <tr><td>Multiple with cooldown</td><td>[1,2,3,0,2,5]</td><td>6</td><td>mua@1 bán@2 (lời 1), cooldown, mua@0 bán@5 (lời 5) → 6</td></tr>
+    <tr><td>All equal</td><td>[2,2,2,2]</td><td>0</td><td>không có chênh lệch giá</td></tr>
+    <tr><td>Large input</td><td>5000 phần tử tăng dần</td><td>hợp lệ</td><td>không timeout, không stack overflow</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.maxProfit(new int[]{1,2,3,0,2}), 3, "normal");
+        check(s.maxProfit(new int[]{1}), 0, "single");
+        check(s.maxProfit(new int[]{1,5}), 4, "two-up");
+        check(s.maxProfit(new int[]{5,1}), 0, "two-down");
+        check(s.maxProfit(new int[]{5,4,3,2,1}), 0, "decreasing");
+        check(s.maxProfit(new int[]{1,2,4}), 3, "single-trade");
+        check(s.maxProfit(new int[]{1,2,3,0,2,5}), 6, "multi-cooldown");
+        check(s.maxProfit(new int[]{2,2,2,2}), 0, "all-equal");
+        // Large input: 5000 ngày tăng dần 1,2,...,5000
+        int[] big = new int[5000];
+        for (int i = 0; i < 5000; i++) big[i] = i + 1;
+        int bigAns = s.maxProfit(big);
+        if (bigAns <= 0) throw new AssertionError("large non-positive: " + bigAns);
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu cooldown kéo dài k ngày thay vì 1?</strong> — Hướng suy luận: thay vì nhảy i+2 khi bán, nhảy i+k+1. State machine vẫn 3 trạng thái, nhưng transition <code>rest</code> phải nhớ thêm k giá trị <code>sold</code> trước đó (dùng deque hoặc mảng vòng).</li>
+    <li><strong>Nếu có phí giao dịch fee cho mỗi lần bán?</strong> — Hướng: sửa transition <code>sold[i] = hold[i−1] + prices[i] − fee</code>. Cấu trúc state machine không đổi.</li>
+    <li><strong>Nếu được phép giữ tối đa 2 cổ phiếu cùng lúc?</strong> — Hướng: mở rộng trạng thái HOLD thành HOLD1/HOLD2 với số lượng cổ phiếu đang giữ; transition phức tạp hơn nhưng vẫn DP hữu hạn trạng thái.</li>
+    <li><strong>Nếu prices là stream (không biết trước độ dài)?</strong> — Hướng: algorithm hiện tại đã là online (chỉ cần giá hiện tại + 3 biến quá khứ), có thể chạy trên stream mà không cần lưu toàn bộ mảng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "mua bán cổ phiếu có cooldown" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề có chuỗi ngày, quyết định mua/bán, và ràng buộc "sau khi bán phải nghỉ 1 ngày" → state-machine DP với 3 trạng thái.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 trạng thái trong state-machine DP của bài này là gì?</div>
+    <div class="fc-back">HOLD (đang giữ cổ phiếu), SOLD (vừa bán hôm nay, ngày mai cooldown), REST (không giữ, không bị cooldown, có thể mua).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức transition cho hold[i]?</div>
+    <div class="fc-back">hold[i] = max(hold[i−1], rest[i−1] − prices[i]) — hoặc giữ từ hôm qua, hoặc mới mua hôm nay từ trạng thái REST.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao đáp án là max(sold, rest) mà không có hold?</div>
+    <div class="fc-back">Vì kết thúc với cổ phiếu trên tay (hold) chưa hiện thực hoá lời; mọi lịch trình kết thúc ở HOLD đều bán được ngay ngày cuối (giá ≥ 0) nên không tối ưu hơn kết thúc ở SOLD/REST — đáp án = max(sold, rest).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n), Space O(1) nhờ rolling variables — chỉ 3 biến hold/sold/rest và 3 biến tạm.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với prices = [1,2,3,0,2], giá trị <code>sold</code> sau ngày i=2 (giá 3) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">hold sau ngày 1 = −1; sold[2] = hold[1] + prices[2] = −1 + 3 = 2. Đáp án A (1) là sold[1], C (3) là đáp án cuối cùng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Tại sao KHÔNG thể có transition <code>sold[i−1] → hold[i]</code> (vừa bán hôm qua, mua hôm nay)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì sẽ bị trùng cổ phiếu</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì sold[i−1] luôn âm</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì ràng buộc cooldown cấm mua ngay sau ngày bán</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì prices[i] có thể bằng 0</button>
+    <div class="quiz-explain">Cooldown = sau khi bán, ngày kế tiếp không được mua. Vậy từ SOLD phải qua REST trước, rồi mới sang HOLD được.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. <code>sold</code> được khởi tạo bằng <code>Integer.MIN_VALUE / 2</code> thay vì <code>Integer.MIN_VALUE</code>. Lời giải nào đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì <code>Integer.MIN_VALUE + prices[i]</code> luôn tràn thành số dương lớn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì <code>Integer.MIN_VALUE</code> là số lẻ nên không chia được cho 2</button>
+    <button type="button" class="quiz-option" data-opt="C">Code này chỉ dùng sentinel trong <code>Math.max</code> nên cả hai đều đúng; chia 2 là thói quen phòng ngừa khi sentinel lỡ tham gia phép trừ</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì <code>prices[i]</code> có thể bằng 0</button>
+    <div class="quiz-explain">Trong code, <code>sold</code> chỉ đi vào <code>Math.max(rest, sold)</code> — không có phép cộng/trừ nào — nên <code>Integer.MIN_VALUE</code> thuần cũng cho kết quả đúng. Chia 2 là phòng ngừa: <code>MIN_VALUE − prices[i]</code> sẽ tràn thành số dương lớn phá vỡ max, còn <code>MIN_VALUE/2 − prices[i]</code> vẫn âm sâu. A sai vì <code>MIN_VALUE + prices[i]</code> với giá ≥ 0 KHÔNG tràn (cộng số không âm không vượt biên dưới); B, D vô nghĩa. Đáp án C.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Với prices = [5,4,3,2,1], đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">0</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">−4</button>
+    <div class="quiz-explain">Giá giảm liên tục → không giao dịch là tối ưu, lợi nhuận = 0. hold luôn âm, sold luôn ≤ 0, rest = 0 → max(sold, rest) = 0.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Sự khác biệt cốt lõi giữa bài này và "Best Time to Buy and Sell Stock II" (không cooldown) là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Bài này cần sắp xếp giá</button>
+    <button type="button" class="quiz-option" data-opt="B">Bài này cần 3 trạng thái thay vì 2, vì phải phân biệt "vừa bán" và "đang nghỉ"</button>
+    <button type="button" class="quiz-option" data-opt="C">Bài này chỉ được mua-bán đúng 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="D">Bài này cần mảng 2 chiều bắt buộc</button>
+    <div class="quiz-explain">Stock II chỉ 2 trạng thái (hold / cash) vì không có cooldown. Stock với Cooldown tách "cash" thành SOLD và REST để enforce ràng buộc "không mua ngay sau bán".</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

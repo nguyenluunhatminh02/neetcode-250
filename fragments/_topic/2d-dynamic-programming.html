@@ -1,0 +1,347 @@
+<div class="topic-page" data-topic-slug="2d-dynamic-programming">
+
+  <!-- ===================== HERO ===================== -->
+  <header class="topic-header" data-tsec="hero">
+    <h1>2-D Dynamic Programming</h1>
+    <p class="topic-lead">
+      2-D Dynamic Programming là lúc <strong>trạng thái bài toán cần 2 chỉ số</strong> — ví dụ "đã xử lý <em>i</em> ký tự của chuỗi thứ nhất và <em>j</em> ký tự của chuỗi thứ hai", hoặc "đang đứng ở ô (<em>i</em>, <em>j</em>) của lưới". Trong 16 bài của topic này, bạn sẽ dựng được bảng <code>dp[i][j]</code> từ 5 lõi pattern khác nhau (grid path, hai chuỗi, knapsack, interval/game, state machine), đồng thời học cách đọc quy hoạch động như một <em>lịch sử các quyết định</em> thay vì một mảng 2 chiều bí ẩn.
+    </p>
+  </header>
+
+  <!-- ===================== WHAT ===================== -->
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>
+      2-D DP xuất hiện khi lời giải con của bạn <strong>phụ thuộc vào đồng thời 2 chiều biến đổi</strong> — và 16 bài trong topic rơi vào 5 dạng chính:
+    </p>
+    <ul>
+      <li><strong>Grid path (đường đi trên lưới):</strong> đếm số đường hoặc tìm chi phí nhỏ nhất khi chỉ được di chuyển phải/xuống. Ví dụ: <em>Unique Paths</em> (LC 62 — đếm cách đi từ góc trên-trái sang dưới-phải), <em>Unique Paths II</em> (LC 63 — thêm ô chướng ngại), <em>Minimum Path Sum</em> (LC 64 — mỗi ô có trọng số, tìm đường tổng nhỏ nhất).</li>
+      <li><strong>Hai chuỗi (2-string DP):</strong> <code>dp[i][j]</code> = kết quả tối ưu trên <em>i</em> ký tự đầu của chuỗi A và <em>j</em> ký tự đầu của chuỗi B. Ví dụ: <em>Longest Common Subsequence</em> (LC 1143), <em>Edit Distance</em> (LC 72 — sửa chuỗi bằng insert/delete/replace), <em>Interleaving String</em> (LC 97 — hai chuỗi có đan vào chuỗi thứ ba không), <em>Distinct Subsequences</em> (LC 115 — đếm cách con của s1 thành s2), <em>Regular Expression Matching</em> (LC 10 — khớp chuỗi với mẫu có <code>.</code> và <code>*</code>).</li>
+      <li><strong>Knapsack / partition (chia tập):</strong> chọn tập con để đạt tổng mục tiêu, hoặc chia tập thành 2 nhóm. Ví dụ: <em>Coin Change II</em> (LC 518 — đếm số cách tạo số tiền bằng đồng tiền không giới hạn), <em>Target Sum</em> (LC 494 — gán +/- cho từng phần tử sao cho tổng bằng target), <em>Last Stone Weight II</em> (LC 1049 — chia đá thành 2 đống, tối thiểu hóa chênh lệch).</li>
+      <li><strong>Interval / game DP:</strong> <code>dp[i][j]</code> = kết quả tối ưu trên <em>đoạn</em> [i..j] của mảng; người chơi luân phiên chọn với mục tiêu min-max. Ví dụ: <em>Stone Game</em> (LC 877), <em>Stone Game II</em> (LC 1140 — mỗi lượt được lấy từ 1 đến 2M viên), <em>Burst Balloons</em> (LC 312 — chọn thứ tự nổ bóng để tối đa hóa điểm, điểm của bóng phụ thuộc 2 bóng láng giềng).</li>
+      <li><strong>State machine &amp; memo trên DAG:</strong> trạng thái mang "trạng thái phụ" (đang giữ cổ phiếu / vừa bán / vừa cooldown), hoặc đồ thị trạng thái có hướng. Ví dụ: <em>Best Time to Buy and Sell Stock with Cooldown</em> (LC 309 — sau khi bán phải nghỉ 1 ngày), <em>Longest Increasing Path in a Matrix</em> (LC 329 — đường tăng dài nhất trong ma trận, memoized DFS trên đồ thị có hướng).</li>
+    </ul>
+    <p>
+      Điểm chung của cả 5 dạng: <strong>optimal substructure</strong> (đáp án của [i..j] ghép từ các đoạn nhỏ hơn) và <strong>overlapping subproblems</strong> (các đoạn con xuất hiện lặp lại khi bạn thử đệ quy thuần). Công việc của bạn luôn là: <em>chỉ số nào lưu trạng thái? → giá trị nào trong ô đó? → ô đó suy ra từ ô nào?</em>
+    </p>
+  </section>
+
+  <!-- ===================== WHY ===================== -->
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <ul>
+      <li><strong>Phỏng vấn thực tế:</strong> <em>Edit Distance</em>, <em>Longest Common Subsequence</em>, <em>Unique Paths</em> là 3 trong số các bài DP xuất hiện nhiều nhất ở vòng coding screen của Google, Meta, Amazon, Microsoft. Biết vẽ bảng <code>dp[i][j]</code> và giải thích từng ô là kỹ năng được chấm điểm trực tiếp — không chỉ "đúng output".</li>
+      <li><strong>Đỉnh cao của tuyến DP:</strong> topic 13 (1-D DP) mới chỉ là "một chiều"; 90% bài DP thật ngoài đời (so sánh chuỗi, lên lịch, tối ưu hóa) cần 2 chiều. Nắm 2-D DP xong, bạn gần như không còn bài DP nào "bất khả xâm nhập" — chỉ còn cách đổi cách biểu diễn trạng thái.</li>
+      <li><strong>Ứng dụng thực tế:</strong> tính khoảng cách giữa 2 chuỗi (spell checker, diff file của git — chính là Edit Distance), so sánh AND tìm đoạn chung của 2 chuỗi DNA (bioinformatics dùng LCS hằng ngày), đếm/khớp regex trong mọi parser, tối ưu hóa cắt vật liệu và chia tài nguyên (knapsack), thiết kế chiến lược trong game và đấu thầu (game DP).</li>
+      <li><strong>Rèn kỹ năng "đọc trạng thái":</strong> 2-D DP buộc bạn phải định nghĩa trạng thái bằng lời — <em>"dp[i][j] nghĩa là gì?"</em> — trước khi viết bất kỳ dòng code nào. Kỹ năng này chuyển hoá trực tiếp sang hệ thống thật: design API / schema cho một bài toán nhiều biến.</li>
+      <li><strong>Cầu nối sang Greedy và Intervals:</strong> sau khi giải bằng DP, hỏi "có cách greedy nào đúng không?" (topic 15) và "đoạn [i..j] có phải cách biểu diễn tự nhiên không?" (topic 16 – Intervals) sẽ cho bạn chiều sâu mà người khác không có.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== PREREQ ===================== -->
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <p>2-D DP là topic "tiếp nối trực tiếp" — bạn không thể nhảy vào nếu chưa vững những gì đã học:</p>
+    <ul>
+      <li><strong>1-D Dynamic Programming (topic 13 — bắt buộc):</strong> phải thuộc bốn bước: (1) định nghĩa trạng thái, (2) tìm recurrence, (3) đặt base case, (4) xác định thứ tự điền. 2-D DP chỉ thêm một chỉ số — mọi kỹ thuật còn lại y hệt. Nếu bạn còn phải đoán <code>dp[i]</code> nghĩa là gì thì hãy quay lại topic 13 trước.</li>
+      <li><strong>Backtracking (topic 8):</strong> mọi bài 2-D DP đều có thể viết bằng đệ quy thuần trước; memoization chính là điểm giao giữa backtracking và DP. Khi gặp <em>Burst Balloons</em> hay <em>Regular Expression Matching</em>, hãy viết đệ quy có cache trước, rồi chuyển bảng — cách này ít sai hơn là "nhớ công thức".</li>
+      <li><strong>Arrays &amp; Hashing (topic 1):</strong> thao tác trên <code>int[][] grid</code>, <code>String.charAt</code>, duyệt 2 vòng lồng nhau, prefix sum (cần cho <em>Stone Game II</em>).</li>
+      <li><strong>Graphs (topic 11) — dùng cho 1 bài:</strong> <em>Longest Increasing Path in a Matrix</em> thực chất là DFS + memo trên đồ thị có hướng (mỗi ô là nút, cạnh trỏ tới ô lớn hơn); hiểu topological order sẽ cho bạn cách giải thứ hai.</li>
+      <li><strong>Java cơ bản:</strong> khởi tạo <code>int[m+1][n+1]</code>, <code>Arrays.fill</code>, <code>String.equals</code>, và quy ước <strong>thêm 1 chỉ số</strong> để biểu diễn "prefix rỗng" (phần lỗi hay gặp nhất ở dưới).</li>
+    </ul>
+    <p>
+      <em>Tip:</em> Nếu bạn thấy một bài 2-D DP "nhìn quen nhưng không làm được" — nghĩa là bạn nhớ <em>kết quả</em> chứ không nhớ <em>cách tư duy trạng thái</em>. Hãy viết lại phần "dp[i][j] = ?" bằng tiếng Việt cho từng bài trước khi chạm vào code.
+    </p>
+  </section>
+
+  <!-- ===================== DS ===================== -->
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <p>Mỗi cấu trúc dưới đây được chọn vì nó giải quyết <em>đúng một vấn đề cụ thể</em> của 2-D DP:</p>
+    <ul>
+      <li><strong><code>int[][] dp</code> kích thước (m+1)×(n+1):</strong> dạng chuẩn. <strong>Vì sao +1?</strong> chỉ số 0 biểu diễn "prefix rỗng" (đã đọc 0 ký tự / đang ở ngoài lưới). Nhờ vậy base case nằm gọn trên hàng/cột biên (vd <code>dp[0][j] = 0</code>) và bạn không cần <code>if</code> rải rác trong vòng lặp. Dùng cho <em>LCS</em>, <em>Edit Distance</em>, <em>Distinct Subsequences</em>, <em>Unique Paths</em>.</li>
+      <li><strong><code>int[] dp</code> 1 chiều (rolling array):</strong> khi <code>dp[i][j]</code> chỉ phụ thuộc <code>dp[i-1][*]</code> (hàng trước), ta gộp 2 hàng thành 1 mảng. <strong>Vì sao hợp:</strong> tiết kiệm bộ nhớ O(n) thay vì O(m·n) — và ở knapsack (<em>Coin Change II</em>, <em>Target Sum</em>) thứ tự duyệt mảng chính là "công tắc" chuyển giữa đếm 1 lần và đếm nhiều lần (xem mục 7).</li>
+      <li><strong>Prefix sum (<code>int[] prefix</code>):</strong> tổng đoạn [i..j] tính O(1) sau O(n) tiền xử lý. <strong>Vì sao hợp:</strong> game DP như <em>Stone Game II</em> cần biết "tổng của dãy viên đá đang lấy" liên tục — cộng dồn từng bước sẽ biến O(n²) thành O(1) mỗi truy vấn.</li>
+      <li><strong><code>boolean[][] visited</code> / memo DFS:</strong> trong <em>Longest Increasing Path</em>, <code>dp[i][j]</code> được tính bằng cách gọi đệ quy tới các ô láng giềng lớn hơn — <code>visited</code> (đang trên đường gọi) phát hiện chu trình, <code>dp[][]</code> đã điền tránh tính lại. <strong>Vì sao hợp:</strong> đồ thị có hướng từ ma trận có thể có cycle nếu so sai chiều; memo biến O(4^(m·n)) thành O(m·n).</li>
+      <li><strong>2 mảng trạng thái (state machine):</strong> <em>Stock with Cooldown</em> cần 3 trạng thái: <code>hold</code> (đang giữ), <code>sold</code> (vừa bán), <code>rest</code> (nghỉ). <strong>Vì sao hợp:</strong> 1 chỉ số thời gian không đủ — "lợi nhuận lớn nhất đến ngày i" KHÔNG quyết định được bước tiếp theo vì còn phụ thuộc việc bạn đang cổ phiếu hay không. Thêm chỉ số trạng thái = đúng số chiều cần thiết.</li>
+      <li><strong><code>int[][] grid</code> input + ô "tấm chắn":</strong> với <em>Unique Paths II</em>, ô chướng ngại được đánh dấu trong chính lưới (vd <code>-1</code>) để vòng lặp chỉ cần 1 nhánh <code>if</code> thay vì mảng <code>obstacleGrid</code> song song — giảm một chiều "nhầm lẫn" khi trace.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== PATTERNS ===================== -->
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+
+    <h3>5.1 Grid Path DP</h3>
+    <p><strong>Dấu hiệu:</strong> lưới m×n, di chuyển phải/xuống (hoặc 4 hướng có điều kiện), hỏi "số cách" hoặc "chi phí tối ưu". <strong>Cách làm:</strong> <code>dp[i][j]</code> = kết quả khi <em>đứng tại ô (i,j)</em>. Recurrence gộp các ô đến được: <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code> (đếm) hoặc <code>min/max</code> có trọng số. Base: <code>dp[0][0] = 1</code> (hoặc chi phí ô đầu), hàng/cột biên điền tuần tự theo hướng di chuyển. Điền theo thứ tự hàng→cột để mọi ô con đã sẵn sàng.</p>
+    <p>Áp dụng: <em>Unique Paths</em>, <em>Unique Paths II</em> (ô chướng ngại → đặt <code>dp[i][j]=0</code> và bỏ qua), <em>Minimum Path Sum</em> (thay <code>+</code> bằng <code>min</code> + trọng số ô hiện tại).</p>
+
+    <h3>5.2 Two-String Prefix DP</h3>
+    <p><strong>Dấu hiệu:</strong> đề có <strong>2 chuỗi</strong> (hoặc "đan xen", "khớp mẫu", "biến đổi A thành B") và hỏi quan hệ giữa chúng. <strong>Cách làm:</strong> <code>dp[i][j]</code> = đáp án trên <code>s1[0..i-1]</code> và <code>s2[0..j-1]</code> (prefix, nên mảng size +1). Tại mỗi ô, so <code>s1.charAt(i-1)</code> với <code>s2.charAt(j-1)</code>: nếu khớp thì "dùng" cặp này (<code>dp[i-1][j-1] + …</code>), nếu không thì loại 1 ký tự khỏi chuỗi nào đó (<code>max/min</code> của <code>dp[i-1][j]</code>, <code>dp[i][j-1]</code>). Cột 0 và hàng 0 là base khi 1 chuỗi rỗng.</p>
+    <p>Áp dụng: <em>Longest Common Subsequence</em> (khớp → <code>dp[i-1][j-1]+1</code>), <em>Edit Distance</em> (3 nhánh insert/delete/replace, <code>min</code> +1), <em>Distinct Subsequences</em> (đếm: khi khớp, <code>dp[i][j] = dp[i-1][j] + dp[i-1][j-1]</code> — QUÊN nhánh đầu là lỗi kinh điển), <em>Interleaving String</em> (chỉ số thứ 3 suy ra: <code>k = i+j</code>, so <code>s3.charAt(k)</code> với ký tự cuối của s1 hoặc s2), <em>Regular Expression Matching</em> (nhánh <code>*</code>: khớp 0 lần → <code>dp[i][j-2]</code>, hoặc khớp 1+ lần khi <code>s1[i-1]==s2[j-2]</code>).</p>
+
+    <h3>5.3 Knapsack / Subset-Sum DP</h3>
+    <p><strong>Dấu hiệu:</strong> "đếm số cách tạo tổng X", "chia tập thành 2 nhóm chênh lệch nhỏ nhất", "gán +/- để đạt target". <strong>Cách làm:</strong> biến bài toán chọn phần tử thành bảng <code>dp[capacity]</code> (1-D) hoặc <code>dp[i][sum]</code> (2-D, "xét i phần tử đầu, đạt tổng sum"). <em>Unbounded</em> (coin đổi tiền, dùng lại được): duyệt capacity <strong>từ dưới lên</strong>… thực ra với coin thì duyệt <code>sum</code> từ nhỏ tới lớn để cho phép dùng lại; <em>0-1</em> (mỗi phần tử 1 lần, như <em>Last Stone Weight II</em>): duyệt <strong>từ lớn xuống nhỏ</strong> để phần tử chưa bị dùng lại ở lượt trước. Bài partition: tìm <code>sum</code> ≤ total/2 lớn nhất có thể đạt → chênh lệch = total − 2·sum.</p>
+    <p>Áp dụng: <em>Coin Change II</em> (unbounded, đếm), <em>Target Sum</em> (đếm subset có tổng = (target+total)/2 — biến +/- thành partition), <em>Last Stone Weight II</em> (subset-sum tối ưu).</p>
+
+    <h3>5.4 Interval DP (Game &amp; Burst)</h3>
+    <p><strong>Dấu hiệu:</strong> "hai người chơi luân phiên", "chọn theo thứ tự, điểm phụ thuộc láng giềng", "tối ưu trên đoạn con của mảng". <strong>Cách làm:</strong> <code>dp[i][j]</code> = kết quả tối ưu trên đoạn [i..j]; chia đoạn bằng điểm chọn <em>k</em>: <code>dp[i][j] = opt over k of (dp[i][k-1] + dp[k+1][j] + score(k))</code>. Duyệt theo <strong>chiều dài đoạn</strong> (len = 1 → n) để mọi đoạn con ngắn hơn đã tính. Với game: <code>dp[i][j] = max(min(dp[i+1][j], dp[i][j-1]))</code> — mình chọn max vì đối thủ cũng tối ưu (min).</p>
+    <p>Áp dụng: <em>Burst Balloons</em> (chọn balloon <em>cuối cùng</em> bị nổ trong đoạn → điểm = <code>nums[i-1]*nums[k]*nums[j+1]</code>), <em>Stone Game</em> (đoạn [i..j] viên đá còn lại, lượt mình max, lượt đối thủ min), <em>Stone Game II</em> (thêm chỉ số M: <code>dp[i][M]</code> = điểm tốt nhất khi bắt đầu lấy từ viên i với giới hạn M).</p>
+
+    <h3>5.5 State-Machine DP</h3>
+    <p><strong>Dấu hiệu:</strong> có ràng buộc "phải nghỉ", "không được bán 2 lần liên tiếp", "mua trước khi bán" — nghĩa là <em>lịch sử gần đây</em> ảnh hưởng tới quyết định tiếp theo. <strong>Cách làm:</strong> liệt kê trạng thái (hold / sold / rest…), viết transition giữa chúng theo ngày, rồi <code>dp[day][state]</code> = điểm tốt nhất. Base: ngày 0 với trạng thái khởi tạo hợp lệ. Đáp án = max các trạng thái cuối.</p>
+    <p>Áp dụng: <em>Best Time to Buy and Sell Stock with Cooldown</em> (3 trạng thái, <code>rest → hold</code> mua, <code>hold → sold</code> bán, <code>sold → rest</code> cooldown bắt buộc).</p>
+
+    <h3>5.6 Memoized DFS trên DAG (DP "từ trên xuống")</h3>
+    <p><strong>Dấu hiệu:</strong> lưới/matrận nhưng di chuyển 4 hướng theo điều kiện giá trị (tăng, giảm, lớn hơn), hỏi đường "dài nhất". <strong>Cách làm:</strong> mỗi ô là một nút, cạnh trỏ tới ô láng giềng thỏa điều kiện → đồ thị có hướng (không cycle nếu điều kiện là "lớn hơn"). <code>dp[i][j] = 1 + max(dp[u][v])</code> qua các ô láng giềng; tính bằng DFS có memo, bắt đầu từ mọi ô. Không cần thứ tự điền cứng — thứ tự do DFS tự định.</p>
+    <p>Áp dụng: <em>Longest Increasing Path in a Matrix</em> (có thể thay bằng topological sort — ý tưởng giống nhau).</p>
+  </section>
+
+  <!-- ===================== SIGNALS ===================== -->
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table>
+      <thead>
+        <tr><th>Câu chữ trong đề</th><th>Nghĩ ngay tới</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"Number of ways from top-left to bottom-right, moving only right/down"</td><td>Grid Path DP — <code>dp[i][j] = dp[i-1][j] + dp[i][j-1]</code></td></tr>
+        <tr><td>"Grid has <strong>obstacles</strong> / each cell has a cost"</td><td>Grid Path biến thể — ô chướng ngại → 0; chi phí → <code>min</code> thay <code>+</code></td></tr>
+        <tr><td>"Longest <strong>common</strong> subsequence / <strong>edit distance</strong> between two strings"</td><td>Two-String Prefix DP — <code>dp[i][j]</code> trên 2 prefix, so ký tự cuối</td></tr>
+        <tr><td>"Interleaving" / "can string s3 be formed by merging s1 and s2"</td><td>Two-String DP — chỉ số thứ 3 = <code>i+j</code>, so ký tự cuối của s3</td></tr>
+        <tr><td>"Count the number of subsequences of s1 that equal s2"</td><td>Two-String đếm — khi khớp: <code>dp[i-1][j-1] + dp[i-1][j]</code> (2 nhánh!)</td></tr>
+        <tr><td>"Match string against pattern with <code>.</code> and <code>*</code>"</td><td>Two-String DP + nhánh wildcard — <code>*</code> gắn với ký tự TRƯỚC nó, có thể match 0 lần</td></tr>
+        <tr><td>"Count ways to make amount using coins (unlimited)"</td><td>Unbounded Knapsack — 1-D <code>dp[sum]</code>, thứ tự duyệt quyết định đếm</td></tr>
+        <tr><td>"Assign +/- to each element so total = target" / "partition into two groups, minimize difference"</td><td>Subset-Sum Knapsack — biến +/- thành tìm subset sum = (target+total)/2</td></tr>
+        <tr><td>"Two players take turns, play <strong>optimally</strong>"</td><td>Interval Game DP — min-max trên đoạn [i..j], không greedy!</td></tr>
+        <tr><td>"Score depends on <strong>neighbors</strong> when removing/bursting element"</td><td>Interval DP chọn điểm chốt CUỐI CÙNG — không chọn trái→phải</td></tr>
+        <tr><td>"After selling must wait / cooldown / cannot do X twice in a row"</td><td>State-Machine DP — thêm chỉ số trạng thái, liệt kê transition</td></tr>
+        <tr><td>"Longest increasing path in a matrix (4 directions)"</td><td>Memoized DFS trên DAG — <code>dp[i][j]</code> = 1 + max ô láng giềng nhỏ hơn</td></tr>
+        <tr><td>Đề bài 2 mảng/2 chuỗi, "kết quả của A so với B", N ≤ 1000 và N² ≈ 10⁶</td><td>Bạn đang ở đúng chỗ của 2-D DP — N² ô bảng chính là budget được cho</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== MISTAKES ===================== -->
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Sai base case vì không +1 kích thước.</strong> Khởi tạo <code>dp[m][n]</code> rồi viết <code>dp[i][j]</code> với <code>i</code> chạy tới <code>m</code> → ArrayIndexOutOfBounds, hoặc chuỗi rỗng không có ô biểu diễn → mất case "prefix rỗng". Luôn dùng <code>dp[m+1][n+1]</code> và so ký tự tại <code>i-1</code>/<code>j-1</code>. Đây là lỗi xuất hiện ở <em>mọi</em> bài hai chuỗi: <em>LCS</em>, <em>Edit Distance</em>, <em>Distinct Subsequences</em>, <em>Regex</em>.</li>
+      <li><strong>Điền bảng sai thứ tự.</strong> Viết <code>dp[i][j] = f(dp[i][j-1], dp[i-1][j])</code> nhưng duyệt <code>j</code> từ lớn xuống → đọc giá trị chưa tính (còn là 0). Quy tắc: với grid path, duyệt hàng trái→phải, trên→dưới; với interval DP, duyệt theo <em>chiều dài đoạn</em> tăng dần; với knapsack 0-1 trên 1-D, duyệt capacity giảm dần.</li>
+      <li><strong>Knapsack 1-D: nhầm hướng duyệt.</strong> Dùng chung 1 mảng <code>dp[]</code> cho cả unbounded và 0-1. Với <em>Coin Change II</em> (dùng lại được) duyệt <code>sum</code> từ 0 đến amount → mỗi đồng tiền được dùng nhiều lần như mong muốn; với <em>Target Sum</em> / <em>Last Stone Weight II</em> (mỗi phần tử 1 lần) nếu cũng duyệt xuôi thì 1 phần tử bị đếm nhiều lần → kết quả sai âm thầm, test nhỏ vẫn qua. Nhớ: <strong>0-1 → duyệt ngược; unbounded → duyệt xuôi</strong>.</li>
+      <li><strong>State không đủ thông tin (biến mất "lịch sử").</strong> Với <em>Stock with Cooldown</em>, chỉ lưu <code>dp[i] = lợi nhuận lớn nhất đến ngày i</code> là KHÔNG đủ: biết tổng lời nhuận không biết bạn đang cổ phiếu hay vừa bán → không quyết định được ngày mai được mua hay phải nghỉ. Lỗi cùng họ: <em>Stone Game II</em> quên chỉ số M, <em>Interleaving</em> quên mất thứ tự ký tự. Bài kiểm tra: <em>"từ trạng thái này, mình có đủ thông tin để chọn bước tiếp theo không?"</em> — nếu không, thêm chỉ số.</li>
+      <li><strong><em>Distinct Subsequences</em>: chỉ ghi 1 nhánh khi ký tự khớp.</strong> Viết <code>if (s1[i-1]==s2[j-1]) dp[i][j]=dp[i-1][j-1]; else dp[i][j]=dp[i-1][j];</code> — sai vì khi khớp, ta vẫn có thể <em>bỏ qua</em> ký tự <code>s1[i-1]</code> (dùng ký tự trước đó). Đúng: <code>dp[i][j] = dp[i-1][j-1] + dp[i-1][j]</code>. Đếm LUÔN cộng dồn, không gán max.</li>
+      <li><strong><em>Regular Expression Matching</em>: hiểu sai <code>*</code>.</strong> <code>*</code> không phải "bất kỳ ký tự nào" — nó áp dụng cho <code>.*</code> hoặc <code>a*</code> (ký tự đứng ngay trước, có thể lặp 0 lần). Nhánh <code>*</code>: (a) match 0 lần → <code>dp[i][j-2]</code> (bỏ cả cặp <code>x*</code>); (b) match ≥1 lần → chỉ khi <code>s1[i-1]==s2[j-2]</code> (hoặc <code>s2[j-2]=='.'</code>) → <code>dp[i-1][j]</code> (bỏ 1 ký tự của s1, giữ cặp <code>x*</code>). Quên nhánh (a) là lỗi khiến <code>"aab"</code> vs <code>"c*a*b"</code> fail.</li>
+      <li><strong>Game DP: áp dụng greedy chọn viên lớn nhất.</strong> Với <em>Stone Game</em>, "luôn chọn viên đầu/cuối lớn hơn" KHÔNG chứng minh được — đối thủ cũng tối ưu. Đúng: <code>dp[i][j]</code> với mình <code>max</code>, đối thủ <code>min</code>: <code>dp[i][j] = max(nums[i] - dp[i+1][j], nums[j] - dp[i][j-1])</code> (biến đổi "điểm của mình − điểm tối đa đối thủ lấy được" để tiết kiệm chỉ số). Tương tự <em>Burst Balloons</em>: chọn theo thứ tự trái→phải sai hoàn toàn — điểm balloon giữa chỉ bằng đúng khi nó bị nổ <em>cuối cùng</em> trong đoạn.</li>
+      <li><strong>MLE/TLE vì bảng to không cần thiết.</strong> <code>dp[1000][1000]</code> = 4MB OK, nhưng với ràng buộc lớn hơn hoặc bài chỉ phụ thuộc hàng trước, dùng 2-D đầy đủ sẽ TLE/MLE vô ích. Kiểm tra: <code>dp[i][j]</code> có đọc <code>dp[i-1][*]</code> hay <code>dp[*][j-1]</code> không? Nếu chỉ đọc hàng trước → rolling 1-D. Nếu chỉ đọc đoạn con ngắn hơn → đổi sang interval DP. Tối ưu bộ nhớ là follow-up phỏng vấn tiêu chuẩn.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== LINKS ===================== -->
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước 2-D DP (topic 1–13):</strong>
+        <ul>
+          <li><em>1-D Dynamic Programming</em> (topic 13) — <strong>tiền đề trực tiếp</strong>. Toàn bộ quy trình 4 bước giữ nguyên; 2-D chỉ thêm một chỉ số. Nếu 1-D vững thì 80% bài dưới đây đọc là hiểu.</li>
+          <li><em>Backtracking</em> (topic 8) — mọi bài 2-D DP đều có bản đệ quy + memo tương ứng. <em>Burst Balloons</em>, <em>Regex</em> nên bắt đầu bằng đệ quy có cache, rồi "xếp bảng" — an toàn hơn nhớ công thức.</li>
+          <li><em>Arrays &amp; Hashing</em> (topic 1) — thao tác lưới, prefix sum cho <em>Stone Game II</em>.</li>
+          <li><em>Graphs</em> (topic 11) — <em>Longest Increasing Path</em> là DFS/topological trên đồ thị ẩn của ma trận; hiểu topo sort cho bạn cách giải thứ hai.</li>
+        </ul>
+      </li>
+      <li><strong>Sau 2-D DP (topic 15–18):</strong>
+        <ul>
+          <li><em>Greedy</em> (topic 15) — đối trọng của DP. Sau mỗi bài, tự hỏi: "bài này có greedy đúng không?" — <em>Stone Game</em> (LC 877) có lời giải O(1) dựa trên parity, trong khi <em>Burst Balloons</em> thì KHÔNG có greedy nào đúng. Biết ranh giới "khi nào DP cần thiết" là dấu hiệu senior.</li>
+          <li><em>Intervals</em> (topic 16) — interval DP ở đây (<code>dp[i][j]</code> trên đoạn) là gốc rễ của nhiều bài merge/schedule sau này; cách duyệt "theo chiều dài đoạn" sẽ gặp lại.</li>
+          <li><em>Math &amp; Geometry</em> (topic 17) — một số bài DP có công thức đóng (vd số đường đi = tổ hợp); biết khi nào thay bảng bằng toán học giúp bạn tối ưu O(n²) → O(1).</li>
+          <li><em>Pattern Cheatsheet</em> — mục "Dynamic Programming" tóm tắt template chung; bài của topic này chính là nơi áp dụng nó.</li>
+        </ul>
+      </li>
+    </ul>
+    <p>
+      <strong>Vị trí trong lộ trình:</strong> 2-D DP là topic thứ 14 / 18 — mỏ neo của nửa sau lộ trình. Nó dùng lại gần như mọi kỹ thuật đã học (đệ quy, mảng, đồ thị) và là cầu nối tự nhiên sang Greedy/Intervals: sau topic này, bạn không còn gặp bài DP nào "vô hại" — chỉ còn bài cần đổi cách biểu diễn trạng thái.
+    </p>
+  </section>
+
+  <!-- ===================== LIST ===================== -->
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Danh sách dưới được <code>app.js</code> tự điền từ <code>window.NC250</code>. Mỗi bài có link tới fragment tương ứng, badge độ khó, và nút đánh dấu hoàn thành.</p>
+    <ul class="lesson-list" data-lesson-list="2d-dynamic-programming"></ul>
+    <p><em>Cách đọc:</em> học theo đúng thứ tự index — 3 bài grid đầu tiên cho bạn "bảng đầu tiên" dễ nhất, rồi <em>LCS</em> mở cửa cho mọi bài hai chuỗi. Từ bài 5 trở đi, mỗi bài thêm đúng 1 biến thể (knapsack → game → state machine). Đừng nhảy cóc sang <em>Burst Balloons</em> hay <em>Regex</em> khi chưa thuộc 4 pattern ở giữa — hai bài Hard đó chỉ là grid + interval + hai chuỗi cộng lại.</p>
+  </section>
+
+  <!-- ===================== ROADMAP ===================== -->
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <p>
+      Phân mức theo <code>difficulty</code> từ <code>problems.json</code>: Easy → Beginner, Medium → Intermediate, Hard → Advanced. <strong>Điều đặc biệt của topic này: không có bài Easy nào</strong> (12 Medium + 4 Hard). Vì vậy Beginner được "hạ cửa" bằng cách lấy 4 Medium <em>entry-level</em> nhất — 3 bài grid và <em>LCS</em> — vì chúng là nền tảng kỹ thuật cho toàn bộ 12 bài còn lại; Medium khó hơn (knapsack, game, state machine) giữ ở Intermediate; 4 Hard là Advanced. Thứ tự trong mỗi mức vẫn theo <code>indexInTopic</code>.
+    </p>
+
+    <h3>Beginner (4 bài — 4 Medium "entry-level", thay cho Easy)</h3>
+    <ul>
+      <li><strong>[1] Unique Paths</strong> — bảng 2-D đầu tiên, recurrence rõ ràng nhất: ô (i,j) ghép từ ô phía trên và bên trái. Làm xong bạn đã thuộc 4 bước DP.</li>
+      <li><strong>[2] Unique Paths II</strong> — thêm ô chướng ngại: chỉ 1 thay đổi nhỏ (<code>dp[i][j]=0</code> khi obstacle) — bài tập "đọc đề kỹ + sửa base case".</li>
+      <li><strong>[3] Minimum Path Sum</strong> — từ "đếm" sang "tối ưu" (thay <code>+</code> bằng <code>min</code>); ô đầu tiên của chuỗi suy luận brute → DP.</li>
+      <li><strong>[4] Longest Common Subsequence</strong> — CỬA SỔ sang mọi bài hai chuỗi. Nắm chắc <code>dp[i][j]</code> trên 2 prefix, nhánh khớp/không khớp, thì <em>Edit Distance</em>, <em>Interleaving</em>, <em>Distinct Subsequences</em>, <em>Regex</em> chỉ là biến thể của cùng một skeleton.</li>
+    </ul>
+
+    <h3>Intermediate (8 bài — 8 Medium)</h3>
+    <ul>
+      <li><strong>[5] Last Stone Weight II</strong> — bài knapsack đầu tiên: biến "chia 2 đống" thành subset-sum với <code>sum ≤ total/2</code>.</li>
+      <li><strong>[6] Best Time to Buy and Sell Stock with Cooldown</strong> — sang State-Machine DP: 3 trạng thái, tự viết transition; đây là bài "test xem bạn có biết định nghĩa trạng thái không".</li>
+      <li><strong>[7] Coin Change II</strong> — unbounded knapsack đếm; đối trọng trực tiếp với [5] (0-1) để thấy hướng duyệt 1-D quyết định gì.</li>
+      <li><strong>[8] Target Sum</strong> — gán +/- → đếm subset-sum; gộp 2 bài knapsack trên thành 1 công thức.</li>
+      <li><strong>[9] Interleaving String</strong> — 3 chuỗi nhưng chỉ 2 chỉ số (<code>k=i+j</code>); bài tập "nén trạng thái thừa".</li>
+      <li><strong>[10] Stone Game</strong> — mở đầu Interval Game DP: min-max trên đoạn [i..j].</li>
+      <li><strong>[11] Stone Game II</strong> — thêm chỉ số M + prefix sum: bài "thêm chỉ số vì thiếu thông tin" điển hình.</li>
+      <li><strong>[14] Edit Distance</strong> — đỉnh của 2-string prefix DP (3 nhánh <code>min</code>); tổng kết Intermediate trước khi lên Hard.</li>
+    </ul>
+
+    <h3>Advanced (4 bài — 4 Hard)</h3>
+    <ul>
+      <li><strong>[12] Longest Increasing Path in a Matrix</strong> — Hard "dễ" nhất: memoized DFS trên DAG; chuyển từ "điền bảng có thứ tự" sang "DFS có memo".</li>
+      <li><strong>[13] Distinct Subsequences</strong> — bài đếm 2 chuỗi với bẫy "quên cộng nhánh <code>dp[i-1][j]</code>"; chỉ sai nếu bạn thuộc lòng chứ không hiểu.</li>
+      <li><strong>[15] Burst Balloons</strong> — interval DP khó nhất: chọn điểm chốt <em>cuối cùng</em>; tư duy "đảo thứ tự suy luận" (phải đoán kết quả cuối trước).</li>
+      <li><strong>[16] Regular Expression Matching</strong> — tổng hợp: 2-string DP + wildcard + nhánh "match 0 lần"; viết đệ quy có memo trước, rồi chứng minh equivalence với bảng.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== DIAGRAM ===================== -->
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 800 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ liên kết tri thức 2-D Dynamic Programming">
+      <defs>
+        <marker id="arrow-2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--accent, #6366f1)"/>
+        </marker>
+      </defs>
+
+      <!-- Nền các nhóm -->
+      <rect x="20" y="20" width="220" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="130" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Kiến thức nền</text>
+
+      <rect x="280" y="20" width="240" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">6 Pattern cốt lõi</text>
+
+      <rect x="560" y="20" width="220" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="670" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Cấu trúc dữ liệu</text>
+
+      <rect x="20" y="200" width="760" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">16 bài tập — phân theo dạng</text>
+
+      <rect x="20" y="390" width="760" height="130" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="412" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Topic tiếp theo / liên quan</text>
+
+      <!-- Nodes kiến thức nền -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="35" y="58" width="95" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="82" y="78" text-anchor="middle">1-D DP (13)</text>
+        <rect x="140" y="58" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="185" y="78" text-anchor="middle">Backtracking</text>
+        <rect x="35" y="98" width="95" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="82" y="118" text-anchor="middle">Arrays (1)</text>
+        <rect x="140" y="98" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="185" y="118" text-anchor="middle">Graphs (11)</text>
+      </g>
+
+      <!-- Nodes pattern -->
+      <g font-size="11" fill="var(--text, #111827)">
+        <rect x="290" y="56" width="100" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="340" y="76" text-anchor="middle">Grid path</text>
+        <rect x="400" y="56" width="105" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="452" y="76" text-anchor="middle">Two-string</text>
+        <rect x="290" y="94" width="100" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="340" y="114" text-anchor="middle">Knapsack</text>
+        <rect x="400" y="94" width="105" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="452" y="114" text-anchor="middle">Interval/game</text>
+        <rect x="290" y="124" width="100" height="14" rx="4" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="340" y="135" text-anchor="middle" font-size="10">State machine</text>
+        <rect x="400" y="124" width="105" height="14" rx="4" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="452" y="135" text-anchor="middle" font-size="10">Memo DFS (DAG)</text>
+      </g>
+
+      <!-- Nodes DS -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="575" y="56" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="620" y="76" text-anchor="middle">int[][] dp</text>
+        <rect x="675" y="56" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="720" y="76" text-anchor="middle">1-D rolling</text>
+        <rect x="575" y="96" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="620" y="116" text-anchor="middle">Prefix sum</text>
+        <rect x="675" y="96" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="720" y="116" text-anchor="middle">memo + visited</text>
+      </g>
+
+      <!-- Nodes bài tập -->
+      <g font-size="11" fill="var(--text, #111827)">
+        <rect x="35" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="100" y="260" text-anchor="middle" font-weight="600">Grid paths</text>
+        <text x="100" y="278" text-anchor="middle">[1, 2, 3]</text>
+        <text x="100" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium</text>
+
+        <rect x="180" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="245" y="260" text-anchor="middle" font-weight="600">Two strings</text>
+        <text x="245" y="278" text-anchor="middle">[4, 9, 13, 14, 16]</text>
+        <text x="245" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium + 2 Hard</text>
+
+        <rect x="325" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="390" y="260" text-anchor="middle" font-weight="600">Knapsack</text>
+        <text x="390" y="278" text-anchor="middle">[5, 7, 8]</text>
+        <text x="390" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium</text>
+
+        <rect x="470" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="535" y="260" text-anchor="middle" font-weight="600">Game / interval</text>
+        <text x="535" y="278" text-anchor="middle">[10, 11, 15]</text>
+        <text x="535" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">2 Medium + 1 Hard</text>
+
+        <rect x="615" y="240" width="140" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="685" y="260" text-anchor="middle" font-weight="600">State / DAG</text>
+        <text x="685" y="278" text-anchor="middle">[6, 12]</text>
+        <text x="685" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">1 Medium + 1 Hard</text>
+      </g>
+
+      <!-- Nodes topic tiếp theo -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="55" y="430" width="155" height="70" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="132" y="454" text-anchor="middle" font-weight="600">Greedy (topic 15)</text>
+        <text x="132" y="474" text-anchor="middle" font-size="10">DP vs greedy — khi nào</text>
+        <text x="132" y="489" text-anchor="middle" font-size="10">không cần bảng</text>
+
+        <rect x="235" y="430" width="155" height="70" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="312" y="454" text-anchor="middle" font-weight="600">Intervals (topic 16)</text>
+        <text x="312" y="474" text-anchor="middle" font-size="10">interval DP gốc rễ của</text>
+        <text x="312" y="489" text-anchor="middle" font-size="10">merge / schedule</text>
+
+        <rect x="415" y="430" width="155" height="70" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="492" y="454" text-anchor="middle" font-weight="600">Math &amp; Geometry (17)</text>
+        <text x="492" y="474" text-anchor="middle" font-size="10">công thức đóng thay</text>
+        <text x="492" y="489" text-anchor="middle" font-size="10">bảng O(n²)</text>
+
+        <rect x="595" y="430" width="155" height="70" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="672" y="454" text-anchor="middle" font-weight="600">1-D DP (topic 13)</text>
+        <text x="672" y="474" text-anchor="middle" font-size="10">ô tương ứng khi chỉ</text>
+        <text x="672" y="489" text-anchor="middle" font-size="10">còn 1 chỉ số</text>
+      </g>
+
+      <!-- Mũi tên -->
+      <g stroke="var(--accent, #6366f1)" stroke-width="1.5" fill="none" marker-end="url(#arrow-2d)">
+        <path d="M130,140 Q130,170 100,235"/>
+        <path d="M185,140 Q245,170 245,235"/>
+        <path d="M340,140 Q340,170 390,235"/>
+        <path d="M452,140 Q540,170 535,235"/>
+        <path d="M620,140 Q620,170 685,235"/>
+        <path d="M720,140 Q720,190 685,235"/>
+
+        <path d="M100,305 Q100,370 132,425"/>
+        <path d="M245,305 Q245,370 312,425"/>
+        <path d="M390,305 Q390,370 492,425"/>
+        <path d="M535,305 Q560,370 672,425"/>
+        <path d="M685,305 Q700,370 672,425"/>
+      </g>
+    </svg>
+    <figcaption>
+      Sơ đồ liên kết tri thức 2-D Dynamic Programming: kiến thức nền (1-D DP, Backtracking, Arrays, Graphs) cung cấp quy trình 4 bước và tư duy memo → 6 pattern cốt lõi (grid, hai chuỗi, knapsack, interval/game, state machine, memo DFS) bao phủ toàn bộ 16 bài theo 5 dạng → mở đường sang Greedy, Intervals, Math &amp; Geometry ở các topic sau, và quay lại 1-D DP như trường hợp con.
+    </figcaption>
+  </figure>
+
+</div>

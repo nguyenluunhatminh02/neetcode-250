@@ -1,0 +1,494 @@
+<article class="lesson" id="lesson-044"
+  data-global-index="44"
+  data-topic-slug="sliding-window"
+  data-index-in-topic="9"
+  data-difficulty="Hard"
+  data-leetcode="239"
+  data-pattern="Sliding Window + Monotonic Deque"
+  data-estimated-min="75"
+  data-prerequisites="Array; Deque (ArrayDeque); Sliding Window cơ bản; Monotonic Stack"
+  data-skills="Monotonic Deque; Index-based window; Amortized analysis">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Sliding Window + Monotonic Deque</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">44. Sliding Window Maximum</h2>
+  <p class="lesson-summary">Cho mảng nums và cửa sổ trượt kích thước k, trả về mảng chứa giá trị lớn nhất của mỗi cửa sổ khi nó trượt từ trái sang phải. Đây là bài kinh điển kết hợp Sliding Window với Monotonic Deque.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Sliding Window Maximum</td></tr>
+    <tr><td>LeetCode</td><td>#239</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Sliding Window</td></tr>
+    <tr><td>Algorithm pattern</td><td>Sliding Window + Monotonic Deque</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/sliding-window-maximum/">leetcode.com/problems/sliding-window-maximum</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Array; Deque (ArrayDeque); Sliding Window cơ bản; Monotonic Stack</td></tr>
+    <tr><td>Skills learned</td><td>Monotonic Deque; Index-based window; Amortized analysis</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ nums.length ≤ 10^5, -10^4 ≤ nums[i] ≤ 10^4), int k (1 ≤ k ≤ nums.length). <strong>Output:</strong> int[] chứa max của mỗi cửa sổ kích thước k.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>nums=[1,3,-1,-3,5,3,6,7], k=3</td><td>[3,3,5,5,6,7]</td></tr>
+      <tr><td>k=1</td><td>nums=[1,-1], k=1</td><td>[1,-1]</td></tr>
+      <tr><td>k=n</td><td>nums=[1,2,3], k=3</td><td>[3]</td></tr>
+      <tr><td>single</td><td>nums=[5], k=1</td><td>[5]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>nums</code> và số nguyên <code>k</code>, hãy tưởng tượng một "cửa sổ" kích thước k trượt từ trái sang phải trên mảng. Tại mỗi vị trí (tổng cộng n - k + 1 vị trí), ta cần ghi lại <strong>giá trị lớn nhất</strong> nằm trong cửa sổ đó.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums (có thể chứa số âm), độ dài n từ 1 đến 10^5; k từ 1 đến n.</li>
+    <li><strong>Output:</strong> mảng độ dài n - k + 1, phần tử thứ i là max của nums[i..i+k-1].</li>
+    <li><strong>Constraints:</strong> n ≤ 10^5 → lời giải O(n·k) sẽ TLE (10^10 phép tính); cần O(n) hoặc O(n log k).</li>
+    <li><strong>Edge cases:</strong> k = 1 (mỗi cửa sổ 1 phần tử → output = input); k = n (chỉ 1 cửa sổ → output có 1 phần tử là max toàn mảng); mảng giảm dần; mảng tăng dần; toàn số âm.</li>
+    <li><strong>Điều khiến bài khó:</strong> khi cửa sổ trượt, phần tử cũ rời đi và phần tử mới đi vào. Làm sao biết max mới mà <em>không</em> duyệt lại k phần tử? Nếu chỉ giữ "max hiện tại", khi max cũ rời cửa sổ ta không biết max kế tiếp là gì.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,3,-1,-3,5,3,6,7], k = 3. Cửa sổ [1,3,-1] → max = 3; [3,-1,-3] → 3; [-1,-3,5] → 5; [-3,5,3] → 5; [5,3,6] → 6; [3,6,7] → 7. Output: [3,3,5,5,6,7].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Khi cửa sổ trượt 1 bước, phần tử nào <em>rời đi</em> và phần tử nào <em>đi vào</em>? Thông tin nào về cửa sổ cũ ta muốn giữ lại?</strong></li>
+    <li><strong>Nếu ta đã biết max của cửa sổ trước, điều gì xảy ra khi phần tử max đó rời cửa sổ? Ta có thể "tìm lại" max mới nhanh hơn duyệt k phần tử không?</strong></li>
+    <li><strong>Xét một phần tử x vừa đi vào cửa sổ. Nếu trong cửa sổ có phần tử y &lt; x và y nằm <em>bên trái</em> x, thì y có bao giờ trở thành max của bất kỳ cửa sổ nào trong tương lai không? Tại sao?</strong></li>
+    <li><strong>Nếu ta duy trì một danh sách các "ứng viên max" theo thứ tự từ lớn đến nhỏ, danh sách đó có tính chất gì đặc biệt? Cấu trúc dữ liệu nào cho phép thêm/xóa ở cả hai đầu với O(1)?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "cửa sổ trượt" + "cần max/min tại mỗi vị trí" → nghĩ ngay đến <strong>Monotonic Deque</strong>. Nếu chỉ là "tổng/đếm" trong cửa sổ → Sliding Window thường; nhưng khi cần "cực trị" và phần tử rời đi làm mất thông tin → cần cấu trúc giữ được thứ tự ưu tiên.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng bạn giữ một hàng đợi các "ứng viên" cho vị trí max. Khi một phần tử mới đi vào, nó sẽ "loại bỏ" những ứng viên nào? Gợi ý: những ứng viên <em>nhỏ hơn</em> nó và nằm <em>bên trái</em> nó sẽ không bao giờ thắng nữa.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu bạn duy trì một deque mà các <strong>index</strong> được lưu theo thứ tự tăng dần (từ trái sang phải của mảng), nhưng <strong>giá trị tương ứng</strong> thì <em>giảm dần</em> (monotonic decreasing), thì phần tử ở đầu deque luôn là max của cửa sổ hiện tại. Khi phần tử mới đến, bạn pop đuôi deque cho đến khi giá trị đuôi ≥ giá trị mới, rồi push mới vào.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Còn một việc nữa: khi cửa sổ trượt, phần tử ở đầu deque có thể đã "rời cửa sổ" (index &lt; left). Trước khi lấy max, hãy kiểm tra và pop đầu nếu index đó đã quá cũ. Lưu <strong>index</strong> thay vì giá trị giúp ta kiểm tra điều này dễ dàng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất — với mỗi cửa sổ, duyệt hết k phần tử trong cửa sổ để tìm max. Có n - k + 1 cửa sổ, mỗi cửa sổ tốn O(k), tổng O(n·k).</p>
+  <p><strong>Các bước:</strong> (1) tạo mảng result độ dài n - k + 1; (2) với mỗi i từ 0 đến n - k, tìm max của nums[i..i+k-1] bằng một vòng for; (3) gán result[i] = max.</p>
+  <pre class="pseudo"><code>BRUTE(nums, k):
+  n = nums.length
+  result = new int[n - k + 1]
+  for i = 0 .. n - k:
+    m = nums[i]
+    for j = i+1 .. i+k-1:
+      if nums[j] &gt; m: m = nums[j]
+    result[i] = m
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int n = nums.length;
+        int[] result = new int[n - k + 1];
+        // Với mỗi cửa sổ bắt đầu tại i, duyệt k phần tử để tìm max
+        for (int i = 0; i &lt;= n - k; i++) {
+            int m = nums[i];
+            for (int j = i + 1; j &lt; i + k; j++) {
+                if (nums[j] &gt; m) {
+                    m = nums[j];
+                }
+            }
+            result[i] = m;
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3,-1,-3,5,3,6,7], k=3:</p>
+  <ul>
+    <li>i=0: xét [1,3,-1] → max=3; result[0]=3</li>
+    <li>i=1: xét [3,-1,-3] → max=3; result[1]=3</li>
+    <li>i=2: xét [-1,-3,5] → max=5; result[2]=5</li>
+    <li>i=3: xét [-3,5,3] → max=5; result[3]=5</li>
+    <li>i=4: xét [5,3,6] → max=6; result[4]=6</li>
+    <li>i=5: xét [3,6,7] → max=7; result[5]=7</li>
+  </ul>
+  <p>Output: [3,3,5,5,6,7] ✓</p>
+  <p><strong>Time Complexity:</strong> O(n·k) — có (n - k + 1) cửa sổ, mỗi cửa sổ duyệt k phần tử. Với n = 10^5, k = 5×10^4, số phép so sánh ~ 2.5 × 10^9 → TLE chắc chắn.</p>
+  <p><strong>Space Complexity:</strong> O(1) auxiliary (không tính output) — chỉ dùng vài biến tạm.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ hiểu, dễ cài đặt, không cần cấu trúc dữ liệu đặc biệt. <strong>Nhược điểm:</strong> lặp lại công việc — nhiều phần tử được so sánh lại nhiều lần khi cửa sổ trượt; hoàn toàn không tận dụng thông tin từ cửa sổ trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> mỗi lần cửa sổ trượt, ta <em>quên hết</em> thông tin về cửa sổ trước và duyệt lại từ đầu. Trong khi đó, đa số phần tử của cửa sổ mới chính là phần tử của cửa sổ cũ (chỉ 1 phần tử rời đi, 1 phần tử đi vào). Sự lặp lại này là nguồn gốc của O(n·k).</p>
+
+  <p><strong>Phép tính lặp lại:</strong> xét 2 cửa sổ liên tiếp [i, i+k-1] và [i+1, i+k]. Chúng chia sẻ k-1 phần tử. Nếu ta đã biết max của cửa sổ đầu, liệu có cách nào "cập nhật" để có max của cửa sổ sau mà không duyệt lại?</p>
+
+  <p><strong>Cách lưu trữ trung gian — ý tưởng then chốt:</strong> thay vì chỉ giữ <em>một</em> giá trị max (khi nó rời cửa sổ thì mất thông tin), ta giữ <strong>nhiều ứng viên max</strong> theo thứ tự. Cụ thể: một danh sách các index mà giá trị tương ứng <em>giảm dần</em>. Khi đó:</p>
+  <ul>
+    <li>Đầu danh sách luôn là max hiện tại.</li>
+    <li>Khi phần tử mới đi vào, nó "loại bỏ" mọi ứng viên ở đuôi nhỏ hơn nó (vì những ứng viên đó sẽ rời cửa sổ <em>trước</em> phần tử mới, và đã nhỏ hơn → không bao giờ thắng nữa).</li>
+    <li>Khi cửa sổ trượt, nếu đầu danh sách là index đã rời cửa sổ → pop đầu.</li>
+  </ul>
+
+  <p><strong>Invariant quan trọng:</strong> deque luôn chứa các index <code>i₁ &lt; i₂ &lt; ... &lt; iₘ</code> sao cho <code>nums[i₁] &gt; nums[i₂] &gt; ... &gt; nums[iₘ]</code>, và tất cả đều nằm trong cửa sổ hiện tại. Phần tử ở đầu deque là max của cửa sổ.</p>
+
+  <p><strong>Tại sao invariant này đúng?</strong> Xét một phần tử x tại index j vừa đi vào. Mọi index i ở đuôi deque mà nums[i] ≤ nums[j] đều có i &lt; j (vì ta duyệt từ trái sang). Vậy i sẽ rời cửa sổ <em>trước</em> j. Mà vì nums[i] ≤ nums[j]: (1) các cửa sổ được ghi kết quả <em>trước</em> bước j (tức kết thúc trước khi j vào) đã hoàn tất từ các bước trước — loại i ở bước j không ảnh hưởng tới chúng; (2) từ bước j trở đi, mọi cửa sổ được ghi mà vẫn chứa i đều có left ≤ i &lt; j nên cũng chứa j, và nums[j] ≥ nums[i] → j "thắng" i. Do đó sau bước j, i không bao giờ cần thiết nữa → an toàn để loại.</p>
+
+  <p><strong>Chuỗi suy luận dẫn tới optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute force duyệt lại k phần tử mỗi cửa sổ → lãng phí, vì cửa sổ liên tiếp chia sẻ k-1 phần tử.</li>
+    <li>Cần giữ lại thông tin từ cửa sổ trước → dùng cấu trúc "ứng viên max" thay vì chỉ 1 biến max.</li>
+    <li>Ứng viên chỉ hữu ích nếu nó có thể trở thành max trong tương lai → loại bỏ ứng viên bị "chặn" bởi phần tử vừa lớn hơn vừa mới hơn nó.</li>
+    <li>Tính chất "loại từ đuôi, lấy từ đầu, kiểm tra hạn ở đầu" → cấu trúc cần thêm/xóa ở cả hai đầu → <strong>Deque</strong> (double-ended queue).</li>
+    <li>Deque duy trì thứ tự đơn điệu giảm dần theo giá trị → <strong>Monotonic Deque</strong>.</li>
+    <li>Mỗi phần tử được push 1 lần và pop tối đa 1 lần → tổng O(n) cho toàn bộ quá trình (amortized).</li>
+  </ol>
+
+  <p>Đây là pattern "Monotonic Deque cho Sliding Window Extremum" — xuất hiện trong nhiều bài Hard như Shortest Subarray with Sum at Least K, Constrained Subsequence Sum, Jump Game VI.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duy trì một deque chứa các <strong>index</strong> theo thứ tự đơn điệu giảm dần theo giá trị nums. Đầu deque luôn là index của max trong cửa sổ hiện tại.</p>
+  <p><strong>Key Observation:</strong> mỗi phần tử được thêm vào deque đúng 1 lần và bị loại đúng 1 lần (hoặc ở đầu vì hết hạn, hoặc ở đuôi vì bị phần tử mới lớn hơn "đè"). Tổng số thao tác trên deque là O(n).</p>
+  <p><strong>Algorithm step-by-step:</strong></p>
+  <ol>
+    <li>Khởi tạo deque rỗng (chứa index).</li>
+    <li>Duyệt i từ 0 đến n-1:
+      <ul>
+        <li>Trong khi deque không rỗng và đầu deque &lt; i - k + 1 (index đã rời cửa sổ) → pop đầu.</li>
+        <li>Trong khi deque không rỗng và nums[đuôi deque] ≤ nums[i] → pop đuôi.</li>
+        <li>Push i vào đuôi deque.</li>
+        <li>Nếu i ≥ k - 1 (đã đủ 1 cửa sổ đầy đủ) → result[i - k + 1] = nums[đầu deque].</li>
+      </ul>
+    </li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED(nums, k):
+  n = nums.length
+  result = new int[n - k + 1]
+  deque = empty  // chứa index, giá trị nums[index] giảm dần
+  for i = 0 .. n-1:
+    while deque not empty and deque.front &lt; i - k + 1:
+      deque.popFront()
+    while deque not empty and nums[deque.back] &lt;= nums[i]:
+      deque.popBack()
+    deque.pushBack(i)
+    if i &gt;= k - 1:
+      result[i - k + 1] = nums[deque.front]
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int n = nums.length;
+        int[] result = new int[n - k + 1];
+        // Deque chứa INDEX, giá trị nums[index] giảm dần từ đầu đến đuôi
+        Deque&lt;Integer&gt; deque = new ArrayDeque&lt;&gt;();
+
+        for (int i = 0; i &lt; n; i++) {
+            // (1) Loại index đã rời khỏi cửa sổ (quá cũ)
+            while (!deque.isEmpty() &amp;&amp; deque.peekFirst() &lt; i - k + 1) {
+                deque.pollFirst();
+            }
+            // (2) Loại mọi ứng viên ở đuôi nhỏ hơn hoặc bằng nums[i]
+            // vì chúng sẽ rời cửa sổ TRƯỚC i và đã không thể thắng i
+            while (!deque.isEmpty() &amp;&amp; nums[deque.peekLast()] &lt;= nums[i]) {
+                deque.pollLast();
+            }
+            // (3) Thêm index hiện tại vào deque
+            deque.offerLast(i);
+            // (4) Khi đã có đủ k phần tử, ghi nhận max (đầu deque)
+            if (i &gt;= k - 1) {
+                result[i - k + 1] = nums[deque.peekFirst()];
+            }
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,3,-1,-3,5,3,6,7], k=3:</p>
+  <ul>
+    <li>i=0, nums[0]=1: deque=[0]. Chưa đủ k.</li>
+    <li>i=1, nums[1]=3: nums[0]=1 ≤ 3 → pop 0; deque=[1]. Chưa đủ k.</li>
+    <li>i=2, nums[2]=-1: -1 &lt; 3 → không pop; deque=[1,2]. i=2 ≥ 2 → result[0]=nums[1]=3.</li>
+    <li>i=3, nums[3]=-3: deque đầu=1 ≥ 1 (ok); -3 &lt; -1 → không pop; deque=[1,2,3]. result[1]=nums[1]=3.</li>
+    <li>i=4, nums[4]=5: đầu=1 &lt; 4-3+1=2 → pop 1; đầu=2 ≥ 2 (ok); nums[3]=-3 ≤ 5 → pop 3; nums[2]=-1 ≤ 5 → pop 2; deque=[4]. result[2]=nums[4]=5.</li>
+    <li>i=5, nums[5]=3: đầu=4 ≥ 3 (ok); 3 &lt; 5 → không pop; deque=[4,5]. result[3]=nums[4]=5.</li>
+    <li>i=6, nums[6]=6: đầu=4 ≥ 4 (ok); nums[5]=3 ≤ 6 → pop 5; nums[4]=5 ≤ 6 → pop 4; deque=[6]. result[4]=nums[6]=6.</li>
+    <li>i=7, nums[7]=7: đầu=6 ≥ 5 (ok); nums[6]=6 ≤ 7 → pop 6; deque=[7]. result[5]=nums[7]=7.</li>
+  </ul>
+  <p>Output: [3,3,5,5,6,7] ✓</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>k = 1: mỗi phần tử là 1 cửa sổ; deque luôn có 1 phần tử; output = nums.</li>
+    <li>k = n: chỉ 1 cửa sổ; sau vòng lặp, result[0] = max toàn mảng.</li>
+    <li>Mảng giảm dần: deque giữ tất cả index (không pop đuôi); đầu luôn là max của cửa sổ hiện tại.</li>
+    <li>Mảng tăng dần: mỗi bước pop hết đuôi, deque luôn có 1 phần tử (chính i).</li>
+    <li>Toàn số âm: thuật toán không phụ thuộc dấu, vẫn đúng.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa deque tại từng bước với nums = [1,3,-1,-3,5,3,6,7], k = 3. Deque hiển thị theo thứ tự từ đầu (trái) đến đuôi (phải); giá trị giảm dần.</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>nums[i]</th><th>Window</th><th>Deque (index : value)</th><th>Max</th><th>Hành động</th></tr>
+    <tr><td>0</td><td>1</td><td>[1]</td><td>0:1</td><td>—</td><td>push 0</td></tr>
+    <tr><td>1</td><td>3</td><td>[1,3]</td><td>1:3</td><td>—</td><td>pop 0 (1≤3), push 1</td></tr>
+    <tr><td>2</td><td>-1</td><td>[1,3,-1]</td><td>1:3, 2:-1</td><td>3</td><td>push 2 → ghi result[0]=3</td></tr>
+    <tr><td>3</td><td>-3</td><td>[3,-1,-3]</td><td>1:3, 2:-1, 3:-3</td><td>3</td><td>push 3 → result[1]=3</td></tr>
+    <tr><td>4</td><td>5</td><td>[-1,-3,5]</td><td>4:5</td><td>5</td><td>pop 1 (hết hạn), pop 2,3 (≤5), push 4 → result[2]=5</td></tr>
+    <tr><td>5</td><td>3</td><td>[-3,5,3]</td><td>4:5, 5:3</td><td>5</td><td>push 5 → result[3]=5</td></tr>
+    <tr><td>6</td><td>6</td><td>[5,3,6]</td><td>6:6</td><td>6</td><td>pop 5,4 (≤6), push 6 → result[4]=6</td></tr>
+    <tr><td>7</td><td>7</td><td>[3,6,7]</td><td>7:7</td><td>7</td><td>pop 6 (≤7), push 7 → result[5]=7</td></tr>
+  </table>
+  <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;width:100%;height:auto;font-family:system-ui,sans-serif;font-size:12px;">
+    <text x="10" y="20" font-weight="bold">Deque tại i=4 (window [-1,-3,5]) — trước và sau khi xử lý nums[4]=5:</text>
+    <text x="10" y="55" font-weight="bold">Trước:</text>
+    <rect x="80" y="40" width="60" height="30" fill="#fca5a5" stroke="#333" stroke-width="2"/>
+    <text x="110" y="60" text-anchor="middle">1:3</text>
+    <rect x="145" y="40" width="60" height="30" fill="#fca5a5" stroke="#333" stroke-width="2"/>
+    <text x="175" y="60" text-anchor="middle">2:-1</text>
+    <rect x="210" y="40" width="60" height="30" fill="#fca5a5" stroke="#333" stroke-width="2"/>
+    <text x="240" y="60" text-anchor="middle">3:-3</text>
+    <text x="280" y="60" fill="#666">← hết hạn + bị 5 đè</text>
+    <text x="10" y="115" font-weight="bold">Sau:</text>
+    <rect x="80" y="100" width="70" height="30" fill="#86efac" stroke="#333" stroke-width="2"/>
+    <text x="115" y="120" text-anchor="middle" font-weight="bold">4:5</text>
+    <text x="165" y="120" fill="#333">← max mới, duy nhất trong deque</text>
+    <text x="10" y="160" fill="#555">Đỏ = bị pop (hết hạn hoặc nhỏ hơn 5); Xanh = giữ lại. Deque luôn giảm dần theo giá trị.</text>
+    <text x="10" y="180" fill="#555">Mỗi index push 1 lần, pop tối đa 1 lần → tổng O(n) thao tác.</text>
+  </svg>
+  <div class="viz" data-viz="window" data-values="1,3,-1,-3,5,3,6,7" data-left="2" data-right="4" data-caption="Cửa sổ hiện tại khi i=4: [-1,-3,5], max=5"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time Complexity:</strong> O(n) — mỗi index được push vào deque đúng 1 lần và pop tối đa 1 lần (hoặc ở đầu vì hết hạn, hoặc ở đuôi vì bị đè). Tổng số thao tác push + pop ≤ 2n. Vòng for chạy n lần, mỗi lần làm O(1) amortized. Không thể tốt hơn O(n) vì phải đọc hết n phần tử và xuất n - k + 1 kết quả.</li>
+    <li><strong>Space Complexity:</strong> O(k) auxiliary cho deque — trong trường hợp tệ nhất (mảng giảm dần), deque chứa k index. Output O(n - k + 1) không tính vào auxiliary.</li>
+    <li><strong>Best/Average/Worst:</strong>
+      <ul>
+        <li>Best (mảng tăng dần): mỗi bước pop hết đuôi, deque luôn 1 phần tử → rất ít thao tác.</li>
+        <li>Worst (mảng giảm dần): deque chứa k phần tử, không pop đuôi → O(k) space nhưng vẫn O(n) time.</li>
+        <li>Average: O(n) time, O(k) space.</li>
+      </ul>
+    </li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force</th><th>Optimized (Monotonic Deque)</th></tr>
+    <tr><td>Time</td><td>O(n·k)</td><td>O(n)</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(1)</td><td>O(k)</td></tr>
+    <tr><td>Số phép so sánh</td><td>~n·k</td><td>≤ 2n (amortized)</td></tr>
+    <tr><td>Cấu trúc dữ liệu</td><td>không</td><td>ArrayDeque</td></tr>
+    <tr><td>n = 10^5, k = 5×10^4</td><td>~2.5×10^9 → TLE</td><td>~2×10^5 → OK</td></tr>
+  </table>
+  <p>Đổi O(n·k) lấy O(n) bằng cách dùng O(k) bộ nhớ — đây là trade-off kinh điển: <em>dùng bộ nhớ để mua thời gian</em>, và trong bài này hoàn toàn xứng đáng vì k ≤ n ≤ 10^5.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (kèm argument by contradiction cho tính chất max).</p>
+  <p><strong>Loop Invariant:</strong> Tại cuối vòng lặp thứ i (sau khi xử lý nums[i]), deque chứa một dãy các index i₁ &lt; i₂ &lt; ... &lt; iₘ = i sao cho:</p>
+  <ul>
+    <li>(a) nums[i₁] &gt; nums[i₂] &gt; ... &gt; nums[iₘ] (giảm dần tuyệt đối),</li>
+    <li>(b) mọi index đều ∈ [i - k + 1, i] (nằm trong cửa sổ hiện tại),</li>
+    <li>(c) i₁ chính là index của max trong cửa sổ [max(0, i-k+1), i].</li>
+  </ul>
+  <p><strong>Chứng minh (quy nạp trên i):</strong></p>
+  <ul>
+    <li><strong>Base case (i = 0):</strong> deque = [0]. (a) hiển nhiên (1 phần tử); (b) 0 ∈ [0 - k + 1, 0] vì k ≥ 1; (c) max của 1 phần tử là chính nó. ✓</li>
+    <li><strong>Inductive step:</strong> giả sử invariant đúng tại i - 1. Xét bước i:
+      <ul>
+        <li>Bước pop đầu (while peekFirst &lt; i - k + 1) đảm bảo (b): mọi index còn lại ≥ i - k + 1, tức vẫn trong cửa sổ.</li>
+        <li>Bước pop đuôi (while nums[peekLast] ≤ nums[i]) loại mọi index j mà nums[j] ≤ nums[i]. Vì j &lt; i (đã có trong deque trước đó), j hết hạn (rời cửa sổ) ở bước j+k-1, trước khi i hết hạn ở bước i+k-1. Trong mọi cửa sổ được ghi tại bước t ≥ i mà chứa j: left = t-k+1 ≤ j &lt; i và i ≤ t, nên cửa sổ đó cũng chứa i, và nums[i] ≥ nums[j] → i "thắng" j. Các cửa sổ chứa j nhưng chưa chứa i đều kết thúc trước bước i nên đã được ghi kết quả xong từ trước. Do đó, j không bao giờ cần thiết → an toàn loại, và (a) được bảo toàn vì đuôi mới vẫn &gt; nums[i].</li>
+        <li>Push i vào đuôi: (a) giữ vì nums[đuôi cũ] &gt; nums[i] (sau khi đã pop mọi phần tử ≤ nums[i]); (b) giữ vì i ∈ [i - k + 1, i]; (c) giữ theo giả định quy nạp.</li>
+        <li><strong>Chứng minh (c) bằng phản chứng:</strong> giả sử tồn tại j ∈ [i-k+1, i] mà nums[j] &gt; nums[đầu deque]. j đã được xử lý ở các vòng trước, và j ≥ i-k+1 nên không bị pop đầu. Nếu j vẫn còn trong deque → mâu thuẫn ngay với (a) (giá trị tại đầu là lớn nhất). Nếu j bị pop đuôi thì do có phần tử t &gt; j với nums[t] ≥ nums[j] &gt; nums[đầu deque] đẩy nó ra; nếu t còn trong deque thì t ∈ [i-k+1, i] (vì t ≤ i và t ≥ j ≥ i-k+1) và nums[t] &gt; nums[đầu deque] → mâu thuẫn với (a); nếu t cũng bị pop đuôi thì lập lại tương tự với t' &gt; t. Chuỗi index tăng dần nên phải kết thúc ở một phần tử còn trong deque, vẫn nằm trong cửa sổ, có giá trị &gt; nums[đầu deque] → mâu thuẫn. Vậy không tồn tại j như vậy → nums[đầu deque] là max. □</li>
+      </ul>
+    </li>
+  </ul>
+  <p><strong>Kết luận:</strong> khi i = n - 1, invariant đúng; tại mọi bước ghi result (i ≥ k-1), result[i-k+1] = nums[đầu deque] = max cửa sổ [i-k+1, i]. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên pop đầu deque khi index hết hạn:</strong> thiếu bước <code>while peekFirst() &lt; i - k + 1</code> → đầu deque có thể là index đã rời cửa sổ, cho kết quả sai (trả về max của cửa sổ trước thay vì hiện tại). Đây là lỗi phổ biến nhất vì logic pop đuôi thường được nhớ kỹ hơn.</li>
+    <li><strong>Dùng &lt; thay vì &lt;= khi pop đuôi:</strong> <code>nums[peekLast()] &lt; nums[i]</code> thay vì <code>&lt;=</code>. Với mảng có phần tử bằng nhau (vd [3,3,3]), deque sẽ phình to không cần thiết — kết quả vẫn đúng nhưng tốn bộ nhớ và làm chậm.</li>
+    <li><strong>Lưu giá trị thay vì index:</strong> <code>deque.offerLast(nums[i])</code> thay vì <code>deque.offerLast(i)</code>. Khi lưu giá trị, ta không thể kiểm tra "hết hạn" → sai khi phần tử max rời cửa sổ (vẫn trả giá trị cũ).</li>
+    <li><strong>Off-by-one ở điều kiện ghi result:</strong> dùng <code>i &gt; k</code> thay vì <code>i &gt;= k - 1</code> → bỏ sót cửa sổ đầu tiên (i = k-1) hoặc ghi thừa cửa sổ. Công thức đúng: result[i - k + 1] với i ≥ k-1.</li>
+    <li><strong>Sai ranh giới hết hạn:</strong> dùng <code>peekFirst() &lt;= i - k</code> hoặc <code>&lt; i - k</code> thay vì <code>&lt; i - k + 1</code>. Cửa sổ hiện tại là [i-k+1, i]; index hợp lệ phải ≥ i-k+1. Sai một đơn vị → kết quả sai ở biên.</li>
+    <li><strong>Thứ tự sai: pop đuôi trước khi pop đầu hết hạn:</strong> về mặt kết quả vẫn đúng, nhưng nếu pop đầu trước thì deque gọn hơn khi debug. Quan trọng hơn là hiểu: cả hai bước pop độc lập và cần cả hai.</li>
+    <li><strong>Không xử lý k = 1 hoặc k = n riêng (cố special-case rồi sinh lỗi):</strong> thuật toán tổng quát xử lý được cả hai. Tin vào invariant — không cần special case; special-case dễ sinh off-by-one.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>nums=[1,3,-1,-3,5,3,6,7], k=3</td><td>[3,3,5,5,6,7]</td><td>đề bài LeetCode</td></tr>
+    <tr><td>k=1</td><td>nums=[1,-1], k=1</td><td>[1,-1]</td><td>mỗi cửa sổ 1 phần tử</td></tr>
+    <tr><td>k=n</td><td>nums=[1,2,3], k=3</td><td>[3]</td><td>chỉ 1 cửa sổ</td></tr>
+    <tr><td>Single element</td><td>nums=[5], k=1</td><td>[5]</td><td>biên nhỏ nhất</td></tr>
+    <tr><td>Duplicates</td><td>nums=[3,3,3,3], k=2</td><td>[3,3,3]</td><td>toàn bằng nhau</td></tr>
+    <tr><td>Decreasing</td><td>nums=[9,8,7,6,5], k=3</td><td>[9,8,7]</td><td>mảng giảm dần — worst case space</td></tr>
+    <tr><td>Increasing</td><td>nums=[1,2,3,4,5], k=3</td><td>[3,4,5]</td><td>mảng tăng dần — best case deque size 1</td></tr>
+    <tr><td>All negative</td><td>nums=[-5,-1,-9,-3], k=2</td><td>[-1,-1,-3]</td><td>toàn số âm</td></tr>
+    <tr><td>Large</td><td>n=100000, k=50000</td><td>50001 phần tử</td><td>kiểm tra không TLE, đúng độ dài</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.maxSlidingWindow(new int[]{1,3,-1,-3,5,3,6,7}, 3),
+              new int[]{3,3,5,5,6,7}, "normal");
+        check(s.maxSlidingWindow(new int[]{1,-1}, 1),
+              new int[]{1,-1}, "k=1");
+        check(s.maxSlidingWindow(new int[]{1,2,3}, 3),
+              new int[]{3}, "k=n");
+        check(s.maxSlidingWindow(new int[]{5}, 1),
+              new int[]{5}, "single");
+        check(s.maxSlidingWindow(new int[]{3,3,3,3}, 2),
+              new int[]{3,3,3}, "duplicates");
+        check(s.maxSlidingWindow(new int[]{9,8,7,6,5}, 3),
+              new int[]{9,8,7}, "decreasing");
+        check(s.maxSlidingWindow(new int[]{1,2,3,4,5}, 3),
+              new int[]{3,4,5}, "increasing");
+        check(s.maxSlidingWindow(new int[]{-5,-1,-9,-3}, 2),
+              new int[]{-1,-1,-3}, "all-negative");
+        // Large input: kiểm tra không crash và đúng độ dài
+        int n = 100000;
+        int[] big = new int[n];
+        for (int i = 0; i &lt; n; i++) {
+            big[i] = i % 7 - 3;
+        }
+        int k = 50000;
+        int[] res = s.maxSlidingWindow(big, k);
+        if (res.length != n - k + 1) {
+            throw new AssertionError("large length: " + res.length);
+        }
+        // Kiểm tra nhanh một vài giá trị với lời giải brute nhỏ
+        int[] small = new int[]{4, 2, 7, 1, 9, 3, 6};
+        int[] got = s.maxSlidingWindow(small, 4);
+        check(got, new int[]{7, 9, 9, 9}, "small-brute-check");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if cần min thay vì max?</strong> — Hướng suy luận: thay đổi điều kiện pop đuôi từ <code>&lt;=</code> thành <code>&gt;=</code>, deque trở thành monotonic increasing. Invariant tương tự, chỉ đổi chiều so sánh.</li>
+    <li><strong>What if cửa sổ không trượt 1 bước mà nhảy theo mảng chỉ số cho trước?</strong> — Hướng: không thể dùng deque vì thiếu tính chất "trượt liên tục". Cần cấu trúc dữ liệu khác: Sparse Table cho RMQ (O(1) query, build O(n log n)), hoặc Segment Tree.</li>
+    <li><strong>What if mảng là stream không biết trước độ dài, và bạn phải trả lời max của k phần tử cuối mỗi khi có phần tử mới?</strong> — Hướng: deque vẫn hoạt động vì chỉ cần k phần tử gần nhất; nhưng output là stream (in/return mỗi bước) thay vì mảng kết quả.</li>
+    <li><strong>Can you generalize cho 2D sliding window maximum (ma trận)?</strong> — Hướng: áp dụng 1D theo từng hàng trước (lấy max cửa sổ width), rồi áp dụng 1D trên cột của mảng kết quả trung gian (max cửa sổ height). Time O(m·n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài cần Monotonic Deque?</div>
+    <div class="fc-back">Sliding window + cần max/min tại mỗi vị trí. Phần tử rời cửa sổ làm mất thông tin về cực trị → cần cấu trúc giữ nhiều "ứng viên" theo thứ tự thay vì chỉ 1 biến.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Deque trong bài này lưu gì và thứ tự ra sao?</div>
+    <div class="fc-back">Lưu INDEX (không phải giá trị). Giá trị nums[index] giảm dần từ đầu đến đuôi. Đầu deque = index của max hiện tại trong cửa sổ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao bắt buộc lưu index thay vì giá trị?</div>
+    <div class="fc-back">Để kiểm tra "hết hạn": khi đầu deque &lt; i - k + 1, index đó đã rời cửa sổ → pop. Nếu lưu giá trị, không biết nó ứng với vị trí nào nên không thể kiểm tra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time complexity amortized của optimized solution? Vì sao?</div>
+    <div class="fc-back">O(n) — mỗi index được push đúng 1 lần và pop tối đa 1 lần. Tổng push + pop ≤ 2n, dù nhìn bề ngoài có vẻ là nested loop với 2 while bên trong vòng for.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi phổ biến nhất khi cài đặt bài này?</div>
+    <div class="fc-back">Quên pop đầu deque khi index hết hạn (peekFirst() &lt; i - k + 1), dẫn đến max của cửa sổ trước bị trả lại cho cửa sổ hiện tại — sai mà test nhỏ có thể không bắt được.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,3,-1,-3,5,3,6,7], k = 3, tại bước i = 4 (nums[4] = 5), deque TRƯỚC khi xử lý nums[4] chứa các index nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[0, 1, 2]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1, 2, 3]</button>
+    <button type="button" class="quiz-option" data-opt="C">[2, 3]</button>
+    <button type="button" class="quiz-option" data-opt="D">[4]</button>
+    <div class="quiz-explain">Sau i=3, deque = [1, 2, 3] (giá trị 3, -1, -3 giảm dần). Tại i=4, TRƯỚC khi xử lý nums[4]=5, deque vẫn là [1,2,3]. Sau đó mới pop 1 (hết hạn), pop 2,3 (≤5), rồi push 4 → deque=[4].</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Độ dài output với n = 100, k = 7?</p>
+    <button type="button" class="quiz-option" data-opt="A">93</button>
+    <button type="button" class="quiz-option" data-opt="B">99</button>
+    <button type="button" class="quiz-option" data-opt="C">94</button>
+    <button type="button" class="quiz-option" data-opt="D">100</button>
+    <div class="quiz-explain">Output có n - k + 1 = 100 - 7 + 1 = 94 phần tử. (A) 93 là nhầm n - k (quên +1); (B) 99 là nhầm n - 1; (D) 100 là nhầm bằng n.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về Monotonic Deque trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi index được push đúng 1 lần và pop tối đa 1 lần → O(n) amortized</button>
+    <button type="button" class="quiz-option" data-opt="B">Deque luôn chứa đúng k phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Deque lưu giá trị, không lưu index</button>
+    <button type="button" class="quiz-option" data-opt="D">Time complexity worst-case là O(n·k)</button>
+    <div class="quiz-explain">(A) đúng — đây là lý do time amortized O(n). (B) sai — deque có thể ít hơn k (mảng tăng dần chỉ có 1 phần tử). (C) sai — phải lưu index để kiểm tra hết hạn. (D) sai — worst-case vẫn O(n) time.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với nums = [5,4,3,2,1], k = 2, output là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[4,3,2,1]</button>
+    <button type="button" class="quiz-option" data-opt="B">[5,5,5,5]</button>
+    <button type="button" class="quiz-option" data-opt="C">[5,4,3,2,1]</button>
+    <button type="button" class="quiz-option" data-opt="D">[5,4,3,2]</button>
+    <div class="quiz-explain">Các cửa sổ: [5,4]→5, [4,3]→4, [3,2]→3, [2,1]→2. Output: [5,4,3,2] (4 phần tử = n-k+1). Mảng giảm dần → max luôn là phần tử đầu cửa sổ; deque giữ tất index vì không phần tử nào bị đè.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Nếu bỏ dấu "=" trong điều kiện pop đuôi (dùng &lt; thay vì &lt;=), điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Kết quả sai</button>
+    <button type="button" class="quiz-option" data-opt="B">Vẫn đúng kết quả, nhưng deque có thể lớn hơn không cần thiết</button>
+    <button type="button" class="quiz-option" data-opt="C">Time complexity tăng lên O(n·k)</button>
+    <button type="button" class="quiz-option" data-opt="D">Compile lỗi</button>
+    <div class="quiz-explain">Với &lt; (không có =), các phần tử bằng nhau không bị pop → deque có thể chứa nhiều index cùng giá trị. Kết quả vẫn đúng (đầu deque vẫn là max), nhưng deque phình to, tốn bộ nhớ. Dùng &lt;= để deque gọn hơn. Time vẫn O(n) vì mỗi index vẫn push 1 lần, và tổng pop vẫn bị chặn bởi push.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

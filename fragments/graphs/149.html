@@ -1,0 +1,649 @@
+<article class="lesson" id="lesson-149"
+  data-global-index="149"
+  data-topic-slug="graphs"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="286"
+  data-pattern="Multi-source BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; 2D Array; BFS; Queue"
+  data-skills="Multi-source BFS; Grid traversal; Distance labeling">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Multi-source BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/walls-and-gates/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">149. Walls and Gates</h2>
+  <p class="lesson-summary">Cho lưới gồm tường (-1), cửa (0) và ô trống (INF): điền vào mỗi ô trống khoảng cách tới cửa gần nhất bằng Multi-source BFS xuất phát từ mọi cửa cùng lúc.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Walls and Gates</td></tr>
+    <tr><td>LeetCode</td><td>#286</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Multi-source BFS (BFS đồng thời từ nhiều nguồn)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/walls-and-gates/">leetcode.com/problems/walls-and-gates</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; 2D Array; BFS; Queue</td></tr>
+    <tr><td>Skills learned</td><td>Multi-source BFS; Grid traversal; Distance labeling</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề (tóm tắt):</strong> lưới m × n gồm ba loại ô: <code>-1</code> là tường (chướng ngại), <code>0</code> là cửa, <code>2147483647</code> (INF) là ô trống. Điền mỗi ô trống bằng khoảng cách ngắn nhất tới cửa gần nhất (đi 4 hướng, không đi xuyên tường); ô nào không tới được cửa thì giữ nguyên INF. Hàm sửa lưới <strong>tại chỗ</strong> (in-place), không cần trả về.</p>
+    <p><strong>Input:</strong> <code>int[][] rooms</code> — m × n (1 ≤ m, n ≤ 250), rooms[i][j] ∈ {-1, 0, 2147483647}.</p>
+    <p><strong>Output:</strong> <code>void</code> — sửa trực tiếp <code>rooms</code>; sau khi gọi, mọi ô trống đã đạt tới giữ khoảng cách đúng, ô không đạt tới vẫn là INF, tường và cửa không đổi.</p>
+    <p><strong>Constraints:</strong> 1 ≤ m, n ≤ 250 (tối đa 62 500 ô); khoảng cách luôn &lt; 2³¹ − 1 nên không tràn int khi cộng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public void wallsAndGates(int[][] rooms) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (rút gọn, INF=2147483647)</th><th>Expected</th></tr>
+      <tr><td>normal (đề bài)</td><td>[[INF,-1,0,INF],[INF,INF,INF,-1],[INF,-1,INF,-1],[0,-1,INF,INF]]</td><td>[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]</td></tr>
+      <tr><td>single wall</td><td>[[-1]]</td><td>[[-1]]</td></tr>
+      <tr><td>single gate</td><td>[[0]]</td><td>[[0]]</td></tr>
+      <tr><td>no gate</td><td>[[INF,INF],[INF,INF]]</td><td>[[INF,INF],[INF,INF]] (giữ nguyên)</td></tr>
+      <tr><td>unreachable</td><td>[[0,-1,INF],[INF,-1,INF],[INF,-1,INF]]</td><td>[[0,-1,INF],[1,-1,INF],[2,-1,INF]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một lưới ô chữ nhật mô tả bản đồ hành lang: <code>-1</code> là tường không đi qua được, <code>0</code> là cửa (đích), <code>2147483647</code> (INF) là phòng trống chưa biết khoảng cách. Yêu cầu: với <strong>mỗi ô trống</strong>, điền vào đó số bước ngắn nhất để đi từ ô đó tới <strong>một trong các cửa</strong>, di chuyển theo 4 hướng (lên/xuống/trái/phải), không xuyên tường. Cửa nào cũng có thể đến — chọn cửa gần nhất. Nếu ô bị tường bao bọc hoàn toàn, không tới được cửa nào thì để nguyên INF.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>rooms</code> kích thước m × n (1 ≤ m, n ≤ 250), mỗi ô mang một trong ba giá trị -1 / 0 / 2147483647.</li>
+    <li><strong>Output:</strong> <code>void</code> — sửa <code>rooms</code> <em>tại chỗ</em>; không tạo mảng mới, không return. Tường (-1) và cửa (0) giữ nguyên giá trị.</li>
+    <li><strong>Constraints:</strong> m = rooms.length, n = rooms[i].length; 1 ≤ m, n ≤ 250; rooms[i][j] ∈ {-1, 0, 2³¹−1}. Đề bài cam kết khoảng cách thực tế luôn &lt; 2³¹−1 nên <code>d + 1</code> không tràn khi d đã là khoảng cách hữu hạn.</li>
+    <li><strong>Edge cases:</strong> lưới 1×1 (chỉ có tường hoặc chỉ có cửa); không có cửa nào (toàn bộ giữ INF); có vùng ô trống bị tường chặn hoàn toàn khỏi mọi cửa (giữ INF); nhiều cửa cạnh nhau; toàn tường; ô trống nằm kề cửa (khoảng cách 1).</li>
+    <li><strong>Điều khiến bài khó:</strong> đây <em>không</em> phải bài BFS một nguồn thông thường — có thể có rất nhiều cửa, và mỗi ô cần khoảng cách tới cửa <em>gần nhất trong số đó</em>. Cách nghĩ "chạy BFS từ từng ô trống" đúng nhưng chậm; cách nghĩ "chạy BFS từ từng cửa rồi lấy min" cũng đúng nhưng vẫn thừa. Bài nằm ở chỗ nhận ra cách làm <strong>một lần duy nhất</strong> cho cả lưới.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong></p>
+  <pre class="pseudo"><code>Trước:                Sau:
+INF  -1   0  INF      3  -1   0   1
+INF INF INF  -1      2   2   1  -1
+INF  -1 INF  -1      1  -1   2  -1
+  0  -1 INF INF      0  -1   3   4</code></pre>
+  <p>Có 2 cửa: (0,2) và (3,0). Ví dụ ô (0,0): đi xuống (1,0) → (1,1) → (1,2) → lên cửa (0,2) là 4 bước, nhưng đi xuống (1,0) → (2,0) → xuống cửa (3,0) là 3 bước → kết quả 3. Ô (2,1) là tường, giữ -1. Cửa tự thân giữ 0.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Khoảng cách tới cửa gần nhất" — bạn định đo nó bằng cách nào cho MỘT ô trống, và tại sao BFS (không phải DFS) là công cụ đúng?</strong></li>
+    <li><strong>Lưới có thể có hàng chục nghìn ô trống và hàng trăm cửa — nếu mỗi ô trống tự chạy một BFS, tổng công việc lớn cỡ nào, và bạn có đang đo đi đo lại cùng một đoạn đường không?</strong></li>
+    <li><strong>Đường đi trên lưới không trọng số là "vô hướng" theo nghĩa số bước đi từ A sang B bằng số bước từ B sang A (trừ khi có tường) — lợi ích của tính đối xứng này cho phép bạn đảo chiều câu hỏi nào?</strong></li>
+    <li><strong>Nếu bạn xuất phát từ MỘT cửa, BFS lan ra và chạm ô X ở bước d — điều đó nói gì về khoảng cách của X? Giờ nếu CẢ HÀNG ĐỒNG THỜI xuất phát từ mọi cửa, khi con sóng đầu tiên chạm X thì sao?</strong></li>
+    <li><strong>Giá trị INF (2147483647) chỉ là một "chưa ghi" — bạn có thể dùng chính nó làm cờ "chưa thăm" để tránh mảng visited riêng không?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> lưới 2 chiều + khoảng cách ngắn nhất trên đồ thị không trọng số + nhiều nguồn xuất phát (nhiều cửa) → nghi ngờ <strong>BFS</strong>, và khi nguồn &gt; 1 → <strong>Multi-source BFS</strong> (đôi khi gọi là BFS đồng thời / BFS đa nguồn). Dấu hiệu nhận biết thêm: đề bài dùng chữ "nearest", "shortest distance", "minimum steps" trên grid; giá trị đặc biệt cho "chưa biết" (INF) và "chướng ngại" (-1) là đặc trưng của bài distance-labeling trên grid. Các bài anh em: Rotting Oranges (multi-source từ nhiều cam thối), 01 Matrix, Shortest Distance from All Buildings.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bắt đầu từ định nghĩa: khoảng cách của một ô = số bước ngắn nhất tới cửa gần nhất. Trên đồ thị không trọng số, số bước ngắn nhất do BFS nào tìm ra? Hãy thử hình dung chạy BFS xuất phát từ MỘT cửa duy nhất và xem nó "vẽ" được gì lên lưới.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách chậm: mỗi ô trống tự BFS → nhiều đoạn đường bị đo đi đo lại. Cách trung gian: BFS từ từng cửa, mỗi lần ghi khoảng cách thì lấy min — đúng nhưng vẫn chạy nhiều vòng BFS. Hãy nhớ lại dấu hiệu của BFS: con sóng lan ra theo từng lớp, lớp d chạm tới thì mọi ô ở lớp đó cách nguồn đúng d bước. Nếu có nhiều cửa, các con sóng từ các cửa có cùng... tốc độ lan không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đảo câu hỏi: thay vì "từ ô này đi tới cửa nào gần nhất", hãy hỏi "từ cửa nào chạm ô này trước?". Đưa toàn bộ cửa vào một hàng đợi duy nhất và BFS một lần. Lần đầu tiên một ô trống được chạm tới chính là khoảng cách ngắn nhất tới bất kỳ cửa nào — vì mọi cửa xuất phát cùng lúc với "vận tốc" bằng nhau. Dùng chính giá trị INF làm cờ: ô nào còn INF thì chưa được chạm, chạm rồi thì ghi d+1 và không ghi lại nữa.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đi theo đúng định nghĩa đề bài — với <em>từng</em> ô trống, tự chạy BFS từ ô đó cho tới khi gặp cửa đầu tiên; cửa đầu tiên BFS gặp chính là cửa gần nhất (vì BFS khám phá theo từng lớp, càng xa càng gặp sau). Khoảng cách = số lớp đã đi qua. Không gặp cửa nào thì để nguyên INF.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> định nghĩa nói "khoảng cách tới cửa gần nhất" — cách trực tiếp nhất là mô phỏng đúng quá trình tìm đó cho từng ô. Không cần sáng tạo gì, chỉ cần BFS chuẩn.</p>
+  <p><strong>Các bước:</strong> (1) duyệt mọi ô (r, c); (2) nếu ô còn INF thì bắt đầu BFS riêng từ (r, c); (3) BFS theo từng lớp, bỏ qua tường và ô đã thăm; (4) lớp nào gặp ô có giá trị 0 (cửa) thì trả về số lớp đó; (5) BFS hết mà không gặp cửa thì trả về -1 → giữ nguyên INF; (6) nếu gặp thì ghi khoảng cách vào rooms[r][c].</p>
+  <pre class="pseudo"><code>BRUTE(rooms):
+  m, n = kích thước rooms
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if rooms[r][c] == INF:
+        d = bfsTimCuaGanNhat(rooms, r, c)
+        if d != -1: rooms[r][c] = d   // không gặp → giữ INF
+
+bfsTimCuaGanNhat(rooms, sr, sc):
+  visited = mảng false m×n
+  queue = [(sr, sc)]; visited[sr][sc] = true; dist = 0
+  while queue không rỗng:
+    xử lý toàn bộ ô của lớp hiện tại (size ô):
+      nếu ô là cửa: return dist          // gặp đầu tiên = gần nhất
+      với 4 hướng láng giềng (còn biên, chưa thăm, không phải tường):
+        visited = true; đưa vào queue
+    dist += 1
+  return -1  // không tới được cửa nào</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: với từng ô trống, chạy BFS riêng để tìm cửa gần nhất.
+    // Đúng theo định nghĩa đề bài, nhưng nhiều ô sẽ đo lại cùng đoạn đường.
+    public void wallsAndGates(int[][] rooms) {
+        int m = rooms.length, n = rooms[0].length;
+        final int INF = 2147483647;
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (rooms[r][c] == INF) {
+                    int d = bfsNearestGate(rooms, r, c);
+                    // d == -1 nghĩa là bị tường chặn hoàn toàn → giữ nguyên INF
+                    if (d != -1) {
+                        rooms[r][c] = d;
+                    }
+                }
+            }
+        }
+    }
+
+    // BFS một nguồn từ (sr, sc): trả về số bước tới cửa đầu tiên gặp, -1 nếu không có.
+    private int bfsNearestGate(int[][] rooms, int sr, int sc) {
+        int m = rooms.length, n = rooms[0].length;
+        boolean[][] visited = new boolean[m][n];
+        java.util.Queue&lt;int[]&gt; queue = new java.util.ArrayDeque&lt;&gt;();
+        queue.offer(new int[]{sr, sc});
+        visited[sr][sc] = true;
+        int dist = 0;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            int size = queue.size(); // số ô của lớp hiện tại — BFS theo từng lớp
+            for (int i = 0; i &lt; size; i++) {
+                int[] cur = queue.poll();
+                int r = cur[0], c = cur[1];
+                // Gặp cửa ở lớp dist ⇒ đây là cửa gần nhất (BFS thấy trước cửa xa)
+                if (rooms[r][c] == 0) {
+                    return dist;
+                }
+                for (int[] dir : dirs) {
+                    int nr = r + dir[0], nc = c + dir[1];
+                    if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n) continue; // ngoài lưới
+                    if (visited[nr][nc]) continue;                            // đã thăm
+                    if (rooms[nr][nc] == -1) continue;                        // tường
+                    visited[nr][nc] = true;
+                    queue.offer(new int[]{nr, nc});
+                }
+            }
+            dist++; // xong một lớp → tăng số bước
+        }
+        return -1; // mọi đường đều bị chặn bởi tường
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với lưới 2×2 <code>[[INF, 0], [INF, INF]]</code> (INF = 2147483647), duyệt theo thứ tự (0,0) → (0,1) → (1,0) → (1,1):</p>
+  <ul>
+    <li>Ô (0,0) (INF): BFS lớp 0 = {(0,0)} không phải cửa; láng giềng (1,0) và (0,1) cùng vào queue. Lớp 1: poll (1,0) chưa phải cửa, poll (0,1) là cửa → trả 1. Ghi <code>rooms[0][0] = 1</code>.</li>
+    <li>Ô (0,1): giá trị 0 (cửa) → bỏ qua, không BFS.</li>
+    <li>Ô (1,0) (INF): BFS lớp 0 = {(1,0)}; láng giềng (0,0) (đã ghi 1) và (1,1) vào queue. Lớp 1: cả hai chưa phải cửa; từ (0,0) đẩy tiếp cửa (0,1) vào queue. Lớp 2: poll (0,1) là cửa → trả 2. Ghi <code>rooms[1][0] = 2</code>.</li>
+    <li>Ô (1,1) (INF): BFS lớp 0 = {(1,1)}; đẩy (0,1) (cửa) và (1,0) (đã ghi 2) vào queue. Lớp 1: poll (0,1) là cửa → trả 1. Ghi <code>rooms[1][1] = 1</code>.</li>
+  </ul>
+  <p>Kết quả: <code>[[1,0],[2,1]]</code> — kiểm tra bằng tay: (0,0) kề cửa (0,1) → 1 ✓; (1,1) kề cửa (0,1) → 1 ✓; (1,0) cần 2 bước (qua (0,0) hoặc (1,1)) ✓.</p>
+  <p><strong>Time Complexity:</strong> O(m·n · m·n) = O((m·n)²) — có tới m·n ô trống, mỗi ô BFS thăm tối đa m·n ô. Với lưới 250×250 ≈ 62 500 ô, worst-case ≈ 3.9 × 10⁹ thao tác → chắc chắn TLE.</p>
+  <p><strong>Space Complexity:</strong> O(m·n) — mảng <code>visited</code> và hàng đợi của một lần BFS (chạy lần lượt nên chỉ tính một lần).</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ viết đúng, không phải suy nghĩ gì mới — cài được ngay từ định nghĩa.</p>
+  <p><strong>Nhược điểm:</strong> (1) quá chậm — đo đi đo lại cùng đoạn đường; (2) không tái sử dụng được bất kỳ kết quả trung gian nào giữa các lần BFS; (3) chi phí O(m·n) bộ nhớ cho visited chỉ để phục vụ từng lần BFS một.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> Brute chạy tới O((m·n)²) vì <em>mỗi ô trống làm một BFS riêng</em>. Nhìn kỹ: hai BFS từ hai ô kề nhau sẽ đi qua gần như cùng một tập hợp các ô — cùng một đường hầm, cùng một vùng trống, chỉ khác điểm xuất phát. Tổng công việc là tổng kích thước các vùng "cùng được đo lại nhiều lần".</p>
+  <p><strong>Phép tính lặp lại:</strong> khi BFS từ ô A chạm cửa C sau d bước, và BFS từ ô B (cũng trong cùng vùng trống) lại đi qua đúng đoạn đường đó để tự tìm cửa — khoảng cách A→C và B→C chia sẻ phần lớn đường đi. Hơn nữa: đề bài chỉ cần <em>giá trị</em> khoảng cách, không cần đường đi cụ thể — vậy ta đang trả giá BFS chỉ để "hỏi thăm" rồi vứt kết quả trung gian đi.</p>
+  <p><strong>Đảo chiều câu hỏi (quan trọng nhất):</strong> khoảng cách trên lưới không trọng số, đi 4 hướng, tường chặn cả hai chiều — nghĩa là số bước từ ô X tới cửa C <em>bằng</em> số bước từ C tới X. Brute hỏi "từ ô này, cửa nào gần nhất?" (nhiều câu hỏi, mỗi câu một BFS). Thay bằng: "từ mỗi cửa, con sóng chạm những ô nào, ở bước nào?" — mỗi cửa là một nguồn, và câu trả lời cho ô X chính là <strong>bước đầu tiên</strong> có con sóng chạm X.</p>
+  <p><strong>Từ một nguồn tới nhiều nguồn:</strong> BFS từ một cửa đã đúng (lớp d = mọi ô cách cửa đó đúng d bước). Giờ có nhiều cửa: nếu chạy BFS riêng từng cửa rồi lấy min — vẫn đúng, nhưng lại quét lưới nhiều lần. Thay vào đó, đưa <em>cả</em> cửa vào <em>một</em> hàng đợi duy nhất và chạy đúng một vòng BFS. Vì mọi cửa xuất phát cùng lúc với cùng "vận tốc", con sóng tổng hợp lan ra theo thứ tự khoảng cách — lần đầu chạm ô X chính là min khoảng cách X tới bất kỳ cửa nào. Đây là <strong>Multi-source BFS</strong>.</p>
+  <p><strong>Cách lưu trung gian / cờ thăm:</strong> không cần mảng <code>visited</code> riêng — chính giá trị INF là cờ "chưa chạm tới": ô còn INF thì chạm được và được ghi <code>d + 1</code>; ô đã ghi (khoảng cách hữu hạn), ô tường (-1), ô cửa (0) đều bị điều kiện <code>== INF</code> loại khỏi việc ghi lại. Nhờ đó mỗi ô được ghi <strong>đúng một lần</strong> — lần ghi đầu tiên tức là khoảng cách ngắn nhất.</p>
+  <p><strong>Invariant (định thức duy trì):</strong> tại mọi thời điểm, mọi ô đã rời khỏi hàng đợi (đã được xử lý) mang khoảng cách <em>đúng</em> tới cửa gần nhất; mọi ô còn trong hàng đợi mang khoảng cách bằng số bước từ cửa tới nó (đúng theo BFS lớp); mọi ô còn INF chưa từng bị con sóng nào chạm. Khi hàng đợi rỗng → mọi ô chạm được đã đúng, ô chưa chạm giữ INF = không tới được.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Multi-source BFS — gom toàn bộ cửa vào hàng đợi, BFS một lần duy nhất; lần đầu chạm ô trống thì ghi <code>d + 1</code> vào nó và đưa vào hàng đợi; chạm rồi thì không ghi nữa.</p>
+  <p><strong>Key Observation:</strong> (1) khoảng cách là đối xứng → có thể xuất phát từ cửa thay vì từ ô trống; (2) nhiều nguồn cùng chạy trong một BFS với cùng vận tốc ⇒ lần chạm đầu tiên = khoảng cách ngắn nhất tới bất kỳ nguồn nào; (3) INF vừa là dữ liệu vừa là cờ "chưa thăm" — một giá trị kiêm hai nhiệm vụ, khỏi cần visited.</p>
+  <pre class="pseudo"><code>OPTIMIZED(rooms):
+  m, n = kích thước rooms
+  queue = []
+  // Bước 1: mọi cửa là nguồn, khoảng cách 0
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if rooms[r][c] == 0: queue.push((r, c))
+
+  // Bước 2: BFS lan sóng từ tất cả cửa cùng lúc
+  while queue không rỗng:
+    (r, c) = queue.pop()
+    d = rooms[r][c]                    // khoảng cách đã biết của (r, c)
+    for (nr, nc) trong 4 hướng láng giềng:
+      nếu ngoài lưới: bỏ qua
+      nếu rooms[nr][nc] == INF:       // ô trống chưa từng chạm
+        rooms[nr][nc] = d + 1          // ghi khoảng cách — lần đầu = ngắn nhất
+        queue.push((nr, nc))
+      // tường (-1), cửa (0), ô đã ghi → điều kiện == INF tự loại</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Multi-source BFS: xuất phát từ TẤT CẢ cửa cùng lúc trong một hàng đợi duy nhất.
+    // Lần đầu chạm ô trống = khoảng cách ngắn nhất tới cửa gần nhất.
+    // Sửa rooms tại chỗ — đúng signature LeetCode 286.
+    public void wallsAndGates(int[][] rooms) {
+        int m = rooms.length, n = rooms[0].length;
+        final int INF = 2147483647;
+        java.util.Queue&lt;int[]&gt; queue = new java.util.ArrayDeque&lt;&gt;();
+
+        // Bước 1: gom mọi cửa vào hàng đợi — các nguồn xuất phát với khoảng cách 0.
+        // (Cửa giữ nguyên 0; ta không cần mảng distance riêng, dùng chính rooms.)
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (rooms[r][c] == 0) {
+                    queue.offer(new int[]{r, c});
+                }
+            }
+        }
+
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        // Bước 2: BFS lan sóng. Mỗi ô được ghi đúng một lần (chỉ khi còn INF),
+        // nên lần ghi đầu tiên chính là khoảng cách ngắn nhất.
+        while (!queue.isEmpty()) {
+            int[] cur = queue.poll();
+            int r = cur[0], c = cur[1];
+            int d = rooms[r][c]; // khoảng cách đã đúng của ô hiện tại
+            for (int[] dir : dirs) {
+                int nr = r + dir[0], nc = c + dir[1];
+                if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n) continue; // ngoài lưới
+                // == INF: vừa là "ô trống" vừa là "chưa thăm" — tường(-1)/cửa(0)
+                // và ô đã ghi khoảng cách đều bị loại khỏi nhánh này.
+                if (rooms[nr][nc] == INF) {
+                    rooms[nr][nc] = d + 1;
+                    queue.offer(new int[]{nr, nc});
+                }
+            }
+        }
+        // Vòng lặp kết thúc: ô chạm được đã đúng; ô chưa chạm giữ INF = không tới được.
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 3×3, cửa duy nhất ở giữa <code>[[INF,INF,INF],[INF,0,INF],[INF,INF,INF]]</code>:</p>
+  <ul>
+    <li>Khởi tạo: queue = [(1,1)], rooms[1][1]=0.</li>
+    <li>Poll (1,1), d=0 → 4 láng giềng đều INF → ghi 1 vào (0,1),(2,1),(1,0),(1,2); queue 4 ô.</li>
+    <li>Poll (0,1), d=1 → láng giềng (0,0),(0,2) INF → ghi 2; (1,1) là cửa (0 ≠ INF) bị loại. Tương tự các ô còn lại của lớp 1 ghi tiếp lớp 2 vào các góc.</li>
+    <li>Poll các ô lớp 2 (d=2) → láng giềng đều đã ghi hoặc ngoài lưới → không ghi thêm. Queue rỗng.</li>
+    <li>Kết quả: <code>[[2,1,2],[1,0,1],[2,1,2]]</code> ✓ — các góc đúng là 2 bước (đi qua ô bên).</li>
+  </ul>
+  <p><strong>Edge cases:</strong> không có cửa nào → queue rỗng ngay, vòng while không chạy, toàn bộ giữ INF ✓; lưới 1×1 toàn tường → không ghi gì ✓; ô trống kề cửa → lớp 1 ghi 1 ✓; vùng bị chặn bởi tường → không bao giờ chạm, giữ INF ✓; nhiều cửa kề nhau → cửa là 0, không bị ghi đè (điều kiện == INF) ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: lưới ví dụ của đề bài. Trái — trạng thái ban đầu (xanh lá = cửa 0, xám = tường -1, xanh dương nhạt = ô trống INF). Phải — trạng thái sau khi BFS đa nguồn lan sóng: màu đậm dần theo lớp khoảng cách 1 → 4; lớp 0 (cửa) giữ xanh lá. Mỗi cửa là một "hạt giống" sóng; chỗ nào hai con sóng gặp nhau thì ô đó nhận khoảng cách của con sóng đến trước (gần hơn).</p>
+  <svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Walls and Gates trước và sau multi-source BFS">
+    <rect x="0" y="0" width="680" height="330" fill="#0f172a"/>
+    <text x="24" y="28" fill="#e2e8f0" font-size="15" font-family="monospace" font-weight="bold">Trước: INF / -1 (tường) / 0 (cửa)</text>
+    <text x="360" y="28" fill="#e2e8f0" font-size="15" font-family="monospace" font-weight="bold">Sau: khoảng cách tới cửa gần nhất</text>
+    <!-- left grid 4x4, cell 56px, origin (24,44) -->
+    <g font-family="monospace" font-size="15">
+      <!-- row 0 -->
+      <rect x="24"  y="44" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="84"  y="44" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="144" y="44" width="56" height="48" fill="#14532d" stroke="#4ade80" stroke-width="2.5"/>
+      <rect x="204" y="44" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="38"  y="74" fill="#7dd3fc">INF</text>
+      <text x="104" y="74" fill="#fca5a5">-1</text>
+      <text x="166" y="74" fill="#86efac">0</text>
+      <text x="218" y="74" fill="#7dd3fc">INF</text>
+      <!-- row 1 -->
+      <rect x="24"  y="96" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="84"  y="96" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="144" y="96" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="204" y="96" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <text x="38"  y="126" fill="#7dd3fc">INF</text>
+      <text x="92"  y="126" fill="#7dd3fc">INF</text>
+      <text x="152" y="126" fill="#7dd3fc">INF</text>
+      <text x="224" y="126" fill="#fca5a5">-1</text>
+      <!-- row 2 -->
+      <rect x="24"  y="148" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="84"  y="148" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="144" y="148" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="204" y="148" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <text x="38"  y="178" fill="#7dd3fc">INF</text>
+      <text x="104" y="178" fill="#fca5a5">-1</text>
+      <text x="152" y="178" fill="#7dd3fc">INF</text>
+      <text x="224" y="178" fill="#fca5a5">-1</text>
+      <!-- row 3 -->
+      <rect x="24"  y="200" width="56" height="48" fill="#14532d" stroke="#4ade80" stroke-width="2.5"/>
+      <rect x="84"  y="200" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="144" y="200" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="204" y="200" width="56" height="48" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="46"  y="230" fill="#86efac">0</text>
+      <text x="104" y="230" fill="#fca5a5">-1</text>
+      <text x="152" y="230" fill="#7dd3fc">INF</text>
+      <text x="218" y="230" fill="#7dd3fc">INF</text>
+      <text x="24" y="272" fill="#94a3b8" font-size="12">2 cửa: (0,2) và (3,0)</text>
+      <text x="24" y="294" fill="#94a3b8" font-size="12">queue ban đầu = [(0,2), (3,0)]</text>
+    </g>
+    <!-- right grid: distances with color by layer -->
+    <g font-family="monospace" font-size="15" font-weight="bold">
+      <!-- layer colors: 0=green,1=teal,2=blue,3=purple,4=orange; wall=red -->
+      <rect x="360" y="44" width="56" height="48" fill="#312e81" stroke="#a5b4fc" stroke-width="1.5"/>
+      <rect x="420" y="44" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="480" y="44" width="56" height="48" fill="#14532d" stroke="#4ade80" stroke-width="2.5"/>
+      <rect x="540" y="44" width="56" height="48" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.5"/>
+      <text x="383" y="74" fill="#c7d2fe">3</text>
+      <text x="442" y="74" fill="#fca5a5">-1</text>
+      <text x="502" y="74" fill="#86efac">0</text>
+      <text x="562" y="74" fill="#5eead4">1</text>
+
+      <rect x="360" y="96" width="56" height="48" fill="#1e40af" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect x="420" y="96" width="56" height="48" fill="#1e40af" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect x="480" y="96" width="56" height="48" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.5"/>
+      <rect x="540" y="96" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <text x="383" y="126" fill="#93c5fd">2</text>
+      <text x="443" y="126" fill="#93c5fd">2</text>
+      <text x="502" y="126" fill="#5eead4">1</text>
+      <text x="562" y="126" fill="#fca5a5">-1</text>
+
+      <rect x="360" y="148" width="56" height="48" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.5"/>
+      <rect x="420" y="148" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="480" y="148" width="56" height="48" fill="#1e40af" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect x="540" y="148" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <text x="383" y="178" fill="#5eead4">1</text>
+      <text x="442" y="178" fill="#fca5a5">-1</text>
+      <text x="503" y="178" fill="#93c5fd">2</text>
+      <text x="562" y="178" fill="#fca5a5">-1</text>
+
+      <rect x="360" y="200" width="56" height="48" fill="#14532d" stroke="#4ade80" stroke-width="2.5"/>
+      <rect x="420" y="200" width="56" height="48" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+      <rect x="480" y="200" width="56" height="48" fill="#5b21b6" stroke="#c084fc" stroke-width="1.5"/>
+      <rect x="540" y="200" width="56" height="48" fill="#9a3412" stroke="#fb923c" stroke-width="1.5"/>
+      <text x="382" y="230" fill="#86efac">0</text>
+      <text x="442" y="230" fill="#fca5a5">-1</text>
+      <text x="503" y="230" fill="#e9d5ff">3</text>
+      <text x="563" y="230" fill="#fed7aa">4</text>
+
+      <text x="360" y="272" fill="#94a3b8" font-size="12">lớp 1 (xanh ngọc) ← chạm trước; lớp 4 (cam) ← xa nhất</text>
+      <text x="360" y="294" fill="#94a3b8" font-size="12">sóng từ 2 cửa gặp nhau: (1,1)=2 lấy từ cửa (0,2)</text>
+    </g>
+    <!-- arrows between grids -->
+    <text x="300" y="150" fill="#38bdf8" font-size="22">→</text>
+    <text x="292" y="180" fill="#94a3b8" font-size="11" font-family="monospace">BFS</text>
+    <text x="284" y="196" fill="#94a3b8" font-size="11" font-family="monospace">multi-src</text>
+  </svg>
+  <p>Bước sóng chi tiết cho lưới trên (queue xử lý theo FIFO, mỗi vòng lấy một ô):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Ô poll (d)</th><th>Ghi mới (d+1)</th><th>Queue còn lại (rút gọn)</th></tr>
+    <tr><td>init</td><td>—</td><td>—</td><td>[(0,2), (3,0)] — hai cửa</td></tr>
+    <tr><td>1</td><td>(0,2), d=0</td><td>(1,2)=1, (0,3)=1</td><td>[(3,0), (1,2), (0,3)]</td></tr>
+    <tr><td>2</td><td>(3,0), d=0</td><td>(2,0)=1</td><td>[(1,2), (0,3), (2,0)]</td></tr>
+    <tr><td>3–5</td><td>(1,2), (0,3), (2,0) — lớp 1, d=1</td><td>(1,1)=2, (2,2)=2, (1,0)=2 — ô (0,3) không ghi mới</td><td>[(2,2), (1,1), (1,0)] — lớp 2</td></tr>
+    <tr><td>6–8</td><td>(2,2), (1,1), (1,0) — lớp 2, d=2</td><td>(3,2)=3, (0,0)=3 — ô (1,1) không ghi mới</td><td>[(3,2), (0,0)]</td></tr>
+    <tr><td>9–11</td><td>(3,2) d=3; (0,0) d=3; (3,3) d=4</td><td>(3,3)=4; hai ô còn lại không ghi</td><td>queue rỗng</td></tr>
+    <tr><td>cuối</td><td>queue rỗng</td><td>không còn ô INF nào kề</td><td>xong — mọi giá trị đã đúng</td></tr>
+  </table>
+  <p>Lưu ý visual: widget <code>data-viz</code> của nền tảng (array/window/search/stack) không đủ diễn tả <em>lưới 2 chiều với nhiều nguồn sóng lan đồng thời</em>, nên phần minh họa chính là SVG tĩnh ở trên — thể hiện được đồng thời trạng thái trước/sau và thứ tự lớp màu.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(m·n)</strong> — hàng đợi khởi tạo bằng số cửa ≤ m·n; mỗi ô trống được offer vào queue đúng một lần (chỉ khi còn INF) và poll đúng một lần; mỗi lần poll kiểm tra 4 hướng O(1). Tổng: mỗi ô được xử lý O(1) → O(m·n). Không có phép lặp lại: mỗi cạnh lưới (giữa hai ô kề) được xét tối đa 2 lần (mỗi chiều một lần).</li>
+    <li><strong>Space (optimized): O(m·n)</strong> — hàng đợi trong worst case chứa toàn bộ lớp cuối cùng, kích thước ≤ m·n (lưới 250×250, mọi ô cùng khoảng cách). Không dùng visited hay mảng distance riêng — chính rooms kiêm nhiệm. Mảng <code>dirs</code> là O(1).</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(m·n) — BFS chạm mọi ô bất kể dữ liệu; không có early-exit (khác với bài có thể dừng sớm). Worst case xảy ra khi lưới trống hoàn toàn và một cửa ở góc: sóng lan kín toàn bộ lưới.</li>
+    <li><strong>Brute force (để so):</strong> Time O((m·n)²) — ≤ m·n ô trống, mỗi ô BFS thăm ≤ m·n ô; Space O(m·n) cho visited + queue của một lần BFS.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS từng ô)</th><th>Optimized (Multi-source BFS)</th></tr>
+    <tr><td>Time</td><td>O((m·n)²) — đo lại đoạn đường chung</td><td>O(m·n) — mỗi ô xử lý đúng 1 lần</td></tr>
+    <tr><td>Space</td><td>O(m·n) (visited + queue mỗi lần)</td><td>O(m·n) (queue; không cần visited)</td></tr>
+    <tr><td>Số lần BFS</td><td>tới m·n (mỗi ô trống một lần)</td><td>đúng 1 (nhiều nguồn trong 1 queue)</td></tr>
+    <tr><td>Số lần chạm mỗi ô</td><td>tới m·n lần (bị đo lại)</td><td>đúng 1 lần ghi + 1 lần poll</td></tr>
+    <tr><td>250×250 ước lượng</td><td>≈ 3.9 × 10⁹ thao tác → TLE</td><td>≈ 6.3 × 10⁴ thao tác → thoải mái</td></tr>
+    <tr><td>Cấu trúc dữ liệu</td><td>Queue + visited[][]</td><td>chỉ Queue; rooms làm visited</td></tr>
+  </table>
+  <p>Tại sao O(m·n) là tối ưu theo bậc (asymptotically optimal): bạn <em>phải</em> đọc ít nhất từng ô một lần để biết giá trị ban đầu và có thể phải ghi — Ω(m·n) lower bound rõ ràng. Multi-source BFS xử lý mỗi ô đúng một lần, đạt cận dưới này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Chọn phương pháp: Loop Invariant</strong> (kèm argument "lần chạm đầu tiên = khoảng cách ngắn nhất" của BFS). Đây là bài distance-labeling trên đồ thị không trọng số — invariant của BFS là cách tự nhiên và chặt nhất; Greedy/Induction/DP không phù hợp bằng vì ta không đưa ra lựa chọn từng bước hay xây lời giải con.</p>
+  <p><strong>Khẳng định:</strong> sau khi thuật toán kết thúc, với mọi ô (i, j): nếu tồn tại đường đi từ (i, j) tới bất kỳ cửa nào (không xuyên tường) thì rooms[i][j] = khoảng cách ngắn nhất đó; ngược lại rooms[i][j] giữ nguyên INF. Tường và cửa không bị sửa.</p>
+  <p><strong>Loop Invariant (I):</strong> tại đầu mỗi vòng lặp <code>while</code>:</p>
+  <ol>
+    <li><strong>Khởi tạo:</strong> queue chứa đúng các cửa, mỗi cửa có giá trị 0 — đúng theo định nghĩa (cách cửa là 0). Mọi ô khác giữ giá trị ban đầu. I đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng khi poll ô (r, c) có giá trị d (d đã là khoảng cách đúng tới cửa gần nhất — do I). Với mỗi láng giềng (nr, nc) còn INF: ta gán rooms[nr][nc] = d + 1. <em>Đúng:</em> tồn tại đường dài d+1 từ cửa tới (nr,nc) (đường tới (r,c) dài d, thêm 1 bước). <em>Rút gọn ngắn nhất:</em> nếu tồn tại đường ngắn hơn (≤ d) từ cửa nào tới (nr,nc), thì ô trước cuối trên đường đó — gọi Z — có khoảng cách đúng ≤ d − 1 và là láng giềng của (nr,nc). Theo tính chất BFS (queue xử lý theo thứ tự không giảm khoảng cách, mọi cửa xuất phát cùng lúc ở mức 0), Z được poll <em>trước</em> (r,c) (vì giá trị(Z) ≤ d−1 &lt; d). Khi poll Z, (nr,nc) còn INF (chưa ai chạm) nên sẽ được ghi ≤ d. Trái với việc (nr,nc) mới nhận d+1 lần đầu. Suy ra d+1 là ngắn nhất. Các ô khác không đổi giá trị → I giữ. Còn nếu láng giềng không phải INF (tường -1, cửa 0, đã ghi) thì bỏ qua — đã đúng, không sửa.</li>
+    <li><strong>Kết luận:</strong> vòng lặp dừng khi queue rỗng. Mọi ô từng được ghi đã được chứng minh mang khoảng cách đúng (qua các lần bảo toàn lan truyền từ cửa). Mọi ô chưa từng được ghi: nếu nó có đường tới cửa thì cửa nằm trong cùng thành phần liên thông, BFS từ cửa (đã đưa hết vào queue ban đầu) sẽ chạm tới nó — mâu thuẫn. Vậy ô chưa ghi = không tới được, giữ INF ✓.</li>
+  </ol>
+  <p><strong>Thành phần phụ: mỗi ô chỉ ghi một lần.</strong> Ghi chỉ xảy ra khi <code>rooms[nr][nc] == INF</code>, và câu lệnh ghi đổi giá trị sang d+1 ≠ INF ngay trước khi offer vào queue. Nên điều kiện INF không còn đúng lần sau → không bao giờ ghi đè. Nhờ đó "lần ghi đầu tiên" luôn là lần con sóng đầu tiên chạm — và invariant ở trên đã chứng minh lần đó mang khoảng cách ngắn nhất.</p>
+  <p><strong>Wall/cửa không đổi:</strong> tường có giá trị -1 ≠ INF nên không bao giờ vào nhánh ghi; cửa có 0 ≠ INF, cũng không bị sửa; cửa chỉ được đưa vào queue ở bước 1. ✓</p>
+  <p class="socratic">Kết luận: thuật toán đạt đúng khẳng định. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>BFS từ từng ô trống riêng (giống brute force ở trên)</strong> — đúng logic nhưng O((m·n)²), lưới 250×250 là ~3.9 × 10⁹ thao tác → TLE. Đây là bẫy lớn nhất: code chạy đúng trên example nhỏ rồi "vì sao submit fail?". Nguyên nhân: không nhận ra các BFS đo lại cùng đường.</li>
+    <li><strong>Quên chỉ ghi vào ô còn INF, ghi vào tường/cửa</strong> — nếu điều kiện là <code>rooms[nr][nc] != -1</code> (chỉ loại tường) thì cửa sẽ bị ghi đè từ 0 thành d+1, và ô đã ghi khoảng cách bị ghi lại giá trị lớn hơn (sai, vì BFS lớp sau luôn ≥ lớp trước). Phải dùng <code>== INF</code> — vừa loại tường, vừa loại cửa, vừa chống ghi lại, một điều kiện ba việc.</li>
+    <li><strong>Đưa cả ô trống vào queue ban đầu thay vì chỉ cửa</strong> — nếu khởi tạo queue bằng mọi ô (giả vờ là nguồn), bạn sẽ ghi d+1 dựa trên giá trị INF → <code>2147483647 + 1</code> tràn int thành số âm, lan truyền giá trị âm khắp lưới. Nguồn ban đầu phải <em>chính xác</em> là các cửa (giá trị 0).</li>
+    <li><strong>Không kiểm tra biên (off-by-one mảng)</strong> — BFS grid mà thiếu <code>nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n</code> → ArrayIndexOutOfBoundsException. Dạng lỗi kinh điển khi copy template BFS sang lưới.</li>
+    <li><strong>Dùng DFS / stack thay BFS</strong> — DFS vẫn "tìm được cửa" nhưng chạm cửa đầu tiên không đảm bảo là cửa gần nhất (DFS đi sâu một đường, có thể vòng vo trước khi gặp cửa gần). Khoảng cách ngắn nhất trên đồ thị không trọng số là đặc quyền của BFS theo từng lớp.</li>
+    <li><strong>Phá vỡ cấu trúc lớp trong BFS một nguồn (brute)</strong> — poll từng phần tử rồi <code>dist++</code> ngay trong vòng lặp trong (thay vì đợi hết <code>size</code> phần tử) → dist tăng sai, trả về khoảng cách lệch. Phải đếm hết <code>size</code> ô của lớp mới tăng dist.</li>
+    <li><strong>Trả về thay vì sửa tại chỗ / kiểm thử sai</strong> — signature là <code>void wallsAndGates(int[][] rooms)</code>; viết <code>return newGrid;</code> không khớp. Trong test, mỗi case phải copy input trước khi gọi vì hàm sửa đổi mảng gốc — nếu dùng lại cùng một mảng đã sửa thì các case sau sẽ "đúng" một cách giả tạo.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (INF = 2147483647)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[[INF,-1,0,INF],[INF,INF,INF,-1],[INF,-1,INF,-1],[0,-1,INF,INF]]</td><td>[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]</td><td>2 cửa, có tường chặn chéo</td></tr>
+    <tr><td>Normal (1 cửa giữa)</td><td>3×3 toàn INF, [1][1]=0</td><td>[[2,1,2],[1,0,1],[2,1,2]]</td><td>sóng lan đều 4 hướng</td></tr>
+    <tr><td>Single element: tường</td><td>[[-1]]</td><td>[[-1]]</td><td>m=1,n=1 toàn tường</td></tr>
+    <tr><td>Single element: cửa</td><td>[[0]]</td><td>[[0]]</td><td>queue ban đầu 1 phần tử, không ghi gì</td></tr>
+    <tr><td>No gate</td><td>[[INF,INF],[INF,INF]]</td><td>giữ nguyên toàn INF</td><td>queue rỗng ngay từ đầu</td></tr>
+    <tr><td>Unreachable (tường thành trụ)</td><td>[[0,-1,INF],[INF,-1,INF],[INF,-1,INF]]</td><td>[[0,-1,INF],[1,-1,INF],[2,-1,INF]]</td><td>cột phải bị chặn hoàn toàn</td></tr>
+    <tr><td>Two gates kề</td><td>[[0,0],[INF,INF]]</td><td>[[0,0],[1,1]]</td><td>cửa kề nhau, sóng gặp sớm</td></tr>
+    <tr><td>Boundary: toàn tường</td><td>[[-1,-1],[-1,-1]]</td><td>giữ nguyên</td><td>không có gì để ghi</td></tr>
+    <tr><td>Large input</td><td>250×250, cửa ở (0,0), còn lại INF</td><td>rooms[i][j] = i + j</td><td>kiểm tra không timeout, đúng mọi ô</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static final int INF = 2147483647;
+
+    static int[][] copy(int[][] a) {
+        int[][] b = new int[a.length][];
+        for (int i = 0; i &lt; a.length; i++) b[i] = a[i].clone();
+        return b;
+    }
+
+    static void check(int[][] got, int[][] want, String name) {
+        if (got.length != want.length) {
+            throw new AssertionError(name + ": số hàng " + got.length + " != " + want.length);
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (!java.util.Arrays.equals(got[i], want[i])) {
+                throw new AssertionError(name + " hàng " + i + ": got "
+                    + java.util.Arrays.toString(got[i]) + " want "
+                    + java.util.Arrays.toString(want[i]));
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Official example — 2 cửa, có tường
+        int[][] g1 = {
+            {INF, -1, 0, INF},
+            {INF, INF, INF, -1},
+            {INF, -1, INF, -1},
+            {0, -1, INF, INF}
+        };
+        s.wallsAndGates(g1);
+        check(g1, new int[][]{
+            {3, -1, 0, 1},
+            {2, 2, 1, -1},
+            {1, -1, 2, -1},
+            {0, -1, 3, 4}
+        }, "official");
+
+        // 2) Một cửa ở giữa 3×3
+        int[][] g2 = {
+            {INF, INF, INF},
+            {INF, 0, INF},
+            {INF, INF, INF}
+        };
+        s.wallsAndGates(g2);
+        check(g2, new int[][]{
+            {2, 1, 2},
+            {1, 0, 1},
+            {2, 1, 2}
+        }, "gate-center");
+
+        // 3) Single element: tường
+        int[][] g3 = {{-1}};
+        s.wallsAndGates(g3);
+        check(g3, new int[][]{{-1}}, "single-wall");
+
+        // 4) Single element: cửa
+        int[][] g4 = {{0}};
+        s.wallsAndGates(g4);
+        check(g4, new int[][]{{0}}, "single-gate");
+
+        // 5) Không có cửa — giữ nguyên INF
+        int[][] g5 = {{INF, INF}, {INF, INF}};
+        s.wallsAndGates(g5);
+        check(g5, new int[][]{{INF, INF}, {INF, INF}}, "no-gate");
+
+        // 6) Cột tường chặn hoàn toàn — cột phải giữ INF
+        int[][] g6 = {
+            {0, -1, INF},
+            {INF, -1, INF},
+            {INF, -1, INF}
+        };
+        s.wallsAndGates(g6);
+        check(g6, new int[][]{
+            {0, -1, INF},
+            {1, -1, INF},
+            {2, -1, INF}
+        }, "unreachable");
+
+        // 7) Hai cửa kề nhau
+        int[][] g7 = {{0, 0}, {INF, INF}};
+        s.wallsAndGates(g7);
+        check(g7, new int[][]{{0, 0}, {1, 1}}, "two-gates-adjacent");
+
+        // 8) Toàn tường
+        int[][] g8 = {{-1, -1}, {-1, -1}};
+        s.wallsAndGates(g8);
+        check(g8, new int[][]{{-1, -1}, {-1, -1}}, "all-walls");
+
+        // 9) Large input: 250×250, cửa ở góc (0,0) → khoảng cách = r + c
+        int[][] big = new int[250][250];
+        for (int i = 0; i &lt; 250; i++) {
+            java.util.Arrays.fill(big[i], INF);
+        }
+        big[0][0] = 0;
+        s.wallsAndGates(big);
+        for (int i = 0; i &lt; 250; i++) {
+            for (int j = 0; j &lt; 250; j++) {
+                if (big[i][j] != i + j) {
+                    throw new AssertionError("large: ô (" + i + "," + j + ") = "
+                        + big[i][j] + " want " + (i + j));
+                }
+            }
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if đề bài yêu cầu khoảng cách tới cửa GẦN NHẤT và cửa XA NHẤT của mỗi ô?</strong> — Hướng suy nghĩ: con sóng đầu chạm đã cho min; con sóng chạm cuối cùng (trước khi hết) cho max trên thành phần liên thông — bạn có thể tiếp tục BFS và ghi lại lần chạm cuối, nhưng nhớ xử lý tường/chặn như thế nào? Có cách nào dùng đúng một vòng BFS cho cả hai không?</li>
+    <li><strong>What if lưới có trọng số — tường vẫn chặn nhưng mỗi bước đi tốn chi phí khác nhau (vd hàng ngang 1, dọc 2)?</strong> — Hướng: BFS chỉ đúng với chi phí đều; nhớ lại cấu trúc nào xử lý edge-weight không âm... và multi-source thì chạy từ đâu?</li>
+    <li><strong>What if có rất nhiều truy vấn "khoảng cách từ ô (r,c) tới cửa gần nhất" tới lưới tĩnh (đã preprocess)?</strong> — Hướng: hiện tại mỗi ô đã lưu sẵn khoảng cách → trả lời O(1); nhưng nếu lưới thay đổi (một tường biến mất / một cửa mới mở) thì phải tính lại từ đầu hay có cách cập nhật cục bộ tốt hơn?</li>
+    <li><strong>What if ngoài cửa còn có "mục tiêu đặc biệt" khác (vd mỗi ô cần distance tới nearest của CẢ hai loại) và muốn mảng kết quả gộp?</strong> — Hướng: multi-source với label ban đầu khác nhau — sóng "mang theo" nhãn nguồn; lần chạm đầu quyết định nhãn... và invariant có cần sửa gì không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Multi-source BFS là gì, và bài nào trên grid nên nghi ngờ nó?</div>
+    <div class="fc-back">BFS xuất phát đồng thời từ NHIỀU nguồn trong cùng một hàng đợi (mọi nguồn cùng mức 0). Nhận diện: grid + khoảng cách ngắn nhất + có nhiều điểm xuất phát (nhiều cửa/cam/gate). Ví dụ: Walls and Gates, Rotting Oranges.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao "lần đầu chạm một ô" trong multi-source BFS = khoảng cách ngắn nhất tới nguồn gần nhất?</div>
+    <div class="fc-back">Mọi nguồn xuất phát cùng lúc với cùng vận tốc, BFS lan theo lớp không giảm khoảng cách → con sóng đến trước luôn đi đường ngắn hơn. Lần đầu ghi (chỉ ghi khi còn INF) nên không bị lớp sau ghi đè — lần ghi đầu = min.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong solution, điều kiện nào vừa là "ô trống" vừa là cờ "chưa thăm"?</div>
+    <div class="fc-back"><code>rooms[nr][nc] == 2147483647</code> (INF). Kiểm tra này một lúc: loại tường (-1), loại cửa (0), loại ô đã ghi khoảng cách → mỗi ô ghi đúng 1 lần, không cần visited[][].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của multi-source BFS trên grid m×n? Vì sao là tối ưu?</div>
+    <div class="fc-back">Time O(m·n) — mỗi ô offer/poll đúng một lần, mỗi lần O(1) với 4 hướng. Space O(m·n) cho queue (worst case một lớp đầy). Tối ưu vì phải đọc ít nhất mọi ô → Ω(m·n) lower bound.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force của bài này chậm ở đâu, và câu hỏi "đảo chiều" nào cứu nó?</div>
+    <div class="fc-back">Chậm vì mỗi ô trống tự BFS → O((m·n)²), đo lại đoạn đường chung. Đảo chiều: "từ ô đi tới cửa" → "từ cửa chạm ô nào trước" (khoảng cách đối xứng) → gom mọi cửa vào một BFS duy nhất → O(m·n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Điểm nghẽn chính của approach "BFS riêng cho từng ô trống"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không có visited → vòng lặp vô hạn</button>
+    <button type="button" class="quiz-option" data-opt="B">O((m·n)²): nhiều BFS đo lại cùng đoạn đường</button>
+    <button type="button" class="quiz-option" data-opt="C">Không xử lý được tường -1</button>
+    <button type="button" class="quiz-option" data-opt="D">DFS thì đúng nhưng BFS thì sai khoảng cách</button>
+    <div class="quiz-explain">B đúng: tới m·n ô trống, mỗi ô BFS thăm tới m·n ô → O((m·n)²), với 250×250 là ~3.9×10⁹ → TLE. A sai vì brute có visited; C sai vì có kiểm tra tường; D sai vì BFS chính là công cụ đúng cho shortest path không trọng số — vấn đề là số lần chạy, không phải loại thuật toán.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Hàng đợi ban đầu của optimized solution chứa gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mọi ô trống (giá trị INF)</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi ô không phải tường</button>
+    <button type="button" class="quiz-option" data-opt="C">Đúng các ô cửa (giá trị 0)</button>
+    <button type="button" class="quiz-option" data-opt="D">Cửa và cả tường -1</button>
+    <div class="quiz-explain">C đúng: nguồn BFS đa nguồn = các cửa, mỗi cửa là một nguồn với khoảng cách 0. A sai: đưa INF vào sẽ gây d+1 tràn int; B sai: ô trống chưa có khoảng cách, chưa phải nguồn; D sai: tường không tham gia lan sóng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Vì sao điều kiện ghi giá trị lại là <code>rooms[nr][nc] == INF</code> thay vì chỉ <code>!= -1</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì cửa cần được ghi đè thành khoảng cách mới</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì mảng visited bắt buộc phải là giá trị trong mảng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì INF không phải số nguyên hợp lệ trong Java</button>
+    <button type="button" class="quiz-option" data-opt="D">Vừa loại tường, vừa loại cửa/ô đã ghi → mỗi ô chỉ ghi một lần (lần đầu = ngắn nhất)</button>
+    <div class="quiz-explain">D đúng: == INF loại cùng lúc tường (-1), cửa (0) và mọi ô đã có khoảng cách — chống ghi đè và kiêm cờ "chưa thăm". A ngược lại: cửa phải giữ 0. B, C vô lý: không cần visited riêng và INF = 2147483647 hoàn toàn là int hợp lệ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Lưới không có cửa nào (mọi ô là INF hoặc -1). Kết quả đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không thay đổi gì — queue rỗng, vòng while không chạy</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi ô INF được đổi thành 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Mọi ô INF được đổi thành -1</button>
+    <button type="button" class="quiz-option" data-opt="D">Ném NullPointerException</button>
+    <div class="quiz-explain">A đúng: bước 1 không tìm thấy cửa → queue rỗng → while bỏ qua ngay → lưới giữ nguyên (INF vẫn INF). Không có lý do nào đổi giá trị hay ném exception — rooms không null theo constraints.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Đâu là CÂU NÓI ĐÚNG về invariant của thuật toán optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mọi ô trong queue là ô trống INF chưa được ghi giá trị</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi ô đã bị poll (xử lý xong) có khoảng cách đúng; ô còn INF chưa từng bị chạm</button>
+    <button type="button" class="quiz-option" data-opt="C">Mọi ô đã ghi giá trị đều có thể bị ghi lại nếu BFS tìm thấy đường ngắn hơn</button>
+    <button type="button" class="quiz-option" data-opt="D">Tường -1 luôn được BFS đi qua để đo khoảng cách phía sau</button>
+    <div class="quiz-explain">B đúng: đó chính là invariant đã chứng minh ở mục Proof — ô xử lý xong thì đúng, ô INF thì chưa chạm. A sai: ô trong queue vừa được ghi giá trị d+1 rồi mới offer vào — chúng mang khoảng cách đã biết, không phải ô trống INF "chưa ghi". D sai: tường không bao giờ đi qua (== INF loại -1); C sai: điều kiện == INF cấm ghi lại vĩnh viễn.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

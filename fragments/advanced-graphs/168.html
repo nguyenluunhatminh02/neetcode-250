@@ -1,0 +1,531 @@
+<article class="lesson" id="lesson-168"
+  data-global-index="168"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="5"
+  data-difficulty="Hard"
+  data-leetcode="778"
+  data-pattern="Dijkstra (Minimax Path)"
+  data-estimated-min="75"
+  data-prerequisites="Graph basics; BFS/DFS; Priority Queue (Heap); Dijkstra"
+  data-skills="Minimax path; Dijkstra variant; Lazy deletion in heap; Bottleneck reasoning">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dijkstra (Minimax Path)</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/swim-in-rising-water/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">168. Swim in Rising Water</h2>
+  <p class="lesson-summary">Nước dâng tới độ cao t theo thời gian; tìm thời điểm sớm nhất để bơi từ góc trên-trái sang góc dưới-phải — tức tìm đường đi có GIÁ TRỊ LỚN NHẤT trên đường là nhỏ nhất (minimax path).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Swim in Rising Water</td></tr>
+    <tr><td>LeetCode</td><td>#778</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dijkstra variant (minimax / bottleneck path)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/swim-in-rising-water/">leetcode.com/problems/swim-in-rising-water</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph basics; BFS/DFS; Priority Queue (Heap); Dijkstra</td></tr>
+    <tr><td>Skills learned</td><td>Minimax path; Dijkstra variant; Lazy deletion in heap; Bottleneck reasoning</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho lưới vuông <code>n × n</code>, mỗi ô có một độ cao <code>grid[i][j]</code>. Bạn đứng ở (0, 0) và bắt đầu bơi vào thời điểm <code>t = grid[0][0]</code>. Tại thời điểm t, nước dâng tới độ cao t ở mọi nơi; bạn được bơi sang 4 ô kề nếu <strong>cả hai ô</strong> có độ cao ≤ t (bơi hết quãng đường trong 0 thời gian). Trả về thời điểm nhỏ nhất để tới ô (n−1, n−1).</p>
+    <p><strong>Input:</strong> <code>int[][] grid</code> (1 ≤ n ≤ 50, 0 ≤ grid[i][j] &lt; n², mọi giá trị trong grid là duy nhất).</p>
+    <p><strong>Output:</strong> <code>int</code> — thời điểm sớm nhất tới đích.</p>
+    <p><strong>Constraints:</strong> lưới luôn tồn tại đường đi (đi được khi t đủ lớn); grid 1×1 hợp lệ; giá trị dạng hoán vị của 0..n²−1 nên thời điểm ứng viên ≤ n²−1.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int swimInWater(int[][] grid) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>[[0,2],[1,3]]</td><td>3</td></tr>
+      <tr><td>example 2</td><td>[[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]</td><td>16</td></tr>
+      <tr><td>single cell</td><td>[[7]]</td><td>7</td></tr>
+      <tr><td>đích bằng giá trị lớn nhất</td><td>[[0,1],[2,3]]</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài bằng lời mình:</strong> Bạn bị kẹt ở góc trên-trái của một cái ao vuông. Mực nước dâng đều theo thời gian — tại giây t, nước sâu t ở mọi chỗ. Bạn chỉ có thể đứng (và bơi qua) những ô có độ cao ≤ t tại thời điểm đó; một khi đủ nước, bạn bơi qua quãng đường bất kỳ trong tích tắc. Hỏi: giây nào sớm nhất bạn chạm tới góc dưới-phải?</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>grid</code> n×n (1 ≤ n ≤ 50), mỗi ô một độ cao, mọi giá trị 0..n²−1 xuất hiện đúng một lần.</li>
+    <li><strong>Output:</strong> một số nguyên — thời điểm nhỏ nhất tới (n−1, n−1).</li>
+    <li><strong>Constraints:</strong> n ≤ 50 nên O(n² log n) hay thậm chí O(n⁴) với n=50 (6,25 triệu) vẫn chạy được — nhưng bài đòi hỏi tư duy tối ưu đúng pattern.</li>
+    <li><strong>Edge cases:</strong> n = 1 (đáp án = grid[0][0], không cần di chuyển); ô đích bằng giá trị lớn nhất (phải chờ tới lúc đó dù đường khác ngắn); xuất phát đã cao (khởi điểm t = grid[0][0] chứ không phải 0); vị trí giá trị tùy ý (đúng tập 0..n²−1 nhưng phân bố lộn xộn — không được giả định grid[i][j] = i·n+j).</li>
+    <li><strong>Điều khiến bài khó:</strong> "chi phí" của một đường đi không phải TỔNG mà là GIÁ TRỊ LỚN NHẤT trên đường (bottleneck) — Dijkstra cổ điển với phép cộng không áp dụng thẳng; đồng thời số đường đi là hàm mũ, không thể thử từng đường.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (example 1):</strong></p>
+  <pre class="pseudo"><code>0  2
+1  3</code></pre>
+  <p>Bắt đầu t = 0: chỉ đứng được ở ô 0, hai ô kề (2 và 1) đều &gt; 0 → chưa đi được. t = 1: đi được xuống ô 1 nhưng ô 3 vẫn còn cao. t = 2: thêm ô 2, vẫn chưa có đường tới 3. t = 3: toàn bộ ô ≤ 3 → bơi thẳng tới đích. Đáp án = <strong>3</strong>. Lưu ý: 3 chính là giá trị lớn nhất trên đường (0→1→3 hay 0→2→3) — đây chính là "bottleneck".</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với MỘT đường đi cố định từ xuất phát tới đích, thời điểm sớm nhất để đi qua nó là bao nhiêu?</strong> Hãy tính bằng các giá trị trên đường đó — con số bạn nhận được là phép toán gì (tổng? lớn nhất?)?</li>
+    <li><strong>Đáp án của bài có thể viết lại bằng ngôn ngữ "đường đi" không — bạn đang tìm đường nào, và "chi phí" của nó được định nghĩa ra sao?</strong></li>
+    <li><strong>Nếu đã biết thời điểm tối thiểu tới từng ô (giống dist trong Dijkstra), khi nhảy sang ô kề thì thời điểm mới cập nhật bằng cách nào — cộng thêm, hay lấy max?</strong></li>
+    <li><strong>Thời điểm cần để tới một ô có bao giờ GIẢM đi theo thời gian ta khám phá không? Nếu không giảm, điều đó nói gì về thứ tự "khai phá" các ô và cấu trúc dữ liệu nên dùng?</strong></li>
+    <li><strong>Bạn lưu gì cho mỗi ô — một boolean "đã thăm", hay một số (thời điểm tối thiểu đã biết)? Vì sao visited boolean đơn giản là không đủ?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "thời điểm sớm nhất" nơi chi phí đường đi là GIÁ TRỊ LỚN NHẤT trên đường (minimax / bottleneck), hiệu chỉnh độ cao không quan trọng mà giá trị ô mới quan trọng; n ≤ 50 (n² ≤ 2500 ô) → nghi ngờ Dijkstra-style với min-heap — nhưng hãy nhớ: định nghĩa cost của đường đi (tổng? max? số bước?) sẽ quyết định phép toán dùng khi relax, nên đọc kỹ đề. Nếu "chi phí" là TỔNG hiệu độ cao giữa hai ô kề thì lại là bài Path with Minimum Effort (164) — chi tiết định nghĩa cost là chìa khóa phân biệt.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy trả lời câu hỏi 1 trước: với một đường đi cho trước, thời điểm cần là GIÁ TRỊ LỚN NHẤT của các ô trên đường (vì bạn phải đợi nước dâng qua ô cao nhất mới qua được). Vậy bài này = "tìm đường có max nhỏ nhất", không phải tìm đường ngắn nhất.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thời điểm cần tới ô KHÔNG BAO GIỜ giảm khi ta khám phá thêm (max của tập con ≤ max của tập lớn hơn — nó đơn điệu tăng). Nghĩa là: nếu bạn đã có nhiều "ứng viên thời điểm" tới các ô, xử lý ứng viên nhỏ nhất trước là an toàn. Dùng min-heap theo thời điểm, và lưu cho mỗi ô thời điểm TỐI THIỂU đã biết thay vì visited boolean.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cấu trúc đúng: Dijkstra biến thể — dist[r][c] = thời điểm nhỏ nhất đã biết để tới (r,c); khởi tạo dist[0][0] = grid[0][0]; min-heap theo dist; khi lấy (r,c) ra với thời điểm t thì relax hàng xóm bằng newT = max(t, grid[nr][nc]), chỉ ghi đè khi newT &lt; dist[nr][nc]. Lần đầu ô đích bị lấy ra khỏi heap chính là đáp án.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> Xuất phát từ chính mô phỏng vật lý của đề: nước dâng theo từng giây. Thử lần lượt các thời điểm t = grid[0][0], grid[0][0]+1, …; với mỗi t, BFS xem có đường từ (0,0) tới (n−1,n−1) đi qua toàn bộ ô có độ cao ≤ t hay không. Thời điểm đầu tiên "đi được" chính là đáp án. Đây là cách trực tiếp nhất — mô phỏng đúng những gì đề mô tả, không cần mưu lược.</p>
+  <p><strong>Các bước:</strong> (1) với mỗi ứng viên t tăng dần; (2) BFS từ (0,0), chỉ đi qua ô chưa thăm và có giá trị ≤ t; (3) chạm đích thì trả t ngay; (4) hết t thì trả −1 (không xảy ra với input hợp lệ vì khi t = n²−1 toàn lưới mở).</p>
+  <pre class="pseudo"><code>BRUTE(grid):
+  n = grid.length
+  for t = grid[0][0] .. n*n - 1:
+    if canReach(grid, t): return t
+  return -1
+
+canReach(grid, t):
+  if grid[0][0] &gt; t: return false
+  seen = false[n][n]; queue = [(0,0)]; seen[0][0] = true
+  while queue không rỗng:
+    (r,c) = pop đầu queue
+    if (r,c) == (n-1, n-1): return true
+    for each ô kề (nr,nc) trong lưới:
+      if not seen[nr][nc] and grid[nr][nc] &lt;= t:
+        seen[nr][nc] = true; push (nr,nc)
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: mô phỏng trực tiếp — thử từng thời điểm t, BFS kiểm tra đi được không.
+class BruteForce {
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        // grid là hoán vị của 0..n*n-1 nên ứng viên t cuối cùng là n*n-1
+        int maxVal = n * n;
+        for (int t = grid[0][0]; t &lt; maxVal; t++) {
+            if (canReach(grid, t)) {
+                return t;
+            }
+        }
+        return -1; // không xảy ra với input hợp lệ
+    }
+
+    // BFS trên "phụ đồ thị" gồm các ô có độ cao &lt;= t
+    private boolean canReach(int[][] grid, int t) {
+        int n = grid.length;
+        if (grid[0][0] &gt; t) return false; // chưa đứng được cả ô xuất phát
+        boolean[][] seen = new boolean[n][n];
+        java.util.ArrayDeque&lt;int[]&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.offer(new int[]{0, 0});
+        seen[0][0] = true;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int r = cur[0], c = cur[1];
+            if (r == n - 1 &amp;&amp; c == n - 1) return true;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &lt; 0 || nr &gt;= n || nc &lt; 0 || nc &gt;= n) continue;
+                if (seen[nr][nc] || grid[nr][nc] &gt; t) continue;
+                seen[nr][nc] = true;
+                q.offer(new int[]{nr, nc});
+            }
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> grid = [[0,2],[1,3]]: t=0 → BFS chỉ đứng được ô 0, hai ô kề (2, 1) đều &gt; 0 → không tới đích; t=1 → đi được xuống ô 1 nhưng ô 3 &gt; 1 → không; t=2 → thêm được ô 2, vẫn kẹt (3 &gt; 2); t=3 → mọi ô ≤ 3, BFS chạm (1,1) → trả <strong>3</strong>. ✓</p>
+  <p><strong>Time Complexity:</strong> O(n⁴) — có tới n² giá trị t ứng viên, mỗi lần BFS duyệt O(n²) ô. <strong>Space:</strong> O(n²) cho mảng seen + hàng đợi.</p>
+  <p><strong>Ưu điểm:</strong> đúng ngay, dễ hiểu, không cần quan tâm "cost là max hay sum" vì mọi thứ nằm trong điều kiện ≤ t. <strong>Nhược điểm:</strong> lặp lại gần như toàn bộ BFS ở mỗi t, thông tin giữa các lần thử bị vứt bỏ hoàn toàn — và nó che mất cấu trúc thật của bài: đáp án thực chất là một đường đi, không phải con số thử ra.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> vòng lặp ngoài chạy tới n² lần mà mỗi lần lại BFS cả lưới từ đầu → O(n⁴). Quan trọng hơn: BFS ở t+1 gần như làm lại toàn bộ những gì BFS ở t đã làm; mọi thông tin tích lũy giữa các lần thử đều bị vứt đi.</p>
+  <p><strong>Bước 1 — khai thác tính chất đơn điệu:</strong> nếu đi được lúc t thì đi được lúc mọi t′ &gt; t, vì tập ô cho phép {grid ≤ t} chỉ lớn dần (không bao giờ mất ô). Đặc trưng "đi được lúc t" đơn điệu → có thể binary search trên t, mỗi mid chỉ cần một lần BFS: O(n² · log n²) = O(n² log n). Tốt hơn O(n⁴) — nhưng mỗi lần kiểm tra vẫn phải dựng visited và BFS cả lưới từ đầu.</p>
+  <p><strong>Bước 2 — đổi góc nhìn (chìa khóa):</strong> "đi được lúc t" nghĩa là <em>tồn tại</em> một đường từ xuất phát tới đích mà mọi ô trên đường ≤ t. Vậy đáp án không phải con số may mắn thử ra, mà là: <strong>min trên mọi đường đi của (giá trị lớn nhất trên đường đó)</strong> — minimax path, chi phí của đường = bottleneck = max các ô trên đường. Bài đã chuyển từ "thử thời điểm" sang "tìm một đường đi".</p>
+  <p><strong>Bước 3 — lưu trung gian:</strong> định nghĩa <code>dist[r][c]</code> = thời điểm nhỏ nhất đã biết để tới (r,c) = min của max trên các đường đã khám phá. Khởi tạo <code>dist[0][0] = grid[0][0]</code> — bạn chỉ bắt đầu khi nước chạm tới độ cao ô xuất phát, không phải lúc t=0. Đây chính là việc lưu kết quả con bài thay vì vứt đi sau mỗi lần BFS.</p>
+  <p><strong>Bước 4 — công thức relaxation:</strong> từ ô đã biết thời điểm t, nhảy sang ô kề có độ cao h → thời điểm mới = <code>max(t, h)</code> (phải đợi nước vượt qua ô cao hơn trong hai). Cập nhật <code>dist[nr][nc] = min(dist[nr][nc], max(t, grid[nr][nc]))</code>. Phép toán là max chứ không phải cộng — nhưng nó giữ nguyên vai trò của "trọng số không âm" trong Dijkstra cổ điển.</p>
+  <p><strong>Bước 5 — thứ tự khai phá và invariant:</strong> chi phí max đơn điệu — nối thêm bước không bao giờ <em>giảm</em> chi phí (max của tập con ≤ max của tập lớn hơn). Nhờ đó, nếu luôn lấy ra ô có dist nhỏ nhất (min-heap), thì khi một ô bị trích xuất với key khớp dist[r][c], key đó đã là tối ưu: mọi đường tốt hơn (nếu có) sẽ phải đi qua một ứng viên còn trong heap với key nhỏ hơn — mâu thuẫn với việc vừa lấy key nhỏ nhất. (Chứng minh đầy đủ ở mục Proof.)</p>
+  <p><strong>Kết luận chuỗi suy luận:</strong> brute O(n⁴) vứt thông tin → nhận ra tính đơn điệu → binary search O(n² log n) → nhìn lại định nghĩa cho thấy đáp án là minimax path → lưu dist trung gian + relaxation bằng max + min-heap = Dijkstra biến thể, O(n² log n) với đúng một lần duyệt. Không có bước nhảy cóc: mỗi bước chỉ là hệ quả trực tiếp của câu trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Dijkstra biến thể — thay vì cộng trọng số khi relax, lấy <code>max(thời điểm hiện tại, độ cao ô mới)</code>; dùng min-heap theo thời điểm để lúc nào cũng xử lý ô "sớm nhất" trước.</p>
+  <p><strong>Key Observation:</strong> thời điểm cần để tới một ô đơn điệu theo nghĩa: nếu đã có đường tới ô với thời điểm t thì mọi t′ &gt; t cũng tới được — nên khi một ô bị lấy ra khỏi min-heap với thời điểm nhỏ nhất còn lại, thời điểm đó đã là cuối cùng (không còn đường nào cải thiện được nữa). Đây là lý do Dijkstra vẫn đúng dù cost là max thay vì sum: max cũng "không âm" theo nghĩa không bao giờ giảm khi kéo dài đường.</p>
+  <pre class="pseudo"><code>OPTIMIZED(grid):
+  n = grid.length
+  dist[n][n] = ∞; dist[0][0] = grid[0][0]
+  pq = min-heap theo dist, push (grid[0][0], 0, 0)
+  khi pq không rỗng:
+    (t, r, c) = pq.pop_min()
+    nếu t != dist[r][c]: continue          // bản cũ trong heap, bỏ qua
+    nếu (r,c) == (n-1, n-1): return t       // lần đầu lấy ra ô đích = đáp án
+    với mỗi ô kề (nr, nc):
+      newT = max(t, grid[nr][nc])
+      nếu newT &lt; dist[nr][nc]:
+        dist[nr][nc] = newT; pq.push(newT, nr, nc)
+  return -1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        // dist[r][c] = thời điểm nhỏ nhất đã biết để tới (r,c)
+        int[][] dist = new int[n][n];
+        for (int i = 0; i &lt; n; i++) {
+            java.util.Arrays.fill(dist[i], Integer.MAX_VALUE);
+        }
+        // min-heap theo thời điểm: mỗi phần tử là {time, r, c}
+        java.util.PriorityQueue&lt;int[]&gt; pq =
+                new java.util.PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[0], b[0]));
+        // bắt đầu tại thời điểm bằng độ cao ô xuất phát, không phải 0
+        dist[0][0] = grid[0][0];
+        pq.offer(new int[]{grid[0][0], 0, 0});
+
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int time = cur[0], r = cur[1], c = cur[2];
+            // lazy deletion: bỏ qua bản ghi cũ nếu dist đã được cải thiện
+            if (time != dist[r][c]) continue;
+            // lần đầu ô đích bị lấy ra khỏi heap với time khớp dist => tối ưu
+            if (r == n - 1 &amp;&amp; c == n - 1) return time;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &lt; 0 || nr &gt;= n || nc &lt; 0 || nc &gt;= n) continue;
+                // chi phí đường là MAX ô trên đường, nên relax bằng max
+                int newTime = Math.max(time, grid[nr][nc]);
+                if (newTime &lt; dist[nr][nc]) {
+                    dist[nr][nc] = newTime;
+                    pq.offer(new int[]{newTime, nr, nc});
+                }
+            }
+        }
+        return -1; // không xảy ra với input hợp lệ (lưới luôn có đường)
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> grid = [[0,2],[1,3]]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>pop (time, r, c)</th><th>Hành động</th><th>Heap sau đó</th></tr>
+    <tr><td>init</td><td>—</td><td>dist[0][0]=0, push (0,0,0)</td><td>[(0,0,0)]</td></tr>
+    <tr><td>1</td><td>(0,0,0)</td><td>relax (0,1): max(0,2)=2; relax (1,0): max(0,1)=1</td><td>[(1,1,0), (2,0,1)]</td></tr>
+    <tr><td>2</td><td>(1,1,0)</td><td>relax (1,1): max(1,3)=3</td><td>[(2,0,1), (3,1,1)]</td></tr>
+    <tr><td>3</td><td>(2,0,1)</td><td>relax (1,1): max(2,3)=3, không cải thiện (3≮3)</td><td>[(3,1,1)]</td></tr>
+    <tr><td>4</td><td>(3,1,1)</td><td><strong>ô đích, time khớp dist → return 3</strong></td><td>—</td></tr>
+  </table>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>n = 1:</strong> push (grid[0][0],0,0) → pop ngay → r=c=n−1 → trả grid[0][0]. Đúng: phải đợi nước chạm độ cao ô xuất phát.</li>
+    <li><strong>Đích là ô cao nhất:</strong> mọi đường đều bị chặn bởi đích → đáp án = grid[n−1][n−1] (ví dụ [[0,1],[2,3]] → 3).</li>
+    <li><strong>Xuất phát cao hơn đích:</strong> dist[0][0] khởi tạo đúng bằng grid[0][0], không phải 0 — nếu init bằng 0 sẽ trả lời sai (ví dụ [[3,0],[1,2]] phải là 3 — init bằng 0 sẽ trả 2).</li>
+    <li><strong>Bản ghi cũ trong heap:</strong> một ô có thể bị push nhiều lần với time giảm dần; check <code>time != dist[r][c]</code> chặn xử lý bản cũ — thiếu nó đáp án vẫn đúng (bản cũ chỉ relax với time lớn hơn, không hạ dist xuống sai) nhưng tốn công xử lý lại bản ghi lỗi thời và làm chứng minh invariant ở mục I mất chặt. Check này là chuẩn lazy-deletion của Dijkstra biến thể.</li>
+    <li><strong>Tràn số:</strong> dist khởi tạo Integer.MAX_VALUE, so sánh bằng &lt; chứ không dùng cộng → không tràn.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình bên dưới: lưới 3×3 với các giá trị; đường đi tối ưu đi qua các ô tô màu xanh, ô bottleneck (giá trị lớn nhất trên đường) tô cam. Số nhỏ ở góc mỗi ô là <code>dist</code> đã biết tại thời điểm trả lời — ô xám chưa kịp settle trước khi đích bị pop; ô (2,1) thậm chí chưa hề được relax nên không có dist.</p>
+  <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lưới 3x3 Swim in Rising Water với đường đi tối ưu qua bottleneck">
+    <!-- cell backgrounds: r0 -->
+    <rect x="20" y="40" width="70" height="70" rx="6" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <rect x="100" y="40" width="70" height="70" rx="6" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <rect x="180" y="40" width="70" height="70" rx="6" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <!-- r1 -->
+    <rect x="20" y="120" width="70" height="70" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="100" y="120" width="70" height="70" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="180" y="120" width="70" height="70" rx="6" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <!-- r2 -->
+    <rect x="20" y="200" width="70" height="70" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="100" y="200" width="70" height="70" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="180" y="200" width="70" height="70" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <!-- values -->
+    <text x="55" y="80" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">0</text>
+    <text x="135" y="80" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">1</text>
+    <text x="215" y="80" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">3</text>
+    <text x="55" y="160" text-anchor="middle" fill="#334155" font-size="20" font-weight="bold">2</text>
+    <text x="135" y="160" text-anchor="middle" fill="#334155" font-size="20" font-weight="bold">8</text>
+    <text x="215" y="160" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">4</text>
+    <text x="55" y="240" text-anchor="middle" fill="#334155" font-size="20" font-weight="bold">7</text>
+    <text x="135" y="240" text-anchor="middle" fill="#334155" font-size="20" font-weight="bold">6</text>
+    <text x="215" y="240" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">5</text>
+    <!-- dist labels -->
+    <text x="30" y="58" fill="#dcfce7" font-size="11">t=0</text>
+    <text x="110" y="58" fill="#dcfce7" font-size="11">t=1</text>
+    <text x="190" y="58" fill="#dcfce7" font-size="11">t=3</text>
+    <text x="30" y="138" fill="#64748b" font-size="11">t=2</text>
+    <text x="110" y="138" fill="#64748b" font-size="11">t=8</text>
+    <text x="190" y="138" fill="#dcfce7" font-size="11">t=4</text>
+    <text x="30" y="218" fill="#64748b" font-size="11">t=7</text>
+    <text x="110" y="218" fill="#64748b" font-size="11">chưa relax</text>
+    <text x="190" y="218" fill="#fff7ed" font-size="11">t=5 ← đích</text>
+    <!-- path arrows -->
+    <defs>
+      <marker id="arr168" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+        <path d="M0,0 L10,4 L0,8 z" fill="#1d4ed8"/>
+      </marker>
+    </defs>
+    <line x1="75" y1="75" x2="95" y2="75" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr168)"/>
+    <line x1="155" y1="75" x2="175" y2="75" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr168)"/>
+    <line x1="215" y1="110" x2="215" y2="118" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr168)"/>
+    <line x1="215" y1="190" x2="215" y2="198" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr168)"/>
+    <!-- legend -->
+    <text x="300" y="60" fill="currentColor" font-size="13" font-weight="bold">Đường đi tối ưu:</text>
+    <text x="300" y="82" fill="currentColor" font-size="12">(0,0)→(0,1)→(0,2)→(1,2)→(2,2)</text>
+    <text x="300" y="104" fill="currentColor" font-size="12">Các giá trị: 0,1,3,4,5</text>
+    <text x="300" y="126" fill="currentColor" font-size="12">max = 5 = ô đích (cam)</text>
+    <text x="300" y="156" fill="currentColor" font-size="12">Ô xanh: nằm trên đường</text>
+    <text x="300" y="176" fill="currentColor" font-size="12">Ô xám: không cần đi qua</text>
+    <text x="300" y="206" fill="currentColor" font-size="12">Chữ t=…: dist đã biết</text>
+    <text x="300" y="226" fill="currentColor" font-size="12">(xám: chưa settle trước khi trả lời)</text>
+    <text x="300" y="236" fill="currentColor" font-size="12">Lưu ý: đi qua ô 8 (t=8)</text>
+    <text x="300" y="256" fill="currentColor" font-size="12">sẽ cho time=8 &gt; 5 → bỏ</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — so sánh hai cách "khai phá" trên cùng lưới (grid=[[0,1,3],[2,8,4],[7,6,5]]):</p>
+  <table class="dryrun-table">
+    <tr><th>Thời điểm / Bước</th><th>Brute (thử t rồi BFS)</th><th>Dijkstra minimax (min-heap)</th></tr>
+    <tr><td>t=0</td><td>BFS: chỉ ô 0 → fail</td><td>settle (0,0) time=0; push (0,1)=1, (1,0)=2</td></tr>
+    <tr><td>t=1</td><td>BFS: ô 0,1 → fail</td><td>settle (0,1) time=1; push (0,2)=3, (1,1)=8</td></tr>
+    <tr><td>t=2</td><td>BFS: +ô 2 → fail</td><td>settle (1,0) time=2; push (2,0)=7</td></tr>
+    <tr><td>t=3</td><td>BFS: +ô 3 → fail</td><td>settle (0,2) time=3; push (1,2)=4</td></tr>
+    <tr><td>t=4</td><td>BFS: +ô 4 → fail</td><td>settle (1,2) time=4; push (2,2)=5</td></tr>
+    <tr><td>t=5</td><td>BFS: +ô 5 → <strong>đáp án 5</strong></td><td>settle (2,2) time=5 → <strong>trả 5</strong></td></tr>
+  </table>
+  <p>Brute phải chạy 6 lần BFS (mỗi lần O(n²)); Dijkstra duyệt đúng mỗi ô một lần, mỗi thao tác heap O(log n²).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(n² log n)</strong> — có n² ô; mỗi ô bị settle (lấy ra khỏi heap với time khớp dist) tối đa 1 lần vì time đơn điệu và ta bỏ bản cũ; mỗi lần settle xét 4 ô kề, mỗi push/pop heap O(log(n²)) = O(log n). Tổng: O(n² · 4 · log n) = O(n² log n).</li>
+    <li><strong>Space (optimized): O(n²)</strong> — mảng dist n×n; heap: relax chỉ xảy ra sau pop khớp dist (stale pop bị <code>continue</code> trước khi relax), mỗi ô pop khớp dist tối đa 1 lần (sau đó dist = time*, không cải thiện nữa) × 4 hướng → tổng ≤ 4n² bản ghi, mỗi bản 3 số nguyên → heap O(n²). Nói gọn: auxiliary O(n²).</li>
+    <li><strong>Best/Average/Worst:</strong> worst và trung bình O(n² log n) — với lưới ngẫu nhiên phần lớn ô có dist ≤ đáp án nên bị duyệt gần hết. Best thấp hơn: return sớm khi đích settle, chỉ các ô có giá trị ≤ đáp án mới bị settle — đáp án ≥ 2n−2 (đường ngắn nhất đã dùng 2n−1 ô phân biệt, nên tập giá trị ≤ đáp án phải chứa ít nhất 2n−1 số) → best case khoảng O(n log n). Mọi trường hợp đều bị chặn bởi upper bound O(n² log n).</li>
+    <li><strong>Brute:</strong> Time O(n⁴) (n² giá trị t × BFS O(n²)), Space O(n²). Lý do: mỗi lần BFS phải dựng lại seen và duyệt toàn bộ phụ đồ thị ≤ t.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (thử t + BFS)</th><th>Binary search + BFS (cầu)</th><th>Optimized (Dijkstra max)</th></tr>
+    <tr><td>Time</td><td>O(n⁴)</td><td>O(n² log n)</td><td><strong>O(n² log n)</strong></td></tr>
+    <tr><td>Space</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td></tr>
+    <tr><td>Cơ chế</td><td>mỗi t BFS từ đầu</td><td>đơn điệu → search t</td><td>relax max + min-heap</td></tr>
+    <tr><td>Thông tin tái sử dụng</td><td>không — vứt sau mỗi t</td><td>chỉ giữ kết quả bool</td><td>giữ dist mọi ô</td></tr>
+    <tr><td>Với n=50 (2500 ô)</td><td>~6,25×10⁶ lượt thăm ô — chạy được nhưng làm lại từ đầu mỗi t</td><td>~3×10⁴ lượt thăm ô (12 BFS)</td><td>~10⁵–10⁶ thao tác heap (2500×4×log 2500)</td></tr>
+  </table>
+  <p>Lưu ý: binary search + BFS cùng Big-O với Dijkstra (và tại n=50 hai cách cùng bậc số phép, ~10⁵). Khác biệt thật: BFS dựng lại seen mỗi lần và chỉ giữ kết quả bool, còn Dijkstra giữ dist từng ô nên trả lời được cả đường đi và nhiều truy vấn liên tiếp — đó là lý do Dijkstra là lời giải "sống" hơn cho các biến thể của bài.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant kiểu Dijkstra</strong> (bổ trợ: tính chất tối ưu con — đường tới ô trung gian trên đường tối ưu cũng phải tối ưu theo cùng định nghĩa cost). Bài không dùng greedy choice thuần vì ta không "chọn" từng bước theo thang đo tổng quát; ta chứng minh thứ tự settle của min-heap là đúng.</p>
+  <p><strong>Định nghĩa:</strong> time*(r,c) = min trên mọi đường đi từ (0,0) tới (r,c) của (giá trị lớn nhất trên đường). Đây chính là đáp án bài toán khi (r,c) = đích, vì bạn phải đợi nước dâng qua ô cao nhất trên đường bạn chọn.</p>
+  <p><strong>Loop Invariant (I):</strong> tại mọi thời điểm, (a) mọi ô đã settle (lấy ra khỏi heap với time khớp dist[r][c]) có dist = time*; (b) mọi ô chưa settle có dist ≥ time* (dist luôn là cận trên của time* vì mọi đường ta ghi đều là đường thật).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> chưa ô nào settle → (a) vô nghiệm. dist[0][0] = grid[0][0] = time*(0,0) (đường chỉ gồm ô xuất phát, max = độ cao nó) → (b) đúng với ô xuất phát; các ô khác ∞ ≥ time*. ✓</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng trước bước pop (t, r, c) với t = dist[r][c] nhỏ nhất trong heap.
+      <ul>
+        <li>Nếu t ≠ dist[r][c] (bản cũ) → bỏ qua, invariant giữ nguyên.</li>
+        <li>Nếu t = dist[r][c]: ta chứng minh t = time*(r,c). Phản chứng: giả sử time*(r,c) &lt; t. Khi đó theo định nghĩa tồn tại đường P optimal từ (0,0) tới (r,c) với max(P) = time* &lt; t. Xét ô x = ô đầu tiên trên P (sau ô xuất phát) chưa bị settle — tồn tại vì ô xuất phát đã settle. Ô đi ngay trước x trên P đã settle, và bởi invariant (a) dist của ô đó = time* của tiền tố P ≤ time* &lt; t. Khi ô đó settle, nó relax x với newTime = max(dist, grid[x]) ≤ max(time*, grid[x]) ≤ time* &lt; t (vì x nằm trên P nên grid[x] ≤ max(P) = time*). Vậy dist[x] ≤ time* &lt; t, mà x chưa settle nên x nằm trong heap với key ≤ time* &lt; t — mâu thuẫn với việc (t, r, c) có key nhỏ nhất vừa bị pop. ∎</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> khi ô đích bị settle với time T, theo invariant (a) T = time*(đích) = đáp án. Return đúng. Nếu heap rỗng mà chưa tới đích thì không có đường — vô lý với lưới 4-kề luôn liên thông, nên nhánh return −1 không xảy ra với input hợp lệ. □</li>
+  </ul>
+  <p><strong>Vì sao max đủ điều kiện thay cho sum:</strong> mọi gì chứng minh trên cần là (i) dist cập nhật bằng một phép toán đơn điệu không giảm khi kéo dài đường (max thỏa: max(a,x) ≥ a), và (ii) relaxation chỉ ghi khi cải thiện. Dijkstra cổ điển với sum cũng chỉ dùng hai tính chất này với trọng số không âm — nên trao sum bằng max là an toàn.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng BFS hàng đợi thường (FIFO) thay vì min-heap:</strong> BFS khám phá theo số BƯỚC, nhưng bài này cost là GIÁ TRỊ LỚN NHẤT trên đường — một đường dài qua ô thấp tốt hơn đường ngắn qua ô cao. Ví dụ lưới [[0,7,6],[1,8,5],[2,3,4]]: có hai đường cùng 4 bước tới (2,2) — đi mép trên 0→7→6→5→4 cho time=7, đi mép dưới 0→1→2→3→4 chỉ cần time=4. BFS FIFO chọn theo thứ tự hàng đợi chứ không theo time, nên có thể trả đường qua ô 7 dù đường tốt hơn cùng độ dài tồn tại.</li>
+    <li><strong>Relax bằng cộng thay vì max:</strong> sao chép Dijkstra cổ điển rồi viết newTime = time + grid[nr][nc] — sai hoàn toàn, cost đường là max không phải tổng. Phải là newTime = Math.max(time, grid[nr][nc]).</li>
+    <li><strong>Khởi tạo dist[0][0] = 0 thay vì grid[0][0]:</strong> bạn không thể đứng ở ô xuất phát trước khi nước chạm độ cao của nó. Với [[3,0],[1,2]] init bằng 0 sẽ trả 2 trong khi đáp án là 3.</li>
+    <li><strong>Đánh dấu visited khi PUSH vào heap và không bao giờ cập nhật lại:</strong> lần push đầu tới một ô chưa chắc là tối ưu (có thể đến sau qua đường khác tốt hơn). Phải cho phép cải thiện dist và dùng lazy deletion (bỏ qua bản cũ khi pop), không dùng visited boolean kiểu BFS.</li>
+    <li><strong>Quên check time ≠ dist[r][c]:</strong> một ô bị push nhiều lần với time giảm dần; nếu xử lý cả bản cũ (time lớn hơn dist hiện tại) sẽ relax vô nghĩa với time lỗi thời, heap đầy bản ghi thừa, và chứng minh invariant ở mục I (mỗi pop xử lý key khớp dist) không còn đúng. Dòng <code>if (time != dist[r][c]) continue;</code> là chuẩn lazy-deletion — cần cho chứng minh và hiệu năng.</li>
+    <li><strong>Return khi PUSH ô đích thay vì khi POP:</strong> lần push đầu tới đích có thể chưa phải nhỏ nhất (đường tốt hơn có thể tới sau). Đáp án lấy khi ô đích bị LẤY RA khỏi min-heap với time khớp dist.</li>
+    <li><strong>So sánh ranh giới lưới sai:</strong> quên một trong bốn điều kiện `nr &lt; 0 || nr &gt;= n || nc &lt; 0 || nc &gt;= n` → ArrayIndexOutOfBoundsException; hoặc viết `nr &gt; n` (thừa bằng) → tràn mảng.</li>
+    <li><strong>Giả định grid[i][j] = i*n+j (hoán vị theo thứ tự):</strong> đề chỉ đảm bảo mọi giá trị 0..n²−1 xuất hiện đúng một lần, vị trí tùy ý. Sắp xếp theo tịnh tiến sẽ cho đáp án sai với lưới dạng example 2.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (example 1)</td><td>[[0,2],[1,3]]</td><td>3</td><td>đề bài cho</td></tr>
+    <tr><td>Normal (example 2)</td><td>[[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]</td><td>16</td><td>đường vòng quanh mép, bottleneck ở giữa</td></tr>
+    <tr><td>Single element</td><td>[[7]]</td><td>7</td><td>n=1, không di chuyển; theo constraints LC n=1 chỉ có [[0]] nhưng code trả đúng grid[0][0]</td></tr>
+    <tr><td>Single element</td><td>[[0]]</td><td>0</td><td>nhỏ nhất có thể</td></tr>
+    <tr><td>Đích là max</td><td>[[0,1],[2,3]]</td><td>3</td><td>mọi đường đều bị chặn bởi ô đích</td></tr>
+    <tr><td>Xuất phát cao</td><td>[[3,0],[1,2]]</td><td>3</td><td>phải đợi nước chạm ô xuất phát (init bằng 0 sẽ trả 2)</td></tr>
+    <tr><td>Đường phải vòng</td><td>[[0,1,3],[2,8,4],[7,6,5]]</td><td>5</td><td>tránh ô 8 ở giữa</td></tr>
+    <tr><td>Duplicates / giá trị lặp</td><td>[[1,1],[1,1]]</td><td>1</td><td>ngoài constraints LC (giá trị duy nhất) nhưng code vẫn đúng: max(1,1)=1</td></tr>
+    <tr><td>Large input</td><td>n=50, hoán vị 0..2499 (mở rộng từ example 2 lên n=50)</td><td>theo cấu trúc</td><td>kiểm không TLE, không StackOverflow (heap iterative)</td></tr>
+    <tr><td>Boundary</td><td>giá trị lớn nhất 2499 ở đích</td><td>2499</td><td>tối đa theo constraints</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // example 1 &amp; 2 từ đề
+        check(s.swimInWater(new int[][]{{0, 2}, {1, 3}}), 3, "example1");
+        check(s.swimInWater(new int[][]{
+                {0, 1, 2, 3, 4},
+                {24, 23, 22, 21, 5},
+                {12, 13, 14, 15, 16},
+                {11, 17, 18, 19, 20},
+                {10, 9, 8, 7, 6}}), 16, "example2");
+        // edge: single element
+        check(s.swimInWater(new int[][]{{7}}), 7, "single7");
+        check(s.swimInWater(new int[][]{{0}}), 0, "single0");
+        // edge: đích là giá trị lớn nhất
+        check(s.swimInWater(new int[][]{{0, 1}, {2, 3}}), 3, "dest-max");
+        // edge: xuất phát cao — không được init dist=0
+        check(s.swimInWater(new int[][]{{3, 0}, {1, 2}}), 3, "start-high");
+        // trung gian: phải tránh ô 8
+        check(s.swimInWater(new int[][]{{0, 1, 3}, {2, 8, 4}, {7, 6, 5}}), 5, "avoid-8");
+        // duplicates (ngoài constraints LC, kiểm tính robust)
+        check(s.swimInWater(new int[][]{{1, 1}, {1, 1}}), 1, "duplicates");
+        // boundary lớn: n=50, grid[i][j] = (i*n+j) xoay vòng — dùng sinh ngẫu nhiên có seed
+        int n = 50;
+        int[][] big = new int[n][n];
+        int val = 0;
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                big[i][j] = val++;
+            }
+        }
+        // xoay vòng để giá trị không theo thứ tự tịnh tiến
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                big[i][j] = (big[i][j] + 1237) % (n * n);
+            }
+        }
+        int ans = s.swimInWater(big);
+        if (ans &lt; 0 || ans &gt;= n * n) {
+            throw new AssertionError("large: ans out of range " + ans);
+        }
+        // bất biến: đáp án luôn &gt;= max(grid[0][0], grid[n-1][n-1])
+        int lb = Math.max(big[0][0], big[n - 1][n - 1]);
+        if (ans &lt; lb) {
+            throw new AssertionError("large: ans " + ans + " &lt; lower bound " + lb);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề yêu cầu trả về cả thời điểm VÀ đường đi (danh sách ô)?</strong> — Hướng suy luận: bạn đã có dist[][] — đi ngược từ (n−1,n−1): tại ô (r,c) có dist d, chọn hàng xóm prev kề sao cho max(dist[prev], grid[r][c]) = d (tức dist[prev] ≤ d; nếu dist[prev] &lt; d thì bắt buộc grid[r][c] = d). Suy nghĩ thêm: tại sao cứ đi theo hàng xóm thỏa điều kiện này sẽ không bao giờ rơi vào ngõ cụt (liên hệ invariant mục I)?</li>
+    <li><strong>Nước không dâng đều mà theo từng "sóng" — mỗi giây chỉ một hàng/cột được nâng lên?</strong> — Hướng: đổi mô hình trọng số từ ô sang biến kiện thời gian; nghĩ tới việc tính trước thời điểm mỗi ô mở và chạy Dijkstra trên trục thời gian. Câu hỏi then chốt: cost của đường giờ còn là max của giá trị ô nữa không?</li>
+    <li><strong>Grid không còn vuông/kề 4 hướng mà là đồ thị tổng quát với trọng số cạnh (thời gian bơi qua cạnh)?</strong> — Hướng: chứng minh ở mục I có dùng gì đặc thù của lưới? Nếu không, Dijkstra classic (cộng trọng số) áp dụng ra sao — và khi nào bài trở lại dạng max?</li>
+    <li><strong>So sánh với binary search + BFS được nhắc ở mục E:</strong> viết đúng 20 dòng, khi nào bạn chọn cách nào trong phỏng vấn? (Gợi ý: trao đổi trade-off Big-O thực hành, code ngắn, và việc trả lời nhiều truy vấn t liên tiếp.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Swim in Rising Water" thuộc pattern gì, và chi phí của một đường đi được định nghĩa ra sao?</div>
+    <div class="fc-back">Dijkstra biến thể (minimax / bottleneck path): chi phí đường = GIÁ TRỊ LỚN NHẤT của các ô trên đường (max), không phải tổng, không phải số bước. Đáp án = min trên mọi đường của cost đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức relax trong Dijkstra-max là gì? Vì sao vẫn đúng?</div>
+    <div class="fc-back">newTime = max(time hiện tại, grid[nr][nc]), chỉ ghi khi newTime &lt; dist[nr][nc]. Vẫn đúng vì max đơn điệu (không giảm khi kéo dài đường) — đóng vai trò "trọng số không âm" trong Dijkstra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">dist[0][0] phải khởi tạo bằng gì, và vì sao không phải 0?</div>
+    <div class="fc-back">dist[0][0] = grid[0][0] — bạn chỉ bắt đầu bơi khi nước chạm độ cao ô xuất phát. Init bằng 0 sẽ cho đáp án sai (vd [[3,0],[1,2]] phải là 3, init 0 sẽ trả 2).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lazy deletion (bỏ bản cũ khi pop) dùng để làm gì trong bài này?</div>
+    <div class="fc-back">Một ô bị push nhiều lần khi dist giảm dần. Check `if (time != dist[r][c]) continue;` loại bản ghi cũ — tránh xử lý/return theo time lỗi thời và tránh relax sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized và cách chứng minh đúng đắn?</div>
+    <div class="fc-back">Time O(n² log n) (mỗi ô settle ≤1 lần × 4 hướng × heap log n²), Space O(n²). Chứng minh: Loop Invariant kiểu Dijkstra — mọi ô settle có dist = time*, ô chưa settle có dist ≥ time*.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với lưới [[0,2],[1,3]], đáp án là bao nhiêu và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — vì chỉ cần xuống ô 1</button>
+    <button type="button" class="quiz-option" data-opt="B">3 — vì phải đợi nước chạm ô cao nhất (3) trên đường đi</button>
+    <button type="button" class="quiz-option" data-opt="C">2 — vì giá trị lớn thứ hai là 2</button>
+    <button type="button" class="quiz-option" data-opt="D">6 — vì tổng các giá trị là 6</button>
+    <div class="quiz-explain">Chi phí đường = max ô trên đường. Mọi đường tới (1,1) đều chứa ô 3 (đích), và tại t=3 toàn bộ lưới ≤3 nên đi được. Tổng (6) hay số bước đều không liên quan — đây là minimax, không phải sum.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong lời giải optimized, khi nào ta return đáp án?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ngay khi push ô đích vào heap lần đầu</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi heap rỗng</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi ô đích bị POP khỏi min-heap với time khớp dist[đích]</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi dist[đích] được ghi lần đầu tiên</button>
+    <div class="quiz-explain">Lần push đầu tới đích chưa chắc là nhỏ nhất — đường tốt hơn có thể cập nhật dist[đích] sau. Theo Loop Invariant, lần đầu ô đích bị lấy ra khỏi heap với time khớp dist nghĩa là time đó đã tối ưu (các ứng viên còn lại trong heap đều ≥ time).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao BFS hàng đợi thường (FIFO) KHÔNG giải được bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">BFS khám phá theo số bước, nhưng cost bài này là max giá trị ô — thứ tự theo bước không đảm bảo xử lý ứng viên time nhỏ nhất trước</button>
+    <button type="button" class="quiz-option" data-opt="B">BFS quá chậm, luôn là O(n⁴)</button>
+    <button type="button" class="quiz-option" data-opt="C">BFS không duyệt được lưới 2 chiều</button>
+    <button type="button" class="quiz-option" data-opt="D">BFS cần đệ quy và dễ tràn stack</button>
+    <div class="quiz-explain">BFS đúng cho số bước (đường ngắn nhất khi trọng số bằng nhau). Ở đây "đường tốt nhất" có thể dài về số bước nhưng đi qua ô thấp — cần xử lý theo time tăng dần, tức min-heap (Dijkstra). BFS vẫn dùng được trong cách brute (kiểm tra điều kiện ≤ t) chứ không dùng được để tìm trực tiếp.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Complexity của lời giải Dijkstra-max với lưới n×n là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n⁴) như brute force</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n⁴ log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n² log n)</button>
+    <div class="quiz-explain">Có n² ô, mỗi ô settle tối đa 1 lần (vì time đơn điệu + lazy deletion), mỗi lần xét 4 hàng xóm, mỗi push/pop heap O(log n²) = O(log n). Tổng: O(n² · 4 · log n) = O(n² log n). Space O(n²).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Lời giải nào ĐÚNG về việc khởi tạo dist[0][0]?</p>
+    <button type="button" class="quiz-option" data-opt="A">dist[0][0] = 0 vì ta bắt đầu ở thời điểm 0</button>
+    <button type="button" class="quiz-option" data-opt="B">dist[0][0] = grid[0][0] vì không thể đứng ở ô xuất phát trước khi nước chạm độ cao của nó</button>
+    <button type="button" class="quiz-option" data-opt="C">dist[0][0] = grid[0][0] − 1 để "chừa" một giây di chuyển</button>
+    <button type="button" class="quiz-option" data-opt="D">Không cần khởi tạo, heap tự xử lý</button>
+    <div class="quiz-explain">Đề đặt t bắt đầu = grid[0][0]. Với [[3,0],[1,2]], init bằng 0 sẽ trả 2 (nó "đứng" free ở ô xuất phát giá trị 3 rồi trả time qua đích) — đáp án thật là 3. Không có "giây di chuyển" vì bơi mất 0 thời gian, nên không cần −1.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

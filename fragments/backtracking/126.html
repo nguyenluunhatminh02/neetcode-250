@@ -1,0 +1,431 @@
+<article class="lesson" id="lesson-126"
+  data-global-index="126"
+  data-topic-slug="backtracking"
+  data-index-in-topic="17"
+  data-difficulty="Hard"
+  data-leetcode="140"
+  data-pattern="Backtracking"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; String; Recursion; HashSet; Word Break I (LC 139)"
+  data-skills="Backtracking; Memoization; String segmentation; Pruning">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/word-break-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">126. Word Break II</h2>
+  <p class="lesson-summary">Liệt kê MỌI cách cắt chuỗi s thành các từ có trong wordDict, ghép bằng dấu cách. Bài nối tiếp Word Break I: cùng cây quyết định nhưng phải gom toàn bộ lời giải — và đó chính là chỗ brute force sụp đổ.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Word Break II</td></tr>
+    <tr><td>LeetCode</td><td>#140</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking + Memoization</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/word-break-ii/">leetcode.com/problems/word-break-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Recursion; HashSet; Word Break I (LC 139)</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; Memoization; String segmentation; Pruning</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String <code>s</code> (1 ≤ |s| ≤ 20) và <code>List&lt;String&gt; wordDict</code> (1 ≤ |wordDict| ≤ 1000, mỗi từ 1–10 ký tự thường, duy nhất). <strong>Output:</strong> <code>List&lt;String&gt;</code> — mọi câu (từ cách nhau bằng một dấu cách) ghép đúng bằng các từ trong dict, không thiếu không thừa ký tự nào của s. Không có cách nào → danh sách rỗng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public List&lt;String&gt; wordBreak(String s, List&lt;String&gt; wordDict) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>s="catsanddog", dict=[cat,cats,and,sand,dog]</td><td>["cats and dog","cat sand dog"]</td></tr>
+      <tr><td>impossible</td><td>s="catsandog", dict=[cat,cats,and,sand,dog]</td><td>[]</td></tr>
+      <tr><td>single</td><td>s="a", dict=[a]</td><td>["a"]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Cho chuỗi <code>s</code> và danh sách từ <code>wordDict</code>, hãy tìm <strong>tất cả</strong> các cách cắt <code>s</strong> thành các đoạn liên tiếp, mỗi đoạn là một từ có trong dict, rồi ghép các đoạn lại bằng dấu cách để thành câu. Mỗi ký tự của s phải được dùng đúng một lần, đúng thứ tự — không được bỏ, không được nhân bản, không được hoán đổi.</p>
+  <ul>
+    <li><strong>Input:</strong> String <code>s</code> (1 ≤ |s| ≤ 20) và <code>List&lt;String&gt; wordDict</code> (1 ≤ m ≤ 1000 từ, mỗi từ 1–10 ký tự, toàn chữ thường a–z, không trùng nhau).</li>
+    <li><strong>Output:</strong> <code>List&lt;String&gt;</code> — mọi câu hợp lệ. Thứ tự trong list không quan trọng. Không có cách nào → list rỗng (không null).</li>
+    <li><strong>Constraints:</strong> |s| ≤ 20 — tưởng ngắn nhưng số cách cắt 2<sup>19</sup> ≈ 5×10<sup>5</sup>, và mỗi cách có thể sinh một câu; output có thể phình lớn nên đề giới hạn n. Dict ≤ 1000 từ → membership nên là HashSet O(1), không phải List O(m).</li>
+    <li><strong>Edge cases:</strong> không cách nào cắt được → []; s bằng đúng một từ trong dict → [s]; nhiều từ chồng nhau ("cat" và "cats") → cả hai nhánh đều phải xét; từ dùng lại nhiều lần trong cùng câu ("a a a" với dict=["a"]); dict có từ không bao giờ xuất hiện trong s (thừa, vô hại).</li>
+    <li><strong>Điều khiến bài khó:</strong> Word Break I chỉ hỏi <em>có hay không</em> — có thể early-return. Bài này phải liệt kê <em>toàn bộ</em> không gian lời giải; early-return bị cấm, mọi nhánh khả thi phải đi hết. Kèm overlapping subproblems: cùng một hậu tố s[i..] được tính đi tính lại từ hàng chục đường đi khác nhau.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "catsanddog", dict = ["cat","cats","and","sand","dog"] → 2 câu: "cat sand dog" và "cats and dog". Cắt ở vị trí 3: "cat" + "sand" + "dog"; cắt ở vị trí 4: "cats" + "and" + "dog".</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Tại mỗi vị trí trong chuỗi, bạn được phép "ăn" bao nhiêu ký tự tiếp theo — và tiêu chí chọn đoạn là gì?</li>
+    <li>Nếu đã biết mọi câu ghép được từ hậu tố s[i..], bạn xây câu bắt đầu từ i như thế nào?</li>
+    <li>Hai đường đi khác nhau có bao giờ "gặp nhau" tại cùng một vị trí i với cùng một bài toán hậu tố không?</li>
+    <li>Vì sao greedy "chọn từ khớp dài nhất tại vị trí hiện tại" có thể bỏ lỡ lời giải hợp lệ?</li>
+    <li>Khi output có thể phình lớn, bạn tối ưu được phần nào — phần sinh lời giải, hay phần tránh tính trùng?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu "liệt kê tất cả cách…" + chuỗi được cắt thành mảnh theo thứ tự + các mảnh trùng nhau (cùng hậu tố xuất hiện nhiều lần) → <strong>Backtracking trên cây quyết định cắt chuỗi</strong>, và vì cùng hậu tố lặp lại → <strong>Memoization theo chỉ số bắt đầu</strong>. Đây là bài kinh điển của pattern "enumerate + share subresults".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa đệ quy theo <em>vị trí bắt đầu</em> i: <code>dfs(i)</code> trả về danh sách mọi câu ghép được từ s[i..]. Khi đó lời giải bài toán gốc chính là <code>dfs(0)</code>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ở vị trí i, thử mọi độ dài đoạn end = i+1..n; nếu s[i..end) nằm trong dict thì nối mỗi câu của <code>dfs(end)</code> đằng sau từ đó. Chú ý trường hợp end = n (đã hết chuỗi): mảng câu đuôi tương ứng là [""] — một câu rỗng làm mảnh ghép "vô hình".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Kết quả của <code>dfs(i)</code> chỉ phụ thuộc i — không phụ thuộc đường đi đã tới i. Dùng <code>Map&lt;Integer, List&lt;String&gt;&gt; memo</code> cache lại: mỗi i tính đúng một lần. Đây chính là cầu nối Backtracking → Memoization (tức top-down DP).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng định nghĩa đề bài — tại đầu chuỗi còn lại, thử mọi đoạn mở đầu có trong dict, ghép đoạn đó vào đường đi hiện tại, rồi đệ quy với phần đuôi; khi hết chuỗi thì ghi lại câu hoàn chỉnh và quay lui.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách dịch trực tiếp "liệt kê mọi cách cắt" — cây quyết định tại mỗi nút là tập các từ khớp tại vị trí hiện tại. Không cần sáng tạo gì thêm, chỉ cần mô tả trung thực bài toán.</p>
+  <p><strong>Các bước:</strong> (1) gọi <code>dfs(remaining="", path=[])</code>; (2) nếu remaining rỗng → nối path bằng dấu cách, thêm vào kết quả; (3) với mỗi i từ 1 đến |remaining|, lấy prefix = remaining[0..i); (4) nếu prefix ∈ dict → path.add(prefix), dfs(remaining[i..]), path.remove(last) (backtrack); (5) trả về toàn bộ kết quả.</p>
+  <pre class="pseudo"><code>BRUTE(s, dict):
+  result = []
+  dfs(s, [])
+  return result
+
+dfs(remaining, path):
+  if remaining == "":
+    result.add(join(path, " "))
+    return
+  for i = 1 .. |remaining|:
+    prefix = remaining[0..i)
+    if prefix in dict:
+      path.add(prefix)
+      dfs(remaining[i..], path)
+      path.removeLast()          // backtrack — mở lại lựa chọn</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    List&lt;String&gt; result;
+    List&lt;String&gt; dict;
+
+    public List&lt;String&gt; wordBreak(String s, List&lt;String&gt; wordDict) {
+        result = new ArrayList&lt;&gt;();
+        dict = wordDict;
+        dfs(s, new ArrayList&lt;&gt;());
+        return result;
+    }
+
+    // remaining: phần chuỗi chưa cắt; path: các từ đã chọn trên đường đi hiện tại
+    private void dfs(String remaining, List&lt;String&gt; path) {
+        if (remaining.isEmpty()) {
+            // đã cắt hết chuỗi — ghép path thành câu và lưu
+            result.add(String.join(" ", path));
+            return;
+        }
+        for (int i = 1; i &lt;= remaining.length(); i++) {
+            String prefix = remaining.substring(0, i);
+            if (dict.contains(prefix)) {
+                path.add(prefix);
+                dfs(remaining.substring(i), path);
+                path.remove(path.size() - 1); // backtrack: hủy lựa chọn này
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "catsanddog", dict = [cat, cats, and, sand, dog]: dfs("catsanddog", []) → thử "c","ca","cat" ✓ → path=[cat], dfs("sanddog") → "s".."sand" ✓ → path=[cat,sand], dfs("dog") → "d","do","dog" ✓ → path=[cat,sand,dog], dfs("") → ghi <strong>"cat sand dog"</strong>; backtrack hết về gốc → "cats" ✓ → dfs("anddog") → "and" ✓ → dfs("dog") → ghi <strong>"cats and dog"</strong>. Hết nhánh → 2 câu.</p>
+  <p><strong>Time Complexity:</strong> O(2<sup>n−1</sup> · n · m) — số cách cắt chuỗi độ dài n là 2<sup>n−1</sup> (mỗi ranh giới giữa 2 ký tự cắt hoặc không), mỗi node duyệt tối đa n đoạn mở đầu và tra <code>List.contains</code> O(m). Với n = 20: 2<sup>19</sup> ≈ 5×10<sup>5</sup> node, mỗi node substring O(n) và contains O(m=1000) → thực thi chậm, và worst-case dict toàn từ 1 ký tự làm cây phình tối đa.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho recursion stack (depth ≤ n) + O(n) cho path + O(output) cho danh sách câu (bắt buộc phải trả về).</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ tin — code gần như dịch nguyên đề bài, chứng minh đúng theo định nghĩa. <strong>Nhược điểm:</strong> (1) tính trùng khủng khiếp — cùng hậu tố s[i..] được cắt lại từ mọi đường đi dẫn tới i; (2) dùng List.contains O(m) thay vì HashSet O(1); (3) không early-prune nhánh vô vọng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải substring hay vòng lặp — mà là <em>số lời gọi trùng lặp</em>. Xét s = "aaaaaaaa…" với dict = ["a","aa","aaa"]: vị trí i = 5 có thể được gọi từ rất nhiều đường đi khác nhau (0→1→2→3→4→5, 0→2→5, 0→3→5, …). Mỗi lần gọi lại chạy y hệt vòng for end, lại substring, lại contains — cho CÙNG một danh sách câu đuôi.</p>
+  <p><strong>Phép tính lặp lại:</strong> kết quả của dfs(i) chỉ phụ thuộc i (và dict) — <strong>hoàn toàn không phụ thuộc</strong> đường đi đã đi tới i. Đây chính là định nghĩa overlapping subproblems. Trong Word Break I (LC 139) bạn đã thấy hiện tượng này với boolean dp[i]; ở bài này giá trị là <code>List&lt;String&gt;</code> thay vì true/false.</p>
+  <p><strong>Cách lưu trung gian:</strong> thêm <code>Map&lt;Integer, List&lt;String&gt;&gt; memo</code> — trước khi tính dfs(i) kiểm tra memo; sau khi tính thì ghi vào. Mỗi i chỉ tính đúng 1 lần. Tổng số lần thử đoạn: n vị trí × tối đa n đoạn = O(n²) thay vì 2<sup>n</sup>.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li><strong>Nhận ra bất biến vị trí:</strong> mọi lời gọi dfs(remaining) với remaining = s[i..] đều sinh cùng một kết quả. Đổi tham số từ chuỗi còn lại sang chỉ số bắt đầu i — trạng thái gọn hơn, key cache được.</li>
+    <li><strong>Cache kết quả theo i:</strong> memo[i] = mọi câu ghép được từ s[i..]. Lần đầu tính dfs(i) xong, mọi lời gọi sau trả về tham chiếu đã lưu — O(1).</li>
+    <li><strong>Khử trùng bằng HashSet:</strong> dict.contains trên List là O(m); copy sang HashSet một lần ở đầu → O(1) mỗi tra cứu, đặc biệt quan trọng vì m ≤ 1000 và ta gọi contains O(n²) lần.</li>
+    <li><strong>Điều hòa ghép câu:</strong> khi nối từ w với mọi câu đuôi tail ∈ dfs(end), câu mới = w (nếu tail rỗng) hoặc w + " " + tail. Sentinel [""] ở cuối chuỗi làm mảng câu đuôi luôn phi-rỗng khi đường đi hợp lệ — tránh nhánh if/else đặc biệt ở lá.</li>
+    <li><strong>Invariant của memo:</strong> sau khi dfs(i) trả về, memo[i] chứa đúng tập câu của s[i..]; mọi i đã ghi memo không bao giờ bị tính lại hay sửa đổi (list trả về cho caller chỉ được <em>đọc</em> khi nối câu).</li>
+  </ol>
+  <p><strong>Tại sao không greedy?</strong> "chọn từ khớp dài nhất tại vị trí hiện tại" có thể nuốt mất lời giải: s = "ab", dict = ["a","ab","b"] — chọn "ab" tại 0 thì xong; nhưng với s = "aaaa", dict = ["aa","a"], chọn "aa" hai lần OK, trong khi s = "aab" dict=["aa","a","ab"]… bài toán cần <em>mọi</em> cách, greedy chỉ giữ 1 nhánh — sai ngay cả với bài "có hay không" khi các từ chồng nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS liệt kê cách cắt theo vị trí bắt đầu i, kết hợp <strong>memoization</strong> — cache tập câu của mọi hậu tố s[i..] trong HashMap để mỗi vị trí chỉ tính một lần.</p>
+  <p><strong>Key Observation:</strong> dfs(i) độc lập với đường đi: mọi câu của s[i..] không phụ thuộc s[0..i) đã cắt thế nào. Nhờ đó trạng thái tối thiểu chỉ gồm chỉ số i — vừa đủ làm key memo, vừa đủ để đệ quy tiến về n.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, dictSet):
+  memo = Map&lt;int, List&lt;string&gt;&gt;
+  return DFS(0)
+
+DFS(start):
+  if start in memo: return memo[start]
+  sentences = []
+  if start == n:
+    sentences = [""]              // sentinel: câu đuôi rỗng = đã hết chuỗi
+    memo[start] = sentences
+    return sentences
+  for end = start+1 .. n:
+    word = s[start..end)
+    if word in dictSet:
+      for tail in DFS(end):
+        sentences.add( word if tail=="" else word + " " + tail )
+  memo[start] = sentences
+  return sentences</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;String&gt; wordBreak(String s, List&lt;String&gt; wordDict) {
+        Set&lt;String&gt; dict = new HashSet&lt;&gt;(wordDict); // membership O(1)
+        Map&lt;Integer, List&lt;String&gt;&gt; memo = new HashMap&lt;&gt;();
+        return dfs(s, 0, dict, memo);
+    }
+
+    // Trả về mọi câu ghép được từ s[start..]; cache theo start.
+    private List&lt;String&gt; dfs(String s, int start, Set&lt;String&gt; dict,
+                              Map&lt;Integer, List&lt;String&gt;&gt; memo) {
+        if (memo.containsKey(start)) {
+            return memo.get(start); // đã tính rồi — dùng lại, không cắt lại
+        }
+        List&lt;String&gt; sentences = new ArrayList&lt;&gt;();
+        if (start == s.length()) {
+            // Sentinel: câu đuôi rỗng nghĩa là "đã consumed hết chuỗi"
+            sentences.add("");
+            memo.put(start, sentences);
+            return sentences;
+        }
+        for (int end = start + 1; end &lt;= s.length(); end++) {
+            String word = s.substring(start, end);
+            if (dict.contains(word)) {
+                // Lấy mọi câu của hậu tố end, nối word lên đầu mỗi câu
+                List&lt;String&gt; tails = dfs(s, end, dict, memo);
+                for (String tail : tails) {
+                    sentences.add(tail.isEmpty() ? word : word + " " + tail);
+                }
+            }
+        }
+        memo.put(start, sentences); // kể cả khi rỗng — cũng là kết quả đúng
+        return sentences;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "catsanddog" (n=10, indices 0..9), dict = {cat,cats,and,sand,dog}: dfs(0) → end=3 "cat" ✓ → dfs(3): end=7 "sand" ✓ → dfs(7): end=10 "dog" ✓ → dfs(10)=[""] → sentences(7)=["dog"]; back ở 3: end=8..10 đều ∉ dict. → memo[3]=["sand dog"]. Back ở 0: end=4 "cats" ✓ → dfs(4): end=7 "and" ✓ → dfs(7) đã memo=["dog"] → "and dog" → memo[4]=["and dog"]. dfs(0) gom: end=3→"cat sand dog", end=4→"cats and dog" ⇒ 2 câu ✓. Mọi vị trí 3,4,7,10 chỉ tính đúng 1 lần.</p>
+  <p><strong>Edge cases:</strong> không cách nào → mọi dfs(i) trả [] dần, dfs(0)=[] (list rỗng, không null); s bằng đúng một từ → dfs(0): end=n khớp dict → dfs(n)=[""] → [s]; dict có từ dài hơn s → vòng end không bao giờ khớp (substring ngắn hơn word) → vô hại; nhiều từ cùng prefix ("a","aa") → cả hai end được thử, memo ngăn tính lại phần đuôi trùng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Cây quyết định cho s = "catsanddog" — mỗi nhánh là một từ khớp tại vị trí hiện tại; (*) đánh dấu node đã có trong memo (tính lại chỉ trả về tham chiếu):</p>
+  <table class="dryrun-table">
+    <tr><th>Vị trí start</th><th>Các end khớp dict</th><th>Từ</th><th>memo[start] (sau khi tính)</th><th>Ghi chú</th></tr>
+    <tr><td>10 (n)</td><td>—</td><td>—</td><td>[""]</td><td>sentinel lá</td></tr>
+    <tr><td>7</td><td>10</td><td>dog</td><td>["dog"]</td><td>gọi dfs(10)</td></tr>
+    <tr><td>3</td><td>7</td><td>sand</td><td>["sand dog"]</td><td>gọi dfs(7) — có memo</td></tr>
+    <tr><td>4</td><td>7</td><td>and</td><td>["and dog"]</td><td>gọi dfs(7) — <strong>trả memo, không cắt lại</strong></td></tr>
+    <tr><td>0</td><td>3, 4</td><td>cat, cats</td><td>["cat sand dog", "cats and dog"]</td><td>gom 2 nhánh</td></tr>
+  </table>
+  <div class="viz" data-viz="array" data-values="c,a,t,s,a,n,d,d,o,g" data-cursors="start:0;end:3" data-highlight="0,1,2" data-caption="dfs(0): thử end=3 — đoạn 'cat' khớp dict → đệ quy dfs(3)"></div>
+  <div class="viz" data-viz="array" data-values="c,a,t,s,a,n,d,d,o,g" data-cursors="start:0;end:4" data-highlight="0,1,2,3" data-caption="dfs(0): thử end=4 — đoạn 'cats' khớp dict → đệ quy dfs(4); hai nhánh chung hậu tố từ vị trí 7"></div>
+  <p><strong>Ý nghĩa memo:</strong> nhánh "cat" (đi tới 3) và nhánh "cats" (đi tới 4) đều cần tập câu của s[7..] = "dog". Không memo thì bạn cắt "dog" hai lần; với memo, lần thứ hai chỉ là <code>memo.get(7)</code> O(1). Với chuỗi dài hơn, hàng chục nhánh cùng dùng chung vài node hậu tố — chênh lệch exponential vs đa thức.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n² · L + total_output_length) — có n vị trí start, mỗi vị trí thử tối đa n đoạn; mỗi lần cắt tạo substring độ dài ≤ L (L = max word length trong dict, ≤ 10 theo constraints) nên tổng chi phí substring trên tất cả start là O(n² · L). Mỗi đoạn tra HashSet O(L) để hash. Phần nhân với output: mỗi câu độ dài O(n) được tạo đúng một lần khi nối — không thể tốt hơn vì phải xuất toàn bộ output.</li>
+    <li><strong>Time (brute):</strong> O(2<sup>n−1</sup> · n · m) — 2<sup>n−1</sup> cách cắt, mỗi node O(n) đoạn × O(m) List.contains. Với n=20, m=1000: ~5×10<sup>8</sup> phép tra — chậm.</li>
+    <li><strong>Space (optimized):</strong> O(n · K + n) cho memo (tổng kích thước mọi List đã cache, K = số câu trung gian) + O(n) recursion stack + O(output). Auxiliary thực sự cho bookkeeping: stack O(n) + HashMap O(n) key.</li>
+    <li><strong>Best case:</strong> không cách nào cắt → các dfs(i) trả [] nhanh, nhưng vẫn duyệt O(n²) đoạn; <strong>Worst case:</strong> dict toàn từ 1 ký tự, output phình Catalan-like — time bị output chi phối.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (liệt kê thuần)</th><th>Optimized (backtracking + memo)</th></tr>
+    <tr><td>Time</td><td>O(2<sup>n−1</sup> · n · m)</td><td>O(n² · L + total_output_length)</td></tr>
+    <tr><td>Space (aux)</td><td>O(n) stack + O(output)</td><td>O(n) stack + O(n) keys memo + O(cached sentences)</td></tr>
+    <tr><td>Membership</td><td>List.contains O(m)</td><td>HashSet O(1)</td></tr>
+    <tr><td>Tính trùng hậu tố</td><td>Có — exponential</td><td>Không — mỗi start 1 lần</td></tr>
+    <tr><td>Thích hợp n=20, m=1000</td><td>Chậm / TLE</td><td>Chạy được (output vừa phải)</td></tr>
+  </table>
+  <p>Cải tiến cốt lõi: nhận ra <em>bất biến vị trí</em> → đổi state thành chỉ số i → memoize → từ exponential xuống đa thức (ngoài phần output bắt buộc). HashSet khử hệ số m.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp:</strong> <em>Structural induction trên chỉ số start</em> (từ n ngược về 0), kết hợp với <em>Optimal Substructure</em> — lời giải của dfs(start) được lắp từ các lời giải của dfs(end) với end &gt; start.</p>
+  <p><strong>Định nghĩa:</strong> S(start) = tập mọi câu ghép được từ đúng chuỗi s[start..n). Cần chứng minh dfs(start) trả về S(start) cho mọi start, và memo không làm sai.</p>
+  <ul>
+    <li><strong>Cơ sở (start = n):</strong> chuỗi rỗng chỉ có đúng một cách "ghép" — không từ nào, câu kết quả là chuỗi rỗng sentinel [""]. dfs(n) trả [""] = S(n) đúng (định nghĩa: một cách ghép duy nhất của chuỗi rỗng).</li>
+    <li><strong>Giả định quy ước:</strong> giả sử với mọi end &gt; start, dfs(end) đã trả đúng S(end) (được gọi hoặc là cơ sở, hoặc đã nằm trong memo với giá trị đúng từ lần tính trước).</li>
+    <li><strong>Bước quy ước:</strong> mọi câu c ∈ S(start) có dạng: từ đầu tiên w = s[start..end) ∈ dict, nối với câu c' ∈ S(end) (theo định nghĩa cắt chuỗi — mảnh đầu kết thúc đúng tại ranh giới end). Vòng for duyệt <strong>mọi</strong> end với word ∈ dict nên bắt được mọi w có thể; giả định quy ước cho mọi tail ∈ dfs(end) = S(end); phép nối word + " " + tail (hoặc word khi tail rỗng) sinh đúng mọi c. Ngược lại, mọi câu sinh ra bởi vòng for đều có dạng trên ⇒ thuộc S(start). Tập sinh = S(start) ⇒ dfs(start) đúng.</li>
+    <li><strong>Đúng của memo:</strong> lần đầu dfs(start) tính xong, memo[start] được gán đúng S(start) (theo trên). Mọi lời gọi sau trả về đúng giá trị này mà không sửa list (caller chỉ đọc khi nối câu — không mutate list đã cache). Key trùng chỉ xảy ra khi cùng start ⇒ cùng S(start) — cache hit không bao giờ ghi đè giá trị sai.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> dfs(0) trả về đúng S(0) = mọi câu hợp lệ của s, list rỗng khi không tồn tại cách cắt. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên backtrack:</strong> <code>path.add(prefix)</code> mà không <code>path.remove</code> sau khi đệ quy → các nhánh sau kế thừa đường đi của nhánh trước, sinh câu trộn lẫn (vd "cat cats and dog"). Backtracking bắt buộc undo đúng phần tử vừa thêm.</li>
+    <li><strong>Trả về list memo rồi mutate:</strong> caller nối câu bằng cách <code>sentences.add(...)</code> lên chính list lấy từ memo → làm bẩn cache cho mọi lời gọi sau. Chỉ <em>đọc</em> list memo; kết quả gom vào list mới rồi ghi memo một lần ở cuối.</li>
+    <li><strong>Sai sentinel cuối chuỗi:</strong> khi start = n không push [""] mà push [] → vòng <code>for tail</code> không chạy, câu cuối không bao giờ được ghi; hoặc push null → NPE. Sentinel [""] + <code>tail.isEmpty() ? word : word+" "+tail</code> xử lý gọn cả lá lẫn nhánh.</li>
+    <li><strong>Dùng List.contains:</strong> dict là ArrayList → mỗi tra O(m=1000); O(n²) tra × 1000 = chậm rõ rệt. Copy sang <code>HashSet</code> một lần ở đầu.</li>
+    <li><strong>Greedy "chọn từ dài nhất":</strong> cắt mất nhánh ngắn hơn nhưng hợp lệ (s="ab", dict=["a","ab","b"]… hoặc các trường hợp prefix chồng nhau) — bài này phải liệt kê <em>mọi</em> cách, một nhánh là chưa đủ.</li>
+    <li><strong>Trả về null khi không có lời giải:</strong> không đụng tới result → trả null; caller (và LeetCode) mong một list rỗng. Khởi tạo <code>new ArrayList&lt;&gt;()</code> và luôn trả nó.</li>
+    <li><strong>Off-by-one trong substring:</strong> <code>substring(start, end)</code> là nửa-open [start, end) — quên <code>end &lt;= s.length()</code> thì bỏ lọt từ cuối; <code>end &lt; s.length()</code> thì không bao giờ ăn hết chuỗi.</li>
+    <li><strong>Key memo sai:</strong> cache theo chuỗi còn lại nhưng string concat đắt; hoặc cache theo path đã đi (quá chi tiết, almost không hit). Key đúng là <strong>chỉ số start</strong> — tối thiểu và đầy đủ.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>s="catsanddog", dict=[cat,cats,and,sand,dog]</td><td>["cats and dog","cat sand dog"]</td><td>2 cách, prefix chồng nhau</td></tr>
+    <tr><td>Impossible</td><td>s="catsandog", cùng dict</td><td>[]</td><td>không có cách — trả list rỗng</td></tr>
+    <tr><td>Single</td><td>s="a", dict=[a]</td><td>["a"]</td><td>n=1, một từ bằng cả s</td></tr>
+    <tr><td>Two words</td><td>s="ab", dict=[a,b]</td><td>["a b"]</td><td>cắt duy nhất tại ranh giới 1</td></tr>
+    <tr><td>LC example 3</td><td>s="pineapplepenapple", dict=[apple,pen,applepen,pine,pineapple]</td><td>["pine apple pen apple","pine applepen apple","pineapple pen apple"]</td><td>3 cách, từ "pineapple" chồng "pine"+"apple"</td></tr>
+    <tr><td>Overlapping many</td><td>s="aaaaaaa", dict=[a,aa,aaa]</td><td>44 câu</td><td>memo chặn tính trùng — brute vẫn đúng nhưng chậm hơn</td></tr>
+    <tr><td>Boundary</td><td>|s|=20 toàn "a", dict=[a..10×a]</td><td>nhiều câu</td><td>n lớn nhất theo constraints</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness được ghép ngay sau class-đầu-tiên Solution (đã có import java.util.*) — không thêm import ở đây.
+class Harness {
+    public void check(List&lt;String&gt; got, List&lt;String&gt; want, String name) {
+        List&lt;String&gt; a = new ArrayList&lt;&gt;(got);
+        List&lt;String&gt; b = new ArrayList&lt;&gt;(want);
+        Collections.sort(a); // thứ tự không quan trọng
+        Collections.sort(b);
+        if (!a.equals(b)) {
+            throw new AssertionError(name + ": got " + a + " want " + b);
+        }
+    }
+
+    public static void main(String[] args) {
+        Harness h = new Harness();
+        Solution s = new Solution();
+        h.check(s.wordBreak("catsanddog", Arrays.asList("cat","cats","and","sand","dog")),
+              Arrays.asList("cats and dog","cat sand dog"), "classic");
+        h.check(s.wordBreak("catsandog", Arrays.asList("cat","cats","and","sand","dog")),
+              Collections.emptyList(), "impossible");
+        h.check(s.wordBreak("a", Arrays.asList("a")),
+              Arrays.asList("a"), "single");
+        h.check(s.wordBreak("ab", Arrays.asList("a","b")),
+              Arrays.asList("a b"), "two");
+        h.check(s.wordBreak("pineapplepenapple",
+                      Arrays.asList("apple","pen","applepen","pine","pineapple")),
+              Arrays.asList("pine apple pen apple","pine applepen apple","pineapple pen apple"),
+              "lc-example");
+        // overlapping: 44 cách cắt "aaaaaaa" bằng [a,aa,aaa]
+        List&lt;String&gt; many = s.wordBreak("aaaaaaa", Arrays.asList("a","aa","aaa"));
+        if (many.size() != 44) {
+            throw new AssertionError("overlap count: got " + many.size() + " want 44");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Chỉ cần ĐẾM số cách</strong> (không liệt kê) — Word Break Count. Hướng: thay List&lt;String&gt; trong memo bằng int; cùng tree nhưng cộng dồn thay vì nối chuỗi — output-length biến mất khỏi complexity.</li>
+    <li><strong>Cách cắt với SỐ TỪ ÍT NHẤT</strong> — Hướng: DFS + theo dõi độ sâu, hoặc BFS theo tầng (mỗi tầng +1 từ) để lời đầu tiên tới đích là tối ưu; so sánh với việc gom hết rồi min().</li>
+    <li><strong>In ra mỗi cách dưới dạng dãy chỉ số cắt</strong> thay vì câu — memo trả về List&lt;List&lt;Integer&gt;&gt;; bạn có còn cần sentinel [""] không, hay đổi cách lưu lá?</li>
+    <li><strong>wordDict rất lớn (10<sup>5</sup> từ) hoặc có nhiều query cho cùng dict** — xây Trie một lần, duyệt Trie trên chuỗi thay vì thử mọi end: O(n) tra cứu mỗi start thay vì O(n) substring+hash; cache Trie tách riêng khỏi memo kết quả.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa trạng thái dfs(i) trong Word Break II là gì?</div>
+    <div class="fc-back">dfs(i) trả về List&lt;String&gt; — mọi câu ghép được từ đúng hậu tố s[i..]. Bài gốc = dfs(0). Trạng thái chỉ gồm chỉ số i, không gồm đường đi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao memo key là chỉ số start mà không phải chuỗi còn lại?</div>
+    <div class="fc-back">Cùng start ⇒ cùng hậu tố ⇒ cùng kết quả. Key int O(1) hash; key String phải concat O(n) mỗi lần tra. Bất biến vị trí đảm bảo 2 key này tương đương.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Sentinel [""] ở start = n dùng để làm gì?</div>
+    <div class="fc-back">Đại diện "đã hết chuỗi, câu đuôi rỗng" — để vòng nối câu luôn chạy (word hoặc word+" "+tail) và tránh code if/else đặc biệt ở lá cây.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized so với brute?</div>
+    <div class="fc-back">Brute O(2<sup>n−1</sup>·n·m); optimized O(n² + output_length) với HashSet O(1). Memo loại exponential, phần output là bất biến dưới (phải xuất hết).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi "mutate list từ memo" xảy ra như thế nào?</div>
+    <div class="fc-back">Lấy List từ memo rồi add câu mới lên chính nó → cache bị bẩn cho mọi lời gọi sau. Đúng: đọc list memo, gom vào ArrayList mới, ghi memo một lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. dfs(i) trong lời giải memoized cần trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">boolean — i có cắt được hay không</button>
+    <button type="button" class="quiz-option" data-opt="B">List&lt;String&gt; — mọi câu ghép được từ s[i..]</button>
+    <button type="button" class="quiz-option" data-opt="C">String — một câu bất kỳ từ s[i..]</button>
+    <button type="button" class="quiz-option" data-opt="D">int — số cách cắt s[i..]</button>
+    <div class="quiz-explain">Bài liệt kê toàn bộ lời giải, không chỉ boolean (LC 139) hay đếm (một biến thể khác) hay một câu (greedy). Output là tập câu của hậu tố.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">2. Với s = "catsanddog", sau khi dfs(7) chạy xong, giá trị memo[7] là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[] — không có câu nào</button>
+    <button type="button" class="quiz-option" data-opt="B">["dog"] — nhưng chưa cache</button>
+    <button type="button" class="quiz-option" data-opt="C">["cats and dog"]</button>
+    <button type="button" class="quiz-option" data-opt="D">["dog"] và đã lưu vào memo</button>
+    <div class="quiz-explain">Từ vị trí 7 chỉ còn "dog" ∈ dict → một câu; dfs ghi memo[7] = ["dog"] trước khi trả về. Nhánh "and" (từ 4) và "sand" (từ 3) đều đọc lại đúng list này.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về sentinel khi start = n?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trả [""] để câu đuôi rỗng, phép nối vẫn ghi được từ cuối</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả null để đánh dấu không còn lời giải</button>
+    <button type="button" class="quiz-option" data-opt="C">Không cần nhánh start = n vì vòng end tự xử lý</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả [" "] (một dấu cách) cho dễ nối</button>
+    <div class="quiz-explain">tail.isEmpty() ? word : word+" "+tail — với tail="" sinh đúng từ cuối không kèm dấu cách. Null gây NPE; bỏ nhánh start=n thì không bao giờ "đóng" được câu khi end=n.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">4. Vì sao dùng HashSet thay vì List cho wordDict?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để khử trùng các từ giống nhau trong dict</button>
+    <button type="button" class="quiz-option" data-opt="B">Để giữ thứ tự các từ theo đề bài</button>
+    <button type="button" class="quiz-option" data-opt="C">Membership O(1) thay vì O(m) — quan trọng vì gọi O(n²) lần</button>
+    <button type="button" class="quiz-option" data-opt="D">Để duyệt dict nhanh hơn trong vòng for</button>
+    <div class="quiz-explain">Vòng for duyệt end trên chuỗi, không duyệt dict — nên công dụng chính là tra contains. m ≤ 1000, mỗi lần O(m) với List là hệ số không nhỏ. (A cũng đúng phụ nhưng không phải lý do chính ở đây; đề bài đã đảm bảo dict không trùng.)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity của optimized (không tính output) khi n = |s|?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(2<sup>n</sup>)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n · m)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n³)</button>
+    <div class="quiz-explain">n vị trí start, mỗi start thử ≤ n đoạn, substring O(n) bị chi phối bởi O(1) hash (substring thực tế vẫn O(k) copy — tổng các lần copy trên mỗi start là O(n²) worst). Không còn 2^n vì memo.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

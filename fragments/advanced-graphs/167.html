@@ -1,0 +1,621 @@
+<article class="lesson" id="lesson-167"
+  data-global-index="167"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="4"
+  data-difficulty="Medium"
+  data-leetcode="1584"
+  data-pattern="Minimum Spanning Tree (Prim's)"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Graph cơ bản; PriorityQueue (Heap)"
+  data-skills="Prim's Algorithm; Min-heap; Union Find (Kruskal); Manhattan distance; Greedy MST">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Minimum Spanning Tree (Prim's)</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">167. Min Cost to Connect All Points</h2>
+  <p class="lesson-summary">Cho n điểm phẳng, chi phí nối hai điểm là khoảng cách Manhattan; hãy tìm tổng chi phí nhỏ nhất để nối tất cả điểm thành một mạng liên thông.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Min Cost to Connect All Points</td></tr>
+    <tr><td>LeetCode</td><td>#1584</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Minimum Spanning Tree — Prim's Algorithm (Heap)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/min-cost-to-connect-all-points/">leetcode.com/problems/min-cost-to-connect-all-points</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Graph cơ bản; PriorityQueue (Heap)</td></tr>
+    <tr><td>Skills learned</td><td>Prim's Algorithm; Min-heap; Union Find (Kruskal); Manhattan distance; Greedy MST</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> cho mảng <code>points</code> gồm n điểm tọa độ nguyên 2D, chi phí nối hai điểm = khoảng cách Manhattan <code>|x1−x2| + |y1−y2|</code>. Tính tổng chi phí nhỏ nhất để nối tất cả n điểm thành một mạng liên thông (không tạo vòng, đúng n−1 đoạn nối).</p>
+    <p><strong>Input:</strong> <code>int[][] points</code> — n điểm, 1 ≤ n ≤ 1000, −10⁶ ≤ x, y ≤ 10⁶.<br>
+    <strong>Output:</strong> <code>int</code> — tổng chi phí MST nhỏ nhất (0 khi n = 1).</p>
+    <p><strong>Constraints:</strong> chi phí mỗi đoạn ≤ 2·10⁶; tổng MST ≤ 999 · 2·10⁶ ≈ 2·10⁹ &lt; Integer.MAX_VALUE (2 147 483 647) — <code>int</code> vừa khít, không tràn.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây — gợi ý: Prim + PriorityQueue
+class Solution {
+    public int minCostConnectPoints(int[][] points) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[0,0],[2,2],[3,10],[5,2],[7,0],[8,2],[5,5]]</td><td>23</td></tr>
+      <tr><td>normal</td><td>[[3,12],[-2,5],[-4,1]]</td><td>18</td></tr>
+      <tr><td>4 điểm</td><td>[[0,0],[2,2],[3,10],[5,2]]</td><td>16</td></tr>
+      <tr><td>single</td><td>[[5,-3]]</td><td>0</td></tr>
+      <tr><td>duplicates</td><td>[[1,1],[1,1],[1,1]]</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có n điểm trên mặt phẳng, mỗi cặp điểm có thể nối với nhau bằng một "dây" có chi phí bằng <strong>khoảng cách Manhattan</strong> (tổng khoảng cách theo trục x và trục y). Hãy chọn một tập dây sao cho:</p>
+  <ul>
+    <li><strong>Mọi điểm đều được kết nối</strong> với nhau (đi từ điểm nào tới điểm nào cũng được, đi qua các đoạn nối trung gian).</li>
+    <li><strong>Tổng chi phí các đoạn nối nhỏ nhất có thể.</strong></li>
+    <li>Kết quả tối ưu luôn dùng đúng <strong>n − 1 đoạn</strong> — nối n điểm mà không tạo vòng, đó chính là một cây bao trùm (spanning tree); cây có tổng trọng số nhỏ nhất gọi là <strong>Minimum Spanning Tree (MST)</strong>.</li>
+  </ul>
+  <ul>
+    <li><strong>Input:</strong> mảng 2D <code>points</code>, mỗi phần tử <code>[x, y]</code>; n từ 1 đến 1000, tọa độ trong [−10⁶, 10⁶].</li>
+    <li><strong>Output:</strong> một số nguyên — tổng chi phí MST.</li>
+    <li><strong>Constraints:</strong> n ≤ 1000 → đồ thị đầy đủ có khoảng 500 000 cạnh; bài chấp nhận lời giải O(n² log n).</li>
+    <li><strong>Edge cases:</strong> n = 1 → không cần nối gì → 0; hai điểm trùng tọa độ → chi phí nối = 0; toàn bộ điểm trùng nhau → 0; n = 2 → đúng một đoạn nối.</li>
+    <li><strong>Điều khiến bài khó:</strong> có tới C(n, 2) ≈ 5·10⁵ cặp điểm — chọn "cách nối nào đó" trong số tập hợp các cây con là bài toán tổ hợp; cái khó là nhận ra mình KHÔNG phải thử mọi cách nối, mà có một cấu trúc tối ưu (MST) và một thuật toán greedy chứng minh được là đúng (Prim / Kruskal).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> 3 điểm A(0,0), B(2,2), C(3,10). Ba chi phí: AB = |0−2|+|0−2| = 4, BC = |2−3|+|2−10| = 9, AC = |0−3|+|0−10| = 13. Chọn 2 trong 3 đoạn: AB+BC = 13, AB+AC = 17, BC+AC = 22 → tối ưu là <strong>13</strong> (đường A→B→C). Chú ý: cả ba tập trên đều là cây bao trùm hợp lệ (đủ 2 đoạn, không vòng) — AB+AC = 17 thua không phải vì tạo vòng, mà vì nó chọn nhầm đoạn AC đắt (13) trong khi có đoạn BC rẻ hơn (9); đó chính là bài học của greedy: mỗi bước phải chọn cạnh rẻ nhất đang cắt ngang cây.</p>
+  <p><strong>Ví dụ lớn hơn (đề bài):</strong> [[0,0],[2,2],[3,10],[5,2],[7,0],[8,2],[5,5]] → kết quả <strong>23</strong> (chúng ta sẽ dry run từng bước ở mục Optimized).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với n điểm, có bao nhiêu cặp điểm có thể nối với nhau?</strong> — nhớ công thức chọn 2 từ n phần tử; n = 1000 thì con số đó lớn cỡ nào, và điều đó nói gì về việc "liệt kê từng cặp để xử lý"?</li>
+    <li><strong>Nối n điểm cần đúng bao nhiêu đoạn dây để vừa liên thông vừa không tạo vòng?</strong> — thử với 3 điểm, 4 điểm: lúc nào thừa đoạn, lúc nào thiếu đoạn?</li>
+    <li><strong>Trong ví dụ 3 điểm nêu trên, vì sao chọn AB + BC (tổng 13) thay vì AC + BC (tổng 22), dù AC "đi thẳng" đến C?</strong> — đoạn nào nên được ưu tiên trước: đoạn ngắn hay đoạn dài?</li>
+    <li><strong>Đồ thị này "đầy đủ" (mọi cặp đều có cạnh) — bạn có cần dựng và lưu toàn bộ 500 000 cạnh trước không, hay có thể tính chi phí nối "on the fly"?</strong></li>
+    <li><strong>Nếu đang có một cây con đã nối được k điểm, để kéo điểm thứ k+1 vào cây thì bạn cần biết điều gì?</strong> — điểm đó nối vào đâu cho rẻ nhất, và làm sao biết điều đó nhanh?</li>
+    <li><strong>Đề bài là bài toán tối ưu — bằng chứng nào khiến bạn tin một cách làm greedy (luôn chọn cái rẻ nhất tại từng bước) là đúng chứ không phải chỉ "có vẻ đúng"?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "nối tất cả với chi phí tổng nhỏ nhất" / "connect all points with minimum cost" → bài <strong>Minimum Spanning Tree</strong>. Khi đồ thịdense (n ≤ 1000, mọi cặp đều có cạnh với chi phí Manhattan), Prim với min-heap là lựa chọn mặc định. Dấu hiệu phụ: chi phí nối được tính trực tiếp từ tọa độ → không cần adjacency list trước, có thể sinh cạnh khi mở rộng cây.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Cố gắng hình dung: bạn có một cây con (mạng đã nối được vài điểm). Khi muốn kéo thêm một điểm ngoài vào cây, bạn chỉ cần biết — với từng điểm ngoài, đoạn nối nào từ nó vào trong cây là rẻ nhất. Bạn sẽ so sánh những "ứng viên rẻ nhất" đó bằng cấu trúc dữ liệu nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khai thác tính chất của khoảng cách Manhattan: chi phí giữa hai điểm tính bằng |x₁−x₂| + |y₁−y₂| — O(1) khi biết tọa độ hai đầu. Vì vậy bạn không cần dựng trước bảng 500 000 cạnh; cứ mỗi lần lấy một điểm vào cây, mới tính chi phí từ nó tới các điểm chưa vào cây. Và để luôn lấy "candidate rẻ nhất" tiếp theo, hãy nhớ cấu trúc nào cho thao tác extract-min nhanh: min-heap (PriorityQueue trong Java).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mô hình khung (skeleton) của Prim: <code>visited[i]</code> = điểm i đã trong cây; <code>best[i]</code> = chi phí nhỏ nhất để nối điểm i vào cây hiện tại. Bắt đầu từ điểm 0 (best[0]=0, còn lại +∞). Lặp n lần: lấy điểm chưa visited có best nhỏ nhất → đánh dấu visited, cộng best vào tổng; sau đó dùng điểm vừa lấy để "thư giãn" (relax) best của mọi điểm chưa visited bằng chi phí Manhattan. Khi heap rỗng sau n lần lấy → tổng chính là chi phí MST.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách "đúng theo định nghĩa" nhất — liệt kê <em>mọi</em> tập n−1 đoạn nối trong C(n, 2) đoạn có thể, lọc ra những tập nào tạo thành cây bao trùm (đủ n−1 đoạn và mọi điểm liên thông với nhau), rồi lấy tổng chi phí nhỏ nhất. Đây là lời giải exhaustive, không cần ý tưởng nào thông minh — chỉ cần kiên nhẫn, và đó chính là điểm xuất phát để ta thấy cái gì đang chặn mình.</p>
+  <p><strong>Các bước:</strong> (1) tính chi phí Manhattan cho mọi cặp điểm (mỗi cặp một lần); (2) đệ quy chọn đúng n−1 cặp khác nhau; (3) với mỗi tập đã chọn, dùng Union Find gộp các cặp — nếu gộp được đúng n−1 lần (không có cặp nào nằm cùng bộ → không tạo vòng) thì tập đó là cây bao trùm; (4) so sánh và giữ tổng nhỏ nhất.</p>
+  <pre class="pseudo"><code>BRUTE(points):
+  n = points.length
+  if n &lt;= 1: return 0
+  E = danh sách mọi cặp (i, j, i &lt; j) kèm chi phí Manhattan
+  best = +∞
+  // chọn n-1 cặp trong E, không lặp lại
+  choose(subset, start):
+    if |subset| == n - 1:
+      if subset tao duoc cay bao trum:
+        best = min(best, tong chi phí subset)
+      return
+    for k = start .. |E|-1:
+      subset.add(E[k]); choose(subset, k+1); subset.removeLast()
+  choose(empty, 0)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: liệt kê mọi tập n-1 cạnh trong đồ thị đầy đủ,
+// giữ tập nào là cây bao trùm có tổng chi phí nhỏ nhất.
+// Chỉ chạy được với n nhỏ (liên quan tổ hợp).
+class BruteSolution {
+    private int n;
+    private int[][] pts;
+    private int[][] edges;   // {chi phí, u, v}
+    private boolean[] inSet; // cạnh nào đang được chọn
+    private int need;        // số cạnh cần chọn = n - 1
+    private int best;
+
+    public int minCostConnectPoints(int[][] points) {
+        this.n = points.length;
+        this.pts = points;
+        if (n &lt;= 1) return 0;
+        int m = n * (n - 1) / 2;
+        edges = new int[m][3];
+        int k = 0;
+        // Bước 1: liệt kê mọi cặp — chi phí Manhattan tính trực tiếp từ tọa độ
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                int cost = Math.abs(points[i][0] - points[j][0])
+                         + Math.abs(points[i][1] - points[j][1]);
+                edges[k++] = new int[]{cost, i, j};
+            }
+        }
+        inSet = new boolean[m];
+        need = n - 1;
+        best = Integer.MAX_VALUE;
+        choose(0, 0);
+        return best;
+    }
+
+    // Chọn cạnh thứ count vào subset, bắt đầu quét từ cạnh 'start'
+    // (bắt đầu từ start để tránh liệt kê trùng hoán vị của cùng một tập)
+    private void choose(int start, int count) {
+        if (count == need) {
+            int total = 0;
+            for (int i = 0; i &lt; edges.length; i++) {
+                if (inSet[i]) total += edges[i][0];
+            }
+            if (total &lt; best &amp;&amp; isSpanningTree()) best = total;
+            return;
+        }
+        for (int k = start; k &lt; edges.length; k++) {
+            inSet[k] = true;
+            choose(k + 1, count + 1);
+            inSet[k] = false; // backtracking: hoàn nguyên lựa chọn
+        }
+    }
+
+    // Union Find: đúng n-1 cạnh KHÔNG tạo vòng ⇔ tạo được cây bao trùm
+    private boolean isSpanningTree() {
+        int[] parent = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+        int merged = 0;
+        for (int k = 0; k &lt; edges.length; k++) {
+            if (!inSet[k]) continue;
+            int ru = find(parent, edges[k][1]);
+            int rv = find(parent, edges[k][2]);
+            if (ru == rv) return false; // có vòng → tập này loại
+            parent[ru] = rv;
+            merged++;
+        }
+        return merged == need; // đủ n-1 đoạn gộp mọi điểm vào cùng một bộ
+    }
+
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]]; // nén đường
+            x = parent[x];
+        }
+        return x;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 3 điểm A(0,0), B(2,2), C(3,10) — edges theo thứ tự: e0 = AB(4), e1 = AC(13), e2 = BC(9); need = 2:</p>
+  <ul>
+    <li>Chọn {e0, e1} = AB+AC = 17: Union gộp A-B rồi A-C → 2 lần gộp, không vòng, mọi điểm cùng bộ → hợp lệ (đúng 2 cạnh/3 đỉnh), best = 17. Tập này là cây đúng luật — chỉ là cây đắt hơn cây {e0, e2}.</li>
+    <li>Chọn {e0, e2} = AB+BC = 13: gộp A-B rồi B-C → hợp lệ, best = min(17, 13) = 13.</li>
+    <li>Chọn {e1, e2} = AC+BC = 22: hợp lệ, best vẫn 13.</li>
+    <li>Hết tập → trả <strong>13</strong> ✓ (khớp phân tích tay ở mục Understand).</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> số tập C(m, n−1) với m = n(n−1)/2 ≈ n²/2, nhân chi phí kiểm tra O(n²) mỗi tập → ~O(C(m, n−1) · n²), <strong>exponential</strong>. Với n = 1000, C(999500, 999) có khoảng 3429 chữ số (log₁₀ ≈ 3429) — bất khả thi.</p>
+  <p><strong>Space Complexity:</strong> O(n²) cho mảng edges + O(n) cho Union Find + O(n) độ sâu đệ quy chọn (nhưng exponential ở thời gian mới là vấn đề chính).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, không cần tin vào ý tưởng nào; dễ chứng minh đúng nếu chạy được. <strong>Nhược điểm:</strong> tổ hợp nổ — số phép thử tăng nhanh hơn mọi hàm mũ có cơ số hữu hạn; không thể chạy với n = 1000; ta đang kiểm tra những tập gần như chắc chắn KHÔNG phải tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute thử C(m, n−1) tập cạnh với m = n(n−1)/2 — ta đang đếm cả những tập rõ ràng kém (chứa đoạn đắt trong khi có đoạn thay thế rẻ hơn) lẫn những tập trùng hoán vị của cùng một cây. Vấn đề không phải là "tính Manhattan chậm" (O(1) mỗi cặp), mà là <strong>số tập cần xét quá lớn</strong>.</p>
+  <p><strong>Phép tính lặp lại:</strong> với mọi tập cạnh, ta lại kiểm tra liên thông từ đầu bằng Union Find — cùng một thông tin "điểm nào đã nối với điểm nào" bị tính đi tính lại hàng tỉ lần cho những tập gần giống nhau.</p>
+  <p><strong>Cách lưu trung gian — giảm từ exponential xuống xây dần:</strong> thay vì chọn tập cạnh xong mới kiểm tra, hãy <em>xây cây từng bước</em>: bắt đầu với một điểm, lặp đúng n−1 bước, mỗi bước kéo vào cây đúng một điểm ngoài đang nối vào cây bằng đoạn rẻ nhất có thể. Số bước = n−1, mỗi bước chỉ cần so sánh các ứng viên — số bước giờ đã tuyến tính.</p>
+  <p><strong>Greedy choice — tại sao "luôn chọn cái rẻ nhất" không sai:</strong> đây là chốt quan trọng nhất của chuỗi suy luận. Gọi T là tập cạnh đang có (chưa tạo vòng) và c là cặp điểm (u ∈ tree, v ∉ tree) có chi phí nhỏ nhất trong mọi cặp cắt ngang (cut) giữa phần trong cây và phần ngoài cây. Trừ khi mọi cạnh cắt đều bằng nhau, c là cạnh cắt rẻ nhất — <strong>có một MST nào đó chứa c</strong> (chứng minh hoán đổi: nếu MST* không chứa c, thêm c vào sẽ tạo một vòng, vòng đó cắt cut ở đúng một cạnh d khác; bỏ d đi, ta được cây mới không đắt hơn — lặp lại đến khi chứa c). Vậy bước greedy của ta luôn có thể nằm trong một MST tối ưu → tích lũy n−1 bước greedy vẫn đạt MST.</p>
+  <p><strong>Invariant (mọi bước Prim):</strong> các cạnh đã chọn luôn tạo thành một cây con T (không vòng); <code>best[v]</code> với mọi v chưa vào cây = chi phí nhỏ nhất của đoạn nối từ v vào đúng T hiện tại. Cứ chọn v có best nhỏ nhất rồi cập nhật best bằng cạnh mới — invariant được bảo toàn vì điểm vừa thêm là thành viên mới của T, mọi cặp (v, điểm mới) đều được xét.</p>
+  <p><strong>Chuỗi suy luận hoàn chỉnh (brute → optimized):</strong> exponential vì phải đoán cả tập → nhận ra không cần đoán: cây build dần từng điểm một được (invariant) → bước chọn greedy là an toàn nhờ cut property → việc còn lại là "lấy nhanh điểm có best nhỏ nhất": thay vì quét O(n) mỗi bước, ta đẩy candidate vào <strong>min-heap (PriorityQueue)</strong> — mỗi điểm được push ≤ n lần (mỗi lần một điểm vào cây là một lần thư giãn), nên O(n²) push/pop × O(log n) → O(n² log n). Chi phí Manhattan tính on-the-fly → không cần O(n²) bộ nhớ cho trước, cũng không cần dựng đồ thị. Kruskal (Union Find + sort mọi cạnh O(n² log n)) cũng đạt cùng độ phức tạp — chứng kiến ta đi tới đúng một trong hai chuẩn của MST.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea (Prim's Algorithm):</strong> duy trì cây MST đang lớn dần từ điểm 0; mỗi bước chọn điểm chưa thuộc cây có đoạn nối vào cây rẻ nhất (extract-min từ min-heap), cộng chi phí đó vào tổng, rồi dùng điểm vừa lấy để cập nhật đoạn nối rẻ nhất của các điểm còn lại.</p>
+  <p><strong>Key Observation:</strong> vì đồ thị đầy đủ, <em>mọi</em> điểm chưa vào cây luôn có thể nối trực tiếp vào điểm vừa thêm — nên thư giãn chỉ cần xét cạnh từ điểm vừa lấy tới mọi điểm ngoài cây; chi phí Manhattan tính O(1) từ tọa độ, không cần adjacency list. Min-heap đảm bảo mỗi lần lấy ra đúng điểm có <code>best</code> nhỏ nhất — đó chính là bước greedy đã chứng minh ở mục E.</p>
+  <pre class="pseudo"><code>OPTIMIZED(points):
+  n = points.length
+  if n &lt;= 1: return 0
+  visited = boolean[n]
+  best = int[n]          // best[i] = chi phí nối rẻ nhất từ i vào cây hiện tại
+  fill(best, +∞); best[0] = 0
+  pq = min-heap theo best   // {best[i], i}
+  pq.push(0)
+  total = 0
+  repeat n lần:
+    (cost, u) = pq.pop()          // điểm chưa visited có best nhỏ nhất
+    if visited[u]: continue       // bản sao cũ trong heap — bỏ qua
+    visited[u] = true
+    total += cost
+    // thư giãn: điểm vừa vào cây có thể làm best của điểm ngoài rẻ hơn
+    for v = 0 .. n-1:
+      if not visited[v]:
+        d = |points[u].x − points[v].x| + |points[u].y − points[v].y|
+        if d &lt; best[v]:
+          best[v] = d
+          pq.push({d, v})
+  return total</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// LeetCode 1584 — Min Cost to Connect All Points (Prim + min-heap)
+class Solution {
+    public int minCostConnectPoints(int[][] points) {
+        int n = points.length;
+        // n = 1: không có đoạn nối nào cần trả → 0
+        if (n &lt;= 1) return 0;
+
+        boolean[] visited = new boolean[n];   // điểm nào đã vào cây MST
+        int[] best = new int[n];              // best[i] = đoạn nối rẻ nhất từ i vào cây hiện tại
+        Arrays.fill(best, Integer.MAX_VALUE);
+        best[0] = 0;
+
+        // min-heap theo chi phí: mỗi phần tử {chi phí nối, chỉ số điểm}
+        PriorityQueue&lt;int[]&gt; pq =
+                new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[0], b[0]));
+        pq.offer(new int[]{0, 0});
+
+        int total = 0;
+        int taken = 0;                        // số điểm đã vào cây
+        while (taken &lt; n) {
+            int[] cur = pq.poll();
+            int cost = cur[0], u = cur[1];
+            // Heap có thể chứa bản sao cũ của cùng một điểm (best đã bị giảm sau khi push).
+            // Nếu điểm đã vào cây rồi thì bản sao này vô nghĩa — bỏ qua.
+            if (visited[u]) continue;
+            visited[u] = true;
+            total += cost;                    // bước greedy: trả đúng đoạn rẻ nhất đang có
+            taken++;
+
+            // Điểm vừa vào cây làm "cửa ngõ" mới: tính lại chi phí nối
+            // từ mọi điểm ngoài cây vào cây thông qua u (đồ thị đầy đủ nên luôn nối được)
+            for (int v = 0; v &lt; n; v++) {
+                if (visited[v]) continue;
+                int d = Math.abs(points[u][0] - points[v][0])
+                      + Math.abs(points[u][1] - points[v][1]);
+                if (d &lt; best[v]) {           // tìm thấy đoạn nối tốt hơn cho v
+                    best[v] = d;
+                    pq.offer(new int[]{d, v}); // push candidate mới; bản sao cũ sẽ bị skip
+                }
+            }
+        }
+        return total;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 4 điểm — A(0,0), B(2,2), C(3,10), D(5,2); kỳ vọng 16 (đã xác minh bằng Kruskal tay):</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> visited = {F,F,F,F}, best = [0,∞,∞,∞], pq = {(0,0)}.</li>
+    <li><strong>Lần 1:</strong> pop (0, A) → visited[A], total = 0. Thư giãn qua A: B: 4 &lt; ∞ → best[B]=4, push (4,B); C: 13 → (13,C); D: 7 → (7,D). pq = {(4,B),(7,D),(13,C)}.</li>
+    <li><strong>Lần 2:</strong> pop (4, B) → total = 4, visited = {A,B}. Thư giãn qua B: C: 9 &lt; 13 → best[C]=9, push (9,C); D: 3 &lt; 7 → best[D]=3, push (3,D). pq có bản sao (7,D),(13,C) lẫn mới (9,C),(3,D).</li>
+    <li><strong>Lần 3:</strong> pop (3, D) → total = 7, visited = {A,B,D}. Thư giãn qua D: C: 10 &gt; 9 → không đổi; A, B đã visited.</li>
+    <li><strong>Lần 4:</strong> pop (7, D) → D đã visited → <em>skip</em>; pop (9, C) → total = 16, visited = {A,B,C,D}. Hết 4 điểm.</li>
+    <li>Trả <strong>16</strong> ✓ — các cạnh chọn: A-B(4), B-D(3), B-C(9).</li>
+  </ul>
+  <p><strong>Dry run đề bài (7 điểm):</strong> [[0,0],[2,2],[3,10],[5,2],[7,0],[8,2],[5,5]] — Prim chạy từ điểm 0 (bản chất O(n²) quét tay, cùng thuật toán) chọn lần lượt các đoạn: (0,1)=4, (1,3)=3, (3,5)=3, (4,5)=3, (3,6)=3, (2,6)=7 → tổng <strong>23</strong>. (Đã kiểm chứng chéo bằng Kruskal + Union Find: 23. Lưu ý: thứ tự này là thứ tự Prim thêm cạnh; Kruskal sẽ liệt kê theo trọng số tăng dần — cùng tập cạnh, thứ tự khác.)</p>
+  <p><strong>Edge cases:</strong> n = 1 → nhánh <code>n &lt;= 1 → return 0</code> trả về ngay, vòng lặp không chạy; nếu bỏ nhánh này thì pq chỉ có (0,0), pop một lần với cost = 0 → total = 0 vẫn đúng — an toàn cả hai cách. Hai điểm trùng tọa độ → d = 0, vẫn đúng (cost 0 không đổi tổng); toàn bộ trùng nhau → 0; n = 1000 với tọa độ ±10⁶ → tổng ≤ 2·10⁹, <code>int</code> không tràn; điểm đầu tiên có thể là bất kỳ — chọn chỉ số 0 là chính thức, kết quả không phụ thuộc vì MST là đồ thị vô hướng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa Prim trên đúng đề bài — 7 điểm, các đoạn nối được thêm theo thứ tự greedy (màu đậm = MST cuối, màu nhạt = ứng viên bị thay thế trong lúc chạy):</p>
+  <svg viewBox="0 0 640 380" role="img" aria-label="Sơ đồ 7 điểm và các đoạn nối Prim, tổng MST bằng 23" style="width:100%; height:auto; background:#f7f8fa; border:1px solid #d7dbe0; border-radius:8px; font-family:inherit;">
+    <!-- lưới nền nhẹ -->
+    <g stroke="#e6e9ee" stroke-width="1">
+      <line x1="60" y1="20" x2="60" y2="340"/><line x1="140" y1="20" x2="140" y2="340"/>
+      <line x1="220" y1="20" x2="220" y2="340"/><line x1="300" y1="20" x2="300" y2="340"/>
+      <line x1="380" y1="20" x2="380" y2="340"/><line x1="460" y1="20" x2="460" y2="340"/>
+      <line x1="540" y1="20" x2="540" y2="340"/>
+      <line x1="60" y1="40" x2="580" y2="40"/><line x1="60" y1="120" x2="580" y2="120"/>
+      <line x1="60" y1="200" x2="580" y2="200"/><line x1="60" y1="280" x2="580" y2="280"/>
+    </g>
+    <!-- các cạnh ứng viên (chưa chọn) -->
+    <g stroke="#c3c9d2" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="100" y1="300" x2="340" y2="280"/>
+      <line x1="340" y1="280" x2="540" y2="300"/>
+      <line x1="540" y1="300" x2="540" y2="140"/>
+      <line x1="180" y1="200" x2="460" y2="60"/>
+      <line x1="180" y1="200" x2="540" y2="300"/>
+      <line x1="100" y1="300" x2="460" y2="60"/>
+      <line x1="340" y1="280" x2="460" y2="60"/>
+    </g>
+    <!-- các đoạn MST, đánh số theo thứ tự Prim: A-B(4), B-D(3), D-F(3), F-E(3), D-G(3), G-C(7) -->
+    <g stroke="#1f6feb" stroke-width="3.5" stroke-linecap="round">
+      <line x1="100" y1="300" x2="180" y2="200"/>
+      <line x1="180" y1="200" x2="340" y2="280"/>
+      <line x1="340" y1="280" x2="540" y2="140"/>
+      <line x1="540" y1="140" x2="540" y2="300"/>
+      <line x1="340" y1="280" x2="460" y2="220"/>
+      <line x1="460" y1="220" x2="460" y2="60"/>
+    </g>
+    <!-- nhãn chi phí cạnh MST theo thứ tự Prim -->
+    <g font-size="13" font-weight="700" fill="#1f6feb">
+      <text x="118" y="248">4 (1)</text>
+      <text x="248" y="248">3 (2)</text>
+      <text x="430" y="200">3 (3)</text>
+      <text x="548" y="228">3 (4)</text>
+      <text x="378" y="252">3 (5)</text>
+      <text x="468" y="148">7 (6)</text>
+    </g>
+    <!-- điểm -->
+    <g>
+      <circle cx="100" cy="300" r="9" fill="#2da44e"/>
+      <circle cx="180" cy="200" r="9" fill="#2da44e"/>
+      <circle cx="340" cy="280" r="9" fill="#2da44e"/>
+      <circle cx="460" cy="60"  r="9" fill="#2da44e"/>
+      <circle cx="460" cy="220" r="9" fill="#2da44e"/>
+      <circle cx="540" cy="140" r="9" fill="#2da44e"/>
+      <circle cx="540" cy="300" r="9" fill="#2da44e"/>
+    </g>
+    <g font-size="13" font-weight="700" fill="#24292f">
+      <text x="76" y="330">A (0,0)</text>
+      <text x="156" y="188">B (2,2)</text>
+      <text x="316" y="308">D (5,2)</text>
+      <text x="436" y="46">C (3,10)</text>
+      <text x="470" y="214">G (5,5)</text>
+      <text x="516" y="126">F (8,2)</text>
+      <text x="516" y="330">E (7,0)</text>
+    </g>
+    <!-- tiêu đề -->
+    <text x="320" y="366" text-anchor="middle" font-size="14" fill="#57606a">Prim chạy từ A: các đoạn MST (1)→(6), tổng = 4+3+3+3+3+7 = 23</text>
+  </svg>
+
+  <p>Bảng step-by-step — trạng thái <code>best[]</code> và heap sau từng lần lấy điểm (dùng 4 điểm cho bảng cho gọn, 7 điểm có sơ đồ trên):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Lấy điểm (cost)</th><th>total</th><th>visited</th><th>best sau khi thư giãn</th><th>Điều gì xảy ra</th></tr>
+    <tr><td>0 (init)</td><td>—</td><td>0</td><td>∅</td><td>[0,∞,∞,∞]</td><td>start tại A, pq={(0,A)}</td></tr>
+    <tr><td>1</td><td>A (0)</td><td>0</td><td>{A}</td><td>[0,4,13,7]</td><td>A vào cây; push (4,B),(13,C),(7,D)</td></tr>
+    <tr><td>2</td><td>B (4)</td><td>4</td><td>{A,B}</td><td>[0,4,9,3]</td><td>B vào cây; C:13→9, D:7→3 (nhờ cạnh B–D rẻ hơn A–D)</td></tr>
+    <tr><td>3</td><td>D (3)</td><td>7</td><td>{A,B,D}</td><td>[0,4,9,3]</td><td>D vào cây; C qua D = 10 &gt; 9 → giữ 9</td></tr>
+    <tr><td>4</td><td>(7,D) bị skip</td><td>7</td><td>{A,B,D}</td><td>—</td><td>bản sao cũ trong heap, D đã visited</td></tr>
+    <tr><td>5</td><td>C (9)</td><td>16</td><td>{A,B,C,D}</td><td>—</td><td>xong — trả 16</td></tr>
+  </table>
+  <p><strong>Ý nghĩa của bảng:</strong> cột <em>best</em> cho thấy invariant — tại mọi thời điểm best[v] đúng là đoạn nối rẻ nhất từ v vào cây hiện tại; cột <em>Điều gì xảy ra</em> cho thấy vì sao cần skip bản sao heap (D xuất hiện hai lần với cost 3 và 7).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized — Prim + min-heap):</strong> mỗi điểm được lấy khỏi heap đúng một lần; mỗi cạnh (u, v) sinh ra tối đa một lần push khi u vào cây (nếu d &lt; best[v]) → tổng ≤ O(n²) push/pop × O(log n) mỗi thao tác = <strong>O(n² log n)</strong>. Lý do chi phí Manhattan là O(1) nên phần thư giãn bên trong vòng là O(n) mỗi lần lấy điểm → O(n²) cộng dồn, nhỏ hơn O(n² log n).</li>
+    <li><strong>Space (optimized):</strong> O(n) cho visited + best; heap chứa tối đa O(n²) phần tử (mỗi điểm bị push tối đa n−1 lần khi best giảm) → <strong>O(n²)</strong> worst-case, trung bình ít hơn nhiều vì best[v] chỉ giảm vài lần. Không cần adjacency list O(n²) cố định — chỉ những cạnh thực sự cải thiện best mới được push.</li>
+    <li><strong>Best/Average/Worst:</strong> worst-case xảy ra khi best[v] giảm liên tục (mỗi điểm bị push O(n) lần) — O(n²) push/pop × O(log n) = O(n² log n). Best-case khi mỗi best[v] chỉ được set đúng một lần: O(n²) quét thư giãn + O(n) push/pop × O(log n) = <strong>O(n²)</strong> — thực tế chạy rất nhanh với n = 1000; phân tích big-O vẫn ghi O(n² log n) vì đó là upper bound.</li>
+    <li><strong>Brute:</strong> thời gian exponential ~O(C(m, n−1) · n²) với m = n(n−1)/2 — không thể chạy với n lớn; space O(n²) cho danh sách cạnh.</li>
+    <li><strong>Kruskal (đối chiếu):</strong> sinh n² cạnh + sort O(n² log n) + Union Find ~O(n² α(n)) → cũng O(n² log n). Đồ thị đầy đủ nên hai họ thuật toán MST cạnh tranh ngang nhau; Prim + heap thường nhẹ hơn vì không cần sort toàn bộ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (liệt kê mọi tập n−1 cạnh)</th><th>Optimized (Prim + min-heap)</th></tr>
+    <tr><td>Time</td><td>O(C(m, n−1) · n²), m = n(n−1)/2 — exponential</td><td>O(n² log n)</td></tr>
+    <tr><td>Space</td><td>O(n²) danh sách cạnh + O(n) UF</td><td>O(n²) heap worst-case, O(n) mảng</td></tr>
+    <tr><td>Số phép thử với n = 1000</td><td>C(999500, 999) ≈ 10³⁴²⁹ — bất khả thi</td><td>~10⁶ thao tác heap — chạy &lt; 1 giây</td></tr>
+    <tr><td>Cách tiếp cận</td><td>đúng theo định nghĩa, không sáng tạo</td><td>greedy + invariant + extract-min</td></tr>
+    <tr><td>Có chứng minh đúng?</td><td>đúng tự nhiên (kiểm tra hết)</td><td>có — cut property (mục I)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Greedy Choice Property (Cut Property)</strong> + <strong>Loop Invariant</strong> — hai phương pháp phù hợp: một bên chứng minh mỗi bước greedy an toàn, bên kia chứng minh trạng thái trong vòng lặp luôn "đúng nghĩa".</p>
+  <p><strong>Lemma (Cut Property):</strong> với bất kỳ cách chia hai tập đỉnh (S, V∖S) nào, xét tập các cạnh có một đầu trong S và đầu kia ngoài S (cắt); cạnh có chi phí nhỏ nhất trong tập này <em>luôn nằm trong một MST nào đó</em>.</p>
+  <ul>
+    <li><em>Chứng minh:</em> Gọi c là cạnh cắt rẻ nhất, T* là MST bất kỳ. Nếu c ∈ T* xong. Ngược lại, thêm c vào T* tạo đúng một vòng (cây + 1 cạnh). Vòng này phải chứa đúng một cạnh d khác cắt cùng cut (vì S ≠ ∅, V∖S ≠ ∅, đi từ đầu c trong S ra ngoài S lần đầu tiên phải qua một cạnh cắt). Loại d đi: còn n−1 cạnh, không vòng (cây − 1 cạnh + 1 cạnh không tạo vòng vì d nằm trên vòng mới) → vẫn là cây, chi phí không tăng vì cost(c) ≤ cost(d) (c là rẻ nhất cắt). Lặp lại đến khi chứa c. □</li>
+  </ul>
+  <p><strong>Loop Invariant của Prim:</strong> tại đầu mỗi vòng lặp (trước khi poll), đúng n − taken điểm chưa visited, và với mọi điểm v chưa visited, <code>best[v]</code> = chi phí nhỏ nhất trong mọi đoạn nối (u, v) với u đã visited (đồ thị đầy đủ nên đoạn này luôn tồn tại); các cạnh đã cộng vào total tạo thành một cây con trên tập visited.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> taken = 0, visited = ∅, best[0] = 0 và best[i] = +∞ — đúng (chưa có điểm nào trong cây, chỉ điểm xuất phát được phép có cost 0 để "ghé cành" đầu tiên). Cây con trên tập rỗng là vô nghiệm — đúng. Với taken = 0 ta chưa poll lần nào; sau lần poll đầu tiên invariant sẽ được thiết lập (xem bảo toàn).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng trước bước lấy (cost, u) với u có best nhỏ nhất mọi điểm chưa visited. visited[u] = true, total += cost — cost chính là đoạn nối rẻ nhất từ u vào cây cũ (theo invariant), và theo Cut Property với S = visited cũ, cạnh đó nằm trong một MST → cộng vào total là an toàn. Cây con trên visited mới vẫn không vòng (chỉ thêm đúng một đỉnh và một cạnh). Sau đó thư giãn: best[v] = min(best[v], d(u,v)) — d(u,v) là một đoạn nối từ v vào visited mới; min với giá trị cũ (tối ưu qua visited cũ) cho đúng "nhỏ nhất qua visited mới" → invariant tái lập cho mọi v chưa visited.</li>
+    <li><strong>Kết luận:</strong> vòng lặp chạy đúng n lần lấy (mỗi lần taken tăng 1; skip bản sao không lấy điểm mới nào nhưng pq vẫn còn phần tử thật — với đồ thị đầy đủ mọi điểm đều từng được push). Sau khi taken = n: total = tổng đúng n−1 chi phí greedy (lần đầu cost = 0) — mỗi bước nằm trong một MST theo Lemma → có MST đạt đúng tổng đó; mọi MST đều ≥ tổng này vì mỗi bước là lựa chọn rẻ nhất bắt buộc (min) → total chính là chi phí MST nhỏ nhất. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên <code>if (visited[u]) continue;</code> — không skip bản sao heap.</strong> best[v] có thể được push nhiều lần (mỗi lần một điểm vào cây tạo đường rẻ hơn); nếu lấy nhầm bản sao của điểm đã vào cây, ta sẽ cộng chi phí lần hai vào total → kết quả sai (lớn hơn). Đây là lỗi phổ biến nhất của Prim với heap.</li>
+    <li><strong>Khởi tạo best[0] = 0 nhưng lại cộng cost của điểm xuất phát vào total một cách thừa, hoặc để best[0] = +∞ rồi không push gì → pq rỗng ngay, vòng lặp lấy không được điểm nào / return sai.</strong> Điểm đầu tiên phải được push với cost 0 (vô hại khi cộng), mọi điểm khác +∞ — nếu pq rỗng ngay từ đầu thì thuật toán chưa xác định được "bắt đầu từ đâu".</li>
+    <li><strong>Quy đổi sai khoảng cách:</strong> dùng Euclid (nhân bình phương) hoặc quên một trong hai thành phần |Δx|, |Δy| → mọi chi phí sai hết. Manhattan = tổng giá trị tuyệt đối, O(1), không sqrt.</li>
+    <li><strong>So sánh <code>d &lt; best[v]</code> bị viết thành <code>≤</code> và push thừa</strong> — không sai kết quả nhưng push vô số bản sao bằng nhau → heap phình to, có thể TLE với n = 1000. Dùng <code>&lt;</code> (chỉ push khi thực sự cải thiện).</li>
+    <li><strong>Dùng <code>long</code> không cần thiết, hoặc ngược lại lo tràn <code>int</code> quá mức.</strong> Thực tế: max edge = 2·10⁶, max MST = 999 · 2·10⁶ = 1 998 000 000 &lt; 2 147 483 647 → <code>int</code> an toàn; nhưng nếu lỡ dùng n lớn hơn constraints hoặc cộng dồn sai (cộng cả cost điểm xuất phát nhiều lần) thì mới tràn — hiểu số liệu bảo vệ mình, không phải đoán mò.</li>
+    <li><strong>Lặp <code>while (!pq.isEmpty())</code> rồi break khi đủ điểm — nhưng quên rằng đã lấy hết điểm thì tổng mới xong; hoặc break sớm khi visited đủ nhưng còn phần tử trong heap (vẫn OK).</strong> Điểm mấu chốt: điều kiện dừng phải là "đã lấy n điểm", không phải "heap rỗng" (heap có thể còn bản sao vô nghĩa khi đã xong, cũng có thể rỗng giả nếu lỗi init).</li>
+    <li><strong>Thư giãn sai chiều:</strong> chỉ cập nhật best theo một hướng cố định (luôn từ điểm có chỉ số nhỏ hơn) sẽ sai vì điểm được thêm vào cây theo thứ tự greedy, không theo chỉ số — phải luôn thư giãn từ điểm <em>vừa được lấy</em> tới mọi điểm ngoài cây.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[[0,0],[2,2],[3,10],[5,2],[7,0],[8,2],[5,5]]</td><td>23</td><td>đã xác minh Prim + Kruskal</td></tr>
+    <tr><td>Normal</td><td>[[3,12],[-2,5],[-4,1]]</td><td>18</td><td>tọa độ âm, kiểm tra Math.abs</td></tr>
+    <tr><td>Normal nhỏ</td><td>[[0,0],[2,2],[3,10],[5,2]]</td><td>16</td><td>4 điểm, dễ kiểm tay</td></tr>
+    <tr><td>Single element</td><td>[[5,-3]]</td><td>0</td><td>n = 1, không có đoạn nối</td></tr>
+    <tr><td>Duplicates</td><td>[[1,1],[1,1],[1,1]]</td><td>0</td><td>chi phí giữa các điểm trùng = 0</td></tr>
+    <tr><td>Two points</td><td>[[0,0],[1,2]]</td><td>3</td><td>n = 2: đúng một đoạn |Δx|+|Δy|</td></tr>
+    <tr><td>Boundary coordinates</td><td>[[−10⁶,−10⁶],[10⁶,10⁶]]</td><td>4000000</td><td>chi phí max một cạnh, int an toàn</td></tr>
+    <tr><td>Large input</td><td>1000 điểm ngẫu nhiên (−10⁶..10⁶)</td><td>giá trị &gt; 0, chạy &lt; 1s</td><td>kiểm tra không TLE, không tràn</td></tr>
+    <tr><td>Duplicate index path</td><td>[[0,0],[0,0],[1,1],[1,1]]</td><td>2</td><td>cặp trùng + cặp thường, cây vẫn đúng 3 đoạn (0+0+2)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: tự động ghép với Solution (optimized) ở trên, chạy thật bằng java
+// (không có import — file ghép sẽ dùng import java.util.*; của Solution)
+class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    // Sinh n điểm ngẫu nhiên cố định seed để chạy lặp lại được
+    static int[][] randomPoints(int n, long seed) {
+        Random rnd = new Random(seed);
+        int[][] pts = new int[n][2];
+        for (int i = 0; i &lt; n; i++) {
+            pts[i][0] = rnd.nextInt(2_000_001) - 1_000_000;
+            pts[i][1] = rnd.nextInt(2_000_001) - 1_000_000;
+        }
+        return pts;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        check(s.minCostConnectPoints(new int[][]{{0,0},{2,2},{3,10},{5,2},{7,0},{8,2},{5,5}}),
+              23, "normal-7");
+        check(s.minCostConnectPoints(new int[][]{{3,12},{-2,5},{-4,1}}),
+              18, "normal-neg");
+        check(s.minCostConnectPoints(new int[][]{{0,0},{2,2},{3,10},{5,2}}),
+              16, "normal-4");
+        check(s.minCostConnectPoints(new int[][]{{5,-3}}),
+              0, "single");
+        check(s.minCostConnectPoints(new int[][]{{1,1},{1,1},{1,1}}),
+              0, "duplicates");
+        check(s.minCostConnectPoints(new int[][]{{0,0},{1,2}}),
+              3, "two-points");
+        check(s.minCostConnectPoints(new int[][]{{-1000000,-1000000},{1000000,1000000}}),
+              4000000, "boundary-max-edge");
+        check(s.minCostConnectPoints(new int[][]{{0,0},{0,0},{1,1},{1,1}}),
+              2, "dup-pairs");
+
+        // Large input: 1000 điểm — chỉ kiểm tổng &gt; 0 và hoàn thành không exception
+        int[][] big = randomPoints(1000, 42);
+        int got = s.minCostConnectPoints(big);
+        if (got &lt;= 0) throw new AssertionError("large: expected positive cost, got " + got);
+
+        // Đối chiếu Kruskal trên 10 bộ random nhỏ (n = 40) — hai thuật toán MST phải khớp
+        for (int t = 0; t &lt; 10; t++) {
+            int[][] pts = randomPoints(40, 1000 + t);
+            int a = s.minCostConnectPoints(pts);
+            int b = kruskal(pts);
+            if (a != b) {
+                throw new AssertionError("cross-check t=" + t + ": prim=" + a + " kruskal=" + b);
+            }
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Kruskal + Union Find — lời giải độc lập để đối chiếu (không định nghĩa Solution)
+    static int kruskal(int[][] points) {
+        int n = points.length;
+        if (n &lt;= 1) return 0;
+        int[] parent = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+        List&lt;int[]&gt; edges = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                edges.add(new int[]{
+                    Math.abs(points[i][0] - points[j][0])
+                  + Math.abs(points[i][1] - points[j][1]), i, j});
+            }
+        }
+        edges.sort((x, y) -&gt; Integer.compare(x[0], y[0]));
+        int total = 0, merged = 0;
+        for (int[] e : edges) {
+            int ru = find(parent, e[1]), rv = find(parent, e[2]);
+            if (ru != rv) {
+                parent[ru] = rv;
+                total += e[0];
+                if (++merged == n - 1) break;
+            }
+        }
+        return total;
+    }
+
+    static int find(int[] p, int x) {
+        while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+        return x;
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Thay Manhattan bằng khoảng cách Chebyshev (max(|Δx|,|Δy|)) hoặc Euclid — lời giải có đổi không?</strong> — Hướng suy luận: Prim/Kruskal chỉ cần "so sánh trọng số", không phụ thuộc hình dạng metric; nhưng nếu đổi sang metric không còn tính chất tam giác quen thuộc thì chứng minh cut property có giữ nguyên? (Gợi ý: cut property chỉ dùng việc "cạnh rẻ nhất trong cut", không dùng tam giác — bạn nên trình bày lại lemma bằng lời nào cho metric mới.)</li>
+    <li><strong>Đề bài đổi thành: nối tất cả điểm nhưng mỗi đoạn nối có chi phí = giá trị cho trước của cạnh đó (không còn tính từ tọa độ), và n ≤ 10⁵ với m cạnh sparse (m ≈ n).</strong> — Hướng: với đồ thị thưa, nhược điểm O(n²) của Prim-heap biến mất; bạn sẽ chọn Prim hay Kruskal? Điều gì trong analysis của mục H phụ thuộc vào "m ≈ n²"?</li>
+    <li><strong>Trả về chính các đoạn nối (list các cặp điểm) thay vì chỉ tổng chi phí, theo thứ tự chúng được thêm vào.</strong> — Hướng: cần lưu thêm "cha" của mỗi điểm (từ đâu relax đến) — bạn sẽ ghi đè như thế nào khi best[v] bị cải thiện?</li>
+    <li><strong>Nếu mạng được nối sẵn một phần (một số đoạn đã có, chi phí 0), làm sao chỉnh lời giải?</strong> — Hướng: coi các đoạn sẵn có như cạnh trọng số 0 được chọn trước; invariant của Prim cần bổ sung gì để "cây ban đầu" có thể là rừng nhiều thành phần?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "nối tất cả điểm với chi phí nhỏ nhất" nhận diện bằng dấu hiệu nào, và pattern chính là gì?</div>
+    <div class="fc-back">Dấu hiệu: "connect all points / network with minimum total cost" + chi phí cặp tính được → Minimum Spanning Tree; với đồ thị đầy đủ n ≤ 1000, Prim + min-heap là mặc định.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cut Property phát biểu thế nào, và tại sao nó hợp pháp hóa bước greedy của Prim?</div>
+    <div class="fc-back">Cạnh rẻ nhất cắt ngang bất kỳ partition (S, V∖S) nào luôn thuộc một MST — chứng minh bằng hoán đổi (thêm cạnh tạo vòng, bỏ cạnh đắt nhất trên vòng đó). Prim luôn chọn đúng cạnh đó (S = visited) → mỗi bước nằm trong một MST.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao trong Prim với PriorityQueue bắt buộc <code>if (visited[u]) continue;</code>?</div>
+    <div class="fc-back">best[v] có thể bị push nhiều lần (mỗi lần một điểm vào cây tạo đường rẻ hơn); heap chứa bản sao cũ — nếu không skip, total bị cộng chi phí sai cho điểm đã vào cây.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Prim + heap trên đồ thị đầy đủ n điểm, và so với Kruskal?</div>
+    <div class="fc-back">Cả hai O(n² log n): Prim push ≤ O(n²) phần tử × O(log n); Kruskal sort n² cạnh O(n² log n) + Union Find gần tuyến tính. Prim thường nhẹ hơn vì không sort toàn bộ và không dựng trước mọi cạnh.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Chi phí MST tối đa với constraints của bài là bao nhiêu — int có đủ không?</div>
+    <div class="fc-back">≤ 999 × 2·10⁶ ≈ 1.998·10⁹ &lt; 2 147 483 647 → int vừa khít, an toàn (miễn không cộng thừa).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với points = [[0,0],[2,2],[3,10],[5,2]], tổng chi phí MST bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">13</button>
+    <button type="button" class="quiz-option" data-opt="B">16</button>
+    <button type="button" class="quiz-option" data-opt="C">23</button>
+    <button type="button" class="quiz-option" data-opt="D">9</button>
+    <div class="quiz-explain">Đúng là B (16): các đoạn A–B(4), B–D(3), B–C(9) → 16. A (13) là MST của đúng 3 điểm đầu (Bước Understand), bỏ điểm D; C (23) là kết quả của bản 7 điểm trong đề bài; D (9) chỉ bằng một đoạn duy nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điểm then chốt nào khiến Prim + min-heap đúng với đồ thị đầy đủ mà không cần lưu trước mọi cạnh?</p>
+    <button type="button" class="quiz-option" data-opt="A">Heap tự loại bỏ các cạnh trùng tọa độ</button>
+    <button type="button" class="quiz-option" data-opt="B">Manhattan distance luôn bằng nhau giữa mọi cặp</button>
+    <button type="button" class="quiz-option" data-opt="C">Chi phí nối hai điểm tính O(1) từ tọa độ, nên chỉ cần sinh cạnh khi điểm đó được thư giãn</button>
+    <button type="button" class="quiz-option" data-opt="D">Union Find tự động loại vòng trong đồ thị đầy đủ</button>
+    <div class="quiz-explain">Đúng là C: |Δx|+|Δy| tính trực tiếp, mỗi lần một điểm vào cây ta mới tính chi phí tới các điểm ngoài — không cần adjacency list n². A sai (heap không tự loại); B sai (chi phí tùy cặp); D nói về Kruskal, không phải lý do bỏ lưu cạnh của Prim.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Trong khi chạy, heap trả về một điểm đã visited — hành vi đúng là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ném exception, vì heap không được chứa phần tử cũ</button>
+    <button type="button" class="quiz-option" data-opt="B">Cộng chi phí của nó vào total rồi tiếp tục</button>
+    <button type="button" class="quiz-option" data-opt="C">Đẩy nó vào lại heap để thử lần sau</button>
+    <button type="button" class="quiz-option" data-opt="D">Bỏ qua (continue) — đó là bản sao cũ khi best được cải thiện sau khi push</button>
+    <div class="quiz-explain">Đúng là D: best[v] giảm nhiều lần → nhiều bản sao cùng điểm trong heap; bản sao cũ vô nghĩa khi điểm đã vào cây. B sai vì cộng trùng làm tổng lớn hơn; A sai (bản sao là bình thường); C sai vì sẽ không bao giờ cải thiện thêm.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. n = 1 (một điểm duy nhất) thì kết quả và lý do là?</p>
+    <button type="button" class="quiz-option" data-opt="A">0 — không có đoạn nối nào cần trả</button>
+    <button type="button" class="quiz-option" data-opt="B">Giá trị tọa độ của điểm đó</button>
+    <button type="button" class="quiz-option" data-opt="C">Không xác định / ném lỗi vì MST cần ít nhất 2 điểm</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Đúng là A: MST của một đỉnh là chính nó, không có cạnh → tổng 0. Code có nhánh <code>n &lt;= 1 → return 0</code>; nếu không có nhánh này thì cost 0 của điểm đầu cũng cho total = 0, nhưng nên viết tường minh cho rõ ràng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

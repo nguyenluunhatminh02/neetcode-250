@@ -1,0 +1,512 @@
+<article class="lesson" id="lesson-213"
+  data-global-index="213"
+  data-topic-slug="greedy"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="1871"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Array/boolean[]; Tư duy BFS/Greedy"
+  data-skills="Interval sweep; Amortized O(n); Reachability propagation; Early exit">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/jump-game-vii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">213. Jump Game VII</h2>
+  <p class="lesson-summary">Chuỗi nhị phân 0/1, đứng tại 0, mỗi bước nhảy được đoạn [i+minJump, i+maxJump] nhưng chỉ đáp xuống ô trống '0' — hỏi có tới ô cuối cùng không.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Jump Game VII</td></tr>
+    <tr><td>LeetCode</td><td>#1871</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy / Interval sweep (quét cửa sổ lan truyền khả năng tới)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/jump-game-vii/">leetcode.com/problems/jump-game-vii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Array/boolean[]; Tư duy BFS/Greedy</td></tr>
+    <tr><td>Skills learned</td><td>Interval sweep; Amortized O(n); Reachability propagation; Early exit</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> chuỗi nhị phân <code>s</code> (3 ≤ n ≤ 10<sup>5</sup>, s[0] = '0'), hai số nguyên <code>minJump</code>, <code>maxJump</code> (1 ≤ minJump ≤ maxJump &lt; n). <strong>Output:</strong> <code>true</code> nếu đứng được tại <code>s[n-1]</code>, ngược lại <code>false</code>. Một bước từ i nhảy tới j thỏa i + minJump ≤ j ≤ min(i + maxJump, n−1) và s[j] = '0'.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean canReach(String s, int minJump, int maxJump) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>s="010010", min=2, max=3</td><td>true</td></tr>
+      <tr><td>blocked end</td><td>s="001011", min=3, max=5</td><td>false</td></tr>
+      <tr><td>direct</td><td>s="010", min=1, max=2</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một chuỗi nhị phân <code>s</code>, bắt đầu đứng ở chỉ số 0 (luôn là '0'). Mỗi lần nhảy từ vị trí <code>i</code>, bạn được chọn đích <code>j</code> sao cho khoảng cách nằm trong <code>[minJump, maxJump]</code> (chính xác là i+minJump ≤ j ≤ i+maxJump, nhưng không vượt quá cuối chuỗi), <strong>đồng thời ô đích bắt buộc là '0'</strong> — ô '1' như bức tường, không được đáp xuống. Hỏi sau nhiều bước nhảy, có đứng được tại ô cuối cùng (chỉ số n−1) hay không.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code> độ dài n ≥ 3, s[0] = '0'; hai số minJump, maxJump với 1 ≤ minJump ≤ maxJump &lt; n.</li>
+    <li><strong>Output:</strong> boolean — chỉ trả về ĐÚNG/SAI, không cần chỉ ra lộ trình.</li>
+    <li><strong>Constraints:</strong> n tới 10<sup>5</sup> — lời giải O(n²) (10<sup>10</sup> phép tính) chắc chắn TLE; cần gần O(n).</li>
+    <li><strong>Edge cases:</strong> s[n−1] = '1' → luôn false (không bao giờ được đứng lên tường); maxJump = n−1 và minJump ≤ n−1 → có thể nhảy thẳng từ 0 tới đích nếu ô đích là '0'; minJump = maxJump = 1 → chỉ nhảy từng ô, mọi ô giữa phải là '0'.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải tìm một đường đi cụ thể, mà là trả lời "tồn tại hay không" — và tập vị trí có thể đứng phình ra theo từng bước theo kiểu cửa sổ trượt, đòi hỏi cách quét sao cho mỗi ô chỉ xử lý O(1) lần.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "010010", minJump = 2, maxJump = 3. Từ 0 nhảy được 2..3: ô 2 = '0' ✓, ô 3 = '0' ✓. Từ 2 nhảy được 4..5: ô 4 = '1' ✗, ô 5 = '0' ✓ — và 5 chính là ô cuối ⇒ <strong>true</strong>.</p>
+  <p><strong>Ví dụ nhỏ khác:</strong> s = "001011", minJump = 3, maxJump = 5 — ô cuối (chỉ số 5) là '1' ⇒ <strong>false</strong> ngay lập tức, khỏi tính gì cả.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Đứng tại vị trí <code>i</code>, tập hợp các j được phép nhảy tới hình thành cấu trúc gì — một điểm rời rạc hay một đoạn liên tiếp?</li>
+    <li>Ô '1' chặn đứng bạn theo cách nào — nó chặn cả một đoạn hay chỉ đúng ô đó? Nếu s[n−1] = '1' thì kết luận ngay được gì?</li>
+    <li>Nếu đã biết tất cả vị trí ≤ <code>farthest</code> đều đã "khai quật" xong cửa sổ nhảy của mình, thì cửa sổ của vị tríreachable kế tiếp có cần quét lại từ đầu không, hay nên bắt đầu từ đâu?</li>
+    <li>Bạn cần nhớ state gì tối thiểu để trả lời "tồn tại đường đi" — full path, hay chỉ boolean "đứng được hay không" tại mỗi ô?</li>
+    <li>Chuỗi toàn '0' với minJump = 1, maxJump = n−1: mỗi vị trí nằm trong bao nhiêu cửa sổ nhảy khác nhau? Nếu từ mỗi ô reachable ta quét lại trọn cửa sổ thì tổng chi phí là bao nhiêu — và điều gì khiến các cửa sổ chồng lên nhau?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có "range nhảy [min, max]" + "trả lời tồn tại" + "n = 10<sup>5</sup>" → đây là bài lan truyền reachability trên đoạn (interval sweep / Greedy với con trỏ farthest), không phải DP 1D kiểu Jump Game I/II. Chìa khóa là mỗi ô chỉ bị quét đúng một lần nhờ duy trì ranh giới đã xử lý.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bắt đầu bằng kiểm tra tất định: nếu ô đích s[n−1] là '1' thì đáp án false — bạn không bao giờ được đứng lên tường. Còn lại, đặt mảng boolean <code>reached[i]</code>, tự nhiên sẽ nghĩ tới BFS: từ mỗi ô đã tới, đánh dấu cả cửa sổ [i+minJump, i+maxJump].</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Vấn đề của BFS quét thô: các cửa sổ của những ô reachable liên tiếp chồng lên nhau rất nhiều — cùng một ô '0' bị xét đi xét lại hàng chục lần, worst case thành O(n·maxJump) ≈ O(n²). Hãy theo dõi "phạm vi xa nhất đã quét tới" (gọi là <code>farthest</code>): mọi chỉ số ≤ farthest đã từng được quét tới (nằm trong cửa sổ của một ô reachable đã xử lý) — hoặc không nằm trong cửa sổ nào của reachable nào cả (bỏ qua cũng an toàn).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khi xử lý ô reachable thứ i, hãy đặt left = max(i+minJump, farthest+1), right = min(i+maxJump, n−1), rồi chỉ quét đoạn [left..right] và cập nhật farthest = max(farthest, right). Vì farthest đơn điệu tăng, các đoạn [left..right] đã quét không giao nhau — mỗi chỉ số bị xét tối đa một lần, tổng O(n) — đây là kỹ thuật amortized analysis kinh điển.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng định nghĩa đề bài — cứ lặp lại "từ mỗi ô đã đứng được, thử mọi nhảy hợp lệ" cho tới khi không còn ô mới nào được thêm. Đây là BFS cổ điển trên đồ thị ngầm: đỉnh = chỉ số '0', cạnh i→j khi j nằm trong cửa sổ nhảy của i. Tại sao nghĩ ra? Bởi đề bài cho truy vấn "tồn tại" theo từng bước — cách trực tiếp nhất là bơm hết khả năng ra ngoài cho tới khi khai thác hết.</p>
+  <p><strong>Các bước:</strong> (1) mảng <code>reached</code>, đặt reached[0] = true; (2) lặp: với mọi i đã reached, quét j từ i+minJump tới min(i+maxJump, n−1), nếu s[j]='0' và chưa reached thì đánh dấu; (3) dừng khi một vòng quét không thêm ô mới; (4) trả về reached[n−1].</p>
+  <pre class="pseudo"><code>BRUTE(s, minJump, maxJump):
+  n = s.length
+  if s[n-1] == '1': return false
+  reached[0..n-1] = false; reached[0] = true
+  changed = true
+  while changed:
+    changed = false
+    for i = 0 .. n-1:
+      if not reached[i]: continue
+      for j = i+minJump .. min(i+maxJump, n-1):
+        if not reached[j] and s[j] == '0':
+          reached[j] = true; changed = true
+  return reached[n-1]</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteSolution {
+    // BFS "cồng kềnh": mỗi vòng while quét lại TOÀN BỘ chuỗi,
+    // từ mỗi ô reachable lại thử toàn bộ cửa sổ nhảy — đúng nhưng chậm.
+    public boolean canReach(String s, int minJump, int maxJump) {
+        int n = s.length();
+        if (s.charAt(n - 1) == '1') {
+            return false; // ô cuối là tường — không bao giờ đứng được
+        }
+        boolean[] reached = new boolean[n];
+        reached[0] = true;
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (int i = 0; i &lt; n; i++) {
+                if (!reached[i]) continue;
+                int hi = Math.min(i + maxJump, n - 1);
+                for (int j = i + minJump; j &lt;= hi; j++) {
+                    if (!reached[j] &amp;&amp; s.charAt(j) == '0') {
+                        reached[j] = true; // phát hiện ô mới
+                        changed = true;
+                    }
+                }
+            }
+        }
+        return reached[n - 1];
+    }
+}</code></pre>
+  <p><strong>Nhận xét quan trọng:</strong> vì cửa sổ nhảy luôn đi tới j &gt; i, mọi ô mới đánh dấu sẽ được chính vòng <code>for</code> này xử lý khi vòng chạm tới chỉ số đó — reachability lan truyền hết trong MỘT vòng for, nên <code>while changed</code> chỉ chạy tối đa 2 vòng (1 vòng sinh + 1 vòng xác nhận không thêm gì).</p>
+  <p><strong>Dry run</strong> s = "010010" (n=6), min=2, max=3: reached = [T,?,?,?,?,?]. Vòng for thứ 1 (i tăng dần): i=0 quét j=2..3 → ô 2='0' ✓, ô 3='0' ✓ → reached[2]=reached[3]=true. i=1 chưa reached → bỏ. i=2 (vừa được đánh dấu ngay trong vòng này, vì 2 &gt; 0 và vòng for chưa hết) quét 4..5 → ô 4='1' bỏ, ô 5='0' ✓ reached[5]=true. i=3 quét 5..5 → đã true; i=4 bỏ; i=5 cửa sổ vượt biên. Hết vòng 1: reached = {0,2,3,5}. Vòng 2: quét lại toàn bộ, không thêm gì → dừng. reached[5] = true ⇒ <strong>true</strong> ✓</p>
+  <p><strong>Time Complexity:</strong> mỗi vòng <code>for</code> tốn tổng Σ min(W, n−i) trên mọi i reached, với W = maxJump−minJump+1 — tức mỗi i quét trọn cửa sổ [i+minJump, i+maxJump], còn cửa sổ các i gần kề chồng lên nhau mà không cắt. Vòng <code>while</code> tối đa 2 vòng (Nhận xét trên) ⇒ tổng O(n·W) ≤ O(n²). Worst case Θ(n·W): chuỗi toàn '0' với min=1, max=n−1 (W ≈ n) — i=0 đánh dấu gần hết chuỗi nhưng i=1..n−2 vẫn quét cửa sổ Θ(n) mỗi cái, mỗi vòng for ≈ n² phép; với n = 10<sup>5</sup> ⇒ ≈ 10<sup>10</sup> phép — quá chậm. Best case: O(1) khi early exit s[n−1]='1', hoặc O(n) khi W = O(1). <strong>Space:</strong> O(n) cho mảng reached.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ chứng minh, không cần ý tưởng sâu. <strong>Nhược điểm:</strong> mỗi ô reachable quét lại TRỌN cửa sổ của mình dù cửa sổ của i và i+1 gần như trùng nhau — mỗi vị trí bị Θ(W) lần xét trong một vòng for; đây chính là điểm nghẽn phải sửa.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> không phải BFS về mặt khái niệm (BFS vẫn đúng hướng), mà là <em>cách quét</em>. Mỗi ô reachable quét lại TOÀN BỘ cửa sổ [i+minJump, i+maxJump] — trong khi cửa sổ của i và i+1 gần như trùng nhau, phần lớn đã được ô i−1 quét rồi. Phép tính lặp lại đo được: với chuỗi toàn '0', min=1, max=n−1 (W ≈ n), vòng for thứ nhất đã tốn ≈ n² phép — vì i=0 đánh dấu gần hết chuỗi, nhưng i=1..n−2 vẫn quét cửa sổ Θ(n) mỗi cái; mỗi vị trí bị Θ(n) cửa sổ chồng lên. (Vòng <code>while</code> thứ hai chỉ là xác nhận, không thêm ô nào — chi phí chỉ nhân thêm hệ số 2, không phải nguyên nhân chính.)</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li><em>Bước 1 — loại bỏ vòng while:</em> các ô được thêm vào reached chỉ khi có một ô reachable "khai quật" cửa sổ chứa nó. Nếu ta quét i theo thứ tự tăng dần 0..n−1 một lần duy nhất, thì khi tới i, mọi reached[i] đã được ghi bởi các i′ &lt; i — tức là reachability lan truyền từ trái sang phải. Vậy chỉ cần MỘT vòng for i = 0..n−1.</li>
+    <li><em>Bước 2 — nhận ra cửa sổ chồng lấn:</em> khi i và i′ đều reachable và i′ &gt; i, cửa sổ của i′ thường bắt đầu sau cửa sổ của i (i′+minJump ≥ i+minJump). Nhưng ranh giới phải của cửa sổ i có thể đã vượt xa left của cửa sổ i′ — tức là đoạn [i′+minJump .. farthest] của cửa sổ i′ đã được quét trong các bước trước, quét lại là lãng phí. <strong>Phép tính lặp:</strong> gán reached[j] cho những j ≤ farthest — vô nghĩa vì đã xử lý (hoặc chưa từng nằm trong cửa sổ nào của reachable).</li>
+    <li><em>Bước 3 — lưu trung gian:</em> duy trì biến <code>farthest</code> = giá trị lớn nhất của <code>right</code> trong mọi lần quét đã qua. Mọi chỉ số ≤ farthest đã nằm trong ít nhất một cửa sổ đã quét (hoặc không bao giờ nằm trong cửa sổ nào cả — nhưng nếu không nằm trong cửa sổ nào của reachable nào thì nó cũng không bao giờ reachable được, nên bỏ qua là an toàn).</li>
+    <li><em>Bước 4 — invariant:</em> tại mọi thời điểm, <code>farthest</code> = cửa phải của tổ hợp các cửa sổ đã quét; cửa sổ tiếp theo chỉ cần quét từ <code>max(i+minJump, farthest+1)</code>. Vì farthest đơn điệu tăng, các đoạn [left..right] đã quét không giao nhau — mỗi chỉ số bị xét tối đa một lần ⇒ tổng O(n) — đây là amortized analysis.</li>
+    <li><em>Bước 5 — dọn đường thêm:</em> nếu s[n−1]='1' thì false ngay (kiểm tra O(1) trước); ô '1' trong cửa sổ thì đơn giản không đánh dấu — không cần nhảy cóc gì thêm.</li>
+  </ol>
+  <p><strong>Invariant chính:</strong> sau khi xử lý mọi i ≤ k (đã reached), <code>farthest</code> bằng max của các <code>min(i+maxJump, n−1)</code> với i reached ≤ k <em>và cửa sổ của i giao [0..n−1] khác rỗng</em> (cửa sổ bắt đầu hoàn toàn sau cuối chuỗi thì không quét, không cập nhật farthest); đồng thời mọi j ≤ farthest mà có thể reached (tức s[j]='0' và tồn tại i reached ≤ k với i+minJump ≤ j ≤ i+maxJump) đều đã được gán reached[j] = true.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét i từ 0 tới n−1 theo thứ tự; mỗi khi gặp i đã reached, khoanh vùng đánh dấu đoạn [max(i+minJump, farthest+1) .. min(i+maxJump, n−1)] và đẩy <code>farthest</code> — mỗi ô trên chuỗi bị xét tối đa một lần.</p>
+  <p><strong>Key Observation:</strong> reachability lan truyền chỉ từ trái sang phải (vì minJump ≥ 1, j &gt; i luôn), nên một vòng for tăng dần là đủ; và cửa sổ nhảy của các i liên tiếp chồng lấn nên mốc <code>farthest</code> loại bỏ hoàn toàn việc quét trùng.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, minJump, maxJump):
+  n = s.length
+  if s[n-1] == '1': return false
+  reached[0..n-1] = false; reached[0] = true
+  farthest = 0
+  for i = 0 .. n-1:
+    if not reached[i]: continue
+    left  = max(i + minJump, farthest + 1)
+    right = min(i + maxJump, n - 1)
+    if left &gt; right: continue
+    for j = left .. right:
+      if s[j] == '0': reached[j] = true
+    farthest = max(farthest, right)
+  return reached[n-1]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean canReach(String s, int minJump, int maxJump) {
+        int n = s.length();
+        // Early exit: ô cuối là '1' thì không bao giờ đứng được tại đó
+        if (s.charAt(n - 1) == '1') {
+            return false;
+        }
+        boolean[] reached = new boolean[n];
+        reached[0] = true; // đề bài đảm bảo s[0] = '0'
+        // farthest: cửa phải xa nhất đã từng quét — mọi chỉ số ≤ farthest
+        // đã từng nằm trong cửa sổ nhảy của một ô reachable trước đó.
+        int farthest = 0;
+        for (int i = 0; i &lt; n; i++) {
+            if (!reached[i]) continue;
+            // Bắt đầu sau farthest để không quét trùng chỉ số đã xử lý
+            int left = Math.max(i + minJump, farthest + 1);
+            int right = Math.min(i + maxJump, n - 1);
+            if (left &gt; right) continue; // cửa sổ hoàn toàn đã quét rồi (hoặc vượt biên)
+            for (int j = left; j &lt;= right; j++) {
+                if (s.charAt(j) == '0') {
+                    reached[j] = true; // ô trống → đứng được tại đây
+                }
+                // s.charAt(j) == '1': tường — bỏ qua, không đánh dấu
+            }
+            if (right &gt; farthest) {
+                farthest = right; // monotonically tăng → mỗi ô quét ≤ 1 lần
+            }
+        }
+        return reached[n - 1];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "010010" (n=6), min=2, max=3: reached[0]=T, farthest=0.<br>
+    i=0 reached: left=max(2,1)=2, right=min(3,5)=3 → quét 2..3: ô2='0'→T, ô3='0'→T; farthest=3.<br>
+    i=1: not reached, bỏ.<br>
+    i=2 reached: left=max(4,4)=4, right=min(5,5)=5 → quét 4..5: ô4='1' bỏ, ô5='0'→T; farthest=5.<br>
+    i=3 reached: left=max(5,6)=6 &gt; right=min(6,5)=5 → continue (đúng — 5 đã quét).<br>
+    i=4,5: i=5 reached nhưng left/right vượt; kết thúc. reached[5]=T ⇒ <strong>true</strong> ✓</p>
+  <p><strong>Dry run 2</strong> s = "0100110" (n=7), min=2, max=3: i=0 quét 2..3 (ô2,3='0'→T), farthest=3. i=2: left=4,right=5 → 4='1',5='1' không mark; farthest=5. i=3: left=max(5,6)=6, right=min(6,6)=6 → ô6='0'→T; farthest=6. reached[6]=T ⇒ true ✓ (đúng — đường 0→3→6).</p>
+  <p><strong>Edge cases:</strong> s[n−1]='1' → false ngay, không quét; minJump=maxJump=1, toàn '0' → farthest nhảy đều từng bước, O(n); maxJump rất lớn (gần n) → từ i=0 quét gần hết chuỗi một lần, các i sau left &gt; right gần như toàn bộ → vẫn O(n) tổng; n=3 nhỏ nhất theo constraints.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa quá trình quét trên s = "010010", minJump = 2, maxJump = 3: mỗi hàng là một bước xử lý — ô xanh = reached, khung viền = cửa sổ [left..right] đang quét, sọc đỏ = tường '1' không đáp xuống được, chấm xám = chỉ số ≤ farthest đã xử lý (không quét lại).</p>
+  <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ quét cửa sổ Jump Game VII">
+    <!-- tiêu đề -->
+    <text x="320" y="22" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">Quét cửa sổ lan truyền reachability — s = "010010"</text>
+    <!-- hàng 0: state ban đầu -->
+    <text x="8" y="62" font-size="12" fill="currentColor">Bắt đầu</text>
+    <g font-size="13" font-family="monospace">
+      <!-- cells row y=45 -->
+      <rect x="90" y="42" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="113" y="62" text-anchor="middle" fill="#0b1e12">0</text>
+      <text x="113" y="38" text-anchor="middle" font-size="10" fill="#27ae60">✓</text>
+      <rect x="142" y="42" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="165" y="62" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="194" y="42" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="217" y="62" text-anchor="middle" fill="#7f8c8d">0</text>
+      <rect x="246" y="42" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="269" y="62" text-anchor="middle" fill="#7f8c8d">0</text>
+      <rect x="298" y="42" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="321" y="62" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="350" y="42" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="373" y="62" text-anchor="middle" fill="#7f8c8d">0</text>
+      <!-- chỉ số -->
+      <g font-size="10" fill="currentColor">
+        <text x="113" y="90" text-anchor="middle">i=0</text>
+        <text x="165" y="90" text-anchor="middle">1</text>
+        <text x="217" y="90" text-anchor="middle">2</text>
+        <text x="269" y="90" text-anchor="middle">3</text>
+        <text x="321" y="90" text-anchor="middle">4</text>
+        <text x="373" y="90" text-anchor="middle">5</text>
+      </g>
+    </g>
+    <!-- hàng 1: i=0 quét 2..3 -->
+    <text x="8" y="132" font-size="12" fill="currentColor">i=0 reached</text>
+    <g font-size="13" font-family="monospace">
+      <rect x="90" y="112" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="113" y="132" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="142" y="112" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="165" y="132" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="194" y="112" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="217" y="132" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="246" y="112" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="269" y="132" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="298" y="112" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="321" y="132" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="350" y="112" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="373" y="132" text-anchor="middle" fill="#7f8c8d">0</text>
+      <!-- cửa sổ 2..3 -->
+      <rect x="192" y="108" width="102" height="38" rx="5" fill="none" stroke="#2980b9" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <text x="243" y="100" text-anchor="middle" font-size="10" fill="#2980b9">cửa sổ [2..3], farthest=3</text>
+      <text x="217" y="160" text-anchor="middle" font-size="10" fill="#27ae60">đánh dấu</text>
+      <text x="269" y="160" text-anchor="middle" font-size="10" fill="#27ae60">đánh dấu</text>
+    </g>
+    <!-- hàng 2: i=2 quét 4..5 -->
+    <text x="8" y="212" font-size="12" fill="currentColor">i=2 reached</text>
+    <g font-size="13" font-family="monospace">
+      <rect x="90" y="192" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="113" y="212" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="142" y="192" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#bdc3c7"/>
+      <text x="165" y="212" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="194" y="192" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="217" y="212" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="246" y="192" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="269" y="212" text-anchor="middle" fill="#0b1e12">0</text>
+      <rect x="298" y="192" width="46" height="30" rx="4" fill="#ecf0f1" stroke="#e74c3c" stroke-width="2"/>
+      <text x="321" y="212" text-anchor="middle" fill="#7f8c8d">1</text>
+      <rect x="350" y="192" width="46" height="30" rx="4" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+      <text x="373" y="212" text-anchor="middle" fill="#0b1e12">0</text>
+      <!-- cửa sổ 4..5, farthest đã 3 nên left = max(4, 4) = 4 -->
+      <rect x="296" y="188" width="102" height="38" rx="5" fill="none" stroke="#2980b9" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <text x="347" y="180" text-anchor="middle" font-size="10" fill="#2980b9">cửa sổ [4..5], farthest→5</text>
+      <text x="321" y="240" text-anchor="middle" font-size="10" fill="#e74c3c">tường — bỏ</text>
+      <text x="373" y="240" text-anchor="middle" font-size="10" fill="#27ae60">đích reached!</text>
+      <!-- vùng đã xử lý farthest cũ -->
+      <rect x="88" y="188" width="154" height="38" rx="5" fill="#95a5a6" opacity="0.15"/>
+      <text x="165" y="256" text-anchor="middle" font-size="10" fill="#7f8c8d">≤ farthest cũ: không quét lại</text>
+    </g>
+    <!-- kết luận -->
+    <text x="320" y="300" text-anchor="middle" font-size="13" fill="currentColor">i=3: left = max(5, farthest+1=6) = 6 &gt; right = 5 → bỏ qua. reached[5] = true ⇒ <tspan font-weight="bold">true</tspan></text>
+    <text x="320" y="325" text-anchor="middle" font-size="11" fill="#7f8c8d">Các đoạn [left..right] đã quét không giao nhau → mỗi chỉ số quét tối đa 1 lần → tổng O(n)</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="0,1,0,0,1,0" data-cursors="i:0;farthest:3" data-highlight="0,2,3" data-caption="Trạng thái reached sau khi xử lý i=0: các ô 0,2,3 xanh; tường ô 1,4; farthest=3 — ô 5 chưa reached"></div>
+  <p><strong>Bảng step-by-step</strong> (s = "010010", minJump = 2, maxJump = 3):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>i (reached?)</th><th>left</th><th>right</th><th>Quét</th><th>reached sau bước</th><th>farthest</th></tr>
+    <tr><td>init</td><td>—</td><td>—</td><td>—</td><td>—</td><td>[0]</td><td>0</td></tr>
+    <tr><td>1</td><td>0 ✓</td><td>max(2,1)=2</td><td>min(3,5)=3</td><td>2:'0'✓, 3:'0'✓</td><td>[0,2,3]</td><td>3</td></tr>
+    <tr><td>2</td><td>1 ✗</td><td>—</td><td>—</td><td>bỏ qua</td><td>[0,2,3]</td><td>3</td></tr>
+    <tr><td>3</td><td>2 ✓</td><td>max(4,4)=4</td><td>min(5,5)=5</td><td>4:'1'✗, 5:'0'✓</td><td>[0,2,3,5]</td><td>5</td></tr>
+    <tr><td>4</td><td>3 ✓</td><td>max(5,6)=6</td><td>5</td><td>left&gt;right → bỏ</td><td>[0,2,3,5]</td><td>5</td></tr>
+    <tr><td>5–6</td><td>4 ✗, 5 ✓(cửa sổ vượt biên)</td><td>—</td><td>—</td><td>—</td><td>[0,2,3,5]</td><td>5</td></tr>
+    <tr><td>end</td><td colspan="5">reached[5] = true ⇒ trả về <strong>true</strong></td><td>5</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n):</strong> vòng for chạy n lần; mỗi lần gặp i reached thì quét đoạn [left..right] với left ≥ farthest+1 và farthest đơn điệu tăng, nên mọi chỉ số 0..n−1 nằm trong tổng cộng ≤ 1 đoạn quét. Tổng số phép <code>s.charAt(j)</code> = O(n). Các thao tác còn lại mỗi vòng là O(1) ⇒ tổng O(n).</li>
+    <li><strong>Space — O(n):</strong> mảng boolean reached n phần tử; không cấu trúc phụ khác. Không tính biến output boolean (O(1)).</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — worst case không phụ thuộc dữ liệu '0'/'1' (chuỗi toàn '0' hay có nhiều tường, số lần quét tổng vẫn ≤ n). Best case có thể tốt hơn nhờ early exit khi s[n−1]='1' (O(1)) nhưng ta vẫn nói O(n) là upper bound chặt trong mô hình quét.</li>
+    <li><strong>Tại sao không thể tốt hơn Ω(n):</strong> phải đọc ít nhất ô cuối cùng của chuỗi (kiểm tra s[n−1]) và về nguyên tắc phải "nhìn" đủ để biết có đường đi — mọi lời giải đúng đều touch Ω(n) ký tự trong worst case.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS quét lại)</th><th>Optimized (interval sweep)</th></tr>
+    <tr><td>Time</td><td>O(n·W) ≤ O(n²) worst (W = maxJump−minJump+1)</td><td>O(n) — mỗi ô quét ≤ 1 lần</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Số vòng lặp ngoài</td><td>while ≤ 2 vòng × for i</td><td>1 vòng for i</td></tr>
+    <tr><td>Xử lý cửa sổ trùng</td><td>không cắt: mỗi i quét trọn cửa sổ, chồng lấp Θ(W) lần/ô</td><td>cắt bởi farthest (amortized)</td></tr>
+    <tr><td>Early exit s[n−1]='1'</td><td>có (1 dòng)</td><td>có (1 dòng)</td></tr>
+    <tr><td>Với n = 10<sup>5</sup></td><td>~10<sup>10</sup> phép → TLE</td><td>~10<sup>5</sup> phép → AC</td></tr>
+  </table>
+  <p>Bài này là ví dụ kinh điển: hai lời giải cùng O(n) auxiliary space, nhưng brute force bị "trừng phạt" bởi việc quét trùng, còn optimized dùng <strong>amortized analysis</strong> với biến farthest đơn điệu để đạt O(n) time — pattern áp dụng được cho mọi bài "lan truyền reachability trên đoạn" (Jump Game II BFS optimization, các bài đánh dấu interval, các bài lan truyền reachability/khoảng cách trên đồ thị).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (phù hợp — thuật toán là một vòng for quét mảng với biến trạng thái <code>farthest</code> và <code>reached</code>). Ta chứng minh: thuật toán trả về đúng tập các chỉ số có thể đứng được.</p>
+  <p><strong>Định nghĩa:</strong> chỉ số j được gọi là <em>có thể reached đúng</em> nếu tồn tại chuỗi nhảy hợp lệ từ 0 tới j theo đúng đề bài. Gọi R* là tập đó (cần chứng minh thuật toán tính đúng R*).</p>
+  <p><strong>Loop Invariant (I):</strong> trước mỗi lần xử lý chỉ số i (đầu vòng lặp với chỉ số i):</p>
+  <ul>
+    <li>(a) Mọi j &lt; i thuộc R* đều đã có reached[j] = true;</li>
+    <li>(b) <code>farthest</code> = max{ min(i′+maxJump, n−1) : i′ &lt; i, reached[i′]=true <em>và i′+minJump ≤ n−1</em> } — tức max trên các cửa sổ CÒN giao chuỗi (cửa sổ bắt đầu hoàn toàn sau cuối chuỗi thì không quét nên không đẩy farthest; tập rỗng thì farthest = 0);</li>
+    <li>(c) Mọi j ≤ farthest với s[j]='0' và ∃ i′ &lt; i reached: i′+minJump ≤ j ≤ i′+maxJump đều đã reached[j] = true (tức mọi j có thể reached "qua cửa sổ của i′ &lt; i" đã được đánh dấu).</li>
+  </ul>
+  <p><strong>Lemma (hướng ĐỦ — dùng để bảo toàn (a); độc lập với phần bảo toàn (c) bên dưới):</strong> tại đầu vòng lặp với chỉ số j, mọi t ∈ R* với t ≤ j đều đã reached[t] = true. Chứng minh quy nạp theo j: cơ sở j = 0 đúng vì reached[0] = true. Giả sử đúng với mọi t &lt; j; nếu j ∈ R* thì tồn tại bước nhảy p → j với p ∈ R*, p &lt; j, nên theo giả thiết reached[p] = true và p đã được xử lý trước vòng lặp j. Khi xử lý p: nếu j &gt; farthest lúc đó thì j nằm trọn trong [left..right] của p (vì j ≥ p+minJump, j ≥ farthest+1, j ≤ min(p+maxJump, n−1)) và được đánh dấu; nếu j ≤ farthest thì farthest đơn điệu tăng nên j ≤ farthest tại đầu vòng lặp j, và (c) với witness p &lt; j cho reached[j] = true. Vậy reached[j] = true. □</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = 0. (a) tập j &lt; 0 rỗng ✓. (b) chưa có i′ nào, farthest = 0 ✓. (c) chưa có cửa sổ nào, rỗng ✓. reached[0] = true đã gán trước vòng lặp, và 0 ∈ R* (chuỗi 0 bước) — phù hợp với (a) khi i tiến lên.</li>
+    <li><strong>Bảo toàn:</strong> Giả sử I đúng tại đầu vòng lặp với chỉ số i.
+      <br>• Nếu reached[i] = false: vòng lặp continue, không đổi reached/farthest; khi i tăng lên i+1, (a) giữ nguyên — vì reached[i] = false, mà theo Lemma (hướng ĐỦ) bên dưới i ∈ R* ⇒ reached[i] = true, nên i ∉ R*; (b)(c) giữ vì không có i′ mới. I đúng tại i+1.
+      <br>• Nếu reached[i] = true: trước hết i ∈ R* — đây là hướng soundness (reached ⇒ R*), được lập luận ở Kết luận theo quy nạp trên cách gán (mọi reached[j]=true đều do một bước nhảy hợp lệ mà có). Ta quét j từ left = max(i+minJump, farthest+1) tới right. Mọi j trong [left..right] với s[j]='0' được gán reached[j]=true — chính là mọi ứng viên mới có thể reached "qua cửa sổ của i" (vì j &gt; farthest theo (c) chưa từng được xử lý). Các j &lt; left: j ≤ farthest, nếu j ∈ R* thì theo (c) đã reached từ trước (các j có thể reached qua i′ &lt; i); các j &lt; i+minJump không nằm trong cửa sổ của i, và theo (b)(c) mọi j ≤ farthest đã xử lý đủ, mọi j trong (farthest, i+minJump) không nằm trong cửa sổ nào của i′ ≤ i — nếu sau này có i″ &gt; i reached chứa j thì j sẽ được quét khi xử lý i″. Cập nhật farthest = max(farthest, right) → (b)(c) đúng cho dải i′ &lt; i+1. I đúng tại i+1.</li>
+    <li><strong>Kết luận:</strong> Sau vòng lặp, i = n. (a) ⇒ mọi j &lt; n thuộc R* đã reached[j]=true. Ngược lại, ta cần: mọi reached[j]=true đều thuộc R*. Đây là hệ quả của cách gán: reached[0]=true và 0∈R*; mọi reached[j] khác được gán khi có i reached (giả định quy nạp: i ∈ R*) và j ∈ [i+minJump, i+maxJump], s[j]='0' — đúng điều kiện một bước nhảy hợp lệ nên j ∈ R*. Vậy tập reached = R*. Trả về reached[n−1] = true ⟺ n−1 ∈ R*. □</li>
+  </ul>
+  <p><strong>Ghi chú về tính đúng của việc bỏ sót cửa sổ (left &gt; right):</strong> khi left = farthest+1 &gt; right, mọi j ≤ right đã nằm trong cửa sổ trước đó (vì right ≤ farthest) — theo (c) nếu j ∈ R* thì đã reached; không có j mới nào bị mất. Việc continue là an toàn.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra s[n−1] = '1':</strong> code vẫn chạy hết vòng lặp rồi trả false — đúng kết quả nhưng lãng phí cả chuỗi; tệ hơn, nếu đồng thời quên <code>Math.min(..., n−1)</code> thì vòng quét nhảy ra ngoài mảng → ArrayIndexOutOfBounds / StringIndexOutOfBounds. Luôn early exit O(1) và cap cửa sổ tại n−1.</li>
+    <li><strong>Quay lại quét từ left = i+minJump thay vì farthest+1:</strong> đây là lỗi cốt lõi biến O(n) thành O(n·W) — mỗi i quét lại đoạn đã xử lý. Fix: <code>left = Math.max(i + minJump, farthest + 1)</code>.</li>
+    <li><strong>Không kiểm tra s[j] = '0' khi đánh dấu:</strong> đánh dấu reached cho cả ô '1' → trả true sai (đứng được trên tường). Tường chỉ bị "bỏ qua", không bao giờ được reached.</li>
+    <li><strong>Off-by-one ở right:</strong> dùng <code>j &lt; i + maxJump</code> (thiếu bằng) hoặc quên <code>Math.min(..., n-1)</code> → mất nhảy đúng tới ranh giới, hoặc StringIndexOutOfBounds khi i+maxJump ≥ n.</li>
+    <li><strong>Quên đặt reached[0] = true</strong> (hoặc đặt nhưng early-exit nhầm khi n=1 — không xảy ra vì n ≥ 3, nhưng vẫn rõ ràng): không có điểm xuất phát thì mọi thứ false. Nhớ đề bài đảm bảo s[0] = '0'.</li>
+    <li><strong>Dùng DFS đệ quy:</strong> độ sâu đường đi có thể tới Θ(n) với n = 10<sup>5</sup> → StackOverflowError. Nếu làm đệ quy phải có cơ chế cắt (visited + giới hạn), nhưng iterative sweep vẫn sạch hơn.</li>
+    <li><strong>Nhầm với Jump Game I/II:</strong> ở đó bạn LUÔN nhảy được (không có tường '0'/'1'), còn đây có obstacle — không thể chỉ so sánh maxJump với độ dài còn lại là xong; phải lan truyền reachability có điều kiện.</li>
+    <li><strong>Cập nhật farthest sai:</strong> gán <code>farthest = right</code> không so sánh max → farthest có thể giảm khi xử lý i có right nhỏ hơn → left của vòng sau bị hạ xuống → quét trùng, phá invariant "mỗi ô quét ≤ 1 lần" (kết quả vẫn đúng vì quét thêm vẫn nằm trong cửa sổ hợp lệ, nhưng complexity tụt về O(n·W) và chứng minh O(n) không còn đúng). Phải <code>farthest = Math.max(farthest, right)</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>s="010010", min=2, max=3</td><td>true</td><td>đường 0→2→5</td></tr>
+    <tr><td>Normal 2</td><td>s="0100110", min=2, max=3</td><td>true</td><td>đường 0→3→6, có tường giữa</td></tr>
+    <tr><td>Direct jump</td><td>s="010", min=1, max=2</td><td>true</td><td>nhảy thẳng 0→2</td></tr>
+    <tr><td>Wall at end</td><td>s="001011", min=3, max=5</td><td>false</td><td>s[n−1]='1', early exit</td></tr>
+    <tr><td>All zeros</td><td>s="0000", min=2, max=3</td><td>true</td><td>toàn ô trống</td></tr>
+    <tr><td>Blocked middle</td><td>s="01110", min=1, max=1</td><td>false</td><td>tường kín, chỉ nhảy từng ô</td></tr>
+    <tr><td>Boundary min=max=1</td><td>s="00000", min=1, max=1</td><td>true</td><td>nhảy đơn vị liên tiếp</td></tr>
+    <tr><td>Single-step forced</td><td>s="0101", min=3, max=3</td><td>false</td><td>chỉ nhảy đúng 3: từ 0→3='1' → false</td></tr>
+    <tr><td>Large input</td><td>10<sup>5</sup> ký tự '0', min=500, max=999</td><td>true</td><td>kiểm tra không TLE/timeout, O(n)</td></tr>
+    <tr><td>Large + wall end</td><td>'0' + 99999×'1', min=1, max=10</td><td>false</td><td>early exit khi ô cuối là '1'</td></tr>
+  </table>
+  <p><em>Lưu ý dòng "Single-step forced":</em> với s = "0101", min = max = 3: từ 0 chỉ nhảy được đúng chỉ số 3, mà s[3] = '1' ⇒ false. Ngược lại s = "0100" (s[3] = '0') lại là true — cặp case này chắc chắn bạn không hard-code false cho min = max.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal
+        check(s.canReach("010010", 2, 3), true, "normal-1");
+        check(s.canReach("0100110", 2, 3), true, "normal-2");
+        check(s.canReach("010", 1, 2), true, "direct");
+        // Edge: tường ở cuối
+        check(s.canReach("001011", 3, 5), false, "wall-at-end");
+        check(s.canReach("0101", 3, 3), false, "forced-onto-wall");
+        check(s.canReach("0100", 3, 3), true, "forced-onto-zero");
+        // Edge: toàn ô trống
+        check(s.canReach("0000", 2, 3), true, "all-zeros");
+        check(s.canReach("00000", 1, 1), true, "unit-jumps");
+        // Edge: tường kín giữa đường
+        check(s.canReach("01110", 1, 1), false, "sealed-wall");
+        // Boundary: n nhỏ nhất theo constraints (n = 3)
+        check(s.canReach("000", 1, 2), true, "min-n");
+        check(s.canReach("001", 1, 2), false, "min-n-wall");
+        // Large input: 100k ô trống, cửa sổ 500..999 — phải AC không TLE
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 100000; i++) sb.append('0');
+        check(s.canReach(sb.toString(), 500, 999), true, "large-all-zero");
+        // Large + wall at end → early exit
+        StringBuilder sw = new StringBuilder("0");
+        for (int i = 0; i &lt; 99999; i++) sw.append('1');
+        check(s.canReach(sw.toString(), 1, 10), false, "large-wall-end");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về luôn độ dài ngắn nhất số bước (kiểu Jump Game II) nhưng có tường?</strong> — Hướng suy luận: thay vì boolean reached, bạn gán <code>dist[i]</code> khi quét; cửa sổ quét của i hiện tại có cần chia theo tầng dist để đúng BFS không? farthest có còn dùng được nữa không?</li>
+    <li><strong>In ra một lộ trình cụ thể (không chỉ tồn tại)?</strong> — Hint: khi gán reached[j] = true, hãy ghi lại <code>parent[j] = i</code>; rồi truy ngược từ n−1. Bạn cần giữ gì thêm để không làm tăng complexity?</li>
+    <li><strong>Chuỗi có thể sửa đổi: đổi tối đa k ký tự '1' thành '0' — còn tới được đích không?</strong> — Hướng: bài này biến thành DP 2D (vị trí × số lần đã dùng) — tại sao interval sweep thuần không còn đủ? Complexity sẽ là bao nhiêu?</li>
+    <li><strong>Nhảy trên mảng số nguyên, mỗi ô chứa "sức bật" nums[i] thay vì cửa sổ [min, max] cố định?</strong> — So sánh với Jump Game I/II: invariant farthest có tổng quát hóa được không, và bạn dùng kỹ thuật nào (monotonic queue / heap) khi sức bật phụ thuộc vào ô?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "nhảy trong chuỗi có tường" là interval sweep chứ không phải BFS/DFS thông thường?</div>
+    <div class="fc-back">n tới 10<sup>5</sup> + cửa sổ nhảy [min, max] chồng lấn liên tiếp + truy vấn "tồn tại" → lan truyền reachability với biến farthest đơn điệu để mỗi ô quét O(1) lần (amortized O(n)).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vai trò của biến <code>farthest</code> trong lời giải tối ưu?</div>
+    <div class="fc-back">Ghi cửa phải xa nhất đã quét; cửa sổ kế tiếp bắt đầu tại max(i+minJump, farthest+1) → loại bỏ quét trùng, đảm bảo mỗi chỉ số nằm trong ≤ 1 đoạn quét ⇒ tổng O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao s[n−1] = '1' cho phép trả về false ngay lập tức?</div>
+    <div class="fc-back">Đề bài cấm đáp xuống ô '1'; nếu đích là tường thì không lời giải nào tồn tại — kiểm tra O(1) trước, tránh quét cả chuỗi vô ích.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">So sánh complexity brute vs optimized cho Jump Game VII?</div>
+    <div class="fc-back">Brute: mỗi vòng for quét TRỌN cửa sổ của mọi ô reached (cửa sổ chồng lấp Θ(W) lần/ô), while tối đa 2 vòng ⇒ O(n·W) ≤ O(n²) worst (TLE với n=10<sup>5</sup>). Optimized: 1 vòng for + farthest cắt trùng = O(n) time, O(n) space — cùng space nhưng time khác biệt tới Θ(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi <code>farthest = right</code> (không max) gây ra hậu quả gì?</div>
+    <div class="fc-back">farthest có thể giảm khi i sau có right nhỏ hơn → left của vòng sau bị hạ xuống → quét trùng (chậm) và phá invariant (dễ sai khi chứng minh); luôn dùng <code>farthest = Math.max(farthest, right)</code>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. s = "010010", minJump = 2, maxJump = 3. Sau khi xử lý i = 0, tập các chỉ số reached là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">{0, 1}</button>
+    <button type="button" class="quiz-option" data-opt="B">{0, 2, 3}</button>
+    <button type="button" class="quiz-option" data-opt="C">{0, 2, 3, 5}</button>
+    <button type="button" class="quiz-option" data-opt="D">{0, 5}</button>
+    <div class="quiz-explain">Từ i = 0, cửa sổ là [2, 3]: s[2]='0' và s[3]='0' đều reached. Các ô 1, 4, 5 không nằm trong cửa sổ này (ô 5 chỉ được reached ở bước sau, từ i = 2) — nên ngay sau khi xử lý xong i = 0, tập là {0, 2, 3}.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Vì sao đặt <code>left = max(i + minJump, farthest + 1)</code> lại quan trọng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tránh nhảy ra ngoài chuỗi</button>
+    <button type="button" class="quiz-option" data-opt="B">Để không bao giờ quét nhầm ô '1'</button>
+    <button type="button" class="quiz-option" data-opt="C">Để mọi chỉ số chỉ bị quét tối đa một lần → O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Để tìm được đường ngắn nhất</button>
+    <div class="quiz-explain">farthest+1 bắt đầu ngay sau cửa phải đã quét — các đoạn [left..right] đã quét không giao nhau nên mỗi chỉ số bị quét tối đa một lần, tổng O(n). Việc tránh ra ngoài chuỗi là việc của Math.min(..., n-1); ô '1' được xử lý bằng cách bỏ qua khi s.charAt(j)!='0'; bài này chỉ hỏi tồn tại, không hỏi shortest.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về đoạn code <code>if (left &gt; right) continue;</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Toàn bộ cửa sổ đã được quét trước đó — bỏ qua là an toàn</button>
+    <button type="button" class="quiz-option" data-opt="B">Lỗi off-by-one, phải quét ít nhất một phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ xảy ra khi minJump &gt; maxJump (vi phạm constraints)</button>
+    <button type="button" class="quiz-option" data-opt="D">Nghĩa là không thể nào tới đích nữa</button>
+    <div class="quiz-explain">left &gt; right nghĩa là right ≤ farthest (cửa sổ đã hoàn toàn nằm trong vùng đã quét) HOẶC cửa sổ bắt đầu vượt quá cuối chuỗi (i+minJump &gt; n−1 nên không còn chỉ số hợp lệ nào). Theo invariant, mọi ứng viên mới nằm trong [farthest+1, right] — rỗng nên không có gì để làm; không phải lỗi off-by-one, và không suy ra false (i reached vẫn có thể tới đích qua cửa sổ khác).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Input s = "001011", minJump = 3, maxJump = 5 — lời giải tối ưu xử lý thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Quét hết chuỗi rồi mới trả false</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả true vì s[0]='0' và có khoảng nhảy hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="C">DFS từ 0, không visited → có thể lặp vô hạn</button>
+    <button type="button" class="quiz-option" data-opt="D">Kiểm tra s[n−1]='1' → trả false ngay, O(1)</button>
+    <div class="quiz-explain">Ô cuối (chỉ số 5) là '1' — tường, không bao giờ đứng được. Early exit O(1) ở đầu hàm; không cần quét, không DFS, và không thể true chỉ vì có cửa sổ nhảy từ 0.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. So với BFS quét lại (brute), ưu điểm chính của interval sweep với farthest là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giảm space từ O(n) xuống O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Giảm time từ O(n²) xuống O(n) nhờ loại quét trùng</button>
+    <button type="button" class="quiz-option" data-opt="C">Cho phép DFS đệ quy không lo stack overflow</button>
+    <button type="button" class="quiz-option" data-opt="D">Không cần mảng reached nữa</button>
+    <div class="quiz-explain">Cả hai vẫn dùng mảng reached O(n). Điểm khác biệt duy nhất nhưng quyết định: brute quét lại TRỌN cửa sổ của mọi ô reached mỗi vòng for, không cắt (O(n·W) ≤ O(n²)), còn farthest cắt bỏ mọi quét trùng → mỗi ô quét ≤ 1 lần, O(n) amortized.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

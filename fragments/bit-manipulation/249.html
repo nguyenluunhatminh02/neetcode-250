@@ -1,0 +1,423 @@
+<article class="lesson" id="lesson-249"
+  data-global-index="249"
+  data-topic-slug="bit-manipulation"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="201"
+  data-pattern="Bit Manipulation"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Binary (số nhị phân); Bitwise operators (&amp;, &gt;&gt;, &lt;&lt;)"
+  data-skills="Bitwise AND; Common prefix bits; Right shift; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Bit Manipulation</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/bitwise-and-of-numbers-range/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">249. Bitwise AND of Numbers Range</h2>
+  <p class="lesson-summary">Cho hai số left ≤ right, trả về kết quả AND bitwise của MỌI số nguyên trong đoạn [left, right] — và cách làm trong O(1) bằng cách tìm phần bit chung đầu tiên của hai đầu đoạn.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Bitwise AND of Numbers Range</td></tr>
+    <tr><td>LeetCode</td><td>#201</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Bit Manipulation</td></tr>
+    <tr><td>Algorithm pattern</td><td>Bit Manipulation / Common prefix</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/bitwise-and-of-numbers-range/">leetcode.com/problems/bitwise-and-of-numbers-range</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Binary; Bitwise operators (&amp;, &gt;&gt;, &lt;&lt;)</td></tr>
+    <tr><td>Skills learned</td><td>Bitwise AND; Common prefix bits; Right shift; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> trả về <code>left &amp; (left+1) &amp; … &amp; right</code> — tức AND của mọi số trong đoạn liên tiếp [left, right].</p>
+    <p><strong>Input:</strong> hai int <code>left</code>, <code>right</code>. <strong>Output:</strong> một int — kết quả AND tích lũy. <strong>Constraints:</strong> 0 ≤ left ≤ right ≤ 2<sup>31</sup> − 1 (right − left có thể lên tới ~2<sup>31</sup>, KHÔNG quét từng số được).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int rangeBitwiseAnd(int left, int right) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (left, right)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>5, 7</td><td>4</td></tr>
+      <tr><td>normal</td><td>26, 30</td><td>24</td></tr>
+      <tr><td>single</td><td>10, 10</td><td>10</td></tr>
+      <tr><td>large range</td><td>1, 2147483647</td><td>0</td></tr>
+      <tr><td>boundary</td><td>2147483647, 2147483647</td><td>2147483647</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với hai số nguyên <code>left</code> và <code>right</code> sao cho <code>left ≤ right</code>, tính phép AND bitwise áp liên tiếp lên <em>mọi</em> số nguyên trong đoạn đóng [left, right] — tức <code>left &amp; (left+1) &amp; (left+2) &amp; … &amp; right</code> — và trả về kết quả cuối cùng. AND là phép toán từng bit: bit kết quả = 1 chỉ khi bit tương ứng của <strong>tất cả</strong> các số tham gia đều bằng 1.</p>
+  <ul>
+    <li><strong>Input:</strong> hai int không âm, <code>left ≤ right</code>; cả hai nằm trong khoảng [0, 2<sup>31</sup> − 1].</li>
+    <li><strong>Output:</strong> một int duy nhất — không sửa input, không dùng cấu trúc dữ liệu ngoài.</li>
+    <li><strong>Constraints:</strong> quan trọng nhất là <code>right</code> có thể lớn tới 2<sup>31</sup> − 1 ⇒ độ dài dải <code>right − left + 1</code> có thể là ~2<sup>31</sup> (~2 tỷ phần tử). Mọi giải pháp phụ thuộc vào số phần tử của dải đều sẽ TLE.</li>
+    <li><strong>Edge cases:</strong> <code>left == right</code> (AND một số → chính nó, kể cả khi bằng 0 hoặc bằng 2<sup>31</sup>−1); <code>left == 0</code> (0 AND gì cũng là 0); dải tràn toàn khoảng [0, 2<sup>31</sup>−1] → 0; dải chỉ gồm hai số liên tiếp; dải nằm gọn trong một khối lũy thừa 2 (vd [8, 15] hay [26, 30]).</li>
+    <li><strong>Điều khiến bài khó:</strong> đề nhìn như bài "vòng lặp tích lũy" tầm thường, nhưng constraints chặn chính cách tiếp cận trực tiếp đó. Cái khó là nhận ra <em>tính chất bit</em> của AND trên dải liên tiếp: chỉ phần bit CHUNG của hai đầu đoạn mới sống sót, phần dưới bị "cắt" hết — và từ đó biến bài O(range) thành O(1).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> left = 5, right = 7 → 5 = 101₂, 6 = 110₂, 7 = 111₂. AND tuần tự: 101 &amp; 110 = 100, rồi 100 &amp; 111 = 100₂ = 4. Kết quả 4 — không phải 5 (left) cũng không phải 5 &amp; 7 = 5: số ở giữa (6) đã "cắt" thêm bit 1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu dải [left, right] dài tới ~2 tỷ phần tử, vòng lặp quét từng số sẽ chạy bao lâu — và tại sao constraints cố tình làm dải dài như vậy?</strong></li>
+    <li><strong>Khi AND chồng lên nhiều số liên tiếp, bit nào có xu hướng "chết" (trở thành 0) trước — bit thấp hay bit cao? Vì sao?</strong></li>
+    <li><strong>Nếu left và right CHUNG một bit ở vị trí nào đó, bit đó có chắc chắn sống trong kết quả không? Còn nếu hai đầu KHÁC nhau ở bit đó thì sao?</strong></li>
+    <li><strong>Bit cao nhất mà left và right khác nhau — khi đó left mang giá trị 0 hay 1 ở bit đó, và điều đó nói lên gì về kết quả?</strong></li>
+    <li><strong>Có cách nào tìm ra "phần chung" của hai số nhị phân mà chỉ mất tối đa 31 bước, không cần đụng đến các số nằm giữa?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu phép toán AND/OR/XOR trên <em>toàn bộ một dải số liên tiếp</em> [left, right] với right có thể tới 2<sup>31</sup> → không thể quét dải; nghĩ ngay đến <strong>Bit Manipulation — common prefix (phần bit chung đầu)</strong>: kết quả phụ thuộc vào sự tương đồng bit của hai đầu đoạn chứ không phải từng số ở giữa.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy viết ra nhị phân của 5 = 101, 6 = 110, 7 = 111 rồi AND từng cặp. Quan sát: bit nào trong ba số này biến mất hoàn toàn khỏi kết quả? Điều gì khiến nó biến mất?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Xét bất kỳ bit nào mà left và right khác nhau: một trong hai đầu chắc chắn mang giá trị 0 ở bit đó, và cả hai đầu đều thuộc dải → bit đó phải bằng 0 trong kết quả. Vậy kết quả chỉ có thể giữ lại những bit mà left và right <em>trùng nhau</em> — còn các bit thấp hơn thì sao?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Kết quả có dạng: phần chung đầu (common prefix) của left và right, kế tiếp là toàn bit 0. Để tìm nhanh common prefix mà không quét dải: dịch phải cả hai số cho đến khi chúng bằng nhau (không quá 31 lần với số không âm), rồi dịch trái lại đúng số bit đã bỏ qua.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đây là cách trực tiếp nhất xuất phát từ đúng định nghĩa đề bài — "AND của mọi số trong dải" nghĩa là cứ lặp từ <code>left</code> đến <code>right</code>, mỗi bước AND kết quả tích lũy với số hiện tại. Không cần sáng kiến nào cả: đọc chữ nào làm đúng chữ đó.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo <code>result = left</code> (số đầu tiên trong dải); (2) với i từ left+1 đến right: <code>result &amp;= i</code>; (3) trả về <code>result</code>.</p>
+  <pre class="pseudo"><code>BRUTE(left, right):
+  result = left
+  for i = left+1 .. right:
+    result = result AND i
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int rangeBitwiseAnd(int left, int right) {
+        int result = left;
+        // AND tích lũy với từng số trong dải — đúng định nghĩa đề bài.
+        // Dùng long cho i: với right = 2^31-1 thì i++ trên int tràn về
+        // Integer.MIN_VALUE (vẫn ≤ right) → vòng lặp không bao giờ dừng.
+        // Dù đúng, dải có thể dài ~2^31 phần tử nên vẫn TLE với input lớn.
+        for (long i = (long) left + 1; i &lt;= right; i++) {
+            result &amp;= (int) i;
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> left = 5, right = 7 (binary): result khởi tạo 101₂ (5). i = 6: 101 &amp; 110 = 100₂ (4). i = 7: 100 &amp; 111 = 100₂ (4). Vòng lặp hết → trả về 4 ✓.</p>
+  <p><strong>Dry run</strong> left = 26, right = 30: 11010 &amp; 11011 = 11010 (26); &amp; 11100 = 11000 (24); &amp; 11101 = 11000 (24); &amp; 11110 = 11000 (24) → 24 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(right − left + 1) — mỗi số trong dải được xử lý đúng một lần. Worst case (left = 0, right = 2<sup>31</sup>−1) là ~2<sup>31</sup> phép AND ⇒ vượt quá giới hạn thời gian của LeetCode (khoảng 10<sup>8</sup> phép toán/giây). <strong>Space Complexity:</strong> O(1) — chỉ một biến <code>result</code>.</p>
+  <p><strong>Ưu điểm:</strong> đúng 100% với mọi input (kể cả dải nhỏ), dễ hiểu, dễ viết, dễ kiểm chứng. <strong>Nhược điểm:</strong> độ phức tạp phụ thuộc vào <em>giá trị</em> của right − left chứ không phải vào số bit — với constraints hiện tại là không khả thi; đồng thời lặp lại phép tính AND "vô nghĩa" (rất nhiều số ở giữa không thay đổi kết quả).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp brute chạy Θ(right − left + 1) bước — phụ thuộc vào <em>kích thước giá trị</em> của dải (tới ~2<sup>31</sup>), không phải vào số bit của int (chỉ 32). Đây là điểm nghẽn kinh điển: "input size" theo nghĩa số phần tử là vô lý lớn, nhưng "input size" theo nghĩa thông tin thật sự (32 bit × 2 số) thì rất nhỏ.</p>
+  <p><strong>Phép tính lặp lại:</strong> hãy xem từng bước <code>result &amp;= i</code> với i tăng liên tiếp. Khi i chạy qua một cặp số chẵn–lẻ (…, 2k, 2k+1, …), bit 0 của 2k là 0 ⇒ bit 0 của kết quả chết vĩnh viễn từ đó về sau. Tương tự, khi i vượt qua bội số 4, bit 1 chết; vượt qua bội số 8, bit 2 chết… <strong>Mỗi khi dải "trải qua" một bội số của 2<sup>t</sup>, bit t−1 bị zero hóa và không bao giờ hồi sinh</strong> (AND chỉ giữ 1 nếu tất cả đều 1, không thể "hồi phục" 0 thành 1).</p>
+  <p><strong>Cách lưu trữ trung gian / chuỗi suy luận liên tục:</strong></p>
+  <ol>
+    <li>Brute AND từng số → quá chậm vì có tới ~2<sup>31</sup> số.</li>
+    <li>Nhưng quan sát: mỗi bit chỉ chết một lần duy nhất (AND không thể hồi sinh 0 thành 1), và với một bit đang sống (left đã mang 1 ở đó), bit đó chết <em>đúng khi</em> dải vượt qua ranh giới của khối 2<sup>t</sup> tương ứng. Vậy thay vì mô phỏng cái chết của từng số, ta chỉ cần so sánh hai <em>đầu</em> đoạn:<br>
+      — bit nào hai đầu <strong>khác</strong> nhau → một đầu đã mang 0 và đầu đó nằm trong dải → chết ngay;<br>
+      — bit nào hai đầu <strong>trùng</strong> nhau nhưng chưa thuộc common prefix (phía dưới vẫn còn vị trí hai đầu khác nhau) → dải vẫn vượt qua ranh giới khối làm chết nó: 6 = 00110₂ và 10 = 01010₂ cùng có bit1 = 1, nhưng [6, 10] chứa 8 = 01000₂ có bit1 = 0 ⇒ bit1 chết;<br>
+      — chỉ những bit thuộc <strong>common prefix</strong> (hai đầu giống nhau trên mọi bit từ đó trở lên) mới chắc chắn được giữ nguyên: cả dải nằm gọn trong một khối căn chỉnh 2<sup>t</sup>, không số nào làm chết bit đó.</li>
+    <li>Kết quả vì thế mang dạng: <strong>common prefix của left và right (bit cao), kế tiếp là toàn 0 (bit thấp)</strong>.</li>
+    <li>Làm sao tìm common prefix mà không quét dải? Dịch phải cả <code>left</code> và <code>right</code> mỗi bước 1 bit: hai số sẽ trở nên bằng nhau đúng khi bit khác biệt cao nhất (và mọi bit thấp hơn nó) đã bị "dịch ra ngoài". Số lần dịch tối đa = 31 với số không âm (bit 31 luôn bằng 0 nên hai số luôn trùng sau không quá 31 lần; nói chung luôn ≤ 32 = số bit của int) ⇒ O(1).</li>
+    <li>Sau khi <code>left == right</code>, phần còn lại chính là common prefix; dịch trái lại <code>shift</code> bit để khôi phục đúng độ dài bit (phần dưới bù bằng 0 — chính là phần đã bị AND cắt).</li>
+  </ol>
+  <p><strong>Invariant (định thức vòng lặp):</strong> sau i lần dịch, biến <code>left</code> = left₀ &gt;&gt; i và biến <code>right</code> = right₀ &gt;&gt; i (left₀, right₀ là giá trị đầu vào); <code>shift</code> = i. Vòng lặp dừng ở i nhỏ nhất sao cho left₀ &gt;&gt; i = right₀ &gt;&gt; i — giá trị chung này chính là common prefix; còn i chính là số bit đã bị "dịch bỏ" (độ dài phần dưới toàn 0 của kết quả).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> kết quả = common prefix của <code>left</code> và <code>right</code>, phần dưới nối toàn bit 0. Tìm common prefix bằng cách dịch phải cả hai số cho đến khi chúng bằng nhau, rồi dịch trái lại.</p>
+  <p><strong>Key Observation:</strong> gọi <em>common prefix</em> là dãy bit liên tục từ bit cao nhất xuống mà tại đó left và right <strong>trùng nhau trên mọi vị trí</strong> (tức không còn bit khác nhau nào ở phía trên). Khi đó:<br>
+— mọi bit <strong>ngoài</strong> common prefix (từ vị trí hai đầu bắt đầu khác nhau trở xuống) chắc chắn bằng 0 trong kết quả: bit khác biệt cao nhất có một đầu mang 0 ⇒ chết; các bit thấp hơn nó cũng chết vì dải [left, right] bắt buộc phải trải qua ranh giới khối lũy thừa 2 tương ứng (dù một số bit thấp tình cờ trùng ở hai đầu, vd 6 = 00110₂ và 10 = 01010₂ cùng có bit1 = 1 nhưng [6, 10] chứa 8 = 01000₂ có bit1 = 0 ⇒ bit1 vẫn chết);<br>
+— mọi bit <strong>thuộc</strong> common prefix thì toàn bộ dải nằm gọn trong một khối căn chỉnh 2<sup>k</sup> (với k là độ dài phần dưới) — không số nào trong dải làm chết bit đó.</p>
+  <pre class="pseudo"><code>OPTIMIZED(left, right):
+  shift = 0
+  while left != right:
+    left  = left  &gt;&gt; 1
+    right = right &gt;&gt; 1
+    shift = shift + 1
+  // left == right: đây là common prefix
+  return left &lt;&lt; shift   // bù lại shift bit đã bỏ, dưới toàn 0</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int rangeBitwiseAnd(int left, int right) {
+        int shift = 0;
+        // Dịch phải cả hai số đến khi trùng nhau — mỗi bước bỏ 1 bit thấp nhất.
+        // Tối đa 31 lần với số không âm (bit 31 luôn 0, luôn ≤ 32 bit của int) → O(1).
+        while (left != right) {
+            left &gt;&gt;= 1;
+            right &gt;&gt;= 1;
+            shift++;
+        }
+        // Lúc này left == right == common prefix của hai số đầu vào.
+        // Dịch trái lại shift bit: phần dưới tự động là 0 — đúng phần
+        // mà AND của cả dải đã cắt bỏ.
+        return left &lt;&lt; shift;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> left = 5 (00101), right = 7 (00111):</p>
+  <ul>
+    <li>Bước 0: 00101 ≠ 00111 → dịch: left = 00010 (2), right = 00011 (3), shift = 1.</li>
+    <li>Bước 1: 00010 ≠ 00011 → dịch: left = 00001 (1), right = 00001 (1), shift = 2.</li>
+    <li>Bước 2: hai số bằng nhau → thoát vòng. Trả về 1 &lt;&lt; 2 = 00100₂ = 4 ✓ (khớp brute).</li>
+  </ul>
+  <p><strong>Dry run</strong> left = 26 (11010), right = 30 (11110): dịch 1 lần → 1101 (13) vs 1111 (15); dịch 2 → 110 (6) vs 111 (7); dịch 3 → 11 (3) = 11 (3), shift = 3 → 3 &lt;&lt; 3 = 11000₂ = 24 ✓.</p>
+  <p><strong>Edge cases:</strong> <code>left == right</code> → vòng lặp không chạy, trả về đúng chính số đó (kể cả 0 và 2<sup>31</sup>−1); <code>left = 0</code> → 0 dịch mãi vẫn 0, kết quả 0; <code>[1, 2<sup>31</sup>−1]</code> → dịch 31 lần đến cả hai bằng 0, trả về 0; không có overflow vì dịch phải số không âm dùng <code>&gt;&gt;</code> (sign bit luôn 0 theo constraints) và <code>&lt;&lt;</code> trên giá trị common prefix đã được chứng minh nằm trong khoảng của int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hai dải bit của <code>left = 5</code> và <code>right = 7</code>, phần common prefix được tô sáng — đó chính là toàn bộ những bit có thể sống trong kết quả:</p>
+  <svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bitwise AND of 5 and 7 với common prefix">
+    <rect x="0" y="0" width="660" height="300" fill="transparent"/>
+    <!-- Tiêu đề cột bit -->
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#8b949e" font-family="monospace">bit4</text>
+    <text x="412" y="28" text-anchor="middle" font-size="14" fill="#8b949e" font-family="monospace">bit3</text>
+    <text x="484" y="28" text-anchor="middle" font-size="14" fill="#8b949e" font-family="monospace">bit2</text>
+    <text x="556" y="28" text-anchor="middle" font-size="14" fill="#8b949e" font-family="monospace">bit1</text>
+    <text x="628" y="28" text-anchor="middle" font-size="14" fill="#8b949e" font-family="monospace">bit0</text>
+    <!-- left = 5 = 00101 -->
+    <text x="300" y="70" text-anchor="end" font-size="15" fill="#e6edf3" font-family="monospace">left  = 5  =</text>
+    <rect x="305" y="50" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="337" y="74" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">0</text>
+    <rect x="377" y="50" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="409" y="74" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">0</text>
+    <rect x="449" y="50" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="481" y="74" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">1</text>
+    <rect x="521" y="50" width="64" height="36" fill="#161b22" stroke="#da3633" stroke-width="2"/>
+    <text x="553" y="74" text-anchor="middle" font-size="16" fill="#f85149" font-family="monospace" font-weight="bold">0</text>
+    <rect x="593" y="50" width="64" height="36" fill="#161b22" stroke="#da3633" stroke-width="2"/>
+    <text x="625" y="74" text-anchor="middle" font-size="16" fill="#f85149" font-family="monospace" font-weight="bold">1</text>
+    <!-- right = 7 = 00111 -->
+    <text x="300" y="130" text-anchor="end" font-size="15" fill="#e6edf3" font-family="monospace">right = 7  =</text>
+    <rect x="305" y="110" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="337" y="134" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">0</text>
+    <rect x="377" y="110" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="409" y="134" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">0</text>
+    <rect x="449" y="110" width="64" height="36" fill="#1f6feb" stroke="#58a6ff" stroke-width="2"/>
+    <text x="481" y="134" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">1</text>
+    <rect x="521" y="110" width="64" height="36" fill="#161b22" stroke="#da3633" stroke-width="2"/>
+    <text x="553" y="134" text-anchor="middle" font-size="16" fill="#f85149" font-family="monospace" font-weight="bold">1</text>
+    <rect x="593" y="110" width="64" height="36" fill="#161b22" stroke="#da3633" stroke-width="2"/>
+    <text x="625" y="134" text-anchor="middle" font-size="16" fill="#f85149" font-family="monospace" font-weight="bold">1</text>
+    <!-- kết quả -->
+    <text x="300" y="190" text-anchor="end" font-size="15" fill="#e6edf3" font-family="monospace">AND   = 4  =</text>
+    <rect x="305" y="170" width="64" height="36" fill="#161b22" stroke="#30363d"/>
+    <text x="337" y="194" text-anchor="middle" font-size="16" fill="#8b949e" font-family="monospace">0</text>
+    <rect x="377" y="170" width="64" height="36" fill="#161b22" stroke="#30363d"/>
+    <text x="409" y="194" text-anchor="middle" font-size="16" fill="#8b949e" font-family="monospace">0</text>
+    <rect x="449" y="170" width="64" height="36" fill="#238636" stroke="#3fb950" stroke-width="2"/>
+    <text x="481" y="194" text-anchor="middle" font-size="16" fill="#ffffff" font-family="monospace" font-weight="bold">1</text>
+    <rect x="521" y="170" width="64" height="36" fill="#161b22" stroke="#30363d"/>
+    <text x="553" y="194" text-anchor="middle" font-size="16" fill="#8b949e" font-family="monospace">0</text>
+    <rect x="593" y="170" width="64" height="36" fill="#161b22" stroke="#30363d"/>
+    <text x="625" y="194" text-anchor="middle" font-size="16" fill="#8b949e" font-family="monospace">0</text>
+    <!-- chú thích -->
+    <rect x="40" y="235" width="18" height="18" fill="#1f6feb" stroke="#58a6ff"/>
+    <text x="66" y="250" font-size="13" fill="#e6edf3" font-family="sans-serif">Common prefix — left &amp; right trùng nhau, sống trong kết quả</text>
+    <rect x="40" y="263" width="18" height="18" fill="#161b22" stroke="#da3633" stroke-width="2"/>
+    <text x="66" y="278" font-size="13" fill="#e6edf3" font-family="sans-serif">Bit chết — vị trí hai đầu khác nhau (một đầu mang 0), hoặc bit thấp hơn bị dải cắt theo</text>
+  </svg>
+  <p><strong>Bảng bước (shift loop)</strong> với left = 5, right = 7:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>left (binary)</th><th>right (binary)</th><th>left ≠ right?</th><th>shift</th></tr>
+    <tr><td>0</td><td>00101 (5)</td><td>00111 (7)</td><td>có</td><td>0</td></tr>
+    <tr><td>1</td><td>00010 (2)</td><td>00011 (3)</td><td>có</td><td>1</td></tr>
+    <tr><td>2</td><td>00001 (1)</td><td>00001 (1)</td><td>không → dừng</td><td>2</td></tr>
+    <tr><td>trả về</td><td colspan="3">1 &lt;&lt; 2 = 00100 (4)</td><td>—</td></tr>
+  </table>
+  <p class="viz-fallback-note"><em>Ghi chú: dải bit là đối tượng 32 chiều nên widget array/window của visualization.js không đủ diễn tả — minh họa thay thế bằng SVG tĩnh (bit grid) + bảng shift step-by-step ở trên.</em></p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(1) — mỗi vòng <code>while</code> dịch phải đúng 1 bit nên bit thấp nhất bị loại bỏ vĩnh viễn; với số không âm, bit 31 luôn bằng 0 nên sau tối đa 31 lần dịch hai số chắc chắn trùng (luôn ≤ 32 = số bit của int) và vòng dừng — không thể lặp vô hạn vì số bit còn phải xét giảm dần sau mỗi bước. Đây là O(1) với hằng số 31, không phụ thuộc vào giá trị right − left.</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ hai biến <code>left</code>, <code>right</code> (đang dùng lại tham số) và <code>shift</code>. Không cấp phát cấu trúc dữ liệu nào.</li>
+    <li><strong>Best / Average / Worst:</strong> đều O(1) — worst case 31 lần dịch (vd left = 0, right = 2<sup>31</sup>−1 — đếm được đúng 31 lần), best case 0 lần (left = right). Cả hai cực trị đều là hằng số.</li>
+    <li><strong>Brute để đối chiếu:</strong> Time O(right − left + 1) — lý do: vòng lặp duyệt đúng mỗi số trong dải một lần; worst case ~2<sup>31</sup> ≈ 2·10<sup>9</sup> phép AND ⇒ quá chậm. Space O(1).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét dải)</th><th>Optimized (common prefix + shift)</th></tr>
+    <tr><td>Time</td><td>O(right − left + 1) ≤ O(2<sup>31</sup>)</td><td>O(1) — tối đa 31 lần dịch</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Phụ thuộc</td><td>giá trị của right − left</td><td>số bit của kiểu dữ liệu (32)</td></tr>
+    <tr><td>Khả năng TLE</td><td>có, gần như chắc chắn với dải lớn</td><td>không</td></tr>
+    <tr><td>Điểm mấu chốt</td><td>AND từng số theo định nghĩa</td><td>chỉ bit chung của hai đầu sống sót</td></tr>
+  </table>
+  <p><em>Lý do O(1) là đúng:</em> số bit của int là hằng số 32 theo Java Language Specification — thuật toán không hề đọc các số nằm giữa left và right, nên "kích thước dải" không xuất hiện trong phân tích. Đây là bài học điển hình: phân tích Big-O phải dựa trên <em>thông tin input thuật toán thật sự sử dụng</em>, không phải kích thước thô của giá trị.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (cho vòng dịch) + một lemma bit về AND trên dải — phù hợp vì thuật toán là vòng lặp có trạng thái <code>shift</code> đếm số bước, và phần khó là chứng minh <em>giá trị khi dừng</em> đúng với định nghĩa AND của dải.</p>
+  <p><strong>Loop Invariant:</strong> sau i lần lặp (i ≥ 0), ta có <code>left = left₀ &gt;&gt; i</code> và <code>right = right₀ &gt;&gt; i</code>, trong đó left₀, right₀ là giá trị đầu vào; <code>shift = i</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> left₀ &gt;&gt; 0 = left₀, right₀ &gt;&gt; 0 = right₀, shift = 0 — invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại i và left ≠ right (vòng còn chạy). Mỗi bước thực hiện <code>left &gt;&gt;= 1</code>, <code>right &gt;&gt;= 1</code>, <code>shift++</code> → left = (left₀ &gt;&gt; i) &gt;&gt; 1 = left₀ &gt;&gt; (i+1) (tính chất x&gt;&gt;a&gt;&gt;b = x&gt;&gt;(a+b) với a,b ≥ 0), tương tự right, shift = i+1. Invariant giữ tại i+1.</li>
+    <li><strong>Dừng:</strong> vòng thoát khi left = right. Gọi k = shift tại thời điểm dừng — k là số nhỏ nhất sao cho left₀ &gt;&gt; k = right₀ &gt;&gt; k (vì điều kiện dừng được kiểm mỗi bước, lần đầu đạt là sớm nhất).</li>
+  </ul>
+  <p><strong>Lemma (giá trị trả về = AND của dải):</strong> kết quả <code>(left₀ &gt;&gt; k) &lt;&lt; k</code> đúng bằng <code>left₀ &amp; (left₀+1) &amp; … &amp; right₀</code>.</p>
+  <ul>
+    <li><strong>Trường hợp k = 0:</strong> left₀ = right₀ ngay từ đầu (vòng lặp không chạy), thuật toán trả về left₀ chính nó — đúng bằng AND của dải chỉ một phần tử. Dưới đây xét k ≥ 1.</li>
+    <li><strong>Bit cao (vị trí ≥ k):</strong> left₀ &gt;&gt; k = right₀ &gt;&gt; k nghĩa là left₀ và right₀ trùng nhau hoàn toàn trên các bit từ k trở lên. Khi đó mọi số x ∈ [left₀, right₀] cũng thỏa x &gt;&gt; k bằng đúng giá trị chung đó (x nằm giữa hai đầu trong cùng một khối căn chỉnh 2<sup>k</sup>), nên AND của các bit cao = common prefix = left₀ &gt;&gt; k. Bit cao nào hai đầu trùng thì cả dải giữ nguyên bit đó.</li>
+    <li><strong>Bit k−1:</strong> vì k là nhỏ nhất nên left₀ &gt;&gt; (k−1) ≠ right₀ &gt;&gt; (k−1) → bit k−1 của hai đầu khác nhau → một trong hai đầu mang 0 ở bit k−1 (và cả hai đầu đều thuộc dải) → bit k−1 của kết quả AND = 0.</li>
+    <li><strong>Bit j với j &lt; k−1:</strong> bit k−1 của left₀ = 0 (left₀ &lt; right₀ vì left₀ &gt;&gt; (k−1) ≠ right₀ &gt;&gt; (k−1) mà left₀ ≤ right₀ → left₀ phải mang 0, right₀ mang 1). Xét số M = (left₀ &amp; ~((1&lt;&lt;k)−1)) | (1&lt;&lt;(k−1)) — tức common prefix, bit k−1 = 1, các bit dưới = 0. Ta có left₀ ≤ M ≤ right₀ (left₀ có cùng prefix và bit k−1 = 0 nên ≤ M; right₀ có cùng prefix, bit k−1 = 1 nên ≥ M) → M ∈ dải và M có toàn bit 0..k−2 bằng 0 → các bit đó của kết quả AND = 0.</li>
+    <li><strong>Kết luận:</strong> kết quả = (common prefix) || 0<sub>k</sub> = (left₀ &gt;&gt; k) &lt;&lt; k — đúng giá trị thuật toán trả về. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Viết brute rồi submit:</strong> vòng lặp <code>for (i = left; i &lt;= right; i++)</code> đúng với dải nhỏ nhưng worst case ~2<sup>31</sup> iteration → TLE. Nguyên nhân: nhầm "đúng" với "chạy được" — constraints chính là một nửa của đề bài, right − left lớn là tín hiệu bắt buộc tìm cách O(1)/O(log).</li>
+    <li><strong>Trả về <code>left &amp; right</code> (chỉ AND hai đầu):</strong> đây là lỗi nguy hiểm vì "nghe có vẻ hợp lý" và pass được vài test nhỏ. Sai ví dụ [5, 7]: 5 &amp; 7 = 5 nhưng đúng là 4 — số 6 nằm giữa có bit1 = 0 làm chết bit đó; AND dải có thể chặt hơn AND hai đầu.</li>
+    <li><strong>Quên dịch trái bù lại:</strong> sau vòng dịch mà <code>return left</code> (không <code>&lt;&lt; shift</code>) → với [5, 7] trả về 1 thay vì 4. Common prefix phải được đặt lại đúng vị trí bit, phần dưới bù 0 — đó chính là phần AND của dải đã cắt.</li>
+    <li><strong>Dịch sai chiều hoặc sai điều kiện dừng:</strong> (a) viết <code>while (left &lt; right) left++;</code> chỉ húc <code>left</code> tới bằng <code>right</code> rồi trả về <code>right</code> — [5, 7] cho 7, không hề AND gì cả (đây không phải brute force); (b) dịch <code>&lt;&lt;</code> thay vì <code>&gt;&gt;</code>: hai số trôi hết bit cũ rồi cùng đạt giá trị bằng nhau, trả về 0 sai — [5, 7] và [26, 30] đều cho 0; (c) off-by-one khi bù shift: trả về <code>left &lt;&lt; (shift−1)</code> → [5, 7] cho 2 thay vì 4.</li>
+    <li><strong>Lạm dụng biến thể <code>right &amp;= right − 1</code> mà không hiểu:</strong> biến thể Brian Kernighan (xóa bit 1 thấp nhất của right lặp tới khi right ≤ left) cũng đúng, nhưng nếu đổi điều kiện thành <code>right &gt;= left</code> hoặc áp dụng <code>left &amp;= left − 1</code> thì vòng có thể không dừng / kết quả sai. Mỗi biến thể cần một proof riêng — đừng trộn công thức giữa hai biến thể.</li>
+    <li><strong>Dùng sai mask / sai dịch bit trong int:</strong> <code>1 &lt;&lt; 31</code> bằng Integer.MIN_VALUE (bit 31 là sign bit) nên dùng trực tiếp làm mask sẽ ra số âm; <code>1 &lt;&lt; 32</code> thì Java lấy số lần dịch theo mod 32 nên "quay vòng" về <code>1</code> — muốn mask 32 bit phải dùng <code>~0</code> hay <code>0xFFFFFFFFL</code>. Chú ý <code>(1 &lt;&lt; 31) − 1</code> lại tràn về Integer.MAX_VALUE — đúng mask 31 bit một cách may mắn, đừng dựa vào may mắn đó. Bài này thuật toán chính không cần mask nào, nhưng mọi biến thể "clear bit bằng mask" đều phải xét kỹ các bẫy trên.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (left, right)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>5, 7</td><td>4</td><td>đề bài kinh điển; 101&amp;110&amp;111 = 100</td></tr>
+    <tr><td>Normal</td><td>26, 30</td><td>24</td><td>dải cắt ngang bội số 8</td></tr>
+    <tr><td>Single element</td><td>10, 10</td><td>10</td><td>left = right → AND một số</td></tr>
+    <tr><td>Single = 1</td><td>1, 1</td><td>1</td><td>nhỏ nhất dương</td></tr>
+    <tr><td>Zero endpoint</td><td>0, 0</td><td>0</td><td>0 AND gì cũng 0</td></tr>
+    <tr><td>Boundary max</td><td>2147483647, 2147483647</td><td>2147483647</td><td>2<sup>31</sup>−1, không tràn</td></tr>
+    <tr><td>Large range</td><td>1, 2147483647</td><td>0</td><td>dải ~2<sup>31</sup> → brute TLE, optimized OK</td></tr>
+    <tr><td>Full range</td><td>0, 2147483647</td><td>0</td><td>toàn dải không âm</td></tr>
+    <tr><td>Power-of-two boundary</td><td>1073741824, 2147483647</td><td>1073741824</td><td>[2<sup>30</sup>, 2<sup>31</sup>−1] — bit 30 sống, bit 0 chết</td></tr>
+    <tr><td>Two consecutive</td><td>8, 9</td><td>8</td><td>1000 &amp; 1001 = 1000</td></tr>
+  </table>
+  <p><em>Không có trường hợp "duplicates" riêng biệt theo nghĩa mảng — nhưng <code>left = right</code> đóng vai trò single/duplicate endpoint. Không có input rỗng vì luôn có đúng hai số.</em></p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.rangeBitwiseAnd(5, 7), 4, "normal-5-7");
+        check(s.rangeBitwiseAnd(26, 30), 24, "normal-26-30");
+        check(s.rangeBitwiseAnd(8, 9), 8, "two-consecutive");
+        check(s.rangeBitwiseAnd(10, 10), 10, "single-10");
+        check(s.rangeBitwiseAnd(1, 1), 1, "single-1");
+        check(s.rangeBitwiseAnd(0, 0), 0, "zero");
+        check(s.rangeBitwiseAnd(2147483647, 2147483647), 2147483647, "max-single");
+        check(s.rangeBitwiseAnd(1073741824, 2147483647), 1073741824, "pow2-boundary");
+        check(s.rangeBitwiseAnd(1, 2147483647), 0, "huge-range");
+        check(s.rangeBitwiseAnd(0, 2147483647), 0, "full-range");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thay AND bằng OR hoặc XOR trên cùng dải [left, right], kết quả còn là "common prefix rồi nối 0" không?</strong> — Hướng suy luận: OR giữ bit khi CÓ số mang 1 (dễ sống hơn AND); hãy thử [5, 7] với OR rồi tìm công thức — pattern có còn là common prefix nữa không, hay phụ thuộc vào bit thấp nhất bằng 0 của left?</li>
+    <li><strong>Bạn có thể dùng biến thể <code>right &amp;= right − 1</code> (Brian Kernighan) thay vì shift; chứng minh biến thể đó đúng sẽ đi theo hướng nào?</strong> — Hint: <code>x &amp; (x−1)</code> xóa bit 1 thấp nhất của x; hãy phát biểu invariant "số bit 1 của right không tăng và mọi số trong [left, right] ban đầu đều có quan hệ gì với right hiện tại".</li>
+    <li><strong>Nếu hệ thống nhận N truy vấn [left, right] (N lớn) trên cùng một tập số, có cách nào precompute để trả lời nhanh hơn O(32) mỗi truy vấn không, và giới hạn thực sự ở đâu?</strong> — Hướng: O(32) đã là hằng số; khi nào preprocessing thật sự có ý nghĩa (vd bitwise trie / bảng 16-bit)?</li>
+    <li><strong>Giả sử tham số là long 64-bit thay vì int 32-bit, code cần đổi gì — và mốc nào trong constraints sẽ trở nên nguy hiểm (tràn khi nhân/subtract)?</strong> — Hint: thay đổi duy nhất là số lần dịch tối đa (với long không âm là 63 lần); nhưng các cách viết mask bằng <code>1 &lt;&lt; k</code> cần <code>L</code> hậu tố.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "AND toàn dải [left, right]" với right tới 2<sup>31</sup> nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Yêu cầu AND/OR/XOR trên dải số liên tiếp + constraints cho phép dải cực dài → không quét được → nghĩ Bit Manipulation / Common prefix. Quy tắc: size của dải không được xuất hiện trong độ phức tạp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Kết quả của AND dải [left, right] có dạng gì?</div>
+    <div class="fc-back">Common prefix (phần bit mà left và right trùng nhau, từ bit cao xuống) rồi nối toàn bit 0. Bit nào left và right khác nhau chắc chắn = 0 vì một đầu đã mang 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thuật toán optimized tìm common prefix bằng cách nào, tối đa bao nhiêu bước?</div>
+    <div class="fc-back">Dịch phải cả left và right mỗi bước 1 bit cho đến khi bằng nhau (đếm shift), rồi trả về <code>left &lt;&lt; shift</code>. Tối đa 31 bước với số không âm (bit 31 luôn 0) → O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao <code>left &amp; right</code> KHÔNG phải đáp án, và vì sao brute force bị reject?</div>
+    <div class="fc-back">Số ở giữa có thể có bit 0 mà cả hai đầu không có → AND dải chặt hơn AND hai đầu (vd [5,7]: 5&amp;7=5 nhưng đúng 4). Brute quét ~2<sup>31</sup> phần tử → TLE; điểm nghẽn là phụ thuộc giá trị right−left, không phải số bit.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. rangeBitwiseAnd(5, 7) trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">7</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">3</button>
+    <div class="quiz-explain">5 = 101, 6 = 110, 7 = 111. 101 &amp; 110 = 100, rồi 100 &amp; 111 = 100₂ = 4. Đáp án A (5) là bẫy "chỉ AND hai đầu" — số 6 ở giữa đã cắt bit 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Độ phức tạp Time của giải pháp optimized là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(right − left + 1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log(right − left + 1))</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1) — tối đa 31 lần dịch bit</button>
+    <button type="button" class="quiz-option" data-opt="D">O(32 × (right − left))</button>
+    <div class="quiz-explain">Vòng while chỉ dịch phải 1 bit mỗi bước và dừng ngay khi hai số trùng — với số không âm bit 31 luôn bằng 0 nên tối đa 31 lần (luôn ≤ 32 = số bit của int), hoàn toàn không phụ thuộc right − left. B sai vì chi phí không tăng theo độ dài dải: dải chỉ dài 2 nhưng lệch qua ranh giới lũy thừa 2 (vd [2<sup>30</sup>−1, 2<sup>30</sup>]) vẫn mất đủ 31 lần dịch. Đáp án C: O(1) với hằng số 31.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Câu nào ĐÚNG về kết quả của AND trên dải [left, right]?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn bằng left</button>
+    <button type="button" class="quiz-option" data-opt="B">Luôn bằng left &amp; right</button>
+    <button type="button" class="quiz-option" data-opt="C">Bằng common prefix của left và right, phần dưới nối bit 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Luôn bằng 0 vì dải đủ lớn</button>
+    <div class="quiz-explain">Bit nào hai đầu trùng nhau (phần cao) thì cả dải giữ được; bit nào hai đầu khác nhau thì một đầu đã mang 0 → chết; các bit thấp hơn bit khác biệt cao nhất cũng bị cắt. A sai (vd [5,7] ≠ 5); B sai (5&amp;7 = 5 ≠ 4); D sai (vd [8,9] = 8 ≠ 0).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Vì sao giải pháp brute force bị reject dù "đúng định nghĩa đề bài"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì nó trả lời sai kết quả</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì vòng lặp chạy Θ(right − left + 1) ≈ 2<sup>31</sup> bước → TLE</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì dùng quá nhiều bộ nhớ O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì sai chữ ký method</button>
+    <div class="quiz-explain">Brute trả kết quả đúng nhưng độ phức tạp phụ thuộc giá trị của dải; worst case ~2 tỷ phép AND vượt quá giới hạn thời gian. Space chỉ O(1) nên C sai; chữ ký đúng nên D sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với left = right = 100, thuật toán optimized làm gì và trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chạy vòng while 100 lần, trả về 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Vòng while không chạy, trả về 100</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả về 100 &amp; 99</button>
+    <button type="button" class="quiz-option" data-opt="D">Ném exception vì dải rỗng</button>
+    <div class="quiz-explain">left == right ngay từ đầu → điều kiện left != right sai, vòng lặp bỏ qua, shift = 0, trả về 100 &lt;&lt; 0 = 100. AND của một phần tử chính nó; không có dải rỗng theo constraints.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

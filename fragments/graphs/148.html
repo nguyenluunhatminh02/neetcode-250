@@ -1,0 +1,595 @@
+<article class="lesson" id="lesson-148"
+  data-global-index="148"
+  data-topic-slug="graphs"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="133"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="45"
+  data-prerequisites="Graph cơ bản (adjacency list); BFS/DFS; HashMap; Java Collections"
+  data-skills="HashMap tra node gốc → bản sao; BFS iterative; Deep copy đồ thị">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/clone-graph/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">148. Clone Graph</h2>
+  <p class="lesson-summary">Deep-copy một đồ thị vô hướng có cycle: nhân bản mọi node và nối lại mọi cạnh sao cho bản sao không dùng lại bất kỳ node gốc nào.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Clone Graph</td></tr>
+    <tr><td>LeetCode</td><td>#133</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS + HashMap</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/clone-graph/">leetcode.com/problems/clone-graph</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph cơ bản (adjacency list); BFS/DFS; HashMap; Java Collections</td></tr>
+    <tr><td>Skills learned</td><td>HashMap tra node gốc → bản sao; BFS iterative; Deep copy đồ thị</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> một <code>Node</code> — đỉnh bất kỳ của đồ thị vô hướng (mỗi node có <code>val</code> và danh sách <code>neighbors</code>), có thể là <code>null</code> (đồ thị rỗng). <strong>Output:</strong> một <code>Node</code> — bản sao hoàn toàn mới (deep copy) có cấu trúc giống hệt: cùng giá trị, cùng hình dạng cạnh, nhưng KHÔNG dùng lại node nào của đồ thị gốc.</p>
+    <p><strong>Constraints:</strong> số node trong [0, 100]; <code>val</code> trong [1, 100] và mỗi node một giá trị duy nhất; không có self-loop, không có cạnh trùng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+// Node (LeetCode 133): int val; List&lt;Node&gt; neighbors;
+class Solution {
+    public Node cloneGraph(Node node) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>null</td><td>null</td><td>null</td></tr>
+      <tr><td>single</td><td>node 7, neighbors rỗng</td><td>1 node sao, neighbors rỗng, không trùng reference</td></tr>
+      <tr><td>normal</td><td>hình vuông 1—2 / 4—3</td><td>4 node sao, 8 hướng cạnh giống hệt</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với một đồ thị vô hướng được biểu diễn bằng adjacency list (mỗi <code>Node</code> mang <code>val</code> và danh sách <code>neighbors</code> trỏ tới các node lân cận), hãy tạo một <strong>bản sao hoàn toàn</strong> của toàn bộ đồ thị. Bản sao phải có hình dạng y hệt — mỗi node có một node sao tương ứng với cùng <code>val</code>, và mỗi cạnh trong gốc cũng xuất hiện trong sao — nhưng hai đồ thị không được <strong>chia sẻ</strong> bất kỳ object <code>Node</code> nào.</p>
+  <ul>
+    <li><strong>Input:</strong> một <code>Node</code> đại diện cho đồ thị (bất kỳ đỉnh nào cũng được vì đồ thị vô hướng và liên thông theo đề); <code>null</code> nghĩa là đồ thị rỗng.</li>
+    <li><strong>Output:</strong> node của đồ thị sao (đầu vào tương ứng), hoặc <code>null</code> nếu đầu vào <code>null</code>.</li>
+    <li><strong>Constraints:</strong> tối đa 100 node; <code>val</code> duy nhất trong [1,100]; không self-loop, không cạnh trùng — nhưng <em>có</em> cycle (ví dụ hình vuông 1—2—3—4—1).</li>
+    <li><strong>Edge cases:</strong> <code>null</code>; 1 node không cạnh; 2 node nối nhau; chuỗi node dài 100 (độ sâu tối đa); node có degree khác nhau (leaf và hub cùng đồ thị).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải số phép tính — mà là <strong>cycle</strong>. Duyệt đệ quy/quýnh thông thường trên đồ thị có vòng sẽ không dừng, và mỗi khi gặp lại một node từ hàng xóm khác, bạn phải trả lời đúng câu hỏi: "bản sao của node này nằm ở đâu?" — nếu trả lời sai (tạo lại hoặc bỏ qua), đồ thị sao sẽ sai cấu trúc.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> đồ thị hình vuông <code>1:[2,4], 2:[1,3], 3:[2,4], 4:[1,3]</code>. Bản sao phải là 4 node mới <code>1',2',3',4'</code> với <code>1':[2',4'], 2':[1',3'], 3':[2',4'], 4':[1',3']</code> — và <code>1' ≠ 1</code>, không có <code>Node</code> nào bị dùng chung.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đồ thị có cycle — điều kiện gì để thuật toán duyệt của bạn chắc chắn dừng lại?</strong> Bạn sẽ nhận ra "node này tôi đã xử lý rồi" bằng cách nào, và lưu thông tin đó ở đâu?</li>
+    <li><strong>Một node có thể được gặp từ nhiều hàng xóm khác nhau</strong> (trong hình vuông, node 3 được gặp từ 2 và từ 4). Khi gặp lần thứ hai, bạn nên làm gì: tạo bản sao mới, hay tìm lại bản sao đã tạo?</li>
+    <li><strong>Làm sao nối đúng một cạnh vào bản sao?</strong> Nếu đang ở bản sao của node 1 mà muốn thêm hàng xóm 2, bạn cần đối tượng nào — node gốc số 2, hay node sao tương ứng của nó?</li>
+    <li><strong>Bản sao phải "deep" — ranh giới giữa deep copy và shallow copy nằm ở đâu</strong> trong cấu trúc này? Điều gì xảy ra nếu bạn trỏ <code>neighbors</code> của node sao sang chính các node gốc?</li>
+    <li><strong>Bạn sẽ duyệt bằng BFS hay DFS, và điều đó thay đổi kết quả không?</strong> Cả hai đều đạt — cái nào khớp natural hơn với cách bạn "khám phá" đồ thị từ 1 đỉnh?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài dùng từ "clone / copy / deep copy" trên cấu trúc <em>graph</em>, input là một node đại diện thay vì danh sách đỉnh-rơi → đây là bài <strong>traversal + tạo bản sao có trạng thái</strong>. Trạng thái cần giữ chính là bảng tương ứng giữa node gốc và bản sao — dấu hiệu kinh điển của pattern Graph DFS/BFS kết hợp HashMap.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy vẽ thử hình vuông 4 node và bắt đầu "sao chép" bằng tay. Bạn sẽ ngay lập tức gặp hai vấn đề: (a) đi quanh vòng 1→2→3→4→1 thì bao giờ dừng? (b) khi đến node 3 từ phía node 2, làm sao bạn biết node 3 đã từng được sao chép chưa? Chưa cần tối ưu — hãy xác định trước hai điều kiện này.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Để trả lời "bản sao của node này ở đâu" nhanh và chắc chắn, hãy giữ một bảng tra với node gốc là key: node gốc → node sao. Bảng này kiêm luôn vai trò "đã visit" — có key nghĩa là đã sao chép rồi, không có thì sao chép rồi bỏ vào.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng HashMap (tra O(1)) thay vì quét danh sách để tìm (tra O(V)). Và thay vì tách "gom hết node rồi mới nối", hãy gộp: trong lúc BFS gặp hàng xóm nào thì đảm bảo hàng xóm đã có bản sao (tạo nếu thiếu) rồi nối ngay — mỗi node vào queue đúng một lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> chia việc clone thành 3 bước tuyến tính, xuất phát trực tiếp từ định nghĩa "sao chép toàn bộ rồi nối lại toàn bộ": (1) duyệt BFS để gom mọi node gốc vào một danh sách theo thứ tự thăm — có tập <code>seen</code> để dừng trên graph có cycle; (2) tạo đúng một node sao cho từng node gốc, giữ nguyên thứ tự; (3) với mỗi node gốc, nối bản sao của nó vào bản sao của từng hàng xóm — bằng cách <em>quét danh sách để tìm vị trí (index) của hàng xóm</em>.</p>
+  <p><strong>Tại sao nghĩ ra cách này:</strong> adjacency list cho ta mọi thông tin, nên cách "an toàn" nhất là tách "biết có những node nào" khỏi "nối như thế nào" — hai việc độc lập, làm lần lượt, khó sai. Cách tìm vị trí bằng quét list là cách trực tiếp nhất khi bạn chưa có bảng tra.</p>
+  <pre class="pseudo"><code>BRUTE(node):
+  if node == null: return null
+  // Bước 1: gom mọi node (dừng bằng seen — graph có cycle)
+  order = []
+  seen = Set()
+  queue = [node]; seen.add(node)
+  while queue not empty:
+    cur = queue.pop()
+    order.add(cur)
+    for nb in cur.neighbors:
+      if nb not in seen: seen.add(nb); queue.push(nb)
+  // Bước 2: mỗi node gốc đúng một bản sao, cùng thứ tự
+  clones = [new Node(x.val) for x in order]
+  // Bước 3: nối cạnh — tìm index của hàng xóm bằng quét (O(V))
+  for i = 0 .. order.size-1:
+    for nb in order[i].neighbors:
+      clones[i].neighbors.add( clones[ indexOf(order, nb) ] )
+  return clones[0]</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Node chuẩn LeetCode 133 (judge cung cấp sẵn; khai báo cục bộ để compile)
+class Node {
+    public int val;
+    public java.util.List&lt;Node&gt; neighbors;
+    public Node() { val = 0; neighbors = new java.util.ArrayList&lt;&gt;(); }
+    public Node(int _val) { val = _val; neighbors = new java.util.ArrayList&lt;&gt;(); }
+    public Node(int _val, java.util.ArrayList&lt;Node&gt; _neighbors) { val = _val; neighbors = _neighbors; }
+}
+
+// Brute: gom node → tạo bản sao → nối bằng tìm kiếm tuyến tính
+class Solution {
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+
+        // Bước 1: BFS gom mọi node vào order; seen đảm bảo dừng trên cycle
+        java.util.List&lt;Node&gt; order = new java.util.ArrayList&lt;&gt;();
+        java.util.Set&lt;Node&gt; seen = new java.util.HashSet&lt;&gt;();
+        java.util.Queue&lt;Node&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(node);
+        seen.add(node);
+        while (!queue.isEmpty()) {
+            Node cur = queue.poll();
+            order.add(cur);
+            for (Node nb : cur.neighbors) {
+                if (seen.add(nb)) queue.add(nb); // add trả false nếu đã có — kiêm nhiệm visited
+            }
+        }
+
+        // Bước 2: mỗi node gốc đúng một node sao, giữ nguyên thứ tự với order
+        java.util.List&lt;Node&gt; clones = new java.util.ArrayList&lt;&gt;();
+        for (Node original : order) {
+            clones.add(new Node(original.val));
+        }
+
+        // Bước 3: nối cạnh — với MỖI hàng xóm, quét order để tìm index (điểm nghẽn)
+        for (int i = 0; i &lt; order.size(); i++) {
+            Node copy = clones.get(i);
+            for (Node nb : order.get(i).neighbors) {
+                copy.neighbors.add(clones.get(indexOf(order, nb)));
+            }
+        }
+        return clones.get(0); // order[0] chính là node đầu vào
+    }
+
+    // Tìm vị trí node trong list bằng so sánh tham chiếu — O(V) mỗi lần gọi
+    private int indexOf(java.util.List&lt;Node&gt; list, Node target) {
+        for (int i = 0; i &lt; list.size(); i++) {
+            if (list.get(i) == target) return i;
+        }
+        return -1; // không xảy ra: hàng xóm luôn thuộc graph đã gom
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> hình vuông <code>1:[2,4], 2:[1,3], 3:[2,4], 4:[1,3]</code>, bắt đầu từ 1:</p>
+  <ul>
+    <li>Bước 1: queue 1 → poll 1 (order=[1], đẩy 2,4) → poll 2 (order=[1,2], đẩy 3) → poll 4 (order=[1,2,4]) → poll 3 (order=[1,2,4,3]). <code>seen</code> chặn quay lại — cycle không gây lặp.</li>
+    <li>Bước 2: clones = [c1, c2, c4, c3] — đúng 4 node sao, cùng thứ tự.</li>
+    <li>Bước 3, i=0 (node 1): hàng xóm 2 → indexOf(order,2)=1 → c1.neighbors=[c2]; hàng xóm 4 → indexOf=2 → c1=[c2,c4].</li>
+    <li>i=1 (node 2): 1→index 0 → c2=[c1]; 3→index 3 → c2=[c1,c3]. i=2 (node 4): c4=[c1,c3]. i=3 (node 3): c3=[c2,c4].</li>
+    <li>return c1 — đồ thị sao hình vuông giống hệt, không share node ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(V + E·V) — BFS O(V+E); tạo sao O(V); bước 3 xét tổng cộng đúng 2E hướng cạnh (degree tổng = 2E), mỗi hướng gọi <code>indexOf</code> quét tối đa V phần tử → O(E·V). <strong>Space Complexity:</strong> O(V) — <code>order</code>, <code>clones</code>, <code>seen</code>, <code>queue</code> mỗi cái chứa tối đa V node.</p>
+  <p><strong>Ưu điểm:</strong> từng bước dễ kiểm chứng, tách bạch "biết tập node" khỏi "nối cạnh", cycle được xử lý an toàn nhờ <code>seen</code>. <strong>Nhược điểm:</strong> tìm index bằng quét list lặp lại y hệt phép tính cho mỗi cạnh — với đồ thị càng dày (E lớn) càng chậm; đồng thời dùng 4 cấu trúc trung gian cho một việc mà có thể gộp.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải BFS (đã O(V+E)), mà là <code>indexOf(order, nb)</code> trong bước 3 — <strong>mỗi hướng cạnh quét toàn bộ danh sách node</strong>. Vận dụng Big-O: tổng số lần gọi = tổng degree = 2E, mỗi lần O(V) → O(E·V). Đồ thị 100 node, 2000 hướng cạnh → tới 200.000 phép so sánh chỉ để trả lời câu hỏi "node này nằm ở đâu trong list".</p>
+  <p><strong>Phép tính lặp lại:</strong> cùng một node gốc thường bị <code>indexOf</code> tìm đi tìm lại nhiều lần — node 1 trong hình vuông được tìm khi nối từ 2, từ 4… Trong khi đó, <em>ai cũng đã biết câu trả lời từ trước</em>: khi bước 2 tạo <code>clones.get(i)</code> cho <code>order.get(i)</code>, vị trí đó chính là thông tin tra cứu!</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Lưu trung gian cấp 1:</strong> thay vì quét <code>order</code> mỗi lần, dựng ngay <code>HashMap&lt;Node, Integer&gt; indexOf</code> khi BFS gom node (put mỗi node một lần). Bước 3 đổi <code>indexOf(order, nb)</code> thành <code>indexMap.get(nb)</code> — tra O(1). Time từ O(E·V) về O(V+E), vẫn 2 pass.</li>
+    <li><strong>Nhận ra thừa thãi:</strong> map chỉ để tra <em>vị trí</em>, rồi lại <code>clones.get(idx)</code> để lấy bản sao — hai lớp trung gian cho một truy vấn duy nhất: "bản sao của nb là gì?". Vậy hãy lưu thẳng <code>HashMap&lt;Node, Node&gt; cloneOf</code>: gốc → sao. Bỏ luôn <code>order</code>, <code>clones</code>, <code>seen</code> — <code>cloneOf</code> kiêm cả ba vai trò (tập visited, bảng tra, nơi chứa kết quả).</li>
+    <li><strong>Gộp 2 pass thành 1 pass:</strong> ta đang làm "gom hết rồi mới nối". Nhưng Invariant cho phép đổi thứ tự: khi đang xử lý node <code>cur</code>, chỉ cần <em>mọi hàng xóm của cur đã có bản sao</em> là nối được ngay. Vậy trong vòng BFS, với mỗi hàng xóm <code>nb</code>: nếu <code>nb</code> chưa trong map → tạo sao, bỏ vào map, đẩy queue (vừa khám phá); rồi <code>curClone.neighbors.add(cloneOf.get(nb))</code>. Khám phá, sao chép và nối xảy ra trong cùng một lượt.</li>
+    <li><strong>Invariant thu được (chuẩn bị cho proof):</strong> tại đầu mỗi lần vào vòng lặp BFS — (I1) mọi node đã khám phá (đã put vào map) đều có bản sao đúng trong <code>cloneOf</code>; (I2) mọi node <em>đã xử lý xong</em> (đã poll) có danh sách neighbors của bản sao nối đúng và đủ; (I3) mỗi node vào queue đúng một lần.</li>
+  </ol>
+  <p><strong>Kết quả:</strong> một vòng BFS duy nhất, mỗi node O(1) công việc khi vào map, mỗi hướng cạnh O(1) khi nối → O(V+E) time, O(V) space — đồng thời code ngắn hơn hẳn brute.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> BFS một pass; dùng <code>HashMap&lt;Node, Node&gt; cloneOf</code> vừa làm tập visited (chống cycle), vừa làm bảng tra "gốc → sao" O(1) để nối cạnh. Node sao được tạo <strong>đúng một lần</strong> — tại lần đầu khám phá.</p>
+  <p><strong>Key Observation:</strong> mình không cần biết <em>tất cả</em> node trước khi nối — chỉ cần hàng xóm của node hiện tại đã có bản sao. Khám phá và sao chép có thể xảy ra cùng lúc: gặp node lần đầu thì tạo sao + enqueue; mọi lần gặp sau chỉ việc <code>add</code> bản sao đã có vào danh sách neighbors. <code>containsKey</code> chính là điều kiện dừng cycle.</p>
+  <pre class="pseudo"><code>OPTIMIZED(node):
+  if node == null: return null
+  cloneOf = HashMap()            // gốc → sao; đồng thời là visited
+  rootClone = new Node(node.val)
+  cloneOf.put(node, rootClone)
+  queue = [node]
+  while queue not empty:
+    cur = queue.pop()
+    curClone = cloneOf.get(cur)  // luôn tồn tại theo invariant
+    for nb in cur.neighbors:
+      if nb not in cloneOf:      // lần đầu gặp — sao chép đúng 1 lần
+        cloneOf.put(nb, new Node(nb.val))
+        queue.push(nb)
+      curClone.neighbors.add( cloneOf.get(nb) )  // nối bằng BẢN SAO, không nối gốc
+  return rootClone</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Node chuẩn LeetCode 133 (judge cung cấp sẵn; khai báo cục bộ để compile)
+class Node {
+    public int val;
+    public java.util.List&lt;Node&gt; neighbors;
+    public Node() { val = 0; neighbors = new java.util.ArrayList&lt;&gt;(); }
+    public Node(int _val) { val = _val; neighbors = new java.util.ArrayList&lt;&gt;(); }
+    public Node(int _val, java.util.ArrayList&lt;Node&gt; _neighbors) { val = _val; neighbors = _neighbors; }
+}
+
+// Optimized: BFS một pass — HashMap kiêm visited + tra gốc→sao O(1)
+class Solution {
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+
+        // cloneOf: node gốc → bản sao. Có key = đã sao chép + đã visit
+        java.util.Map&lt;Node, Node&gt; cloneOf = new java.util.HashMap&lt;&gt;();
+        Node rootClone = new Node(node.val);
+        cloneOf.put(node, rootClone);
+
+        java.util.Queue&lt;Node&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(node);
+        while (!queue.isEmpty()) {
+            Node cur = queue.poll();
+            Node curClone = cloneOf.get(cur); // luôn có — cur đã được put khi khám phá
+            for (Node nb : cur.neighbors) {
+                if (!cloneOf.containsKey(nb)) {
+                    // Lần đầu gặp: tạo sao MỘT lần rồi mới enqueue
+                    cloneOf.put(nb, new Node(nb.val));
+                    queue.add(nb);
+                }
+                // Nối BẢN SAO của nb vào bản sao của cur — không dùng node gốc
+                curClone.neighbors.add(cloneOf.get(nb));
+            }
+        }
+        return rootClone;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> hình vuông <code>1:[2,4], 2:[1,3], 3:[2,4], 4:[1,3]</code>:</p>
+  <ul>
+    <li>Init: <code>cloneOf={1→c1}</code>, queue=[1].</li>
+    <li>Poll 1: nb=2 chưa có → tạo c2, queue=[2], c1=[c2]; nb=4 chưa có → tạo c4, queue=[2,4], c1=[c2,c4].</li>
+    <li>Poll 2: nb=1 đã có → c2=[c1]; nb=3 chưa có → tạo c3, queue=[4,3], c2=[c1,c3].</li>
+    <li>Poll 4: nb=1 → c4=[c1]; nb=3 đã có → c4=[c1,c3]. Poll 3: nb=2 → c3=[c2]; nb=4 → c3=[c2,c4].</li>
+    <li>Queue rỗng → return c1. So sánh: 4 node sao, 8 hướng cạnh khớp gốc, không reference trùng ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>node==null</code> → return null ngay, không NPE; 1 node không cạnh → map chỉ có root, neighbors rỗng của sao cũng rỗng; 2 node 1↔2 → mỗi lần poll nối một chiều, cả hai chiều được nối đúng; đồ thị 100 node chuỗi → BFS iterativo, không lo stack overflow như DFS đệ quy; cycle mọi dạng — <code>containsKey</code> chặn tạo trùng và chặn enqueue trùng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa tĩnh: đồ thị gốc (trái) và bản sao (phải) với hình vuông 4 node; mũi cam dashed = quan hệ trong <code>HashMap</code> "node gốc → node sao" được xây trong lúc BFS. Mỗi node sao là object mới — không đường nào nối sang phía trái.</p>
+  <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clone Graph: đồ thị gốc hình vuông bên trái, bản sao bên phải, HashMap nối từng cặp">
+    <defs>
+      <marker id="mapArr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#e67e22"/>
+      </marker>
+    </defs>
+    <text x="90" y="26" font-size="15" font-weight="bold" fill="#2c3e50">Đồ thị GỐC (input)</text>
+    <text x="470" y="26" font-size="15" font-weight="bold" fill="#27ae60">Đồ thị SAO (output) — 4 object mới</text>
+
+    <!-- Goc: square 1-2-3-4 -->
+    <g stroke="#2c3e50" stroke-width="2">
+      <line x1="114" y1="86" x2="206" y2="86"/>
+      <line x1="234" y1="114" x2="234" y2="196"/>
+      <line x1="114" y1="224" x2="206" y2="224"/>
+      <line x1="86" y1="114" x2="86" y2="196"/>
+    </g>
+    <g font-size="14" font-weight="bold" text-anchor="middle" font-family="monospace">
+      <circle cx="100" cy="100" r="24" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="100" y="105">1</text>
+      <circle cx="220" cy="100" r="24" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="220" y="105">2</text>
+      <circle cx="220" cy="210" r="24" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="220" y="215">3</text>
+      <circle cx="100" cy="210" r="24" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="100" y="215">4</text>
+    </g>
+
+    <!-- Ban sao -->
+    <g stroke="#27ae60" stroke-width="2">
+      <line x1="494" y1="86" x2="586" y2="86"/>
+      <line x1="614" y1="114" x2="614" y2="196"/>
+      <line x1="494" y1="224" x2="586" y2="224"/>
+      <line x1="466" y1="114" x2="466" y2="196"/>
+    </g>
+    <g font-size="14" font-weight="bold" text-anchor="middle" font-family="monospace">
+      <circle cx="480" cy="100" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+      <text x="480" y="105">1'</text>
+      <circle cx="600" cy="100" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+      <text x="600" y="105">2'</text>
+      <circle cx="600" cy="210" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+      <text x="600" y="215">3'</text>
+      <circle cx="480" cy="210" r="24" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+      <text x="480" y="215">4'</text>
+    </g>
+
+    <!-- Mui HashMap -->
+    <g stroke="#e67e22" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mapArr)">
+      <line x1="130" y1="94" x2="448" y2="94"/>
+      <line x1="248" y1="94" x2="568" y2="94"/>
+      <line x1="248" y1="216" x2="568" y2="216"/>
+      <line x1="130" y1="216" x2="448" y2="216"/>
+    </g>
+
+    <text x="380" y="272" font-size="13" fill="#e67e22" text-anchor="middle" font-weight="bold">HashMap&lt;Node,Node&gt;: 1→1', 2→2', 3→3', 4→4'</text>
+    <text x="380" y="296" font-size="13" fill="#7f8c8d" text-anchor="middle">Mũi cam = bảng tra (visited + gốc→sao) · Cạnh xanh đậm trong SAO sao chép đúng hình dạng GỐC</text>
+    <text x="380" y="318" font-size="13" fill="#7f8c8d" text-anchor="middle">Không node nào của SAO trỏ về GỐC — deep copy trọn vẹn</text>
+  </svg>
+  <p><strong>Bảng bước chạy (optimized, BFS từ 1):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>poll</th><th>Hành động với từng hàng xóm</th><th>cloneOf (gốc→sao)</th><th>c_sa.neighbors</th></tr>
+    <tr><td>init</td><td>—</td><td>put root 1→c1, enqueue 1</td><td>1→c1</td><td>c1=[]</td></tr>
+    <tr><td>1</td><td>1</td><td>2 mới: tạo c2+enqueue; nối c2. 4 mới: tạo c4+enqueue; nối c4</td><td>1→c1, 2→c2, 4→c4</td><td>c1=[c2,c4]</td></tr>
+    <tr><td>2</td><td>2</td><td>1 đã có: nối c1. 3 mới: tạo c3+enqueue; nối c3</td><td>+3→c3</td><td>c2=[c1,c3]</td></tr>
+    <tr><td>3</td><td>4</td><td>1 đã có: nối c1. 3 đã có: nối c3</td><td>—</td><td>c4=[c1,c3]</td></tr>
+    <tr><td>4</td><td>3</td><td>2 đã có: nối c2. 4 đã có: nối c4</td><td>—</td><td>c3=[c2,c4]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(V+E) — mỗi node bị enqueue/poll đúng 1 lần (do <code>containsKey</code> chặn enqueue trùng) → O(V) thao tác; mỗi hướng cạnh được xét đúng 1 lần khi poll node đầu nó → O(E) thao tác nối; mọi thao tác HashMap/Queue là O(1) amortized. Không thể tốt hơn: phải chạm mọi node và mọi cạnh ít nhất một lần.</li>
+    <li><strong>Space (optimized):</strong> O(V) auxiliary — <code>cloneOf</code> giữ tối đa V cặp, <code>queue</code> tối đa V node (đúng 1 entry/node); đồ thị sao V node + 2E tham chiếu là <em>output</em> bắt buộc, không tính auxiliary.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(V+E) — đồ thị liên thông nên BFS luôn đi hết; không phụ thuộc giá trị <code>val</code> hay hình dạng.</li>
+    <li><strong>Brute:</strong> O(V + E·V) time vì <code>indexOf</code> O(V) cho mỗi trong 2E hướng cạnh; space O(V) với 4 cấu trúc phụ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (list + indexOf)</th><th>Optimized (BFS + HashMap)</th></tr>
+    <tr><td>Time</td><td>O(V + E·V) — quét list mỗi cạnh</td><td>O(V+E) — tra O(1) mỗi cạnh</td></tr>
+    <tr><td>Space</td><td>O(V) — order + clones + seen + queue</td><td>O(V) — cloneOf + queue</td></tr>
+    <tr><td>Số pass duyệt</td><td>2 pass (gom rồi nối)</td><td>1 pass (khám phá + sao + nối)</td></tr>
+    <tr><td>Cấu trúc trung gian</td><td>4 (list, list, set, queue)</td><td>2 (map kiêm visited, queue)</td></tr>
+    <tr><td>Vai trò visited</td><td>Set riêng biệt</td><td>chính HashMap (containsKey)</td></tr>
+    <tr><td>Đồ thị dày (E lớn)</td><td>chậm rõ rệt — E·V</td><td>vẫn tuyến tính</td></tr>
+  </table>
+  <p>Kết luận: cả hai dùng đúng pattern Graph traversal, nhưng bottleneck thật sự nằm ở <em>cách tra cứu bản sao</em> — đổi quét O(V) thành HashMap O(1) và gộp pass là toàn bộ điểm tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là một vòng lặp BFS với trạng thái (bảng <code>cloneOf</code>) tiến hóa đều đặn; không có optimal substructure hay greedy choice để chứng minh riêng.</p>
+  <p>Gọi <em>đã khám phá</em> là node đã được put vào <code>cloneOf</code>; <em>đã xử lý</em> là node đã bị poll khỏi queue. Invariant tại <strong>đầu</strong> mỗi lần vào vòng lặp <code>while</code>:</p>
+  <ul>
+    <li><strong>(I1)</strong> Mọi node đã khám phá có <code>cloneOf.get(x)</code> là một <code>Node</code> mới (không phải node gốc) với <code>val</code> bằng <code>x.val</code>.</li>
+    <li><strong>(I2)</strong> Mọi node đã xử lý <code>x</code>: danh sách <code>cloneOf.get(x).neighbors</code> chứa <strong>đúng và đủ</strong> <code>cloneOf.get(y)</code> với mọi <code>y ∈ x.neighbors</code>, đúng thứ tự.</li>
+    <li><strong>(I3)</strong> Mỗi node được enqueue đúng một lần (queue không chứa trùng).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp: put root → <code>cloneOf={root→rootClone}</code>, <code>rootClone</code> là node mới đúng val → (I1) ✓; chưa node nào xử lý → (I2) huyền (vô nghiệm) ✓; root enqueue 1 lần → (I3) ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng, poll <code>cur</code>. Theo (I1), <code>curClone = cloneOf.get(cur)</code> tồn tại và đúng. Với từng <code>nb ∈ cur.neighbors</code>:
+      <ol>
+        <li>Nếu <code>nb</code> chưa trong map → tạo node mới đúng <code>nb.val</code>, put, enqueue → (I1) giữ cho <code>nb</code>, (I3) giữ (enqueue đúng 1 lần vì check trước khi put).</li>
+        <li>Nếu <code>nb</code> đã trong map → không tạo lại, không enqueue lại → (I1), (I3) không đổi.</li>
+        <li>Rồi <code>curClone.neighbors.add(cloneOf.get(nb))</code> — thêm đúng phần tử mà (I1) đảm bảo là bản sao đúng của <code>nb</code>. Mỗi <code>nb</code> trong danh sách được xử lý đúng một lần theo vòng for → sau khi hết danh sách, <code>curClone.neighbors</code> đúng và đủ theo (I2) cho <code>cur</code>.</li>
+        <li>Các node đã xử lý trước không bị đụng tới → (I2) cũ giữ; node chưa xử lý chưa bị sửa neighbors → không phá gì.</li>
+      </ol>
+    </li>
+    <li><strong>Kết thúc:</strong> queue rỗng ⇒ mọi node đã khám phá đều đã xử lý (I2 đúng cho tất cả). Đồ thị liên thông từ root nên mọi node trong graph đều đã khám phá. Vậy mọi cặp (gốc, sao) đúng val, mọi cạnh được nối đúng ở <strong>cả hai chiều</strong> (mỗi cạnh vô hướng xuất hiện ở neighbors của cả hai node, và mỗi node khi poll nối toàn bộ danh sách của mình). <code>rootClone</code> là bản sao sâu toàn đồ thị. Với input null: trả null ngay — đúng. □</p>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cơ chế dừng trên graph có cycle:</strong> DFS đệ quy thuần hoặc BFS không visited sẽ đi vòng 1→2→3→4→1 mãi mãi — infinite loop (BFS) hoặc StackOverflow (DFS). Phải có cấu trúc đánh dấu: <code>seen</code> (brute) hay chính <code>cloneOf.containsKey</code> (optimized).</li>
+    <li><strong>Tạo lại bản sao mỗi lần gặp node đã visit:</strong> nếu thiếu <code>if (!cloneOf.containsKey(nb))</code>, hàng xóm nào cũng <code>new Node</code> → một node gốc có nhiều node sao khác nhau; các cạnh trỏ lung tung, số node trong bản sao vượt V. Kiểm tra phải làm <em>trước</em> khi tạo.</li>
+    <li><strong>Nối node GỐC thay vì bản sao:</strong> <code>curClone.neighbors.add(nb)</code> (nb là node gốc) là shallow copy điển hình — đồ thị sao chia sẻ node với gốc; caller sửa sao là hỏng gốc, và "deep copy" thành lời nói dối. Luôn <code>add(cloneOf.get(nb))</code>.</li>
+    <li><strong>Không check <code>node == null</code>:</strong> đề cho phép 0 node (input null). Thiếu check đầu hàm → NPE ngay <code>node.val</code>. Edge case nhỏ nhất nhưng hay bị bỏ.</li>
+    <li><strong>Tra cứu bằng quét list (cùng lỗi của brute):</strong> code có thể <em>đúng</em> nhưng dùng <code>indexOf</code>/<code>List.contains</code> mỗi cạnh → O(V) mỗi lần, cả bài thành O(E·V). Trong phỏng vấn, đây chính là câu hỏi "tại sao bạn cần HashMap?".</li>
+    <li><strong>Key HashMap bằng <code>val</code> thay vì tham chiếu node:</strong> với đúng ràng buộc đề này (val duy nhất) thì chạy, nhưng thuật toán "đúng vì may" — đồ thị khác có val trùng sẽ gộp nhầm hai node thành một. Key bằng reference node là cách bền; HashMap mặc định so sánh identity khi Node không override equals.</li>
+    <li><strong>Chỉ nối một chiều của cạnh vô hướng:</strong> quên rằng mỗi <code>x.neighbors</code> chứa <code>y</code> thì <code>y.neighbors</code> cũng chứa <code>x</code>; xử lý mọi node qua BFS là đủ, nhưng nếu ai "cắt ngắn" bằng cách chỉ nối lúc mới tạo sao sẽ mất chiều còn lại.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Null</td><td>null</td><td>null</td><td>0 node — edge case tối thiểu</td></tr>
+    <tr><td>Single element</td><td>1 node val=7, neighbors rỗng</td><td>1 node sao mới, neighbors rỗng</td><td>không trùng reference</td></tr>
+    <tr><td>Two nodes</td><td>1↔2</td><td>cặp sao 1'↔2', 2 hướng cạnh</td><td>cạnh vô hướng nhỏ nhất</td></tr>
+    <tr><td>Normal (cycle)</td><td>hình vuông 1—2—3—4—1</td><td>4 sao, 8 hướng, đúng hình vuông</td><td>cycle — điểm mấu chốt</td></tr>
+    <tr><td>Normal (star)</td><td>hub 1 nối 2,3,4</td><td>hub sao degree 3, 3 leaf degree 1</td><td>degree khác nhau</td></tr>
+    <tr><td>Chain / boundary</td><td>chuỗi 100 node (max V)</td><td>100 node sao nối đủ 99 cạnh hai chiều</td><td>boundary số node tối đa</td></tr>
+    <tr><td>Duplicates</td><td>N/A — val duy nhất theo constraints</td><td>—</td><td>key bằng reference nên vẫn đúng nếu val trùng ở bài khác</td></tr>
+    <tr><td>Large input</td><td>100 node, mỗi node nối 2 (vòng lớn)</td><td>100 sao, không timeout</td><td>kiểm tra hiệu năng</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness — ghép với Solution (optimized) và CHẠY thật khi extract_java chạy.
+// Kiểm deep copy: cùng cấu trúc, đúng val, đủ số node, KHÔNG share reference.
+class Harness {
+    // Đồ thị hình vuông: 1—2 / 4—3  →  1:[2,4] 2:[1,3] 3:[2,4] 4:[1,3]
+    static Node square() {
+        Node n1 = new Node(1), n2 = new Node(2), n3 = new Node(3), n4 = new Node(4);
+        n1.neighbors.add(n2); n1.neighbors.add(n4);
+        n2.neighbors.add(n1); n2.neighbors.add(n3);
+        n3.neighbors.add(n2); n3.neighbors.add(n4);
+        n4.neighbors.add(n1); n4.neighbors.add(n3);
+        return n1;
+    }
+
+    // Chuỗi n node: 1—2—…—n
+    static Node line(int n) {
+        Node[] arr = new Node[n];
+        for (int i = 0; i &lt; n; i++) arr[i] = new Node(i + 1);
+        for (int i = 0; i + 1 &lt; n; i++) {
+            arr[i].neighbors.add(arr[i + 1]);
+            arr[i + 1].neighbors.add(arr[i]);
+        }
+        return arr[0];
+    }
+
+    // Star: hub 1 nối leaf 2,3,4
+    static Node star() {
+        Node hub = new Node(1);
+        for (int v = 2; v &lt;= 4; v++) {
+            Node leaf = new Node(v);
+            hub.neighbors.add(leaf);
+            leaf.neighbors.add(hub);
+        }
+        return hub;
+    }
+
+    // BFS đồng thời gốc và sao: so val, số neighbor, và từng liên kết theo index
+    static void check(Node original, Node cloned, String name) {
+        if (original == null) {
+            if (cloned != null) throw new AssertionError(name + ": goc null nhung clone != null");
+            return;
+        }
+        if (cloned == null) throw new AssertionError(name + ": clone null");
+        if (cloned == original) throw new AssertionError(name + ": tra lai node goc — khong copy");
+
+        java.util.Map&lt;Node, Node&gt; pair = new java.util.HashMap&lt;&gt;();
+        java.util.Queue&lt;Node&gt; qo = new java.util.LinkedList&lt;&gt;();
+        java.util.Queue&lt;Node&gt; qc = new java.util.LinkedList&lt;&gt;();
+        pair.put(original, cloned);
+        qo.add(original); qc.add(cloned);
+        while (!qo.isEmpty()) {
+            Node o = qo.poll();
+            Node c = qc.poll();
+            if (o.val != c.val) throw new AssertionError(name + ": val lech " + o.val + "/" + c.val);
+            if (o.neighbors.size() != c.neighbors.size())
+                throw new AssertionError(name + ": so neighbor lech tai node " + o.val);
+            for (int i = 0; i &lt; o.neighbors.size(); i++) {
+                Node on = o.neighbors.get(i);
+                Node cn = c.neighbors.get(i);
+                if (cn == on) throw new AssertionError(name + ": dung lai node goc tai " + o.val);
+                Node expect = pair.get(on);
+                if (expect == null) {
+                    if (pair.containsValue(cn))
+                        throw new AssertionError(name + ": mot ban sao dung cho 2 node goc");
+                    pair.put(on, cn);
+                    qo.add(on); qc.add(cn);
+                } else if (cn != expect) {
+                    throw new AssertionError(name + ": neighbor " + i + " cua " + o.val + " tro sai ban sao");
+                }
+            }
+        }
+        // So node trong ban sao phai bang so node da ghep cap
+        int cnt = 0;
+        java.util.Set&lt;Node&gt; seen = new java.util.HashSet&lt;&gt;();
+        java.util.Queue&lt;Node&gt; q = new java.util.LinkedList&lt;&gt;();
+        q.add(cloned); seen.add(cloned);
+        while (!q.isEmpty()) {
+            Node c = q.poll(); cnt++;
+            for (Node nb : c.neighbors) if (seen.add(nb)) q.add(nb);
+        }
+        if (cnt != pair.size())
+            throw new AssertionError(name + ": so node clone " + cnt + " != goc " + pair.size());
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(null, s.cloneGraph(null), "null");
+
+        Node solo = new Node(7);
+        check(solo, s.cloneGraph(solo), "single");
+
+        Node a = new Node(1), b = new Node(2);
+        a.neighbors.add(b); b.neighbors.add(a);
+        Node ca = s.cloneGraph(a);
+        if (ca == a || ca.neighbors.get(0) == b)
+            throw new AssertionError("two-node: shallow copy");
+        check(a, ca, "two");
+
+        Node sq = square();
+        check(sq, s.cloneGraph(sq), "square-cycle");
+
+        Node ln = line(4);
+        check(ln, s.cloneGraph(ln), "line4");
+
+        Node st = star();
+        check(st, s.cloneGraph(st), "star");
+
+        Node big = line(100); // boundary: so node toi da
+        check(big, s.cloneGraph(big), "large-100");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đồ thị này giờ là directed (có hướng) và vẫn có cycle — code optimized có đổi gì không?</strong> Hướng suy luận: BFS của bạn chưa từng giả định cạnh hai chiều; nghĩ xem <code>cloneOf</code> và việc "nối một lần khi poll" còn đúng ở dạng nào.</li>
+    <li><strong>Người ta cấm bạn dùng HashMap — thay thế bằng gì?</strong> Hướng suy luận: đề cho <code>val</code> duy nhất và số node ≤ 100 — mảng index theo val có tra O(1) không? Trade-off về tính tổng quát?</li>
+    <li><strong>DFS đệ quy rất gọn — nhưng giả sử constraints được nới (đồ thị chuỗi sâu 10<sup>5</sup> node), bạn làm gì?</strong> Hướng suy luận: call stack giới hạn ~10<sup>4</sup>–10<sup>5</sup> frame; chuyển sang iterative bằng stack/queue, hoặc tăng stack — cách nào chắc chắn hơn trong production?</li>
+    <li><strong>Clone xong, làm sao đếm nhanh số node và số edge của bản sao?</strong> Hướng suy luận: một BFS trên bản sao — nhưng cẩn thận đừng đếm trùng edge vô hướng (mỗi cạnh được thấy 2 lần).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "clone / deep copy đồ thị" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu sao chép cấu trúc graph (cycle, adjacency list qua neighbors) mà không dùng lại node gốc → Graph DFS/BFS traversal + bảng tương ứng gốc↔sao (HashMap).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">HashMap trong solution optimized kiêm những vai trò gì?</div>
+    <div class="fc-back">Ba vai trò trong một cấu trúc: (1) visited — containsKey chặn vòng lặp trên cycle, (2) bảng tra gốc→sao O(1) khi nối cạnh, (3) nơi chứa mọi node sao đã tạo.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của clone graph (BFS + HashMap)?</div>
+    <div class="fc-back">Time O(V+E): mỗi node enqueue/poll 1 lần, mỗi hướng cạnh nối 1 lần, thao tác map/queue O(1). Space O(V) auxiliary (map + queue); output V node + 2E tham chiếu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điểm nghẽn kinh điển của cách brute "gom list rồi nối"?</div>
+    <div class="fc-back">Tìm index của từng hàng xóm bằng quét list — O(V) mỗi hướng cạnh → O(E·V). Thay bằng HashMap Node→sao là O(1), và gộp được luôn 2 pass thành 1.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Đồ thị hình vuông 4 node được clone đúng. Số node trong BẢN SAO là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — mỗi node gốc đúng một node sao</button>
+    <button type="button" class="quiz-option" data-opt="B">8 — tính cả node gốc vì cùng đồ thị</button>
+    <button type="button" class="quiz-option" data-opt="C">2 — vì hình vuông chỉ có 2 cặp</button>
+    <button type="button" class="quiz-option" data-opt="D">Phụ thuộc số cạnh: 8</button>
+    <div class="quiz-explain">Mỗi node gốc tạo đúng một node sao mới (điều kiện "không share" + "đủ node"). 8 là số hướng cạnh (4 cạnh × 2 chiều), không phải số node. Bản sao tách biệt nên vẫn là 4 node riêng biệt.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Nếu chỉ giữ <code>Set&lt;Node&gt; visited</code> để chặn vòng lặp, KHÔNG lưu bảng node gốc → bản sao, điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vẫn đúng vì visited đã đủ thông tin</button>
+    <button type="button" class="quiz-option" data-opt="B">Sai — khi gặp lại node đã visit, không có bản sao để nối vào</button>
+    <button type="button" class="quiz-option" data-opt="C">Lặp vô hạn cho tới khi hết stack</button>
+    <button type="button" class="quiz-option" data-opt="D">Lỗi biên dịch vì thiếu generics</button>
+    <div class="quiz-explain">visited chỉ trả lời "đã thấy hay chưa", không trả lời "bản sao nằm ở đâu". Gặp lần hai mà tạo lại → nhiều sao cho một gốc; bỏ qua → thiếu cạnh. Đúng là cần HashMap gốc→sao. Lặp vô hạn (C) đã bị visited chặn, không phải vấn đề ở đây.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Time Complexity của solution optimized (BFS + HashMap) là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(V·E) — mỗi cạnh quét danh sách node</button>
+    <button type="button" class="quiz-option" data-opt="B">O(V+E) — mỗi node 1 lần, mỗi hướng cạnh 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="C">O(V²) — ma trận kề V×V</button>
+    <button type="button" class="quiz-option" data-opt="D">O(E²) — lồng nhau hai vòng theo cạnh</button>
+    <div class="quiz-explain">Mỗi node bị enqueue/poll đúng 1 lần (containsKey chặn trùng) = O(V); mỗi hướng cạnh được xét đúng 1 lần khi poll node đầu nó = O(E); thao tác HashMap/Queue O(1) amortized. O(V·E) là của brute dùng indexOf — chính thứ ta vừa loại bỏ.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Đoạn <code>if (!cloneOf.containsKey(nb)) { ... }</code> trong optimized có vai trò gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Loại bỏ self-loop và cạnh trùng</button>
+    <button type="button" class="quiz-option" data-opt="B">Đảm bảo mỗi node chỉ tạo 1 sao và enqueue 1 lần — kiêm visited</button>
+    <button type="button" class="quiz-option" data-opt="C">Đếm số node để in ra log</button>
+    <button type="button" class="quiz-option" data-opt="D">Sắp xếp neighbors theo thứ tự val</button>
+    <div class="quiz-explain">Check này chạy trước khi new Node: lần đầu gặp thì tạo sao + enqueue; các lần sau chỉ nối bản sao đã có. Nhờ đó mỗi node đúng một sao (không trùng), vào queue đúng một lần (dừng cycle), và không cần Set visited riêng. Đề đã loại self-loop/cạnh trùng ở constraints nên A không phải mục đích.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

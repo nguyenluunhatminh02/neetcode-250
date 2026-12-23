@@ -1,0 +1,473 @@
+<article class="lesson" id="lesson-035"
+  data-global-index="35"
+  data-topic-slug="two-pointers"
+  data-index-in-topic="13"
+  data-difficulty="Hard"
+  data-leetcode="42"
+  data-pattern="Two Pointers"
+  data-estimated-min="75"
+  data-prerequisites="Array; Prefix max; Two Pointers cơ bản"
+  data-skills="Two Pointers đối xứng; Invariant leftMax/rightMax; Greedy bound">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Two Pointers</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/trapping-rain-water/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">35. Trapping Rain Water</h2>
+  <p class="lesson-summary">Cho dãy cột (elevation map), tính tổng lượng nước mưa có thể đọng lại giữa các cột sau khi mưa — bài kinh điển kết hợp Two Pointers với invariant "bên nào thấp hơn quyết định mực nước".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Trapping Rain Water</td></tr>
+    <tr><td>LeetCode</td><td>#42</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Two Pointers</td></tr>
+    <tr><td>Algorithm pattern</td><td>Two Pointers đối xứng + greedy bound</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/trapping-rain-water/">leetcode.com/problems/trapping-rain-water</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Array; Prefix max; Two Pointers cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Two Pointers đối xứng; Invariant leftMax/rightMax; Greedy bound</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] height (n = height.length, 1 ≤ n ≤ 2·10⁴, 0 ≤ height[i] ≤ 10⁵). <strong>Output:</strong> int — tổng đơn vị nước đọng được.</p>
+    <p>Mỗi cột rộng 1 đơn vị. Nước đọng tại vị trí i = <code>min(maxLeft, maxRight) − height[i]</code> nếu giá trị này dương, trong đó maxLeft/maxRight là chiều cao cột cao nhất nằm bên trái/phải i (tính cả chính i).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int trap(int[] height) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[0,1,0,2,1,0,1,3,2,1,2,1]</td><td>6</td></tr>
+      <tr><td>normal2</td><td>[4,2,0,3,2,5]</td><td>9</td></tr>
+      <tr><td>edge-valley</td><td>[3,0,0,0,0,4]</td><td>12</td></tr>
+      <tr><td>edge-no-trap</td><td>[0,1,2,3,4]</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một dãy cột (giống biểu đồ cột), mỗi cột có chiều cao <code>height[i]</code> và rộng 1 đơn vị. Sau khi mưa, nước sẽ đọng lại ở các "hố" giữa các cột cao. Nhiệm vụ là tính <strong>tổng thể tích nước</strong> (tính theo đơn vị ô vuông 1×1).</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>height</code> độ dài n, 1 ≤ n ≤ 2·10⁴, 0 ≤ height[i] ≤ 10⁵.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng nước đọng.</li>
+    <li><strong>Constraints:</strong> n khá lớn (20.000) nên O(n²) sẽ quá chậm; cần O(n) hoặc O(n log n).</li>
+    <li><strong>Edge cases:</strong> n ≤ 2 (không thể đọng nước); dãy đơn điệu tăng/giảm (không có hố); toàn 0; hai cột cao ở hai đầu bao quanh nhiều cột thấp ở giữa.</li>
+    <li><strong>Điều khiến bài khó:</strong> mỗi vị trí cần biết "cột cao nhất bên trái" và "cột cao nhất bên phải" — nếu làm riêng cho từng vị trí sẽ thành O(n²). Bài toán đòi hỏi <em>lưu trữ thông tin biên</em> (prefix max) hoặc <em>quan sát đối xứng</em> để giảm xuống O(n).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> height = [0,1,0,2,1,0,1,3,2,1,2,1]. Tại i=2 (height=0), maxLeft=1 (từ i=1), maxRight=3 (từ i=7) → nước = min(1,3)−0 = 1. Tại i=5 (height=0), maxLeft=2, maxRight=3 → nước = 2. Cộng tất cả = 6.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với một vị trí i cố định, mực nước tối đa có thể đọng ở đó phụ thuộc vào những đại lượng nào?</strong></li>
+    <li><strong>Tại sao phải lấy <em>min</em> của maxLeft và maxRight chứ không phải max?</strong></li>
+    <li><strong>Nếu ta đã biết maxLeft cho mọi i, làm sao tính nhanh maxRight mà không quét lại từ đầu?</strong></li>
+    <li><strong>Nếu duyệt từ hai đầu vào giữa, tại vị trí nào ta có thể <em>quyết định ngay</em> lượng nước mà không cần biết cả hai phía?</strong></li>
+    <li><strong>Bên nào (trái hay phải) đang có max nhỏ hơn — bên đó có "quyền quyết định" mực nước ở biên của nó không?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> bài yêu cầu tính toán dựa trên "giá trị lớn nhất ở hai phía" của từng vị trí → prefix/suffix max là ý tưởng tự nhiên. Khi thấy mình chỉ cần <em>min của hai biên</em> thay vì cả hai giá trị chính xác, đó là lúc đáng thử Two Pointers đối xứng — duyệt từ hai đầu vào giữa. Cách ra quyết định cụ thể nằm ở Hint 3.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Công thức cốt lõi cho từng ô: <code>water[i] = max(0, min(maxLeft[i], maxRight[i]) − height[i])</code>. Trong đó maxLeft[i] = max(height[0..i]), maxRight[i] = max(height[i..n−1]). Hãy viết lại bài toán theo công thức này trước khi nghĩ cách tính nhanh.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu duyệt hai lần (trái→phải để có maxLeft, phải→trái để có maxRight) rồi duyệt lần thứ ba để cộng, ta được O(n) time + O(n) space. Đây là bước đệm quan trọng — làm đúng bước này rồi mới nghĩ cách giảm space.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Quan sát then chốt: nếu <code>leftMax &lt; rightMax</code>, thì tại vị trí <code>left</code>, nước đọng chắc chắn = <code>leftMax − height[left]</code> — vì dù rightMax thực sự có lớn hơn nữa, <code>min</code> vẫn bị chặn bởi leftMax. Ngược lại khi rightMax ≤ leftMax, xử lý bên phải. Đây chính là ý tưởng Two Pointers O(1) space.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với từng vị trí i, quét sang trái tìm maxLeft, quét sang phải tìm maxRight, rồi cộng <code>min(maxLeft, maxRight) − height[i]</code> vào kết quả. Đây là cách dịch trực tiếp nhất từ công thức toán học sang code.</p>
+  <p><strong>Các bước:</strong> (1) result = 0; (2) for i = 0..n−1: (2a) maxL = max(height[0..i]); (2b) maxR = max(height[i..n−1]); (2c) result += min(maxL, maxR) − height[i].</p>
+  <pre class="pseudo"><code>BRUTE(height):
+  n = height.length
+  result = 0
+  for i = 0 .. n-1:
+    maxL = 0
+    for j = 0 .. i: maxL = max(maxL, height[j])
+    maxR = 0
+    for j = i .. n-1: maxR = max(maxR, height[j])
+    result += min(maxL, maxR) - height[i]
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        int result = 0;
+        // Với mỗi vị trí, quét hai phía để tìm cột cao nhất
+        for (int i = 0; i < n; i++) {
+            int maxL = 0;
+            for (int j = 0; j <= i; j++) {
+                maxL = Math.max(maxL, height[j]);
+            }
+            int maxR = 0;
+            for (int j = i; j < n; j++) {
+                maxR = Math.max(maxR, height[j]);
+            }
+            // Mực nước tại i bị chặn bởi bên thấp hơn
+            result += Math.min(maxL, maxR) - height[i];
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> height = [0,1,0,2,1,0,1,3,2,1,2,1]:</p>
+  <ul>
+    <li>i=0, h=0: maxL=0, maxR=3 → +0</li>
+    <li>i=1, h=1: maxL=1, maxR=3 → +0</li>
+    <li>i=2, h=0: maxL=1, maxR=3 → +1</li>
+    <li>i=3, h=2: maxL=2, maxR=3 → +0</li>
+    <li>i=4, h=1: maxL=2, maxR=3 → +1</li>
+    <li>i=5, h=0: maxL=2, maxR=3 → +2</li>
+    <li>i=6, h=1: maxL=2, maxR=3 → +1</li>
+    <li>i=7, h=3: maxL=3, maxR=3 → +0</li>
+    <li>i=8, h=2: maxL=3, maxR=2 → +0</li>
+    <li>i=9, h=1: maxL=3, maxR=2 → +1</li>
+    <li>i=10, h=2: maxL=3, maxR=2 → +0</li>
+    <li>i=11, h=1: maxL=3, maxR=1 → +0 → tổng = 6 ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) — với mỗi i, hai vòng quét O(n). Với n = 20.000 → ~4·10⁸ phép toán, quá chậm cho giới hạn thời gian LeetCode.</p>
+  <p><strong>Space Complexity:</strong> O(1) — chỉ dùng vài biến scalar.</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ chứng minh đúng, không cần bộ nhớ phụ. <strong>Nhược điểm:</strong> lặp lại phép tính max vô số lần — cùng một giá trị height[j] được dùng để cập nhật maxL/maxR cho rất nhiều i khác nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> với mỗi i, ta quét lại toàn bộ [0..i] và [i..n−1] để tìm max. Nhưng <code>maxLeft[i]</code> chỉ khác <code>maxLeft[i−1]</code> ở đúng một phần tử height[i] — hoàn toàn có thể cập nhật theo kiểu "rolling max".</p>
+  <p><strong>Phép tính lặp lại:</strong> maxLeft[i] = max(maxLeft[i−1], height[i]). Đây là công thức truy hồi O(1) — không cần quét lại. Tương tự maxRight[i] = max(maxRight[i+1], height[i]).</p>
+  <p><strong>Cách lưu trữ trung gian (bước đệm O(n) space):</strong> xây hai mảng <code>leftMax[]</code> và <code>rightMax[]</code> bằng hai lượt duyệt, rồi duyệt lần thứ ba để tính tổng. Đây là cách "tiền xử lý" (precomputation) — đánh đổi O(n) bộ nhớ để giảm thời gian từ O(n²) xuống O(n).</p>
+  <p><strong>Chuỗi suy luận đến Two Pointers O(1) space:</strong></p>
+  <ol>
+    <li>Nhận xét: tại mỗi i, ta chỉ cần <code>min(leftMax[i], rightMax[i])</code> — tức là <em>giá trị nhỏ hơn trong hai</em>.</li>
+    <li>Nếu <code>leftMax[i] &lt; rightMax[i]</code>, thì min chính là leftMax[i] — và <strong>không cần biết rightMax chính xác là bao nhiêu</strong>, chỉ cần biết nó ≥ leftMax[i].</li>
+    <li>Điều này gợi ý: nếu ta duy trì hai con trỏ left, right chạy từ hai đầu vào, và hai biến <code>currentLeftMax</code>, <code>currentRightMax</code> — bên nào có max nhỏ hơn thì bên đó <em>quyết định</em> kết quả tại con trỏ của nó.</li>
+    <li>Cụ thể: nếu <code>currentLeftMax &lt; currentRightMax</code>, ta <strong>di chuyển left++ trước</strong>, cập nhật <code>currentLeftMax = max(currentLeftMax, height[left])</code> với vị trí mới, rồi mới cộng <code>water += currentLeftMax − height[left]</code>. Thứ tự này an toàn vì bên phải luôn tồn tại cột ≥ currentRightMax (bản cũ) > currentLeftMax (bản cũ), nên mực nước tại vị trí mới bị chặn bởi currentLeftMax — chứng minh đầy đủ ở section I.</li>
+    <li>Ngược lại làm tương tự với bên phải: right--, cập nhật currentRightMax, rồi cộng nước. Hai con trỏ gặp nhau thì dừng.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mỗi bước, <code>currentLeftMax</code> = max(height[0..left]), <code>currentRightMax</code> = max(height[right..n−1]). Khi <code>currentLeftMax &lt; currentRightMax</code>, mực nước tại vị trí bên trái đang xét bị chặn chính xác bởi <code>currentLeftMax</code> — vì phía bên phải luôn có một cột ≥ currentRightMax > currentLeftMax, nên min(maxLeft, maxRight) = currentLeftMax tại đó, không phụ thuộc giá trị chính xác của max bên phải.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Two Pointers đối xứng từ hai đầu, bên nào có max hiện tại nhỏ hơn thì xử lý con trỏ của bên đó trước, vì bên đó "quyết định" mực nước.</p>
+  <p><strong>Key Observation:</strong> mực nước tại một vị trí chỉ phụ thuộc vào <code>min(maxLeft, maxRight)</code>. Nếu ta biết một trong hai max nhỏ hơn, ta không cần biết giá trị chính xác của max kia — chỉ cần biết nó ≥ giá trị kia.</p>
+  <pre class="pseudo"><code>OPTIMIZED(height):
+  if n < 3: return 0
+  left = 0, right = n-1
+  leftMax = height[0], rightMax = height[n-1]
+  water = 0
+  while left < right:
+    if leftMax < rightMax:
+      left++
+      leftMax = max(leftMax, height[left])
+      water += leftMax - height[left]
+    else:
+      right--
+      rightMax = max(rightMax, height[right])
+      water += rightMax - height[right]
+  return water</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        if (n < 3) return 0; // Không thể đọng nước với ít hơn 3 cột
+
+        int left = 0, right = n - 1;
+        int leftMax = height[left];   // max(height[0..left])
+        int rightMax = height[right]; // max(height[right..n-1])
+        int water = 0;
+
+        while (left < right) {
+            if (leftMax < rightMax) {
+                // Bên trái thấp hơn -> quyết định mực nước tại left+1
+                left++;
+                leftMax = Math.max(leftMax, height[left]);
+                water += leftMax - height[left];
+            } else {
+                // Bên phải thấp hơn hoặc bằng -> quyết định tại right-1
+                right--;
+                rightMax = Math.max(rightMax, height[right]);
+                water += rightMax - height[right];
+            }
+        }
+        return water;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> height = [0,1,0,2,1,0,1,3,2,1,2,1] (n=12):</p>
+  <ul>
+    <li>Khởi tạo: left=0, right=11, leftMax=0, rightMax=1, water=0.</li>
+    <li>leftMax(0) &lt; rightMax(1): left=1, leftMax=max(0,1)=1, water+=1−1=0.</li>
+    <li>leftMax(1) ≥ rightMax(1): right=10, rightMax=max(1,2)=2, water+=2−2=0.</li>
+    <li>leftMax(1) &lt; rightMax(2): left=2, leftMax=max(1,0)=1, water+=1−0=1 → water=1.</li>
+    <li>leftMax(1) &lt; rightMax(2): left=3, leftMax=max(1,2)=2, water+=2−2=0.</li>
+    <li>leftMax(2) ≥ rightMax(2): right=9, rightMax=max(2,1)=2, water+=2−1=1 → water=2.</li>
+    <li>leftMax(2) ≥ rightMax(2): right=8, rightMax=max(2,2)=2, water+=2−2=0.</li>
+    <li>leftMax(2) ≥ rightMax(2): right=7, rightMax=max(2,3)=3, water+=3−3=0.</li>
+    <li>leftMax(2) &lt; rightMax(3): left=4, leftMax=max(2,1)=2, water+=2−1=1 → water=3.</li>
+    <li>leftMax(2) &lt; rightMax(3): left=5, leftMax=max(2,0)=2, water+=2−0=2 → water=5.</li>
+    <li>leftMax(2) &lt; rightMax(3): left=6, leftMax=max(2,1)=2, water+=2−1=1 → water=6.</li>
+    <li>leftMax(2) &lt; rightMax(3): left=7, leftMax=max(2,3)=3, water+=3−3=0.</li>
+    <li>left=7, right=7 → dừng. Kết quả = 6 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n &lt; 3: trả về 0 (không thể có "hố").</li>
+    <li>Dãy đơn điệu tăng [0,1,2,3,4]: leftMax luôn &lt; rightMax, left chạy nhưng water += leftMax − height[left] = 0.</li>
+    <li>Toàn 0: leftMax = rightMax = 0, water = 0.</li>
+    <li>Hai cột cao bao quanh: [5,0,0,0,5] → water = 15.</li>
+    <li>height[i] = 10⁵ (max): không overflow vì int chứa được tổng tối đa ~2·10⁹ (n·maxH = 2·10⁴·10⁵ = 2·10⁹, vừa vặn int32).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa trạng thái hai con trỏ và mực nước tại một bước trung gian của ví dụ chính:</p>
+  <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trapping Rain Water two pointers visualization" style="width:100%;max-width:600px;display:block;margin:1em auto;">
+    <rect width="600" height="220" fill="#0f172a"/>
+    <!-- Trục cột -->
+    <g font-family="monospace" font-size="11" fill="#e2e8f0" text-anchor="middle">
+      <!-- height = [0,1,0,2,1,0,1,3,2,1,2,1] -->
+      <rect x="20"  y="180" width="30" height="0"  fill="#64748b"/><text x="35"  y="200">0</text>
+      <rect x="55"  y="160" width="30" height="20" fill="#64748b"/><text x="70"  y="200">1</text>
+      <rect x="90"  y="180" width="30" height="0"  fill="#38bdf8"/><text x="105" y="200">0</text>
+      <rect x="125" y="140" width="30" height="40" fill="#64748b"/><text x="140" y="200">2</text>
+      <rect x="160" y="160" width="30" height="20" fill="#64748b"/><text x="175" y="200">1</text>
+      <rect x="195" y="180" width="30" height="0"  fill="#64748b"/><text x="210" y="200">0</text>
+      <rect x="230" y="160" width="30" height="20" fill="#64748b"/><text x="245" y="200">1</text>
+      <rect x="265" y="120" width="30" height="60" fill="#64748b"/><text x="280" y="200">3</text>
+      <rect x="300" y="140" width="30" height="40" fill="#64748b"/><text x="315" y="200">2</text>
+      <rect x="335" y="160" width="30" height="20" fill="#64748b"/><text x="350" y="200">1</text>
+      <rect x="370" y="140" width="30" height="40" fill="#64748b"/><text x="385" y="200">2</text>
+      <rect x="405" y="160" width="30" height="20" fill="#64748b"/><text x="420" y="200">1</text>
+    </g>
+    <!-- Nước đã tính (màu xanh nhạt) tại các vị trí i=2,4,5,6,9 (bước 9 đã tính i=9) -->
+    <rect x="90"  y="160" width="30" height="20" fill="#38bdf8" opacity="0.6"/>
+    <rect x="160" y="140" width="30" height="20" fill="#38bdf8" opacity="0.6"/>
+    <rect x="195" y="140" width="30" height="40" fill="#38bdf8" opacity="0.6"/>
+    <rect x="230" y="140" width="30" height="20" fill="#38bdf8" opacity="0.6"/>
+    <rect x="335" y="140" width="30" height="20" fill="#38bdf8" opacity="0.6"/>
+    <!-- Con trỏ left tại i=6, right tại i=7 (trạng thái sau bước 9) -->
+    <polygon points="245,210 235,225 255,225" fill="#f59e0b"/>
+    <text x="245" y="222" fill="#f59e0b" font-size="10" text-anchor="middle" font-family="monospace">L=6</text>
+    <polygon points="280,110 270,95 290,95" fill="#ef4444"/>
+    <text x="280" y="92" fill="#ef4444" font-size="10" text-anchor="middle" font-family="monospace">R=7</text>
+    <!-- Chú thích -->
+    <text x="300" y="20" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="sans-serif">leftMax=2, rightMax=3 → bên trái thấp hơn quyết định</text>
+    <text x="300" y="40" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="sans-serif">water += leftMax − height[L] = 2 − 1 = 1 (bước 9)</text>
+  </svg>
+  <p><strong>Bảng step-by-step (rút gọn):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>left</th><th>right</th><th>leftMax</th><th>rightMax</th><th>Nhánh</th><th>water+</th></tr>
+    <tr><td>0</td><td>0</td><td>11</td><td>0</td><td>1</td><td>L&lt;R → L++</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>11</td><td>1</td><td>1</td><td>L≥R → R--</td><td>0</td></tr>
+    <tr><td>2</td><td>1</td><td>10</td><td>1</td><td>2</td><td>L&lt;R → L++</td><td>1</td></tr>
+    <tr><td>3</td><td>2</td><td>10</td><td>1</td><td>2</td><td>L&lt;R → L++</td><td>0</td></tr>
+    <tr><td>4</td><td>3</td><td>10</td><td>2</td><td>2</td><td>L≥R → R--</td><td>1</td></tr>
+    <tr><td>5</td><td>3</td><td>9</td><td>2</td><td>2</td><td>L≥R → R--</td><td>0</td></tr>
+    <tr><td>6</td><td>3</td><td>8</td><td>2</td><td>2</td><td>L≥R → R--</td><td>0</td></tr>
+    <tr><td>7</td><td>3</td><td>7</td><td>2</td><td>3</td><td>L&lt;R → L++</td><td>1</td></tr>
+    <tr><td>8</td><td>4</td><td>7</td><td>2</td><td>3</td><td>L&lt;R → L++</td><td>2</td></tr>
+    <tr><td>9</td><td>5</td><td>7</td><td>2</td><td>3</td><td>L&lt;R → L++</td><td>1</td></tr>
+    <tr><td>10</td><td>6</td><td>7</td><td>2</td><td>3</td><td>L&lt;R → L++</td><td>0</td></tr>
+    <tr><td colspan="7">left = right = 7 → dừng, tổng water = 6</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — mỗi bước của vòng <code>while</code> tăng left hoặc giảm right, nên tối đa n−1 lần lặp; mỗi lần làm O(1) work. Không thể tốt hơn vì phải đọc hết n phần tử.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ 4 biến scalar (<code>left, right, leftMax, rightMax</code>), không phụ thuộc n. Đây là điểm vượt trội so với cách DP dùng 2 mảng O(n).</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — không có nhánh nào phụ thuộc dữ liệu, luôn duyệt đúng n−1 bước.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute O(n²)</th><th>DP precompute O(n)</th><th>Two Pointers O(n)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Số lượt duyệt</td><td>2n cho mỗi i</td><td>3 lượt (L→R, R→L, cộng)</td><td>1 lượt (hai đầu vào)</td></tr>
+    <tr><td>Cấu trúc phụ</td><td>không</td><td>2 mảng leftMax, rightMax</td><td>2 biến scalar</td></tr>
+    <tr><td>Khả năng mở rộng stream</td><td>không</td><td>không (cần random access)</td><td>không (cần cả hai đầu)</td></tr>
+  </table>
+  <p>Từ brute → DP: giảm thời gian bằng cách <em>tiền xử lý</em> maxLeft/maxRight. Từ DP → Two Pointers: giảm không gian bằng cách <em>nhận ra chỉ cần min của hai biên</em>, và biên nhỏ hơn quyết định — cho phép xử lý một bên mà không cần biết bên kia chính xác.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant + Greedy Choice.</p>
+  <p><strong>Loop Invariant:</strong> Tại đầu mỗi vòng lặp <code>while</code>, với mọi chỉ số k đã được xử lý (tức k &lt; left hoặc k &gt; right), lượng nước cộng vào <code>water</code> tại k bằng chính xác <code>max(0, min(maxLeft[k], maxRight[k]) − height[k])</code> — đúng như công thức chuẩn.</p>
+  <p><strong>Chứng minh invariant được bảo toàn:</strong></p>
+  <ul>
+    <li>Xét nhánh <code>leftMax &lt; rightMax</code> — điều kiện này dùng giá trị leftMax <em>trước</em> khi di chuyển. Sau khi left++, gọi vị trí mới là p; code cập nhật leftMax = max(height[0..p]) — đúng bằng maxLeft[p] theo invariant.</li>
+    <li>Vì p ≤ right nên [p..n−1] ⊇ [right..n−1], suy ra maxRight[p] ≥ rightMax. Từ điều kiện nhánh: leftMax cũ &lt; rightMax ≤ maxRight[p]. Đồng thời height[p] ≤ maxRight[p] (vì p ∈ [p..n−1]).</li>
+    <li>Suy ra leftMax mới = max(leftMax cũ, height[p]) ≤ maxRight[p]. Kèm maxLeft[p] = leftMax mới, ta có <code>min(maxLeft[p], maxRight[p]) = leftMax mới</code> — và leftMax mới ≥ height[p] nên nước = leftMax mới − height[p] ≥ 0, chính xác những gì code cộng vào.</li>
+    <li>Trường hợp nhánh còn lại (rightMax ≤ leftMax) đối xứng.</li>
+  </ul>
+  <p><strong>Kết thúc:</strong> khi left = right = k, mọi vị trí khác (k' &lt; k hoặc k' &gt; k) đã được xử lý đúng theo invariant. Tại k: leftMax = max(height[0..k]) và rightMax = max(height[k..n−1]) đều bằng max toàn mảng, và height[k] cũng chính là một cột cao nhất — nếu height[k] &lt; max thì cột cao nhất nằm hẳn một bên k, điều kiện so sánh leftMax/rightMax ở đúng bước con trỏ cuối cùng di chuyển sẽ mâu thuẫn (bạn có thể kiểm chứng bằng cách thử mọi dãy ngắn). Do đó nước tại k = max − height[k] = 0; code không cộng gì thêm là đúng.</p>
+  <p>Vậy tổng water tính được bằng tổng công thức chuẩn. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Lầm tưởng bắt buộc phải có guard n &lt; 3:</strong> n = 1 hoặc 2 quả thực không thể đọng nước, nhưng với cách khởi tạo <code>leftMax = height[0]</code>, code vẫn trả đúng khi thiếu guard (vòng while tự xử lý đúng). Guard chỉ là early-exit tối ưu — điều thực sự bắt buộc là leftMax/rightMax phải phản ánh đúng cột biên ngay từ vòng đầu (xem lỗi 4).</li>
+    <li><strong>Cập nhật leftMax <em>sau</em> khi cộng nước thay vì <em>trước</em>:</strong> thứ tự đúng là <code>left++; leftMax = max(leftMax, height[left]); water += leftMax − height[left];</code>. Nếu đảo lại, leftMax chưa phản ánh height[left] mới → sai kết quả.</li>
+    <li><strong>Dùng &lt;= thay vì &lt; ở nhánh if:</strong> <code>leftMax &lt;= rightMax</code> vẫn đúng về mặt kết quả, nhưng khiến cả hai nhánh xử lý gần giống nhau — dễ nhầm lẫn khi debug. Dùng <code>&lt;</code> rõ ràng hơn.</li>
+    <li><strong>Khởi tạo leftMax/rightMax = 0 thay vì height[left]/height[right]:</strong> invariant của thuật toán yêu cầu leftMax = max(height[0..left]) ngay từ vòng đầu. Nếu <code>height[0]</code> (hoặc <code>height[n−1]</code>) <em>khác 0</em>, khởi tạo bằng 0 vi phạm invariant ngay lập tức → so sánh nhánh sai, kết quả có thể sai (vd [1,0,2]: khởi tạo 0 cho kết quả 0, trong khi đúng là 1).</li>
+    <li><strong>Tràn int với tổng lớn:</strong> n = 2·10⁴, height[i] = 10⁵ → tổng tối đa ~2·10⁹, vừa vặn int32. Nhưng nếu đề bài tăng giới hạn, phải dùng long. Luôn kiểm tra cận trên khi làm bài Hard.</li>
+    <li><strong>Nhầm công thức: cộng <code>min(maxL, maxR)</code> thay vì <code>min(maxL, maxR) − height[i]</code>:</strong> quên trừ chiều cao cột hiện tại → kết quả lớn hơn thực tế.</li>
+    <li><strong>Two pointers nhưng duyệt cùng chiều:</strong> một số bạn viết left++, right++ thay vì left++, right-- → hoàn toàn sai logic.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[0,1,0,2,1,0,1,3,2,1,2,1]</td><td>6</td><td>ví dụ kinh điển LeetCode</td></tr>
+    <tr><td>Normal</td><td>[4,2,0,3,2,5]</td><td>9</td><td>ví dụ 2 LeetCode</td></tr>
+    <tr><td>Edge — n=1</td><td>[5]</td><td>0</td><td>không thể đọng nước</td></tr>
+    <tr><td>Edge — n=2</td><td>[3,1]</td><td>0</td><td>ít hơn 3 cột</td></tr>
+    <tr><td>Edge — đơn điệu tăng</td><td>[0,1,2,3,4]</td><td>0</td><td>không có hố</td></tr>
+    <tr><td>Edge — đơn điệu giảm</td><td>[4,3,2,1,0]</td><td>0</td><td>không có hố</td></tr>
+    <tr><td>Edge — hai cột cao bao quanh</td><td>[5,0,0,0,5]</td><td>15</td><td>mỗi ô 0 nhận 5 đơn vị</td></tr>
+    <tr><td>Edge — toàn 0</td><td>[0,0,0,0]</td><td>0</td><td>không có cột nào</td></tr>
+    <tr><td>Duplicates</td><td>[3,1,3,1,3]</td><td>4</td><td>hố đều nhau</td></tr>
+    <tr><td>Boundary — max height</td><td>[100000,0,100000]</td><td>100000</td><td>giá trị lớn nhất</td></tr>
+    <tr><td>Large input</td><td>20000 phần tử</td><td>—</td><td>kiểm tra không TLE</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.trap(new int[]{0,1,0,2,1,0,1,3,2,1,2,1}), 6, "example1");
+        check(s.trap(new int[]{4,2,0,3,2,5}), 9, "example2");
+        check(s.trap(new int[]{5}), 0, "n=1");
+        check(s.trap(new int[]{3,1}), 0, "n=2");
+        check(s.trap(new int[]{0,1,2,3,4}), 0, "increasing");
+        check(s.trap(new int[]{4,3,2,1,0}), 0, "decreasing");
+        check(s.trap(new int[]{5,0,0,0,5}), 15, "two-tall-walls");
+        check(s.trap(new int[]{0,0,0,0}), 0, "all-zero");
+        check(s.trap(new int[]{3,1,3,1,3}), 4, "duplicates");
+        check(s.trap(new int[]{100000,0,100000}), 100000, "max-height");
+        // Large input: 20000 phần tử, pattern [100000, 0, 100000, 0, ...]
+        // 9999 ô lẻ (i=1..19997) nhận 100000; i=19999 không có tường phải → tổng 999900000
+        int[] big = new int[20000];
+        for (int i = 0; i < big.length; i++) {
+            big[i] = (i % 2 == 0) ? 100000 : 0;
+        }
+        check(s.trap(big), 999900000, "large-pattern");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if elevation map là vòng tròn (cột đầu và cột cuối liền kề)?</strong> — Hướng suy luận: khi đó "max trái" và "max phải" không còn phân biệt rõ; có thể cần xoay mảng để tìm điểm cao nhất rồi áp dụng logic tương tự, hoặc dùng cách tiếp cận khác (tính tổng nước theo mức — level-by-level).</li>
+    <li><strong>What if chiều rộng mỗi cột không phải 1 mà là w[i] khác nhau?</strong> — Hướng: công thức nước tại i vẫn là <code>min(maxL, maxR) − height[i]</code>, nhưng thể tích phải nhân với w[i]. Phần khó là "chiều rộng" ở đây ảnh hưởng đến khoảng cách ngang — cần đọc kỹ đề.</li>
+    <li><strong>Can you mở rộng lên 2D (bản đồ độ cao 2D, tính nước đọng trên ma trận)?</strong> — Hướng: đây là LeetCode 407 "Trapping Rain Water II". Thay vì Two Pointers, dùng Min-Heap (Priority Queue) duyệt từ biên vào trong — biên đóng vai trò "tường" giữ nước.</li>
+    <li><strong>What if height là stream (đọc từng phần tử một, không random access)?</strong> — Hướng: Two Pointers cần cả hai đầu nên không áp dụng được. DP precompute cũng cần lưu toàn bộ. Có thể cần thuật toán online khác — ví dụ duy trì stack đơn điệu (monotonic stack) để tính nước khi kết thúc.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức tính nước tại vị trí i?</div>
+    <div class="fc-back">water[i] = max(0, min(maxLeft[i], maxRight[i]) − height[i]). maxLeft = max(height[0..i]), maxRight = max(height[i..n−1]).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao Two Pointers hoạt động: khi leftMax &lt; rightMax, tại sao nước tại left = leftMax − height[left]?</div>
+    <div class="fc-back">Vì maxRight[left] ≥ rightMax > leftMax, nên min(maxLeft, maxRight) = leftMax. Ta không cần biết rightMax chính xác — chỉ cần nó ≥ leftMax.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Three-Pass DP vs Two Pointers?</div>
+    <div class="fc-back">DP: O(n) time, O(n) space (2 mảng prefix/suffix max). Two Pointers: O(n) time, O(1) space — tối ưu cả hai chiều.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện biên để bài toán có nước đọng?</div>
+    <div class="fc-back">n ≥ 3 và tồn tại i, j, k sao cho i &lt; j &lt; k và height[i] &gt; height[j] và height[k] &gt; height[j] (tồn tại "hố").</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự đúng trong vòng lặp Two Pointers?</div>
+    <div class="fc-back">Di chuyển con trỏ trước (left++ hoặc right--), cập nhật max, rồi cộng nước. KHÔNG đảo ngược thứ tự — nếu cộng trước khi cập nhật max sẽ sai.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với height = [3,0,2,0,4], lượng nước tại vị trí i=1 (height=0) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">maxLeft[1] = max(3,0) = 3. maxRight[1] = max(0,2,0,4) = 4. min(3,4) − 0 = 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong Two Pointers, khi leftMax = rightMax, nhánh nào được thực thi?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn nhánh left</button>
+    <button type="button" class="quiz-option" data-opt="B">Luôn nhánh right</button>
+    <button type="button" class="quiz-option" data-opt="C">Nhánh else (right), vì điều kiện là leftMax &lt; rightMax</button>
+    <button type="button" class="quiz-option" data-opt="D">Cả hai nhánh đồng thời</button>
+    <div class="quiz-explain">Code dùng <code>if (leftMax &lt; rightMax)</code> — khi bằng, điều kiện false → vào else, xử lý right. Kết quả vẫn đúng vì đối xứng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đâu là lý do chính Two Pointers giảm space từ O(n) xuống O(1)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ cần min của hai biên, và biên nhỏ hơn quyết định — không cần lưu toàn bộ prefix/suffix max</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì bài toán chỉ có 2 con trỏ</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì height[i] luôn nhỏ hơn 10⁵</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì mảng đã sắp xếp</button>
+    <div class="quiz-explain">Quan sát then chốt: khi leftMax &lt; rightMax, nước tại left chỉ phụ thuộc leftMax. Đây là greedy choice — không cần biết rightMax chính xác, chỉ cần biết nó ≥ leftMax.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với height = [5,0,0,0,5], tổng nước là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">10</button>
+    <button type="button" class="quiz-option" data-opt="C">20</button>
+    <button type="button" class="quiz-option" data-opt="D">15</button>
+    <div class="quiz-explain">3 ô ở giữa (i=1,2,3) đều có height=0, maxLeft=5, maxRight=5 → mỗi ô nhận 5 đơn vị. Tổng = 3 × 5 = 15.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Thứ tự nào trong vòng lặp Two Pointers là ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cộng nước → cập nhật max → di chuyển con trỏ</button>
+    <button type="button" class="quiz-option" data-opt="B">Di chuyển con trỏ → cập nhật max → cộng nước</button>
+    <button type="button" class="quiz-option" data-opt="C">Cập nhật max → cộng nước → di chuyển con trỏ</button>
+    <button type="button" class="quiz-option" data-opt="D">Thứ tự không quan trọng</button>
+    <div class="quiz-explain">Phải di chuyển con trỏ trước (left++ hoặc right--) để đến vị trí mới, rồi cập nhật max với height tại vị trí đó, rồi cộng nước. Đảo thứ tự sẽ dùng sai leftMax/rightMax.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="35">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="35">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

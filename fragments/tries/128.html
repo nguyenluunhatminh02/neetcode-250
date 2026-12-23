@@ -1,0 +1,532 @@
+<article class="lesson" id="lesson-128"
+  data-global-index="128"
+  data-topic-slug="tries"
+  data-index-in-topic="2"
+  data-difficulty="Medium"
+  data-leetcode="211"
+  data-pattern="Trie"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Trie cơ bản; Recursion; DFS"
+  data-skills="Trie; DFS với wildcard; Backtracking">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Trie</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">128. Design Add and Search Words Data Structure</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu hỗ trợ thêm từ mới và tìm kiếm chuỗi có chứa ký tự đại diện '.' (đại diện cho bất kỳ chữ cái nào).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Design Add and Search Words Data Structure</td></tr>
+    <tr><td>LeetCode</td><td>#211</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Tries</td></tr>
+    <tr><td>Algorithm pattern</td><td>Trie / DFS với wildcard</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/design-add-and-search-words-data-structure/">leetcode.com/problems/design-add-and-search-words-data-structure</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Trie cơ bản; Recursion; DFS</td></tr>
+    <tr><td>Skills learned</td><td>Trie; DFS với wildcard; Backtracking</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> addWord(word) thêm từ (1 ≤ word.length ≤ 25, word CHỈ gồm chữ cái thường a–z); search(word) tìm kiếm chuỗi có thể chứa ký tự đại diện '.' (mỗi '.' khớp một chữ cái bất kỳ). <strong>Output:</strong> search trả về true nếu có từ đã thêm khớp với chuỗi tìm kiếm, false ngược lại.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class WordDictionary {
+    public WordDictionary() {
+
+    }
+
+    public void addWord(String word) {
+
+    }
+
+    public boolean search(String word) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>addWord("bad"), addWord("dad"), addWord("mad"), search("pad"), search("bad"), search(".ad"), search("b..")</td><td>false, true, true, true</td></tr>
+      <tr><td>single</td><td>addWord("a"), search("."), search("a")</td><td>true, true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một cấu trúc dữ liệu hỗ trợ hai thao tác: thêm một từ mới vào tập hợp, và kiểm tra xem một chuỗi truy vấn có khớp với bất kỳ từ nào đã thêm hay không. Chuỗi truy vấn có thể chứa ký tự đặc biệt <code>.</code>, đại diện cho <strong>bất kỳ chữ cái thường nào</strong> (a-z).</p>
+  <ul>
+    <li><strong>Input:</strong> các lời gọi <code>addWord(word)</code> (word chỉ gồm chữ cái thường, độ dài 1-25) và <code>search(word)</code> (word gồm chữ cái thường hoặc <code>.</code>, độ dài 1-25).</li>
+    <li><strong>Output:</strong> <code>search</code> trả về <code>true</code> nếu tồn tại một từ đã thêm có cùng độ dài và khớp với chuỗi truy vấn (thay <code>.</code> bằng một chữ cái bất kỳ), ngược lại <code>false</code>.</li>
+    <li><strong>Constraints:</strong> tối đa 10^4 lời gọi <code>addWord</code> và <code>search</code>; mỗi <code>word</code> dài 1–25 ký tự — cần cấu trúc dữ liệu hiệu quả cho cả thêm và tìm kiếm.</li>
+    <li><strong>Edge cases:</strong> chuỗi truy vấn toàn <code>.</code> (khớp với bất kỳ từ nào có cùng độ dài); chuỗi truy vấn có <code>.</code> ở đầu/cuối; từ đã thêm có độ dài khác chuỗi truy vấn (không khớp).</li>
+    <li><strong>Điều khiến bài khó:</strong> kết hợp hai yêu cầu: thêm từ hiệu quả (như Trie) và tìm kiếm với ký tự đại diện (cần DFS để duyệt các nhánh khả thi khi gặp <code>.</code>).</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> thêm "bad", "dad", "mad". Tìm "pad" → false (không có từ nào khớp). Tìm ".ad" → true (khớp "bad", "dad", "mad"). Tìm "b.." → true (khớp "bad").</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Làm thế nào để lưu trữ các từ sao cho việc kiểm tra tiền tố hoặc khớp mẫu được nhanh chóng?</li>
+    <li>Khi gặp ký tự <code>.</code> trong chuỗi truy vấn, ta cần làm gì để kiểm tra tất cả khả năng thay thế?</li>
+    <li>Cấu trúc dữ liệu nào phù hợp cho việc thêm từ và tìm kiếm theo ký tự từng bước?</li>
+    <li>Độ dài của chuỗi truy vấn và từ đã thêm có ảnh hưởng gì đến cách tiếp cận không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu thêm từ và tìm kiếm với ký tự đại diện → nghĩ đến Trie (cho thêm/tìm tiền tố) kết hợp DFS (để xử lý <code>.</code> bằng cách duyệt tất cả nhánh con khả thi).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ đến một cấu trúc cây mà mỗi nút là một chữ cái, đường đi từ gốc đến nút lá đại diện cho một từ. Đây là Trie — cấu trúc dữ liệu chuẩn cho thêm/tìm từ.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khi gặp <code>.</code> trong chuỗi truy vấn, thay vì chọn một nhánh cụ thể, ta cần thử tất cả 26 nhánh con (a-z) của nút hiện tại trong Trie.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Sử dụng đệ quy (DFS) để duyệt Trie: với mỗi ký tự trong chuỗi truy vấn, nếu là <code>.</code> thì đệ quy trên tất cả con khác null; nếu là chữ cái thì đệ quy trên con tương ứng. Trả về true nếu tìm thấy đường đi khớp đến nút kết thúc từ.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> lưu tất cả từ đã thêm vào một danh sách (list). Với mỗi lời gọi <code>search</code>, duyệt qua từng từ trong danh sách, kiểm tra xem từ đó có khớp với chuỗi truy vấn hay không (cùng độ dài, và mỗi ký tự hoặc giống nhau hoặc là <code>.</code>).</p>
+  <p><strong>Các bước:</strong> (1) <code>addWord</code>: thêm từ vào list. (2) <code>search</code>: với mỗi từ trong list, kiểm tra độ dài bằng chuỗi truy vấn; nếu bằng, kiểm tra từng ký tự: nếu ký tự truy vấn là <code>.</code> hoặc giống ký tự từ, tiếp tục; ngược lại, bỏ qua từ này. Nếu có ít nhất một từ khớp, trả về true.</p>
+  <pre class="pseudo"><code>BRUTE():
+  words = []
+  addWord(word):
+    words.add(word)
+  search(query):
+    for each w in words:
+      if w.length != query.length: continue
+      match = true
+      for i = 0 .. query.length-1:
+        if query[i] != '.' and query[i] != w[i]:
+          match = false
+          break
+      if match: return true
+    return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: lưu danh sách từ, mỗi search duyệt toàn bộ danh sách.
+// (Trên LeetCode lớp tên WordDictionary; ta giữ lớp lõi tên Solution cho tooling.)
+class Solution {
+    private java.util.List&lt;String&gt; words;
+
+    public Solution() {
+        words = new java.util.ArrayList&lt;&gt;();
+    }
+
+    public void addWord(String word) {
+        words.add(word);
+    }
+
+    public boolean search(String word) {
+        for (String w : words) {
+            if (w.length() != word.length()) continue;
+            boolean match = true;
+            for (int i = 0; i &lt; word.length(); i++) {
+                char c = word.charAt(i);
+                if (c != '.' &amp;&amp; c != w.charAt(i)) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return true;
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> thêm "bad", "dad", "mad"; tìm ".ad": duyệt từng từ: "bad" → độ dài 3 bằng ".ad" (3); ký tự 0: '.' → ok; ký tự 1: 'a' vs 'a' → ok; ký tự 2: 'd' vs 'd' → ok → match = true → trả về true ✓.</p>
+  <p><strong>Time Complexity:</strong> O(N * L) cho mỗi <code>search</code>, với N là số từ đã thêm, L là độ dài chuỗi truy vấn (duyệt N từ, mỗi từ kiểm tra L ký tự). <code>addWord</code> là O(1). <strong>Space:</strong> O(N * L) để lưu tất cả từ.</p>
+  <p><strong>Ưu điểm:</strong> dễ cài đặt, dễ hiểu. <strong>Nhược điểm:</strong> chậm khi N lớn (10^4 từ, mỗi search mất 10^4 * 25 = 250k phép tính, tổng 10^4 search sẽ mất 2.5*10^9 phép — quá chậm).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force duyệt toàn bộ danh sách từ cho mỗi search, không tận dụng được cấu trúc chung của các từ (ví dụ: các từ có cùng tiền tố "ba" như "bad", "bag" có thể nhóm lại).</p>
+  <p><strong>Phép tính lặp lại:</strong> với nhiều search có cùng tiền tố, brute force kiểm tra lại từng từ từ đầu, không nhớ được các tiền tố đã xét.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> sử dụng Trie — mỗi nút đại diện cho một ký tự, đường đi từ gốc đến nút đánh dấu "end of word" là một từ đã thêm. Trie cho phép thêm từ trong O(L) (L là độ dài từ) và tìm kiếm tiền tố trong O(L).</p>
+  <p><strong>Xử lý ký tự đại diện:</strong> khi gặp <code>.</code> trong search, thay vì chọn một nhánh, ta đệ quy trên tất cả 26 nhánh con (vì <code>.</code> có thể là bất kỳ chữ cái nào). Đây là DFS trên Trie, với nhánh rẽ tại mỗi <code>.</code>.</p>
+  <p><strong>Chuỗi suy luận:</strong> từ brute force (duyệt list) → nhận ra cần cấu trúc dữ liệu cho phép tìm kiếm theo ký tự từng bước → Trie (mỗi nút là một ký tự, thêm từ O(L)) → xử lý <code>.</code> bằng DFS (thử tất cả nhánh con khả thi) → tối ưu thời gian search trung bình, tận dụng cấu trúc chung của các từ.</p>
+  <p><strong>Invariant:</strong> sau khi thêm tất cả từ, Trie chứa đầy đủ các đường đi đại diện cho từng từ; search trả về true khi và chỉ khi tồn tại một đường đi trong Trie khớp với chuỗi truy vấn (thay <code>.</code> bằng chữ cái phù hợp) và kết thúc tại nút "end of word".</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> sử dụng Trie để lưu trữ các từ đã thêm, mỗi nút có mảng 26 con (a-z). <code>addWord</code> chèn từ vào Trie như bình thường. <code>search</code> dùng DFS: với mỗi ký tự trong chuỗi truy vấn, nếu là <code>.</code> thì đệ quy trên tất cả con khác null; nếu là chữ cái thì đệ quy trên con tương ứng. Trả về true nếu đến được nút "end of word" sau khi xử lý hết chuỗi.</p>
+  <p><strong>Key Observation:</strong> Trie cho phép thêm từ hiệu quả (O(L)), và DFS xử lý <code>.</code> bằng cách duyệt tất cả nhánh khả thi — chỉ những nhánh có trong Trie mới được xét, không duyệt toàn bộ 26 chữ cái vô ích.</p>
+  <pre class="pseudo"><code>TRIE_NODE:
+  children[26] (null nếu không có)
+  isEnd = false
+
+WORD_DICTIONARY:
+  root = new TRIE_NODE()
+
+  addWord(word):
+    node = root
+    for each c in word:
+      idx = c - 'a'
+      if node.children[idx] == null:
+        node.children[idx] = new TRIE_NODE()
+      node = node.children[idx]
+    node.isEnd = true
+
+  search(word):
+    return dfs(root, word, 0)
+
+  dfs(node, word, idx):
+    if idx == word.length: return node.isEnd
+    c = word[idx]
+    if c == '.':
+      for each child in node.children:
+        if child != null and dfs(child, word, idx+1): return true
+      return false
+    else:
+      child = node.children[c - 'a']
+      if child == null: return false
+      return dfs(child, word, idx+1)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Lõi thuật toán: Trie + DFS với wildcard.
+// Trên LeetCode lớp tên WordDictionary — ta giữ lõi tên Solution cho tooling,
+// WordDictionary adapter bên dưới đúng signature của bài.
+class Solution {
+    // Trie node: mỗi nút có 26 con (a-z) và cờ đánh dấu cuối từ
+    private class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEnd = false;
+    }
+
+    private TrieNode root;
+
+    public Solution() {
+        root = new TrieNode();
+    }
+
+    public void addWord(String word) {
+        TrieNode node = root;
+        for (int i = 0; i &lt; word.length(); i++) {
+            int idx = word.charAt(i) - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode();
+            }
+            node = node.children[idx];
+        }
+        node.isEnd = true; // đánh dấu cuối từ
+    }
+
+    public boolean search(String word) {
+        return dfs(root, word, 0);
+    }
+
+    // DFS đệ quy: xử lý '.' bằng cách duyệt tất cả con khả thi
+    private boolean dfs(TrieNode node, String word, int idx) {
+        if (idx == word.length()) {
+            return node.isEnd; // đến cuối chuỗi, kiểm tra có phải cuối từ không
+        }
+        char c = word.charAt(idx);
+        if (c == '.') {
+            // thử tất cả 26 nhánh con
+            for (TrieNode child : node.children) {
+                if (child != null &amp;&amp; dfs(child, word, idx + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        } else {
+            int idxChild = c - 'a';
+            TrieNode child = node.children[idxChild];
+            if (child == null) {
+                return false; // không có nhánh tương ứng
+            }
+            return dfs(child, word, idx + 1);
+        }
+    }
+}
+
+// Đúng signature LeetCode 211: class WordDictionary — chỉ delegate sang lõi Solution
+class WordDictionary {
+    private final Solution delegate = new Solution();
+
+    public WordDictionary() {}
+
+    public void addWord(String word) { delegate.addWord(word); }
+
+    public boolean search(String word) { return delegate.search(word); }
+}</code></pre>
+  <p><strong>Dry run</strong> thêm "bad", "dad", "mad": Trie có các nhánh b→a→d (isEnd=true), d→a→d (isEnd=true), m→a→d (isEnd=true). Tìm ".ad": idx=0, c='.' → duyệt tất cả con của root (b, d, m). Với con b: dfs(b, ".ad",1) → idx=1, c='a' → con a của b tồn tại → dfs(a, ".ad",2) → idx=2, c='d' → con d của a tồn tại → dfs(d, ".ad",3) → idx=3 = length → isEnd=true → trả về true ✓.</p>
+  <p><strong>Edge cases:</strong> chuỗi truy vấn toàn <code>.</code> (duyệt tất cả nhánh có độ dài phù hợp); từ đã thêm có độ dài khác chuỗi truy vấn (dfs sẽ trả về false vì không đến được isEnd); chuỗi truy vấn có <code>.</code> ở cuối (chỉ cần kiểm tra isEnd của nút con).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình ảnh minh họa Trie sau khi thêm "bad", "dad", "mad": gốc (root) có 3 con: b, d, m. Mỗi con có con a, và mỗi a có con d (đánh dấu isEnd=true). Khi tìm ".ad", tại gốc (c='.'), ta duyệt cả 3 con b, d, m — mỗi con đều có đường đi a→d, nên trả về true.</p>
+  <svg width="400" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- Root -->
+    <circle cx="200" cy="30" r="10" fill="#4a90e2"/>
+    <text x="200" y="35" text-anchor="middle" font-size="10" fill="white">root</text>
+    <!-- b branch -->
+    <line x1="200" y1="40" x2="100" y2="80" stroke="#333"/>
+    <circle cx="100" cy="80" r="8" fill="#e74c3c"/>
+    <text x="100" y="85" text-anchor="middle" font-size="10" fill="white">b</text>
+    <line x1="100" y1="88" x2="100" y2="120" stroke="#333"/>
+    <circle cx="100" cy="120" r="8" fill="#e74c3c"/>
+    <text x="100" y="125" text-anchor="middle" font-size="10" fill="white">a</text>
+    <line x1="100" y1="128" x2="100" y2="160" stroke="#333"/>
+    <circle cx="100" cy="160" r="8" fill="#27ae60"/>
+    <text x="100" y="165" text-anchor="middle" font-size="10" fill="white">d</text>
+    <text x="115" y="165" font-size="8" fill="#27ae60">end</text>
+    <!-- d branch -->
+    <line x1="200" y1="40" x2="200" y2="80" stroke="#333"/>
+    <circle cx="200" cy="80" r="8" fill="#e74c3c"/>
+    <text x="200" y="85" text-anchor="middle" font-size="10" fill="white">d</text>
+    <line x1="200" y1="88" x2="200" y2="120" stroke="#333"/>
+    <circle cx="200" cy="120" r="8" fill="#e74c3c"/>
+    <text x="200" y="125" text-anchor="middle" font-size="10" fill="white">a</text>
+    <line x1="200" y1="128" x2="200" y2="160" stroke="#333"/>
+    <circle cx="200" cy="160" r="8" fill="#27ae60"/>
+    <text x="200" y="165" text-anchor="middle" font-size="10" fill="white">d</text>
+    <text x="215" y="165" font-size="8" fill="#27ae60">end</text>
+    <!-- m branch -->
+    <line x1="200" y1="40" x2="300" y2="80" stroke="#333"/>
+    <circle cx="300" cy="80" r="8" fill="#e74c3c"/>
+    <text x="300" y="85" text-anchor="middle" font-size="10" fill="white">m</text>
+    <line x1="300" y1="88" x2="300" y2="120" stroke="#333"/>
+    <circle cx="300" cy="120" r="8" fill="#e74c3c"/>
+    <text x="300" y="125" text-anchor="middle" font-size="10" fill="white">a</text>
+    <line x1="300" y1="128" x2="300" y2="160" stroke="#333"/>
+    <circle cx="300" cy="160" r="8" fill="#27ae60"/>
+    <text x="300" y="165" text-anchor="middle" font-size="10" fill="white">d</text>
+    <text x="315" y="165" font-size="8" fill="#27ae60">end</text>
+  </svg>
+  <p><strong>Bảng step-by-step cho search(".ad"): </strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>idx</th><th>Ký tự</th><th>Hành động</th></tr>
+    <tr><td>1</td><td>0</td><td>.</td><td>Duyệt tất cả con của root: b, d, m</td></tr>
+    <tr><td>2</td><td>1</td><td>a</td><td>Với mỗi con (b/d/m), kiểm tra con a → tồn tại</td></tr>
+    <tr><td>3</td><td>2</td><td>d</td><td>Với mỗi a, kiểm tra con d → tồn tại</td></tr>
+    <tr><td>4</td><td>3</td><td>-</td><td>Đến cuối chuỗi, kiểm tra isEnd → true</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> <code>addWord</code> là O(L) (L là độ dài từ, duyệt từng ký tự để chèn vào Trie). <code>search</code> trung bình O(L) (nếu không có <code>.</code>), worst-case O(26^k · L) với k là số ký tự <code>.</code> — mỗi <code>.</code> rẽ tối đa 26 nhánh nên có ≤ 26^k đường đi, mỗi đường dài ≤ L nút, mỗi nút xử lý O(1). Tuy nhiên, thực tế k nhỏ và Trie dùng chung nút giữa các nhánh nên số nút duyệt thực tế bị chặn bởi kích thước Trie (≤ N·L) — nhanh hơn nhiều so với brute force.</li>
+    <li><strong>Space:</strong> O(N * L) với N là số từ, L là độ dài trung bình — mỗi ký tự trong từ tương ứng với một nút Trie (tối đa N*L nút, mỗi nút có mảng 26 con).</li>
+    <li><strong>Best/Average/Worst:</strong> best (không có <code>.</code>) O(L); average (ít <code>.</code>) O(L); worst (toàn <code>.</code>) O(26^L) — khi đó MỖI cấp đều rẽ 26 nhánh nên tổng nút duyệt = 26 + 26² + … + 26^L = Θ(26^L) (tight hơn công thức tổng quát 26^k·L vì không có đoạn "chuỗi" ký tự thường giữa các cấp). Ngoài ra N ≤ 10^4 nên Trie chỉ có ≤ N·L nút — số nhánh thực tế nhỏ hơn nhiều so với 26^L.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force (List)</th><th>Optimized (Trie + DFS)</th></tr>
+    <tr><td>addWord Time</td><td>O(1)</td><td>O(L)</td></tr>
+    <tr><td>search Time (avg)</td><td>O(N * L)</td><td>O(L)</td></tr>
+    <tr><td>search Time (worst)</td><td>O(N * L)</td><td>O(26^k · L)</td></tr>
+    <tr><td>Space</td><td>O(N * L)</td><td>O(N * L)</td></tr>
+    <tr><td>Hiệu quả khi N lớn</td><td>Chậm</td><td>Nhanh (trung bình)</td></tr>
+  </table>
+  <p>Tối ưu chính: thay vì duyệt toàn bộ danh sách từ, Trie cho phép tìm kiếm theo ký tự từng bước, chỉ xét các nhánh khả thi — đặc biệt hiệu quả khi có nhiều từ chung tiền tố.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Induction trên độ dài chuỗi truy vấn (idx) để chứng minh dfs(node, word, idx) trả về true khi và chỉ khi tồn tại một đường đi trong Trie từ node đến nút isEnd=true, khớp với word[idx..length-1] (thay <code>.</code> bằng chữ cái phù hợp).</p>
+  <ul>
+    <li><strong>Base case:</strong> idx = word.length(). dfs trả về node.isEnd. Điều này đúng vì đường đi đã khớp hết chuỗi, chỉ cần kiểm tra node có phải là cuối của một từ đã thêm hay không.</li>
+    <li><strong>Inductive step:</strong> giả sử dfs đúng với idx+1. Xét idx:
+      <ul>
+        <li>Nếu word[idx] = '.': dfs duyệt tất cả con của node. Với mỗi con khác null, gọi dfs(con, word, idx+1). Theo giả thiết induction, dfs(con, word, idx+1) đúng khi và chỉ khi tồn tại đường đi từ con đến isEnd=true khớp với word[idx+1..]. Do đó, dfs(node, word, idx) trả về true khi và chỉ khi tồn tại ít nhất một con thỏa mãn — đúng với định nghĩa của '.'.</li>
+        <li>Nếu word[idx] = c (chữ cái): dfs kiểm tra con tương ứng với c. Nếu con null, trả về false (không có đường đi). Nếu con tồn tại, gọi dfs(con, word, idx+1). Theo giả thiết induction, dfs(con, word, idx+1) đúng khi và chỉ khi tồn tại đường đi từ con đến isEnd=true khớp với word[idx+1..]. Do đó, dfs(node, word, idx) đúng khi và chỉ khi đường đi từ node qua c đến con thỏa mãn — đúng với định nghĩa của c.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> dfs(root, word, 0) trả về true khi và chỉ khi tồn tại một từ đã thêm khớp với word — đúng yêu cầu đề bài. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên xử lý ký tự <code>.</code> trong search:</strong> chỉ kiểm tra chữ cái thường, không duyệt các nhánh con khi gặp <code>.</code> → trả về false sai cho các truy vấn có <code>.</code>.</li>
+    <li><strong>Sai cấu trúc TrieNode:</strong> dùng HashMap thay vì mảng 26 cho children → chậm hơn (O(1) trung bình nhưng hằng số lớn hơn mảng); hoặc dùng mảng 25 thay vì 26 (thiếu 'z').</li>
+    <li><strong>Quên đánh dấu isEnd:</strong> thêm từ vào Trie nhưng không set isEnd=true ở nút cuối → search trả về false ngay cả khi từ đã thêm.</li>
+    <li><strong>Đệ quy không dừng đúng:</strong> không kiểm tra idx == word.length() trước khi truy cập word.charAt(idx) → IndexOutOfBoundsException.</li>
+    <li><strong>Không kiểm tra độ dài từ:</strong> trong brute force, quên kiểm tra độ dài từ và chuỗi truy vấn bằng nhau → so sánh ký tự sai (nhưng trong Trie, dfs tự động dừng khi idx = length, nên lỗi này ít gặp hơn).</li>
+    <li><strong>Chọn BFS thay vì DFS:</strong> BFS vẫn cho đúng kết quả nhưng phải hàng đợi kèm cả chỉ số <code>idx</code> (trạng thái <code>(nút, idx)</code>) và xử lý <code>isEnd</code> ở tầng cuối — code dài hơn. DFS đệ quy đi sâu theo từng ký tự rồi kiểm tra <code>isEnd</code> cuối chuỗi: ngắn gọn, dễ chứng minh, và dừng sớm ngay khi một nhánh khớp.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>addWord("bad"), addWord("dad"), addWord("mad"), search("pad")</td><td>false</td><td>không có từ khớp</td></tr>
+    <tr><td>Normal</td><td>search("bad")</td><td>true</td><td>khớp chính xác</td></tr>
+    <tr><td>Wildcard</td><td>search(".ad")</td><td>true</td><td>khớp "bad", "dad", "mad"</td></tr>
+    <tr><td>Wildcard</td><td>search("b..")</td><td>true</td><td>khớp "bad"</td></tr>
+    <tr><td>Wildcard giữa</td><td>search("b.d")</td><td>true</td><td>'.' ở giữa chuỗi, khớp "bad"</td></tr>
+    <tr><td>Backtracking</td><td>addWord("ax"), addWord("bad"), search(".ad")</td><td>true</td><td>nhánh 'a' fail → DFS quay lui thử nhánh 'b'</td></tr>
+    <tr><td>Path ≠ word</td><td>search("ba") (sau khi thêm "bad")</td><td>false</td><td>đường b→a tồn tại nhưng node không phải isEnd</td></tr>
+    <tr><td>Prefix words</td><td>addWord("app"), addWord("apple"), search("app"), search("appl")</td><td>true, false</td><td>từ ngắn hơn là tiền tố — isEnd quyết định</td></tr>
+    <tr><td>Edge</td><td>addWord("a"), search(".")</td><td>true</td><td>toàn wildcard</td></tr>
+    <tr><td>Edge</td><td>search("a")</td><td>true</td><td>khớp chính xác</td></tr>
+    <tr><td>Edge</td><td>search("..")</td><td>false</td><td>độ dài không khớp</td></tr>
+    <tr><td>Large</td><td>10^4 addWord, 10^4 search</td><td>đúng, không timeout</td><td>kiểm tra hiệu suất — có trong harness</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // Đổi số thành chuỗi chữ cái a–z (base-26) để 10^4 từ đều hợp lệ theo constraints
+    static String toLetters(int x) {
+        StringBuilder sb = new StringBuilder();
+        do {
+            sb.append((char) ('a' + (x % 26)));
+            x /= 26;
+        } while (x &gt; 0);
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        WordDictionary dict = new WordDictionary();
+        dict.addWord("bad");
+        dict.addWord("dad");
+        dict.addWord("mad");
+
+        // Test 1: search("pad") → false
+        if (dict.search("pad")) throw new AssertionError("Test 1 failed: expected false");
+
+        // Test 2: search("bad") → true
+        if (!dict.search("bad")) throw new AssertionError("Test 2 failed: expected true");
+
+        // Test 3: search(".ad") → true
+        if (!dict.search(".ad")) throw new AssertionError("Test 3 failed: expected true");
+
+        // Test 4: search("b..") → true
+        if (!dict.search("b..")) throw new AssertionError("Test 4 failed: expected true");
+
+        // Test 5: wildcard ở giữa chuỗi: search("b.d") → true (khớp "bad")
+        if (!dict.search("b.d")) throw new AssertionError("Test 5 failed: expected true (middle wildcard)");
+
+        // Test 6: đường đi tồn tại nhưng không phải cuối từ: search("ba") → false
+        if (dict.search("ba")) throw new AssertionError("Test 6 failed: expected false (prefix path, not isEnd)");
+
+        // Test 7: single word with wildcard
+        WordDictionary dict2 = new WordDictionary();
+        dict2.addWord("a");
+        if (!dict2.search(".")) throw new AssertionError("Test 7 failed: expected true");
+        if (!dict2.search("a")) throw new AssertionError("Test 8 failed: expected true");
+        if (dict2.search("..")) throw new AssertionError("Test 9 failed: expected false");
+
+        // Test 10: backtracking — nhánh đầu fail, nhánh sau succeed
+        // root có con 'a' (từ "ax") và 'b' (từ "bad"); ".ad" thử 'a' trước → fail, 'b' → true
+        WordDictionary dict3 = new WordDictionary();
+        dict3.addWord("ax");
+        dict3.addWord("bad");
+        if (!dict3.search(".ad")) throw new AssertionError("Test 10 failed: expected true (branch backtracking)");
+
+        // Test 11-13: từ tiền tố của từ khác — isEnd phân biệt "app" và "apple"
+        WordDictionary dict4 = new WordDictionary();
+        dict4.addWord("app");
+        dict4.addWord("apple");
+        if (!dict4.search("app")) throw new AssertionError("Test 11 failed: expected true");
+        if (dict4.search("appl")) throw new AssertionError("Test 12 failed: expected false (path exists, not isEnd)");
+        if (!dict4.search("app..")) throw new AssertionError("Test 13 failed: expected true (matches apple)");
+
+        // Test 14: large input — 10^4 addWord + 10^4 search, chỉ dùng chữ a–z theo constraints
+        WordDictionary big = new WordDictionary();
+        for (int i = 0; i &lt; 10000; i++) {
+            big.addWord(toLetters(i));
+        }
+        for (int i = 0; i &lt; 10000; i++) {
+            if (!big.search(toLetters(i))) {
+                throw new AssertionError("Test 14 failed: missing word " + toLetters(i));
+            }
+        }
+        if (big.search("zzzzzz")) throw new AssertionError("Test 14b failed: expected false (no such word)");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if <code>.</code> có thể đại diện cho nhiều ký tự (như regex <code>.*</code>)?</strong> — Hướng suy luận: cần DFS với khả năng bỏ qua nhiều nút trong Trie, hoặc chuyển sang dùng regex engine.</li>
+    <li><strong>What if cần hỗ trợ xóa từ đã thêm?</strong> — Hướng: thêm phương thức <code>deleteWord</code>, nhưng cần cẩn thận vì không được xóa nút có con khác (ảnh hưởng đến từ khác); có thể dùng cờ "deleted" thay vì xóa nút.</li>
+    <li><strong>What if bảng chữ cái lớn hơn (như Unicode)?</strong> — Hướng: thay vì mảng 26, dùng HashMap cho children để tiết kiệm bộ nhớ khi bảng chữ cái lớn.</li>
+    <li><strong>What if cần tìm tất cả từ khớp với chuỗi truy vấn (thay vì chỉ kiểm tra tồn tại)?</strong> — Hướng: DFS thu thập tất cả đường đi khớp thay vì trả về sớm khi tìm thấy một kết quả.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu nào phù hợp cho thêm từ và tìm kiếm với ký tự đại diện?</div>
+    <div class="fc-back">Trie (cho thêm/tìm tiền tố) kết hợp DFS (để xử lý ký tự đại diện '.' bằng cách duyệt tất cả nhánh con khả thi).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm thế nào để xử lý ký tự '.' trong search trên Trie?</div>
+    <div class="fc-back">Khi gặp '.', duyệt đệ quy trên tất cả 26 nhánh con của nút hiện tại (vì '.' có thể là bất kỳ chữ cái nào), trả về true nếu có ít nhất một nhánh khớp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time complexity của search trong trường hợp worst-case?</div>
+    <div class="fc-back">O(26^k · L) với k là số ký tự '.' — mỗi '.' rẽ ≤26 nhánh nên ≤26^k đường đi, mỗi đường ≤ L nút. Thực tế Trie dùng chung nút và k nhỏ nên nhanh hơn nhiều.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi cài đặt Trie cho bài này?</div>
+    <div class="fc-back">Quên đánh dấu isEnd=true ở nút cuối của từ đã thêm, hoặc không xử lý ký tự '.' bằng cách duyệt tất cả nhánh con.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Khi gặp ký tự '.' trong chuỗi truy vấn, ta cần làm gì trong Trie?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ duyệt nhánh 'a'</button>
+    <button type="button" class="quiz-option" data-opt="B">Duyệt tất cả 26 nhánh con khả thi</button>
+    <button type="button" class="quiz-option" data-opt="C">Bỏ qua ký tự này</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả về false ngay lập tức</button>
+    <div class="quiz-explain">Vì '.' đại diện cho bất kỳ chữ cái nào, ta cần thử tất cả 26 nhánh con của nút hiện tại để kiểm tra khả năng khớp.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Time complexity của addWord trong Trie là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(N) với N là số từ đã thêm</button>
+    <button type="button" class="quiz-option" data-opt="C">O(L) với L là độ dài từ</button>
+    <button type="button" class="quiz-option" data-opt="D">O(26^L)</button>
+    <div class="quiz-explain">addWord duyệt từng ký tự của từ (độ dài L) để chèn vào Trie, mỗi bước O(1) → tổng O(L).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Điều gì xảy ra nếu quên đánh dấu isEnd=true ở nút cuối của từ?</p>
+    <button type="button" class="quiz-option" data-opt="A">search sẽ trả về false ngay cả khi từ đã thêm</button>
+    <button type="button" class="quiz-option" data-opt="B">search sẽ trả về true cho mọi truy vấn</button>
+    <button type="button" class="quiz-option" data-opt="C">addWord sẽ không hoạt động</button>
+    <button type="button" class="quiz-option" data-opt="D">Trie sẽ bị lỗi cấu trúc</button>
+    <div class="quiz-explain">isEnd=true đánh dấu nút cuối của một từ đã thêm; nếu quên, dfs sẽ không nhận ra đây là cuối từ và trả về false.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trường hợp nào search trên Trie có time complexity worst-case?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chuỗi truy vấn không có '.'</button>
+    <button type="button" class="quiz-option" data-opt="B">Chuỗi truy vấn có 1 ký tự '.'</button>
+    <button type="button" class="quiz-option" data-opt="C">Chuỗi truy vấn có '.' ở đầu</button>
+    <button type="button" class="quiz-option" data-opt="D">Chuỗi truy vấn toàn '.'</button>
+    <div class="quiz-explain">Khi toàn chuỗi là '.', mỗi ký tự đều rẽ 26 nhánh → worst-case O(26^L), nhưng thực tế Trie chỉ có các nhánh đã thêm nên nhanh hơn.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="128">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="128">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

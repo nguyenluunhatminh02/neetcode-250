@@ -1,0 +1,533 @@
+<article class="lesson" id="lesson-093"
+  data-global-index="93"
+  data-topic-slug="trees"
+  data-index-in-topic="7"
+  data-difficulty="Easy"
+  data-leetcode="110"
+  data-pattern="Tree DFS"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Recursion; Binary Tree (node, left, right); Height of tree"
+  data-skills="DFS post-order; Height caching; Sentinel return value; Early termination">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/balanced-binary-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">93. Balanced Binary Tree</h2>
+  <p class="lesson-summary">Kiểm tra một binary tree có "cân bằng" hay không: tại MỌI node, chiều cao hai nhánh con chênh lệch nhau nhiều nhất là 1 — và phải làm được trong O(n) bằng một lượt DFS duy nhất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Balanced Binary Tree</td></tr>
+    <tr><td>LeetCode</td><td>#110</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (post-order, trả về chiều cao)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/balanced-binary-tree/">leetcode.com/problems/balanced-binary-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Binary Tree; Height of tree</td></tr>
+    <tr><td>Skills learned</td><td>DFS post-order; Trả về "thông tin kép" (height + cờ cân bằng); Sentinel -1; Dừng sớm khi đã biết sai</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho root của một binary tree. Trả về <code>true</code> nếu cây <em>cân bằng</em> — tức tại mỗi node, chiều cao nhánh trái và nhánh phải chênh lệch ≤ 1; ngược lại <code>false</code>. Cây rỗng (<code>null</code>) được coi là cân bằng.</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (số node 0–100, giá trị node −100…100). <strong>Output:</strong> <code>boolean</code>.</p>
+    <p><strong>Constraints:</strong> số node ≤ 100 → O(n²) vẫn qua judge, nhưng bài yêu cầu bạn hiểu vì sao O(n) làm được; phỏng vấn sẽ hỏi tới.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (level-order)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[3,9,20,null,null,15,7]</td><td>true</td></tr>
+      <tr><td>unbalanced</td><td>[1,2,2,3,3,null,null,4,4]</td><td>false</td></tr>
+      <tr><td>single</td><td>[1]</td><td>true</td></tr>
+      <tr><td>empty</td><td>[] (root = null)</td><td>true</td></tr>
+      <tr><td>boundary</td><td>[1,2,null,3]</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài yêu cầu:</strong> với một binary tree, trả về <code>true</code> khi cây "cân bằng theo chiều cao" (height-balanced): <em>mọi</em> node trong cây đều thỏa — chênh lệch giữa chiều cao cây con bên trái và cây con bên phải ≤ 1. Một cây rỗng (root = <code>null</code>) và cây chỉ có một node đều là cân bằng.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>TreeNode root</code> — mỗi node có <code>val</code>, <code>left</code>, <code>right</code>; root có thể là <code>null</code>.</li>
+    <li><strong>Output:</strong> <code>boolean</code> — một giá trị duy nhất cho toàn bộ cây.</li>
+    <li><strong>Constraints:</strong> số node ∈ [0, 100]; <code>val</code> ∈ [−100, 100]. Nhỏ, nhưng đừng vội chấp nhận O(n²) nếu bạn biết cách làm O(n).</li>
+    <li><strong>Edge cases:</strong> cây rỗng; một node duy nhất; cây lệch hẳn một bên (chuỗi 3 node: [1,2,null,3] → <code>false</code> vì tại node 1 chiều cao trái = 2, phải = 0); cây đầy đủ mọi giá trị bằng nhau (vẫn có thể cân bằng — giá trị node không ảnh hưởng).</li>
+    <li><strong>Điều khiến bài khó:</strong> "cân bằng" không phải kiểm ở mỗi node một cách độc lập — chiều cao của một subtree là <em>dữ liệu dùng lại</em> được ở node cha. Nếu tính height sai cách (tính lại từ đầu mỗi lần), bạn rơi vào O(n²); và nếu chỉ kiểm tra chênh lệch ở <em>root</em> thì sai hoàn toàn (đề bài yêu cầu MỌI node).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>[3,9,20,null,null,15,7]</code>
+  <pre class="pseudo"><code>    3           height(9)=1, height(20)=2  → |1-2|=1  ✓
+   / \          height(15)=1, height(7)=1  → |1-1|=0  ✓
+  9  20         height(root)=3
+    /  \
+   15   7       → true (mọi node đều thỏa)</code></pre>
+  Trái lại, <code>[1,2,null,3]</code>: tại node 2, nhánh trái (node 3) cao 1, nhánh phải cao 0 → chênh 1 nên node 2 vẫn ✓; nhưng tại root, nhánh trái cao 2 (chuỗi 2→3), nhánh phải cao 0 → chênh 2 &gt; 1 → sai tại root → <code>false</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic — tự trả lời trước khi đọc hint:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Cân bằng" được định nghĩa bằng thông tin gì?</strong> — Một con số duy nhất cho mỗi subtree (chiều cao), hay phải so sánh cả hai nhánh tại từng node?</li>
+    <li><strong>Để biết node có cân bằng hay không, bạn cần biết gì về hai subtree con?</strong> — chiều cao của chúng; vậy chiều cao đó tính một lần hay tính lại mỗi khi cần?</li>
+    <li><strong>Thứ tự duyệt nào chạm node con trước node cha?</strong> — post-order (trái → phải → gốc): bạn chỉ được quyết định tại node cha khi đã có dữ liệu của cả hai nhánh.</li>
+    <li><strong>Nếu một subtree con bất kỳ đã mất cân bằng, còn cần tính chiều cao cho phần còn lại không?</strong> — Có cần làm nốt O(n) công việc vô nghĩa, hay nên trả "cờ sai" ngay?</li>
+    <li><strong>Hàm đệ quy của bạn có thể trả về thứ gì để người gọi vừa có chiều cao vừa có kết luận?</strong> — Một giá trị? Hai giá trị? Hay một sentinel đặc biệt?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi thuộc tính toàn cục của cây ("all nodes satisfy …") + cần chiều cao subtree → <em>Tree DFS post-order trả về thông tin tổng hợp</em>. Đây cùng họ với bài "chiều cao của binary tree", "diameter of binary tree", "max depth" — chỉ khác chỗ bạn gộp bao nhiêu thông tin vào giá trị trả về của một lần gọi đệ quy.</p>
+  <p><strong>Cấu trúc dữ liệu cân nhắc:</strong> không cần HashMap/Queue — chỉ cần con trỏ <code>TreeNode</code> và một biến trả về <code>int</code>. Câu hỏi thật sự là <em>hệ thống mã hóa</em>: làm sao một <code>int</code> vừa biểu diễn chiều cao (≥ 0) vừa biểu diễn "mất cân bằng"? → sentinel.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Viết lại định nghĩa bằng lời: cây cân bằng ⟺ tại <em>từng</em> node, |height(left) − height(right)| ≤ 1. Vậy với một node bất kỳ, bạn cần chính xác 2 con số — chiều cao nhánh trái và chiều cao nhánh phải. Đừng nghĩ tới thuật toán, hãy nghĩ tới "tôi cần dữ liệu gì ở đây?".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chiều cao subtree tính bằng: height(node) = max(height(left), height(right)) + 1 (null = 0). Hàm này duyệt toàn bộ subtree đó. Nếu ở mỗi node bạn gọi <code>height()</code> hai lần rồi mới đệ quy xuống hai con — subtree bên trái sẽ bị duyệt lại ở node cha, ông cố, … Bao nhiêu lần một node lá được "đo chiều cao" theo cách đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Gộp "đo chiều cao" và "kiểm cân bằng" thành MỘT lượt post-order: mỗi node trả về cho cha mình một <code>int</code> duy nhất — chiều cao nếu subtree này vẫn cân bằng, và một giá trị sentinel (ví dụ −1) ngay khi phát hiện chênh lệch &gt; 1. Cha kiểm sentinel của con trước, rồi mới cộng chiều cao. Vậy toàn cây chỉ bị chạm mỗi node đúng một lần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng — tại sao nghĩ ra:</strong> đề bài định nghĩa cân bằng bằng chiều cao, nên cách trực tiếp nhất là "mọi node đều đúng định nghĩa": duyệt từng node, gọi một hàm <code>height()</code> độc lập để đo hai nhánh của node đó, so sánh. Đây là cách viết mà hầu hết ai cũng viết đầu tiên — nó <em>đúng</em>, và chính nó cho thấy điểm nghẽn cần tối ưu.</p>
+  <p><strong>Các bước:</strong> (1) nếu node hiện tại là <code>null</code> → cân bằng (đệ quy tiếp); (2) tính <code>height(left)</code> và <code>height(right)</code> bằng hàm đo riêng; (3) nếu |left − right| &gt; 1 → <code>false</code> ngay; (4) đệ quy kiểm subtree trái và subtree phải — cả hai đều phải true.</p>
+  <pre class="pseudo"><code>IS-BALANCED-BRUTE(node):
+  if node == null: return true
+  lh = height(node.left)        // duyệt hết subtree trái
+  rh = height(node.right)       // duyệt hết subtree phải
+  if |lh - rh| &gt; 1: return false
+  return IS-BALANCED-BRUTE(node.left)
+     AND IS-BALANCED-BRUTE(node.right)
+
+HEIGHT(node):                   // độc lập, không nhớ gì
+  if node == null: return 0
+  return max(HEIGHT(node.left), HEIGHT(node.right)) + 1</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+// Brute force: mỗi node gọi height() độc lập — đúng nhưng tính lại subtree nhiều lần
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+        if (root == null) {
+            return true; // cây rỗng theo định nghĩa là cân bằng
+        }
+        // Hai phép đo riêng biệt: mỗi phép duyệt hết subtree tương ứng
+        int leftH = height(root.left);
+        int rightH = height(root.right);
+        if (Math.abs(leftH - rightH) > 1) {
+            return false; // vỡ định nghĩa tại chính node này
+        }
+        // Cả hai nhánh cũng phải thỏa "mọi node" — đệ quy tiếp
+        return isBalanced(root.left) && isBalanced(root.right);
+    }
+
+    // Đo chiều cao subtree: hoàn toàn không dùng lại kết quả cũ
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        return Math.max(height(node.left), height(node.right)) + 1;
+    }
+}</code></pre>
+  <p><strong>Dry run từng bước</strong> với <code>[1,2,2,3,3,null,null,4,4]</code> (cây mất cân bằng kinh điển):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Node</th><th>Chiều cao con</th><th>Kết luận</th></tr>
+    <tr><td>1</td><td>node 4 (lá)</td><td>left=0, right=0</td><td>diff 0 ✓; <code>height(4)=1</code></td></tr>
+    <tr><td>2</td><td>node 3 (trái-trái)</td><td>left=1, right=1</td><td>diff 0 ✓; <code>height=2</code></td></tr>
+    <tr><td>3</td><td>node 2 (trái)</td><td>left=2 (đo subtree 3→4,4), right=1</td><td>diff 1 ✓; <code>height=3</code></td></tr>
+    <tr><td>4</td><td>node 2 (phải)</td><td>left=0, right=0</td><td>diff 0 ✓; <code>height=1</code></td></tr>
+    <tr><td>5</td><td>node 1 (root)</td><td>left=3 (đo lại cả subtree trái!), right=1</td><td>|3−1|=2 &gt; 1 → <strong>false</strong></td></tr>
+  </table>
+  <p>Chú ý bước 5: chiều cao subtree trái (<code>=3</code>) đã từng được tính ở bước 3, giờ bị tính lại từ đầu. Trên cây lệch (mỗi node chỉ có một con), mỗi node ở độ sâu d sẽ bị đo chiều cao khoảng d lần → tổng O(n²).</p>
+  <p><strong>Time Complexity: O(n²) worst case</strong> — lý do: <code>height()</code> duyệt Θ(size của subtree); với cây chuỗi (mỗi node 1 con) ta có 1 + 2 + … + n = Θ(n²) phép duyệt node. Best case O(n) với cây hình sao (root + n−1 lá: mỗi height() chỉ tốn O(1)) nhưng ta tối ưu theo worst case. <strong>Space: O(h)</strong> — stack đệ quy của <code>isBalanced</code> và <code>height</code>, h = chiều cao cây (worst O(n) với chuỗi).</p>
+  <p><strong>Ưu:</strong> dễ viết, dễ chứng minh đúng, khớp 1-1 với định nghĩa đề bài. <strong>Nhược:</strong> đo lại subtree nhiều lần (trùng lặp công việc); và vì <code>isBalanced</code> chỉ so sánh tại node hiện tại rồi mới đệ quy, nó vẫn phải đi hết cây ngay cả khi subtree đã sai từ rất sâu — không có early-exit xuyên suốt.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>1. Điểm nghẽn (chỉ ra chính xác):</strong> không phải số node — ta phải nhìn mỗi node ít nhất một lần. Điểm nghẽn là <em>phép tính trùng</em>: <code>height(subtree)</code> được gọi lại từ node cha, ông, … trong khi kết quả của nó không đổi. Brute ghi nhớ <em>không gì cả</em> giữa các lần gọi.</p>
+  <p><strong>2. Phép tính lặp lại:</strong> với node <code>u</code> ở độ sâu d, subtree của <code>u</code> bị đo chiều cao bởi mỗi tổ tiên (ancestor) của <code>u</code> khi họ gọi <code>height()</code>. Một node lá dưới chuỗi độ sâu n được đếm Θ(n) lần. Tổng số đo = Σ over nodes of (số ancestor) = Θ(n²) với chuỗi.</p>
+  <p><strong>3. Cách lưu trung gian — chuỗi suy luận không nhảy cóc:</strong>
+  <br>• Brute đã tính đúng chiều cao của subtree con tại node cha (ví dụ bước 3: <code>leftH=2</code> cho node 3) — nhưng giá trị này <em>bị vứt đi</em> sau khi so sánh, rồi <code>isBalanced(node.left)</code> lại đi đo lại.
+  <br>• Vậy hãy <em>giữ lại</em> nó: mỗi node khi xong việc nên trao cho cha đúng một con số mà cha cần. Cha cần gì? Hai thứ: (a) chiều cao của con để so sánh và để tự tính chiều cao mình; (b) biết subtree con có còn cân bằng không.
+  <br>• (a) và (b) có thể gộp vào MỘT <code>int</code>: chiều cao là số ≥ 0, nên ta dùng <strong>−1 làm sentinel</strong> nghĩa là "subtree này đã sai, đừng dùng chiều cao của nó nữa".
+  <br>• Thứ tự post-order (trái → phải → gốc) đảm bảo node cha luôn có dữ liệu con <em>trước</em> khi quyết định — đây chính là invariant bạn cần chứng minh ở mục Proof.</p>
+  <p><strong>4. Invariant của optimized:</strong> trước khi node <code>v</code> trả kết quả về cha, hàm đã biết: chiều cao subtree <code>v</code> (nếu cân bằng) hoặc đã biết subtree <code>v</code> mất cân bằng (trả −1, lan truyền lên trên). Không bao giờ có trạng thái "chưa rõ": mỗi node bị duyệt đúng một lần, mỗi cạnh bị đi đúng hai lần (xuống và lên).</p>
+  <p><strong>5. Early termination:</strong> khi một con trả −1, node cha không cần đo nhánh còn lại — trả −1 ngay. So với brute (phải đo hết height trái/phải rồi mới so, rồi mới đệ quy tiếp), optimized cắt bỏ toàn bộ công việc phía trên điểm lỗi. (Kết quả asymptotic vẫn O(n) vì worst case là cây cân bằng — mọi node đều đúng; early-exit chỉ thắng ở các case cây sai sớm.)</p>
+  <p><strong>Kết luận chuỗi:</strong> brute (đúng, O(n²) vì đo lại) → nhận ra đo lại = không cache chiều cao → gộp đo + kiểm vào một hàm trả <code>int</code> (height | −1) → duyệt post-order một lượt → O(n) time, O(h) space.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> một lượt DFS post-order duy nhất; mỗi node trả về cha một <code>int</code> = chiều cao subtree nếu cân bằng, hoặc <code>−1</code> (sentinel) ngay khi phát hiện chênh lệch &gt; 1. Root trả <code>!= -1</code> chính là đáp án.</p>
+  <p><strong>Key Observation:</strong> chiều cao và cờ "cân bằng" là <em>cùng một truy vấn dữ liệu</em> mà cha cần ở con — gộp được vào một giá trị trả về vì miền giá trị không chồng lấn (height ≥ 0, sentinel = −1). Post-order đúng thứ tự: con xong trước cha dùng.</p>
+  <pre class="pseudo"><code>IS-BALANCED(node):              // trả height nếu ok, −1 nếu sai
+  if node == null: return 0
+  L = IS-BALANCED(node.left)
+  if L == −1: return −1          // nhánh trái đã sai → lan ngay, khỏi đo phải
+  R = IS-BALANCED(node.right)
+  if R == −1: return −1
+  if |L − R| &gt; 1: return −1
+  return max(L, R) + 1          // chiều cao hợp lệ, giao cho cha
+
+MAIN: return IS-BALANCED(root) ≠ −1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+// Optimized: một lượt post-order — trả chiều cao nếu cân bằng, −1 nếu mất cân bằng
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+        // Sentinel −1 nghĩa là "subtree đã vỡ định nghĩa" — lan truyền tới root
+        return dfsHeight(root) != -1;
+    }
+
+    /**
+     * Trả về chiều cao subtree nếu subtree này cân bằng toàn bộ;
+     * trả về −1 ngay khi phát hiện bất kỳ node nào chênh lệch &gt; 1.
+     * Việc trả cùng một kiểu int cho cả hai kết quả giúp gộp 2 bài toán vào 1 DFS.
+     */
+    private int dfsHeight(TreeNode node) {
+        if (node == null) {
+            return 0; // cơ sở: cây rỗng cao 0, luôn cân bằng
+        }
+        int left = dfsHeight(node.left);
+        if (left == -1) {
+            return -1; // lỗi đã xảy ra ở dưới trái → không cần đo phải nữa
+        }
+        int right = dfsHeight(node.right);
+        if (right == -1) {
+            return -1; // lỗi xảy ra ở dưới phải → lan lên trên
+        }
+        if (Math.abs(left - right) > 1) {
+            return -1; // chính node này mất cân bằng
+        }
+        // Còn hợp lệ: trả chiều cao thật để cha so sánh và cộng tiếp
+        return Math.max(left, right) + 1;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>[1,2,2,3,3,null,null,4,4]</code> (thứ tự post-order):</p>
+  <table class="dryrun-table">
+    <tr><th>Lượt gọi</th><th>Node</th><th>left</th><th>right</th><th>Trả về</th></tr>
+    <tr><td>1</td><td>4 (trái-trái-trái)</td><td>0</td><td>0</td><td>|0−0|≤1 → 1</td></tr>
+    <tr><td>2</td><td>4 (trái-trái-phải)</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>3</td><td>3 (trái-trái)</td><td>1</td><td>1</td><td>|1−1| → max+1 = 2</td></tr>
+    <tr><td>4</td><td>3 (trái-phải, lá)</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>5</td><td>2 (trái)</td><td>2</td><td>1</td><td>|2−1| → 3</td></tr>
+    <tr><td>6</td><td>2 (phải)</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>7</td><td>1 (root)</td><td>3</td><td>1</td><td>|3−1|=2 &gt; 1 → <strong>−1</strong></td></tr>
+  </table>
+  <p><code>dfsHeight(root) = −1</code> → <code>isBalanced = false</code> ✓. Mỗi node chạm đúng một lần — không còn đo lại.</p>
+  <p><strong>Edge cases:</strong> <code>root == null</code> → <code>dfsHeight</code> trả 0 ≠ −1 → <code>true</code> ✓; một node → trả 1 → <code>true</code> ✓; chuỗi [1,2,null,3]: node 3 trả 1, node 2 trả 2, root thấy |2−0| = 2 → −1 → <code>false</code> ✓; toàn node cùng giá trị — thuật toán chỉ dùng hình dạng, không dùng <code>val</code> ✓; 100 node chuỗi → early-exit cắt sớm, không stack overflow (depth ≤ 100).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p> Hai cây bên dưới: một cây cân bằng (trả chiều cao bình thường) và một cây vỡ (sentinel −1 lan từ trong lên root). Số trong ngoặc là giá trị <code>dfsHeight</code> trả về cho cha — chính là "thuế" mà post-order thu thập mỗi node đúng một lần.</p>
+  <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="So sánh cây cân bằng và cây mất cân bằng với giá trị dfsHeight">
+    <!-- Cân bằng -->
+    <text x="170" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#2f855a">Cân bằng → true</text>
+    <line x1="170" y1="70" x2="110" y2="130" stroke="#4a5568" stroke-width="2"/>
+    <line x1="170" y1="70" x2="230" y2="130" stroke="#4a5568" stroke-width="2"/>
+    <line x1="230" y1="130" x2="195" y2="195" stroke="#4a5568" stroke-width="2"/>
+    <line x1="230" y1="130" x2="265" y2="195" stroke="#4a5568" stroke-width="2"/>
+    <circle cx="170" cy="70" r="20" fill="#c6f6d5" stroke="#2f855a" stroke-width="2"/>
+    <text x="170" y="75" text-anchor="middle" font-size="13" fill="#22543d">3(3)</text>
+    <circle cx="110" cy="130" r="20" fill="#c6f6d5" stroke="#2f855a" stroke-width="2"/>
+    <text x="110" y="135" text-anchor="middle" font-size="13" fill="#22543d">9(1)</text>
+    <circle cx="230" cy="130" r="20" fill="#c6f6d5" stroke="#2f855a" stroke-width="2"/>
+    <text x="230" y="135" text-anchor="middle" font-size="13" fill="#22543d">20(2)</text>
+    <circle cx="195" cy="195" r="18" fill="#c6f6d5" stroke="#2f855a" stroke-width="2"/>
+    <text x="195" y="200" text-anchor="middle" font-size="12" fill="#22543d">15(1)</text>
+    <circle cx="265" cy="195" r="18" fill="#c6f6d5" stroke="#2f855a" stroke-width="2"/>
+    <text x="265" y="200" text-anchor="middle" font-size="12" fill="#22543d">7(1)</text>
+    <text x="170" y="250" text-anchor="middle" font-size="12" fill="#4a5568">root: |1−2|=1 ✓ → trả 3</text>
+    <text x="170" y="270" text-anchor="middle" font-size="12" fill="#4a5568">mọi node: chênh ≤ 1</text>
+    <text x="170" y="300" text-anchor="middle" font-size="13" fill="#2f855a" font-weight="bold">dfsHeight(root)=3 ≠ −1 → true</text>
+
+    <!-- Mất cân bằng -->
+    <text x="570" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#c53030">Mất cân bằng → false</text>
+    <line x1="570" y1="70" x2="490" y2="130" stroke="#4a5568" stroke-width="2"/>
+    <line x1="570" y1="70" x2="650" y2="130" stroke="#4a5568" stroke-width="2"/>
+    <line x1="490" y1="130" x2="490" y2="195" stroke="#4a5568" stroke-width="2"/>
+    <line x1="490" y1="195" x2="490" y2="255" stroke="#c53030" stroke-width="2"/>
+    <circle cx="570" cy="70" r="20" fill="#fed7d7" stroke="#c53030" stroke-width="2"/>
+    <text x="570" y="75" text-anchor="middle" font-size="13" fill="#742a2a">1(−1)</text>
+    <circle cx="490" cy="130" r="20" fill="#fed7d7" stroke="#c53030" stroke-width="2"/>
+    <text x="490" y="135" text-anchor="middle" font-size="13" fill="#742a2a">2(−1)</text>
+    <circle cx="650" cy="130" r="20" fill="#fed7d7" stroke="#c53030" stroke-width="2"/>
+    <text x="650" y="135" text-anchor="middle" font-size="13" fill="#742a2a">2(1)</text>
+    <circle cx="490" cy="195" r="18" fill="#fed7d7" stroke="#c53030" stroke-width="2"/>
+    <text x="490" y="200" text-anchor="middle" font-size="12" fill="#742a2a">3(2)</text>
+    <circle cx="490" cy="255" r="18" fill="#fed7d7" stroke="#c53030" stroke-width="2"/>
+    <text x="490" y="260" text-anchor="middle" font-size="12" fill="#742a2a">4(1)</text>
+    <text x="570" y="305" text-anchor="middle" font-size="13" fill="#c53030" font-weight="bold">node 2: |2−0|=2 → −1 lan lên root</text>
+    <text x="570" y="325" text-anchor="middle" font-size="13" fill="#c53030" font-weight="bold">dfsHeight(root)=−1 → false</text>
+  </svg>
+  <p><strong>Ý nghĩa số trong ngoặc:</strong> đó là giá trị <code>int</code> mà hàm đệ quy trả về cha. Cây trái: mọi giá trị ≥ 0 (chiều cao thật). Cây phải: sentinel <code>−1</code> sinh tại node 2 (chênh 2 &gt; 1) rồi "trôi" lên từng bậc — root nhận −1 và trả <code>false</code>, trong khi nhánh phải (giá trị 1) không cần ảnh hưởng kết luận.</p>
+  <p><strong>Bảng step-by-step thay thế</strong> (nếu muốn mô phỏng bằng tay, viết cây level-order rồi ghi giá trị trả về theo post-order):</p>
+  <table class="dryrun-table">
+    <tr><th>Thứ tự</th><th>Node chạm</th><th>Sau khi có left &amp; right</th><th>Giá trị trả về</th></tr>
+    <tr><td>deepest-first</td><td>node lá</td><td>left=0, right=0 → diff 0</td><td>1</td></tr>
+    <tr><td>…</td><td>node cha của lá</td><td>so sánh hai chiều cao thật</td><td>max+1 nếu ✓</td></tr>
+    <tr><td>khi diff &gt; 1</td><td>bất kỳ node nào</td><td>phát hiện lỗi tại chỗ</td><td>−1 (không cộng chiều cao)</td></tr>
+    <tr><td>cuối cùng</td><td>root</td><td>nhận kết quả từ hai nhánh</td><td>≠ −1 → true, = −1 → false</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(n)</strong> — mỗi node được gọi <code>dfsHeight</code> đúng một lần (mọi cạnh đi xuống–lên đúng một vòng), mỗi lần làm O(1) phép toán (max, abs, so sánh). n = số node → tổng Θ(n).</li>
+    <li><strong>Time (brute): O(n²) worst</strong> — <code>height(v)</code> duyệt subtree có size s_v; Σ s_v = Θ(n²) với cây chuỗi (mỗi node có 1 con), vì node lá ở độ sâu d bị tính chiều cao d lần. Best case O(n) với cây rất "mỏng" gần lá nhưng không đáng tin để phỏng vấn.</li>
+    <li><strong>Space (cả hai): O(h)</strong> — stack đệ quy tối đa bằng chiều cao cây h; worst O(n) với chuỗi (n = 100 vẫn an toàn), best O(log n) với cây đầy đủ. Không dùng cấu trúc dữ liệu phụ nào khác (không HashMap, không mảng).</li>
+    <li><strong>Auxiliary space:</strong> 0 mảng / 0 collection — chỉ vài biến <code>int</code> mỗi khung stack.</li>
+    <li><strong>Best/Average/Worst:</strong> optimized đều Θ(n) vì luôn chạm đủ mọi node (không có input nào cho phép bỏ sót node khi cây cân bằng — worst case chính là cây cân bằng, nơi không early-exit nào kích hoạt).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (height() độc lập)</th><th>Optimized (post-order + sentinel)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst (đo lại subtree)</td><td>O(n) — mỗi node 1 lần</td></tr>
+    <tr><td>Space</td><td>O(h) stack</td><td>O(h) stack</td></tr>
+    <tr><td>Số lần chạm một node lá</td><td>Θ(độ sâu của nó)</td><td>Đúng 1 lần</td></tr>
+    <tr><td>Trả về của hàm đệ quy</td><td>boolean (chiều cao vứt mất)</td><td>int: height | −1 (dữ liệu tái sử dụng)</td></tr>
+    <tr><td>Early-exit khi cây sai</td><td>Chỉ cắt trong 1 nhánh, vẫn đo đủ height 2 nhánh ở mỗi node</td><td>Truyền −1 ngay, bỏ qua nhánh còn lại</td></tr>
+    <tr><td>Khớp định nghĩa đề bài</td><td>Trực tiếp 1-1</td><td>Gián tiếp nhưng chứng minh được (mục I)</td></tr>
+  </table>
+  <p><strong>Vì sao không thể tốt hơn O(n):</strong> có input cây toàn node cân bằng đúng ranh giới (chênh đúng 1 ở mọi node) — khi đó không node nào bị loại sớm, mọi node đều phải được kiểm → mọi thuật toán đúng phải đọc đủ n node. O(n) là cận dưới, optimized đạt cận dưới.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Structural Induction (quy nạp theo cấu trúc cây)</strong> — phù hợp vì đệ quy định nghĩa trên cây con: giả sử hàm đúng với mọi subtree nhỏ hơn node hiện tại, chứng minh đúng với node hiện tại. Không dùng loop invariant (vòng lặp duy nhất là đệ quy) và không dùng greedy/optimal substructure (đây không phải bài tối ưu hóa).</p>
+  <p><strong>Định nghĩa cần chứng minh:</strong> với mọi node <code>v</code>, <code>dfsHeight(v)</code> trả về:</p>
+  <ul>
+    <li>(A) chiều cao thật của subtree <code>v</code>, <strong>nếu và chỉ nếu</strong> subtree <code>v</code> cân bằng toàn bộ (mọi node bên trong thỏa chênh ≤ 1);</li>
+    <li>(B) <code>−1</code> nếu subtree <code>v</code> chứa ít nhất một node mất cân bằng.</li>
+  </ul>
+  <p>Kết quả <code>isBalanced(root) = (dfsHeight(root) != -1)</code> đúng đề bài ngay từ (A)/(B) với v = root (root null → trả 0 ≠ −1 → true, khớp định nghĩa cây rỗng cân bằng).</p>
+  <ul>
+    <li><strong>Cơ sở:</strong> <code>v = null</code>. Cây rỗng cân bằng (định nghĩa) và chiều cao = 0 → hàm trả 0, thỏa (A). ✓</li>
+    <li><strong>Giả thiết quy nạp:</strong> với mọi subtree nghiêm ngặt nhỏ hơn subtree <code>v</code> (tức hai cây con <code>v.left</code>, <code>v.right</code>), hàm trả đúng theo (A)/(B).</li>
+    <li><strong>Quy nạp — phân hai trường hợp cho <code>v</code>:</li>
+    <li>• <em>Trường hợp 1:</em> subtree <code>v.left</code> hoặc <code>v.right</code> mất cân bằng. Theo giả thiết, <code>dfsHeight</code> của nó trả −1; code phát hiện <code>left == -1</code> hoặc <code>right == -1</code> và trả −1. Thỏa (B): subtree <code>v</code> chứa node sai → phải trả −1. (Việc bỏ qua nhánh còn lại không ảnh hưởng kết luận vì (B) chỉ cần "tồn tại" một node sai.) ✓</li>
+    <li>• <em>Trường hợp 2:</em> cả hai subtree con đều cân bằng. Theo giả thiết, <code>left</code>, <code>right</code> là chiều cao thật của chúng. Code kiểm <code>|left − right| ≤ 1</code>: nếu sai → subtree <code>v</code> có node <code>v</code> mất cân bằng → trả −1, thỏa (B). Nếu đúng → subtree <code>v</code> cân bằng (vì tại <code>v</code> ✓ và hai nhánh con đã cân bằng toàn bộ theo giả thiết) → trả <code>max(left,right)+1</code> = chiều cao thật, thỏa (A). ✓</li>
+    <li><strong>Kết luận:</strong> theo quy nạp cấu trúc, (A)/(B) đúng với mọi node; đặc biệt với root → thuật toán trả đúng đáp án đề bài. □</li>
+  </ul>
+  <p><strong>Ghi chú về tính tổng quát:</strong> chính cặp (A)/(B) là lý do bài này còn là "mẫu" cho nhiều bài Tree DFS khác (diameter, is-same-tree, is-subtree…) — một hàm đệ quy trả về <em>tổng hợp</em> thay vì chỉ boolean.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ kiểm chênh lệch ở root:</strong> viết <code>|height(L)−height(R)|≤1</code> cho node đầu tiên rồi return. Đề bài yêu cầu <em>mọi</em> node — cây [1,2,2,3,3,null,null,4,4] có root lệch 3 vs 1… nhưng có cây root cân bằng mà sâu bên trong vỡ (vd [1,2,3,4,null,5,6,7,8,9,10]: root 3 vs 3 ✓ nhưng node 2 vỡ 2 vs 0) → chỉ kiểm root sẽ trả true, trong khi đáp án thật là false. <em>Tại sao mắc:</em> đọc lướt đề, thấy "balanced tree" tưởng là "root-balanced".</li>
+    <li><strong>Sai quy ước chiều cao (off-by-one):</strong> để <code>height(lá)=0</code> ở một chỗ và <code>=1</code> ở chỗ khác → |left−right| bị lệch 1 đơn vị, borderline case (chênh đúng 1) bị phán sai. <em>Tại sao mắc:</em> có nơi định nghĩa height = số cạnh, có nơi = số node — phải chọn một và dùng nhất quán (code mẫu: null=0, lá=1).</li>
+    <li><strong>Không dùng sentinel, tính lại height hai lần:</strong> viết <code>boolean ok = check(node.left) && check(node.right);</code> rồi tách hẳn hàm <code>height()</code> — kết quả đúng nhưng quay về O(n²) vì chiều cao không được truyền qua. <em>Tại sao mắc:</em> tách "kiểm tra" và "đo" thành hai hàm cho "dễ đọc" — mất đi điểm mạnh chính của pattern.</li>
+    <li><strong>Quên lan truyền −1:</strong> viết <code>int left = dfsHeight(node.left); int right = dfsHeight(node.right);</code> rồi <code>if (left==-1 || right==-1) return -1;</code> nhưng lại dùng <code>Math.abs(left-right)</code> với left=−1 → so sánh vô nghĩa (|-1−5|=4 có thể làm "đúng" oan hoặc "sai" oan). <em>Tại sao mắc:</em> gộp sentinel vào phép toán số học mà không kiểm giá trị trước.</li>
+    <li><strong>Đệ quy cả hai nhánh không cần thiết:</strong> sau khi <code>left==-1</code> vẫn gọi <code>dfsHeight(node.right)</code> rồi mới return — đúng kết quả nhưng wasted work; tệ hơn, nếu viết <code>return dfsHeight(L) != -1 && dfsHeight(R) != -1</code> thì <code>&amp;&amp;</code> short-circuit chỉ đúng khi mọi thứ trả boolean, còn int thì khác. <em>Tại sao mắc:</em> quen suy nghĩ kiểu <code>&amp;&amp;</code> của brute force.</li>
+    <li><strong>Xử lý null sai:</strong> quên <code>if (node == null) return 0;</code> → NullPointerException; hoặc trả −1 cho null (trộn "cây rỗng" với "mất cân bằng") → cây rỗng bị phán false, sai định nghĩa. <em>Tại sao mắc:</em> sentinel −1 dùng cho cả hai ý nghĩa khác nhau trong đầu.</li>
+    <li><strong>Không đệ quy kiểm node lá vì "lá luôn cân bằng":</strong> đúng lá cân bằng, nhưng nếu viết nhầm điều kiện bỏ qua subtree đơn, bạn có thể bỏ sót node 3-node-chain. Luôn để cơ sở đệ quy xử lý uniform.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (level-order)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[3,9,20,null,null,15,7]</td><td>true</td><td>đề bài — root lệch 1 vs 2 vẫn ✓</td></tr>
+    <tr><td>Normal unbalanced</td><td>[1,2,2,3,3,null,null,4,4]</td><td>false</td><td>đề bài — sai từ node 2 trái</td></tr>
+    <tr><td>Empty</td><td>[] (root = null)</td><td>true</td><td>định nghĩa: rỗng cân bằng</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>true</td><td>một node luôn cân bằng</td></tr>
+    <tr><td>Boundary chain-3</td><td>[1,2,null,3]</td><td>false</td><td>|2−0|=2 đúng tại root</td></tr>
+    <tr><td>Duplicates</td><td>[1,1,1,1,1,1,1]</td><td>true</td><td>cây đầy đủ 3 tầng, val không ảnh hưởng</td></tr>
+    <tr><td>Large balanced</td><td>cây đầy đủ 63 node (6 tầng)</td><td>true</td><td>kiểm perf + đúng hình dạng</td></tr>
+    <tr><td>Large boundary</td><td>chuỗi 100 node lệch trái</td><td>false</td><td>n = max theo constraints, depth 100 không stack overflow</td></tr>
+    <tr><td>Near-boundary deep</td><td>[1,2,3,4,5,6,null,7,null,null,null,null,null]</td><td>true</td><td>mọi node nội bộ chênh đúng 1 (đúng ranh giới) — sâu nhưng vẫn true</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Xây cây từ mảng level-order (null = node vắng) — cách LeetCode serialize
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque<TreeNode> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() && i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) {
+                n.left = new TreeNode(a[i]);
+                q.add(n.left);
+            }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) {
+                n.right = new TreeNode(a[i]);
+                q.add(n.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.isBalanced(build(new Integer[]{3, 9, 20, null, null, 15, 7})), true, "normal-balanced");
+        check(s.isBalanced(build(new Integer[]{1, 2, 2, 3, 3, null, null, 4, 4})), false, "unbalanced");
+        check(s.isBalanced(null), true, "empty");
+        check(s.isBalanced(build(new Integer[]{1})), true, "single");
+        check(s.isBalanced(build(new Integer[]{1, 2, null, 3})), false, "chain-3");
+        check(s.isBalanced(build(new Integer[]{1, 1, 1, 1, 1, 1, 1})), true, "duplicates");
+        // Cây đầy đủ 63 node (6 tầng) — mọi node đều có đủ 2 con
+        Integer[] full = new Integer[63];
+        for (int i = 0; i &lt; 63; i++) {
+            full[i] = 1;
+        }
+        check(s.isBalanced(build(full)), true, "full-63");
+        // Chuỗi 100 node lệch trái (depth = 100 = max constraints).
+        // Xây trực tiếp bằng con trỏ: mảng level-order kiểu heap (0,1,3,7,…)
+        // KHÔNG dùng được vì build() gán theo hàng đợi LeetCode — chỉ gắn được 3 node.
+        TreeNode chainRoot = new TreeNode(1);
+        TreeNode cur = chainRoot;
+        for (int i = 2; i &lt;= 100; i++) {
+            cur.left = new TreeNode(i);
+            cur = cur.left;
+        }
+        check(s.isBalanced(chainRoot), false, "chain-100");
+        // Cây gần biên: mọi node nội bộ chênh đúng 1 (Fibonacci-like, cao 4) → true
+        check(s.isBalanced(build(new Integer[]{1, 2, 3, 4, 5, 6, null, 7,
+                null, null, null, null, null})), true, "near-boundary");
+        // Cây đầy đủ 15 node (4 tầng) → chênh 0 ở mọi node
+        Integer[] deep = new Integer[15];
+        for (int i = 0; i &lt; 15; i++) {
+            deep[i] = i + 1;
+        }
+        check(s.isBalanced(build(deep)), true, "full-15");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>"Trả về danh sách các node làm cây mất cân bằng" thay vì chỉ boolean.</strong> — Hướng suy nghĩ: sentinel −1 chỉ nói "có" mà không nói "ở đâu". Bạn cần trả thêm điều gì từ hàm đệ quy (hoặc ghi lại node đầu tiên vi phạm)? Trả về list có làm đổi complexity không?</li>
+    <li><strong>"Diameter of Binary Tree" (LC 543) — đường kính dài nhất đi qua mỗi node.</strong> — Hướng suy nghĩ: tại node, đường kính "qua node" = chiều cao trái + chiều cao phải; hàm đệ quy vẫn trả về <em>chiều cao</em>, còn đáp án toàn cục là max trong lúc đi. So sánh với pattern sentinel của bài này — cái nào cần trả "2 giá trị"? (height + best-so-far?)</li>
+    <li><strong>"Kiểm tra balanced theo SỐ NODE thay vì chiều cao" (đề biến thể).</strong> — Hướng suy nghĩ: định nghĩa mới là số node hai nhánh chênh ≤ 1 — code nào phải đổi, cái nào giữ nguyên? Bài này minh họa pattern "hàm trả tổng hợp" tổng quát tới mức nào?</li>
+    <li><strong>"Viết bản iterative (không đệ quy) bằng post-order thật."</strong> — Hướng suy nghĩ: cần stack hiển nhiên, nhưng làm sao đảm bảo "cha xử lý sau khi cả con xong" — dùng visited-flag hay lưu chiều cao tạm vào HashMap&lt;TreeNode,Integer&gt;? Trade-off code/độ sâu stack?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa "cây balanced theo chiều cao" (height-balanced) là gì?</div>
+    <div class="fc-back">Tại MỌI node, |height(left) − height(right)| ≤ 1. Cây null và cây 1 node luôn cân bằng. Chú ý: "root cân bằng" KHỒNG đủ — phải mọi node.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao cách gọi height() độc lập ở mỗi node là O(n²) worst case?</div>
+    <div class="fc-back">height(v) duyệt subtree có size s_v; node lá dưới chuỗi độ sâu d bị đo d lần → Σ s_v = Θ(n²) với cây chuỗi. Kết quả height không được dùng lại giữa các node cha.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao một hàm int duy nhất vừa trả chiều cao vừa báo mất cân bằng?</div>
+    <div class="fc-back">Sentinel: trả max(left,right)+1 nếu subtree cân bằng, trả −1 ngay khi thấy chênh lệch &gt; 1 (hoặc con trả −1). Miền height ≥ 0 và −1 không chồng lấn → gộp được 2 bài toán vào 1 DFS post-order.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution và tại sao O(n) là cận dưới?</div>
+    <div class="fc-back">Time O(n) — mỗi node chạm đúng 1 lần; Space O(h) stack đệ quy. Cận dưới: input cây cân bằng đúng ranh giới khiến mọi node phải được kiểm → mọi thuật toán đúng đọc ≥ n node.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự nào của DFS đảm bảo node cha có đủ dữ liệu để quyết định?</div>
+    <div class="fc-back">Post-order (trái → phải → gốc): con trả kết quả trước, cha dùng sau. Đây cũng là thứ tự tự nhiên cho mọi bài "hàm đệ quy trả tổng hợp" (height, diameter, is-subtree…).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Cây [1,2,2,3,3,null,null,4,4] (node 4,4 nằm dưới node 3 bên trái) cho kết quả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì độ sâu các node trong cây đều ≤ 4</button>
+    <button type="button" class="quiz-option" data-opt="B">false — tại node 1 (root), height trái = 3, height phải = 1</button>
+    <button type="button" class="quiz-option" data-opt="C">true — mọi node đều có ít nhất một con</button>
+    <button type="button" class="quiz-option" data-opt="D">false — vì giá trị node 4 xuất hiện 2 lần</button>
+    <div class="quiz-explain">Đúng B. Đo chiều cao (null=0, lá=1): node 4 → 1; node 3 (trái-trái) → 2; node 2 trái → max(2,1)+1 = 3; node 2 phải (lá) → 1. Tại node 2 trái chênh chỉ 2 vs 1 = 1 → vẫn ✓; sai duy nhất tại root: |3−1| = 2 &gt; 1 → false. A — độ sâu giới hạn không nói gì về chênh lệch hai nhánh; C (mỗi node có con) không liên quan; D — trùng giá trị không ảnh hưởng, đề bài chỉ dùng hình dạng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Hàm brute gọi height() độc lập tại mỗi node. Với cây chuỗi 100 node (mỗi node chỉ có 1 con), tổng số lần chạm node trong các lời gọi height là bao nhiêu (tính đơn giản Σ depth)?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(100)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log 100)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(100²) = O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(2¹⁰⁰)</button>
+    <div class="quiz-explain">Đúng C. Node ở độ sâu d bị đo chiều cao bởi mọi ancestor: tổng≈ 1+2+…+n = Θ(n²). Đây chính là điểm nghẽn mà optimized sửa bằng cách trả height một lần qua sentinel.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong optimized, tại sao dùng −1 làm sentinel thay vì trả về boolean kèm height bằng hai biến (hoặc record)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Một int gộp được cả hai thông tin vì height ≥ 0 không chồng với −1, giữ API đệ quy gọn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì Java không cho phép trả nhiều giá trị từ một method</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì height có thể âm nên −1 là giá trị height hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu chính xác kiểu trả về int</button>
+    <div class="quiz-explain">Đúng A. C — sai, height luôn ≥ 0 nên −1 an toàn làm cờ; B — sai (có thể trả int[2] hay class nhỏ); D — đề bài trả boolean ở public method, int chỉ là chi tiết bên trong.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về early-exit khi con trả −1?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nó làm worst case từ O(n) xuống O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Nó bắt buộc phải đo nốt nhánh còn lại để chắc chắn</button>
+    <button type="button" class="quiz-option" data-opt="C">Nó làm thay đổi kết quả so với việc đo đủ cả hai nhánh</button>
+    <button type="button" class="quiz-option" data-opt="D">Nó chỉ cắt bỏ công việc thừa khi cây sai sớm; worst case vẫn O(n) với cây cân bằng</button>
+    <div class="quiz-explain">Đúng D. Cây cân bằng (worst case) không node nào trả −1 → không cắt gì, vẫn chạm đủ n node → vẫn Θ(n). Early-exit KHÔNG đổi kết quả (vậy C sai): khi một nhánh con trả −1 thì subtree tại node cha đã chắc chắn mất cân bằng — nhánh còn lại có thế nào cũng không cứu được kết luận. A — worst case vẫn Θ(n); B — trái ngược với chính early-exit; D — đúng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

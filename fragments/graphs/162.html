@@ -1,0 +1,505 @@
+<article class="lesson" id="lesson-162"
+  data-global-index="162"
+  data-topic-slug="graphs"
+  data-index-in-topic="20"
+  data-difficulty="Medium"
+  data-leetcode="310"
+  data-pattern="Topological Sort"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Queue; Đồ thị vô hướng; BFS/DFS"
+  data-skills="Topological Sort (leaf peeling); Degree counting; Tree center">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Topological Sort</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/minimum-height-trees/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">162. Minimum Height Trees</h2>
+  <p class="lesson-summary">Cho một cây n đỉnh, tìm những đỉnh mà nếu làm gốc thì chiều cao cây nhỏ nhất — câu trả lời luôn có tối đa 2 đỉnh.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Minimum Height Trees</td></tr>
+    <tr><td>LeetCode</td><td>#310</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Topological Sort (leaf peeling / BFS nhiều lớp)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/minimum-height-trees/">leetcode.com/problems/minimum-height-trees</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Queue; Đồ thị vô hướng; BFS/DFS</td></tr>
+    <tr><td>Skills learned</td><td>Topological Sort (leaf peeling); Degree counting; Tree center</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> bạn có n đỉnh đánh số 0..n-1 và n-1 cạnh, chúng tạo thành một cây (liên thông, không vòng). Chọn một đỉnh làm gốc, chiều cao của cây = độ sâu của đường đi dài nhất từ gốc. Hãy trả về TẤT CẢ các đỉnh cho chiều cao nhỏ nhất.</p>
+    <p><strong>Input:</strong> int n (1 ≤ n ≤ 20000), int[][] edges (đúng n-1 cạnh, mỗi cạnh [a,b], a ≠ b, không có cạnh trùng — đồ thị luôn là cây).</p>
+    <p><strong>Output:</strong> List&lt;Integer&gt; — các đỉnh tâm; đáp án luôn có 1 hoặc 2 phần tử.</p>
+    <p><strong>Constraints:</strong> n ≤ 2×10⁴, edges.length = n-1, cây có thể là chuỗi (path), sao (star) hoặc bất kỳ hình dạng nào.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;Integer&gt; findMinHeightTrees(int n, int[][] edges) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (sao)</td><td>n=4, edges=[[1,0],[1,2],[1,3]]</td><td>[1]</td></tr>
+      <tr><td>normal</td><td>n=6, edges=[[3,0],[3,1],[3,2],[3,4],[5,4]]</td><td>[3,4]</td></tr>
+      <tr><td>single</td><td>n=1, edges=[]</td><td>[0]</td></tr>
+      <tr><td>chuỗi 6 đỉnh</td><td>n=6, path 0-1-2-3-4-5</td><td>[2,3]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho bạn một <strong>cây</strong> — đồ thị vô hướng liên thông, không có vòng, đúng n-1 cạnh cho n đỉnh. Bạn được phép "cắm rễ" cây tại bất kỳ đỉnh nào; khi đó chiều cao của cây là số cạnh trên đường đi dài nhất từ gốc xuống lá. Yêu cầu: tìm những đỉnh nào cho chiều cao <em>nhỏ nhất</em>, và trả về <em>tất cả</em> đỉnh như vậy (đề bài đảm bảo có thể có nhiều hơn một).</p>
+  <ul>
+    <li><strong>Input:</strong> số nguyên n và mảng cạnh edges; edges luôn tạo thành cây hợp lệ (n-1 cạnh, liên thông, không vòng) — bạn không cần tự kiểm tra tính hợp lệ.</li>
+    <li><strong>Output:</strong> List&lt;Integer&gt; chứa các đỉnh có chiều cao tối thiểu. Quan trọng: đáp án bao giờ cũng có <strong>1 hoặc 2</strong> đỉnh (tính chất của "tâm cây"), không bao giờ 3 trở lên.</li>
+    <li><strong>Constraints:</strong> 1 ≤ n ≤ 20000 — mọi lời giải kiểu O(n²) hay O(n² log n) sẽ trễ; cần O(n) hoặc O(n log n).</li>
+    <li><strong>Edge cases:</strong> n = 1 (gốc duy nhất, chiều cao 0); n = 2 (cả hai đỉnh đều là tâm, chiều cao 1); cây là chuỗi dài (đáp án là 1–2 đỉnh ở giữa); cây là sao (đáp án là đỉnh ở tâm); thứ tự hai đầu cạnh không quan trọng (edges = [[0,1]] và [[1,0]] biểu diễn cùng một cây).</li>
+    <li><strong>Điều khiến bài khó:</strong> câu trả lời "tìm gốc tốt nhất" nghe như phải thử mọi gốc; nhưng chiều cao là đại lượng khó tối ưu trực tiếp — biến thiên không đơn điệu khi di chuyển gốc một bước (hai gốc kề nhau có thể cho chiều cao chênh khá nhiều). Cái khó là loại ứng viên mà không cần đo chiều cao cho từng gốc.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> n = 4, edges = [[1,0],[1,2],[1,3]] — đỉnh 1 nối với 0, 2, 3 (cây sao). Gốc tại 1: đường đi dài nhất chỉ 1 cạnh → chiều cao 1. Gốc tại 0: phải đi 0→1→2 (2 cạnh) → chiều cao 2. Vậy đáp án = [1].<br>
+  Ví dụ thứ hai: n = 6, edges = [[3,0],[3,1],[3,2],[3,4],[5,4]] — đỉnh 3 nối 0,1,2,4; đỉnh 4 nối 3 và 5. Gốc tại 3: đường dài nhất 3→4→5 (2 cạnh); gốc tại 4 cũng vậy. Đáp án = [3,4].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu chọn một lá (độ degree = 1) làm gốc, chiều cao có thể tốt nhất không? Vì sao?</strong> — Hãy vẽ cây 6 đỉnh dạng chuỗi, cắm gốc ở một đầu rồi đo; so với cắm ở giữa.</li>
+    <li><strong>Khi di chuyển gốc từ đỉnh u sang lá kề v, chiều cao thay đổi theo chiều nào?</strong> — Phần "hướng về v" dài hơn, phần còn lại ngắn đi: chiều cao tăng hay giảm?</li>
+    <li><strong>Tại sao đáp án chỉ có 1 hoặc 2 đỉnh, và 2 đỉnh đó liên quan gì với nhau?</strong> — Nếu có 3 ứng viên trở lên, chúng nằm ở đâu trên cây?</li>
+    <li><strong>Có cách nào loại bỏ những đỉnh "chắc chắn KHÔNG phải tâm" mà không cần tính chiều cao cho từng gốc không?</strong> — Nhìn vào các lá: chúng luôn là ứng viên tốt hay ứng viên tệ?</li>
+    <li><strong>Sau khi loại bỏ một nhóm đỉnh "chắc chắn không phải tâm", tập ứng viên thu lại còn chứa mọi tâm không?</strong> — Cần chứng minh điều gì để chắc chắn? Và bao nhiêu lần loại thì dừng?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài trên <em>cây</em>, cần tìm đỉnh "ở giữa" (center / minimum height / minimum eccentricity), và câu trả lời bị giới hạn bởi cấu trúc cây → nghĩ đến <strong>Topological Sort trên cây</strong> (Kahn-style) thay vì đo chiều cao từng gốc. Dấu hiệu phụ: n tới 2×10⁴ với n-1 cạnh = đồ thị tree, mọi thao tác phải O(degree) mỗi đỉnh — không được nhân n lần.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Một lá không bao giờ là ứng viên tối ưu khi n ≥ 3: làm gốc tại lá u thì đường dài nhất bắt buộc đi qua hàng xóm duy nhất của u, nên ecc(u) = 1 + ecc(hàng xóm) — luôn lớn hơn hàng xóm đó. Hãy tự trả lời: tâm của cây có nằm trong nhóm lá ban đầu không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Loại toàn bộ lá cùng lúc, rồi cập nhật degree của hàng xóm. Lặp lại trên cây đã thu nhỏ. Bạn có thể chứng minh: tập các đỉnh tâm của cây GỐC là tập con của tập đỉnh còn lại sau mỗi vòng lột.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dừng khi số đỉnh còn lại ≤ 2 — đó chính là đáp án. Mỗi đỉnh bị gỡ tối đa một lần và mỗi cạnh bị xét tối đa hai lần (chỉ khi một đầu của nó bị gỡ; cạnh kề 1–2 đỉnh tâm cuối chỉ bị quét 0–1 lần) → tổng O(n). Đừng quên xử lý n = 1 (không có lá degree = 1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bám đúng định nghĩa — chiều cao của cây cắm tại rễ r là độ sâu lớn nhất (đường đi dài nhất) từ r. Cách trực tiếp nhất: với MỖI đỉnh r ∈ [0, n), chạy BFS/DFS từ r để đo chiều cao, rồi giữ đỉnh có chiều cao nhỏ nhất. Không cần biết gì về cây, chỉ cần biết BFS đo được chiều cao.</p>
+  <p><strong>Các bước:</strong> (1) chuyển edges thành danh sách kề; (2) với mỗi đỉnh r: BFS đánh dấu theo từng lớp, chiều cao = số lớp − 1; (3) so sánh với best hiện có; (4) gom tất cả đỉnh bằng best.</p>
+  <pre class="pseudo"><code>BRUTE(n, edges):
+  adj = adjacency list từ edges
+  best = +∞; ans = []
+  for r = 0 .. n-1:
+    h = BFS chiều cao cây cắm tại r
+    if h &lt; best:  best = h; ans = [r]
+    elif h == best: ans.append(r)
+  return ans</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: với mỗi đỉnh làm gốc, BFS đo chiều cao, giữ đỉnh tốt nhất.
+// Rõ ràng theo định nghĩa nhưng tốn O(n^2) — n tới 20000 sẽ trễ.
+class Solution {
+    public List&lt;Integer&gt; findMinHeightTrees(int n, int[][] edges) {
+        // Chuyển danh sách cạnh sang danh sách kề
+        List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        int best = Integer.MAX_VALUE;
+        List&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+        for (int root = 0; root &lt; n; root++) {
+            int h = heightOf(adj, root, n);
+            if (h &lt; best) {          // tìm thấy gốc tốt hơn → reset danh sách
+                best = h;
+                ans.clear();
+                ans.add(root);
+            } else if (h == best) {  // bằng nhau → thêm ứng viên
+                ans.add(root);
+            }
+        }
+        return ans;
+    }
+
+    // BFS theo từng lớp từ root; chiều cao = (số lớp) - 1
+    private int heightOf(List&lt;List&lt;Integer&gt;&gt; adj, int root, int n) {
+        boolean[] seen = new boolean[n];
+        Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+        q.add(root);
+        seen[root] = true;
+        int levels = 0;
+        while (!q.isEmpty()) {
+            int size = q.size();      // số đỉnh của lớp hiện tại
+            levels++;                 // mỗi vòng = đi thêm 1 lớp
+            for (int i = 0; i &lt; size; i++) {
+                int u = q.poll();
+                for (int v : adj.get(u)) {
+                    if (!seen[v]) {
+                        seen[v] = true;
+                        q.add(v);
+                    }
+                }
+            }
+        }
+        return levels - 1;            // 1 lớp (chỉ gốc) → chiều cao 0
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 4, edges = [[1,0],[1,2],[1,3]] (sao tâm 1):<br>
+  r = 0: BFS 0 → lớp 0 = {0}, lớp 1 = {1}, lớp 2 = {2,3} → levels = 3 → h = 2, best = 2, ans = [0].<br>
+  r = 1: lớp 0 = {1}, lớp 1 = {0,2,3} → levels = 2 → h = 1 &lt; 2 → best = 1, ans = [1].<br>
+  r = 2: h = 2 (đường 2→1→0) → không đổi.<br>
+  r = 3: h = 2 → không đổi. Kết quả [1] ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n²) — có n gốc, mỗi gốc BFS quét toàn bộ n đỉnh và n-1 cạnh → n × O(n) = O(n²). Với n = 20000 thì ~4×10⁸ thao tác, quá chậm.<br>
+  <strong>Space Complexity:</strong> O(n) cho adjacency list + mảng seen + hàng đợi (tái sử dụng qua từng lần BFS).</p>
+  <p><strong>Ưu điểm:</strong> đúng ngay theo định nghĩa, dễ viết, dễ tin, dùng làm oracle để test bài tối ưu.<br>
+  <strong>Nhược điểm:</strong> O(n²) — mỗi lần BFS lại phải xây lại visited/queue, công việc lặp lại vô nghĩa cho mọi gốc kề nhau (họ chia sẻ gần hết cấu trúc cây).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> Brute force mất O(n) cho MỖI gốc, tức tính lại chiều cao từ đầu dù các gốc kề nhau chỉ khác nhau một đoạn nhỏ. Đại lượng "chiều cao" khó cập nhật cục bộ — nên không gom lại được bằng cách đơn giản kiểu "cộng/trừ khi di chuyển gốc".</p>
+  <p><strong>Phép tính lặp lại:</strong> 20000 lần BFS, mỗi lần dựng lại mảng seen[20000] và quét toàn bộ cạnh. Công việc này mang tính chất "đo lại cả cây chỉ để loại bớt ứng viên" — trong khi thực tế ta chỉ cần <em>loại</em> ứng viên, không cần <em>đo</em>.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li><strong>Quan sát từ ví dụ:</strong> gốc tốt nhất luôn nằm "giữa" cây, còn lá thì <em>không bao giờ</em> là ứng viên tối ưu: với lá u có hàng xóm duy nhất v thì ecc(u) = 1 + ecc(v) &gt; ecc(v) ≥ giá trị nhỏ nhất (chỉ lá ở hai đầu đường kính mới có ecc = L, và L &gt; ⌈L/2⌉ khi n ≥ 3). Vậy lá chắc chắn không phải đáp án với n ≥ 3 — <em>loại được ngay một nhóm ứng viên mà không cần BFS</em>.</li>
+    <li><strong>Làm sạch bằng cách loại tập con:</strong> nếu một đỉnh bị loại khỏi tập ứng viên không ảnh hưởng tới việc các đỉnh còn lại có phải tâm hay không, ta có thể gỡ nó đi. Gỡ lá thì thế nào? Lá có degree 1 nên không đường đi nào giữa hai đỉnh còn lại đi qua nó — khoảng cách giữa mọi đỉnh còn lại không đổi. Hơn nữa mỗi vòng lột gỡ đúng hai đầu của đường kính cũ (đường kính luôn kết thúc ở lá), nên đường kính ngắn lại đúng 2 và trung điểm của nó — tức tâm — <em>vẫn là tâm của cây gốc</em>.</li>
+    <li><strong>Lặp lại theo lớp:</strong> sau khi gỡ hết lá của lớp 1, các đỉnh kề lá có thể trở thành lá mới (degree về 1). Tiếp tục gỡ theo lớp — đây chính là <strong>topological sort / Kahn's algorithm trên cây</strong>: mỗi đỉnh bị dequeue đúng một lần khi degree của nó hạ về 1.</li>
+    <li><strong>Bao giờ dừng?</strong> Tập ứng viên còn lại luôn chứa mọi tâm. Cây có tâm là 1 đỉnh (độ dài đường đi chẵn) hoặc 2 đỉnh (độ dài đường đi lẻ). Khi số đỉnh còn lại ≤ 2, tập đó chính là tập tâm — dừng lại.</li>
+    <li><strong>Tổng chi phí:</strong> mỗi đỉnh bị gỡ tối đa 1 lần (1–2 tâm cuối không bị gỡ); mỗi cạnh bị "chạm" tối đa 2 lần (chỉ khi một đầu bị gỡ; cạnh kề tâm cuối chỉ quét 0–1 lần) → O(n + E) = O(n). Không còn BFS lặp lại nữa.</li>
+  </ol>
+  <p><strong>Invariant (suy ra ở bước 2, dùng cho proof):</strong> tại mọi thời điểm, tập các đỉnh tâm của cây GỐC ⊆ tập đỉnh còn lại đang xử lý; gỡ lá không đổi tập tâm (các tâm không bao giờ là lá khi còn ≥ 3 đỉnh), trong khi chiều cao MHT của cây hiện tại giảm đúng 1 sau mỗi vòng lột — nên thứ tự loại không ảnh hưởng tới đáp án.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> lột lá từng lớp (leaf peeling) — ban đầu bỏ mọi đỉnh degree ≤ 1 vào hàng đợi, mỗi vòng gỡ toàn bộ lá hiện tại, cập nhật degree hàng xóm; dừng khi còn ≤ 2 đỉnh.</p>
+  <p><strong>Key Observation:</strong> đỉnh tâm luôn nằm trong tập còn lại sau mọi vòng lột; cây mới thu được vẫn là cây, và tập tâm của nó là tập con của tập tâm cây gốc — nên loại lá không bao giờ loại mất đáp án. Đồng thời tập ứng viên giảm ít nhất 2 đỉnh mỗi vòng (lá luôn ≥ 2 khi còn &gt; 2 đỉnh) nên số vòng ≤ n/2, nhưng tổng work vẫn O(n) vì mỗi đỉnh bị xử lý tối đa 1 lần (1–2 tâm cuối không bị dequeue).</p>
+  <pre class="pseudo"><code>OPTIMIZED(n, edges):
+  if n == 1: return [0]
+  adj = adjacency list; deg[] = degree mỗi đỉnh
+  leaves = mọi đỉnh có deg == 1
+  remaining = n
+  while remaining &gt; 2:
+    k = |leaves|                 // số lá của lớp này
+    remaining -= k
+    repeat k lần:
+      leaf = dequeue
+      for nb in adj[leaf]:
+        deg[nb]--
+        if deg[nb] == 1: enqueue nb
+  return leaves                  // 1 hoặc 2 đỉnh còn lại</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;Integer&gt; findMinHeightTrees(int n, int[][] edges) {
+        // n = 1: cây một đỉnh — không có cạnh, đỉnh 0 là tâm duy nhất.
+        // (Không có đỉnh nào degree = 1 nên vòng lột sẽ không chạy.)
+        // Trả ArrayList (mutable) — nhất quán với Common Mistakes #4.
+        if (n == 1) {
+            List&lt;Integer&gt; single = new ArrayList&lt;&gt;();
+            single.add(0);
+            return single;
+        }
+
+        List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+        int[] deg = new int[n];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+            deg[e[0]]++;
+            deg[e[1]]++;
+        }
+
+        // Hàng đợi lá: mọi đỉnh degree == 1 (cây có ít nhất 2 lá)
+        Queue&lt;Integer&gt; leaves = new ArrayDeque&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            if (deg[i] == 1) leaves.add(i);
+        }
+
+        int remaining = n;
+        // Lột hết lá của MỘT lớp mỗi vòng; dừng khi ứng viên ≤ 2
+        while (remaining &gt; 2) {
+            int layerSize = leaves.size();   // snapshot: số lá lớp hiện tại
+            remaining -= layerSize;
+            for (int i = 0; i &lt; layerSize; i++) {
+                int leaf = leaves.poll();
+                for (int nb : adj.get(leaf)) {
+                    // Gỡ leaf → hàng xóm mất 1 degree; vừa về 1 thì thành lá mới
+                    if (--deg[nb] == 1) {
+                        leaves.add(nb);
+                    }
+                }
+            }
+        }
+        // Còn lại 1 hoặc 2 đỉnh chính là các tâm (minimum height roots)
+        return new ArrayList&lt;&gt;(leaves);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 6, edges = [[3,0],[3,1],[3,2],[3,4],[5,4]]:<br>
+  deg: 0→1, 1→1, 2→1, 3→4, 4→2, 5→1. leaves = {0,1,2,5}, remaining = 6.<br>
+  Vòng 1 (remaining &gt; 2): k = 4, remaining = 2. Gỡ 0,1,2,5 → deg[3] 4→1, deg[4] 2→1 → enqueue 3 và 4.<br>
+  Vòng 2: remaining = 2 → dừng. leaves = {3,4} → trả [3,4] ✓.<br>
+  Dry run path 6 đỉnh 0-1-2-3-4-5: deg 0→1, 1→2, 2→2, 3→2, 4→2, 5→1; leaves = {0,5}, remaining = 6.<br>
+  Vòng 1: k = 2, remaining = 4 (vẫn &gt; 2). Gỡ 0,5 → deg[1] 2→1, deg[4] 2→1 → enqueue {1,4}.<br>
+  Vòng 2: k = 2, remaining = 2. Gỡ 1,4 → deg[2] 2→1, deg[3] 2→1 → enqueue {2,3}.<br>
+  Vòng 3: remaining = 2 → dừng. leaves = {2,3} → trả [2,3] ✓.</p>
+  <p><strong>Edge cases:</strong> n = 1 → trả [0] ngay (không vào vòng lặp); n = 2 → cả hai đỉnh degree 1, remaining = 2, vòng lặp không chạy → trả cả hai ✓; cây sao n lá → gỡ hết lá một vòng, còn đỉnh tâm; chuỗi 20000 đỉnh → lột ~10000 lớp, mỗi lớp xử lý O(k) → tổng vẫn O(n).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Cây dưới đây (7 đỉnh) minh họa 2 vòng lột lá. Màu xám = đã gỡ (không còn ứng viên), màu cam = ứng viên còn lại ở vòng 0, màu xanh = đáp án cuối cùng.</p>
+  <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Leaf peeling trên cây 7 đỉnh">
+    <!-- Vòng 0: cây gốc -->
+    <text x="120" y="24" text-anchor="middle" font-size="14" fill="currentColor">Vòng 0: 7 đỉnh</text>
+    <g stroke="currentColor" stroke-width="1.5" opacity="0.7">
+      <line x1="120" y1="70" x2="70" y2="120"/>
+      <line x1="120" y1="70" x2="170" y2="120"/>
+      <line x1="70" y1="120" x2="40" y2="175"/>
+      <line x1="70" y1="120" x2="100" y2="175"/>
+      <line x1="170" y1="120" x2="200" y2="175"/>
+      <line x1="120" y1="70" x2="120" y2="35"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <circle cx="120" cy="70" r="13" fill="#f59e0b"/><text x="120" y="74" fill="#111">A</text>
+      <circle cx="120" cy="35" r="11" fill="#9ca3af"/><text x="120" y="39" fill="#fff">L</text>
+      <circle cx="70" cy="120" r="13" fill="#f59e0b"/><text x="70" y="124" fill="#111">B</text>
+      <circle cx="170" cy="120" r="13" fill="#f59e0b"/><text x="170" y="124" fill="#111">C</text>
+      <circle cx="40" cy="175" r="11" fill="#9ca3af"/><text x="40" y="179" fill="#fff">L</text>
+      <circle cx="100" cy="175" r="11" fill="#9ca3af"/><text x="100" y="179" fill="#fff">L</text>
+      <circle cx="200" cy="175" r="11" fill="#9ca3af"/><text x="200" y="179" fill="#fff">L</text>
+    </g>
+
+    <!-- Vòng 1 -->
+    <text x="370" y="24" text-anchor="middle" font-size="14" fill="currentColor">Vòng 1: gỡ 4 lá</text>
+    <g stroke="currentColor" stroke-width="1.5" opacity="0.7">
+      <line x1="370" y1="70" x2="320" y2="120"/>
+      <line x1="370" y1="70" x2="420" y2="120"/>
+      <line x1="370" y1="70" x2="370" y2="35"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <circle cx="370" cy="70" r="13" fill="#f59e0b"/><text x="370" y="74" fill="#111">A</text>
+      <circle cx="370" cy="35" r="11" fill="#d1d5db" opacity="0.45"/><text x="370" y="39" fill="#666">gỡ</text>
+      <circle cx="320" cy="120" r="13" fill="#f59e0b"/><text x="320" y="124" fill="#111">B</text>
+      <circle cx="420" cy="120" r="13" fill="#f59e0b"/><text x="420" y="124" fill="#111">C</text>
+      <circle cx="295" cy="175" r="11" fill="#d1d5db" opacity="0.45"/><text x="295" y="179" fill="#666">gỡ</text>
+      <circle cx="345" cy="175" r="11" fill="#d1d5db" opacity="0.45"/><text x="345" y="179" fill="#666">gỡ</text>
+      <circle cx="445" cy="175" r="11" fill="#d1d5db" opacity="0.45"/><text x="445" y="179" fill="#666">gỡ</text>
+      <line x1="320" y1="120" x2="295" y2="175" stroke="#9ca3af" stroke-dasharray="4 3"/>
+      <line x1="320" y1="120" x2="345" y2="175" stroke="#9ca3af" stroke-dasharray="4 3"/>
+      <line x1="420" y1="120" x2="445" y2="175" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    </g>
+
+    <!-- Vòng 2 -->
+    <text x="600" y="24" text-anchor="middle" font-size="14" fill="currentColor">Vòng 2: còn 1 đỉnh</text>
+    <g font-size="13" text-anchor="middle" font-weight="bold">
+      <circle cx="610" cy="110" r="16" fill="#22c55e"/><text x="610" y="115" fill="#fff">A</text>
+      <text x="610" y="160" font-size="13" font-weight="normal" fill="currentColor">remaining = 1 → dừng</text>
+      <text x="610" y="182" font-size="13" font-weight="normal" fill="#22c55e">Đáp án: [A]</text>
+    </g>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Vòng</th><th>Đỉnh còn lại</th><th>Lá gỡ</th><th>remaining</th></tr>
+    <tr><td>0 (khởi tạo)</td><td>7 đỉnh: A,B,C + 4 lá</td><td>—</td><td>7</td></tr>
+    <tr><td>1</td><td>A,B,C</td><td>4 lá degree 1</td><td>7 − 4 = 3 (vẫn &gt; 2 → tiếp)</td></tr>
+    <tr><td>2</td><td>A</td><td>B,C (degree về 1 sau khi mất lá)</td><td>3 − 2 = 1 → dừng, trả [A]</td></tr>
+  </table>
+  <p class="viz-caption">Chú ý: A là đỉnh trung tâm — sau khi lột hết 4 lá, B và C trở thành lá mới (degree = 1), tiếp tục gỡ để lại A duy nhất. Đây là cây có đường đi dài nhất chẵn (4 cạnh) nên chỉ có 1 tâm. Màu cam = ứng viên, xám = đã loại, xanh = còn lại cuối cùng.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n + E) = O(n) — xây adjacency list tốn O(n) (vì E = n-1); mỗi đỉnh bị dequeue tối đa một lần (1–2 tâm cuối không bị gỡ); mỗi cạnh được xét tối đa hai lần (chỉ khi một đầu của nó bị gỡ, cạnh kề tâm cuối bị quét 0–1 lần). Không có phép lặp lại nào cả.</li>
+    <li><strong>Time (brute):</strong> O(n²) — n gốc × mỗi lần BFS O(n + E). Với n = 20000 → khoảng 4×10⁸ thao tác, không vượt qua được giới hạn LeetCode.</li>
+    <li><strong>Space (cả hai):</strong> O(n) — adjacency list O(n) (2(n-1) số nguyên), mảng degree O(n), hàng đợi/queue chứa tối đa O(n) đỉnh. Brute còn có mảng seen O(n) nhưng tái sử dụng.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n) — chi phí chỉ phụ thuộc n, không phụ thuộc hình dạng cây (sao hay chuỗi đều xử lý mỗi đỉnh tối đa 1 lần — tâm cuối không bị dequeue).</li>
+    <li><strong>Vì sao không thể tốt hơn:</strong> phải đọc n-1 cạnh → Ω(n) là hạ giới; optimized đạt đúng hạ giới.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS từng gốc)</th><th>Optimized (leaf peeling)</th></tr>
+    <tr><td>Time</td><td>O(n²) — n × BFS</td><td>O(n) — mỗi đỉnh/ cạnh xử lý 1 lần</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Số lần quét cạnh</td><td>n lần (mỗi gốc 1 lần)</td><td>tối đa 2 lần / cạnh (chỉ khi đầu bị gỡ)</td></tr>
+    <tr><td>Cách tiếp cận</td><td>đo chiều cao rồi so sánh</td><td>loại ứng viên bằng degree</td></tr>
+    <tr><td>Với n = 20000</td><td>~4×10⁸ — trễ</td><td>~4×10⁴ — tức thì</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (kèm quan sát "tâm không bị gỡ").<br>
+  <strong>Định nghĩa:</strong> tâm (center) của một cây = tập đỉnh có eccentricity nhỏ nhất, tương đương các đỉnh còn lại khi lột lá cho tới khi ≤ 2. Với cây có đường đi dài nhất L cạnh: tập tâm có đúng 1 đỉnh (L chẵn) hoặc 2 đỉnh kề nhau (L lẻ).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, tập còn lại = mọi đỉnh của cây gốc, hiển nhiên⊇ tập tâm gốc. Invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử trước một vòng lặp, tập các đỉnh tâm của cây GỐC = tập các đỉnh tâm của cây HIỆN TẠI (invariant). Vòng lột gỡ toàn bộ lá degree = 1 của cây hiện tại. Hai việc phải chứng minh: (i) các tâm không bị gỡ; (ii) tập tâm không đổi qua vòng lột.
+      <br><em>(i) Tâm không bị gỡ:</em> với cây còn ≥ 3 đỉnh, đường đi dài nhất L ≥ 2 nên mọi đỉnh tâm là đỉnh <em>nội bộ</em> của chuỗi đường kính (không phải hai đầu) — đỉnh nội bộ có degree ≥ 2 nên không nằm trong tập lá bị gỡ. (Cách nhìn khác: mọi lá u có eccentricity = 1 + eccentricity của hàng xóm v — đường dài nhất xuất phát từ u bắt buộc đi qua v — nên lớn hơn eccentricity(v) ≥ giá trị nhỏ nhất; lá không bao giờ là đỉnh có eccentricity nhỏ nhất.)
+      <br><em>(ii) Tập tâm không đổi:</em> hai đầu của đường kính đều là lá nên bị gỡ; mọi đường đi trong cây con còn lại có hai đầu là đỉnh đã từng có degree ≥ 2, suy ra độ dài ≤ L − 2, trong khi đoạn giữa của đường kính cũ (cắt bỏ đúng 2 đầu) vẫn còn và có độ dài đúng L − 2. Vậy đường kính mới = L − 2, và trung điểm của nó trùng trung điểm của đường kính cũ → tập tâm giữ nguyên tuyệt đối.
+      <br>Kết hợp (i)+(ii): invariant được bảo toàn.</li>
+    <li><strong>Kết thúc:</strong> mỗi vòng lột rút ngắn đường kính đúng 2, nên khi remaining ≤ 2 thì đường kính còn 0 (1 đỉnh) hoặc 1 (2 đỉnh kề nhau). Đường kính chẵn → dừng với đúng 1 đỉnh; đường kính lẻ → dừng với đúng 2 đỉnh — trùng đúng kích thước tập tâm. Từ invariant: tập tâm gốc = tập tâm hiện tại ⊆ tập còn lại, hai tập cùng kích thước → <strong>bằng nhau</strong>. Algorithm trả đúng tập tâm gốc. □</li>
+  </ul>
+  <p><strong>Tính chất phụ (tại sao ≤ 2):</strong> đường đi dài nhất L của cây là chuỗi; tâm nằm tại ⌊L/2⌋ (khi L chẵn, duy nhất) hoặc tại ⌊L/2⌋ và ⌈L/2⌉ (khi L lẻ, hai đỉnh kề nhau). Lột lá tương đương rút dần hai đầu của chuỗi này.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên xử lý n = 1:</strong> edges rỗng → không có đỉnh degree = 1 → hàng đợi rỗng, vòng lặp không chạy, nhưng nếu code trả theo kiểu "còn lại ≥ 3 mới dừng" hoặc không có nhánh n==1 sẽ trả về rỗng sai. Cây 1 đỉnh có tâm duy nhất là chính nó.</li>
+    <li><strong>Gỡ lá sai — cập nhật degree sai hướng:</strong> khi gỡ leaf, phải giảm degree của <em>hàng xóm</em>, không giảm degree của leaf (leaf đã bị loại). Giảm nhầm sẽ không bao giờ có đỉnh nào về 1 → vòng lặp không tiến triển hoặc kết quả sai.</li>
+    <li><strong>Không snapshot số lá của lớp:</strong> viết <code>while (!leaves.isEmpty())</code> gộp cả nhiều lớp vào một vòng → remaining bị tính sai, đỉnh của lớp sau bị gỡ trúng cả khi remaining đã ≤ 2 → trả về 0 đỉnh. Phải lưu <code>layerSize = leaves.size()</code> trước khi dequeue.</li>
+    <li><strong>Trả về List bất biến / kiểu sai:</strong> <code>List.of(0)</code> không add được — nếu caller hoặc test muốn mutate thì lỗi; với LeetCode thì <code>ArrayList</code> là an toàn hơn. Cũng đừng trả <code>int[]</code> thay vì <code>List&lt;Integer&gt;</code> — sai signature.</li>
+    <li><strong>Đảo chiều cạnh:</strong> edges = [a,b] nghĩa là CẠNH VÔ HƯỚNG — phải add cả hai chiều vào adj. Chỉ add một chiều sẽ làm degree sai, lá "thật" không bị nhận ra.</li>
+    <li><strong>Đánh giá nhầm "2 đỉnh cuối cùng luôn kề nhau":</strong> đúng với cây, nhưng nếu đồ thị input có nhiều thành phần (đề bài này không có) thì kết luận sai — luôn bám đúng ràng buộc cây của đề.</li>
+    <li><strong>Dùng DFS đệ quy đo chiều cao cho n = 20000 (brute):</strong> stack overflow với chuỗi dài — BFS bằng Queue an toàn hơn, và chính vì brute O(n²) nên nên chuyển sang peeling sớm.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (sao)</td><td>n=4, [[1,0],[1,2],[1,3]]</td><td>[1]</td><td>đề bài cho</td></tr>
+    <tr><td>Normal</td><td>n=6, [[3,0],[3,1],[3,2],[3,4],[5,4]]</td><td>[3,4]</td><td>đề bài cho, 2 tâm</td></tr>
+    <tr><td>Single element</td><td>n=1, []</td><td>[0]</td><td>boundary dưới</td></tr>
+    <tr><td>Two nodes</td><td>n=2, [[0,1]]</td><td>[0,1]</td><td>cả hai là tâm</td></tr>
+    <tr><td>Path lẻ (7 đỉnh)</td><td>chuỗi 0-1-2-3-4-5-6</td><td>[3]</td><td>1 tâm chính giữa</td></tr>
+    <tr><td>Path chẵn (6 đỉnh)</td><td>chuỗi 0-1-2-3-4-5</td><td>[2,3]</td><td>2 tâm kề nhau</td></tr>
+    <tr><td>Large input</td><td>chuỗi 20000 đỉnh</td><td>[9999,10000]</td><td>kiểm tra không timeout, O(n)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness — sẽ được ghép cùng block lời giải tối ưu (optimized) khi chạy extract_java
+// (import java.util.* nằm ở đầu block lời giải phía trên)
+class Harness {
+    // So sánh hai List Integer (không phân biệt thứ tự — đáp án là tập)
+    public void check(List&lt;Integer&gt; got, int[] want, String name) {
+        List&lt;Integer&gt; g = new ArrayList&lt;&gt;(got);
+        List&lt;Integer&gt; w = new ArrayList&lt;&gt;();
+        for (int x : want) w.add(x);
+        Collections.sort(g);
+        Collections.sort(w);   // thứ tự trong List không quan trọng
+        if (!g.equals(w)) {
+            throw new AssertionError(name + ": got " + g + " want " + w);
+        }
+    }
+
+    public static void main(String[] args) {
+        Harness t = new Harness();
+        Solution s = new Solution();
+        // Normal — đề bài
+        t.check(s.findMinHeightTrees(4, new int[][]{{1,0},{1,2},{1,3}}), new int[]{1}, "star");
+        t.check(s.findMinHeightTrees(6, new int[][]{{3,0},{3,1},{3,2},{3,4},{5,4}}), new int[]{3,4}, "example2");
+        // Edge: single &amp; two nodes
+        t.check(s.findMinHeightTrees(1, new int[][]{}), new int[]{0}, "single");
+        t.check(s.findMinHeightTrees(2, new int[][]{{0,1}}), new int[]{0,1}, "pair");
+        // Path: 1 tâm khi lẻ, 2 tâm khi chẵn
+        int[][] path7 = {{0,1},{1,2},{2,3},{3,4},{4,5},{5,6}};
+        t.check(s.findMinHeightTrees(7, path7), new int[]{3}, "path7");
+        int[][] path6 = {{0,1},{1,2},{2,3},{3,4},{4,5}};
+        t.check(s.findMinHeightTrees(6, path6), new int[]{2,3}, "path6");
+        // Large input: chuỗi 20000 đỉnh — tâm = 9999, 10000
+        int n = 20000;
+        int[][] bigPath = new int[n - 1][2];
+        for (int i = 0; i &lt; n - 1; i++) {
+            bigPath[i][0] = i;
+            bigPath[i][1] = i + 1;
+        }
+        t.check(s.findMinHeightTrees(n, bigPath), new int[]{9999, 10000}, "large-path");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài hỏi chiều cao tối thiểu (một số) thay vì danh sách gốc?</strong> — Hướng suy nghĩ: chiều cao MHT = eccentricity của tâm = ⌈L/2⌉, còn số vòng lột = ⌊L/2⌋ — hai đại lượng bằng nhau khi L chẵn và lệch đúng 1 khi L lẻ. Kiểm chứng chuỗi 6 đỉnh (L = 5): 2 vòng lột nhưng chiều cao 3; chuỗi 7 đỉnh (L = 6): 3 vòng lột và chiều cao 3. Bạn có thể đếm vòng while rồi đối chiếu với ⌈L/2⌉.</li>
+    <li><strong>Nếu đồ thị không phải cây mà là đồ thị vô hướng liên thông tổng quát (có cycle)?</strong> — Hint: khái niệm tâm còn định nghĩa được không? Bạn có thể dùng Binary Search + BFS (giới hạn chiều cao) — mỗi lần kiểm tra O(n+E), log(n) lần. Vì sao leaf peeling không còn đúng?</li>
+    <li><strong>Trả về k đỉnh trung tâm (k &gt; 2) của cây?</strong> — Hướng: lột lá cho tới khi còn ≤ k đỉnh thay vì ≤ 2 — đúng/không? Hãy thử với chuỗi 10 đỉnh, k = 3 và so với định nghĩa "eccentricity nhỏ nhất top-k".</li>
+    <li><strong>Cây được cho dưới dạng gốc + mảng cha[], không có edges?</strong> — Bạn vẫn cần degree; tính degree bằng cách đếm số con + 1 cho mọi đỉnh (trừ gốc). Quét O(n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "tìm gốc cho chiều cao cây nhỏ nhất" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề trên CÂY (n đỉnh, n-1 cạnh), hỏi đỉnh "ở giữa/tâm", đáp án ≤ 2 → Topological Sort kiểu leaf peeling (lột lá từng lớp cho tới khi còn 1–2 đỉnh).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao tập tâm chỉ có 1 hoặc 2 đỉnh?</div>
+    <div class="fc-back">Đường đi dài nhất L cạnh là "xương sống" của cây; tâm nằm tại ⌊L/2⌋ (L chẵn, 1 đỉnh) hoặc tại ⌊L/2⌋ và ⌈L/2⌉ (L lẻ, 2 đỉnh kề nhau). Lột lá chính là rút dần hai đầu chuỗi này.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao gỡ lá không làm mất đáp án?</div>
+    <div class="fc-back">Với lá u bất kỳ, hàng xóm duy nhất v của nó thỏa ecc(u) = 1 + ecc(v) &gt; ecc(v) ≥ min eccentricity → lá không bao giờ là tâm khi n ≥ 3 (chỉ lá ở hai đầu đường kính mới có ecc = L, nhưng L &gt; ⌊L/2⌋). Gỡ lá giữ nguyên tập tâm; tập ứng viên luôn chứa tập tâm gốc tới khi còn ≤ 2 → bằng nhau.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity và "bẫy snapshot" của leaf peeling?</div>
+    <div class="fc-back">Time O(n + E) = O(n) (mỗi đỉnh gỡ tối đa 1 lần, mỗi cạnh xét tối đa 2 lần), Space O(n). Bẫy: phải snapshot <code>layerSize = leaves.size()</code> mỗi vòng — nếu dequeue đến hết hàng đợi thì gỡ nhầm nhiều lớp một lần, remaining tính sai và có thể trả 0 đỉnh.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với n = 6 và chuỗi 0-1-2-3-4-5, đáp án của bài là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[0,5]</button>
+    <button type="button" class="quiz-option" data-opt="B">[3]</button>
+    <button type="button" class="quiz-option" data-opt="C">[2,3]</button>
+    <button type="button" class="quiz-option" data-opt="D">[1,2,3,4]</button>
+    <div class="quiz-explain">Lột lá: {0,5} → còn {1,2,3,4} → {1,4} → còn {2,3} (remaining = 2, dừng). Đường đi dài nhất 5 cạnh (lẻ) → đúng 2 tâm kề nhau. [0,5] là lá — chiều cao tệ nhất; [3] chỉ đúng cho chuỗi lẻ như 7 đỉnh.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Code nào ĐÚNG khi gỡ một leaf trong vòng peeling?</p>
+    <button type="button" class="quiz-option" data-opt="A">deg[leaf]--; nếu deg[leaf] == 1 thì enqueue leaf lại</button>
+    <button type="button" class="quiz-option" data-opt="B">với mỗi nb kề leaf: deg[nb]--; nếu deg[nb] == 1 thì enqueue nb</button>
+    <button type="button" class="quiz-option" data-opt="C">xóa leaf khỏi adj của mọi hàng xóm, không cập nhật deg</button>
+    <button type="button" class="quiz-option" data-opt="D">deg[leaf] = 0 và enqueue lại mọi đỉnh có deg ≤ 0</button>
+    <div class="quiz-explain">Leaf đã bị loại nên degree của nó không còn ý nghĩa — việc cần làm là hàng xóm mất 1 cạnh kề. Khi degree hàng xóm hạ đúng về 1, nó trở thành lá của lớp kế tiếp (Kahn's trên cây). A enqueue leaf đã gỡ (sai), C bỏ mảng degree (phải quét lại toàn bộ — mất O(n)/vòng), D enqueue rác.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao thuật toán tối ưu dừng khi remaining ≤ 2 mà không cần tính chiều cao?</p>
+    <button type="button" class="quiz-option" data-opt="A">Invariant: tập còn lại luôn chứa tập tâm gốc; cả hai tập đều có 1–2 phần tử nên phải bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì remaining = 2 thì hai đỉnh đó luôn cho chiều cao bằng 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài đảm bảo đáp án có đúng 2 phần tử</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì BFS từ 2 đỉnh cuối cùng luôn cho kết quả đúng</button>
+    <div class="quiz-explain">A là đúng: lá không bao giờ là tâm (n ≥ 3) nên gỡ lá không chạm tập tâm; khi còn ≤ 2, tập con của tập cùng kích thước → bằng. B sai (chiều cao không bằng 0), C sai (n=1 → 1 phần tử), D không liên quan (không BFS trong thuật toán).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với n = 1 (edges rỗng), lời giải nào cho kết quả đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trả về list rỗng vì không có cạnh nào để lột</button>
+    <button type="button" class="quiz-option" data-opt="B">Chạy vòng while cho tới khi hàng đợi rỗng rồi trả []</button>
+    <button type="button" class="quiz-option" data-opt="C">Ném exception vì cây không hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả [0] — đỉnh duy nhất là tâm, chiều cao 0</button>
+    <div class="quiz-explain">Cây 1 đỉnh có đúng một tâm: chính nó. Không có đỉnh degree = 1 nên hàng đợi rỗng từ đầu — phải có nhánh riêng xử lý n == 1 (trả ArrayList chứa 0) trước vòng lột. Đề bài cho phép n = 1 (1 ≤ n ≤ 20000), cây hợp lệ.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

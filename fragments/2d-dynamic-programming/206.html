@@ -1,0 +1,535 @@
+<article class="lesson" id="lesson-206"
+  data-global-index="206"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="16"
+  data-difficulty="Hard"
+  data-leetcode="10"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; String; Recursion; Mảng 2 chiều"
+  data-skills="2-D DP table; State definition; Memoization; Loop invariant; Pattern matching">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/regular-expression-matching/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">206. Regular Expression Matching</h2>
+  <p class="lesson-summary">Cho chuỗi s và pattern p chứa hai ký tự đặc biệt '.' và '*' — trả về true nếu s khớp hoàn toàn với p, trong đó '.' khớp một ký tự bất kỳ và '*' khớp zero hoặc nhiều lần ký tự đứng ngay trước nó.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Regular Expression Matching</td></tr>
+    <tr><td>LeetCode</td><td>#10</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (2-D boolean table trên hai con trỏ chuỗi)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/regular-expression-matching/">leetcode.com/problems/regular-expression-matching</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Recursion; Mảng 2 chiều</td></tr>
+    <tr><td>Skills learned</td><td>2-D DP table; State definition; Memoization; Loop invariant; Pattern matching</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> Cho chuỗi <code>s</code> và pattern <code>p</code>. Pattern có hai ký tự đặc biệt: <code>'.'</code> khớp đúng một ký tự bất kỳ của <code>s</code>; <code>'*'</code> khớp <em>zero hoặc nhiều lần</em> ký tự đứng ngay trước nó (không thể đứng đầu pattern, luôn có ký tự hợp lệ trước). Trả về <code>true</code> khi toàn bộ <code>s</code> khớp với toàn bộ <code>p</code> (khớp hết, không thừa không thiếu).</p>
+    <p><strong>Input:</strong> <code>String s, String p</code> — 1 ≤ |s| ≤ 20, 1 ≤ |p| ≤ 20; s chỉ chứa chữ cái thường; p chỉ chứa chữ cái thường, <code>'.'</code>, <code>'*'</code>; mỗi <code>'*'</code> luôn có ký tự hợp lệ đứng trước.</p>
+    <p><strong>Output:</strong> <code>boolean</code> — true nếu s khớp hoàn toàn với p.</p>
+    <p><strong>Constraints:</strong> |s|, |p| ≤ 20 — đủ nhỏ nên brute force exponential vẫn chạy được (worst case thực nghiệm khoảng 5·10⁷ lời gọi đệ quy), nhưng DP O(|s|·|p|) mới là đích đến; pattern luôn hợp lệ theo định nghĩa (không có '*' đầu tiên, không có '**' liên tiếp).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean isMatch(String s, String p) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (s, p)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"aa", "a"</td><td>false</td></tr>
+      <tr><td>normal</td><td>"aa", "a*"</td><td>true</td></tr>
+      <tr><td>normal</td><td>"ab", ".*"</td><td>true</td></tr>
+      <tr><td>empty s</td><td>"", "a*"</td><td>true</td></tr>
+      <tr><td>star zero</td><td>"aab", "c*a*b"</td><td>true</td></tr>
+      <tr><td>tricky</td><td>"mississippi", "mis*is*p*."</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho chuỗi <code>s</code> và pattern <code>p</code>, quyết định xem <code>s</code> có "khớp" với <code>p</code> theo ngữ nghĩa regex cơ bản hay không:</p>
+  <ul>
+    <li><strong>Input:</strong> hai chuỗi <code>s</code> (chuỗi cần kiểm tra) và <code>p</code> (mẫu). <code>p</code> có thể chứa <code>'.'</code> và <code>'*'</code>.</li>
+    <li><strong>Output:</strong> boolean — <code>true</code> khi <code>s</code> khớp <em>hoàn toàn</em> với <code>p</code> (khớp hết từng ký tự, không thừa không thiếu).</li>
+    <li><strong>Constraints:</strong> |s| ≤ 20, |p| ≤ 20; s chỉ chữ cái thường; p chỉ chữ cái thường + '.' + '*'; mỗi '*' có ký tự hợp lệ trước nó (định nghĩa bài bảo đảm).</li>
+    <li><strong>Edge cases:</strong> s rỗng + p rỗng → true; s rỗng + p = "a*" → true ('*' ăn 0 ký tự); s rỗng + p = "a" → false; p rỗng + s khác rỗng → false; p dạng toàn cặp "x*" (vd "a*b*") khớp s rỗng. (Ràng buộc đề bài yêu cầu |s|, |p| ≥ 1, nhưng hiểu chuỗi rỗng vẫn bắt buộc — đó chính là lý do bảng DP cần hàng 0, và hàng 0 còn là nền cho mọi ô ở hàng i ≥ 1.)</li>
+    <li><strong>Điều khiến bài khó:</strong> '*' không phải "khớp chuỗi tùy ý" như wildcard — nó chỉ lặp lại <em>đúng một ký tự đứng trước</em>, và số lần lặp (0, 1, 2, …) chưa biết trước. Với mỗi vị trí của '*', ta phải cân nhắc: bỏ nó (0 lần) hay dùng nó (≥1 lần) — số nhánh chọn là exponential nếu làm đệ quy thuần.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = <code>"aa"</code>, p = <code>"a*"</code> → true. Giải thích: <code>'a'</code> trước '*' khớp s[0]='a'; '*' cho phép lặp 'a' thêm một lần nữa khớp s[1]='a' → dùng hết cả hai. Trong khi đó s = <code>"aa"</code>, p = <code>"a"</code> → false — p chỉ khớp đúng 1 ký tự, s còn thừa 1 ký tự 'a' không có chỗ khớp.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Bạn đang "đứng" ở đâu trong s và ở đâu trong p tại một thời điểm — tức trạng thái cần mô tả bằng mấy con trỏ?</strong></li>
+    <li><strong>Khi gặp '*' trong p, bạn có những lựa chọn nào cho số lần lặp, và điều kiện để mỗi lựa chọn hợp lệ là gì?</strong></li>
+    <li><strong>Hai đường đệ quy khác nhau có khi nào "đứng cùng một trạng thái" (cùng i trên s, cùng j trên p) không? Nếu có, kết quả từ trạng thái đó có phụ thuộc đường đi không?</strong></li>
+    <li><strong>Nếu kết quả trạng thái (i, j) không phụ thuộc đường đi, bạn cần lưu gì để khỏi tính lại — và cấu trúc lưu như thế nào?</strong></li>
+    <li><strong>Bảng kết quả có thể điền theo thứ tự nào để mỗi ô chỉ phụ thuộc các ô đã điền sẵn (điền bottom-up an toàn)?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "tất cả hay không" (yes/no) khớp chuỗi với pattern có ký tự đặc biệt, trạng thái được mô tả bằng hai chỉ số (vị trí trong s, vị trí trong p), và kết quả con của (i, j) không phụ thuộc cách đến đó → đây là 2-D Dynamic Programming cổ điển trên hai con trỏ chuỗi. Cùng họ với Interleaving String, Distinct Subsequences, Edit Distance.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa trạng thái bằng hai con trỏ: i trên s (đã khớp i ký tự đầu), j trên p (đã xét j ký tự đầu). Câu hỏi cần trả lời: "s[0..i-1] có khớp p[0..j-1] không?" — đó là trạng thái nền tảng.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Phần khó nhất là '*': từ trạng thái (i, j) khi p[j-1] == '*', có hai nhánh — (A) '*' ăn 0 lần → bỏ cặp (p[j-2], '*') và nhảy j về j-2; (B) '*' ăn ≥1 lần → yêu cầu s[i-1] khớp p[j-2] (('.' thì luôn khớp), rồi giữ nguyên j (vẫn đứng ở '*') và lùi i về i-1. Kết quả là OR của hai nhánh.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đệ quy thuần tính lại cùng trạng thái (i, j) rất nhiều lần (exponential). Lưu kết quả từng (i, j) vào bảng boolean[m+1][n+1] là bạn đã có memoization; điền theo thứ tự i tăng dần, j tăng dần là bạn chuyển sang bottom-up DP — mỗi ô O(1), tổng O(m·n). Đừng quên khởi tạo hàng i=0 cho pattern dạng "a*b*c*" khớp chuỗi rỗng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng quá trình khớp — tại mỗi vị trí của pattern, hoặc ký tự đó khớp 1-1 với ký tự hiện tại của s (khi không có '*'), hoặc nếu kế tiếp là '*', thì hoặc '*' ăn 0 ký tự (bỏ cặp), hoặc '*' ăn ít nhất 1 ký tự (tiến s, giữ pattern). Đây là cách trực tiếp nhất xuất phát từ chính định nghĩa của '.' và '*'.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề bài mô tả một quá trình "tiêu thụ" s theo pattern từng ký tự — mô hình tự nhiên nhất là đệ quy (recursion) với hai nhánh khi gặp '*'. Không cần sáng tạo gì thêm, chỉ cần dịch đúng ngữ nghĩa regex.</p>
+  <p><strong>Các bước:</strong> (1) dfs(i, j): trả về true khi suffix s[i..] khớp suffix p[j..]; (2) nếu j hết pattern → đúng khi i cũng hết s; (3) kiểm tra ký tự đầu có khớp không ('.' khớp mọi ký tự); (4) nếu kế tiếp là '*': trả dfs(i, j+2) [bỏ cặp] OR (firstMatch AND dfs(i+1, j)) [dùng 1 lần rồi vẫn ở '*']; (5) nếu không có '*': firstMatch AND dfs(i+1, j+1) [khớp 1-1 rồi tiến cả hai].</p>
+  <pre class="pseudo"><code>BRUTE(s, p):
+  return DFS(0, 0)
+
+DFS(i, j):                    # s[i..] có khớp p[j..] không?
+  if j == len(p): return i == len(s)
+  firstMatch = (i &lt; len(s)) AND (p[j] == s[i] OR p[j] == '.')
+  if j+1 &lt; len(p) AND p[j+1] == '*':
+      # nhánh A: '*' ăn 0 lần → bỏ cặp (p[j], '*')
+      # nhánh B: '*' ăn ≥1 lần → s[i] khớp p[j], rồi vẫn đứng ở '*'
+      return DFS(i, j+2) OR (firstMatch AND DFS(i+1, j))
+  return firstMatch AND DFS(i+1, j+1)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: đệ quy — mỗi vị trí gặp '*' có 2 nhánh (bỏ hoặc dùng)
+    public boolean isMatch(String s, String p) {
+        return dfs(s, p, 0, 0);
+    }
+
+    // dfs(i, j): suffix s[i..] có khớp suffix p[j..] không?
+    private boolean dfs(String s, String p, int i, int j) {
+        // Hết pattern → đúng khi string cũng vừa hết
+        if (j == p.length()) {
+            return i == s.length();
+        }
+        // Ký tự hiện tại có khớp không? '.' khớp mọi ký tự
+        boolean firstMatch = i &lt; s.length()
+                &amp;&amp; (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');
+        // Nếu ký tự kế tiếp là '*', chọn: bỏ (0 lần) hoặc dùng (1+ lần)
+        if (j + 1 &lt; p.length() &amp;&amp; p.charAt(j + 1) == '*') {
+            // Nhánh A: '*' ăn 0 ký tự — bỏ qua cặp (char, '*')
+            // Nhánh B: '*' ăn ≥1 ký tự — consume s[i], giữ nguyên j (vẫn ở '*')
+            return dfs(s, p, i, j + 2)
+                    || (firstMatch &amp;&amp; dfs(s, p, i + 1, j));
+        }
+        // Không có '*': bắt buộc khớp 1-1 rồi tiến cả hai con trỏ
+        return firstMatch &amp;&amp; dfs(s, p, i + 1, j + 1);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aa", p = "a*": dfs(0,0) → p[1]=='*' → nhánh A dfs(0,2): j==2==len(p) → i==len(s)? 0==2? false; nhánh B: firstMatch(a==a) → dfs(1,0) → p[1]=='*' → A: dfs(1,2): j==2==len(p), 1==2? false; B: firstMatch(a==a) → dfs(2,0) → j=0, p[1]=='*' → A: dfs(2,2): j==2==len(p) → i==2==len(s)? true → dfs(2,0)=true → dfs(1,0)=true → dfs(0,0)=true ✓</p>
+  <p><strong>Dry run</strong> s = "aa", p = "a": dfs(0,0) → không có '*' → firstMatch → dfs(1,1) → j==1==len(p) → i==1==len(s)? false; → false → false ✓</p>
+  <p><strong>Time Complexity:</strong> O(2^(m+n)) worst case — mỗi vị trí '*' có thể tạo 2 nhánh, số lời gọi đệ quy exponential khi pattern nhiều '*' và s nhiều ký tự khớp. <strong>Space:</strong> O(m+n) cho stack đệ quy (độ sâu tối đa).</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp, dễ hiểu, dịch đúng định nghĩa. <strong>Nhược điểm:</strong> exponential — worst case với |s|=|p|=20 (thực nghiệm: 19 chữ 'a' nối 'b' so với 10 cặp "a*") khoảng 5·10⁷ lời gọi đệ quy, tùy time limit của judge có thể TLE; nhiều trạng thái (i, j) bị tính lại lặp đi lặp lại qua các đường đi khác nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> đệ quy brute force tính lại cùng một trạng thái (i, j) nhiều lần. Ví dụ với p = "a*a*" và s toàn chữ 'a', trạng thái dfs(i, 2) (đứng ngay sau cặp "a*" đầu) được gọi từ hai hướng khác nhau: một đường "tiêu thụ i ký tự bằng a* đầu rồi bỏ nó" (qua dfs(i, 0)), một đường "bỏ a* đầu ngay rồi tiêu thụ i ký tự bằng a* sau" (qua dfs(0, 2)) — hai đường hội tại (i, 2), mỗi lần gặp lại lại đệ quy tiếp từ đầu — số lời gọi exponential dù kết quả của (i, j) chỉ có 2 giá trị (true/false) và không phụ thuộc đường đi.</p>
+  <p><strong>Phép tính lặp lại:</strong> dfs(i, j) xuất hiện ở nhiều nhánh đệ quy khác nhau, nhưng giá trị trả về của nó LUÔN giống nhau vì chỉ phụ thuộc (i, j), không phụ thuộc lịch sử gọi. Đây chính là dấu hiệu kinh điển: <em>optimal substructure + overlapping subproblems</em> → Dynamic Programming.</p>
+  <p><strong>Cách lưu trung gian:</strong> lưu kết quả dfs(i, j) vào bảng memo[i][j] (hoặc dp[i][j]) ngay lần tính đầu tiên; các lần gặp lại (i, j) sau đó chỉ cần đọc bảng, không đệ quy tiếp. Với m = |s|, n = |p|, chỉ có (m+1)·(n+1) trạng thái → mỗi trạng thái tính O(1) khi nhớ → tổng O(m·n).</p>
+  <p><strong>Chuỗi suy luận LIÊN TỤC:</strong> (1) Brute: đệ quy 2 nhánh khi gặp '*', exponential; (2) Nhận ra trạng thái (i, j) không phụ thuộc đường đi → lưu memo; (3) Memoization vẫn đệ quy (có stack) — chuyển sang bottom-up: điền bảng dp[i][j] theo thứ tự i tăng dần, j tăng dần; (4) Mỗi ô dp[i][j] chỉ phụ thuộc dp[i-1][j], dp[i][j-2], dp[i-1][j-1] — đều đã điền sẵn khi duyệt theo thứ tự này → an toàn; (5) Kết quả cuối = dp[m][n]. Đây là 2-D DP boolean table trên hai con trỏ chuỗi.</p>
+  <p><strong>Invariant:</strong> tại thời điểm bắt đầu xử lý ô (i, j), mọi ô (i', j') với i' &lt; i, hoặc i' == i và j' &lt; j, đã được điền đúng = "s[0..i'-1] khớp p[0..j'-1]". Nhờ invariant này, khi tính dp[i][j] ta luôn đọc được giá trị đúng của các ô phụ thuộc.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP 2-D boolean — dp[i][j] = true đúng khi s[0..i-1] khớp p[0..j-1]. Điền bottom-up theo i tăng dần, j tăng dần; mỗi ô O(1).</p>
+  <p><strong>Key Observation:</strong> khi p[j-1] == '*', có đúng hai nhánh: (A) '*' ăn 0 lần → dp[i][j-2]; (B) '*' ăn ≥1 lần → yêu cầu s[i-1] khớp p[j-2] (hay p[j-2]=='.') VÀ dp[i-1][j] (vẫn đứng ở '*', đã tiêu thụ 1 ký tự của s). Kết quả dp[i][j] = dp[i][j-2] OR (match AND dp[i-1][j]). Khi p[j-1] là ký tự thường/'.': dp[i][j] = match AND dp[i-1][j-1].</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, p):
+  m = len(s); n = len(p)
+  dp = boolean[m+1][n+1]
+  dp[0][0] = true
+  # chuỗi rỗng khớp "a*b*c*" nhờ '*' ăn 0 lần
+  for j = 2 .. n:
+      if p[j-1] == '*': dp[0][j] = dp[0][j-2]
+  for i = 1 .. m:
+      for j = 1 .. n:
+          if p[j-1] == '*':
+              dp[i][j] = dp[i][j-2]              # nhánh A: 0 lần
+              if p[j-2] == s[i-1] OR p[j-2] == '.':
+                  dp[i][j] = dp[i][j] OR dp[i-1][j]   # nhánh B: ≥1 lần
+          else:
+              if p[j-1] == s[i-1] OR p[j-1] == '.':
+                  dp[i][j] = dp[i-1][j-1]
+  return dp[m][n]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Optimized: 2-D DP bottom-up
+    // dp[i][j] = true ⇔ s[0..i-1] khớp p[0..j-1]
+    public boolean isMatch(String s, String p) {
+        int m = s.length();
+        int n = p.length();
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        dp[0][0] = true; // hai chuỗi rỗng khớp nhau
+
+        // Chuỗi rỗng khớp được "a*b*c*" nhờ '*' ăn 0 ký tự
+        // (vd: "", "a*" → true vì a* có thể ăn 0 lần)
+        for (int j = 2; j &lt;= n; j++) {
+            if (p.charAt(j - 1) == '*') {
+                dp[0][j] = dp[0][j - 2];
+            }
+        }
+
+        for (int i = 1; i &lt;= m; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                char pc = p.charAt(j - 1);
+                if (pc == '*') {
+                    // '*' luôn đi sau một ký tự hợp lệ → j ≥ 2 theo ràng buộc bài
+                    // Nhánh A: '*' ăn 0 lần → bỏ cặp (p[j-2], '*')
+                    dp[i][j] = dp[i][j - 2];
+                    // Nhánh B: '*' ăn ≥1 lần → s[i-1] phải khớp p[j-2],
+                    // rồi so s[i..] với p[j-1..] (vẫn đứng ở '*')
+                    if (p.charAt(j - 2) == s.charAt(i - 1) || p.charAt(j - 2) == '.') {
+                        dp[i][j] = dp[i][j] || dp[i - 1][j];
+                    }
+                } else {
+                    // Ký tự thường ('.' hoặc chữ cái): khớp 1-1 với s[i-1]
+                    if (pc == s.charAt(i - 1) || pc == '.') {
+                        dp[i][j] = dp[i - 1][j - 1];
+                    }
+                }
+            }
+        }
+        return dp[m][n];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aab", p = "c*a*b" (m=3, n=5):</p>
+  <ul>
+    <li>Khởi tạo: dp[0][0]=T; j=2 (c*): dp[0][2]=dp[0][0]=T; j=4 (a*): dp[0][4]=dp[0][2]=T; c, a, b ở hàng 0 lần lượt F, F, F.</li>
+    <li>i=1 (s[0]='a'): j=1 (c): c≠a → F; j=2 (c*): A→dp[1][0]=F, c≠a → F; j=3 (a): a==a → dp[0][2]=T → T; j=4 (a*): A→dp[1][2]=F, a==a → dp[0][4]=T → T; j=5 (b): b≠a → F. → hàng 1: [F, F, F, T, T, F]</li>
+    <li>i=2 (s[1]='a'): j=1 (c): c≠a → F; j=2 (c*): A→dp[2][0]=F, c≠a → F; j=3 (a): a==a → dp[1][2]=F → F; j=4 (a*): A→dp[2][2]=F, a==a → dp[1][4]=T → T; j=5 (b): b≠a → F. → hàng 2: [F, F, F, F, T, F]</li>
+    <li>i=3 (s[2]='b'): j=1 (c): c≠b → F; j=2 (c*): A→dp[3][0]=F, c≠b → F; j=3 (a): a≠b → F; j=4 (a*): A→dp[3][2]=F, a≠b → F; j=5 (b): b==b → dp[2][4]=T → T. → hàng 3: [F, F, F, F, F, T]</li>
+    <li>Kết quả dp[3][5] = T → true ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> s rỗng + p = "a*b*" → dp[0][4]=dp[0][2]=dp[0][0]=T (hàng 0 xử lý đúng); s = "a", p = "" → dp[1][0]=F (mảng dp[1][0] giữ giá trị false mặc định, không được gán) → false; p có '.' lặp (vd "a.*b") → '.' khớp mọi ký tự nên nhánh B luôn kích hoạt khi s[i-1] tồn tại; |s|=|p|=20 worst → dp 21×21, trivial.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Bảng DP dưới đây minh họa quá trình điền cho s = "aab", p = "c*a*b". Hàng = tiền tố của s ("" → "a" → "aa" → "aab"), cột = tiền tố của p ("" → "c" → "c*" → "c*a" → "c*a*" → "c*a*b"). Ô xanh = true, ô xám = false. Kết quả là ô góc dưới phải.</p>
+  <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bảng DP 2D cho s=aab, p=c*a*b">
+    <!-- header row -->
+    <rect x="80" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="125" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">""</text>
+    <rect x="170" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="215" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">c</text>
+    <rect x="260" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="305" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">c*</text>
+    <rect x="350" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="395" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">a</text>
+    <rect x="440" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="485" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">a*</text>
+    <rect x="530" y="20" width="90" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="575" y="45" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">b</text>
+
+    <!-- row label "" -->
+    <rect x="10" y="60" width="70" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="45" y="85" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">""</text>
+    <!-- dp[0]: T F T F T F -->
+    <rect x="80" y="60" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="125" y="85" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="170" y="60" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="215" y="85" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="260" y="60" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="305" y="85" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="350" y="60" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="395" y="85" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="440" y="60" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="485" y="85" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="530" y="60" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="575" y="85" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+
+    <!-- row label a -->
+    <rect x="10" y="100" width="70" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="45" y="125" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">a</text>
+    <!-- dp[1]: F F F T T F -->
+    <rect x="80" y="100" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="125" y="125" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="170" y="100" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="215" y="125" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="260" y="100" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="305" y="125" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="350" y="100" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="395" y="125" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="440" y="100" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="485" y="125" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="530" y="100" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="575" y="125" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+
+    <!-- row label aa -->
+    <rect x="10" y="140" width="70" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="45" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">aa</text>
+    <!-- dp[2]: F F F F T F -->
+    <rect x="80" y="140" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="125" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="170" y="140" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="215" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="260" y="140" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="305" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="350" y="140" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="395" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="440" y="140" width="90" height="40" fill="#38a169" stroke="#4a5568"/>
+    <text x="485" y="165" fill="#fff" font-size="14" text-anchor="middle" font-family="monospace">T</text>
+    <rect x="530" y="140" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="575" y="165" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+
+    <!-- row label aab -->
+    <rect x="10" y="180" width="70" height="40" fill="#2d3748" stroke="#4a5568"/>
+    <text x="45" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">aab</text>
+    <!-- dp[3]: F F F F F T -->
+    <rect x="80" y="180" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="125" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="170" y="180" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="215" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="260" y="180" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="305" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="350" y="180" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="395" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="440" y="180" width="90" height="40" fill="#4a5568" stroke="#4a5568"/>
+    <text x="485" y="205" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace">F</text>
+    <rect x="530" y="180" width="90" height="40" fill="#38a169" stroke="#22543d" stroke-width="3"/>
+    <text x="575" y="205" fill="#fff" font-size="16" text-anchor="middle" font-family="monospace" font-weight="bold">T</text>
+
+    <!-- caption -->
+    <text x="340" y="245" fill="#a0aec0" font-size="13" text-anchor="middle" font-family="sans-serif">dp[3][5] = T → "aab" khớp "c*a*b" (c* ăn 0, a* ăn "aa", b khớp "b")</text>
+  </svg>
+  <p><strong>Cách đọc từng ô quan trọng:</strong></p>
+  <ul>
+    <li><strong>dp[0][2] = T</strong> (hàng "" cột "c*"): chuỗi rỗng khớp c* vì c* ăn 0 lần — đây là lý do phải khởi tạo hàng 0 bằng dp[0][j] = dp[0][j-2].</li>
+    <li><strong>dp[1][3] = T</strong> (hàng "a" cột "c*a"): c* đã ăn 0 (dp[0][2]=T), rồi 'a' khớp s[0]='a' → dp[1][3] = dp[0][2] = T.</li>
+    <li><strong>dp[3][5] = T</strong>: 'b' khớp s[2]='b', và tiền tố "aa" đã khớp "c*a*" (dp[2][4]=T) → dp[3][5] = dp[2][4] = T.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (brute):</strong> O(2^(m+n)) — mỗi '*' có thể tạo 2 nhánh, số lời gọi đệ quy exponential trong worst case (nhiều '*' và nhiều ký tự khớp).</li>
+    <li><strong>Time (optimized):</strong> O(m·n) — hai vòng lặp lồng nhau, mỗi ô dp[i][j] tính O(1) (vài so sánh ký tự + OR). Số ô bảng đúng bằng số cặp tiền tố (i, j) — mỗi cặp được chốt đúng một lần, không tính lại.</li>
+    <li><strong>Space (brute):</strong> O(m+n) — độ sâu stack đệ quy tối đa = m + n (mỗi bước tiến ít nhất 1 trong 2 con trỏ).</li>
+    <li><strong>Space (optimized):</strong> O(m·n) auxiliary cho bảng dp — có thể tối ưu xuống O(n) bằng cách chỉ giữ 2 hàng (hoặc 1 hàng với cẩn thận), nhưng giữ 2-D cho rõ ràng.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(m·n) — không phụ thuộc dữ liệu input (mỗi ô luôn được xét đúng 1 lần).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy 2 nhánh)</th><th>Optimized (2-D DP bottom-up)</th></tr>
+    <tr><td>Time</td><td>O(2^(m+n))</td><td>O(m·n)</td></tr>
+    <tr><td>Space</td><td>O(m+n) stack</td><td>O(m·n) bảng dp</td></tr>
+    <tr><td>Số trạng thái</td><td>exponential (tính lại)</td><td>(m+1)(n+1), mỗi ô 1 lần</td></tr>
+    <tr><td>Khó hiểu</td><td>thấp (trực tiếp)</td><td>trung bình (cần invariant)</td></tr>
+    <tr><td>Chạy được với |s|=|p|=20</td><td>có thể TLE</td><td>nhẹ, 21×21 ô</td></tr>
+  </table>
+  <p><strong>Vì sao O(m·n) là đích đến:</strong> mỗi vị trí i của s có thể ghép với mỗi vị trí j của p — đó chính là (m+1)·(n+1) ô bảng DP. DP chốt mỗi ô đúng một lần, không tính lại nên đạt đúng độ phức tạp này; đây cũng chính là độ phức tạp mà mọi lời giải chuẩn cho bài này đều chạm tới.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (đi kèm Induction trên i+j) — phù hợp vì ta điền bảng theo thứ tự duyệt cố định và mỗi ô phụ thuộc các ô đã điền.</p>
+  <p><strong>Định nghĩa:</strong> dp[i][j] = true ⇔ tiền tố s[0..i-1] khớp tiền tố p[0..j-1] theo ngữ nghĩa regex (trong đó '*' luôn đi sau ký tự hợp lệ).</p>
+  <p><strong>Loop Invariant:</strong> trước khi xử lý ô (i, j) (duyệt i tăng dần, j tăng dần), mọi ô (i', j') với i' &lt; i, hoặc i' == i và j' &lt; j, đã được điền đúng theo định nghĩa dp[i'][j'].</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp i=1, j=1: hàng i=0 đã được khởi tạo đúng — dp[0][0]=true ("" khớp ""); dp[0][j] cho j≥2 khi p[j-1]=='*' được gán dp[0][j-2] (chuỗi rỗng khớp "x*" đúng khi khớp được phần pattern đứng trước cặp "x*", tức tiền tố kết thúc tại j-2); các ô khác trên hàng 0 giữ false — trong đó p[j-1] là ký tự thường hoặc '.' đều cho false đúng vì chuỗi rỗng không thể khớp một ký tự bắt buộc phải có. Các ô j=1 trên hàng 0 (p[0] là chữ cái hoặc '.') giữ false đúng. Invariant đúng cho mọi ô "đã điền" trước (1,1).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại ô (i, j). Có 2 trường hợp:
+      <ul>
+        <li>p[j-1] là ký tự thường hoặc '.': dp[i][j] = match(s[i-1], p[j-1]) AND dp[i-1][j-1]. Ô (i-1, j-1) đã điền (i-1 &lt; i) → đọc được giá trị đúng theo invariant. match(s[i-1], p[j-1]) đúng theo định nghĩa ('.' khớp mọi ký tự). Vậy dp[i][j] đúng.</li>
+        <li>p[j-1] == '*': nhánh A dp[i][j-2] — ô (i, j-2) đã điền (j-2 &lt; j, cùng hàng). Nhánh B: match(s[i-1], p[j-2]) AND dp[i-1][j] — ô (i-1, j) đã điền (i-1 &lt; i). Cả hai nhánh đều dịch đúng ngữ nghĩa '*' (0 lần OR ≥1 lần với ký tự trước khớp) và đọc được giá trị đúng → dp[i][j] đúng.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau khi duyệt hết i=1..m, j=1..n, ô (m, n) đã được điền đúng = "s khớp p hoàn toàn". Trả dp[m][n] là đúng. □</li>
+  </ul>
+  <p><strong>Chứng minh bổ sung cho khởi tạo hàng 0 (Induction):</strong> dp[0][j] đúng ∀j. Cơ sở: dp[0][0]=true đúng. Giả sử dp[0][0..j-1] đúng. Nếu p[j-1] là ký tự thường hoặc '.' → dp[0][j]=false đúng (chuỗi rỗng không khớp một ký tự bắt buộc phải có). Nếu p[j-1]=='*' → dp[0][j]=dp[0][j-2], theo giả định induction dp[0][j-2] đúng → dp[0][j] đúng. Q.E.D.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Hiểu sai ngữ nghĩa '*':</strong> nhiều người tưởng '*' khớp chuỗi tùy ý như wildcard (như LeetCode #44). Thực ra '*' chỉ lặp lại <em>đúng ký tự đứng ngay trước nó</em>, zero hoặc nhiều lần. Sai này dẫn đến transition sai hoàn toàn.</li>
+    <li><strong>Quên khởi tạo hàng i=0:</strong> dp[0][j] cho pattern "a*b*" phải được gán dp[0][j] = dp[0][j-2] khi p[j-1]=='*', nếu không thì s rỗng + p="a*" sẽ trả false sai (phải true).</li>
+    <li><strong>Off-by-one chỉ số dp:</strong> dp[i][j] tương ứng s[0..i-1], p[0..j-1] — khi kiểm tra khớp phải so s[i-1] với p[j-1] (hoặc p[j-2] khi ở nhánh '*'), KHÔNG phải s[i] với p[j]. Dùng sai → ArrayIndexOutOfBounds hoặc kết quả sai.</li>
+    <li><strong>Chỉ xử lý một nhánh của '*':</strong> quên nhánh A (ăn 0 lần) hoặc quên nhánh B (ăn ≥1 lần) → sai trên nhiều test case. Ví dụ "aab" với "c*a*b": nếu chỉ có nhánh B (không cho c* ăn 0) sẽ trả false sai.</li>
+    <li><strong>Sai thứ tự duyệt dp:</strong> điền j giảm dần thay vì tăng dần, hoặc i giảm dần → đọc phải ô chưa điền (giá trị false mặc định) → kết quả sai. Thứ tự an toàn: i tăng dần, j tăng dần (hoặc đệ quy + memo).</li>
+    <li><strong>Quên rằng '.' khớp mọi ký tự:</strong> coi '.' như ký tự thường — chỉ khớp đúng ký tự đó — thay vì khớp mọi ký tự → sai với test "ab" vs ".*".</li>
+    <li><strong>Gán dp[i][j] = dp[i-1][j-1] cho nhánh '*':</strong> nhầm lẫn '*' với ký tự thường. Nhánh '*' cần dp[i][j-2] (0 lần) OR dp[i-1][j] (≥1 lần, giữ j), KHÔNG phải dp[i-1][j-1].</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (s, p)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"aa", "a"</td><td>false</td><td>p ngắn hơn, không có '*'</td></tr>
+    <tr><td>Normal</td><td>"aa", "a*"</td><td>true</td><td>'*' lặp 'a' 2 lần</td></tr>
+    <tr><td>Normal</td><td>"ab", ".*"</td><td>true</td><td>'. '*' khớp mọi thứ</td></tr>
+    <tr><td>Empty s</td><td>"", "a*"</td><td>true</td><td>'*' ăn 0 lần</td></tr>
+    <tr><td>Empty both</td><td>"", ""</td><td>true</td><td>cả hai rỗng</td></tr>
+    <tr><td>Single element</td><td>"a", "a"</td><td>true</td><td>khớp 1-1</td></tr>
+    <tr><td>Single mismatch</td><td>"a", "b"</td><td>false</td><td>không khớp</td></tr>
+    <tr><td>Single dot</td><td>"a", "."</td><td>true</td><td>'.' khớp 1 ký tự</td></tr>
+    <tr><td>Star zero</td><td>"aab", "c*a*b"</td><td>true</td><td>c* ăn 0, a* ăn "aa", b khớp "b"</td></tr>
+    <tr><td>Tricky classic</td><td>"mississippi", "mis*is*p*."</td><td>false</td><td>test case kinh điển của LeetCode</td></tr>
+    <tr><td>Complex false</td><td>"aaba", "ab*a*c*a"</td><td>false</td><td>nhiều '*', không có đường khớp</td></tr>
+    <tr><td>Boundary max</td><td>|s|=20, |p|=20</td><td>tùy</td><td>kiểm tra không TLE, dp 21×21</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // normal
+        check(s.isMatch("aa", "a"), false, "normal-false");
+        check(s.isMatch("aa", "a*"), true, "star-consume");
+        check(s.isMatch("ab", ".*"), true, "dot-star");
+        // empty
+        check(s.isMatch("", ""), true, "empty-empty");
+        check(s.isMatch("", "a*"), true, "empty-a-star");
+        check(s.isMatch("", ".*"), true, "empty-dot-star");
+        check(s.isMatch("a", ""), false, "s-nonempty-p-empty");
+        // single element
+        check(s.isMatch("a", "a"), true, "single-match");
+        check(s.isMatch("a", "b"), false, "single-mismatch");
+        check(s.isMatch("a", "."), true, "single-dot");
+        // tricky / classic
+        check(s.isMatch("mississippi", "mis*is*p*."), false, "classic-false");
+        check(s.isMatch("aab", "c*a*b"), true, "star-zero");
+        check(s.isMatch("ab", ".*c"), false, "dot-star-c");
+        check(s.isMatch("aaa", "a*a"), true, "greedy-star");
+        check(s.isMatch("aaba", "ab*a*c*a"), false, "complex-false");
+        // boundary
+        check(s.isMatch("abcd", ".*"), true, "all-dot-star");
+        check(s.isMatch("ab", ".*.."), true, "dot-star-dot-dot");
+        check(s.isMatch("a", "ab*"), true, "trailing-star-b");
+        check(s.isMatch("bbbba", ".*a*a"), true, "bbbba");
+        check(s.isMatch("a", ".*..a"), false, "dot-star-too-short");
+        check(s.isMatch("ab", ".*.*"), true, "double-dot-star");
+        check(s.isMatch("abc", "a.c"), true, "dot-middle");
+        check(s.isMatch("abc", "a*d*c"), false, "star-zero-mid");
+        // large input: |s|=20, |p|=20 (toàn 'a' và 'a*')
+        StringBuilder sbS = new StringBuilder();
+        StringBuilder sbP = new StringBuilder();
+        for (int k = 0; k < 20; k++) {
+            sbS.append('a');
+            if (k % 2 == 0) sbP.append('a');
+            else sbP.append('*');
+        }
+        boolean large = s.isMatch(sbS.toString(), sbP.toString());
+        if (!large) throw new AssertionError("large input should match: " + large);
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu ta cần trả về một cách khớp cụ thể (nhận diện vị trí matched trong s) thay vì chỉ boolean?</strong> — Hướng suy luận: trong DP, khi nào có nhiều cách khớp, bạn sẽ backtrack từ dp[m][n] về dp[0][0] như thế nào để truy ra một đường đi hợp lệ?</li>
+    <li><strong>Nếu pattern có thêm ký tự '+' (một hoặc nhiều lần) và '?' (zero hoặc một lần) thì sao?</strong> — Hướng: '+' và '?' xử lý tương tự '*' nhưng với số lần lặp khác nhau; bạn sẽ thay đổi transition cho nhánh nào?</li>
+    <li><strong>Có thể tối ưu space xuống O(n) thay vì O(m·n) không?</strong> — Hướng: dp[i][j] chỉ phụ thuộc dp[i-1][*] (hàng trước) và dp[i][j-2] (cùng hàng, cột nhỏ hơn) — bạn sẽ giữ mấy hàng, và duyệt j theo chiều nào để không ghi đè sớm?</li>
+    <li><strong>So sánh với bài Wildcard Matching (LeetCode #44) — khác biệt chính về mặt DP là gì?</strong> — Hướng: '*' ở #44 khớp chuỗi tùy ý (không cần ký tự trước), còn ở #10 '*' lặp đúng 1 ký tự trước; state definition có giống không, transition khác ở đâu?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ngữ nghĩa của '.' và '*' trong Regular Expression Matching (LeetCode #10)?</div>
+    <div class="fc-back">'.' khớp đúng một ký tự bất kỳ. '*' khớp zero hoặc nhiều lần KÝ TỰ ĐỨNG NGAY TRƯỚC NÓ (không phải chuỗi tùy ý như wildcard).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa trạng thái dp[i][j] trong bài này?</div>
+    <div class="fc-back">dp[i][j] = true ⇔ tiền tố s[0..i-1] khớp tiền tố p[0..j-1]. Kích thước bảng (m+1)×(n+1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi p[j-1] == '*', transition của dp[i][j] là gì?</div>
+    <div class="fc-back">dp[i][j] = dp[i][j-2] OR (match(s[i-1], p[j-2]) AND dp[i-1][j]). Nhánh A: '*' ăn 0 lần (bỏ cặp). Nhánh B: '*' ăn ≥1 lần (s[i-1] khớp p[j-2], giữ j).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải khởi tạo riêng hàng i=0 (s rỗng)?</div>
+    <div class="fc-back">Chuỗi rỗng có thể khớp pattern dạng "a*b*c*" nhờ '*' ăn 0 lần. Init: dp[0][0]=true, dp[0][j]=dp[0][j-2] khi p[j-1]=='*'. Nếu quên → sai với test ("", "a*") = true.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized 2-D DP solution?</div>
+    <div class="fc-back">Time O(m·n), Space O(m·n) auxiliary (có thể tối ưu O(n) bằng 1 hàng). Brute đệ quy là O(2^(m+n)) time.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với s = "aa", p = "a*", kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">false — p chỉ khớp 1 'a'</button>
+    <button type="button" class="quiz-option" data-opt="B">true — '*' lặp 'a' 2 lần khớp "aa"</button>
+    <button type="button" class="quiz-option" data-opt="C">true — nhưng vì '.' ở đâu đó</button>
+    <button type="button" class="quiz-option" data-opt="D">false — '*' không thể lặp 2 lần</button>
+    <div class="quiz-explain">'a*' có nghĩa 'a' lặp 0 hoặc nhiều lần. Với s="aa", 'a*' ăn đúng 2 ký tự 'a' → khớp hoàn toàn → true. A sai vì quên '*' cho phép lặp nhiều; D sai vì '*' hoàn toàn có thể lặp 2 lần; C sai vì không có '.' trong p.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Với s = "", p = "a*b*", kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — cả hai '*' đều ăn 0 lần</button>
+    <button type="button" class="quiz-option" data-opt="B">false — s rỗng không thể khớp p khác rỗng</button>
+    <button type="button" class="quiz-option" data-opt="C">true — vì 'a' khớp ký tự rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">false — '*' bắt buộc ăn ít nhất 1</button>
+    <div class="quiz-explain">'*' khớp zero hoặc nhiều lần. S rỗng khớp "a*b*" bằng cách cả a* và b* đều ăn 0 lần → true. Đây chính là lý do phải khởi tạo hàng dp[0][j] = dp[0][j-2]. B sai vì p có thể khớp s rỗng; C sai vì 'a' không "khớp ký tự rỗng"; D sai vì '*' cho phép 0 lần.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Kích thước bảng dp trong optimized solution (m = |s|, n = |p|) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">m × n</button>
+    <button type="button" class="quiz-option" data-opt="B">m × (n+1)</button>
+    <button type="button" class="quiz-option" data-opt="C">(m+1) × (n+1)</button>
+    <button type="button" class="quiz-option" data-opt="D">(m+1) × n</button>
+    <div class="quiz-explain">dp[i][j] với i ∈ [0, m], j ∈ [0, n] — cần 1 thêm ô cho tiền tố rỗng (chuỗi rỗng / pattern rỗng) ở cả hai chiều → (m+1)×(n+1). A, B, D đều thiếu 1 hàng hoặc 1 cột.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Khi p[j-1] == '*', transition nào ĐÚNG cho dp[i][j]?</p>
+    <button type="button" class="quiz-option" data-opt="A">dp[i][j] = dp[i-1][j-1]</button>
+    <button type="button" class="quiz-option" data-opt="B">dp[i][j] = dp[i-1][j-1] OR dp[i][j-1]</button>
+    <button type="button" class="quiz-option" data-opt="C">dp[i][j] = dp[i-1][j] OR dp[i][j-1]</button>
+    <button type="button" class="quiz-option" data-opt="D">dp[i][j] = dp[i][j-2] OR (match(s[i-1], p[j-2]) AND dp[i-1][j])</button>
+    <div class="quiz-explain">Đúng là D: '*' ăn 0 lần → dp[i][j-2] (bỏ cặp p[j-2]+'*'); '*' ăn ≥1 lần → s[i-1] phải khớp p[j-2] VÀ dp[i-1][j] (vẫn đứng ở '*', đã tiêu thụ 1 ký tự s). A là transition cho ký tự thường. B, C đều sai — không có nhánh dp[i][j-2] và sai ô phụ thuộc.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity của optimized 2-D DP solution là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(2^(m+n))</button>
+    <button type="button" class="quiz-option" data-opt="B">O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(m + n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m² + n²)</button>
+    <div class="quiz-explain">Hai vòng lặp lồng nhau duyệt (m+1)(n+1) ô, mỗi ô O(1) → O(m·n). A là brute đệ quy. C là linear nhưng không đủ để xét mọi cặp (i,j). D là công thức sai không liên quan.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

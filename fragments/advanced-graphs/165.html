@@ -1,0 +1,520 @@
+<article class="lesson" id="lesson-165"
+  data-global-index="165"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="2"
+  data-difficulty="Medium"
+  data-leetcode="743"
+  data-pattern="Dijkstra / Heap"
+  data-estimated-min="45"
+  data-prerequisites="Graph representation (adjacency list); Heap / Priority Queue; Loop; Array"
+  data-skills="Dijkstra shortest path; Min-heap relaxation; Graph modeling">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dijkstra / Heap</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">165. Network Delay Time</h2>
+  <p class="lesson-summary">Mạng nút có hướng có trọng số, tín hiệu xuất phát từ k lan theo cạnh mất đúng trọng số thời gian — tính thời gian tối đa để mọi nút nhận được tín hiệu, hoặc -1 nếu có nút không thể nhận.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Network Delay Time</td></tr>
+    <tr><td>LeetCode</td><td>#743</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dijkstra / Heap (single-source shortest path)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/network-delay-time/">leetcode.com/problems/network-delay-time</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph representation (adjacency list); Heap / Priority Queue; Loop; Array</td></tr>
+    <tr><td>Skills learned</td><td>Dijkstra shortest path; Min-heap relaxation; Graph modeling</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>int[][] times</code> — mỗi phần tử <code>[u, v, w]</code> là cạnh có hướng từ <code>u</code> đến <code>v</code> mất <code>w</code> đơn vị thời gian; <code>int n</code> số nút đánh số 1..n; <code>int k</code> nút xuất phát.</p>
+    <p><strong>Output:</strong> <code>int</code> — thời gian nhỏ nhất sao cho tất cả nút đều đã nhận tín hiệu, hoặc <code>-1</code> nếu có ít nhất một nút không thể nhận.</p>
+    <p><strong>Constraints:</strong> 1 ≤ n ≤ 100; 0 ≤ times.length ≤ n·(n−1)/2; 1 ≤ u, v ≤ n; u ≠ v; 1 ≤ w ≤ 100; mỗi cặp nút có tối đa một cạnh.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</td><td>2</td></tr>
+      <tr><td>unreachable</td><td>times=[[1,2,1]], n=2, k=2</td><td>-1</td></tr>
+      <tr><td>single edge</td><td>times=[[1,2,1]], n=2, k=1</td><td>1</td></tr>
+      <tr><td>single node</td><td>times=[], n=1, k=1</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài mô hình hóa một <strong>mạng truyền tín hiệu</strong>: có <code>n</code> nút (đánh số từ 1 đến <code>n</code>) và một danh sách cạnh có hướng, mỗi cạnh <code>(u, v, w)</code> nghĩa là tín hiệu đi từ <code>u</code> sang <code>v</code> mất đúng <code>w</code> đơn vị thời gian. Tín hiệu được phát từ nút nguồn <code>k</code> vào thời điểm 0, lan dọc theo đường đi bất kỳ (tín hiệu có thể đi nhiều nhánh song song). Yêu cầu: trả về <strong>thời điểm muộn nhất</strong> mà mọi nút trong mạng nhận được tín hiệu — tức là thời gian để “phủ sóng toàn mạng” — hoặc <code>-1</code> nếu có nút nào đó không thể nhận.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng cạnh <code>times</code>, số nút <code>n</code>, nguồn <code>k</code>.</li>
+    <li><strong>Output:</strong> một số nguyên: <code>max</code> trên mọi khoảng cách ngắn nhất từ <code>k</code> tới từng nút; nếu có nút không tới được thì <code>-1</code>.</li>
+    <li><strong>Constraints:</strong> n ≤ 100, trọng số w ∈ [1, 100], cạnh có hướng, mỗi cặp nút tối đa một cạnh. Số cạnh tối đa khoảng n²/2 ≈ 5000 — vừa sức thuật toán O(E log V).</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ nút nguồn — trả về 0); không có cạnh nào (n &gt; 1 → -1); chu trình trọng số (vẫn OK vì w &gt; 0); nhiều đường đi tới cùng một nút (chọn đường ngắn nhất); nút không thể reach được từ k.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải “tìm đường” đơn thuần — mà phải tìm <em>khoảng cách ngắn nhất từ một nguồn tới MỌI nút</em> rồi lấy giá trị lớn nhất trong đó, và phải xử lý được cả trường hợp đồ thị không liên thông.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2</code>.</p>
+  <ul>
+    <li>Tín hiệu xuất phát nút 2 lúc t=0.</li>
+    <li>Cạnh 2→1 (w=1): nút 1 nhận lúc t=1. Cạnh 2→3 (w=1): nút 3 nhận lúc t=1.</li>
+    <li>Từ nút 3, cạnh 3→4 (w=1): nút 4 nhận lúc t=1+1=2.</li>
+    <li>Các thời điểm nhận: nút1=1, nút2=0, nút3=1, nút4=2 → lớn nhất = <strong>2</strong>.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Tại sao mạng này được mô hình hóa bằng đồ thị có hướng có trọng số, và “thời gian truyền tín hiệu” tương ứng với đại lượng nào trên đồ thị?</strong></li>
+    <li><strong>Nếu tín hiệu xuất phát từ k, thì nút nào “nhận” trước — và việc đó liên hệ thế nào với shortest path từ k?</strong></li>
+    <li><strong>Kết quả cuối cùng là TỔNG các khoảng cách, hay GIÁ TRỊ LỚN NHẤT trong mảng khoảng cách — vì sao lại là cái thứ hai?</strong></li>
+    <li><strong>Trọng số đều &gt; 0 — điều này cho phép ta “chốt” một nút đã hoàn chỉnh ở thời điểm nào mà không cần xét lại?</strong></li>
+    <li><strong>Bạn thật sự cần shortest path tới TẤT CẢ các cặp nút (Floyd-Warshall), hay chỉ cần từ một nguồn duy nhất — ta đang lãng phí gì nếu chọn nhầm?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu “thời gian để mọi nút nhận tín hiệu” từ một nguồn duy nhất + cạnh có trọng số (thời gian) + trọng số dương → đây là bài <strong>single-source shortest path</strong> với <strong>Dijkstra</strong>. Nếu trọng số có thể âm thì đổi sang Bellman-Ford; nếu cần mọi cặp thì Floyd-Warshall. Ở đây w ≥ 1 luôn nên Dijkstra an toàn và hiệu quả nhất. Bài anh em trong topic: Cheapest Flights Within K Stops (Dijkstra có giới hạn số dừng), Path with Minimum Effort (binary search / Dijkstra biến thể).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bạn chỉ có MỘT điểm xuất phát (k), không phải mọi cặp. Hãy nghĩ: với mỗi nút, bạn cần đại lượng gì — khoảng cách ngắn nhất từ k tới nút đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách trực tiếp: lặp lại việc “thả lỏng” (relax) mọi cạnh n−1 lần (Bellman-Ford). Mỗi lần relax, nếu đi qua cạnh (u,v,w) mà dist[u]+w &lt; dist[v] thì cập nhật dist[v]. Cuối cùng lấy max dist, kiểm tra có nút nào vẫn ∞ không. Làm được rồi — nhưng bao nhiêu phép tính bị lặp lại vô ích?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với trọng số DƯƠNG: lần nào ta lấy ra khỏi hàng đợi một nút u có dist[u] đã là nhỏ nhất trong hàng đợi, thì dist[u] đã KHÔNG thể cải thiện nữa (“finalized”). Dùng min-heap để luôn lấy nút có dist nhỏ nhất trước — đó chính là Dijkstra. Mỗi cạnh được đẩy vào heap tối đa một lần khi dist[v] cải thiện.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> từ định nghĩa đề bài — khoảng cách ngắn nhất từ k tới mỗi nút — cách “bảo đảm đúng” nhất là <strong>relax lặp lại</strong> toàn bộ cạnh (Bellman-Ford). Trong đồ thị có V nút, chu trình ngắn nhất không lặp nút nào nhiều hơn V−1 lần, nên n−1 lần quét toàn bộ cạnh là đủ để mọi khoảng cách ổn định. Đây là lời giải brute-force “dễ tin” nhất: đơn giản, đúng với cả trọng số âm (không cần điều kiện w ≥ 0).</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Khởi tạo <code>dist[k] = 0</code>, mọi nút khác = ∞ (dùng <code>Integer.MAX_VALUE</code>).</li>
+    <li>Lặp n−1 lần: với mỗi cạnh <code>(u, v, w)</code>, nếu <code>dist[u]</code> đã biết và <code>dist[u] + w &lt; dist[v]</code> thì cập nhật <code>dist[v] = dist[u] + w</code>.</li>
+    <li>Sau đó quét mọi nút: nếu còn ∞ → trả về -1; ngược lại trả về max(dist).</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(times, n, k):
+  dist[1..n] = ∞; dist[k] = 0
+  repeat (n-1) times:
+    for each edge (u, v, w) in times:
+      if dist[u] ≠ ∞ and dist[u] + w &lt; dist[v]:
+        dist[v] = dist[u] + w
+  ans = 0
+  for i in 1..n:
+    if dist[i] = ∞: return -1
+    ans = max(ans, dist[i])
+  return ans</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        // dist[i] = thời gian ngắn nhất để tín hiệu tới nút i; ∞ = chưa tới được
+        int[] dist = new int[n + 1];
+        java.util.Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0; // xuất phát từ k lúc t = 0
+
+        // Bellman-Ford: n-1 lần quét toàn bộ cạnh là đủ để ổn định mọi dist
+        // (chu trình ngắn nhất không cần thăm lại nút nhiều hơn n-1 lần)
+        for (int round = 1; round &lt;= n - 1; round++) {
+            for (int[] e : times) {
+                int u = e[0], v = e[1], w = e[2];
+                // Chỉ relax khi dist[u] đã biết (không còn ∞)
+                if (dist[u] != Integer.MAX_VALUE &amp;&amp; dist[u] + w &lt; dist[v]) {
+                    dist[v] = dist[u] + w;
+                }
+            }
+        }
+
+        int ans = 0;
+        for (int i = 1; i &lt;= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) {
+                return -1; // có nút không thể nhận tín hiệu
+            }
+            ans = Math.max(ans, dist[i]);
+        }
+        return ans; // thời điểm muộn nhất = lớn nhất các khoảng cách
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</code>:</p>
+  <ul>
+    <li>Khởi tạo: dist = [∞, ∞, 0, ∞, ∞] (chỉ số 1..4, dist[2]=0).</li>
+    <li>Round 1: relax (2,1,1) → dist[1]=1; relax (2,3,1) → dist[3]=1; relax (3,4,1) → dist[4]=2. Sau round 1: [∞,1,0,1,2].</li>
+    <li>Round 2: không cạnh nào cải thiện thêm (mọi dist[u]+w ≥ dist[v]). Round 3, 4: tương tự — ổn định sớm.</li>
+    <li>Max trên {1,0,1,2} = <strong>2</strong>, không có ∞ → return 2 ✓.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O((n−1)·E) = O(n·E) — mỗi round quét E cạnh, tổng n−1 round. Với n=100, E≤5000 thì ~5·10⁵ phép so sánh — chạy được nhưng thừa.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho mảng dist (không tính input). Không dùng cấu trúc phụ nào khác.</p>
+  <p><strong>Ưu điểm:</strong> rất dễ chứng minh đúng, không cần heap, hoạt động cả với trọng số âm (trừ chu trình âm). <strong>Nhược điểm:</strong> mỗi round quét lại MỌI cạnh kể cả khi dist đã ổn định — phần lớn phép relax là vô ích; không tận dụng được w ≥ 0.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> vòng lặp n−1 lần quét toàn bộ E cạnh, nhưng sau vài round đầu hầu hết <code>dist[v]</code> đã đạt giá trị cuối cùng — các lần relax sau chỉ tốn công kiểm tra <code>dist[u]+w &lt; dist[v]</code> rồi bỏ qua. Với n=100 và E≈5000, ta làm khoảng 5·10⁵ lần kiểm tra trong khi số lần <em>thực sự cải thiện</em> dist chỉ là O(E).</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi round lại duyệt cả những cạnh xuất phát từ nút đã “chốt” (khoảng cách không thể nhỏ hơn nữa). Câu hỏi: làm sao biết nút nào đã chốt mà không cần quét lại?</p>
+  <p><strong>Chuỗi suy luận liên tục — không nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Từ brute:</strong> ta relax cạnh khi <code>dist[u]</code> đã biết và có đường tốt hơn tới <code>v</code>. Mỗi lần cải thiện <code>dist[v]</code>, giá trị đó nhỏ hơn giá trị cũ.</li>
+    <li><strong>Giả sử trọng số luôn &gt; 0 (đúng theo constraints w ≥ 1):</strong> nếu ta đã chọn ra nút <code>u</code> có <code>dist[u]</code> nhỏ nhất trong tập nút chưa chốt, thì mọi nút khác <code>x</code> có <code>dist[x] ≥ dist[u]</code>. Mọi đường đi tới <code>u</code> qua nút khác sẽ có tổng ≥ dist[u] + w &gt; dist[u] — không thể cải thiện dist[u] nữa. → <strong>dist[u] đã final.</strong></li>
+    <li><strong>Cách chọn “nhỏ nhất trước”:</strong> dùng min-heap (PriorityQueue) lưu cặp (dist, node). Lấy phần tử nhỏ nhất → đó là nút cần chốt kế tiếp. Khi chốt u, relax mọi cạnh kề của u; nếu <code>dist[v]</code> cải thiện thì push (dist[v], v) mới vào heap.</li>
+    <li><strong>Trung gian lưu ở đâu:</strong> mảng <code>dist[1..n]</code> như brute (nguồn sự thật); heap chỉ là bộ chọn thứ tự xử lý. Khi extract mà <code>time &gt; dist[u]</code> thì bỏ qua (entry cũ trong heap).</li>
+    <li><strong>Invariant:</strong> mọi nút đã extract khỏi heap (finalized) có <code>dist</code> đúng bằng shortest path thật; heap luôn chứa ít nhất một entry cho mỗi nút chưa finalized mà có dist hữu hạn.</li>
+  </ol>
+  <p><strong>Chốt:</strong> thay “n−1 vòng quét mọi cạnh” bằng “mỗi nút finalized đúng một lần, mỗi cạnh được xét khi đầu nó finalized” → Dijkstra. Kết quả cuối (max dist, kiểm tra ∞) giữ nguyên như brute — chỉ thay cách tính dist.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Dijkstra — luôn xử lý nút có khoảng cách nhỏ nhất trước (min-heap), “chốt” dist của nó, rồi thư giãn các cạnh kề. Với trọng số dương, nút được chốt không bao giờ cần xét lại.</p>
+  <p><strong>Key Observation:</strong> mạng có trọng số DƯƠNG (w ≥ 1) → Dijkstra an toàn. Kết quả = max trên mảng dist sau khi xử lý xong; nếu còn nút dist = ∞ → -1. Tín hiệu “phủ toàn mạng” vào thời điểm muộn nhất của các shortest path.</p>
+  <p><strong>Algorithm (pseudocode):</strong></p>
+  <pre class="pseudo"><code>OPTIMIZED(times, n, k):
+  build adjacency list graph[u] = [(v, w), ...]
+  dist[1..n] = ∞; dist[k] = 0
+  pq = min-heap of (dist, node); pq.push((0, k))
+  while pq not empty:
+    (time, u) = pq.pop_min()
+    if time &gt; dist[u]: continue          // entry cũ — bỏ
+    for each (v, w) in graph[u]:
+      if dist[u] + w &lt; dist[v]:
+        dist[v] = dist[u] + w
+        pq.push((dist[v], v))
+  ans = 0
+  for i in 1..n:
+    if dist[i] = ∞: return -1
+    ans = max(ans, dist[i])
+  return ans</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        // adjacency list: graph[u] danh sách (đích v, trọng số w)
+        List&lt;int[]&gt;[] graph = new ArrayList[n + 1];
+        for (int i = 1; i &lt;= n; i++) {
+            graph[i] = new ArrayList&lt;&gt;();
+        }
+        for (int[] e : times) {
+            graph[e[0]].add(new int[]{e[1], e[2]});
+        }
+
+        // dist[i] = shortest time từ k tới i; ∞ = chưa tới được
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+
+        // Min-heap theo thời gian: luôn lấy nút có dist nhỏ nhất trước
+        // phần tử = {thời gian tới node, node}
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; a[0] - b[0]);
+        pq.offer(new int[]{0, k});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int time = cur[0];
+            int u = cur[1];
+            // Entry cũ (dist đã nhỏ hơn) — nút này đã chốt, bỏ qua
+            if (time &gt; dist[u]) {
+                continue;
+            }
+            // Chốt u: thư giãn mọi cạnh kề — mỗi cạnh xét khi đầu nó finalized
+            for (int[] nb : graph[u]) {
+                int v = nb[0];
+                int w = nb[1];
+                if (dist[u] + w &lt; dist[v]) {
+                    dist[v] = dist[u] + w;
+                    pq.offer(new int[]{dist[v], v});
+                }
+            }
+        }
+
+        // Thời gian phủ toàn mạng = max các khoảng cách; còn ∞ → -1
+        int ans = 0;
+        for (int i = 1; i &lt;= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) {
+                return -1;
+            }
+            ans = Math.max(ans, dist[i]);
+        }
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</code>:</p>
+  <ul>
+    <li>graph: 2→[(1,1),(3,1)], 3→[(4,1)], 1→[], 4→[]. dist=[∞,∞,0,∞,∞]. pq={(0,2)}.</li>
+    <li>Pop (0,2): chốt dist[2]=0. Relax: dist[1]=1, push (1,1); dist[3]=1, push (1,3). pq={(1,1),(1,3)}.</li>
+    <li>Pop (1,1): chốt dist[1]=1. Node 1 không có cạnh kề.</li>
+    <li>Pop (1,3): chốt dist[3]=1. Relax 3→4: dist[4]=2, push (2,4).</li>
+    <li>Pop (2,4): chốt dist[4]=2, không có cạnh kề.</li>
+    <li>Heap rỗng. dist = [∞,1,0,1,2] → max = <strong>2</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>n = 1, times = []:</strong> dist[1]=0, max=0 — tín hiệu “tới” chính nó ngay lúc 0.</li>
+    <li><strong>Không có đường tới một số nút:</strong> dist vẫn ∞ → return -1 (ví dụ times=[[1,2,1]], n=2, k=2).</li>
+    <li><strong>Nhiều đường tới cùng nút:</strong> chỉ lần relax ngắn nhất được push; các entry cũ bị bỏ khi extract (kiểm tra <code>time &gt; dist[u]</code>).</li>
+    <li><strong>Chu trình (2→3→2):</strong> w &gt; 0 nên không cải thiện vô hạn — Dijkstra vẫn ổn định.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Dưới đây là đồ thị của ví dụ, kèm bảng trạng thái <code>dist</code> sau từng lần pop khỏi min-heap — điểm mấu chốt là nút nào được “chốt” trước theo thứ tự khoảng cách tăng dần.</p>
+  <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị network delay time với nguồn node 2">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <!-- edges -->
+    <line x1="120" y1="60" x2="40" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="65" y="100" font-size="12" fill="#64748b">w=1</text>
+    <line x1="150" y1="60" x2="280" y2="60" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="205" y="50" font-size="12" fill="#64748b">w=1</text>
+    <line x1="310" y1="80" x2="310" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="318" y="120" font-size="12" fill="#64748b">w=1</text>
+    <!-- nodes -->
+    <circle cx="135" cy="60" r="26" fill="#2563eb"/>
+    <text x="135" y="66" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">2</text>
+    <text x="135" y="28" text-anchor="middle" fill="#93c5fd" font-size="12">k (nguồn)</text>
+    <circle cx="40" cy="165" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <text x="40" y="171" text-anchor="middle" fill="#e2e8f0" font-size="15">1</text>
+    <text x="40" y="205" text-anchor="middle" fill="#94a3b8" font-size="11">d=1</text>
+    <circle cx="300" cy="60" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <text x="300" y="66" text-anchor="middle" fill="#e2e8f0" font-size="15">3</text>
+    <text x="300" y="28" text-anchor="middle" fill="#94a3b8" font-size="11">d=1</text>
+    <circle cx="300" cy="175" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+    <text x="300" y="181" text-anchor="middle" fill="#e2e8f0" font-size="15">4</text>
+    <text x="300" y="215" text-anchor="middle" fill="#fbbf24" font-size="11">d=2 (max)</text>
+    <text x="430" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">d=0</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước pop</th><th>Nút chốt</th><th>dist[1]</th><th>dist[2]</th><th>dist[3]</th><th>dist[4]</th><th>Heap còn lại</th></tr>
+    <tr><td>0</td><td>— (khởi tạo)</td><td>∞</td><td>0</td><td>∞</td><td>∞</td><td>(0,2)</td></tr>
+    <tr><td>1</td><td>2 (d=0)</td><td>1</td><td>0</td><td>1</td><td>∞</td><td>(1,1), (1,3)</td></tr>
+    <tr><td>2</td><td>1 (d=1)</td><td>1</td><td>0</td><td>1</td><td>∞</td><td>(1,3)</td></tr>
+    <tr><td>3</td><td>3 (d=1)</td><td>1</td><td>0</td><td>1</td><td>2</td><td>(2,4)</td></tr>
+    <tr><td>4</td><td>4 (d=2)</td><td>1</td><td>0</td><td>1</td><td>2</td><td>∅</td></tr>
+  </table>
+  <p>Sau khi heap rỗng: max(1,0,1,2) = <strong>2</strong> — đó là “network delay time”. Lưu ý thứ tự chốt 2 → 1/3 → 4 đúng theo thứ tự khoảng cách tăng dần — chính là tinh thần Dijkstra.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized — Dijkstra + binary heap):</strong> mỗi cạnh có thể đẩy vào heap tối đa một lần khi dist[v] cải thiện (mỗi nút push nhiều nhất bằng số cạnh vào nó, tổng O(E)); mỗi push/pop là O(log V). Vậy tổng O(E log V). Với n ≤ 100, E ≤ ~5000: ~5000·log(100) ≈ 3·10⁣⁴ thao tác heap — nhanh hơn rõ rệt so với O(n·E) của brute.</li>
+    <li><strong>Time (brute — Bellman-Ford):</strong> O((n−1)·E) = O(n·E) vì mỗi trong n−1 round duyệt toàn bộ E cạnh, mỗi bước O(1).</li>
+    <li><strong>Space (cả hai):</strong> O(n) cho mảng dist; optimized thêm adjacency list O(n + E) và heap O(E) trong trường hợp xấu (mỗi lần cải thiện một push) → tổng O(n + E). Không gian phụ thực sự dùng để tra cứu: O(n + E).</li>
+    <li><strong>Best / Average / Worst:</strong> Dijkstra luôn O(E log V) bất kể dữ liệu đầu vào (không có case nào tốt hơn về mặt asymptotic); brute luôn O(n·E).</li>
+    <li><strong>Vì sao không thể tốt hơn O(E log V) đơn giản:</strong> phải đọc toàn bộ danh sách cạnh Ω(E); với binary heap, mỗi nút có thể cần log V để điều chỉnh thứ tự — đây là cost chuẩn của Dijkstra.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (Bellman-Ford n−1 vòng)</th><th>Optimized (Dijkstra + min-heap)</th></tr>
+    <tr><td>Time</td><td>O(n·E)</td><td>O(E log n)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n + E)</td></tr>
+    <tr><td>Số lần xét cạnh</td><td>(n−1)·E — lặp lại vô ích</td><td>O(E) — mỗi nút chốt 1 lần</td></tr>
+    <tr><td>Yêu cầu trọng số</td><td>cho phép âm (không có chu trình âm)</td><td>bắt buộc w ≥ 0</td></tr>
+    <tr><td>Kiểu đồ thị phù hợp</td><td>mọi đồ thị có hướng</td><td>đồ thị trọng số không âm</td></tr>
+    <tr><td>Với n=100, E=5000 (ước tính)</td><td>~5·10⁵ phép kiểm tra</td><td>~5·10³·log₂100 ≈ 3·10⁴</td></tr>
+  </table>
+  <p>Kết luận: constraints của bài (w ≥ 1) chính là “tín hiệu” để chuyển từ O(n·E) xuống O(E log n) — pattern nhận diện quan trọng khi phỏng vấn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant</strong> áp dụng cho Dijkstra (phù hợp vì ta có vòng lặp extract–relax và cần chứng minh dist cuối cùng bằng shortest path thật). Định nghĩa: <code>δ(i)</code> = độ dài shortest path thật từ k tới nút i (nếu không tới được thì ∞).</p>
+  <ul>
+    <li><strong>Invariant I:</strong> tại mọi thời điểm, (1) mọi nút đã extract (finalized) có <code>dist[u] = δ(u)</code>; (2) với mọi nút chưa finalized, <code>dist[v]</code> ≤ độ dài đường đi ngắn nhất trong tập nút finalized∪ {v} (tức dist là cận dưới của δ, và luôn đạt được bởi một đường đi hợp lệ qua nút finalized).</li>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, tập finalized rỗng; <code>dist[k]=0=δ(k)</code>, mọi nút khác ∞ = độ dài đường đi qua tập rỗng (chỉ có thể bắt đầu tại k). I đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng, ta extract nút u có <code>dist[u]</code> nhỏ nhất trong heap.
+      <ul>
+        <li>Chứng minh <code>dist[u] = δ(u)</code>: nếu δ(u) &lt; dist[u], thì tồn tại shortest path k→…→u; nút đầu tiên trên đường đó chưa finalized (vì nếu mọi nút trên đường đã finalized thì invariant (1) đã suy ra dist[u]=δ(u)). Nút chưa finalized đó (gọi là x) có dist[x] ≤ độ dài đoạn từ k tới x ≤ δ(u) &lt; dist[u] (bất đẳng thức cuối theo giả thiết), mâu thuẫn với việc u có dist nhỏ nhất trong heap. Vậy dist[u]=δ(u).</li>
+        <li>Sau khi chốt u, relax mọi cạnh kề: <code>dist[v] = min(dist[v], dist[u]+w)</code> — đây chính là cập nhật Bellman-Ford đúng với u đã final. Các entry cũ trong heap bị bỏ khi extract (kiểm tra time &gt; dist[u]). I giữ.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> vòng lặp kết thúc khi heap rỗng → mọi nút hữu hạn đã finalized với dist=δ, mọi nút không tới được vẫn ∞. Code trả -1 nếu có ∞, ngược lại max_i δ(i) — đúng yêu cầu “thời gian để mọi nút nhận tín hiệu”. □</li>
+  </ul>
+  <p><strong>Vì sao kết quả là MAX chứ không phải SUM:</strong> tín hiệu lan song song trên nhiều nhánh cùng lúc; nút nhận muộn nhất quyết định thời điểm toàn mạng “phủ sóng”. Shortest path tới nút chậm nhất = thời gian đó.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Trả về SUM(dist) thay vì MAX(dist):</strong> đề bài hỏi thời gian để MỌI nút nhận — tín hiệu đi song song, không cộng dồn thời gian các nhánh. Phải lấy giá trị lớn nhất trong mảng khoảng cách.</li>
+    <li><strong>Quên kiểm tra nút không reach được:</strong> sau Dijkstra, còn nút nào dist=∞ thì phải return -1. Nếu chỉ lấy max mà bỏ qua ∞ (ví dụ Integer.MAX_VALUE tràn khi +w) sẽ ra kết quả sai hoặc tràn số. Phải kiểm tra ∞ TRƯỚC khi max, hoặc dùng long/kiểm tra cẩn thận.</li>
+    <li><strong>Relax khi dist[u] vẫn là ∞ (brute):</strong> nếu không check <code>dist[u] != MAX_VALUE</code> thì <code>MAX_VALUE + w</code> tràn int (âm) và ghi dist[v] giá trị rác. Luôn kiểm tra dist[u] hữu hạn trước khi cộng.</li>
+    <li><strong>Dùng Dijkstra với trọng số âm mà không nhận ra:</strong> ở bài này w ≥ 1 nên an toàn, nhưng nếu interview đổi đề cho phép w âm thì Dijkstra sai — cần Bellman-Ford. Hiểu điều kiện áp dụng quan trọng hơn học thuộc lòng code.</li>
+    <li><strong>Không bỏ entry cũ trong heap:</strong> khi dist[v] cải thiện nhiều lần, heap có nhiều entry cho cùng nút. Nếu extract mà không check <code>time &gt; dist[u]</code> rồi continue, ta sẽ “chốt” bằng giá trị cũ sai và relax với dist đã lỗi thời.</li>
+    <li><strong>Sai indexing nút (0-based vs 1-based):</strong> nút đánh số 1..n, mảng size n+1. Dùng <code>new int[n]</code> và truy cập dist[k] với k=n sẽ ArrayIndexOutOfBounds, hoặc sai lệch mọi chỉ số.</li>
+    <li><strong>Quên xây adjacency list, duyệt times mỗi lần extract:</strong> vẫn đúng nhưng O(E) mỗi pop → hỏng complexity; nên build graph một lần ở đầu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2</td><td>2</td><td>đề bài — max dist = dist[4]=2</td></tr>
+    <tr><td>Unreachable</td><td>times=[[1,2,1]], n=2, k=2</td><td>-1</td><td>nút 1 không nhận được tín hiệu từ 2</td></tr>
+    <tr><td>Single edge</td><td>times=[[1,2,1]], n=2, k=1</td><td>1</td><td>phủ 2 nút, nút 2 nhận lúc t=1</td></tr>
+    <tr><td>Single node</td><td>times=[], n=1, k=1</td><td>0</td><td>chỉ nguồn — tín hiệu có mặt ngay t=0</td></tr>
+    <tr><td>No edges, n&gt;1</td><td>times=[], n=3, k=1</td><td>-1</td><td>nút 2,3 không tới được</td></tr>
+    <tr><td>Duplicates / multi-path</td><td>times=[[1,2,1],[1,3,4],[2,3,1]], n=3, k=1</td><td>2</td><td>đường 1→2→3 (w=1+1=2) ngắn hơn 1→3 (w=4); max(0,1,2)=2</td></tr>
+    <tr><td>Boundary max weight</td><td>times=[[1,2,100]], n=2, k=1</td><td>100</td><td>w=100 theo constraints</td></tr>
+    <tr><td>Large input</td><td>n=100, chuỗi/cấu hình đầy đủ ~5000 cạnh</td><td>đúng max dist, không timeout</td><td>kiểm O(E log n) thực tế</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — network delay time = 2
+        check(s.networkDelayTime(
+            new int[][]{{2,1,1},{2,3,1},{3,4,1}}, 4, 2), 2, "example1");
+
+        // Unreachable node → -1
+        check(s.networkDelayTime(
+            new int[][]{{1,2,1}}, 2, 2), -1, "unreachable");
+
+        // Single edge
+        check(s.networkDelayTime(
+            new int[][]{{1,2,1}}, 2, 1), 1, "single-edge");
+
+        // Single node, no edges → 0
+        check(s.networkDelayTime(
+            new int[][]{}, 1, 1), 0, "single-node");
+
+        // No edges but n &gt; 1 → -1
+        check(s.networkDelayTime(
+            new int[][]{}, 3, 1), -1, "no-edges");
+
+        // Multi-path: 1→2 (1), 2→3 (1) beats 1→3 (4); max = max(0,1,2) = 2
+        check(s.networkDelayTime(
+            new int[][]{{1,2,1},{1,3,4},{2,3,1}}, 3, 1), 2, "multi-path");
+
+        // Max weight boundary
+        check(s.networkDelayTime(
+            new int[][]{{1,2,100}}, 2, 1), 100, "max-weight");
+
+        // Large: path 1→2→…→100, each w=1 → delay = 99
+        int[][] big = new int[99][3];
+        for (int i = 1; i &lt;= 99; i++) {
+            big[i - 1] = new int[]{i, i + 1, 1};
+        }
+        check(s.networkDelayTime(big, 100, 1), 99, "large-chain");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu trọng số có thể ÂM (nhưng không có chu trình âm) thì làm sao?</strong> — Hướng suy luận: Dijkstra dựa trên “w ≥ 0 ⇒ chốt được”; hãy tự hỏi invariant nào vỡ khi w &lt; 0 và thuật toán relax lặp (Bellman-Ford) có phải đáp án không. Bạn có thể dùng nó trực tiếp hay cần sửa gì?</li>
+    <li><strong>Nếu đề bài thêm giới hạn “tín hiệu chỉ được đi tối đa K bước (số cạnh)” thì sao?</strong> — Hướng: dist cần ghi nhận cả chiều sâu; bạn sẽ thay (dist, node) trong heap bằng (số bước, dist, node) và so sánh theo thứ tự nào? Đây chính là bài Cheapest Flights Within K Stops.</li>
+    <li><strong>In ra CÁI ĐƯỜNG đi ngắn nhất tới nút nhận tín hiệu muộn nhất (không chỉ thời gian)?</strong> — Hint: mảng dist chỉ lưu độ dài; cần lưu “cha” (parent) của mỗi nút khi relax và truy ngược từ nút argmax.</li>
+    <li><strong>Đồ thị thay đổi theo thời gian (cạnh xuất hiện/biến mất) thì lời giải động nào phù hợp?</strong> — Hướng suy nghĩ: re-run Dijkstra O(E log V) mỗi truy vấn có đủ nhanh không, hay cần cấu trúc dữ liệu hỗ trợ cập nhật (Dynamic Dijkstra / Fibonacci heap — chỉ cần nhận biết khái niệm).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Network Delay Time yêu cầu đại lượng gì trên shortest path từ k?</div>
+    <div class="fc-back">Không phải tổng — mà là MAX trên mảng dist[1..n] (thời điểm nút nhận tín hiệu muộn nhất). Nếu có nút dist=∞ thì trả về -1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao trong bài này dùng được Dijkstra mà không cần Bellman-Ford?</div>
+    <div class="fc-back">Constraints cho trọng số w ≥ 1 (dương). Với w ≥ 0, nút có dist nhỏ nhất trong min-heap khi extract đã là final — invariant của Dijkstra đúng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity Dijkstra + adjacency list + binary heap?</div>
+    <div class="fc-back">Time O(E log V), Space O(V + E). Brute Bellman-Ford là O(V·E) — chậm hơn khi V lớn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi “dist[u]=∞ rồi dist[u]+w” gây ra hậu quả gì?</div>
+    <div class="fc-back">Tràn int: Integer.MAX_VALUE + w thành số âm, ghi rác vào dist[v]. Phải kiểm tra dist[u] hữu hạn trước khi relax.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi extract từ heap mà time &gt; dist[u] thì làm gì?</div>
+    <div class="fc-back">continue — đó là entry cũ khi dist[u] đã được cải thiện bởi đường ngắn hơn. Không chốt bằng giá trị lỗi thời.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2, kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 (tổng 4 cạnh)</button>
+    <button type="button" class="quiz-option" data-opt="B">2 (max khoảng cách)</button>
+    <button type="button" class="quiz-option" data-opt="C">1 (nhỏ nhất)</button>
+    <button type="button" class="quiz-option" data-opt="D">-1</button>
+    <div class="quiz-explain">dist = [—, 1, 0, 1, 2] với dist[2]=0 là nguồn. Network delay = max = 2. Không phải tổng (4) cũng không phải min (0).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. times=[[1,2,1]], n=2, k=2 — kết quả?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">0</button>
+    <button type="button" class="quiz-option" data-opt="C">-1</button>
+    <button type="button" class="quiz-option" data-opt="D">2</button>
+    <div class="quiz-explain">Cạnh chỉ đi 1→2. Từ k=2 không có đường nào tới nút 1 → dist[1]=∞ → trả về -1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Điều kiện nào PHẢI đúng để dùng Dijkstra an toàn cho bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trọng số cạnh không âm (w ≥ 0)</button>
+    <button type="button" class="quiz-option" data-opt="B">Đồ thị vô hướng</button>
+    <button type="button" class="quiz-option" data-opt="C">Không có chu trình</button>
+    <button type="button" class="quiz-option" data-opt="D">Tất cả trọng số bằng nhau</button>
+    <div class="quiz-explain">Dijkstra sai với trọng số âm vì “chốt” dist có thể bị cải thiện sau đó. Đồ thị có hướng OK, chu trình OK nếu w ≥ 0, trọng số không cần bằng nhau.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong Dijkstra, tại sao khi extract (time,u) mà time &gt; dist[u] phải continue?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì nút u đã bị visit bằng BFS</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì heap đã rỗng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì w phải âm mới update</button>
+    <button type="button" class="quiz-option" data-opt="D">Entry cũ — dist[u] đã nhỏ hơn nhờ đường ngắn hơn được push sau</button>
+    <div class="quiz-explain">Mỗi lần dist[u] cải thiện ta push entry mới. Entry cũ vẫn nằm trong heap; khi extract phải so với dist hiện tại, nếu lớn hơn thì bỏ — không được chốt sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity của lời giải Dijkstra + adjacency list + binary heap?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n·E) — như Bellman-Ford</button>
+    <button type="button" class="quiz-option" data-opt="B">O(E log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(E + n log n) — mọi trường hợp tốt nhất</button>
+    <div class="quiz-explain">Mỗi cạnh push vào heap O(log n), tổng push O(E) → O(E log n). O(n²) là Dijkstra với array linear scan (phù hợp đồ thị dày); O(n·E) là Bellman-Ford.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

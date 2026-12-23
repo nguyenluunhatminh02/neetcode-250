@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greedy · NeetCode 250</title>
+  <meta name="description" content="NeetCode 250 – Interactive Algorithm Learning Platform: 250 bài học thuật toán có tư duy giải chi tiết, Java 17.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="topic" data-topic="greedy">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">NeetCode <strong>250</strong></a>
+      <nav class="site-nav">
+        <a href="../index.html">Trang chủ</a>
+        <a href="../pattern-cheatsheet.html">Pattern Cheatsheet</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện sáng/tối"></button>
+      </nav>
+      <div class="site-progress" title="Tiến độ tổng">
+        <div class="site-progress-track"><div class="site-progress-bar" data-site-progress-bar></div></div>
+        <span class="site-progress-text" data-site-progress-text>0%</span>
+      </div>
+    </div>
+    <div class="reading-progress" data-reading-progress></div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> <span class="crumb-sep">/</span> <span class="crumb-current">Greedy</span></nav>
+
+  <main class="main" id="main">
+<div class="topic-page" data-topic-slug="greedy">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Greedy</h1>
+    <p class="topic-lead">Greedy là tư duy "chọn luôn lựa chọn tốt nhất ở thời điểm hiện tại" và hy vọng (chứng minh được rằng) tổng thể cũng tối ưu. Topic này gồm 14 bài đi từ Kadane tìm tổng subarray lớn nhất, các bài Jump Game về quỹ đạo nhảy, đến Gas Station quét vòng tròn và Candy — bài Hard buộc bạn phải quét hai chiều. Khác với Dynamic Programming, greedy không giữ bảng trạng thái: nó duy trì một biến chạy duy nhất và ra quyết định ngay lập tức.</p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2 class="section-title">1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>Greedy giải các bài mà tại <strong>mỗi bước chỉ cần một quyết định locally optimal</strong>, không cần xét lại các lựa chọn trước đó. 5 dạng bài cụ thể trong topic này:</p>
+    <ol>
+      <li><strong>Tìm subarray có tổng/tính chất tối ưu nhất:</strong> <em>Maximum Subarray</em> (LC 53) — Kadane: duy trì <code>currentSum</code>, reset về 0 khi tổng tích lũy âm vì phần tử âm đó chỉ kéo lùi mọi dải kế tiếp. Biến thể: <em>Maximum Sum Circular Subarray</em> (LC 918) — tổng tối ưu hoặc là subarray thường, hoặc là "toàn mảng trừ subarray âm nhỏ nhất"; <em>Longest Turbulent Subarray</em> (LC 978) — duy trì độ dài dải đang tăng/giảm xen kẽ.</li>
+      <li><strong>Kiểm tra và tối ưu quỹ đạo nhảy:</strong> <em>Jump Game</em> (LC 55) — mỗi ô cho biết nhảy xa tối đa, hỏi có đến đích không (duy trì <code>farthest</code>, chạm biên là fail); <em>Jump Game II</em> (LC 45) — ít nhất bao nhiêu bước (đếm số lần chạm biên của farthest); <em>Jump Game VII</em> (LC 1871) — nhảy theo khoảng [minJump, maxJump] trên chuỗi 0/1, thêm điều kiện "chỉ được nhảy qua ô 0".</li>
+      <li><strong>Chu trình vòng với điều kiện tổng:</strong> <em>Gas Station</em> (LC 134) — trạm xăng trên vòng tròn, mỗi trạm có gas và cost. Nếu tổng gas ≥ tổng cost thì luôn tồn tại điểm xuất phát; quét một lượt, cứ hụt vốn thì đặt lại start = vị trí kế.</li>
+      <li><strong>Nhóm/phân đoạn theo ràng buộc xuất hiện:</strong> <em>Partition Labels</em> (LC 763) — chia chuỗi thành các đoạn sao cho mỗi chữ cái chỉ nằm trong đúng một đoạn (quét, mở rộng biên phải đến <code>last[c]</code>); <em>Hand of Straights</em> (LC 846) — chia bài thành các nhóm liên tiếp độ dài groupSize (sort + frequency map, luôn lấy phần tử nhỏ nhất còn lại); <em>Merge Triplets to Form Target Triplet</em> (LC 1899) — chọn triplet nào "không vượt" target để dần phủ cả 3 cờ.</li>
+      <li><strong>Duyệt cân bằng với ràng buộc hai chiều / mô phỏng theo lượt:</strong> <em>Valid Parenthesis String</em> (LC 678) — chuỗi ngoặc có <code>*</code> làm '(' ')' hoặc rỗng, duy trì khoảng cân bằng [lo, hi]; <em>Candy</em> (LC 135) — trẻ em hai bên hàng xóm, quét trái→phải rồi phải→trái lấy max; <em>Dota2 Senate</em> (LC 649) — hai bên lần lượt triệt tiêu đối thủ bằng queue theo thứ tự vòng.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2 class="section-title">2. Tại sao cần học topic này?</h2>
+    <p><strong>Ứng dụng phỏng vấn:</strong> Greedy là một trong 17 pattern xuất hiện nhiều nhất trong phỏng vấn — nó cho lời giải O(n) hoặc O(n log n) thay vì O(n²) của brute force, và interviewer thường hỏi tiếp "vì sao cách này đúng?" để kiểm tra bạn hiểu exchange argument chứ không phải học thuộc. Jump Game (LC 55), Maximum Subarray (LC 53) và Gas Station (LC 134) là bài quen thuộc ở vòng coding; Candy (LC 135) là bài Hard kinh điển để test khả năng chứng minh.</p>
+    <p><strong>Mối liên hệ thực tế:</strong> Greedy hiện diện khắp hệ thống thật — hệ thống đưa ra đề xuất (chọn ngay kết quả tốt nhất), lập lịch công việc, quản lý tồn kho, nén dữ liệu (Huffman coding), định tuyến mạng (Dijkstra thực chất là greedy với priority queue). Bài <em>Lemonade Change</em> (LC 860) mô phỏng chính xác bài toán trả tiền thối ở quầy: luôn dùng tờ lớn nhất có thể khi trả lại — đó là greedy trong đời sống.</p>
+    <p><strong>Giá trị tư duy:</strong> Topic này buộc bạn luyện hai kỹ năng hiếm có: (1) đưa ra lựa chọn tại chỗ mà không cần xét toàn bộ, và (2) tự kiểm chứng bằng counterexample — thử nghĩ ra một case mà cách làm "tư bản" sai. Đây chính là cầu nối sang Intervals (Topic 16) — nơi greedy chứng minh sức mạnh lớn nhất của nó.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2 class="section-title">3. Kiến thức nền tảng cần biết</h2>
+    <p>Trước khi học Greedy, bạn cần nắm vững (theo thứ tự lộ trình 18 topic):</p>
+    <ul>
+      <li><strong>Arrays & Hashing (Topic 1):</strong> duyệt mảng, HashMap/HashSet, và đặc biệt là <strong>prefix sum</strong> — bài <em>Maximum Subarray</em> là anh em song sinh của Kadane/prefix thinking. Không vững duyệt mảng + biến chạy thì mọi bài trong topic này sẽ khó debug.</li>
+      <li><strong>Two Pointers (Topic 2):</strong> quét hai đầu, di chuyển pointer theo điều kiện. <em>Valid Parenthesis String</em> và <em>Candy</em> dùng hai lượt quét — tư duy pointer tương tự.</li>
+      <li><strong>Stack (Topic 4):</strong> bài cân bằng ngoặc kinh điển (Balanced Parentheses) là nền cho <em>Valid Parenthesis String</em> — chỉ khác ở chỗ <code>*</code> khiến stack đơn giản không còn đủ, bạn phải chuyển sang duy trì khoảng [lo, hi].</li>
+      <li><strong>Heap / Priority Queue (Topic 10):</strong> <em>Hand of Straights</em> có thể giải bằng TreeMap/Heap; <em>Dota2 Senate</em> dùng queue theo lượt. Hiểu heap giúp bạn biết khi nào greedy nên kết hợp cấu trúc dữ liệu ưu tiên.</li>
+      <li><strong>1-D Dynamic Programming (Topic 13):</strong> quan trọng nhất về mặt tư duy. <em>Maximum Subarray</em>, <em>Jump Game II</em> đều có lời giải DP; học DP trước giúp bạn nhận ra <strong>ranh giới greedy vs DP</strong> — khi nào "chọn ngay" là an toàn, khi nào phải giữ bảng trạng thái. Topic 14 (2-D DP) càng tốt nếu đã học.</li>
+    </ul>
+    <p>Nếu bạn chưa học Topic 13, hãy học ít nhất bài Maximum Subarray trong DP trước — nó sẽ cho bạn trải nghiệm "DP và greedy cùng giải một bài" rất trực giác.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2 class="section-title">4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Biến chạy (running accumulator / biến trạng thái O(1)):</strong> linh hồn của greedy. <em>Maximum Subarray</em> chỉ cần <code>currentSum</code> và <code>best</code>; <em>Jump Game</em> chỉ cần <code>farthest</code>; <em>Gas Station</em> chỉ cần <code>tank</code> và <code>start</code>. VÌ SAO hợp: greedy không được phép lưu lịch sử (nếu lưu thì thành DP/backtracking), nên mọi quyết định phải gói gọn trong vài biến — đây cũng là cách bạn tự kiểm tra "đây có đúng là greedy không?".</li>
+      <li><strong>Frequency map (HashMap / int[]) của tần suất:</strong> <em>Hand of Straights</em> đếm số bài mỗi giá trị, luôn rút giá trị nhỏ nhất còn lại để mở nhóm; <em>Dota2 Senate</em> dùng queue đếm thứ tự bỏ phiếu. VÌ SAO hợp: khi đề bài nói "chia thành nhóm bằng nhau" hoặc "mỗi phần tử dùng đúng một lần", greedy cần biết còn bao nhiêu quân cờ — tần suất cho lookup O(1).</li>
+      <li><strong>Mảng <code>last[]</code> — vị trí xuất hiện cuối của mỗi ký tự/phần tử:</strong> <em>Partition Labels</em> lưu <code>last[c]</code> cho 26 chữ cái, rồi quét và mở rộng biên phải. VÌ SAO hợp: greedy "chốt đoạn" tại <code>i == right</code> chỉ đúng khi right đã bằng vị trí cuối cùng của mọi ký tự trong đoạn — <code>last[]</code> chính là thứ biến "chốt sớm" thành "chốt đúng".</li>
+      <li><strong>Sort (Arrays.sort + comparator):</strong> <em>Hand of Straights</em> sort tăng dần để luôn lấy phần tử nhỏ nhất; <em>Merge Triplets</em> dù không sort nhưng nhiều bài greedy kiểu "chọn phần tử tốt nhất trước" thường sort trước. VÌ SAO hợp: greedy cần thứ tự xử lý "đúng" — sắp xếp biến bài toán lộn xộn thành chuỗi mà tại mỗi vị trí lựa chọn rõ ràng.</li>
+      <li><strong>Queue (ArrayDeque) theo thứ tự vòng:</strong> <em>Dota2 Senate</em> push senator vào queue, mỗi lượt pop, nếu còn đối thủ thì loại nó và push lại mình (vòng mới). VÌ SAO hợp: mô phỏng "lượt đi" yêu cầu đúng FIFO theo index — queue duy trì invariant "thứ tự quyền bỏ phiếu tăng dần theo vòng".</li>
+      <li><strong>Cặp khoảng cân bằng [lo, hi] (2 biến counter):</strong> <em>Valid Parenthesis String</em> thay vì 1 số dư duy nhất, giữ cả dưới (nhiều '(' nhất có thể) và trên (ít '(' nhất có thể) để chứa <code>*</code>. VÌ SAO hợp: greedy sai nếu chỉ theo 1 hướng; cặp biến cho phép "ước lượng tốt nhất/xấu nhất" tại mỗi vị trí — vẫn O(1) bộ nhớ, vẫn là greedy.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2 class="section-title">5. Các algorithm patterns trong topic</h2>
+    <div class="pattern-block">
+      <h4>Kadane — Running Best cho subarray</h4>
+      <p><strong>Dấu hiệu:</strong> "tổng lớn nhất của dải liên tiếp" / "dải liên tiếp có tính chất nhất quán".</p>
+      <p><strong>Cách làm:</strong> Duy trì <code>current</code>: tại mỗi phần tử, <code>current = max(x, current + x)</code> — hoặc cộng vào dải đang có lợi, hoặc bắt đầu dải mới. Cập nhật <code>best = max(best, current)</code>. Gốc rễ: nếu <code>current &lt; 0</code> thì dải cũ chỉ gây hại cho phần tử kế tiếp. Ví dụ: <em>Maximum Subarray</em>, biến thể <em>Longest Turbulent Subarray</em> (giữ 2 biến: dải tăng cuối, dải giảm cuối).</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Reachability Frontier — Quỹ đạo nhảy</h4>
+      <p><strong>Dấu hiệu:</strong> "có thể đến đích không?" / " ít nhất bao nhiêu bước nhảy" với mảng cho biết tầm nhảy.</p>
+      <p><strong>Cách làm:</strong> Duy trì <code>farthest</code> = điểm xa nhất chạm được. Duyệt i từ 0: nếu <code>i &gt; farthest</code> → fail; cập nhật <code>farthest = max(farthest, i + nums[i])</code>. Bài II: mỗi lần <code>i</code> chạm biên của tầng nhảy hiện tại thì tăng <code>jumps</code> — đó chính là BFS 1 chiều. Bài VII thêm điều kiện ô đích phải là '0' và nhảy tối thiểu minJump. Ví dụ: <em>Jump Game</em>, <em>Jump Game II</em>, <em>Jump Game VII</em>.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Circular Scan — Quét vòng với kiểm tra tổng toàn cục</h4>
+      <p><strong>Dấu hiệu:</strong> cấu trúc vòng tròn / bắt đầu ở trạm bất kỳ, hoặc "nếu tổng điều kiện cho phép thì luôn tồn tại điểm xuất phát".</p>
+      <p><strong>Cách làm:</strong> Trước hết kiểm tra điều kiện cần (vd <code>sum(gas) ≥ sum(cost)</code> — nếu không thì -1). Rồi quét một lượt: cộng chênh lệch vào <code>tank</code>; khi <code>tank &lt; 0</code>, đặt <code>start = i + 1</code> và reset tank = 0. Invariant: phần đã quét từ start cũ không thể là điểm xuất phát hợp lệ. Ví dụ: <em>Gas Station</em>.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Sort + Greedy theo giá trị nhỏ nhất</h4>
+      <p><strong>Dấu hiệu:</strong> "chia thành các nhóm/dãy liên tiếp", "xếp theo thứ tự tăng dần sao cho…".</p>
+      <p><strong>Cách làm:</strong> Sort tăng dần, luôn xử lý (hoặc đặt vào nhóm) phần tử nhỏ nhất còn lại — vì phần tử nhỏ nhất kén nhất, bỏ qua nó là sai. Kết hợp frequency map để O(1) biết còn quân nào. Ví dụ: <em>Hand of Straights</em> — với mỗi giá trị nhỏ nhất còn lại, đòi liên tiếp groupSize phần tử; thiếu một cái là false ngay.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Last-Occurrence Sweep — Quét mở rộng biên rồi chốt</h4>
+      <p><strong>Dấu hiệu:</strong> "chia chuỗi/mảng thành nhiều đoạn", "mỗi phần tử chỉ được xuất hiện trong một đoạn", "phủ được target nếu…".</p>
+      <p><strong>Cách làm:</strong> Tính <code>last[x]</code> trước; quét với <code>right = last[first]</code>, mỗi bước <code>right = max(right, last[c])</code>; khi <code>i == right</code> thì chốt đoạn tại đây. Ví dụ: <em>Partition Labels</em>; biến thể chọn lọc: <em>Merge Triplets to Form Target Triplet</em> — chỉ set cờ khi triplet không vượt target ở bất kỳ chiều nào, mọi phần tử "nguy hiểm" bị loại ngay khi thấy.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Two-Pass Greedy — Ràng buộc hai phía hàng xóm</h4>
+      <p><strong>Dấu hiệu:</strong> điều kiện so với người bên trái VÀ bên phải ("nhiều hơn hàng xóm", "ít hơn…").</p>
+      <p><strong>Cách làm:</strong> Một chiều không đủ vì quyết định của hàng xóm chưa biết. Quét trái→phải gán candy = max(candy_ trái + 1), rồi phải→trái gán <code>max(…, candy_phải + 1)</code>, cuối cùng lấy max hai lượt (hoặc cộng dồn). Invariant: sau lượt hai, mọi ràng buộc hai chiều đều thỏa. Ví dụ: <em>Candy</em> (LC 135, Hard).</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Balance Interval + Queue Simulation</h4>
+      <p><strong>Dấu hiệu:</strong> "chuỗi ngoặc có ký tự đặc biệt linh hoạt"; "hai bên luân phiên loại nhau theo thứ tự".</p>
+      <p><strong>Cách làm:</strong> <em>Valid Parenthesis String</em>: giữ [lo, hi] — '(' tăng cả hai, ')' giảm cả hai, '*' tăng hi (là ')') và giảm lo (là '('); cuối cùng cần <code>0 ∈ [lo, hi]</code> và lo ≥ 0. <em>Dota2 Senate</em>: queue các senator theo index; mỗi lượt pop một người, nếu queue còn đối thủ thì loại nó (poll tiếp) và đẩy mình vào cuối; không còn đối thủ thì thắng. Cả hai vẫn là greedy O(n).</p>
+    </div>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2 class="section-title">6. Dấu hiệu nhận diện dạng bài</h2>
+    <table class="signals-table">
+      <thead>
+        <tr>
+          <th>Câu chữ trong đề</th>
+          <th>Nghĩ đến</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"Tổng <strong>lớn nhất</strong> của dải liên tiếp" / "subarray có tổng tối đa"</td>
+          <td>Kadane — biến chạy <code>current = max(x, current + x)</code>. Nếu có "vòng tròn" thêm → so sánh subarray thường với "toàn mảng − subarray âm nhỏ nhất".</td>
+        </tr>
+        <tr>
+          <td>"Có thể <strong>đến ô cuối</strong> không?" / " ít nhất bao nhiêu bước nhảy"</td>
+          <td>Reachability frontier — duy trì <code>farthest</code>; fail khi <code>i &gt; farthest</code>; đếm jumps mỗi lần chạm biên.</td>
+        </tr>
+        <tr>
+          <td>"Trạm xăng <strong>vòng tròn</strong>" / "bắt đầu từ trạm bất kỳ, đi hết một vòng"</td>
+          <td>Circular scan — kiểm tra tổng chênh lệch ≥ 0 trước, rồi quét và reset <code>start</code> khi tank hụt.</td>
+        </tr>
+        <tr>
+          <td>"<strong>Chia</strong> bài / chuỗi thành các <strong>nhóm</strong> liên tiếp độ dài k" / "xếp thành dãy straight"</td>
+          <td>Sort + frequency map, luôn rút giá trị nhỏ nhất; hoặc last-occurrence sweep nếu đề nói "mỗi chữ cái nằm trong một đoạn".</td>
+        </tr>
+        <tr>
+          <td>"Chia chuỗi thành <strong>nhiều đoạn</strong>, mỗi ký tự chỉ thuộc một đoạn"</td>
+          <td>Last-occurrence sweep — mở rộng biên phải đến <code>last[c]</code>, chốt khi <code>i == right</code> (Partition Labels).</td>
+        </tr>
+        <tr>
+          <td>"Ngoặc kép có <code>*</code> làm '(' ')' hoặc rỗng" / "chuỗi có ký tự linh hoạt"</td>
+          <td>Cặp cân bằng [lo, hi] thay vì một counter duy nhất — vẫn O(1), vẫn greedy (Valid Parenthesis String).</td>
+        </tr>
+        <tr>
+          <td>"Nhiều hơn / ít hơn <strong>hàng xóm hai bên</strong>" (trái và phải)"</td>
+          <td>Two-pass greedy — quét trái→phải rồi phải→trái, lấy max (Candy). Một chiều là lỗi kinh điển.</td>
+        </tr>
+        <tr>
+          <td>"Hai bên <strong>luân phiên</strong> bỏ phiếu / loại nhau, đến khi một bên hết"</td>
+          <td>Queue mô phỏng theo lượt vòng (Dota2 Senate) — pop, triệt tiêu đối thủ, push lại để sang vòng mới.</td>
+        </tr>
+        <tr>
+          <td>"Tổng nhiên liệu <strong>đủ</strong> để đi hết" / điều kiện tổng toàn bộ ≥ 0</td>
+          <td>Điều kiện cần của greedy vòng: kiểm tra sum trước, nếu vi phạm trả lời bất khả thi ngay — đừng quét vô ích.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2 class="section-title">7. Những lỗi thường gặp</h2>
+    <ol class="mistakes-list">
+      <li>
+        <strong>Áp dụng greedy khi đề không có optimal substructure:</strong> Lỗi trầm trọng nhất của topic. Trước khi code, hãy tự hỏi: "nếu tôi đổi lựa chọn hiện tại lấy một lựa chọn khác tốt hơn ở bước sau, kết quả có xấu đi không?" (exchange argument). Nếu không tự trả lời được bằng lời — nghĩa là bạn đang đoán. Bài <em>Candy</em> sai ngay nếu chỉ quét một chiều; bài <em>Valid Parenthesis String</em> sai nếu chỉ giữ một số dư.
+      </li>
+      <li>
+        <strong>Jump Game II — nhầm thứ tự cập nhật farthest và jumps:</strong> Đúng là: với mỗi <code>i</code> trong [prevEnd, curEnd), cập nhật <code>farthest = max(farthest, i + nums[i])</code>; khi <code>i</code> chạm curEnd (hết tầng hiện tại) thì <code>jumps++</code> và <code>curEnd = farthest</code>. Lỗi thường gặp là tăng jumps ngay khi thấy phần tử nhảy xa, hoặc cho <code>curEnd = i + nums[i]</code> từng cái một — hai cách này đều sai vì quên rằng mình có thể chọn bất kỳ ô nào trong tầm của tầng hiện tại.
+      </li>
+      <li>
+        <strong>Gas Station — quên kiểm tra điều kiện tổng toàn cục:</strong> Phải cộng <code>sum(gas) - sum(cost)</code> trước; nếu &lt; 0 thì trả -1 ngay. Chỉ quét reset <code>start</code> mà không kiểm tra tổng là được đúng với case tổng ≥ 0 nhưng treo/ra -1 sai với case tổng &lt; 0 — vì khi tổng hụt, luôn có ít nhất một điểm tank âm và logic reset sẽ chạy hết mảng mà không chắc chắn về đáp án.
+      </li>
+      <li>
+        <strong>Maximum Subarray — reset sai với mảng toàn số âm:</strong> Khởi tạo <code>current = 0, best = Integer.MIN_VALUE</code> rồi <code>current += x; best = max(best, current)</code> mà không bao giờ "bắt đầu mới tại x" sẽ trả 0 cho [-3, -1, -2] (sai, đúng là -1). Công thức an toàn: <code>current = max(x, current + x)</code>, hoặc khởi tạo best = nums[0].
+      </li>
+      <li>
+        <strong>Partition Labels — chốt đoạn sớm hơn <code>last[]</code>:</strong> Dùng <code>right = i</code> thay vì <code>right = max(right, last[c])</code> sẽ cắt chuỗi sai (vd "ababcbacadefegdehijhklij" cắt thành nhiều mảnh không thỏa mỗi chữ cái chỉ một đoạn). Phải tính <code>last[]</code> cho toàn bộ chuỗi <strong>trước</strong> khi quét, và chốt chỉ khi <code>i == right</code>.
+      </li>
+      <li>
+        <strong>Hand of Straights — bỏ qua kiểm tra chia hết hoặc lấy sai phần tử:</strong> Trước tiên kiểm tra <code>n % groupSize == 0</code>, nếu không false ngay. Sau đó sort tăng dần và với mỗi giá trị nhỏ nhất còn số lượng &gt; 0, phải tìm đủ <code>groupSize</code> số liên tiếp (x + 0, x + 1, …) còn tồn — thiếu một cái là false. Lỗi hay gặp: duyệt không theo thứ tự giá trị nhỏ nhất, hoặc giảm tần suất của phần tử không có trong nhóm.
+      </li>
+      <li>
+        <strong>Valid Parenthesis String — theo dõi 1 biến balance thay vì [lo, hi]:</strong> Với <code>*</code>, balance có thể tăng hoặc giảm tại mỗi bước. Duy trì <code>lo = max(lo - 1, 0)</code> và <code>hi = hi + 1</code> khi gặp <code>*</code>; gặp ')' thì cả hai giảm (lo không dưới 0). Cuối cùng đúng khi <code>lo == 0</code> (hoặc <code>0 ∈ [lo, hi]</code> với cách tính tương đương). Duy trì duy nhất một balance làm sai case "((" với "*" nhiều ở giữa.
+      </li>
+      <li>
+        <strong>Merge Triplets — set cờ khi triplet vượt target ở một chiều:</strong> Chỉ được đánh dấu cờ khi <strong>cả 3</strong> phần tử của triplet đều ≤ target tương ứng. Set cờ ngay khi khớp 1-2 phần tử mà quên kiểm tra phần còn lại sẽ "ăn gian" bằng triplet không hợp lệ → sai case test có triplet vượt. Triplet nào có ít nhất một phần tử &gt; target thì bỏ qua hoàn toàn.
+      </li>
+      <li>
+        <strong>Dota2 Senate — xử lý sai thứ tự trong cùng vòng:</strong> Khi pop một senator, nếu queue còn đối thủ thì phải <code>poll() tiếp lần nữa</code> để loại đúng người đó (không phải đẩy đối thủ lại queue), rồi push chính mình vào cuối. Nếu push lại mà không loại, hoặc loại sai người, kết quả vòng bầu sai. also chú ý: mỗi vòng chỉ có một lượt triệt tiêu trên mỗi senator — mô phỏng phải đúng FIFO theo index.
+      </li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2 class="section-title">8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước — 1-D Dynamic Programming (Topic 13):</strong> Ranh giới quan trọng nhất. <em>Maximum Subarray</em>, <em>Jump Game II</em> có cả lời giải DP và lời giải greedy — DP giữ bảng <code>dp[i]</code>, greedy chỉ giữ biến chạy. Học Topic 13 giúp bạn trả lời câu hỏi phỏng vấn kinh điển "greedy hay DP?": nếu optimal substructure + không cần giá trị của các trạng thái trung gian thì greedy; nếu quyết định bước sau phụ thuộc nhiều trạng thái trước thì DP.</li>
+      <li><strong>Trước — Arrays & Hashing + Two Pointers (Topic 1, 2):</strong> toàn bộ topic này là quét mảng với biến chạy và pointer — nền tảng trực tiếp. Prefix sum từ Topic 1 là "anh em" của Kadane.</li>
+      <li><strong>Trước — Stack (Topic 4):</strong> bài cân bằng ngoặc kinh điển là tiền đề của <em>Valid Parenthesis String</em> — khi <code>*</code> xuất hiện, stack đơn thay bằng cặp [lo, hi]. Hiểu stack để biết tại sao greedy ở đây lại cần hai biến.</li>
+      <li><strong>Trước — Heap / Priority Queue (Topic 10):</strong> <em>Hand of Straights</em> có thể làm bằng TreeMap (lấy firstKey — "giá trị nhỏ nhất" chính là lựa chọn greedy); <em>Dota2 Senate</em> dùng queue. Heap cho bạn cách hiện thực hóa "luôn lấy phần tử tốt nhất" khi cần sắp xếp động.</li>
+      <li><strong>Trước — Advanced Graphs (Topic 12):</strong> Dijkstra — thuật toán greedy kinh điển của đồ thị (luôn chốt đỉnh có khoảng cách nhỏ nhất). Bạn đã dùng greedy mà không gọi tên nó; topic này làm rõ "tại sao Dijkstra đúng" chính là exchange argument.</li>
+      <li><strong>Sau — Intervals (Topic 16):</strong> Điểm đến tự nhiên nhất. <em>Partition Labels</em> và <em>Hand of Straights</em> chính là kỹ thuật "sort theo điểm bắt đầu rồi quét mở rộng biên" — cốt lõi của Merge Intervals, Non-overlapping Intervals, Minimum Number of Arrows. Hoàn thành Greedy bạn sẽ học Intervals gần như "nước chảy hoa trôi".</li>
+      <li><strong>Sau — Math & Geometry (Topic 17):</strong> Một số bài geometry/number dùng greedy (chọn điểm đặc biệt trước); và sau đó là Bit Manipulation (Topic 18) khép lại lộ trình — tổng ôn 18 topic với pattern cheatsheet.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2 class="section-title">9. Danh sách bài học</h2>
+    <p>Topic Greedy có 14 bài (1 Easy, 12 Medium, 1 Hard) trong 2 trang bài học. Danh sách dưới đây được app.js điền tự động từ problems.json — click tiêu đề bài để mở lesson tương ứng.</p>
+    <ul class="lesson-list" data-lesson-list="greedy"></ul>
+    <p><strong>Hướng dẫn đọc:</strong> Mỗi bài có estimated time, difficulty và pattern chính. Nên làm theo thứ tự indexInTopic — bài 1 làm quen tư duy "chọn ngay", các bài 2–13 chia thành 4 cụm (subarray → jump → quét vòng/mô phỏng → phân đoạn &amp; cân bằng) xây dựng lên nhau, bài 14 (Candy) tổng hợp two-pass. Với mỗi bài, sau khi code xong hãy dành 1 phút tự chứng minh bằng lời: "vì sao chọn bước này không bao giờ làm hỏng đáp án?" — đó là kỹ năng mà topic này luyện.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2 class="section-title">10. Learning Roadmap</h2>
+    <p>Phân mức theo difficulty của problems.json: Easy → Beginner, Medium → Intermediate, Hard → Advanced. Phân bổ thực tế là <strong>1 / 12 / 1</strong> — bài Easy duy nhất chỉ là "bài khởi động", phần cốt lõi nằm ở Intermediate (12 bài), và Advanced có đúng 1 bài Hard nhưng là bài tổng hợp hardest của topic. Vì vậy Intermediate được chia thành 4 cụm để học có thứ tự, không nhồi một mạch 12 bài.</p>
+
+    <div class="roadmap-level">
+      <h3>Beginner — Easy (indexInTopic 1)</h3>
+      <p><strong>Mục tiêu:</strong> Cảm nhận "greedy là gì" trên một bài nhỏ, thấy được việc chọn tờ tiền lớn nhất trả lại là một quyết định locally optimal.</p>
+      <ul>
+        <li><strong>Bài 1 — Lemonade Change (LC 860):</strong> Quầy bán lemonade 5$, khách trả 5/10/20. Luôn trả lại bằng cách dùng tờ lớn nhất có thể (10 trước20, còn không mới dùng 5) — heuristic này chứng minh được là optimal vì tờ 5 luôn là thứ duy nhất đổi được cho tờ 10 và 20. Làm bài này để viết được vòng lặp if-else greedy đầu tiên và biết tự test bằng case sát rìa (nhiều tờ 20 liên tiếp).</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn hiểu cơ chế "chọn tại chỗ + tự kiểm bằng counterexample", sẵn sàng cho các bài quét mảng.</p>
+    </div>
+
+    <div class="roadmap-level">
+      <h3>Intermediate — Medium (indexInTopic 2–13)</h3>
+      <p><strong>Mục tiêu:</strong> Thành thạo 4 cụm pattern greedy chính. Học theo cụm, sau mỗi cụm ôn lại exchange argument của cụm đó.</p>
+      <ul>
+        <li><strong>Cụm A — Subarray tối ưu (bài 2–4):</strong> <em>Maximum Subarray</em> (LC 53) — Kadane, biến chạy chuẩn; <em>Maximum Sum Circular Subarray</em> (LC 918) — mở rộng bằng cách so sánh với "toàn mảng − min subarray"; <em>Longest Turbulent Subarray</em> (LC 978) — giữ 2 biến trạng thái tăng/giảm. Cụm này củng cố tư duy "reset biến chạy khi tích lũy vô ích".</li>
+        <li><strong>Cụm B — Quỹ đạo nhảy (bài 5–7):</strong> <em>Jump Game</em> (LC 55) — farthest &amp; fail-fast; <em>Jump Game II</em> (LC 45) — đếm tầng (BFS 1 chiều); <em>Jump Game VII</em> (LC 1871) — thêm minJump/maxJump và điều kiện ô '0'. Cụm này luyện invariant "điểm xa nhất chạm được".</li>
+        <li><strong>Cụm C — Quét vòng &amp; mô phỏng theo lượt (bài 8–10):</strong> <em>Gas Station</em> (LC 134) — kiểm tra tổng rồi reset start; <em>Hand of Straights</em> (LC 846) — sort + frequency, lấy giá trị nhỏ nhất; <em>Dota2 Senate</em> (LC 649) — queue mô phỏng vòng bầu. Cụm này cho thấy greedy cần cấu trúc dữ liệu hỗ trợ (sort, queue).</li>
+        <li><strong>Cụm D — Phân đoạn &amp; cân bằng (bài 11–13):</strong> <em>Merge Triplets to Form Target Triplet</em> (LC 1899) — lọc triplet hợp lệ để set cờ; <em>Partition Labels</em> (LC 763) — last-occurrence sweep; <em>Valid Parenthesis String</em> (LC 678) — cặp [lo, hi]. Cụm này khó nhất ở Intermediate: hai bài đầu thì "biết last[] là xong", bài cuối buộc suy nghĩ vì sao một biến balance là không đủ.</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn phủ được 13/14 bài, nhận ra được 6 pattern chính, và thường xuyên tự chứng minh được lựa chọn greedy bằng 2–3 câu.</p>
+    </div>
+
+    <div class="roadmap-level">
+      <h3>Advanced — Hard (indexInTopic 14)</h3>
+      <p><strong>Mục tiêu:</strong> Tổng hợp: ràng buộc hai chiều + chứng minh exchange argument đầy đủ.</p>
+      <ul>
+        <li><strong>Bài 14 — Candy (LC 135):</strong> Trẻ em trên hàng, mỗi đứa ≥1 kẹo; đứa nào rating cao hơn hàng xóm phải nhận nhiều kẹo hơn. Một lượt đơn không đủ (case [1, 3, 2] cần 2 lượt) → two-pass greedy: trái→phải gán theo đỉnh dốc lên, phải→trái gán theo đỉnh dốc xuống, tổng = tổng hai lượt gán (hoặc max từng vị trí). Đây là bài Hard duy nhất của topic và là ví dụ đẹp nhất cho "greedy cần chứng minh invariant sau mỗi lượt".</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn đã hoàn thành topic Greedy — chuyển sang Intervals (Topic 16) với nền tảng "sort rồi quét mở biên" đã vững từ Partition Labels và Hand of Straights.</p>
+    </div>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 860 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ liên kết tri thức Greedy">
+      <style>
+        .g-node { fill: #2563eb; stroke: #1e40af; stroke-width: 2; }
+        .g-prereq { fill: #10b981; stroke: #059669; stroke-width: 2; }
+        .g-problem { fill: #f59e0b; stroke: #d97706; stroke-width: 2; }
+        .g-next { fill: #8b5cf6; stroke: #7c3aed; stroke-width: 2; }
+        .g-edge { stroke: #64748b; stroke-width: 1.5; fill: none; marker-end: url(#g-arrow); }
+        .g-edge-dash { stroke: #94a3b8; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#g-arrow); }
+        .g-label { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; fill: #1e293b; }
+        .g-label-small { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #475569; }
+        .g-title { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      </style>
+      <defs>
+        <marker id="g-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <text class="g-title" x="120" y="28" text-anchor="middle">Kiến thức nền</text>
+      <text class="g-title" x="375" y="28" text-anchor="middle">Greedy Patterns</text>
+      <text class="g-title" x="655" y="28" text-anchor="middle">Bài tập (indexInTopic)</text>
+      <text class="g-title" x="145" y="545" text-anchor="middle">Topic tiếp theo</text>
+
+      <!-- Prerequisites -->
+      <rect class="g-prereq" x="50" y="50" width="140" height="50" rx="8" />
+      <text class="g-label" x="120" y="80" text-anchor="middle">Arrays &amp; Hashing</text>
+
+      <rect class="g-prereq" x="50" y="130" width="140" height="50" rx="8" />
+      <text class="g-label" x="120" y="160" text-anchor="middle">Two Pointers</text>
+
+      <rect class="g-prereq" x="50" y="210" width="140" height="50" rx="8" />
+      <text class="g-label" x="120" y="240" text-anchor="middle">Stack (ngoặc)</text>
+
+      <rect class="g-prereq" x="50" y="290" width="140" height="50" rx="8" />
+      <text class="g-label" x="120" y="320" text-anchor="middle">1-D DP</text>
+
+      <rect class="g-prereq" x="50" y="370" width="140" height="50" rx="8" />
+      <text class="g-label" x="120" y="400" text-anchor="middle">Heap / Queue</text>
+
+      <!-- Patterns -->
+      <rect class="g-node" x="285" y="50" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="80" text-anchor="middle">Kadane (running best)</text>
+
+      <rect class="g-node" x="285" y="130" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="160" text-anchor="middle">Jump Frontier</text>
+
+      <rect class="g-node" x="285" y="210" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="240" text-anchor="middle">Circular Scan</text>
+
+      <rect class="g-node" x="285" y="290" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="320" text-anchor="middle">Sort + Frequency</text>
+
+      <rect class="g-node" x="285" y="370" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="400" text-anchor="middle">Last-Occurrence Sweep</text>
+
+      <rect class="g-node" x="285" y="450" width="170" height="50" rx="8" />
+      <text class="g-label" x="370" y="480" text-anchor="middle">Two-Pass / Balance</text>
+
+      <!-- Problems -->
+      <rect class="g-problem" x="545" y="50" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="75" text-anchor="middle">#1 Lemonade (Easy)</text>
+
+      <rect class="g-problem" x="545" y="110" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="135" text-anchor="middle">#2-4 Subarray</text>
+
+      <rect class="g-problem" x="545" y="170" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="195" text-anchor="middle">#5-7 Jump Game</text>
+
+      <rect class="g-problem" x="545" y="230" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="255" text-anchor="middle">#8 Gas Station</text>
+
+      <rect class="g-problem" x="545" y="290" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="315" text-anchor="middle">#9-10 Straights/Senate</text>
+
+      <rect class="g-problem" x="545" y="350" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="375" text-anchor="middle">#11-12 Merge/Partition</text>
+
+      <rect class="g-problem" x="545" y="410" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="610" y="435" text-anchor="middle">#13 Parens String</text>
+
+      <rect class="g-problem" x="705" y="230" width="130" height="40" rx="6" />
+      <text class="g-label-small" x="770" y="255" text-anchor="middle">#14 Candy (Hard)</text>
+
+      <!-- Next topics -->
+      <rect class="g-next" x="60" y="560" width="170" height="50" rx="8" />
+      <text class="g-label" x="145" y="590" text-anchor="middle">Intervals (Topic 16)</text>
+
+      <rect class="g-next" x="280" y="560" width="170" height="50" rx="8" />
+      <text class="g-label" x="365" y="590" text-anchor="middle">Math &amp; Geometry (17)</text>
+
+      <!-- Edges: prereq -> patterns -->
+      <line class="g-edge" x1="190" y1="75" x2="285" y2="75" />
+      <line class="g-edge" x1="190" y1="155" x2="285" y2="155" />
+      <line class="g-edge" x1="190" y1="235" x2="285" y2="475" />
+      <line class="g-edge" x1="190" y1="315" x2="285" y2="75" />
+      <line class="g-edge" x1="190" y1="315" x2="285" y2="155" />
+      <line class="g-edge" x1="190" y1="395" x2="285" y2="315" />
+      <line class="g-edge" x1="190" y1="395" x2="285" y2="475" />
+
+      <!-- Edges: patterns -> problems -->
+      <line class="g-edge" x1="455" y1="75" x2="545" y2="70" />
+      <line class="g-edge" x1="455" y1="75" x2="545" y2="130" />
+      <line class="g-edge" x1="455" y1="155" x2="545" y2="190" />
+      <line class="g-edge" x1="455" y1="235" x2="545" y2="250" />
+      <line class="g-edge" x1="455" y1="315" x2="545" y2="310" />
+      <line class="g-edge" x1="455" y1="315" x2="545" y2="370" />
+      <line class="g-edge" x1="455" y1="475" x2="545" y2="430" />
+      <line class="g-edge" x1="455" y1="475" x2="545" y2="255" />
+      <line class="g-edge" x1="455" y1="475" x2="705" y2="250" />
+
+      <!-- Edges: problems -> next -->
+      <line class="g-edge" x1="545" y1="330" x2="230" y2="575" />
+      <line class="g-edge" x1="545" y1="435" x2="450" y2="575" />
+
+      <!-- Dash edge: greedy <-> DP boundary -->
+      <line class="g-edge-dash" x1="370" y1="450" x2="190" y2="330" />
+      <text class="g-label-small" x="255" y="415" text-anchor="middle" transform="rotate(-32 255 415)">greedy sai → dùng DP</text>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức Greedy: kiến thức nền (xanh lá: Arrays &amp; Hashing, Two Pointers, Stack, 1-D DP, Heap/Queue) → 6 patterns (xanh dương: Kadane, Jump Frontier, Circular Scan, Sort + Frequency, Last-Occurrence Sweep, Two-Pass/Balance) → 14 bài tập theo indexInTopic (vàng, Easy→Hard) → topic tiếp theo (tím: Intervals, Math &amp; Geometry). Gạch đứt: khi exchange argument thất bại, chuyển sang 1-D DP.</figcaption>
+  </figure>
+</div>
+
+  </main>
+
+  <nav class="page-pager" aria-label="Trang trước/sau"></nav>
+
+  <footer class="site-footer">
+    <p>NeetCode 250 — Interactive Algorithm Learning Platform · Java 17 · Hoạt động offline, tiến độ lưu trên trình duyệt.</p>
+  </footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/progress.js"></script>
+  <script src="../assets/js/visualization.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

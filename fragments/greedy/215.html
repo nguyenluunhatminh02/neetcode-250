@@ -1,0 +1,576 @@
+<article class="lesson" id="lesson-215"
+  data-global-index="215"
+  data-topic-slug="greedy"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="846"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Sorting; TreeMap/HashMap"
+  data-skills="Greedy choice; TreeMap frequency counting; Loop invariant proof">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/hand-of-straights/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">846. Hand of Straights</h2>
+  <p class="lesson-summary">Cho một hand bài và số groupSize — hỏi có thể chia hết hand thành các nhóm, mỗi nhóm đúng groupSize lá liên tiếp tăng dần 1 hay không. Bài kinh điển của Greedy + TreeMap.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Hand of Straights</td></tr>
+    <tr><td>LeetCode</td><td>#846</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy — nhóm bắt buộc từ lá nhỏ nhất + TreeMap frequency counting</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/hand-of-straights/">leetcode.com/problems/hand-of-straights</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Sorting; TreeMap/HashMap</td></tr>
+    <tr><td>Skills learned</td><td>Greedy choice; TreeMap frequency counting; Loop invariant proof</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> Bạn có hand gồm <code>n</code> lá bài, mỗi lá mang một số nguyên. Phải chia hand thành đúng <code>n / groupSize</code> nhóm (mỗi nhóm đúng <code>groupSize</code> lá, mỗi lá dùng đúng một lần) sao cho trong MỖI nhóm, giá trị các lá là <code>groupSize</code> số liên tiếp tăng dần 1 (ví dụ groupSize=3: {4,5,6} hợp lệ, {4,6,7} thì không).</p>
+    <p><strong>Input:</strong> <code>int[] hand</code> (1 ≤ n ≤ 10^4, 0 ≤ hand[i] ≤ 10^4), <code>int groupSize</code> (1 ≤ groupSize ≤ n). <strong>Output:</strong> <code>true</code> nếu chia được, <code>false</code> nếu không.</p>
+    <p><strong>Constraints đáng chú ý:</strong> n không chia hết cho groupSize thì chắc chắn false; giá trị lá có thể trùng lặp; groupSize có thể bằng 1 (mỗi lá một nhóm — luôn true khi n chia hết) hoặc bằng n (cả hand phải là một dãy liên tiếp).</p>
+    <textarea class="code-editor" spellcheck="false" rows="9">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean isNStraightHand(int[] hand, int groupSize) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>hand=[1,2,3,6,2,3,4,7,8], groupSize=3</td><td>true</td></tr>
+      <tr><td>not divisible</td><td>hand=[1,2,3,4,5], groupSize=4</td><td>false</td></tr>
+      <tr><td>single</td><td>hand=[5], groupSize=1</td><td>true</td></tr>
+      <tr><td>gap</td><td>hand=[1,2,3,4,5,7], groupSize=3</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng số nguyên <code>hand</code> (giá trị các lá bài) và số nguyên <code>groupSize</code>, xác định có thể xếp toàn bộ lá vào các nhóm sao cho mỗi nhóm gồm đúng <code>groupSize</code> lá, mỗi lá dùng đúng một lần, và giá trị của các lá trong mỗi nhóm tạo thành dãy <code>groupSize</code> số nguyên liên tiếp (mỗi số hơn số trước đúng 1).</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>hand</code> không rỗng (n từ 1 tới 10^4, giá trị từ 0 tới 10^4, có thể trùng), và <code>groupSize</code> từ 1 tới n.</li>
+    <li><strong>Output:</strong> boolean — chỉ đúng/sai, KHÔNG cần trả về cách chia cụ thể.</li>
+    <li><strong>Constraints đáng chú ý:</strong> nếu <code>n % groupSize != 0</code> thì không thể chia đều → false ngay; nhóm liên tiếp KHÔNG yêu cầu giá trị duy nhất (ví dụ [1,1,2,2] groupSize=2 chia được thành {1,2} và {1,2}), nhưng mỗi nhóm phải tăng đúng 1 từng bước (không có [1,1] vì 1 không hơn 1).</li>
+    <li><strong>Edge cases:</strong> groupSize=1 (mỗi lá một nhóm — luôn true); groupSize=n (cả hand phải là một dãy liên tiếp duy nhất, tức sau sort: hand[i] = hand[0] + i); toàn bộ lá bằng nhau với groupSize &gt; 1 (false, vì nhóm cần các giá trị khác nhau liên tiếp); có "lỗ" thiếu giá trị ở giữa (false); hand[i]=0 (hợp lệ bình thường).</li>
+    <li><strong>Điều khiến bài khó:</strong> số cách chọn groupSize lá trong n lá là tổ hợp C(n, groupSize) — thử mọi cách chia là không tưởng. Cái khó là nhận ra cấu trúc: lá NHỎ NHẤT còn lại buộc phải là lá nhỏ nhất của nhóm nó, từ đó biến "thử mọi cách chia" thành "duy nhất một cách chia tại mỗi bước".</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> hand = [1,2,3,6,2,3,4,7,8], groupSize = 3. Sắp xếp: 1,2,2,3,3,4,6,7,8. Lấy nhóm {1,2,3}, còn lại {2,3,4} → {2,3,4}, còn {6,7,8} → {6,7,8} → hết lá → <strong>true</strong>. Ngược lại hand = [1,2,3,4,5], groupSize = 4: 5 không chia hết cho 4 → <strong>false</strong> ngay.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu bạn đã biết mỗi giá trị xuất hiện bao nhiêu lần, bạn còn cần giữ vị trí của từng lá không?</strong> — Thứ tự trong hand ảnh hưởng gì đến kết quả, và dữ liệu bạn thật sự cần giữ là gì?</li>
+    <li><strong>Trong một nhóm liên tiếp, giá trị nhỏ nhất của nhóm có vai trò gì?</strong> — Nếu biết giá trị nhỏ nhất và độ dài groupSize thì nhóm đó còn bao nhiêu tự do với các giá trị còn lại?</li>
+    <li><strong>Lá nhỏ nhất còn lại trong toàn bộ hand có thể nằm ở giữa nhóm của nó được không?</strong> — Hãy thử phản chứng: nếu nó nằm ở giữa nhóm thì điều gì xảy ra với các lá khác trong cùng nhóm?</li>
+    <li><strong>Mỗi bước, bạn nên ưu tiên xử lý nhóm bắt đầu từ giá trị nào?</strong> — Lựa chọn đó có loại mất một cách chia nào đang còn khả dĩ hay không?</li>
+    <li><strong>Cấu trúc dữ liệu nào trả lời được "giá trị nhỏ nhất còn lại" và "giảm/gỡ một giá trị" nhanh nhất?</strong> — Bạn đã gặp cấu trúc nào giữ các khóa luôn sắp xếp chưa?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "chia đều thành các nhóm có cấu trúc đặc thù (liên tiếp, tăng dần…)" với ràng buộc mỗi phần tử dùng đúng một lần → nghĩ Greedy xử lý theo thứ tự giá trị, cộng frequency counting. Dấu hiệu phụ: "mỗi nhóm đúng k phần tử" → kiểm tra chia hết trước. Nếu đề yêu cầu TRẢ VỀ các nhóm cụ thể thay vì boolean, thuật toán gần như giữ nguyên — chỉ thêm bước thu thập kết quả.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bước đầu tiên luôn giống nhau với mọi cách tiếp cận: kiểm tra <code>n % groupSize != 0</code> → false, rồi đếm tần suất mỗi giá trị. Câu hỏi còn lại là: với dữ liệu đã đếm, bạn nên "kéo" nhóm tiếp theo từ giá trị nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chứng minh nhanh: giả sử lá nhỏ nhất còn lại là x. Mọi nhóm là dãy liên tiếp và mọi lá còn lại ≥ x, nên nhóm chứa x phải có min = x → nhóm CHỈ THỂ là {x, x+1, …, x+groupSize-1}. Vậy tại mỗi bước chỉ có đúng MỘT ứng viên nhóm — không cần thử tập con nào cả.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Vòng lặp chính: khi map còn rỗng thì x = firstKey(); với i = 0 .. groupSize-1 kiểm tra x+i còn số lượng không (thiếu → false), nếu bằng 1 thì remove, ngược lại giảm 1. Hết vòng mà map rỗng → true. Độ phức tạp: mỗi lá bị tiêu thụ đúng một lần, mỗi thao tác map O(log d) → O(n log n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trung thực nhất từ định nghĩa — "tồn tại một cách chia" nghĩa là tồn tại một phân hoạch của hand thành các nhóm size groupSize, mỗi nhóm liên tiếp. Cách nghĩ brute: lần lượt chọn nhóm kế tiếp bằng cách thử MỌI tập con size groupSize trong số lá chưa dùng, nếu tập đó liên tiếp thì gắn vào rồi đệ quy với phần còn lại; không thì quay lui (backtracking) thử tập khác.</p>
+  <p><strong>Các bước:</strong> (1) nếu n % groupSize != 0 → false; (2) sort hand để kiểm tra "liên tiếp" nhanh và cố định thứ tự chọn (tránh chọn trùng tập con); (3) đệ quy: với <code>groupsLeft</code> nhóm còn phải ghép, liệt kê mọi tập con <code>groupSize</code> chỉ số chưa dùng; (4) tập con hợp lệ (giá trị liên tiếp) → đánh dấu dùng, gọi đệ quy groupsLeft-1; thành công thì true; thất bại thì bỏ dấu và thử tập con tiếp theo; (5) hết tập con → false cho nhánh này.</p>
+  <pre class="pseudo"><code>BRUTE(hand, groupSize):
+  n = hand.length
+  if n % groupSize != 0: return false
+  sort(hand)
+  used = boolean[n]            // lá nào đã xếp
+  return DFS(hand, used, groupSize, n / groupSize)
+
+DFS(hand, used, groupSize, groupsLeft):
+  if groupsLeft == 0: return true        // đã xếp hết
+  free = [i chưa used]                   // lá còn lại
+  for every subset cur of free có size groupSize:   // thử MỌI tập con
+    if cur là dãy liên tiếp:             // hand đã sort nên kiểm tra từng cặp
+      mark(cur, used)
+      if DFS(hand, used, groupSize, groupsLeft - 1): return true
+      unmark(cur, used)                  // quay lui, thử tập khác
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: thử mọi tập con size groupSize làm nhóm kế tiếp (backtracking).
+class SolutionBrute {
+    public boolean isNStraightHand(int[] hand, int groupSize) {
+        int n = hand.length;
+        // Không chia đều thì không bao giờ chia được thành nhóm bằng nhau.
+        if (n % groupSize != 0) {
+            return false;
+        }
+        // Sort để: (1) kiểm tra liên tiếp chỉ cần so cặp kề nhau,
+        // (2) chọn chỉ số tăng dần → mỗi tập con đúng một lần, không trùng.
+        Arrays.sort(hand);
+        return dfs(hand, new boolean[n], groupSize, n / groupSize);
+    }
+
+    // groupsLeft: số nhóm còn phải ghép; used[]: lá nào đã xếp vào nhóm.
+    private boolean dfs(int[] hand, boolean[] used, int groupSize, int groupsLeft) {
+        if (groupsLeft == 0) {
+            return true; // đã xếp hết n lá
+        }
+        // Thu thập chỉ số của các lá chưa dùng
+        List&lt;Integer&gt; free = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; hand.length; i++) {
+            if (!used[i]) {
+                free.add(i);
+            }
+        }
+        // Thử mọi tập con kích thước groupSize (tổ hợp), bắt đầu từ start
+        return pick(hand, used, free, 0, 0, new int[groupSize], groupSize, groupsLeft);
+    }
+
+    // Chọn nhóm: start = vị trí bắt đầu trong free, chosen = số lá đã chọn.
+    // cur[] lưu CHỈ SỐ (tăng dần) của nhóm đang thử.
+    private boolean pick(int[] hand, boolean[] used, List&lt;Integer&gt; free,
+                         int start, int chosen, int[] cur,
+                         int groupSize, int groupsLeft) {
+        if (chosen == groupSize) {
+            // hand đã sort và cur tăng dần → giá trị không giảm;
+            // liên tiếp đúng khi mọi cặp kề nhau hơn nhau đúng 1
+            // (kép bằng nhau cũng fail — nhóm liên tiếp không có lá trùng giá trị kề).
+            for (int i = 1; i &lt; groupSize; i++) {
+                if (hand[cur[i]] != hand[cur[i - 1]] + 1) {
+                    return false; // tập con này không phải straight → thử tập khác
+                }
+            }
+            // Tập hợp lệ: gắn vào và thử nhóm kế tiếp
+            for (int id : cur) {
+                used[id] = true;
+            }
+            boolean ok = dfs(hand, used, groupSize, groupsLeft - 1);
+            // Quay lui: nhả lá cho nhánh khác
+            for (int id : cur) {
+                used[id] = false;
+            }
+            return ok;
+        }
+        // Bổ sung thêm một chỉ số từ free (tăng dần → không trùng tập con)
+        for (int i = start; i &lt; free.size(); i++) {
+            cur[chosen] = free.get(i);
+            if (pick(hand, used, free, i + 1, chosen + 1, cur, groupSize, groupsLeft)) {
+                return true;
+            }
+        }
+        return false; // mọi tập con đã thử đều không dẫn tới lời giải
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> hand=[1,2,3,5], groupSize=2 (n=4, chia hết): sort → [1,2,3,5]; dfs(groupsLeft=2). Tập con size 2 theo thứ tự chỉ số: {1,2} liên tiếp ✓ → đánh dấu, dfs(groupsLeft=1) với free={3,5}: tập {3,5}: 5 ≠ 3+1 ✗ → quay lui; hết tập → false cho nhánh này. Quay lại cấp trên: {1,3} ✗, {1,5} ✗, {2,3} ✓ → dfs với free={1,5}: {1,5} ✗ → false; {2,5} ✗; {3,5} ✗ (đã thấy). Hết → <strong>false</strong>. Thật: mọi cách ghép cặp đều sai ({1,2}&amp;{3,5}✗, {1,3}&amp;{2,5}✗, {1,5}&amp;{2,3}✗). ✓</p>
+  <p><strong>Time Complexity:</strong> số lá chọn ở cấp cao nhất = C(n, groupSize), cấp kế = C(n-groupSize, groupSize), … → tổng số nhóm thử = n! / (groupSize!)^(n/groupSize) — tổ hợp lồng nhau, tăng nhanh exponential. Mỗi tập con kiểm tra O(groupSize). Với n=10^4 là không tưởng. <strong>Space:</strong> O(n) cho used[] + mảng cur, NHƯNG mỗi cấp dfs lại tạo một list free O(n) riêng và chuỗi đệ quy dfs dài tối đa n/groupSize cấp (mỗi cấp = một nhóm) — các list này cùng tồn tại (cấp cha giữ free của mình khi gọi cấp con) → tổng O(n·n/groupSize) = <strong>O(n²/groupSize)</strong>, xấu nhất O(n²) khi groupSize = 1.</p>
+  <p><strong>Ưu điểm:</strong> trung thực với định nghĩa "tồn tại một cách chia", dễ tin là đúng nếu exhaustive. <strong>Nhược điểm:</strong> exponential — ngay n=20, groupSize=4 đã hàng triệu tập con; ngoài ra còn kiểm tra thừa vô số tập con không liên tiếp. Đây chính là điểm nghẽn phải phá ở mục E.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> vòng <code>pick</code> liệt kê C(free, groupSize) tập con cho MỖI nhóm — phần lớn tập con không liên tiếp và bị loại ngay ở vòng kiểm tra. Với n=10^4, groupSize=3 thì C(10^4,3) ≈ 1.7·10^11 chỉ cho nhóm đầu tiên. Ta đang "thử nghiệm" thứ vốn đã bị ràng buộc bởi cấu trúc của đề.</p>
+  <p><strong>Phép tính lặp lại:</strong> ở mọi nhánh, cùng một việc lặp lại: "chọn groupSize lá chưa dùng". Nhưng mỗi lần chọn, brute không tận dụng bất kỳ thông tin nào về thứ tự giá trị — trong khi đề bài cho biết nhóm phải LIÊN TIẾP.</p>
+  <p><strong>Bước suy luận 1 — quan sát cấu trúc (không lộ thuật toán cuối):</strong> xem lại tập con mà brute đang thử. Lá nhỏ nhất còn lại x: mọi lá còn lại ≥ x; nhóm chứa x là dãy liên tiếp gồm x và các số lớn hơn → min của nhóm phải bằng x → nhóm = {x, x+1, …, x+groupSize-1}. Đây là greedy choice: tại mỗi bước, nhóm chứa lá nhỏ nhất là BẮT BUỘC, không phải một trong nhiều lựa chọn.</p>
+  <p><strong>Bước suy luận 2 — từ "thử mọi tập" thành "một vòng lặp xác định":</strong> vì nhóm luôn bị xác định bởi min, ta bỏ hẳn <code>pick</code> + backtracking: lặp — lấy x = giá trị nhỏ nhất còn lại, tiêu thụ đúng groupSize lá x, x+1, …, x+groupSize-1 (thiếu lá nào → false ngay, vì mọi cách chia đều phải dùng đúng nhóm đó). Map rỗng → true. Số nhóm chỉ còn n/groupSize bước, mỗi bước cố định groupSize phép — tổng O(n) phép so sánh.</p>
+  <p><strong>Bước suy luận 3 — cách lưu trung gian:</strong> ta cần hai thao tác: "lấy giá trị nhỏ nhất còn số lượng" và "giảm số lượng / xóa khi về 0". Nếu lưu bằng mảng đã sort rồi mỗi bước quét tìm → O(n) mỗi thao tác → O(n²). Cấu trúc sinh ra từ đúng hai thao tác đó: <strong>TreeMap</strong> (sorted map) — firstKey O(log d), get/put/remove O(log d), tự động giữ thứ tự. Thay HashMap bằng TreeMap chính là bước biến O(n²) thành O(n log n).</p>
+  <p><strong>Bước suy luận 4 — kiểm chứng invariant:</strong> map luôn đúng bằng multiset lá CHƯA xếp (khởi tạo từ frequency count; mỗi lần tiêu thụ đúng groupSize lá). Khi map rỗng thì tất cả n lá đã vào nhóm → true. Khi thiếu lá → không cách chia nào cứu được (đã chứng minh nhóm là bắt buộc) → false. Không có trạng thái nào bị bỏ sót — đây chính là loop invariant cho mục I.</p>
+  <p><strong>Invariant:</strong> tại đầu mỗi vòng lặp, <code>freq</code> = multiset chính xác các lá chưa xếp; mọi lá đã xếp thuộc các nhóm liên tiếp hợp lệ; số nhóm đã xếp = (n - Σfreq) / groupSize.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Greedy theo giá trị tăng dần — luôn bắt đầu nhóm mới từ giá trị nhỏ nhất còn lại; nhóm đó bị buộc hoàn toàn là {x … x+groupSize-1}; dùng TreeMap để vừa lấy min vừa đếm/gỡ lá trong O(log n).</p>
+  <p><strong>Key Observation:</strong> lá nhỏ nhất còn lại không thể nằm giữa nhóm của nó (min của nhóm chứa nó phải bằng nó), nên tại mỗi bước chỉ tồn tại đúng một nhóm khả dĩ — chọn nhóm này không bao giờ làm mất lời giải, và nếu nhóm này thiếu lá thì đáp án chắc chắn là false.</p>
+  <pre class="pseudo"><code>OPTIMIZED(hand, groupSize):
+  n = hand.length
+  if n % groupSize != 0: return false
+  freq = TreeMap&lt;giá trị, số lượng&gt; từ hand
+  while freq không rỗng:
+    x = freq.firstKey()                 // lá nhỏ nhất còn lại — bắt buộc
+    for v = x .. x + groupSize - 1:
+      if freq không có v: return false  // thiếu lá → mọi cách chia đều hỏng
+      nếu freq[v] == 1: remove v
+      ngược lại: freq[v] -= 1
+  return true</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public boolean isNStraightHand(int[] hand, int groupSize) {
+        int n = hand.length;
+        // Ràng buộc tất yếu: chia đều mới có cách chia thành nhóm bằng nhau.
+        if (n % groupSize != 0) {
+            return false;
+        }
+        // Đếm tần suất mỗi giá trị trong một map SẮP XẾP (TreeMap):
+        // firstKey() luôn là giá trị nhỏ nhất còn số lượng > 0.
+        TreeMap&lt;Integer, Integer&gt; freq = new TreeMap&lt;&gt;();
+        for (int card : hand) {
+            freq.merge(card, 1, Integer::sum);
+        }
+        // Mỗi vòng lặp = xếp đúng một nhóm bắt đầu từ lá nhỏ nhất còn lại.
+        while (!freq.isEmpty()) {
+            int start = freq.firstKey();
+            // Nhóm bắt buộc: start, start+1, ..., start+groupSize-1.
+            // Thiếu lá nào thì không cách chia nào được — vì mọi cách chia
+            // đều phải dùng đúng nhóm này (xem chứng minh mục I).
+            for (int i = 0; i &lt; groupSize; i++) {
+                int value = start + i;
+                Integer count = freq.get(value);
+                if (count == null) {
+                    return false; // "lỗ" thiếu giá trị value
+                }
+                if (count == 1) {
+                    freq.remove(value); // lá cuối của giá trị này đã dùng hết
+                } else {
+                    freq.put(value, count - 1);
+                }
+            }
+        }
+        // Map rỗng = tất cả n lá đã được xếp vào các nhóm liên tiếp hợp lệ.
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> hand=[1,2,3,6,2,3,4,7,8], groupSize=3: n=9, 9%3=0 ✓. freq={1:1,2:2,3:2,4:1,6:1,7:1,8:1}. Vòng 1: x=1 → dùng 1 (remove), 2 (2→1), 3 (2→1) → freq={2:1,3:1,4:1,6:1,7:1,8:1}. Vòng 2: x=2 → dùng 2 (remove), 3 (remove), 4 (remove) → freq={6:1,7:1,8:1}. Vòng 3: x=6 → dùng 6,7,8 (cả remove) → freq rỗng → <strong>true</strong>. ✓</p>
+  <p><strong>Dry run fail</strong> hand=[1,2,3,4,5,7], groupSize=3: freq={1:1,2:1,3:1,4:1,5:1,7:1}. Vòng 1: x=1 → dùng 1,2,3 → {4:1,5:1,7:1}. Vòng 2: x=4 → dùng 4,5, nhưng value=6: freq.get(6)==null → <strong>false</strong>. ✓ (Thiếu 6 — không thể sửa bằng cách ghép khác vì nhóm chứa 4 bắt buộc là {4,5,6}.)</p>
+  <p><strong>Edge cases:</strong> groupSize=1 → mỗi vòng tiêu thụ đúng 1 lá, mọi lá đều "liên tiếp" một mình → true (sau khi n%1==0 luôn đúng); groupSize=n → một vòng duy nhất, yêu cầu cả hand sau sort là hand[0], hand[0]+1, … ; toàn bộ bằng nhau + groupSize&gt;1 → vòng 1: x=v, value=v+1 thiếu → false; hand=[0,1,2] (giá trị 0) → firstKey=0, chạy bình thường; n=1, groupSize=1 → true.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa TreeMap <code>freq</code> qua 3 vòng lặp với hand=[1,2,3,6,2,3,4,7,8], groupSize=3 — mỗi vòng lấy <code>firstKey</code> (xanh) rồi tiêu thụ groupSize lá liên tiếp:</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TreeMap freq bị tiêu thụ theo từng vòng trong Hand of Straights">
+    <!-- Vòng 1 -->
+    <text x="10" y="20" font-size="13" font-weight="bold" fill="#2d6a4f">Vòng 1 — firstKey=1, dùng nhóm {1,2,3}</text>
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <rect x="10"  y="30" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="36"  y="50" fill="#1b4332">1:1</text>
+      <rect x="66"  y="30" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="92"  y="50" fill="#1b4332">2:2</text>
+      <rect x="122" y="30" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="148" y="50" fill="#1b4332">3:2</text>
+      <rect x="178" y="30" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="204" y="50" fill="#1b4332">4:1</text>
+      <rect x="234" y="30" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="260" y="50" fill="#1b4332">6:1</text>
+      <rect x="290" y="30" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="316" y="50" fill="#1b4332">7:1</text>
+      <rect x="346" y="30" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="372" y="50" fill="#1b4332">8:1</text>
+    </g>
+    <text x="415" y="50" font-size="12" fill="#1b4332">→ 1 remove, 2:2→1, 3:2→1</text>
+
+    <!-- Vòng 2 -->
+    <text x="10" y="90" font-size="13" font-weight="bold" fill="#2d6a4f">Vòng 2 — firstKey=2, dùng nhóm {2,3,4}</text>
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <rect x="66"  y="100" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="92"  y="120" fill="#1b4332">2:1</text>
+      <rect x="122" y="100" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="148" y="120" fill="#1b4332">3:1</text>
+      <rect x="178" y="100" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="204" y="120" fill="#1b4332">4:1</text>
+      <rect x="234" y="100" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="260" y="120" fill="#1b4332">6:1</text>
+      <rect x="290" y="100" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="316" y="120" fill="#1b4332">7:1</text>
+      <rect x="346" y="100" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="372" y="120" fill="#1b4332">8:1</text>
+    </g>
+    <text x="415" y="120" font-size="12" fill="#1b4332">→ 2,3,4 remove hết</text>
+
+    <!-- Vòng 3 -->
+    <text x="10" y="160" font-size="13" font-weight="bold" fill="#2d6a4f">Vòng 3 — firstKey=6, dùng nhóm {6,7,8} → map rỗng → true</text>
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <rect x="234" y="170" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="260" y="190" fill="#1b4332">6:1</text>
+      <rect x="290" y="170" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="316" y="190" fill="#1b4332">7:1</text>
+      <rect x="346" y="170" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="372" y="190" fill="#1b4332">8:1</text>
+      <text x="440" y="190" fill="#1b4332">(các key khác đã remove)</text>
+    </g>
+
+    <line x1="10" y1="215" x2="630" y2="215" stroke="#ccc"/>
+
+    <!-- Case fail -->
+    <text x="10" y="237" font-size="13" font-weight="bold" fill="#9d0208">Fail: hand=[1,2,3,4,5,7], groupSize=3 — "lỗ" 6</text>
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <rect x="10"  y="247" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="36"  y="267" fill="#1b4332">1:1</text>
+      <rect x="66"  y="247" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="92"  y="267" fill="#1b4332">2:1</text>
+      <rect x="122" y="247" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="148" y="267" fill="#1b4332">3:1</text>
+      <rect x="178" y="247" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="204" y="267" fill="#1b4332">4:1</text>
+      <rect x="234" y="247" width="52" height="30" fill="#95d5b2" stroke="#2d6a4f" stroke-width="2"/>
+      <text x="260" y="267" fill="#1b4332">5:1</text>
+      <rect x="290" y="247" width="52" height="30" fill="#ffc8dd" stroke="#9d0208" stroke-dasharray="4 3"/>
+      <text x="316" y="267" fill="#6a040f">6:thiếu</text>
+      <rect x="346" y="247" width="52" height="30" fill="#d8f3dc" stroke="#2d6a4f"/>
+      <text x="372" y="267" fill="#1b4332">7:1</text>
+    </g>
+    <text x="415" y="267" font-size="12" fill="#9d0208">Vòng 2: x=4, value=6 null → false</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>firstKey</th><th>Nhóm bắt buộc</th><th>freq sau khi dùng</th><th>Kết luận</th></tr>
+    <tr><td>1</td><td>1</td><td>{1,2,3}</td><td>{2:1,3:1,4:1,6:1,7:1,8:1}</td><td>còn 2 nhóm</td></tr>
+    <tr><td>2</td><td>2</td><td>{2,3,4}</td><td>{6:1,7:1,8:1}</td><td>còn 1 nhóm</td></tr>
+    <tr><td>3</td><td>6</td><td>{6,7,8}</td><td>{}</td><td>rỗng → true</td></tr>
+    <tr><td>1'</td><td>1</td><td>{1,2,3}</td><td>{4:1,5:1,7:1}</td><td>fail case</td></tr>
+    <tr><td>2'</td><td>4</td><td>{4,5,6} — thiếu 6</td><td>—</td><td>false ngay</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n log n). Gồm: (1) đếm freq — n lần <code>merge</code>, mỗi lần O(log d) với d = số giá trị khác nhau ≤ n; (2) vòng while chạy đúng n/groupSize lần, mỗi lần groupSize thao tác get/put/remove trên TreeMap — mỗi thao tác O(log d). Tổng thao tác map = n (mỗi lá bị tiêu thụ đúng một lần) × O(log n) = O(n log n). Không thể tốt hơn O(n log n) với cách này vì phải sắp xếp theo giá trị — và thực tế có cách counting O(n + W) (W = max giá trị) nhưng với W=10^4 thì TreeMap vẫn ổn.</li>
+    <li><strong>Space (optimized):</strong> O(d) auxiliary cho TreeMap, d ≤ min(n, W) ≤ 10^4 — đếm tần suất, không giữ bản sao hand. Không tính input/output.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n log n) — cấu trúc map không phụ thuộc dữ liệu (khác với quicksort); chỉ có khác biệt hằng số khi d nhỏ (nhiều giá trị trùng).</li>
+    <li><strong>Vì sao O(n) không đạt được bằng TreeMap:</strong> mỗi thao tác trên cây đỏ-đen là O(log d) cố định trong worst case; muốn O(n) phải dùng mảng đếm W+1 (counting sort style) — đó là follow-up ở mục L.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (backtracking mọi tập con)</th><th>Optimized (Greedy + TreeMap)</th></tr>
+    <tr><td>Time</td><td>n! / (groupSize!)^(n/groupSize) — exponential, C(n,g) cho nhóm đầu</td><td>O(n log n) — mỗi lá tiêu thụ 1 lần, mỗi thao tác O(log n)</td></tr>
+    <tr><td>Space</td><td>O(n²/groupSize) — free[] O(n) × depth n/groupSize (xấu nhất O(n²))</td><td>O(d) cho TreeMap ≤ O(n)</td></tr>
+    <tr><td>Số nhóm "thử"</td><td>mọi tập con (phần lớn không liên tiếp, loại ngay)</td><td>đúng n/groupSize nhóm, mỗi nhóm duy nhất một lựa chọn</td></tr>
+    <tr><td>n = 10^4, g = 3</td><td>C(10^4,3) ≈ 1.7·10^11 cho nhóm đầu — không khả thi</td><td>~10^4 thao tác log — vài ms</td></tr>
+    <tr><td>Cách tìm nhóm</td><td>liệt kê tổ hợp rồi kiểm tra liên tiếp</td><td>min buộc nhóm → kiểm tra tồn tại groupSize lá</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Greedy Choice Property + Induction trên số nhóm (phù hợp — đây là bài greedy có "lựa chọn bắt buộc" rõ ràng; không cần loop invariant phức tạp vì mỗi bước là một lựa chọn đơn lẻ có thể chứng minh không bao giờ làm mất lời giải).</p>
+  <p><strong>Lemma (lựa chọn bắt buộc):</strong> với multiset S chưa xếp và x = min(S), nếu tồn tại một cách chia S thành các nhóm liên tiếp size groupSize thì nhóm chứa x CHÍNH LÀ {x, x+1, …, x+groupSize-1}.</p>
+  <ul>
+    <li><strong>Chứng minh lemma:</strong> nhóm chứa x gồm groupSize số liên tiếp, mọi thành viên ≥ x (vì x là nhỏ nhất trong S). Nếu min của nhóm là m thì m ≤ x (x ở trong nhóm) và mọi thành viên ≥ x nên m ≥ x → m = x. Dãy liên tiếp có min = x và độ dài groupSize phải là {x, x+1, …, x+groupSize-1}. □</li>
+  </ul>
+  <p><strong>Induction trên k = số nhóm cần ghép:</strong></p>
+  <ul>
+    <li><strong>Cơ sở k=0:</strong> S rỗng → cách chia rỗng duy nhất → thuật toán trả true (map rỗng). Đúng.</li>
+    <li><strong>Giả thiết:</strong> với mọi multiset S' cần ghép ít hơn k nhóm (tức |S'| &lt; k·groupSize, kể cả các multiset không có cách chia hợp lệ), thuật toán trả về đúng true/false.</li>
+    <li><strong>Bước k:</strong> theo Lemma, MỌI cách chia hợp lệ của S đều dùng {x … x+groupSize-1} làm một nhóm (x = min(S)). Thuật toán đúng là nhóm này:<br>
+      – Nếu thiếu ít nhất một lá trong dãy → theo Lemma không cách chia nào tồn tại → trả false là ĐÚNG.<br>
+      – Nếu đủ → gỡ nhóm đó, thu được S' = S \ nhóm, mọi cách chia S tương ứng một-một với cách chia S' (k-1 nhóm) và ngược lại. Theo giả thiết, thuật toán xử lý S' đúng → kết quả cho S đúng.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> bởi induction, thuật toán trả đúng true khi và chỉ khi tồn tại cách chia. Lựa chọn greedy "luôn lấy nhóm từ min" không bao giờ loại mất lời giải vì lựa chọn đó là bắt buộc với mọi lời giải (Lemma). □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra n % groupSize != 0:</strong> input [1,2,3], groupSize=2 — nếu bỏ qua, thuật toán sẽ lặp: nhóm {1,2}, còn {3}: firstKey=3, thiếu 4 → false (đúng kết quả nhưng vì lý do sai); tệ hơn với các input lớn sẽ chạy thừa tới O(n/groupSize) vòng (mỗi vòng tiêu thụ groupSize lá rồi mới fail ở "lỗ" cuối cùng) trước khi trả false. Kiểm tra chia hết là O(1) và loại được hầu hết input false ngay.</li>
+    <li><strong>Dùng HashMap thay TreeMap:</strong> HashMap không giữ thứ tự — không có firstKey() để lấy lá nhỏ nhất. Người học thường "sửa" bằng cách quét min mỗi vòng (O(d) mỗi lần → O(n·d)) hoặc giữ list key rồi sort lại sau mỗi lần sửa (quá thừa). TreeMap giải quyết đúng cả hai thao tác cần: min + update, mỗi cái O(log d).</li>
+    <li><strong>Nhầm "liên tiếp" với "không trùng" hoặc với "max − min = groupSize − 1":</strong> nhóm liên tiếp = tăng đúng 1 từng bước: {3,4,5} ✓, {3,5,6} ✗ (nhảy 4), {3,3,4} ✗ (3 không hơn 3). Lỗi thường: kiểm tra thô kiểu <code>max - min == groupSize - 1</code> mà không kiểm tra từng cặp — kiểm tra này là điều kiện cần nhưng KHÔNG đủ: {1,1,3} groupSize=3 có max−min = 2 = groupSize−1 nhưng thiếu 2 và lặp 1 → không phải straight; {1,2,2,4} groupSize=4 có max−min = 3 = groupSize−1 nhưng thiếu 3 → cũng sai. (Lưu ý: với groupSize giá trị PHÂN BIỆT thì max−min = groupSize−1 lại đủ — sai sót chỉ lộ ra khi có trùng lặp, nên càng dễ qua mặt người kiểm thử.) Cách chắc chắn nhất: sau sort kiểm tra mọi cặp kề nhau hơn đúng 1, hoặc trong TreeMap kiểm tra từng value = start+i.</li>
+    <li><strong>Không xóa key khi count về 0:</strong> nếu chỉ <code>freq.put(value, count-1)</code> mà không remove khi count-1==0, key vẫn tồn tại với số lượng 0. Hậu quả: firstKey() có thể trả về giá trị đã dùng hết → vòng lặp vô hạn (while !isEmpty không bao giờ kết thúc) hoặc tiêu thụ "lá ma". Luôn remove khi về 0.</li>
+    <li><strong>Off-by-one trong vòng tiêu thụ:</strong> viết <code>for (int i = 1; i &lt;= groupSize; i++)</code> với <code>value = start + i</code> → kiểm tra start+1 … start+groupSize, bỏ sót start và thừa một lá. Đúng: i từ 0 tới groupSize-1, value = start+i.</li>
+    <li><strong>Trả false rồi vẫn tiếp tục xử lý map:</strong> khi <code>freq.get(value) == null</code> phải <code>return false</code> NGAY — vì theo Lemma nhóm này bắt buộc, thiếu là chết chắc. Nếu chỉ <code>continue</code> hoặc ghi chú rồi bỏ qua, ta sẽ tiêu thụ thiếu lá và có thể trả true sai (ví dụ [1,2,3,4,5,7] g=3 nếu bỏ qua ô 6 có thể ghép lung tung).</li>
+    <li><strong>Sửa mảng hand thừa:</strong> một số bạn sort hand in-place rồi vẫn hoạt động — không sai (đề không cấm), nhưng nếu ai đó dùng hand làm kết quả trung gian sẽ gây hiểu nhầm; thuật toán TreeMap không cần sort hand, chỉ cần đếm. Nhớ: input chỉ read-only.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>hand=[1,2,3,6,2,3,4,7,8], g=3</td><td>true</td><td>đề bài — 3 nhóm, có trùng giá trị</td></tr>
+    <tr><td>Normal (fail)</td><td>hand=[1,2,3,4,5], g=4</td><td>false</td><td>đề bài — n=5 không chia hết cho 4</td></tr>
+    <tr><td>Gap giữa</td><td>hand=[1,2,3,4,5,7], g=3</td><td>false</td><td>thiếu 6 — lỗ giữa</td></tr>
+    <tr><td>Single element</td><td>hand=[5], g=1</td><td>true</td><td>n=1 nhỏ nhất, mỗi lá một nhóm</td></tr>
+    <tr><td>groupSize = n</td><td>hand=[3,1,2], g=3</td><td>true</td><td>cả hand phải là một dãy liên tiếp (sau sort 1,2,3)</td></tr>
+    <tr><td>groupSize = n fail</td><td>hand=[1,2,4], g=3</td><td>false</td><td>thiếu 3 trong nhóm duy nhất</td></tr>
+    <tr><td>Duplicates hợp lệ</td><td>hand=[1,1,2,2,3,3], g=3</td><td>true</td><td>hai nhóm {1,2,3} trùng nhau</td></tr>
+    <tr><td>Duplicates fail</td><td>hand=[1,1,1,2,2,2], g=3</td><td>false</td><td>thiếu 3</td></tr>
+    <tr><td>All same</td><td>hand=[7,7,7], g=3</td><td>false</td><td>nhóm liên tiếp cần 3 giá trị khác nhau</td></tr>
+    <tr><td>Giá trị 0</td><td>hand=[0,1,2], g=3</td><td>true</td><td>hand[i]=0 hợp lệ, firstKey=0</td></tr>
+    <tr><td>Boundary g=1 lớn</td><td>10^4 lá bất kỳ, g=1</td><td>true</td><td>mỗi lá một nhóm — luôn true</td></tr>
+    <tr><td>Large input true</td><td>9999 lá = 3333 nhóm {1,2,3}, g=3</td><td>true</td><td>kiểm tra không TLE, O(n log n)</td></tr>
+    <tr><td>Large input false</td><td>3332×{1,2,3} + [4,5,7], g=3</td><td>false</td><td>lỗ 6 ở nhóm cuối trên input lớn</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness được ghép ngay sau Solution optimized (đã có import java.util.*) — không thêm import ở đây.
+class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal cases theo đề
+        check(s.isNStraightHand(new int[]{1,2,3,6,2,3,4,7,8}, 3), true, "example1");
+        check(s.isNStraightHand(new int[]{1,2,3,4,5}, 4), false, "example2");
+
+        // Edge: single element, groupSize = 1
+        check(s.isNStraightHand(new int[]{5}, 1), true, "single-g1");
+        check(s.isNStraightHand(new int[]{0}, 1), true, "single-zero");
+        check(s.isNStraightHand(new int[]{1,99,42}, 1), true, "g1-any");
+
+        // groupSize = n (cả hand một nhóm)
+        check(s.isNStraightHand(new int[]{3,1,2}, 3), true, "g-equals-n");
+        check(s.isNStraightHand(new int[]{1,2,4}, 3), false, "g-equals-n-gap");
+        check(s.isNStraightHand(new int[]{5,5,5}, 3), false, "all-same");
+
+        // Không chia hết
+        check(s.isNStraightHand(new int[]{1,2,3}, 2), false, "not-divisible");
+        check(s.isNStraightHand(new int[]{1,2,3,4,5}, 4), false, "not-divisible-2");
+
+        // Lỗ giữa (thiếu giá trị bắt buộc)
+        check(s.isNStraightHand(new int[]{1,2,3,4,5,7}, 3), false, "gap-mid");
+        check(s.isNStraightHand(new int[]{1,2,3,5,6,7}, 3), true, "two-segments");
+
+        // Duplicates
+        check(s.isNStraightHand(new int[]{1,1,2,2,3,3}, 3), true, "dup-ok");
+        check(s.isNStraightHand(new int[]{1,1,1,2,2,2}, 3), false, "dup-missing-3");
+        check(s.isNStraightHand(new int[]{1,1,2,2}, 2), true, "dup-pairs");
+
+        // Giá trị 0 trong hand
+        check(s.isNStraightHand(new int[]{0,1,2}, 3), true, "zero-card");
+        check(s.isNStraightHand(new int[]{0,0,1,1,2,2}, 3), true, "zero-dup");
+
+        // Large input true: 3333 nhóm {1,2,3} → 9999 lá
+        int[] bigTrue = new int[9999];
+        for (int i = 0; i &lt; 3333; i++) {
+            bigTrue[3 * i] = 1;
+            bigTrue[3 * i + 1] = 2;
+            bigTrue[3 * i + 2] = 3;
+        }
+        check(s.isNStraightHand(bigTrue, 3), true, "large-true");
+
+        // Large input false: 3332 nhóm {1,2,3} + [4,5,7] — lỗ 6 ở cuối
+        int[] bigFalse = new int[9999];
+        for (int i = 0; i &lt; 3332; i++) {
+            bigFalse[3 * i] = 1;
+            bigFalse[3 * i + 1] = 2;
+            bigFalse[3 * i + 2] = 3;
+        }
+        bigFalse[9996] = 4;
+        bigFalse[9997] = 5;
+        bigFalse[9998] = 7;
+        check(s.isNStraightHand(bigFalse, 3), false, "large-false");
+
+        // Large với groupSize=1 (luôn true)
+        int[] bigG1 = new int[10000];
+        for (int i = 0; i &lt; 10000; i++) {
+            bigG1[i] = i % 5000; // có trùng, có 0
+        }
+        check(s.isNStraightHand(bigG1, 1), true, "large-g1");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>hand[i] ≤ 10^4 — có thể đạt O(n + W) (W = giá trị lớn nhất) thay vì O(n log n) không?</strong> — Hướng suy luận: thay TreeMap bằng mảng đếm <code>int[] count = new int[W+1]</code>; vẫn lấy "min còn số lượng" bằng cách duy trì con trỏ chạy lên (các giá trị đằng sau đã dùng hết không quay lại). Suy nghĩ: tại sao con trỏ chỉ tăng được mà không cần lùi — invariant nào chứng minh?</li>
+    <li><strong>Đề bài yêu cầu TRẢ VỀ danh sách các nhóm (mỗi nhóm một mảng) thay vì boolean?</strong> — Hướng: giữ nguyên vòng lặp greedy; mỗi lần tiêu thụ nhóm {x … x+groupSize-1} thì ghi lại mảng đó. Suy nghĩ: thứ tự các nhóm trong output có cần đúng không? Nếu cần theo thứ tự xuất hiện trong hand thì khác gì?</li>
+    <li><strong>Nếu mỗi nhóm được phép có độ dài TỪ groupSize_MIN đến groupSize_MAX (tùy chọn) thì greediest còn đúng không?</strong> — Hướng: nhóm chứa min vẫn bắt buộc bắt đầu từ min, nhưng độ dài không còn cố định → cần chọn độ dài; đây là bài khác hẳn (liên quan đến cắt đoạn / DP). Cẩn thận: lời giải greedy cố định groupSize không bao giờ được "kéo dài" nhóm tùy tiện.</li>
+    <li><strong>Bài tương tự: chia mảng thành k dãy CON LIÊN TIẾP (không cần đúng k phần tử, chỉ liên tiếp), hỏi chia được tối đa bao nhiêu nhóm?</strong> — Hướng: cùng ý tưởng min-bắt-nhóm nhưng khi thiếu lá thì nhóm trước đó "đóng lại"; biến thể này xuất hiện trong một số bài task-scheduling. So sánh: điều gì giữ nguyên (greedy theo min), điều gì thay đổi (không còn kiểm tra chia hết)?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nhóm chứa lá nhỏ nhất còn lại là BẮT BUỘC phải là {x, x+1, …, x+groupSize-1}?</div>
+    <div class="fc-back">Mọi lá còn lại ≥ x và nhóm là dãy liên tiếp → min của nhóm chứa x phải bằng x → nhóm có min=x, độ dài groupSize, liên tiếp thì duy nhất là {x … x+groupSize-1}. Đây là greedy choice — không phải một trong nhiều lựa chọn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">TreeMap giải quyết được gì trong bài này mà HashMap không?</div>
+    <div class="fc-back">firstKey() lấy giá trị nhỏ nhất còn số lượng trong O(log n) — đúng thao tác greedy cần; HashMap không giữ thứ tự nên phải quét min O(n) mỗi vòng. get/put/remove trên TreeMap cũng O(log n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào có thể return false NGAY trong vòng tiêu thụ nhóm?</div>
+    <div class="fc-back">Khi thiếu bất kỳ value = start+i nào (freq.get == null): nhóm chứa start là bắt buộc với mọi cách chia, thiếu là không cách nào cứu → false ngay, không cần thử cách khác.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force backtracking của bài này phức tạp bao nhiêu, điểm nghẽn ở đâu?</div>
+    <div class="fc-back">Thử mọi tập con size groupSize cho mỗi nhóm → n! / (groupSize!)^(n/groupSize) — exponential. Điểm nghẽn: liệt kê tổ hợp trong khi cấu trúc đề (liên tiếp + min bắt buộc) đã cố định nhóm tại mỗi bước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai kiểm tra "bắt buộc" phải có ở đầu mọi lời giải?</div>
+    <div class="fc-back">(1) n % groupSize != 0 → false (chia đều); (2) sau khi đếm freq, nếu bất kỳ vòng tiêu thụ thiếu lá → false. Kiểm tra (1) O(1) loại ngay phần lớn input fail.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với hand=[1,2,3,4,5,7], groupSize=3, thuật toán optimized xử lý thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chạy hết 2 vòng rồi trả true vì 6 lá chia đều 2 nhóm</button>
+    <button type="button" class="quiz-option" data-opt="B">Ghép {1,2,3} rồi {5,6,7} — 6 được "bù" bằng cách chọn nhóm khác</button>
+    <button type="button" class="quiz-option" data-opt="C">Vòng 2: firstKey=4, tìm value=6 không có trong map → return false</button>
+    <button type="button" class="quiz-option" data-opt="D">Sort lại hand rồi thử backtracking tập con</button>
+    <div class="quiz-explain">Sau vòng 1 dùng {1,2,3}, map={4:1,5:1,7:1}. Vòng 2 bắt buộc nhóm chứa 4 là {4,5,6}; freq.get(6)==null → false NGAY (theo Lemma, mọi cách chia đều phải dùng nhóm này — không có cách "bù" 6). D sai: optimized không backtracking.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Điểm khác biệt chính giữa TreeMap và HashMap trong lời giải này?</p>
+    <button type="button" class="quiz-option" data-opt="A">TreeMap nhanh hơn vì O(1) cho mọi thao tác</button>
+    <button type="button" class="quiz-option" data-opt="B">TreeMap giữ thứ tự khóa → firstKey() luôn cho giá trị nhỏ nhất còn lại</button>
+    <button type="button" class="quiz-option" data-opt="C">HashMap không hỗ trợ merge với số lượng</button>
+    <button type="button" class="quiz-option" data-opt="D">HashMap lưu được nhiều khóa hơn TreeMap</button>
+    <div class="quiz-explain">Greedy cần chính xác thao tác "lấy min còn số lượng" — TreeMap (cây cân bằng) làm điều đó O(log n) nhờ giữ khóa sắp xếp. HashMap thì O(1) mỗi thao tác nhưng mất thứ tự; các thao tác TreeMap đều O(log n), không phải O(1) (A sai). merge() là phương thức Map mặc định, HashMap có (C sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. hand=[1,1,2,2,3,3], groupSize=3 — kết quả và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — dùng lá 1,2,3 rồi tiếp tục dùng nốt 1,2,3 còn lại</button>
+    <button type="button" class="quiz-option" data-opt="B">false — nhóm liên tiếp không được trùng giá trị</button>
+    <button type="button" class="quiz-option" data-opt="C">false — n=6 chia hết nhưng map có key trùng</button>
+    <button type="button" class="quiz-option" data-opt="D">true — vì 6 % 3 == 0 nên luôn true</button>
+    <div class="quiz-explain">TreeMap={1:2,2:2,3:2}. Vòng 1 dùng 1,2,3 (còn 1:1,2:1,3:1); vòng 2 dùng nốt → rỗng → true. Nhóm liên tiếp CÓ THỂ lặp giá trị giữa các nhóm (mỗi lá dùng một lần, không phải mỗi giá trị một lần) — B sai. Chia hết chỉ là điều kiện cần, không đủ — D sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Vì sao khi freq.get(value) == null phải return false ngay mà không thử cách chia khác?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì continue sẽ gây infinite loop</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì TreeMap ném exception khi get key không tồn tại</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì n đã chia hết cho groupSize nên false chắc chắn sai</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì nhóm {start … start+groupSize-1} là bắt buộc với MỌI cách chia — thiếu lá là không lời giải nào tồn tại</button>
+    <div class="quiz-explain">Đây chính là Greedy Choice Property (Lemma mục I): lá nhỏ nhất start chỉ có thể nằm trong nhóm {start … start+groupSize-1}; mọi cách chia hợp lệ đều phải dùng đúng nhóm đó. Thiếu value → không cách chia nào được → false chắc chắn. get() trả null chứ không ném exception (B sai); return false cũng không liên quan infinite loop (A sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Độ phức tạp Time/Space của lời giải optimized là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n log n), Space O(d) với d ≤ n là số giá trị khác nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n²), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n log n), Space O(n log n)</button>
+    <div class="quiz-explain">Mỗi lá bị tiêu thụ đúng một lần → tổng n thao tác TreeMap, mỗi thao tác O(log d) → O(n log n). Space chỉ là map đếm d key ≤ n (không lưu bản sao hand nào khác) → O(d). Không có đệ quy hay mảng O(n log n) nào.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

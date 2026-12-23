@@ -1,0 +1,461 @@
+<article class="lesson" id="lesson-065"
+  data-global-index="65"
+  data-topic-slug="binary-search"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="1011"
+  data-pattern="Binary Search on Answer"
+  data-estimated-min="55"
+  data-prerequisites="Binary Search cơ bản; Greedy simulation; Prefix sum intuition"
+  data-skills="Binary search trên không gian đáp án; Greedy feasibility check; Monotonic predicate">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Search on Answer</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">65. Capacity to Ship Packages Within D Days</h2>
+  <p class="lesson-summary">Tìm tải trọng nhỏ nhất của tàu biển sao cho chở hết các kiện hàng theo đúng thứ tự trong vòng D ngày — một bài kinh điển về binary search trên không gian đáp án.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Capacity to Ship Packages Within D Days</td></tr>
+    <tr><td>LeetCode</td><td>#1011</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Search on Answer + Greedy simulation</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/">leetcode.com/problems/capacity-to-ship-packages-within-d-days</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search cơ bản; Greedy simulation; Prefix sum intuition</td></tr>
+    <tr><td>Skills learned</td><td>Binary search trên không gian đáp án; Greedy feasibility check; Monotonic predicate</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] weights (1 ≤ weights.length ≤ 5·10⁴, 1 ≤ weights[i] ≤ 500), int days (1 ≤ days ≤ weights.length). <strong>Output:</strong> int — tải trọng tối thiểu của tàu để chở hết trong `days` ngày, giữ nguyên thứ tự băng chuyền.</p>
+    <p><strong>Ràng buộc then chốt:</strong> mỗi ngày tàu chở tối đa `capacity` đơn vị; các kiện phải được xếp <em>theo đúng thứ tự</em> trên băng chuyền — không được đảo.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int shipWithinDays(int[] weights, int days) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>weights=[1,2,3,4,5,6,7,8,9,10], days=5</td><td>15</td></tr>
+      <tr><td>example 2</td><td>weights=[3,2,2,4,1,4], days=3</td><td>6</td></tr>
+      <tr><td>example 3</td><td>weights=[1,2,3,1,1], days=4</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một băng chuyền chứa các kiện hàng có trọng lượng <code>weights[i]</code> theo thứ tự cố định. Mỗi ngày, tàu có tải trọng <code>capacity</code> sẽ bốc các kiện <em>liên tiếp từ trái sang</em> cho đến khi không thêm kiện nào nữa mà không vượt quá capacity — rồi ngày hôm sau tiếp tục từ kiện kế tiếp. Tìm <code>capacity</code> <strong>nhỏ nhất</strong> để mọi kiện được chở hết trong đúng <code>days</code> ngày.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>weights</code> (không rỗng, mỗi phần tử ≥ 1), <code>days</code> ∈ [1, n].</li>
+    <li><strong>Output:</strong> một số nguyên — capacity nhỏ nhất hợp lệ.</li>
+    <li><strong>Constraints:</strong> n ≤ 5·10⁴, weights[i] ≤ 500, days ≤ n. Tổng trọng lượng tối đa 2.5·10⁷ — vừa sức int, không cần long.</li>
+    <li><strong>Edge cases:</strong> days = 1 → capacity phải bằng tổng tất cả; days = n → capacity ít nhất bằng max(weights) (mỗi ngày 1 kiện); tất cả kiện bằng nhau; một kiện rất nặng kéo cả bài.</li>
+    <li><strong>Điều khiến bài khó:</strong> đề không nói thẳng "binary search". Bạn phải nhận ra: (1) đáp án là một con số trong một khoảng biết trước, (2) với một capacity cho trước, việc kiểm tra "có chở được trong D ngày không?" là dễ, (3) tính khả thi <em>đơn điệu</em> — capacity càng lớn càng dễ chở.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> weights = [1,2,3,4,5,6,7,8,9,10], days = 5. Capacity = 15: ngày 1 chở [1,2,3,4,5] (tổng 15), ngày 2 [6,7] (13), ngày 3 [8] (8), ngày 4 [9] (9), ngày 5 [10] (10) → 5 ngày ✓. Capacity = 14: ngày 1 chỉ chở được [1,2,3,4] (10, thêm 5 thì 15 > 14), phải mất 6 ngày → không đủ.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu tôi <em>biết</em> capacity = X, tôi có kiểm tra được "X có chở hết trong D ngày không" một cách nhanh chóng không? Làm thế nào?</li>
+    <li>Khi capacity tăng từ X lên X+1, số ngày cần thiết thay đổi như thế nào? Nó có thể tăng không?</li>
+    <li>Nếu tôi duyệt mọi capacity từ 1 đến tổng trọng lượng, tôi có thể dừng ở đâu? Có tính chất gì giúp tôi không phải duyệt hết?</li>
+    <li>Giới hạn dưới và giới hạn trên tự nhiên của capacity là gì? (Gợi ý: nghĩ về ngày chỉ chở 1 kiện và ngày chở tất cả.)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu "giá trị nhỏ nhất thỏa điều kiện" + điều kiện có thể kiểm tra được với mỗi candidate + tính đơn điệu (capacity càng lớn, số ngày càng giảm hoặc giữ nguyên) → <strong>binary search trên không gian đáp án</strong>. Đây là một trong những pattern quan trọng nhất của binary search — xuất hiện trong rất nhiều bài Medium–Hard sau này (Koko Eating Bananas, Split Array Largest Sum, v.v.).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng cố tìm capacity trực tiếp. Hãy nghĩ: nếu ai đó đưa cho bạn một con số capacity, bạn sẽ <em>giả lập</em> quá trình bốc hàng như thế nào để đếm số ngày cần? (Gợi ý: greedy — nhét liên tiếp cho đến khi không vừa thì sang ngày mới.)</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hàm "số ngày cần khi capacity = C" là <em>đơn điệu giảm</em> theo C. Khi một hàm đơn điệu, việc tìm giá trị C nhỏ nhất sao cho f(C) ≤ days chính là bài toán binary search trên C. Không gian tìm kiếm: C ∈ [max(weights), sum(weights)].</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khung binary search: <code>lo = max(weights)</code> (ít nhất phải chở được kiện nặng nhất), <code>hi = sum(weights)</code> (chở hết trong 1 ngày). Mỗi bước: <code>mid = lo + (hi - lo) / 2</code>. Nếu <code>canShip(mid) ≤ days</code> → thử nhỏ hơn (<code>hi = mid</code>); ngược lại <code>lo = mid + 1</code>. Đáp án là <code>lo</code> khi vòng lặp kết thúc.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách ngây thơ nhất là thử mọi capacity từ <code>max(weights)</code> trở lên, với mỗi giá trị ta giả lập quá trình bốc hàng để đếm số ngày cần — trả về capacity đầu tiên mà số ngày ≤ D. Đây là cách "tự nhiên" khi chưa nhận ra tính đơn điệu.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề yêu cầu "giá trị nhỏ nhất thỏa điều kiện" → thử lần lượt từ nhỏ đến lớn là phản xạ đầu tiên.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Tính <code>lo = max(weights)</code>, <code>hi = sum(weights)</code>.</li>
+    <li>Với mỗi C từ lo đến hi: chạy greedy — đi qua mảng, cộng dồn vào ngày hiện tại, nếu vượt C thì bắt đầu ngày mới, đếm tổng số ngày.</li>
+    <li>Trả về C đầu tiên mà số ngày ≤ days.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(weights, days):
+  lo = max(weights)
+  hi = sum(weights)
+  for C = lo .. hi:
+    d = 1, cur = 0
+    for w in weights:
+      if cur + w > C:
+        d = d + 1
+        cur = w
+      else:
+        cur = cur + w
+    if d <= days:
+      return C</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int shipWithinDays(int[] weights, int days) {
+        int lo = 0, hi = 0;
+        for (int w : weights) {
+            lo = Math.max(lo, w);
+            hi += w;
+        }
+        // Thử từng capacity từ lo trở lên
+        for (int C = lo; C <= hi; C++) {
+            if (canShipInDays(weights, C, days)) {
+                return C;
+            }
+        }
+        return hi; // không bao giờ tới đây vì hi luôn hợp lệ
+    }
+
+    // Giả lập greedy: cần bao nhiêu ngày nếu capacity = C?
+    private boolean canShipInDays(int[] weights, int C, int days) {
+        int d = 1, cur = 0;
+        for (int w : weights) {
+            if (cur + w > C) {
+                d++;
+                cur = w;
+            } else {
+                cur += w;
+            }
+        }
+        return d <= days;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> weights=[1,2,3,4,5,6,7,8,9,10], days=5, lo=10, hi=55:</p>
+  <ul>
+    <li>C=10: ngày 1 [1,2,3,4]=10; ngày 2 [5]=5; ngày 3 [6]=6; ngày 4 [7]=7; ngày 5 [8]=8; ngày 6 [9]=9; ngày 7 [10] → d=7 > 5 ✗</li>
+    <li>C=11: ngày 1 [1,2,3,4]=10 (thêm 5 thì 15>11); ngày 2 [5,6]=11; ngày 3 [7]=7; ngày 4 [8]=8; ngày 5 [9]=9; ngày 6 [10] → d=6 > 5 ✗</li>
+    <li>... C=14 vẫn cần 6 ngày ✗</li>
+    <li>C=15: ngày 1 [1,2,3,4,5]=15; ngày 2 [6,7]=13; ngày 3 [8]; ngày 4 [9]; ngày 5 [10] → d=5 ≤ 5 ✓ → trả về 15.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O((hi − lo) · n) — với hi − lo có thể tới sum(weights) ≈ 2.5·10⁷ và n ≈ 5·10⁴, tích lên tới ~10¹² → TLE. <strong>Lý do:</strong> mỗi lần thử capacity tốn O(n) để giả lập, và ta thử tuyến tính mọi giá trị.</p>
+  <p><strong>Space Complexity:</strong> O(1) auxiliary — chỉ dùng vài biến đếm.</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ hiểu, đúng logic. <strong>Nhược điểm:</strong> quá chậm vì không tận dụng tính đơn điệu — ta đang "tìm tuyến tính trên một hàm đơn điệu", chính là dấu hiệu cần binary search.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> vòng lặp <code>for C = lo .. hi</code> chạy tuyến tính trên một miền giá trị rất rộng. Mỗi lần tăng C lên 1, ta tốn O(n) để kiểm tra lại — nhưng thực ra kết quả kiểm tra chỉ có hai trạng thái: "đủ ngày" hoặc "chưa đủ". Ta đang bỏ phí cấu trúc của không gian đáp án.</p>
+  <p><strong>Phép tính lặp lại / cấu trúc bị bỏ qua:</strong> xét hàm <code>f(C) = số ngày cần khi capacity = C</code>. Khi C tăng, f(C) không bao giờ tăng — nó <em>giảm đơn điệu</em> (hoặc giữ nguyên). Lý do: nếu capacity lớn hơn, mỗi ngày chứa được nhiều kiện hơn hoặc bằng, nên tổng số ngày không thể nhiều hơn. Tính đơn điệu này là chìa khóa.</p>
+  <p><strong>Cách lưu trữ trung gian / invariant:</strong> ta không cần lưu gì — chỉ cần một hàm <code>canShip(C)</code> trả về <code>f(C) ≤ days</code>. Hàm này cũng đơn điệu: nếu <code>canShip(C₀)</code> đúng thì mọi C > C₀ cũng đúng. Miền đáp án vì thế có dạng: <code>[false, false, ..., false, true, true, ..., true]</code> — và ta cần tìm biên trái của nửa <code>true</code>. Đây chính xác là bài toán binary search trên một mảng ẩn (không cần xây mảng thật).</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li>Nhận ra f(C) đơn điệu → có thể binary search thay vì duyệt tuyến tính.</li>
+    <li>Xác định không gian tìm kiếm: C ∈ [max(weights), sum(weights)]. Cận dưới vì mỗi ngày ít nhất chở 1 kiện → capacity phải ≥ kiện nặng nhất. Cận trên vì nếu capacity = tổng, chỉ cần 1 ngày.</li>
+    <li>Viết hàm <code>canShip(C)</code> greedy O(n): đi trái sang phải, cộng dồn, tràn thì sang ngày mới.</li>
+    <li>Binary search chuẩn: <code>while lo &lt; hi</code>, <code>mid = lo + (hi - lo)/2</code>. Nếu <code>canShip(mid)</code> → <code>hi = mid</code> (mid có thể là đáp án, thử nhỏ hơn); ngược lại <code>lo = mid + 1</code> (mid quá nhỏ, phải tăng).</li>
+    <li>Khi vòng lặp kết thúc, <code>lo == hi</code> chính là capacity nhỏ nhất hợp lệ.</li>
+  </ol>
+  <p><strong>Invariant của binary search:</strong> đáp án luôn nằm trong [lo, hi]; khi <code>canShip(mid)</code> đúng, đáp án ≤ mid nên thu hẹp về [lo, mid]; khi sai, đáp án > mid nên thu về [mid+1, hi]. Khoảng giảm 1 mỗi bước → hội tụ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> binary search trên không gian đáp án [max(weights), sum(weights)], dùng hàm greedy O(n) để kiểm tra tính khả thi của mỗi capacity.</p>
+  <p><strong>Key Observation:</strong> tính đơn điệu của "số ngày cần" theo capacity cho phép biến bài "tìm giá trị nhỏ nhất thỏa điều kiện" thành binary search — giảm số lần kiểm tra từ O(sum − max) xuống O(log(sum − max)).</p>
+  <pre class="pseudo"><code>OPTIMIZED(weights, days):
+  lo = max(weights), hi = sum(weights)
+  while lo < hi:
+    mid = lo + (hi - lo) / 2
+    if daysNeeded(weights, mid) <= days:
+      hi = mid        // mid đủ tốt, thử nhỏ hơn
+    else:
+      lo = mid + 1    // mid quá nhỏ, phải tăng
+  return lo
+
+daysNeeded(weights, C):
+  d = 1, cur = 0
+  for w in weights:
+    if cur + w > C:
+      d += 1; cur = w
+    else:
+      cur += w
+  return d</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int shipWithinDays(int[] weights, int days) {
+        int lo = 0, hi = 0;
+        for (int w : weights) {
+            lo = Math.max(lo, w);   // ít nhất phải chở được kiện nặng nhất
+            hi += w;                // nhiều nhất là chở hết trong 1 ngày
+        }
+        // Binary search trên không gian capacity
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (daysNeeded(weights, mid) <= days) {
+                hi = mid;           // mid đủ tốt, tìm nhỏ hơn
+            } else {
+                lo = mid + 1;       // mid quá nhỏ
+            }
+        }
+        return lo;
+    }
+
+    // Greedy: giả lập quá trình bốc hàng với capacity = C
+    private int daysNeeded(int[] weights, int C) {
+        int days = 1, cur = 0;
+        for (int w : weights) {
+            if (cur + w > C) {
+                days++;
+                cur = w;
+            } else {
+                cur += w;
+            }
+        }
+        return days;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> weights=[1,2,3,4,5,6,7,8,9,10], days=5, lo=10, hi=55:</p>
+  <ul>
+    <li>mid = 32 → daysNeeded = 2 ≤ 5 → hi = 32</li>
+    <li>mid = 21 → daysNeeded = 3 ≤ 5 → hi = 21</li>
+    <li>mid = 15 → daysNeeded = 5 ≤ 5 → hi = 15</li>
+    <li>mid = 12 → daysNeeded = 6 > 5 → lo = 13</li>
+    <li>mid = 14 → daysNeeded = 6 > 5 → lo = 15</li>
+    <li>lo == hi == 15 → trả về 15 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>days = 1</code>: <code>daysNeeded(sum)</code> = 1 ≤ 1 → capacity = tổng luôn hợp lệ, binary search hội tụ về <code>sum(weights)</code> ✓</li>
+    <li><code>days = n</code>: mỗi ngày chỉ chở được tối đa 1 kiện → đáp án = <code>max(weights)</code>; <code>daysNeeded(max)</code> ≤ n (mỗi ngày ≥ 1 kiện) nên binary search hội tụ đúng về <code>max(weights)</code> ✓</li>
+    <li>Một kiện rất nặng (ví dụ weights = [1,1,1000,1,1]): lo = 1000, binary search không bao giờ xuống dưới 1000 vì <code>daysNeeded(999)</code> sẽ fail ở kiện 1000 (cur + 1000 > 999 → sang ngày mới với cur = 1000 > 999 — thực ra kiện đơn lẻ > capacity là không thể, nhưng vì lo ≥ max(weights) nên điều này không xảy ra).</li>
+    <li>Tất cả kiện bằng nhau: binary search vẫn chạy đúng vì tính đơn điệu không bị phá vỡ.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình ảnh dưới minh họa không gian tìm kiếm của binary search và cách nó thu hẹp dần. Trục ngang là các giá trị capacity từ lo đến hi; vùng đỏ là "không đủ ngày", vùng xanh là "đủ ngày". Binary search tìm biên trái của vùng xanh.</p>
+  <svg viewBox="0 0 600 180" role="img" aria-label="Binary search trên không gian capacity" style="width:100%;max-width:600px;display:block;margin:0 auto;">
+    <style>.cap{font:11px sans-serif;fill:#0f172a}.capd{font:11px sans-serif;fill:#fff}</style>
+    <!-- Trục -->
+    <line x1="20" y1="40" x2="580" y2="40" stroke="#94a3b8" stroke-width="1"/>
+    <text class="cap" x="20" y="25">lo=max=10</text>
+    <text class="cap" x="520" y="25">hi=sum=55</text>
+    <!-- Vùng đỏ/xanh: [10..14] đỏ (5/45 khoảng), [15..55] xanh (40/45) -->
+    <rect x="20" y="45" width="62" height="24" fill="#fecaca"/>
+    <rect x="82" y="45" width="498" height="24" fill="#bbf7d0"/>
+    <text class="cap" x="24" y="62">chưa đủ</text>
+    <text class="cap" x="90" y="62">đủ ngày (f(C) ≤ days)</text>
+    <line x1="82" y1="40" x2="82" y2="75" stroke="#16a34a" stroke-width="2" stroke-dasharray="3,3"/>
+    <text class="cap" x="88" y="88">← đáp án = 15</text>
+    <!-- Các bước binary search -->
+    <g transform="translate(0,100)">
+      <text class="cap" x="20" y="12">Bước 1: mid=32 → đủ → hi=32</text>
+      <text class="cap" x="20" y="28">Bước 2: mid=21 → đủ → hi=21</text>
+      <text class="cap" x="20" y="44">Bước 3: mid=15 → đủ → hi=15</text>
+      <text class="cap" x="300" y="12">Bước 4: mid=12 → thiếu → lo=13</text>
+      <text class="cap" x="300" y="28">Bước 5: mid=14 → thiếu → lo=15</text>
+      <text class="cap" x="300" y="44" font-weight="bold">Bước 6: lo=hi=15 → trả về 15</text>
+    </g>
+  </svg>
+  <p>Minh họa greedy với capacity = 15 cho ví dụ đầu:</p>
+  <table class="dryrun-table">
+    <tr><th>Ngày</th><th>Kiện được bốc</th><th>Tổng ngày</th><th>Còn chỗ?</th></tr>
+    <tr><td>1</td><td>[1,2,3,4,5]</td><td>15</td><td>0 (đầy)</td></tr>
+    <tr><td>2</td><td>[6,7]</td><td>13</td><td>2 (thêm 8 thì 21 > 15)</td></tr>
+    <tr><td>3</td><td>[8]</td><td>8</td><td>7</td></tr>
+    <tr><td>4</td><td>[9]</td><td>9</td><td>6</td></tr>
+    <tr><td>5</td><td>[10]</td><td>10</td><td>5</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n · log(sum − max)). Vòng binary search chạy O(log(hi − lo)) = O(log(sum − max)) lần; mỗi lần gọi <code>daysNeeded</code> tốn O(n) để quét mảng. Với n ≤ 5·10⁴ và sum ≤ 2.5·10⁷, log(sum) ≈ 25 → tổng ~1.25·10⁶ phép toán, rất nhanh.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ vài biến nguyên, không dùng cấu trúc dữ liệu phụ.</li>
+    <li><strong>Tại sao không thể tốt hơn về asymptotic:</strong> phải đọc hết input ít nhất một lần → Ω(n) là cận dưới. Log factor đến từ việc tìm trên không gian số — không thể bỏ vì ta không có thông tin nào khác ngoài tính đơn điệu.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n · log(sum − max)) — binary search luôn chạy đủ số bước vì không có early-exit; dữ liệu input không ảnh hưởng số vòng lặp.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (duyệt tuyến tính)</th><th>Optimized (binary search)</th></tr>
+    <tr><td>Time</td><td>O((sum − max) · n) ≈ 10¹²</td><td>O(n · log(sum − max)) ≈ 10⁶</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số lần gọi canShip</td><td>sum − max + 1 (tuyến tính)</td><td>log₂(sum − max) + 1 (~25)</td></tr>
+    <tr><td>Tận dụng tính đơn điệu?</td><td>Không</td><td>Có — cốt lõi của tối ưu</td></tr>
+    <tr><td>Thực tế với n=5·10⁴</td><td>TLE</td><td>Chạy trong vài ms</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>loop invariant</strong> cho binary search + tính đúng đắn của hàm greedy.</p>
+  <p><strong>Phần 1 — Hàm <code>daysNeeded(C)</code> trả về số ngày tối thiểu khi capacity = C:</strong></p>
+  <ul>
+    <li><em>Loop invariant của greedy:</em> sau khi xử lý weights[0..i-1], <code>days</code> là số ngày đã hoàn tất và <code>cur</code> là tổng trọng lượng đang chở trong ngày hiện tại. <em>Tính tối ưu chứng minh bằng suy quy trên số kiện:</em> greedy kết thúc ngày đầu tại chỉ số p_g — chỉ số lớn nhất sao cho tổng weights[0..p_g] ≤ C (nhét tối đa). Bất kỳ cách bốc hợp lệ nào cũng kết thúc ngày đầu tại p ≤ p_g. Thay ngày đầu của cách đó bằng [0..p_g] (vẫn tổng ≤ C) và chuyển các kiện p+1..p_g vào ngày đầu — các ngày sau chỉ vơi tải nên vẫn hợp lệ. Lịch mới có ngày đầu trùng greedy và không nhiều ngày hơn. Phần còn lại (từ p_g+1) là bài toán con ngắn hơn → theo giả thiết suy quy, greedy tối ưu cho nó → tổng số ngày greedy ≤ mọi cách bốc khác. □</li>
+  </ul>
+  <p><strong>Phần 2 — Binary search tìm đúng capacity nhỏ nhất:</strong></p>
+  <ul>
+    <li><em>Loop invariant:</em> đáp án tối ưu luôn nằm trong [lo, hi] tại mọi thời điểm.</li>
+    <li><em>Khởi tạo:</em> lo = max(weights), hi = sum(weights). Capacity &lt; max(weights) không thể chở được kiện nặng nhất; capacity = sum chở hết trong 1 ngày ≤ days (vì days ≥ 1). Vậy đáp án ∈ [lo, hi].</li>
+    <li><em>Bảo toàn:</em> xét mid = ⌊(lo+hi)/2⌋. Nếu <code>daysNeeded(mid) ≤ days</code>: mid là ứng viên hợp lệ, đáp án ≤ mid → thu về [lo, mid] vẫn chứa đáp án. Ngược lại: mid không hợp lệ, vì tính đơn điệu mọi C ≤ mid cũng không hợp lệ → thu về [mid+1, hi].</li>
+    <li><em>Kết thúc:</em> vòng <code>while (lo &lt; hi)</code> dừng khi lo = hi. Khoảng [lo, hi] = {lo} vẫn chứa đáp án → lo chính là capacity nhỏ nhất hợp lệ.</li>
+  </ul>
+  <p><strong>Tính đơn điệu của daysNeeded:</strong> với C₁ &lt; C₂, mọi cách bốc hợp lệ với C₁ cũng hợp lệ với C₂ (vì cùng thứ tự, cùng tổng mỗi ngày ≤ C₁ ≤ C₂). Do đó số ngày tối thiểu với C₂ ≤ số ngày với C₁. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chọn lo = 0 hoặc lo = 1:</strong> capacity phải ≥ max(weights) vì mỗi kiện phải được chở nguyên kiện. Nếu lo quá nhỏ, hàm <code>daysNeeded</code> gặp kiện đơn lẻ &gt; capacity → đếm ngày vô nghĩa (code vẫn chạy, không exception, nhưng kết quả CÓ THỂ sai — ví dụ weights=[1,5,3,2,4], days=5 trả về 1 thay vì 5).</li>
+    <li><strong>Dùng <code>mid = (lo + hi) / 2</code> gây overflow:</strong> với sum ≈ 2.5·10⁷ thì chưa overflow int, nhưng thói quen xấu — luôn dùng <code>lo + (hi - lo) / 2</code>.</li>
+    <li><strong>Sai điều kiện thu hẹp: <code>hi = mid - 1</code> khi canShip đúng:</strong> điều này bỏ lỡ chính mid — trong khi mid có thể là đáp án. Phải là <code>hi = mid</code> (giữ mid lại). Tương tự, khi canShip sai phải <code>lo = mid + 1</code> (loại mid).</li>
+    <li><strong>Khởi tạo <code>days = 0</code> trong <code>daysNeeded</code>:</strong> phải bắt đầu từ 1 vì luôn có ít nhất một ngày khi mảng khác rỗng. Khởi tạo 0 sẽ thiếu 1 ngày → kết quả sai (ví dụ weights=[1], capacity=1 → trả về 0 ngày thay vì 1).</li>
+    <li><strong>Quên rằng thứ tự kiện là cố định:</strong> một số bạn thử sort weights hoặc dùng strategy khác — đề bài yêu cầu giữ nguyên thứ tự băng chuyền. Greedy "nhét tối đa mỗi ngày" chỉ đúng vì thứ tự cố định.</li>
+    <li><strong>Nhầm sang binary search tìm "giá trị lớn nhất":</strong> đề hỏi "nhỏ nhất" → khi <code>canShip(mid)</code> đúng, ta phải thử nhỏ hơn (<code>hi = mid</code>), không phải lớn hơn. Đảo chiều là lỗi rất phổ biến.</li>
+    <li><strong>Không xử lý edge case days = n:</strong> khi days = n, đáp án là max(weights). Binary search vẫn đúng nếu lo ≥ max; nhưng nếu lo khởi tạo sai (ví dụ lo = 0), kết quả có thể sai (ví dụ [1,5,3,2,4], days=5 → trả về 1 thay vì 5).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC ex.1)</td><td>[1,2,3,4,5,6,7,8,9,10], days=5</td><td>15</td><td>ví dụ kinh điển</td></tr>
+    <tr><td>Normal (LC ex.2)</td><td>[3,2,2,4,1,4], days=3</td><td>6</td><td>kiện nhỏ xen kẽ</td></tr>
+    <tr><td>Normal (LC ex.3)</td><td>[1,2,3,1,1], days=4</td><td>3</td><td>days = n − 1; capacity = max(weights) = 3 đã đủ (ngày 1 [1,2], ngày 2 [3], ngày 3 [1,1])</td></tr>
+    <tr><td>Edge: days=1</td><td>[1,2,3,4,5], days=1</td><td>15</td><td>phải chở hết trong 1 ngày → sum</td></tr>
+    <tr><td>Edge: days=n</td><td>[1,5,3,2,4], days=5</td><td>5</td><td>mỗi ngày 1 kiện → max</td></tr>
+    <tr><td>Single element</td><td>[42], days=1</td><td>42</td><td>chỉ 1 kiện</td></tr>
+    <tr><td>Duplicates</td><td>[5,5,5,5], days=2</td><td>10</td><td>tất cả bằng nhau</td></tr>
+    <tr><td>Large weight</td><td>[1,1,500,1,1], days=3</td><td>500</td><td>kiện rất nặng kéo cả bài</td></tr>
+    <tr><td>Large input</td><td>5·10⁴ phần tử = 500, days=1</td><td>2.5·10⁷</td><td>kiểm tra không overflow int</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.shipWithinDays(new int[]{1,2,3,4,5,6,7,8,9,10}, 5), 15, "lc1");
+        check(s.shipWithinDays(new int[]{3,2,2,4,1,4}, 3), 6, "lc2");
+        check(s.shipWithinDays(new int[]{1,2,3,1,1}, 4), 3, "lc3");
+        check(s.shipWithinDays(new int[]{1,2,3,4,5}, 1), 15, "days=1");
+        check(s.shipWithinDays(new int[]{1,5,3,2,4}, 5), 5, "days=n");
+        check(s.shipWithinDays(new int[]{42}, 1), 42, "single");
+        check(s.shipWithinDays(new int[]{5,5,5,5}, 2), 10, "dup");
+        check(s.shipWithinDays(new int[]{1,1,500,1,1}, 3), 500, "large-weight");
+        int[] big = new int[50000];
+        java.util.Arrays.fill(big, 500);
+        check(s.shipWithinDays(big, 1), 25000000, "large-sum");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thứ tự kiện không cố định (có thể sắp xếp lại), bài toán thay đổi thế nào?</strong> — Hướng: liệu greedy "nhét nhiều nhất mỗi ngày" còn đúng không? Có cần DP không?</li>
+    <li><strong>Nếu mỗi kiện có "ngày hết hạn" (deadline), làm sao tìm capacity nhỏ nhất?</strong> — Hướng: đây là bài scheduling + binary search, nhưng hàm feasibility phức tạp hơn — cần sort theo deadline.</li>
+    <li><strong>Tổng trọng lượng quá lớn (10¹⁸), không vừa int. Bạn xử lý thế nào?</strong> — Hướng: dùng long cho hi và mid; log(10¹⁸) ≈ 60, vẫn nhanh. Đây là biến thể thường gặp trong bài Hard.</li>
+    <li><strong>Thay vì số ngày, đề cho chi phí mỗi ngày là C² (bậc hai tải trọng). Tìm capacity để tối thiểu tổng chi phí?</strong> — Hướng: tính đơn điệu mất → binary search không còn áp dụng được trực tiếp; cần phân tích hàm lồi hoặc DP.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài "binary search trên đáp án"?</div>
+    <div class="fc-back">Đề hỏi "giá trị nhỏ nhất/lớn nhất thỏa điều kiện" + với mỗi candidate ta kiểm tra được điều kiện trong thời gian polynomial + tính khả thi đơn điệu theo candidate.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khoảng tìm kiếm capacity trong bài ship packages?</div>
+    <div class="fc-back">[max(weights), sum(weights)]. Cận dưới: phải chở được kiện nặng nhất. Cận trên: chở hết trong 1 ngày.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao khi <code>canShip(mid)</code> đúng ta gán <code>hi = mid</code> (không phải mid-1)?</div>
+    <div class="fc-back">Vì mid CÓ THỂ là đáp án (capacity nhỏ nhất hợp lệ). Gán hi = mid - 1 sẽ loại mất mid — sai khi mid chính là giá trị tối ưu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hàm feasibility (daysNeeded) chạy trong bao lâu và tại sao nó đúng?</div>
+    <div class="fc-back">O(n) — quét mảng một lần, greedy "nhét tối đa mỗi ngày". Đúng vì thứ tự kiện cố định: hoãn sang ngày mới chỉ khi bắt buộc luôn cho số ngày tối thiểu (exchange argument).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n · log(sum − max)), Space O(1). Log factor đến từ binary search trên không gian số; n factor từ mỗi lần kiểm tra feasibility.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với weights = [1,2,3,4,5,6,7,8,9,10] và days = 5, cận dưới (lo) của binary search là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">10</button>
+    <button type="button" class="quiz-option" data-opt="C">15</button>
+    <button type="button" class="quiz-option" data-opt="D">55</button>
+    <div class="quiz-explain">Cận dưới = max(weights) = 10 — capacity phải đủ chở kiện nặng nhất (kiện 10) trong một ngày. 15 là đáp án, không phải cận dưới. 55 là cận trên (sum).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Khi <code>daysNeeded(mid) &gt; days</code>, ta làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">hi = mid</button>
+    <button type="button" class="quiz-option" data-opt="B">hi = mid - 1</button>
+    <button type="button" class="quiz-option" data-opt="C">lo = mid + 1</button>
+    <button type="button" class="quiz-option" data-opt="D">return mid</button>
+    <div class="quiz-explain">Nếu mid cần nhiều ngày hơn cho phép → mid quá nhỏ, phải tăng capacity. Vì mid đã sai, mọi giá trị ≤ mid cũng sai (tính đơn điệu) → loại cả mid, đặt lo = mid + 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time complexity của optimized solution với n = 5·10⁴, sum = 2.5·10⁷?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n · log(sum))</button>
+    <button type="button" class="quiz-option" data-opt="B">O(sum · n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log(sum))</button>
+    <div class="quiz-explain">Binary search chạy O(log(sum − max)) bước, mỗi bước gọi hàm feasibility O(n). Tích là O(n · log(sum)). O(sum · n) là brute force; O(log(sum)) thiếu factor n; O(n²) không liên quan.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với weights = [1,2,3,4,5], days = 1, đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">10</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">15</button>
+    <div class="quiz-explain">days = 1 nghĩa là phải chở tất cả trong 1 ngày → capacity = tổng = 1+2+3+4+5 = 15. 5 là max (đáp án cho days = n); 10 là tổng của một nửa; 3 là trung bình.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Điều gì xảy ra nếu ta khởi tạo lo = 0 thay vì lo = max(weights)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Binary search vẫn đúng, chỉ chậm hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Hàm daysNeeded có thể sai logic (kiện đơn &gt; capacity) và kết quả sai</button>
+    <button type="button" class="quiz-option" data-opt="C">Code ném exception</button>
+    <button type="button" class="quiz-option" data-opt="D">Binary search chạy vô hạn</button>
+    <div class="quiz-explain">Nếu capacity &lt; max(weights), khi gặp kiện nặng nhất thì <code>cur + w &gt; C</code> luôn đúng → sang ngày mới với cur = w &gt; C (một "ngày" vi phạm capacity mà hàm không hề phát hiện), rồi mọi kiện sau cũng vấp ngay → daysNeeded đếm ngày vô nghĩa. Binary search vẫn hội tụ nhưng về giá trị sai — ví dụ weights=[1,5,3,2,4], days=5 (đáp án đúng = 5) với lo=0 sẽ hội tụ về 1. Luôn khởi tạo lo = max(weights).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

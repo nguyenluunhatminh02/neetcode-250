@@ -1,0 +1,610 @@
+<article class="lesson" id="lesson-078"
+  data-global-index="78"
+  data-topic-slug="linked-list"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="138"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Linked List; HashMap; Hiểu biết deep copy"
+  data-skills="HashMap memoization; Two-pass traversal; Deep copy (sao chép toàn bộ object); Node reference">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/copy-list-with-random-pointer/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">78. Copy List With Random Pointer</h2>
+  <p class="lesson-summary">Sao chép một linked list có con trỏ next và random: bản sao phải là những node hoàn toàn mới, nhưng giữ nguyên mọi quan hệ trỏ — kể cả con trỏ random có thể trỏ ngược về quá khứ.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Copy List With Random Pointer</td></tr>
+    <tr><td>LeetCode</td><td>#138</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (deep copy bằng HashMap / interleave)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/copy-list-with-random-pointer/">leetcode.com/problems/copy-list-with-random-pointer</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Linked List; HashMap; Hiểu biết deep copy</td></tr>
+    <tr><td>Skills learned</td><td>HashMap memoization; Two-pass traversal; Deep copy (sao chép toàn bộ object); Node reference</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> cho đầu <code>head</code> của linked list mỗi node có <code>val</code>, <code>next</code>, <code>random</code> — trả về bản sao hoàn toàn mới (không node nào dùng chung với list gốc), giữ nguyên <code>val</code> và mọi quan hệ trỏ.</p>
+    <p><strong>Input:</strong> Node head — mỗi node có val, next, random; random trỏ tới một node trong list hoặc <code>null</code>. <strong>Output:</strong> Node — đầu của list sao chép. <strong>Constraints:</strong> 0 ≤ n ≤ 1000, -10⁴ ≤ val ≤ 10⁴.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public Node copyRandomList(Node head) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>7 → 13 → 11 → 10 → 1 với random null/0/4/2/0</td><td>list mới cùng cấu trúc trỏ, node khác hẳn list gốc</td></tr>
+      <tr><td>single</td><td>1 node, random trỏ chính nó</td><td>1 node mới, random trỏ chính nó</td></tr>
+      <tr><td>empty</td><td>head = null</td><td>null</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: nhận đầu <code>head</code> của một singly linked list đặc biệt — mỗi node không chỉ có <code>val</code> và con trỏ <code>next</code> như bình thường, còn có con trỏ <code>random</code> trỏ tới <b>một node bất kỳ trong chính list đó</b> (hoặc <code>null</code>). Hãy trả về <b>deep copy</b> của list: một list hoàn toàn độc lập.</p>
+  <ul>
+    <li><strong>Input:</strong> Node head — n node (0 ≤ n ≤ 1000), mỗi node có val ∈ [-10⁴, 10⁴], next trỏ node kế tiếp (hoặc null), random trỏ node bất kỳ trong list hoặc null.</li>
+    <li><strong>Output:</strong> đầu list sao chép — mọi node trong kết quả phải là object MỚI, không được dùng chung reference với list gốc.</li>
+    <li><strong>Constraints:</strong> n ≤ 1000 → giải pháp O(n) hoặc O(n²) đều chạy được; nhưng O(n²) là dấu hiệu bạn chưa khai thác được cấu trúc.</li>
+    <li><strong>Edge cases:</strong> head = null (list rỗng); chỉ 1 node với random tự trỏ; random = null ở mọi node; nhiều node cùng trỏ tới một node random (node đó có nhiều "cha"); chuỗi next dài nhưng random nhảy lung tung; val trùng nhau (không dùng val làm khóa nhận diện node).</li>
+    <li><strong>Điều khiến bài khó:</strong> con trỏ random phá vỡ giả định "chỉ đi theo next một chiều" — bạn không thể đi tới node random rồi quay lại được (không có trỏ ngược), và khi copy xong list mới thì bạn chưa biết node random tương ứng nằm ở đâu.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> list 2 node: <code>1 → 2</code>, node 1 có random trỏ node 2, node 2 có random trỏ node 1. Kết quả phải là 2 node mới <code>1' → 2'</code> với <code>1'.random = 2'</code>, <code>2'.random = 1'</code> — không được trỏ về node 1 hoặc 2 cũ.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Khi bạn đang ở node <code>cur</code> và thấy <code>cur.random</code> trỏ tới một node <code>R</code> — làm sao đặt bản sao <code>cur'</code> sao cho <code>cur'.random</code> trỏ tới <code>R'</code> (bản sao của R) thay vì R gốc?</li>
+    <li>Bạn có thể nhận diện "node nào với node nào" bằng gì nếu hai node có cùng val? (Gợi ý: identity, không phải giá trị)</li>
+    <li>Liệu việc đi theo <code>random</code> ngay trong lúc đi theo <code>next</code> có đảm bảo node random đã được sao chép chưa? Vì sao?</li>
+    <li>Nếu dùng một cấu trúc tra cứu giữa node gốc → node copy, bạn cần bao nhiêu lần quét list? Một lần có đủ không, hay cần hai lần — vì sao?</li>
+    <li>Có cách nào không cần bảng tra cứu bên ngoài (không thêm O(n) bộ nhớ) không — bằng cách tận dụng chính các node trong list?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "deep copy", "giữ nguyên mọi con trỏ", "node mới hoàn toàn" → đây là bài <em>identity mapping</em>: mỗi node gốc cần một "bản sao tương ứng" tra cứu được theo địa chỉ object. Khi bạn cần "node gốc X → node copy X'" và truy cập ngẫu nhiên → HashMap là công cụ mặc định; khi list có cấu trúc trỏ hai chiều nhưng vẫn đi được theo thứ tự → cân nhắc "dính bản sao xen kẽ" (interleaving) để tự trả lời bản sao bằng chính list.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Vấn đề cốt lõi là tra cứu: khi cần gán <code>cur'.random</code>, bạn phải biết "bản sao của node mà <code>cur.random</code> trỏ tới" nằm ở đâu. Hãy nghĩ xem cấu trúc nào tra cứu được theo identity của node.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chạy một vòng <code>cur</code> đi hết theo <code>next</code>: mỗi lần gặp node gốc <code>o</code> thì tạo ngay <code>o'</code> và lưu vào bảng (khóa = o, giá trị = o'). Vòng thứ hai đi lại list một lần nữa để nối <code>next</code> và <code>random</code> — lúc này mọi <code>o'</code> đã có sẵn trong bảng, kể cả node random trỏ "lại phía sau".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Bước cuối của mỗi lần gán: <code>o'.random = (o.random == null) ? null : map.get(o.random)</code> — đừng quên nhánh null. Nếu muốn O(1) auxiliary (bỏ bảng), hãy nghĩ tới việc dán node copy <b>ngay sau</b> node gốc (<code>o → o' → o.next</code>) rồi tách list — copy của random o là <code>o.random.next</code>.</div>
+  </div>
+  <div class="think-panel" data-modes="think">
+    <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+    <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+    <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+    <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+    <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+    <button type="button" data-reveal-toggle="code">Reveal Code</button>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> sao chép toàn bộ list theo <code>next</code> trước (dễ — chỉ cần đi một chiều), tạo <code>index → node copy</code> qua một mảng, rồi đi lại list gốc để điền con trỏ <code>random</code> bằng cách <em>dò tìm</em> node gốc tương ứng. Đây là cách trực tiếp nhất từ chính định nghĩa: "random trỏ tới node thứ k → copy của nó là node thứ k của list mới".</p>
+  <p><strong>Các bước:</strong> (1) quét list gốc theo next: copy từng node, nối <code>next</code> dần theo thứ tự (<code>prev'.next = cur'</code>), ghi vào mảng <code>copies[]</code>; (2) quét list gốc lần hai, với mỗi node ở vị trí i tìm vị trí j mà <code>orig[j] == orig[i].random</code> (linear scan); (3) gán <code>copies[i].random = copies[j]</code>.</p>
+  <pre class="pseudo"><code>BRUTE(head):
+  // Bước 1: copy theo next, nối dần theo thứ tự
+  origs = []; copies = []
+  cur = head; prev' = null
+  while cur != null:
+      cur' = new Node(cur.val)
+      origs.append(cur); copies.append(cur')
+      if prev' != null: prev'.next = cur'
+      prev' = cur'
+      cur = cur.next
+  // Bước 2: điền random bằng dò tìm theo identity
+  for i = 0 .. origs.size-1:
+      if origs[i].random == null: copies[i].random = null
+      else:
+          for j = 0 .. origs.size-1:        // O(n) tìm node gốc
+              if origs[j] == origs[i].random:
+                  copies[i].random = copies[j]; break
+  return copies[0]</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Java 17 — Brute force: copy 2 vòng + dò tìm random bằng linear scan.
+// Node phải nằm trong cùng file khi extract để biên dịch độc lập.
+class Node {
+    int val;
+    Node next;
+    Node random;
+    Node(int val) { this.val = val; this.next = null; this.random = null; }
+}
+
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+
+        // origs[i] là node gốc thứ i; copies[i] là bản sao tương ứng.
+        java.util.List&lt;Node&gt; origs = new java.util.ArrayList&lt;&gt;();
+        java.util.List&lt;Node&gt; copies = new java.util.ArrayList&lt;&gt;();
+        Node prevCopy = null;
+
+        // Vòng 1: đi theo next, tạo bản sao, ghi thứ tự và nối next dần.
+        Node cur = head;
+        while (cur != null) {
+            origs.add(cur);
+            Node copy = new Node(cur.val);
+            if (prevCopy != null) prevCopy.next = copy;
+            copies.add(copy);
+            prevCopy = copy;
+            cur = cur.next;
+        }
+
+        // Vòng 2: với mỗi node gốc, dò tìm identity trong origs rồi nối random.
+        for (int i = 0; i &lt; origs.size(); i++) {
+            Node r = origs.get(i).random;
+            if (r == null) {
+                copies.get(i).random = null;
+                continue;
+            }
+            // Dò tìm j sao cho origs[j] == r (so sánh reference, KHÔNG so val).
+            for (int j = 0; j &lt; origs.size(); j++) {
+                if (origs.get(j) == r) {
+                    copies.get(i).random = copies.get(j);
+                    break;
+                }
+            }
+        }
+        return copies.get(0);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> list: <code>1 → 2 → 3</code>, random: 1→3, 2→1, 3→null.</p>
+  <ul>
+    <li>Vòng 1: origs = [n1, n2, n3]; copies = [c1(1), c2(2), c3(3)] — nối dần khi copy: c1.next=c2, c2.next=c3.</li>
+    <li>Vòng 2, i=0: r = n3 → quét j=0 (n1≠n3), j=1 (n2≠n3), j=2 (n3==n3) → c1.random = c3.</li>
+    <li>i=1: r = n1 → j=0 khớp → c2.random = c1. i=2: r = null → c3.random = null.</li>
+    <li>Kết quả: 1'→2'→3' với random 1'→3', 2'→1', 3'→null ✓.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n) để copy + O(n²) cho vòng dò tìm (mỗi node quét tối đa n node gốc) → tổng O(n²). Với n = 1000 thì 10⁶ phép so sánh — chạy được nhưng chậm. <strong>Space:</strong> O(n) cho 2 mảng.</p>
+  <p><strong>Ưu:</strong> dễ hình dung, đúng ngay từ định nghĩa, không cần kỹ thuật nào lạ. <strong>Nhược:</strong> dò tìm theo identity là O(n) mỗi node — chính là chỗ lặp lại thừa thãi; với n = 10⁵ (bài mở rộng) là 10¹⁰ so sánh, không chấp nhận được.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải bước copy theo next (O(n) đã tối ưu vì phải đọc hết list), mà là <em>vòng dò tìm</em>: với mỗi <code>origs[i].random</code> bạn quét linear toàn bộ <code>origs</code> để tìm chỉ số j. Phép tính lặp lại: mỗi truy vấn "node gốc R nằm ở vị trí nào?" được giải quyết lại từ đầu thay vì tra cứu trực tiếp.</p>
+  <p><strong>Cách lưu trung gian:</strong> bạn đã có sẵn danh sách origs — vậy hãy biến nó thành <em>cấu trúc tra cứu</em>: một <code>HashMap&lt;Node gốc, node copy tương ứng&gt;</code>. Khóa là identity của node gốc (reference object, không phải val — vì val có thể trùng). Với bảng này, "tìm bản sao của R" từ O(n) xuống O(1) amortized.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute:</strong>
+    (1) Brute có 2 danh sách song song origs/copies — mối quan hệ "origs[i] ↔ copies[i]" chính là dữ liệu bạn đang tra cứu;
+    (2) Dòng <code>origs.get(j) == r</code> trong brute chính là <em>lookup</em> "R nằm ở đâu trong origs" — thay vì quét, bạn lưu trước vào HashMap khi tạo copy ở vòng 1;
+    (3) Vậy gộp: vòng 1 vừa copy vừa <code>map.put(orig, copy)</code>; vòng 2 chỉ còn việc <code>copy.random = map.get(orig.random)</code> — mỗi thao tác O(1);
+    (4) Nhánh null có thể gộp luôn vì <code>map.get(null)</code> cũng trả null (Java HashMap cho phép khóa null) — không NPE; nhiều code vẫn ghi <code>if (o.random != null)</code> tường minh cho dễ đọc.</p>
+  <p><strong>Invariant của vòng 2:</strong> tại thời điểm xử lý node thứ i, mọi bản sao <code>copies[j]</code> với j &lt; i đã có random trỏ đúng bản sao tương ứng; và <em>mọi</em> node trong list đã nằm trong map (do vòng 1 hoàn tất trước) — nên việc random trỏ "lại phía sau" hay "về node chưa đi tới" không còn quan trọng.</p>
+  <p><strong>Hướng để tiến xa hơn nữa (không nhảy cóc):</strong> O(n) auxiliary với HashMap vẫn còn "đáng giá" — bạn có thể tự hỏi: dữ liệu trong map có cần tồn tại ngoài list không? Câu trả lời dẫn tới cách xen kẽ node copy vào ngay sau node gốc, để "bản sao của R" luôn là <code>R.next</code> — dùng chính bộ nhớ list để tra cứu, auxiliary O(1). Đó là nội dung section F.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> đi xen kẽ — mỗi node copy được dán <b>ngay sau</b> node gốc tương ứng: <code>O₁ → O₁' → O₂ → O₂' → …</code>. Khi đó <code>copy của X = X.next</code> cho mọi node gốc X, nên con trỏ random trả lời được bằng <code>cur.random.next</code> mà không cần bảng tra cứu nào.</p>
+  <p><strong>Key Observation:</strong> bạn không cần "tìm" bản sao — bạn đã <em>đặt nó ở một vị trí biết trước</em> (ngay sau node gốc). Ba pha: (1) xen kẽ copy; (2) nối random cho list xen kẽ bằng cách này; (3) tách list xen kẽ thành 2 list độc lập và khôi phục <code>next</code> của list gốc.</p>
+  <pre class="pseudo"><code>OPTIMIZED(head):
+  if head == null: return null
+  // Pha 1: xen kẽ O -> O' -> O.next
+  cur = head
+  while cur != null:
+      copy = new Node(cur.val)
+      copy.next = cur.next
+      cur.next = copy
+      cur = copy.next
+  // Pha 2: điền random cho từng node copy
+  cur = head
+  while cur != null:
+      // random của copy = bản sao của node mà cur.random trỏ tới
+      cur.next.random = (cur.random == null) ? null : cur.random.next
+      cur = cur.next.next
+  // Pha 3: tách 2 list, trả về list copy
+  dummy = new Node(0); tail = dummy; cur = head
+  while cur != null:
+      copy = cur.next
+      cur.next = copy.next          // khôi phục list gốc
+      tail.next = copy; tail = copy // nối list kết quả
+      cur = cur.next
+  return dummy.next</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Java 17 — LeetCode 138. Deep copy bằng xen kẽ node (O(1) auxiliary).
+// Node nằm trong cùng file để extract_java biên dịch độc lập (LeetCode đã có sẵn ngoài).
+class Node {
+    int val;
+    Node next;
+    Node random;
+    Node(int val) { this.val = val; this.next = null; this.random = null; }
+}
+
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+
+        // Pha 1: chèn node copy ngay sau node gốc:  O1 -> O1' -> O2 -> O2' ...
+        Node cur = head;
+        while (cur != null) {
+            Node copy = new Node(cur.val);
+            copy.next = cur.next;   // copy trỏ tới node gốc kế tiếp
+            cur.next = copy;        // node gốc trỏ tới copy của chính nó
+            cur = copy.next;        // nhảy tới node gốc kế tiếp (bỏ qua copy vừa chèn)
+        }
+
+        // Pha 2: điền random cho danh sách xen kẽ.
+        // Bản sao của node R chính là R.next — nên không cần HashMap.
+        cur = head;
+        while (cur != null) {
+            if (cur.random == null) {
+                cur.next.random = null;
+            } else {
+                cur.next.random = cur.random.next; // random.next = bản sao của random
+            }
+            cur = cur.next.next;    // chỉ đi trên các node gốc
+        }
+
+        // Pha 3: tách danh sách xen kẽ thành 2 list độc lập,
+        // đồng thời khôi phục next của list gốc về như ban đầu.
+        Node dummy = new Node(0);
+        Node tail = dummy;          // tail luôn ở cuối list kết quả đang xây
+        cur = head;
+        while (cur != null) {
+            Node copy = cur.next;
+            cur.next = copy.next;   // nối lại next của node gốc
+            tail.next = copy;       // nối copy vào list kết quả
+            tail = copy;
+            cur = cur.next;         // node gốc kế tiếp (đã được cur.next cập nhật)
+        }
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> list 3 node: <code>1 → 2 → 3</code>, random: 1→3, 2→1, 3→null.</p>
+  <ul>
+    <li><strong>Pha 1:</strong> xen kẽ → <code>1 → 1' → 2 → 2' → 3 → 3' → null</code> (copy cùng val với gốc).</li>
+    <li><strong>Pha 2:</strong> cur=1 (gốc): random=3 → 1'.random = 3.next = 3' ✓. cur=2: random=1 → 2'.random = 1' ✓. cur=3: random=null → 3'.random = null ✓. cur nhảy 1→2→3→null.</li>
+    <li><strong>Pha 3:</strong> tách: gốc được nối lại <code>1 → 2 → 3 → null</code>; kết quả <code>1' → 2' → 3' → null</code> với random như trên ✓. Không có reference nào dùng chung.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> head = null → trả null ngay (tránh <code>head.next</code> NPE); 1 node tự random: pha 1 → <code>O→O'</code>, pha 2 → <code>O'.random = O.random.next = O.next = O'</code> ✓, pha 3 tách ra còn 1 node; mọi random = null: pha 2 luôn gán null; val âm / trùng nhau: không ảnh hưởng vì chỉ dùng reference; random có thể tạo vòng tham chiếu lẫn nhau nhưng next vẫn là singly — pha 3 vẫn tách đúng vì chỉ đi theo next.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p><strong>Minh họa xen kẽ 3 pha</strong> với list <code>1 → 2 → 3</code>, random: 1→3, 2→1, 3→null. Mũi tên nét đứt là <code>random</code>, nét liền là <code>next</code>; node màu xanh là bản sao.</p>
+  <svg viewBox="0 0 780 540" role="img" aria-label="Ba pha của thuật toán xen kẽ: chèn copy, nối random, tách list" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;background:#f8f9fa;border-radius:8px">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+      </marker>
+      <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+      </marker>
+    </defs>
+    <style>
+      .nbox{fill:#ffffff;stroke:#374151;stroke-width:2}
+      .cbox{fill:#dbeafe;stroke:#1d4ed8;stroke-width:2}
+      .lbl{font:600 15px sans-serif;fill:#111827;text-anchor:middle}
+      .ttl{font:700 15px sans-serif;fill:#111827}
+      .sm{font:13px sans-serif;fill:#4b5563}
+      .nx{stroke:#374151;stroke-width:2;fill:none}
+      .rd{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+    </style>
+
+    <!-- Phase 0 -->
+    <text class="ttl" x="20" y="26">0. List gốc: 1 → 2 → 3, random 1→3, 2→1, 3→null</text>
+    <g>
+      <rect class="nbox" x="60" y="40" width="70" height="44" rx="6"/><text class="lbl" x="95" y="67">1</text>
+      <rect class="nbox" x="190" y="40" width="70" height="44" rx="6"/><text class="lbl" x="225" y="67">2</text>
+      <rect class="nbox" x="320" y="40" width="70" height="44" rx="6"/><text class="lbl" x="355" y="67">3</text>
+      <line class="nx" x1="130" y1="62" x2="186" y2="62" marker-end="url(#arr)"/>
+      <line class="nx" x1="260" y1="62" x2="316" y2="62" marker-end="url(#arr)"/>
+      <line class="rd" x1="110" y1="84" x2="345" y2="84" marker-end="url(#arrb)"/>
+      <path class="rd" d="M 205 84 Q 95 118 100 84" marker-end="url(#arrb)"/>
+      <text class="sm" x="230" y="110">random 1 → 3</text>
+      <text class="sm" x="60" y="132">random 2 → 1 (đường cong bên trái)</text>
+    </g>
+
+    <!-- Phase 1 -->
+    <text class="ttl" x="20" y="176">Pha 1 — Xen kẽ: copy đặt ngay sau node gốc (cur.next = copy)</text>
+    <g>
+      <rect class="nbox" x="40" y="192" width="52" height="40" rx="6"/><text class="lbl" x="66" y="217">1</text>
+      <rect class="cbox" x="118" y="192" width="52" height="40" rx="6"/><text class="lbl" x="144" y="217">1'</text>
+      <rect class="nbox" x="196" y="192" width="52" height="40" rx="6"/><text class="lbl" x="222" y="217">2</text>
+      <rect class="cbox" x="274" y="192" width="52" height="40" rx="6"/><text class="lbl" x="300" y="217">2'</text>
+      <rect class="nbox" x="352" y="192" width="52" height="40" rx="6"/><text class="lbl" x="378" y="217">3</text>
+      <rect class="cbox" x="430" y="192" width="52" height="40" rx="6"/><text class="lbl" x="456" y="217">3'</text>
+      <line class="nx" x1="92" y1="212" x2="114" y2="212" marker-end="url(#arr)"/>
+      <line class="nx" x1="170" y1="212" x2="192" y2="212" marker-end="url(#arr)"/>
+      <line class="nx" x1="248" y1="212" x2="270" y2="212" marker-end="url(#arr)"/>
+      <line class="nx" x1="326" y1="212" x2="348" y2="212" marker-end="url(#arr)"/>
+      <line class="nx" x1="404" y1="212" x2="426" y2="212" marker-end="url(#arr)"/>
+      <text class="sm" x="510" y="200">Invariant: với mọi node gốc X,</text>
+      <text class="sm" x="510" y="220">bản sao của X chính là X.next.</text>
+    </g>
+
+    <!-- Phase 2 -->
+    <text class="ttl" x="20" y="268">Pha 2 — Điền random: cur.next.random = cur.random.next</text>
+    <g>
+      <rect class="nbox" x="40" y="284" width="52" height="40" rx="6"/><text class="lbl" x="66" y="309">1</text>
+      <rect class="cbox" x="118" y="284" width="52" height="40" rx="6"/><text class="lbl" x="144" y="309">1'</text>
+      <rect class="nbox" x="196" y="284" width="52" height="40" rx="6"/><text class="lbl" x="222" y="309">2</text>
+      <rect class="cbox" x="274" y="284" width="52" height="40" rx="6"/><text class="lbl" x="300" y="309">2'</text>
+      <rect class="nbox" x="352" y="284" width="52" height="40" rx="6"/><text class="lbl" x="378" y="309">3</text>
+      <rect class="cbox" x="430" y="284" width="52" height="40" rx="6"/><text class="lbl" x="456" y="309">3'</text>
+      <line class="nx" x1="92" y1="304" x2="114" y2="304" marker-end="url(#arr)"/>
+      <line class="nx" x1="170" y1="304" x2="192" y2="304" marker-end="url(#arr)"/>
+      <line class="nx" x1="248" y1="304" x2="270" y2="304" marker-end="url(#arr)"/>
+      <line class="nx" x1="326" y1="304" x2="348" y2="304" marker-end="url(#arr)"/>
+      <line class="nx" x1="404" y1="304" x2="426" y2="304" marker-end="url(#arr)"/>
+      <!-- copy randoms: 1' -> 3', 2' -> 1' -->
+      <path class="rd" d="M 144 324 Q 300 352 456 326" marker-end="url(#arrb)"/>
+      <path class="rd" d="M 300 324 Q 210 350 150 326" marker-end="url(#arrb)"/>
+      <text class="sm" x="255" y="360">1'.random = 3'  (từ 1.random = 3 → 3.next = 3')</text>
+      <text class="sm" x="255" y="380">2'.random = 1'  (từ 2.random = 1 → 1.next = 1') · 3'.random = null</text>
+    </g>
+
+    <!-- Phase 3 -->
+    <text class="ttl" x="20" y="418">Pha 3 — Tách list: giữ nguyên next của gốc, gom copy thành list mới</text>
+    <g>
+      <rect class="nbox" x="40" y="436" width="52" height="40" rx="6"/><text class="lbl" x="66" y="461">1</text>
+      <rect class="nbox" x="130" y="436" width="52" height="40" rx="6"/><text class="lbl" x="156" y="461">2</text>
+      <rect class="nbox" x="220" y="436" width="52" height="40" rx="6"/><text class="lbl" x="246" y="461">3</text>
+      <line class="nx" x1="92" y1="456" x2="126" y2="456" marker-end="url(#arr)"/>
+      <line class="nx" x1="182" y1="456" x2="216" y2="456" marker-end="url(#arr)"/>
+      <line class="nx" x1="272" y1="456" x2="316" y2="456" marker-end="url(#arr)"/>
+      <text class="sm" x="322" y="461">list gốc — khôi phục như ban đầu</text>
+      <rect class="cbox" x="430" y="436" width="52" height="40" rx="6"/><text class="lbl" x="456" y="461">1'</text>
+      <rect class="cbox" x="520" y="436" width="52" height="40" rx="6"/><text class="lbl" x="546" y="461">2'</text>
+      <rect class="cbox" x="610" y="436" width="52" height="40" rx="6"/><text class="lbl" x="636" y="461">3'</text>
+      <line class="nx" x1="482" y1="456" x2="516" y2="456" marker-end="url(#arr)"/>
+      <line class="nx" x1="572" y1="456" x2="606" y2="456" marker-end="url(#arr)"/>
+      <line class="nx" x1="662" y1="456" x2="706" y2="456" marker-end="url(#arr)"/>
+      <path class="rd" d="M 456 476 Q 480 512 636 478" marker-end="url(#arrb)"/>
+      <path class="rd" d="M 546 476 Q 470 512 462 478" marker-end="url(#arrb)"/>
+      <text class="sm" x="430" y="530">List kết quả: 1' → 2' → 3', random giữ nguyên hình dạng — không node nào dùng chung.</text>
+    </g>
+  </svg>
+  <p class="sm">Mỗi pha đi theo đúng một vòng <code>while</code> trong code; chấm dừng giữa các pha để tự kiểm tra invariant trước khi sang pha kế tiếp.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Brute:</strong> O(n²). Lý do: vòng copy O(n), nhưng với mỗi node phải quét linear mảng <code>origs</code> để tìm identity của node random → n × n so sánh reference.</li>
+    <li><strong>Time — Optimized:</strong> O(n). Ba pha, mỗi pha đi qua list đúng một lần với O(1) công việc mỗi node: pha 1 n lần tạo node + gán, pha 2 n lần gán random, pha 3 n lần tách. Tổng 3n = O(n).</li>
+    <li><strong>Space — Brute:</strong> O(n) auxiliary (hai ArrayList origs + copies).</li>
+    <li><strong>Space — Optimized:</strong> O(1) auxiliary — chỉ vài con trỏ (cur, copy, dummy, tail); các node copy là <em>output bắt buộc</em>, không tính vào auxiliary. Đây là improvement chính so với HashMap (O(n) auxiliary).</li>
+    <li><strong>Best/Average/Worst — optimized:</strong> đều O(n) — không phụ thuộc giá trị random hay val, vì mọi pha luôn quét đủ n node.</li>
+    <li><strong>Lower bound:</strong> phải tạo ít nhất n node copy và đọc hết n node gốc → Ω(n) — optimized đã chạm tới giới hạn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (dò tìm linear)</th><th>Optimized (xen kẽ)</th></tr>
+    <tr><td>Time</td><td>O(n²) — mỗi node quét O(n) để tìm random</td><td>O(n) — 3 vòng lặp, mỗi vòng O(n)</td></tr>
+    <tr><td>Space auxiliary</td><td>O(n) — mảng origs + copies</td><td>O(1) — chỉ con trỏ, dùng chính list làm "bảng tra cứu"</td></tr>
+    <tr><td>Số lần quét list</td><td>2 (vòng copy + vòng dò tìm)</td><td>3 (xen kẽ / đi random / tách)</td></tr>
+    <tr><td>Cách tìm bản sao của R</td><td>quét identity → O(n)</td><td>R.next → O(1)</td></tr>
+    <tr><td>Khó đọc code</td><td>dễ, trực quan</td><td>cần nghĩ kỹ 3 pha, dễ sai pha tách</td></tr>
+    <tr><td>n = 1000 (constraints)</td><td>~10⁶ so sánh — qua</td><td>~3000 bước — nhanh hơn ~330 lần</td></tr>
+  </table>
+  <p><em>Lưu ý so sánh công bằng:</em> biến thể HashMap nằm giữa hai cách này — O(n) time, O(n) auxiliary; bài viết sẽ nhắc lại ở mục sai lầm &amp; quiz. Chọn biến thể nào tùy yêu cầu: phỏng vấn thường chấp nhận HashMap (dễ đúng), đòi hỏi O(1) auxiliary mới cần xen kẽ.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> cho từng pha (phương pháp phù hợp vì thuật toán là 3 vòng lặp tuần tự trên danh sách — mỗi vòng tự lập luận được).</p>
+  <p><strong>Pha 1 — xen kẽ.</strong> Invariant I1: tại đầu mỗi vòng lặp với con trỏ <code>cur</code> trỏ tới node gốc X (hoặc null), danh sách bắt đầu từ head đã xen kẽ đúng: với mọi node gốc Y đi trước X trong danh sách gốc, <code>Y.next = Y'</code> và <code>Y'.next</code> = node gốc kế tiếp của Y; các node từ X trở đi giữ nguyên <code>next</code> ban đầu.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cur = head, chưa node nào bị sửa → I1 đúng.</li>
+    <li><strong>Bảo toàn:</strong> tạo copy, đặt <code>copy.next = cur.next</code> (giữ node gốc kế tiếp) rồi <code>cur.next = copy</code> → đúng mẫu cho Y = X; <code>cur = copy.next</code> trỏ tới node gốc kế tiếp, phần "đã xử lý" tăng thêm một cặp, phần còn giữ nguyên → I1 giữ.</li>
+    <li><strong>Sau vòng:</strong> cur = null → <em>mọi</em> node gốc X thỏa <code>X.next = X'</code> — đây là tiền đề cho pha 2.</li>
+  </ul>
+  <p><strong>Pha 2 — điền random.</strong> Invariant I2: tại đầu vòng với cur = node gốc X, mọi node gốc đi trước X đã có <code>X'.random</code> đúng; với X: nếu <code>X.random = R</code> thì (do I1 của pha 1) <code>R.next = R'</code> nên <code>X'.random = X.random.next = R'</code> — đúng bản sao của R; nếu <code>X.random = null</code> thì gán null. Gán xong, <code>cur = cur.next.next</code> — sau khi pha 1, <code>cur.next</code> là copy nên <code>cur.next.next</code> là node gốc kế tiếp → tiếp tục đúng. Kết thúc vòng: mọi <code>X'.random</code> trỏ đúng bản sao, <em>kể cả khi R nằm phía sau X</em> — vì R' đã tồn tại từ pha 1.</p>
+  <p><strong>Pha 3 — tách list.</strong> Invariant I3: tại đầu vòng với cur = node gốc X, list kết quả qua dummy đã chứa đúng các X' đi trước X (theo đúng thứ tự, liên kết bằng next), tail trỏ tới phần tử cuối; và mọi node gốc đi trước X đã khôi phục <code>next</code> ban đầu. Bước lặp: <code>copy = cur.next</code> (= X' theo I1) → <code>cur.next = copy.next</code> (= node gốc kế tiếp, đúng khôi phục) → nối copy vào tail → <code>cur = cur.next</code> (node gốc kế tiếp, đã được cập nhật). Kết thúc: list gốc hoàn toàn như ban đầu (không node nào bị đổi next), dummy.next là chuỗi các X' đúng thứ tự, và mọi trỏ random của X' đã đúng từ pha 2. Vì X' ≠ X (object mới) và các X' chỉ liên kết với nhau → kết quả là deep copy hợp lệ. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>val</code> làm khóa nhận diện node:</strong> hai node có thể cùng val (đề bài cho phép, cả [-10⁴, 10⁴]) → HashMap&lt;Integer, Node&gt; ghi đè sai, random trỏ nhầm node có cùng giá trị. Phải khóa theo <em>reference</em> node gốc.</li>
+    <li><strong>Gán <code>random</code> vào bản sao bằng node gốc:</strong> <code>copy.random = cur.random</code> — list kết quả dùng chung node với list gốc, không còn là deep copy. Phải là <code>copy.random = map.get(cur.random)</code> hoặc <code>cur.random.next</code>.</li>
+    <li><strong>Quên nhánh null:</strong> <code>cur.random</code> có thể null — gán thẳng <code>cur.random.next</code> sẽ NPE. Tường minh <code>if (cur.random != null)</code>.</li>
+    <li><strong>Sai pha xen kẽ:</strong> bước <code>cur = copy.next</code> nếu viết sai thành <code>cur = copy</code> sẽ xử lý lại node copy vừa chèn — mỗi vòng lại tạo thêm một bản sao của bản sao → infinite loop / hết bộ nhớ; hoặc ở pha 2 nhảy <code>cur = cur.next</code> thay vì <code>cur.next.next</code> → xử lý nhầm node copy.</li>
+    <li><strong>Quay lại nhầm khi tách (pha 3):</strong> sau <code>cur.next = copy.next</code>, nếu vội <code>cur = cur.next</code> mà chưa nối tail… hoặc nếu không lưu <code>copy</code> trước khi sửa <code>cur.next</code> → mất node copy, list kết quả đứt đoạn. Thứ tự đúng: lưu copy → sửa next gốc → nối tail → mới advance.</li>
+    <li><strong>Không trả list gốc về nguyên trạng khi dùng xen kẽ:</strong> nếu bỏ pha 3, list gốc bị "dính" các node copy xen giữa — caller của bạn sẽ thấy list hỏng (và đây là side effect ngầm, cực khó debug).</li>
+    <li><strong>So sánh reference bằng <code>==</code> với int/Integer:</strong> với Node thì <code>==</code> so sánh identity — đúng; nhưng nếu ai đó "tối ưu" sang so <code>val</code> bằng <code>equals</code> là rơi lại lỗi #1. Nhớ: identity cho node, value cho primitive.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Empty</td><td>head = null</td><td>null</td><td>n = 0 theo constraints</td></tr>
+    <tr><td>Single, self-random</td><td>[1] với random tự trỏ</td><td>1 node mới, random tự trỏ</td><td>identity self-loop</td></tr>
+    <tr><td>Single, random null</td><td>[42] với random = null</td><td>1 node mới, random = null</td><td>nhánh null</td></tr>
+    <tr><td>Normal</td><td>7→13→11→10→1, random null/0/4/2/0</td><td>list sao chép cùng hình dạng</td><td>đề bài mẫu LC 138, có random trỏ "lại phía sau"</td></tr>
+    <tr><td>All random null</td><td>1→2→3, random toàn null</td><td>copy y hệt, random toàn null</td><td>pha 2 toàn nhánh null</td></tr>
+    <tr><td>Duplicates val</td><td>5→5→5, random chéo</td><td>random trỏ đúng theo identity</td><td>không được nhầm node cùng val</td></tr>
+    <tr><td>Many-to-one random</td><td>2 node cùng trỏ 1 node random</td><td>cả 2 copy trỏ cùng 1 copy</td><td>phân nhánh copy, không phải node gốc</td></tr>
+    <tr><td>Large input</td><td>1000 node, random = node 0 (hoặc null xen kẽ)</td><td>1000 node mới, không chung reference</td><td>n max; kiểm tra không stack overflow / timeout</td></tr>
+    <tr><td>Boundary val</td><td>val = -10000 và 10000</td><td>giữ nguyên giá trị</td><td>giới hạn giá trị</td></tr>
+  </table>
+  <p>Harness dưới đây tự dựng list, gọi <code>copyRandomList</code>, và kiểm tra <b>ba</b> tính chất: (1) cấu trúc <code>next</code> giống hệt; (2) mọi quan hệ <code>random</code> theo <em>position</em>; (3) <b>không node nào trong kết quả trùng reference với node gốc</b> (bắt deep copy giả).</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // Dựng list từ mảng val + mảng index random (-1 = null).
+    static Node build(int[] vals, int[] rnd) {
+        Node[] nodes = new Node[vals.length];
+        for (int i = 0; i &lt; vals.length; i++) nodes[i] = new Node(vals[i]);
+        for (int i = 0; i &lt; vals.length; i++) {
+            if (i + 1 &lt; vals.length) nodes[i].next = nodes[i + 1];
+            if (rnd[i] &gt;= 0) nodes[i].random = nodes[rnd[i]];
+        }
+        return vals.length == 0 ? null : nodes[0];
+    }
+
+    static int len(Node h) { int n = 0; while (h != null) { n++; h = h.next; } return n; }
+
+    // Kiểm tra: cùng shape, cùng random theo position, và KHÔNG node nào dùng chung reference.
+    static void verify(Node orig, Node copy, String name) {
+        if (orig == null) {
+            if (copy != null) throw new AssertionError(name + ": null input phải trả null");
+            return;
+        }
+        Node o = orig, c = copy;
+        int pos = 0;
+        while (o != null &amp;&amp; c != null) {
+            if (o == c) throw new AssertionError(name + ": node trùng reference tại pos " + pos);
+            if (o.val != c.val) throw new AssertionError(name + ": sai val tại pos " + pos);
+            // Đặt mốc: random của orig tại pos p phải cùng p với random của copy.
+            int ro = randomPos(orig, o.random);
+            int rc = randomPos(copy, c.random);
+            if (ro != rc) throw new AssertionError(name + ": sai random tại pos " + pos
+                + " (orig=" + ro + ", copy=" + rc + ")");
+            o = o.next; c = c.next; pos++;
+        }
+        if (o != null || c != null) throw new AssertionError(name + ": hai list khác độ dài");
+        if (len(orig) != pos) throw new AssertionError(name + ": list gốc bị hỏng sau khi copy");
+    }
+
+    // Vị trí (0-based) của node target trong list gốc, -1 nếu null.
+    static int randomPos(Node head, Node target) {
+        if (target == null) return -1;
+        int p = 0;
+        for (Node x = head; x != null; x = x.next, p++) if (x == target) return p;
+        return -2; // random trỏ ngoài list — lỗi đề bài
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        verify(null, s.copyRandomList(null), "empty");
+
+        Node one = new Node(1); one.random = one;
+        verify(one, s.copyRandomList(one), "single-self");
+        if (one.random != one) throw new AssertionError("single-self: list gốc bị sửa!");
+
+        Node solo = new Node(42);
+        verify(solo, s.copyRandomList(solo), "single-null");
+
+        // Đề bài mẫu LC 138: 7 -> 13 -> 11 -> 10 -> 1 ; random = null, 0, 4, 2, 0
+        Node n = build(new int[]{7, 13, 11, 10, 1}, new int[]{-1, 0, 4, 2, 0});
+        Node r = s.copyRandomList(n);
+        verify(n, r, "sample");
+
+        // Hai node cùng trỏ một node random (many-to-one) — cả 2 copy phải trỏ cùng 1 copy.
+        Node m = build(new int[]{8, 9, 10}, new int[]{2, 2, -1});
+        verify(m, s.copyRandomList(m), "many-to-one");
+
+        // Boundary val: -10000 và 10000 phải giữ nguyên trong bản sao.
+        Node b = build(new int[]{-10000, 10000}, new int[]{1, 0});
+        verify(b, s.copyRandomList(b), "boundary-val");
+
+        Node chain = build(new int[]{1, 2, 3}, new int[]{-1, -1, -1});
+        verify(chain, s.copyRandomList(chain), "all-null-random");
+
+        // Ba node cùng val — bắt lỗi nhận diện bằng val thay vì reference.
+        Node dup = build(new int[]{5, 5, 5}, new int[]{2, 0, 1});
+        verify(dup, s.copyRandomList(dup), "duplicate-vals");
+
+        int[] vals = new int[1000]; int[] rnd = new int[1000];
+        for (int i = 0; i &lt; 1000; i++) { vals[i] = i % 7 - 3; rnd[i] = (i % 3 == 0) ? 0 : -1; }
+        Node large = build(vals, rnd);
+        verify(large, s.copyRandomList(large), "large-1000");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu list là doubly-linked (có cả <code>prev</code>)?</strong> — Hướng suy nghĩ: <code>prev</code> có giúp tra cứu random nhanh hơn không, hay bạn vẫn cần identity mapping? Bản copy cần giữ <code>prev</code> như thế nào để không tạo vòng tham chiếu lẫn nhau?</li>
+    <li><strong>Nếu cấm dùng bộ nhớ ngoài trừ output (O(1) auxiliary) — bạn làm được không?</strong> — Hướng: nghĩ tới việc đặt dữ liệu cần tra cứu <em>ở đâu đó đã có sẵn</em>; xen kẽ là một câu trả lời — vì sao <code>cur.random.next</code> luôn là bản sao đúng?</li>
+    <li><strong>Nếu thay vì một danh sách, input là đồ thị arbitrary (mỗi node trỏ tùy ý nhiều neighbor) và bạn phải deep copy?</strong> — Hướng: pattern nào xử lý "mỗi node đã gặp → bản sao"? DFS/BFS với HashMap memoization — và bạn cần duyệt mấy lần?</li>
+    <li><strong>Nếu <code>random</code> trỏ ra ngoài list (node không thuộc list) — đề bài đổi thì thuật toán nào cần sửa, ở đâu?</strong> — Hướng: pha nào của xen kẽ phụ thuộc "random nằm trong list"? Bạn sẽ kiểm tra điều gì trước khi gán <code>.next</code>?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nhận diện node để tra cứu phải bằng reference (identity) chứ không bằng <code>val</code>?</div>
+    <div class="fc-back">Nhiều node có thể cùng val — HashMap theo val sẽ ghi đè và trỏ random sai node. Node là object: <code>==</code> so sánh identity, và chính identity là thứ cần ánh xạ "gốc → bản sao".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force của bài này O(n²) — điểm nghẽn nằm ở đâu?</div>
+    <div class="fc-back">Không phải bước copy theo next, mà là vòng dò tìm identity của node random trong danh sách gốc (linear scan mỗi node → n²). Fix: HashMap gốc→copy để lookup O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong cách xen kẽ, invariant "bản sao của X là …" là gì, và vì sao nó làm <code>cur.random.next</code> đúng?</div>
+    <div class="fc-back">Sau pha 1: với mọi node gốc X, <code>X.next = X'</code>. Nên <code>cur.random.next</code> chính là <code>R.next = R'</code> — bản sao của node R mà <code>cur.random</code> trỏ tới, không cần bảng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 pha của thuật toán xen kẽ và việc list gốc sau khi copy?</div>
+    <div class="fc-back">Pha 1 chèn copy sau mỗi node gốc; pha 2 điền random bằng <code>cur.random.next</code>; pha 3 tách list xen kẽ — và <em>khôi phục next của list gốc</em> về nguyên trạng (side effect phải bị gỡ).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của biến thể xen kẽ vs biến thể HashMap?</div>
+    <div class="fc-back">Xen kẽ: O(n) time, O(1) auxiliary (3 vòng). HashMap: O(n) time, O(n) auxiliary (2 vòng: tạo node + map, rồi nối). Cả hai chạm lower bound Ω(n) về time.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Nếu dùng HashMap để lưu "node gốc → node copy", khóa của map nên là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">val của node</button>
+    <button type="button" class="quiz-option" data-opt="B">reference (identity) của node gốc</button>
+    <button type="button" class="quiz-option" data-opt="C">vị trí index trong list</button>
+    <button type="button" class="quiz-option" data-opt="D">độ dài list còn lại</button>
+    <div class="quiz-explain">Val có thể trùng (5 → 5 → 5) nên khóa theo val sẽ ghi đè, random trỏ nhầm node cùng giá trị. Index thì khi random trỏ tới node bất kỳ bạn vẫn phải dò tìm index — không giải được bài toán. Reference là duy nhất cho mỗi node.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Đúng hay sai: "Trong cách xen kẽ, <code>cur.random.next</code> luôn là bản sao đúng của node mà <code>cur.random</code> trỏ tới."</p>
+    <button type="button" class="quiz-option" data-opt="A">Sai — chỉ đúng khi random trỏ về phía trước</button>
+    <button type="button" class="quiz-option" data-opt="B">Sai — nó là bản sao của cur, không phải của random</button>
+    <button type="button" class="quiz-option" data-opt="C">Đúng — sau pha 1 mọi node gốc X có X.next = X', bất kể random trỏ đâu</button>
+    <button type="button" class="quiz-option" data-opt="D">Sai — chỉ đúng khi hai node gốc có val khác nhau</button>
+    <div class="quiz-explain">Pha 1 đã chèn X' vào sau X cho mọi X, nên R.next = R' với R = cur.random — đúng bất kể R ở trước hay sau cur, và không phụ thuộc val (list 5→5→5 vẫn copy đúng). Nhánh null được xử lý riêng bằng if — đó là cách viết code, không phải điều kiện của invariant. (A sai vì hướng trỏ không quan trọng; B sai vì .next lấy bản sao của random, không phải của cur.)</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time và Space auxiliary của thuật toán xen kẽ 3 pha?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) time, O(1) auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) time, O(n) auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²) time, O(n) auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n²) time, O(1) auxiliary</button>
+    <div class="quiz-explain">Ba vòng lặp mỗi vòng O(n) → O(n) time. Auxiliary chỉ gồm vài con trỏ (cur, copy, dummy, tail) → O(1); các node copy là output bắt buộc, không tính. O(n²)/O(n) là của brute force, còn O(n)/O(n) là biến thể HashMap.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Sau khi copy bằng thuật toán xen kẽ, điều gì PHẢI xảy ra với list gốc?</p>
+    <button type="button" class="quiz-option" data-opt="A">Các node gốc bị thay bằng bản sao</button>
+    <button type="button" class="quiz-option" data-opt="B">Các node gốc giữ random trỏ vào list kết quả</button>
+    <button type="button" class="quiz-option" data-opt="C">List gốc trở nên rỗng (head = null)</button>
+    <button type="button" class="quiz-option" data-opt="D">List gốc giữ nguyên cấu trúc next và random như ban đầu</button>
+    <div class="quiz-explain">Pha 3 gỡ toàn bộ node copy xen kẽ ra và nối lại next của node gốc — side effect của pha 1-2 phải được hoàn tác. Deep copy nghĩa là list kết quả độc lập, còn input giữ nguyên (caller không bị ảnh hưởng).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Trong biến thể HashMap, vì sao vẫn cần 2 vòng quét list thay vì 1?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì Java HashMap không thêm được trong lúc duyệt</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì khi nối random, node copy tương ứng của random có thể chưa được tạo</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài yêu cầu duyệt đúng 2 lần</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì 1 vòng sẽ tạo duplicate node</button>
+    <div class="quiz-explain">Khi gặp node cur, bản sao của cur.random chưa chắc đã tồn tại (random có thể trỏ tới node ở phía sau chưa được copy) — nên vòng 1 phải tạo trước toàn bộ node + map, vòng 2 mới điền next/random. (A sai vì HashMap cho phép put trong lúc duyệt; C, D bịa lý do.)</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+</article>

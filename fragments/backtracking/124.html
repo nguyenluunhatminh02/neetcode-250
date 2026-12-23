@@ -1,0 +1,592 @@
+<article class="lesson" id="lesson-124"
+  data-global-index="124"
+  data-topic-slug="backtracking"
+  data-index-in-topic="15"
+  data-difficulty="Hard"
+  data-leetcode="51"
+  data-pattern="Backtracking"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Recursion; Array; Backtracking"
+  data-skills="Backtracking; Pruning; Conflict checking; Diagonal indexing; State-space tree">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/n-queens/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">124. N-Queens</h2>
+  <p class="lesson-summary">Đặt n hậu trên bàn cờ n×n sao cho không hậu nào tấn công nhau, và liệt kê toàn bộ cách đặt hợp lệ — bài kinh điển của Backtracking với pruning theo cột và đường chéo.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>N-Queens</td></tr>
+    <tr><td>LeetCode</td><td>#51</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking / State-space tree với pruning theo cột &amp; đường chéo</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/n-queens/">leetcode.com/problems/n-queens</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Array; Backtracking</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; Pruning; Conflict checking; Diagonal indexing; State-space tree</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int n (1 ≤ n ≤ 9). <strong>Output:</strong> List&lt;List&lt;String&gt;&gt; — mỗi phần tử là một bàn cờ n×n dưới dạng danh sách n chuỗi, mỗi chuỗi độ dài n gồm <code>'Q'</code> (hậu) và <code>'.'</code> (ô trống).</p>
+    <p><strong>Constraints:</strong> n ≤ 9 — với n=9 số lời giải chỉ 352, vừa sức backtracking có pruning; không pruning thì n^n = 9^9 ≈ 387 triệu nhánh.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;String&gt;&gt; solveNQueens(int n) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>single</td><td>1</td><td>[["Q"]]</td></tr>
+      <tr><td>no solution</td><td>2</td><td>[]</td></tr>
+      <tr><td>no solution</td><td>3</td><td>[]</td></tr>
+      <tr><td>normal</td><td>4</td><td>2 cách đặt (xem section Testing)</td></tr>
+      <tr><td>large</td><td>8</td><td>92 cách đặt</td></tr>
+      <tr><td>max n</td><td>9</td><td>352 cách đặt</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: trên bàn cờ vua cỡ n×n, đặt đúng <strong>n</strong> quân hậu (mỗi dòng đúng một hậu — vì hậu tấn công cả hàng) sao cho <strong>không hai hậu nào tấn công nhau</strong>, rồi <strong>liệt kê tất cả</strong> các bàn cờ hợp lệ.</p>
+  <ul>
+    <li><strong>Input:</strong> một số nguyên n (1 ≤ n ≤ 9).</li>
+    <li><strong>Output:</strong> danh sách các bàn cờ; mỗi bàn cờ là List&lt;String&gt; gồm n chuỗi, ký tự <code>Q</code> = hậu, <code>.</code> = ô trống. Thứ tự các bàn cờ không quan trọng; thứ tự ký tự trong chuỗi phải theo cột 0..n-1.</li>
+    <li><strong>Constraints:</strong> n ≤ 9. Số lời giải: n=1→1, n=2→0, n=3→0, n=4→2, n=5→10, n=6→4, n=7→40, n=8→92, n=9→352.</li>
+    <li><strong>Edge cases:</strong> n=1 (duy nhất một cách); n=2 và n=3 (không có cách đặt nào — với n=2 thì hai cột còn lại đều bị hàng/cột/chéo của hậu ở dòng 0 chặn; với n=3 các nhánh đều chết trước khi đủ 3 hậu); n=9 (lớn nhất, vẫn phải trả về đủ 352 bàn).</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) phải <em>liệt kê tất cả</em>, không phải chỉ đếm hay tìm một cách; (2) không gian tìm kiếm n^n cực lớn nếu không prune; (3) kiểm tra xung đột phải O(1) với cột và hai đường chéo — không quét lại toàn bộ bàn cờ sau mỗi bước.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ n = 4:</strong> có đúng 2 cách đặt:</p>
+  <pre><code>.Q..      ..Q.
+...Q      Q...
+Q...      ...Q
+..Q.      .Q..</code></pre>
+  <p>Kiểm tra bàn đầu: các hậu ở (0,1), (1,3), (2,0), (3,2). Cột 1,3,0,2 đều khác nhau ✓. |r1-r2| = |c1-c2| với mọi cặp? (0,1)-(1,3): |Δr|=1, |Δc|=2 ≠; (0,1)-(2,0): |Δr|=2, |Δc|=1 ≠; … — không cặp nào cùng chéo ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Hậu tấn công theo những hướng nào? Với hai hậu ở (r1,c1) và (r2,c2), điều kiện "đánh nhau" biểu diễn bằng toán học thế nào?</li>
+    <li>Vì hậu tấn công cả hàng, mỗi dòng có thể đặt mấy hậu? Từ đó ta có thể tổ chức việc đặt theo dòng hay theo cột?</li>
+    <li>Nếu đang đặt hậu tuần tự từ dòng 0 đến dòng n-1, khi thử đặt hậu ở (r,c) ta cần đối chiếu với <em>những hậu nào</em> đã đặt — có phải quét lại toàn bộ bàn?</li>
+    <li>Cột nào, đường chéo nào đã bị "chiếm" bởi các hậu trước? Có thể đánh dấu chúng bằng mảng boolean thay vì lưu tọa độ rồi so sánh từng cặp không?</li>
+    <li>Nếu cột c đã có hậu, hay đường chéo đi qua (r,c) đã bị đánh dấu — thử cột đó có còn hy vọng không, hay nên <em>skip</em> ngay?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu <em>liệt kê tất cả</em> cấu hình thỏa ràng buộc pairwise → Backtracking trên cây trạng thái. Mỗi dòng là một tầng quyết định (thử cột 0..n-1); ràng buộc "không đánh nhau" cho phép <strong>prune</strong> nhánh ngay khi xung đột xuất hiện.</p>
+  <p><strong>Trạng thái cần theo dõi:</strong> (1) <code>row</code> — dòng đang đặt; (2) mảng <code>cols[]</code> — cột nào đã có hậu; (3) mảng <code>diag1[]</code> / <code>diag2[]</code> — hai loại đường chéo nào đã bị tấn công; (4) bàn cờ hiện tại (chuỗi <code>Q</code>/<code>.</code>) để snapshot khi đạt n hậu.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hai hậu (r1,c1) và (r2,c2) đánh nhau khi cùng cột (c1 = c2) hoặc cùng đường chéo (|r1−r2| = |c1−c2|). Cùng hàng đã bị loại vì mỗi dòng chỉ đặt một hậu. Hãy nghĩ xem: nếu đặt hậu tuần tự theo dòng, dòng đầu tiên có n lựa chọn, dòng thứ hai bị loại bao nhiêu cột?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thay vì lưu tọa độ các hậu đã đặt rồi quét O(n) mỗi lần thử, hãy <strong>đánh dấu</strong>: <code>colUsed[c]</code>, <code>diag1Used[r−c+n−1]</code>, <code>diag2Used[r+c]</code>. Một phần tử boolean trả lời "cửa này đã bị phong tỏa?" trong O(1). Khi backtrack thì <em>hủy đánh dấu</em> — đó chính là chữ "back" trong backtracking.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Quy trình: với dòng <code>row</code>, thử cột <code>c = 0..n-1</code>; nếu <code>colUsed[c]</code> hoặc <code>diag1Used[row−c+n−1]</code> hoặc <code>diag2Used[row+c]</code> thì <em>continue</em> (prune). Ngược lại: đặt <code>Q</code>, đánh dấu 3 mảng, gọi <code>row+1</code>; sau khi trả về thì ghi lại <code>.</code> và <em>hủy đánh dấu</em>. Khi <code>row == n</code> thì bàn cờ hoàn chỉnh → thêm vào kết quả.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> vét cạn thuần túy — với mỗi dòng, thử <strong>mọi</strong> cột 0..n-1 (kể cả khi cột/chéo đã bị chiếm), sinh toàn bộ bàn cờ có đúng n hậu (mỗi dòng một hậu), rồi mới kiểm tra cặp nào đánh nhau. Đây là cách "định nghĩa thẳng": sinh hết ứng viên, lọc sau.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> nếu chưa biết gì về pruning, cách tự nhiên nhất là: mỗi dòng là một vòng for độc lập → n^n bàn cờ, mỗi bàn kiểm tra O(n²) cặp. Đúng nhưng chậm — và chính sự chậm này là mỏ vàng để tìm optimized.</p>
+  <p><strong>Các bước:</strong> (1) dùng mảng <code>pos[r]</code> = cột chọn ở dòng r; (2) đệ quy / vòng lồng để điền hết n dòng (n^n khả năng); (3) với mỗi bàn, quét mọi cặp (i,j), i&lt;j: nếu <code>pos[i]==pos[j]</code> hoặc <code>|i−j| == |pos[i]−pos[j]|</code> thì loại; (4) nếu sống sót → dựng chuỗi bàn cờ và thêm vào kết quả.</p>
+  <pre class="pseudo"><code>BRUTE(n):
+  result = []
+  pos = new int[n]            // pos[r] = cột của hậu ở dòng r
+  fill(0, n, pos, result)
+  return result
+
+fill(r, n, pos, result):
+  if r == n:
+    if noConflict(pos):      // quét O(n^2) cặp
+      result.add(buildBoard(pos, n))
+    return
+  for c = 0 .. n-1:
+    pos[r] = c               // CỨ thử, chưa cần biết cột c có bị chiếm không
+    fill(r+1, n, pos, result)
+
+noConflict(pos):
+  for i = 0 .. n-1:
+    for j = i+1 .. n-1:
+      if pos[i] == pos[j] or |i-j| == |pos[i]-pos[j]|:
+        return false
+  return true</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteNQueens {
+    // Vét cạn: điền mỗi dòng một cột (n^n bàn), lọc sau bằng O(n^2)
+    static java.util.List&lt;java.util.List&lt;String&gt;&gt; solve(int n) {
+        java.util.List&lt;java.util.List&lt;String&gt;&gt; result = new java.util.ArrayList&lt;&gt;();
+        int[] pos = new int[n];
+        fill(0, n, pos, result);
+        return result;
+    }
+
+    private static void fill(int row, int n, int[] pos,
+                             java.util.List&lt;java.util.List&lt;String&gt;&gt; result) {
+        if (row == n) {
+            if (noConflict(pos)) {
+                result.add(buildBoard(pos, n));
+            }
+            return;
+        }
+        // Brute: không kiểm tra gì — thử mọi cột
+        for (int c = 0; c &lt; n; c++) {
+            pos[row] = c;
+            fill(row + 1, n, pos, result);
+        }
+    }
+
+    private static boolean noConflict(int[] pos) {
+        int n = pos.length;
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                // Cùng cột HOẶC cùng đường chéo (|Δr| = |Δc|)
+                if (pos[i] == pos[j]
+                        || Math.abs(i - j) == Math.abs(pos[i] - pos[j])) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static java.util.List&lt;String&gt; buildBoard(int[] pos, int n) {
+        java.util.List&lt;String&gt; board = new java.util.ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; n; r++) {
+            char[] row = new char[n];
+            java.util.Arrays.fill(row, '.');
+            row[pos[r]] = 'Q';
+            board.add(new String(row));
+        }
+        return board;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 2: có 4 bàn sinh ra, dạng (pos[0], pos[1]): (0,0) → cùng cột → loại; (0,1) → |0−1| = |0−1| = 1 → cùng chéo → loại; (1,0) → cũng cùng chéo → loại; (1,1) → cùng cột → loại. Không bàn nào sống sót → <code>[]</code> ✓.</p>
+  <p><strong>Dry run</strong> n = 4: duyệt 4^4 = 256 bàn; chỉ 2 bàn vượt qua <code>noConflict</code> → đúng 2 lời giải ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n^n · n²) — n^n bàn cờ, mỗi bàn quét O(n²) cặp. Với n=8: 8^8 = 16.7 triệu bàn × 28 phép so ≈ 470 triệu — chậm.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho mảng <code>pos</code> + chiều sâu đệ quy O(n) (không tính kết quả).</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp từ định nghĩa, dễ chứng minh đúng từng dòng. <strong>Nhược điểm:</strong> phung phí khủng khiếp — gần như mọi bàn đều chết sớm (cùng cột/chéo) nhưng ta vẫn sinh xong rồi mới biết; không tận dụng được thông tin từng phần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta điền <em>mù quáng</em> hết n dòng rồi mới quét O(n²) cặp. Nhưng hầu hết bàn cờ chết <em>ngay ở dòng sớm</em>: ví dụ hậu đầu ở cột 0, hậu thứ hai ở cột 0 — đã cùng cột rồi, không cần sinh n−2 dòng còn lại. Brute vẫn sinh n^{n−2} hậu du vô ích cho mỗi nhánh chết này.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>noConflict</code> quét lại <em>tất cả</em> cặp mỗi lần — kể cả cặp (i,j) với i,j &lt; row mà đã từng vi phạm ở lần gọi trước. Ta đang làm lại công việc đã biết.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì "sinh xong rồi kiểm tra cặp", hãy <strong>duy trì tập các đường bị phong tỏa</strong> trong lúc đặt:</p>
+  <ol>
+    <li><strong>Cột:</strong> <code>colUsed[c]</code> — nếu đã có hậu ở cột c thì không đặt nữa. O(1).</li>
+    <li><strong>Đường chéo chính</strong> (từ trên-xuống-phải, r−c hằng): hai ô cùng r−c thì cùng chéo. Đánh dấu <code>diag1[r − c + (n−1)]</code> (cộng offset để index ≥ 0; giá trị r−c ∈ [−(n−1), n−1] → index ∈ [0, 2n−2]).</li>
+    <li><strong>Đường chéo phụ</strong> (từ trên-xuống-trái, r+c hằng): <code>diag2[r + c]</code>, index ∈ [0, 2n−2].</li>
+  </ol>
+  <p><strong>Chuỗi suy luận LIÊN TỤC brute → optimized (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><em>Brute sinh hết rồi mới lọc</em> → nhận ra: khi đang điền <code>pos[0..row−1]</code>, nếu <code>pos[row]=c</code> vi phạm với một trong các dòng &lt; row, thì <strong>mọi</strong> extension của bàn này đều chết — không đáng sinh tiếp. → <strong>chuyển lọc về lúc đặt</strong>.</li>
+    <li><em>noConflict quét O(n²) cặp mỗi bàn</em> → với mỗi nhánh con của một cha, chỉ cần biết: cột c có bị chiếm không? đường chéo qua (row,c) có bị chiếm không? → <strong>đóng gói câu trả lời vào 3 mảng boolean</strong>, mỗi lần thử là O(1) thay vì O(n).</li>
+    <li><em>Đặt rồi lại gỡ thế nào?</em> Khi đệ quy trả về, trạng thái phải <strong>như cũ</strong> để thử cột c+1 — ghi <code>Q</code>/đánh dấu trước khi gọi, ghi <code>.</code>/hủy đánh dấu sau khi gọi. Đây là <strong>invariant của backtracking</strong>: sau khi <code>fill(row)</code> return, <code>colUsed</code>/<code>diag*</code> phản ánh đúng tập đường bị chiếm bởi các hậu ở dòng &lt; row, không hơn không kém.</li>
+    <li><em>Invariant tổng:</em> khi vào <code>backtrack(row)</code>, các hậu ở dòng 0..row−1 pairwise không đánh nhau (vì mỗi bước chỉ đặt khi cả 3 mảng đều sạch), và mảng đánh dấu = đúng tập đường chúng đang tấn công. → khi <code>row==n</code>, n hậu pairwise không xung đột → bàn hợp lệ.</li>
+    <li><em>Kết quả:</em> từ n^n bàn sinh mù, chỉ thăm đúng những nhánh <em>đã</em> hợp lệ từng phần — cây trạng thái thu nhỏ từ exponent n xuống gần bằng số lời giải + nút trung gian đã prune.</li>
+  </ol>
+  <p><strong>Không nhảy cóc:</strong> ta không "bỏ qua" brute — ta <em>di chuyển điểm kiểm tra</em> từ lá lên gốc, rồi <em>thay phép quét bằng hằng lookup</em>, rồi <em>thêm gỡ trạng thái</em>. Ba bước đó đủ để biến vét cạn thành backtracking chuẩn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Backtracking đặt hậu theo dòng; tại mỗi ô (row,c) chỉ cần O(1) để biết cột / hai đường chéo có bị phong tỏa không; nếu sạch thì đặt, đệ quy, rồi gỡ trạng thái.</p>
+  <p><strong>Key Observation:</strong> xung đột pairwise (cùng cột hoặc |Δr|=|Δc|) có thể quy về <strong>ba mảng boolean độc lập</strong> theo các "đường tấn công" bất biến: cột c, chéo r−c, chéo r+c. Đánh dấu/gỡ đánh dấu O(1) ⇒ prune O(1).</p>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Khởi tạo <code>result</code>, <code>board</code> (n dòng <code>'.'</code>), <code>colUsed</code>/<code>diag1</code>/<code>diag2</code> = false.</li>
+    <li>Gọi <code>backtrack(0)</code>.</li>
+    <li>Trong <code>backtrack(row)</code>:
+      <ul>
+        <li>Nếu <code>row == n</code>: snapshot board → thêm vào result; return.</li>
+        <li>Với <code>c = 0..n-1</code>: nếu 3 mảng đều chưa dùng ở (row,c) → đặt <code>Q</code>, đánh dấu, <code>backtrack(row+1)</code>, gỡ.</li>
+      </ul>
+    </li>
+  </ol>
+  <pre class="pseudo"><code>BACKTRACK(row):
+  if row == n:
+    result.add(copy(board))
+    return
+  for c = 0 .. n-1:
+    d1 = row - c + (n-1)
+    d2 = row + c
+    if colUsed[c] or diag1[d1] or diag2[d2]:
+      continue                     // prune — nhánh này chắc chắn chết
+    board[row][c] = 'Q'
+    colUsed[c] = diag1[d1] = diag2[d2] = true
+    BACKTRACK(row + 1)
+    board[row][c] = '.'             // gỡ
+    colUsed[c] = diag1[d1] = diag2[d2] = false</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public java.util.List&lt;java.util.List&lt;String&gt;&gt; solveNQueens(int n) {
+        java.util.List&lt;java.util.List&lt;String&gt;&gt; result = new java.util.ArrayList&lt;&gt;();
+        char[][] board = new char[n][n];
+        for (int r = 0; r &lt; n; r++) {
+            java.util.Arrays.fill(board[r], '.');
+        }
+        // Ba "đường tấn công": cột, chéo chính (r-c), chéo phụ (r+c)
+        boolean[] colUsed = new boolean[n];
+        boolean[] diag1Used = new boolean[2 * n - 1]; // index = r - c + n - 1
+        boolean[] diag2Used = new boolean[2 * n - 1]; // index = r + c
+        backtrack(0, n, board, result, colUsed, diag1Used, diag2Used);
+        return result;
+    }
+
+    /**
+     * Tra O(1): có thể đặt hậu tại (row, col) khi cả cột và hai đường chéo
+     * đều chưa bị phong tỏa không. Public để test/harness gọi trực tiếp.
+     */
+    public boolean isSafe(int row, int col, boolean[] colUsed,
+                          boolean[] diag1Used, boolean[] diag2Used) {
+        int n = colUsed.length;
+        int d1 = row - col + (n - 1); // offset để index luôn &gt;= 0
+        int d2 = row + col;
+        return !colUsed[col] && !diag1Used[d1] && !diag2Used[d2];
+    }
+
+    private void backtrack(int row, int n, char[][] board,
+                           java.util.List&lt;java.util.List&lt;String&gt;&gt; result,
+                           boolean[] colUsed, boolean[] diag1Used, boolean[] diag2Used) {
+        // Đặt đủ n hậu → bàn cờ hoàn chỉnh, snapshot vào kết quả
+        if (row == n) {
+            java.util.List&lt;String&gt; snap = new java.util.ArrayList&lt;&gt;(n);
+            for (int r = 0; r &lt; n; r++) {
+                snap.add(new String(board[r]));
+            }
+            result.add(snap);
+            return;
+        }
+        // Thử từng cột ở dòng hiện tại; cột bị phong tỏa thì skip (prune O(1))
+        for (int c = 0; c &lt; n; c++) {
+            if (!isSafe(row, c, colUsed, diag1Used, diag2Used)) {
+                continue;
+            }
+            int d1 = row - c + (n - 1);
+            int d2 = row + c;
+            // Đặt hậu + đánh dấu 3 đường
+            board[row][c] = 'Q';
+            colUsed[c] = true;
+            diag1Used[d1] = true;
+            diag2Used[d2] = true;
+
+            backtrack(row + 1, n, board, result, colUsed, diag1Used, diag2Used);
+
+            // Backtrack: gỡ hậu + hủy đánh dấu để thử cột kế
+            board[row][c] = '.';
+            colUsed[c] = false;
+            diag1Used[d1] = false;
+            diag2Used[d2] = false;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 4 (rút gọn):</p>
+  <ul>
+    <li>row=0: c=0 đặt Q → d1=3, d2=0; row=1: c=0 bị colUsed → skip; c=1 thì d1 = 1−1+3 = 3 <em>đã set</em> bởi (0,0) → skip (cùng chéo); c=2: d1=2, d2=3 đều sạch → đặt (1,2) — nhánh này sau đó chết và backtrack; tiếp tục thăm các cột còn lại, prune mọi cột đã bị phong tỏa.</li>
+    <li>Đường tìm thấy đầu tiên (col 0..3 duyệt tăng): hậu ở (0,1),(1,3),(2,0),(3,2) → bàn <code>.Q.. / ...Q / Q... / ..Q.</code></li>
+    <li>Sau khi gỡ hết nhánh, nhánh (0,2) sinh bàn <code>..Q. / Q... / ...Q / .Q..</code> → tổng 2 ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n=1: row=0 c=0 đặt → row=1==n → <code>[["Q"]]</code> ✓.</li>
+    <li>n=2, n=3: không tồn tại bàn hoàn chỉnh nào — với n=2 thì mọi cột ở row=1 đều bị phong tỏa sau khi đặt (0,0)/(0,1); với n=3 vẫn đặt được vài cặp ở row=0,1 nhưng mọi nhánh đều chết ở row=2 → result rỗng <code>[]</code> ✓.</li>
+    <li>n=9: 2*9−1=17 ô mỗi mảng diag — index d1 = row−c+8 ∈ [0,16] ✓ không tràn.</li>
+    <li>Không sửa input; board là trạng thái nội bộ, snapshot bằng <code>new String(board[r])</code> (chụp chuỗi, không alias mảng char).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa hai lớp: (1) <strong>bàn cờ n=4</strong> với một lời giải; (2) <strong>cây trạng thái</strong> phần đầu khi prune sớm. Widget <code>data-viz="array"</code> không đủ diễn tả bàn 2D + cây — dùng SVG tĩnh dưới đây.</p>
+  <svg viewBox="0 0 460 240" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:sans-serif;font-size:13px;">
+    <text x="10" y="18" font-weight="bold" fill="#0f172a">Lời giải n=4 (1 trong 2 cách — các ô Q không cùng hàng/cột/chéo)</text>
+    <!-- Board 4x4 at (20,30), cell 40 -->
+    <g transform="translate(20,30)">
+      <!-- row0 -->
+      <rect x="0" y="0" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="40" y="0" width="40" height="40" fill="#dbeafe" stroke="#334155"/>
+      <rect x="80" y="0" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="120" y="0" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <text x="60" y="28" text-anchor="middle" font-size="20" fill="#1d4ed8" font-weight="bold">Q</text>
+      <!-- row1 -->
+      <rect x="0" y="40" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="40" y="40" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="80" y="40" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="120" y="40" width="40" height="40" fill="#dbeafe" stroke="#334155"/>
+      <text x="140" y="68" text-anchor="middle" font-size="20" fill="#1d4ed8" font-weight="bold">Q</text>
+      <!-- row2 -->
+      <rect x="0" y="80" width="40" height="40" fill="#dbeafe" stroke="#334155"/>
+      <rect x="40" y="80" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="80" y="80" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="120" y="80" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <text x="20" y="108" text-anchor="middle" font-size="20" fill="#1d4ed8" font-weight="bold">Q</text>
+      <!-- row3 -->
+      <rect x="0" y="120" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="40" y="120" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <rect x="80" y="120" width="40" height="40" fill="#dbeafe" stroke="#334155"/>
+      <rect x="120" y="120" width="40" height="40" fill="#f1f5f9" stroke="#334155"/>
+      <text x="100" y="148" text-anchor="middle" font-size="20" fill="#1d4ed8" font-weight="bold">Q</text>
+      <!-- col labels -->
+      <text x="20" y="175" text-anchor="middle" fill="#64748b">c0</text>
+      <text x="60" y="175" text-anchor="middle" fill="#64748b">c1</text>
+      <text x="100" y="175" text-anchor="middle" fill="#64748b">c2</text>
+      <text x="140" y="175" text-anchor="middle" fill="#64748b">c3</text>
+    </g>
+    <!-- side: marked arrays -->
+    <g transform="translate(200,40)">
+      <text x="0" y="0" font-weight="bold" fill="#0f172a">Mảng đánh dấu sau khi đặt đủ:</text>
+      <text x="0" y="24" fill="#334155">colUsed  = [T, T, T, T]  (4 cột)</text>
+      <text x="0" y="46" fill="#334155">diag1 (r−c+3): ô 2,1,5,4  → T</text>
+      <text x="0" y="68" fill="#334155">diag2 (r+c):   ô 1,4,2,5  → T</text>
+      <text x="0" y="100" fill="#0f172a" font-weight="bold">Vị trí 4 hậu (r,c):</text>
+      <text x="0" y="122" fill="#334155">(0,1) (1,3) (2,0) (3,2)</text>
+      <text x="0" y="154" fill="#059669">Cùng cột? Không. Cùng chéo? Không. ✓</text>
+    </g>
+    <!-- mini tree -->
+    <g transform="translate(20,210)">
+      <text x="0" y="0" font-weight="bold" fill="#0f172a">Cây trạng thái (n=4, phần đầu):</text>
+      <text x="0" y="18" fill="#334155">root → row0 c=0,1,2,3 → row1 chỉ thử cột CHƯA bị phong tỏa (prune) → …</text>
+    </g>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Hành động</th><th>row</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>backtrack(0)</td><td>0</td><td>chưa hậu nào — 4 cột đều sạch</td></tr>
+    <tr><td>2</td><td>thử c=0, đặt Q(0,0)</td><td>0→1</td><td>đánh dấu col0, d1=3, d2=0</td></tr>
+    <tr><td>3</td><td>backtrack(1): c=0 skip (colUsed)</td><td>1</td><td>prune O(1)</td></tr>
+    <tr><td>4</td><td>c=1,2,3: kiểm d1/d2; c=1 → d1 = 1−1+3 = 3 ĐÃ set bởi (0,0) → skip</td><td>1</td><td>(0,0)-(1,1) cùng chéo → prune O(1)</td></tr>
+    <tr><td>…</td><td>tiếp tục đặt / gỡ</td><td>…</td><td>mỗi lần gỡ trả lại đúng 3 mảng</td></tr>
+    <tr><td>leaf</td><td>row==4 → snapshot</td><td>4</td><td>thêm bàn vào result, unwind</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n!) upper bound chặt hơn n^n — tại mỗi tầng row chỉ thử ≤ n cột, nhưng prune cắt sớm nên thực tế gần đúng số lời giải (n=9 → 352 lá) + số nút trung gian. Worst-case lý thuyết vẫn exponential vì N-Queens là bài liệt kê exponential; không có thuật toán đa thức để in hết lời giải.</li>
+    <li><strong>Time (brute):</strong> O(n^n · n²) — sinh n^n bàn, mỗi bàn quét O(n²) cặp. Với n=8: ≈ 4.7×10^8 phép so — chậm hơn optimized hàng trăm lần.</li>
+    <li><strong>Space (optimized):</strong> O(n²) auxiliary cho board + O(n) cho 3 mảng boolean + O(n) chiều sâu đệ quy + O(S·n²) cho S lời giải được trả về (bắt buộc). Không tính output: O(n²).</li>
+    <li><strong>Best/Avg/Worst:</strong> best khi prune mạnh (n nhỏ / early prune); worst exponential — cùng lớp với mọi thuật toán liệt kê.</li>
+    <li><strong>Lý do từng mục:</strong> mỗi lần thử ô là O(1) tra 3 mảng; snapshot O(n) khi chạm lá; số lời giải S(n) không đổi (bài toán cố định) — chỉ số <em>nút thăm</em> thay đổi giữa brute và optimized.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (sinh n^n rồi lọc)</th><th>Optimized (backtracking + 3 mảng)</th></tr>
+    <tr><td>Time</td><td>O(n^n · n²)</td><td>Gần O(S·n + nút prune), upper O(n!)</td></tr>
+    <tr><td>Space (không tính output)</td><td>O(n) pos + O(n) stack</td><td>O(n²) board + O(n) flags + O(n) stack</td></tr>
+    <tr><td>Kiểm tra xung đột</td><td>O(n²) mỗi bàn, làm lại</td><td>O(1) mỗi ô, trạng thái chạy</td></tr>
+    <tr><td>Sinh nhánh chết</td><td>Có — full n^n</td><td>Không — prune ngay khi cột/chéo trùng</td></tr>
+    <tr><td>Ví dụ n=8</td><td>≈ 1.7×10^7 bàn × 28</td><td>92 lá + vài nghìn nút</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> <em>Loop Invariant</em> trên đệ quy backtracking (tương đương chứng minh bằng induction theo chiều sâu cây).</p>
+  <p><strong>Invariant I(row):</strong> khi tiến vào <code>backtrack(row)</code>:</p>
+  <ul>
+    <li>(a) các hậu đang nằm ở các dòng 0..row−1 <strong>pairwise không tấn công nhau</strong>;</li>
+    <li>(b) <code>colUsed</code>, <code>diag1Used</code>, <code>diag2Used</code> đúng bằng tập các cột / chéo chính / chéo phụ mà những hậu đó đang tấn công — không thừa không thiếu;</li>
+    <li>(c) <code>board</code> chỉ có <code>Q</code> ở các vị trí đó, còn lại <code>.</code>.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>backtrack(0)</code>: chưa có hậu → (a) đúng (vô nghiệm), (b) cả 3 mảng toàn false = tập rỗng ✓, (c) board toàn <code>.</code> ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I(row) đúng. Vòng lặp chỉ đặt tại (row,c) khi <code>!colUsed[c] &amp;&amp; !diag1[d1] &amp;&amp; !diag2[d2]</code>. Bởi I(row)(b), ba điều này lần lượt: không có hậu nào ở cột c, không hậu nào cùng chéo chính, không hậu nào cùng chéo phụ. Hai hậu tấn công nhau thì hoặc cùng cột hoặc cùng một trong hai chéo (chứng minh: |r1−r2|=|c1−c2| ⇔ r1−c1 = r2−c2 hoặc r1+c1 = r2+c2) → hậu mới không tấn công bất kỳ hậu nào ở dòng &lt; row. Cập nhật mảng/board giữ (b),(c) đúng. Gọi <code>backtrack(row+1)</code> → I(row+1) đúng. Sau khi đệ quy trả về, code <em>gỡ đúng</em> những gì đã thêm → trạng thái về đúng I(row) để tiếp tục cột c+1 — đây là lý do "backtracking" an toàn.</li>
+    <li><strong>Kết luận:</strong> khi <code>row == n</code>, I(n)(a) nói: n hậu pairwise không xung đột → bàn hợp lệ, snapshot vào result là đúng yêu cầu. Với mỗi bàn sinh ra đều thỏa; với mỗi bàn thỏa thì tồn tại đúng một nhánh của cây (thử đúng các cột pos[0..n-1]) nên được sinh đúng một lần → <strong>không thiếu, không thừa</strong>. □</li>
+  </ul>
+  <p><strong>Bổ sung (định lý hai đường chéo):</strong> hai ô (r1,c1),(r2,c2) cùng đường chéo ⇔ |r1−r2| = |c1−c2| ⇔ (r1−c1 = r2−c2) ∨ (r1+c1 = r2+c2). Chứng minh nhanh: nếu r1−c1 = r2−c2 thì r1−r2 = c1−c2 → |Δr|=|Δc|; tương tự với tổng. Ngược lại nếu |Δr|=|Δc| thì hoặc Δr=Δc (suy ra hiệu bằng) hoặc Δr=−Δc (suy ra tổng bằng) — đúng vì Δr,Δc nguyên.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quét lại O(n²) cặp mỗi lần đặt</strong> (copy brute vào optimized): chậm vô ích — thay bằng 3 mảng boolean tra O(1). Tại sao mắc: quen tư duy "kiểm tra đúng là quét hết".</li>
+    <li><strong>Sai index đường chéo chính:</strong> dùng <code>row - c</code> làm index mảng → âm → ArrayIndexOutOfBounds. Phải cộng offset <code>+ (n-1)</code>. Tại sao mắc: quên khoảng giá trị r−c ∈ [−(n−1), n−1].</li>
+    <li><strong>Quên gỡ trạng thái (không backtrack đúng):</strong> sau khi <code>backtrack(row+1)</code> return mà không xóa <code>Q</code> / không đặt lại <code>colUsed[c]=false</code> → các cột sau bị "bóng ma" chiếm, kết quả sai (thiếu lời giải) hoặc board dính <code>Q</code> thừa. Đây là lỗi kinh điển nhất của backtracking.</li>
+    <li><strong>Snapshot alias:</strong> <code>result.add(board)</code> (thêm cùng reference mảng char) — mọi lời giải cuối cùng giống nhau. Phải copy chuỗi <code>new String(board[r])</code> từng dòng.</li>
+    <li><strong>Prune sai / over-prune:</strong> tưởng "cùng hàng" là xung đột rồi chặn cả việc đặt — thực ra mỗi dòng chỉ đặt 1 hậu nên hàng luôn an toàn; hoặc dùng nhầm diag1/diag2 công thức. Hệ quả: mất lời giải hợp lệ.</li>
+    <li><strong>Đặt nhiều hậu một dòng:</strong> nếu tổ chức vòng lặp theo cột thay vì theo dòng mà không kiểm "mỗi dòng 1 hậu" → đếm/sinh sai. Organize theo row để ràng buộc này tự động.</li>
+    <li><strong>n=0 / out-of-range:</strong> constraints cho n≥1 nhưng khi test riêng nên trả [] hoặc theo đề; mảng <code>new boolean[2*n-1]</code> với n=0 → size −1 crash — guard nếu ngoài contract.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Single</td><td>n=1</td><td>[["Q"]]</td><td>duy nhất một cách</td></tr>
+    <tr><td>Edge — no solution</td><td>n=2</td><td>[]</td><td>4 bàn sinh, 0 sống sót</td></tr>
+    <tr><td>Edge — no solution</td><td>n=3</td><td>[]</td><td>27 bàn, 0 sống</td></tr>
+    <tr><td>Normal</td><td>n=4</td><td>2 bàn cờ</td><td>.Q../...Q/Q.../..Q. và ..Q./Q.../...Q/.Q..</td></tr>
+    <tr><td>Normal</td><td>n=5</td><td>10 bàn</td><td>số lời giải kinh điển</td></tr>
+    <tr><td>Duplicates?</td><td>—</td><td>không áp dụng</td><td>output là tập bàn cờ distinct theo cấu hình; không có input trùng</td></tr>
+    <tr><td>Large</td><td>n=8</td><td>92 bàn</td><td>kiểm tra đủ số, không timeout</td></tr>
+    <tr><td>Boundary max</td><td>n=9</td><td>352 bàn</td><td>constraints tối đa LC</td></tr>
+    <tr><td>Correctness deep</td><td>mỗi bàn n=4,5,8</td><td>kiểm pairwise không xung đột</td><td>assert từng cặp</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void assertCount(java.util.List&lt;java.util.List&lt;String&gt;&gt; boards,
+                            int n, int expect, String name) {
+        if (boards.size() != expect) {
+            throw new AssertionError(name + ": size " + boards.size()
+                + " want " + expect);
+        }
+        java.util.Set&lt;String&gt; uniq = new java.util.HashSet&lt;&gt;();
+        for (java.util.List&lt;String&gt; b : boards) {
+            assertValid(b, n, name);
+            uniq.add(String.join("|", b));
+        }
+        if (uniq.size() != expect) {
+            throw new AssertionError(name + ": duplicate boards, unique "
+                + uniq.size());
+        }
+    }
+
+    static void assertValid(java.util.List&lt;String&gt; b, int n, String name) {
+        if (b.size() != n) throw new AssertionError(name + ": rows " + b.size());
+        boolean[] col = new boolean[n];
+        java.util.List&lt;int[]&gt; q = new java.util.ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; n; r++) {
+            String row = b.get(r);
+            if (row.length() != n) throw new AssertionError(name + ": len");
+            for (int c = 0; c &lt; n; c++) {
+                char ch = row.charAt(c);
+                if (ch == 'Q') {
+                    if (col[c]) throw new AssertionError(name + ": same col");
+                    col[c] = true;
+                    q.add(new int[]{r, c});
+                } else if (ch != '.') {
+                    throw new AssertionError(name + ": bad char " + ch);
+                }
+            }
+        }
+        if (q.size() != n) throw new AssertionError(name + ": queens " + q.size());
+        for (int i = 0; i &lt; q.size(); i++) {
+            for (int j = i + 1; j &lt; q.size(); j++) {
+                int dr = Math.abs(q.get(i)[0] - q.get(j)[0]);
+                int dc = Math.abs(q.get(i)[1] - q.get(j)[1]);
+                if (dr == 0 || dc == 0 || dr == dc) {
+                    throw new AssertionError(name + ": attack pair");
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        assertCount(s.solveNQueens(1), 1, 1, "n=1");
+        assertCount(s.solveNQueens(2), 2, 0, "n=2");
+        assertCount(s.solveNQueens(3), 3, 0, "n=3");
+        assertCount(s.solveNQueens(4), 4, 2, "n=4");
+        assertCount(s.solveNQueens(5), 5, 10, "n=5");
+        assertCount(s.solveNQueens(8), 8, 92, "n=8");
+        assertCount(s.solveNQueens(9), 9, 352, "n=9");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>N-Queens II (LC 52): chỉ đếm, không liệt kê</strong> — bạn có thể bỏ phần snapshot board, chỉ++ khi row==n. Suy nghĩ: tiết kiệm được bao nhiêu space/time? Còn cách nào prune sâu hơn khi chỉ cần đếm (ví dụ symmetry) không?</li>
+    <li><strong>Đặt hậu trên bàn cờ có ô bị cấm (biến thể của N-Queens)</strong> — hướng: tại ô blocked thì skip như skip cột đã dùng; invariant có thay đổi không?</li>
+    <li><strong>Streaming / n rất lớn nhưng chỉ cần 1 lời giải</strong> — bạn có thể dừng sớm (return ngay khi có 1 bàn). Trung bình tìm 1 lời giải nhanh hơn liệt kê tất cả bao nhiêu? (Gợi ý: số lời giải / số nhánh.)</li>
+    <li><strong>Bitmask thay boolean array</strong> — dùng int bitmask cho n ≤ 32: <code>cols | diag1 | diag2</code> gộp 3 phép so trong 1. Bạn viết lại template backtracking bằng bitmask thế nào? (Hướng: O(1) prune với <code>used = cols|d1|d2</code>, try bits còn trống.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai hậu (r1,c1), (r2,c2) tấn công nhau khi nào — biểu thức?</div>
+    <div class="fc-back">Cùng cột: c1=c2, hoặc cùng chéo: |r1−r2| = |c1−c2|. (Cùng hàng đã bị loại nếu mỗi dòng 1 hậu.)</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Index mảng chéo chính (r−c) và chéo phụ (r+c) trong backtracking N-Queens?</div>
+    <div class="fc-back">diag1[r − c + (n−1)] với giá trị r−c ∈ [−(n−1), n−1]; diag2[r + c] ∈ [0, 2n−2]. Cả hai mảng size 2n−1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao sau khi đệ quy backtrack(row+1) phải gỡ Q và hủy đánh dấu?</div>
+    <div class="fc-back">Để trạng thái về đúng invariant của cha, thử được cột c+1; nếu không gỡ → "bóng ma" chiếm cột/chéo, mất lời giải hoặc sinh trùng sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized vs brute N-Queens (n=8)?</div>
+    <div class="fc-back">Brute: O(n^n·n²) ≈ 1.7e7 bàn × 28; optimized: thăm ~92 lá + vài nghìn nút prune, O(1) mỗi ô tra 3 boolean. Space auxiliary O(n²) board.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Số lời giải N-Queens với n=4 và n=8?</div>
+    <div class="fc-back">n=4 → 2; n=8 → 92 (n=9 → 352). Dùng để sanity-check khi test.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Khi thử đặt hậu ở (row=3, c=2) với n=5, chỉ số của ô chéo chính (r−c) trong mảng diag1 là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">−1</button>
+    <div class="quiz-explain">d1 = row − c + (n−1) = 3 − 2 + 4 = 5. (D −1 là lỗi quên offset; A là row−c không cộng.)</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong optimized solution, tại sao code làm <code>colUsed[c] = false</code> SAU khi <code>backtrack(row+1)</code> trả về?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tăng tốc đệ quy</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì Java tự động reset boolean</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả trạng thái về đúng invariant của cha để thử cột kế</button>
+    <button type="button" class="quiz-option" data-opt="D">Tránh stack overflow</button>
+    <div class="quiz-explain">Backtracking = đặt → đệ quy → gỡ. Không gỡ thì cột c "bóng ma" chiếm, các cột sau bị skip sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. solveNQueens(3) trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Danh sách rỗng []</button>
+    <button type="button" class="quiz-option" data-opt="B">1 bàn cờ</button>
+    <button type="button" class="quiz-option" data-opt="C">2 bàn cờ</button>
+    <button type="button" class="quiz-option" data-opt="D">Exception</button>
+    <div class="quiz-explain">n=3 không có cách đặt 3 hậu không tấn công nhau (0 lời giải). Code vẫn duyệt và trả [] — không lỗi.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. So với brute force, điểm khác biệt then chốt của optimized là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sử dụng HashMap để tra cột</button>
+    <button type="button" class="quiz-option" data-opt="B">Đặt hậu theo cột thay vì theo dòng</button>
+    <button type="button" class="quiz-option" data-opt="C">Không cần đệ quy</button>
+    <button type="button" class="quiz-option" data-opt="D">Prune nhánh chết ngay lúc đặt, kiểm xung đột O(1) bằng mảng đánh dấu</button>
+    <div class="quiz-explain">Chuyển lọc từ sau khi sinh hết về lúc đặt + 3 boolean array = backtracking đúng nghĩa; brute vẫn sinh n^n rồi quét O(n²).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Kết quả solveNQueens(8) có bao nhiêu bàn cờ?</p>
+    <button type="button" class="quiz-option" data-opt="A">40</button>
+    <button type="button" class="quiz-option" data-opt="B">92</button>
+    <button type="button" class="quiz-option" data-opt="C">352</button>
+    <button type="button" class="quiz-option" data-opt="D">40320</button>
+    <div class="quiz-explain">N-Queens n=8 có đúng 92 lời giải (n=9 là 352; 40320 = 8! là upper bound nếu không prune chéo).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

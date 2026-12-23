@@ -1,0 +1,545 @@
+<article class="lesson" id="lesson-048"
+  data-global-index="48"
+  data-topic-slug="stack"
+  data-index-in-topic="4"
+  data-difficulty="Easy"
+  data-leetcode="232"
+  data-pattern="Stack"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Stack (LIFO); Deque/ArrayDeque"
+  data-skills="Two Stacks; Amortized Analysis; FIFO Simulation; Deque">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/implement-queue-using-stacks/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">48. Implement Queue using Stacks</h2>
+  <p class="lesson-summary">Thiết kế một hàng đợi (FIFO) chỉ dùng hai stack (LIFO) — học cách một lần "đảo thứ tự" đắt đỏ có thể được chia sẻ để mọi thao tác chỉ còn amortized O(1).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Implement Queue using Stacks</td></tr>
+    <tr><td>LeetCode</td><td>#232</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack (hai stack mô phỏng FIFO)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/implement-queue-using-stacks/">leetcode.com/problems/implement-queue-using-stacks</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Stack (LIFO); Deque/ArrayDeque</td></tr>
+    <tr><td>Skills learned</td><td>Two Stacks; Amortized Analysis; FIFO Simulation; Deque</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> chuỗi lời gọi <code>push(x)</code>, <code>pop()</code>, <code>peek()</code>, <code>empty()</code> với x ∈ [-2<sup>31</sup>, 2<sup>31</sup>-1], số lời gọi ≤ 100.</p>
+    <p><strong>Output:</strong> <code>pop()</code> trả về int (phần tử ra khỏi hàng đợi); <code>peek()</code> trả về int (phần tử đầu, không xóa); <code>empty()</code> trả về boolean. <code>push</code> không trả gì.</p>
+    <p><strong>Constraints:</strong> hàng đợi phải đúng FIFO; pop/peek chỉ được gọi khi hàng đợi không rỗng (đề bài đảm bảo); mọi thao tác nên amortized O(1).</p>
+    <textarea class="code-editor" spellcheck="false" rows="14">// Viết lời giải của bạn tại đây — đúng signature LeetCode 232
+class MyQueue {
+
+    public MyQueue() {
+
+    }
+
+    public void push(int x) {
+
+    }
+
+    public int pop() {
+
+    }
+
+    public int peek() {
+
+    }
+
+    public boolean empty() {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>push(1), push(2), push(3), peek(), pop(), pop()</td><td>1, 1, 2</td></tr>
+      <tr><td>interleave</td><td>push(1), push(2), pop(), push(3), pop(), pop()</td><td>1, 2, 3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một <strong>hàng đợi</strong> — cấu trúc theo nguyên tắc <strong>FIFO</strong> (vào trước, ra trước) — nhưng bên trong <strong>chỉ được dùng stack</strong> — cấu trúc theo nguyên tắc <strong>LIFO</strong> (vào trước, ra sau). Hai thứ tự này trái ngược nhau, và đó chính là toàn bộ bài toán.</p>
+  <ul>
+    <li><strong>Input:</strong> các lời gọi <code>push(x)</code> (thêm vào đuôi hàng đợi), <code>pop()</code> (lấy phần tử đầu tiên đã từng được push và còn nằm trong hàng đợi), <code>peek()</code> (đọc phần tử đầu mà không xóa), <code>empty()</code> (kiểm tra hàng đợi có rỗng không).</li>
+    <li><strong>Output:</strong> <code>pop()</code> và <code>peek()</code> trả <code>int</code>; <code>empty()</code> trả <code>boolean</code>; <code>push</code> không trả gì.</li>
+    <li><strong>Constraints:</strong> ≤ 100 lời gọi (nhưng logic phải đúng với mọi quy mô); giá trị x trong khoảng int 32-bit; <code>pop</code>/<code>peek</code> chỉ gọi khi hàng đợi còn phần tử.</li>
+    <li><strong>Edge cases:</strong> hàng đợi mới tạo (phải <code>empty() == true</code>); chỉ 1 phần tử rồi pop ngay; push trùng giá trị nhiều lần (không được gộp hay loại bỏ); chuyển đổi lui tới giữa push và pop (xen kẽ).</li>
+    <li><strong>Điều khiến bài khó:</strong> stack chỉ "thấy" được đỉnh — phần tử cũ nhất (cần cho pop/peek) nằm ở <em>đáy</em> của chuỗi push. Làm sao lấy nó ra mà không phá vỡ khả năng push tiếp theo, và làm sao khỏi phải lật cả chồng mỗi lần gọi?</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> push(1), push(2), push(3) → hàng đợi logic [1, 2, 3] (1 ở đầu). peek() = 1; pop() = 1; pop() = 2; push(4) → [3, 4]; pop() = 3; pop() = 4; empty() = true.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Stack cho bạn lấy phần tử <strong>cuối cùng</strong> vừa đẩy vào, nhưng hàng đợi lại cần lấy phần tử <strong>đầu tiên</strong> — sự mâu thuẫn này nằm chính xác ở đâu trong cấu trúc?</li>
+    <li>Nếu bạn phải lấy phần tử nằm dưới cùng của một chồng đĩa, bạn sẽ làm gì? Chi phí nằm ở bước "nhấc" hay bước "đặt lại"?</li>
+    <li>Khi pop() phải di chuyển toàn bộ n phần tử sang stack tạm rồi xếp lại — lần pop kế tiếp có cần xếp lại đúng những phần tử đó không? Bạn có đang tính lại một việc đã làm không?</li>
+    <li>Có cách nào để một lần di chuyển (đảo thứ tự) "dùng được cho nhiều lần pop" thay vì chỉ cho đúng một lần không?</li>
+    <li>Nếu dữ liệu sau khi được đảo đúng thứ tự được <strong>giữ lại</strong> ở một nơi riêng, thì khi nào ta mới cần đảo tiếp?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "implement queue using stacks", "FIFO trên cấu trúc LIFO", và follow-up của đề bài hỏi làm sao để mọi thao tác amortized O(1) → nghĩ đến <strong>hai stack mô phỏng hàng đợi</strong>: một stack nhận dữ liệu vào, một stack trả dữ liệu ra, việc trung chuyển xảy ra <em>hiếm khi</em> chứ không mỗi lần gọi. Đây là bài kinh điển của pattern <strong>Stack</strong> và là ví dụ đầu tiên về <strong>amortized analysis</strong> trong lộ trình NeetCode.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy viết ra trạng thái stack sau MỖI thao tác với cách làm "1 stack + chuyển hết sang tạm rồi chuyển về" cho push(1), push(2), push(3), pop(), pop(). Bạn thấy phép tính nào bị lặp lại y hệt giữa hai lần pop?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Lấy phần tử dưới cùng = đảo thứ tự hai lần: chuyển stack A sang B thì B có thứ tự ngược A; nếu B trước đó đã là bản đảo FIFO của A, thì sau khi trung chuyển B sẽ đúng FIFO. Vậy "chuyển một lần" thực chất đang <em>sửa</em> thứ tự — hãy tự hỏi phần tử vừa chuyển đi có thật sự cần quay về nơi cũ không.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ hai stack: <code>in</code> chỉ nhận push, <code>out</code> chỉ trả pop/peek. Chỉ khi <code>out</code> rỗng mới trung chuyển toàn bộ <code>in</code> sang <code>out</code> (và không bao giờ chuyển ngược lại). Mỗi phần tử tối đa 1 lần trung chuyển → tổng công việc trên n push là O(n) → mỗi thao tác amortized O(1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng đúng một stack. push thì đẩy vào như bình thường; pop/peek thì <em>chuyển hết</em> phần tử sang một stack tạm — việc này lật ngược thứ tự nên đỉnh của stack tạm chính là phần tử cũ nhất — lấy nó ra, rồi <em>đưa tất cả phần còn lại về</em> để trạng thái "đầu vào" được khôi phục cho các push sau.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách trực tiếp nhất để "lấy phần tử dưới cùng" bằng đúng một cấu trúc LIFO duy nhất — không cần sáng tạo gì thêm, chỉ dùng tính chất đảo thứ tự của stack.</p>
+  <p><strong>Các bước:</strong> (1) <code>push(x)</code>: <code>stack.push(x)</code>; (2) tạo stack tạm <code>temp</code>; (3) chuyển hết <code>stack → temp</code>; (4) lấy <code>temp.pop()</code> (= phần tử cũ nhất); (5) chuyển <code>temp → stack</code> để khôi phục; (6) <code>empty()</code>: kiểm tra stack rỗng.</p>
+  <pre class="pseudo"><code>BRUTE_QUEUE (1 stack):
+  stack = []
+  push(x):  stack.push(x)
+  pop():
+    temp = []
+    while stack not empty: temp.push(stack.pop())   // đảo thứ tự
+    oldest = temp.pop()                             // phần tử cũ nhất
+    while temp not empty: stack.push(temp.pop())    // khôi phục
+    return oldest
+  peek():   tương tự pop nhưng trả oldest rồi đẩy lại vào stack
+  empty():  return stack.isEmpty()</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: 1 stack — pop/peek phải trung chuyển TOÀN BỘ mỗi lần gọi
+class MyQueueNaive {
+    private final java.util.Deque&lt;Integer&gt; stack = new java.util.ArrayDeque&lt;&gt;();
+
+    public void push(int x) {
+        stack.push(x);  // O(1) — đẩy vào đầu stack (top)
+    }
+
+    // Lấy phần tử cũ nhất: chuyển hết sang temp (đảo thứ tự), lấy top của temp,
+    // rồi chuyển về để trạng thái stack được khôi phục cho push sau.
+    // remove=true  → pop (bỏ phần tử); remove=false → peek (đọc không xóa).
+    private int takeOldest(boolean remove) {
+        java.util.Deque&lt;Integer&gt; temp = new java.util.ArrayDeque&lt;&gt;();
+        while (!stack.isEmpty()) {
+            temp.push(stack.pop());   // stack [3,2,1] -> temp [1,2,3] (top = 1)
+        }
+        int oldest = remove ? temp.pop() : temp.peek();  // peek: giữ nguyên phần tử trong temp
+        while (!temp.isEmpty()) {
+            stack.push(temp.pop());   // ĐẶT LẠI — chính là bước đắt đỏ bị lặp lại
+        }
+        return oldest;
+    }
+
+    public int pop() {
+        return takeOldest(true);
+    }
+
+    public int peek() {
+        // khác pop đúng một chi tiết: không xóa oldest — nếu xóa thì peek thành pop
+        return takeOldest(false);
+    }
+
+    public boolean empty() {
+        return stack.isEmpty();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> push(1), push(2), push(3), pop(), pop():</p>
+  <ul>
+    <li>push → <code>stack</code> (top→bottom) = [3, 2, 1].</li>
+    <li>pop() lần 1: chuyển sang temp → temp (top→bottom) = [1, 2, 3]; lấy <code>oldest = 1</code> ✓; đặt lại → stack = [3, 2, 1]. Tốn 3 lần pop + 2 lần push nội bộ.</li>
+    <li>pop() lần 2: <em>chính xác</em> bài toán y hệt — lại chuyển 3 phần tử, lại lấy 1 (lần này là 2), lại đặt 2 phần về. Chi phí O(n) lặp lại cho dữ liệu không đổi.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> push O(1); <strong>pop/peek O(n)</strong> — mỗi lời gọi phải chuyển hết n phần tử sang temp rồi chuyển về (pop: n ra + n−1 vào; peek: n ra + n vào) = Θ(n). <strong>Space:</strong> O(n) cho stack chính + O(n) cho <code>temp</code> trong mỗi lần gọi (temp được cấp phát mới mỗi lần, nhưng ở mức O(n) auxiliary).</p>
+  <p><strong>Ưu điểm:</strong> chỉ 1 stack, logic ngắn, đúng FIFO ngay lần thử đầu tiên. <strong>Nhược điểm:</strong> pop/peek O(n) mỗi lần — gọi 100 lần pop trên hàng đợi 100 phần tử là Θ(10<sup>4</sup>) thao tác nội bộ; quan trọng hơn: bước "đặt lại" dường như vô ích vì lần pop sau sẽ lại lấy chúng ra.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải push (đã O(1)), mà là <code>takeOldest</code> — mỗi pop/peek đều phải xử lý Θ(n) phần tử. Cụ thể, hãy chỉ ra hai phép tính bị lặp:</p>
+  <p><strong>Phép tính lặp lại (1):</strong> bước <em>chuyển stack → temp</em> diễn ra mỗi lần gọi, dù dữ liệu trong stack gần như không đổi so với lần trước. <strong>Phép tính lặp lại (2):</strong> bước <em>đặt temp → stack</em> gần như vô ích — nó chỉ "trả lại" đúng những phần tử mà lần pop/peek kế tiếp sẽ lại phải mang ra. Chúng ta đang tốn O(n) để dựng lại trạng thái mà ngay sau đó lại phá đi.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> nếu sau khi trung chuyển, ta <em>giữ luôn</em> kết quả đó (thứ tự FIFO đã đúng) ở một nơi riêng, thì các pop/peek tiếp theo không cần làm gì cả — chỉ cần lấy từ nơi đó. Nơi đó chính là <strong>stack thứ hai</strong>: <code>in</code> (nhận push) và <code>out</code> (trả pop/peek).</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li>Brute cho thấy pop/peek phải <em>đảo thứ tự</em> — vì stack chỉ lấy được đỉnh, còn ta cần phần tử ở "đáy logic".</li>
+    <li>Đảo một lần là đắt (O(n)), nhưng <strong>đảo kết quả là giữ nguyên thứ tự FIFO</strong> (đảo 2 lần = về lại thứ tự gốc — đây là lý do temp sau trung chuyển có top = phần tử cũ nhất).</li>
+    <li>Vấn đề của brute không phải "phải đảo", mà là <strong>đảo rồi lại bỏ đi</strong>: đặt phần còn lại về stack gốc chỉ để lần sau đảo lại.</li>
+    <li>Bỏ bước "đặt về" đi → phần tử nằm lại ở nơi đến, đúng thứ tự cho các lần pop sau → nhưng ta vẫn cần push được → giữ <em>hai</em> stack thay vì một: <code>in</code> cho push, <code>out</code> cho pop/peek.</li>
+    <li>Khi nào phải đảo tiếp? Chỉ khi <code>out</code> <strong>rỗng</strong> (hết phần tử cũ nhất để trả) và <code>in</code> còn dữ liệu. Trung chuyển <code>in → out</code> lúc đó — và <em>không bao giờ</em> chuyển ngược lại.</li>
+    <li>Kết quả: mỗi phần tử bị trung chuyển <strong>tối đa 1 lần</strong> trong suốt đời của nó. n push sinh ra tối đa n lần di chuyển → tổng công việc O(n) → mỗi thao tác <strong>amortized O(1)</strong>.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm, hàng đợi logic = (các phần tử trong <code>out</code> đọc từ top xuống) nối tiếp (các phần tử trong <code>in</code> đọc từ bottom lên); và khi <code>out</code> không rỗng thì <code>out.top()</code> chính là phần tử đầu hàng đợi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> hai stack với vai trò phân công — <code>in</code> chỉ nhận <code>push</code>, <code>out</code> chỉ trả <code>pop</code>/<code>peek</code>. Trung chuyển toàn bộ <code>in → out</code> <em>chỉ khi <code>out</code> rỗng</em>, và không bao giờ chuyển ngược.</p>
+  <p><strong>Key Observation:</strong> một lần trung chuyển tạo ra đúng thứ tự FIFO trong <code>out</code> (đảo 2 lần = giữ nguyên thứ tự), nên <code>out.top()</code> luôn là phần tử cũ nhất còn lại. Vì mỗi phần tử chỉ bị di chuyển tối đa một lần, chi phí O(n) của một lần trung chuyển được "chia" cho hàng loạt thao tác — đây là <strong>amortized O(1)</strong>, khác với O(1) cứng ở worst-case từng lời gọi.</p>
+  <pre class="pseudo"><code>OPTIMIZED_QUEUE (2 stacks):
+  in = [], out = []
+  push(x):   in.push(x)                     // luôn O(1)
+  shift():
+    if out is empty:                       // CHỈ khi out cạn kiệt
+      while in not empty: out.push(in.pop())  // trung chuyển 1 lần, giữ FIFO
+  pop():     shift(); return out.pop()
+  peek():    shift(); return out.peek()
+  empty():   return in.isEmpty() and out.isEmpty()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 232 yêu cầu thiết kế class MyQueue (đúng signature của bài).
+class MyQueue {
+    private final java.util.Deque&lt;Integer&gt; in;   // stack đẩy vào — chỉ nhận push
+    private final java.util.Deque&lt;Integer&gt; out;  // stack lấy ra — chỉ trả pop/peek
+
+    public MyQueue() {
+        in = new java.util.ArrayDeque&lt;&gt;();
+        out = new java.util.ArrayDeque&lt;&gt;();
+    }
+
+    public void push(int x) {
+        in.push(x);  // O(1) — không bao giờ đụng đến out
+    }
+
+    // Trung chuyển in -> out CHỈ khi out rỗng.
+    // Mỗi phần tử tối đa 1 lần trung chuyển trong đời -> amortized O(1).
+    private void shift() {
+        if (out.isEmpty()) {
+            while (!in.isEmpty()) {
+                // Đảo 1 lần ở đây: in top->bottom = new->old,
+                // đẩy lần lượt vào out => out top->bottom = old->new (đúng FIFO)
+                out.push(in.pop());
+            }
+        }
+    }
+
+    public int pop() {
+        shift();          // đảm bảo out có dữ liệu (hoặc hàng đợi thật sự rỗng)
+        return out.pop(); // out.pop() = phần tử cũ nhất còn lại
+    }
+
+    public int peek() {
+        shift();
+        return out.peek(); // đọc phần tử cũ nhất, không xóa
+    }
+
+    public boolean empty() {
+        // Hàng đợi rỗng khi CẢ hai stack rỗng — chỉ check 1 stack là sai
+        return in.isEmpty() &amp;&amp; out.isEmpty();
+    }
+}
+
+// class Solution dưới đây chỉ là adapter mỏng để harness/tooling dùng chung interface;
+// bài thật trên LeetCode chỉ cần class MyQueue ở trên.
+class Solution {
+    private final MyQueue queue = new MyQueue();
+
+    public void push(int x) { queue.push(x); }
+    public int pop() { return queue.pop(); }
+    public int peek() { return queue.peek(); }
+    public boolean empty() { return queue.empty(); }
+}</code></pre>
+  <p><strong>Dry run</strong> push(1), push(2), push(3), peek(), pop(), pop(), push(4), peek(), pop(), pop(), empty():</p>
+  <ul>
+    <li>push×3 → <code>in</code>(top→bottom)=[3,2,1], <code>out</code>=[] .</li>
+    <li>peek(): out rỗng → trung chuyển: in.pop()=3→out=[3]; 2→out=[2,3]; 1→out=[1,2,3]. <code>out.peek()=1</code> ✓ (lần trung chuyển duy nhất của 3 phần tử này).</li>
+    <li>pop() → out không rỗng, <em>không trung chuyển</em> → 1 ✓; pop() → 2 ✓. out=[3].</li>
+    <li>push(4) → in=[4]. peek() → out còn [3] → trả <code>3</code> ✓ <strong>mà không phải di chuyển gì</strong> (điểm brute tốn O(n) ở đây).</li>
+    <li>pop() → 3 ✓, out=[]; pop() → out rỗng, trung chuyển in=[4] → out=[4] → trả 4 ✓.</li>
+    <li>empty(): in và out đều rỗng → <code>true</code> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> hàng đợi mới → cả hai stack rỗng, <code>empty()</code> = true; chỉ 1 phần tử (push rồi pop ngay — trung chuyển 1 phần tử rồi lấy); push trùng giá trị nhiều lần (không có logic trùng lặp, cứ push bình thường); xen kẽ push/pop liên tục (rất tốt — chính là trường hợp amortized phát huy); giá trị = Integer.MIN_VALUE/MAX_VALUE (chỉ lưu int, không tính toán gì → không overflow).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Trạng thái ngay sau <code>push(1), push(2), push(3)</code>: <code>in</code> = [3,2,1], <code>out</code> rỗng. Lần <code>peek()</code> đầu tiên thấy <code>out</code> rỗng nên trung chuyển toàn bộ sang <code>out</code> (mũi tên), sau đó mọi pop/peek đều lấy trực tiếp từ <code>out</code> cho tới khi cạn:</p>
+  <svg viewBox="0 0 660 330" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;width:100%;height:auto;">
+    <defs>
+      <marker id="q-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+      </marker>
+    </defs>
+    <text x="140" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">in — nhận push()</text>
+    <text x="520" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">out — trả pop()/peek()</text>
+    <!-- in box (open top) -->
+    <line x1="90" y1="44" x2="90" y2="270" stroke="#64748b" stroke-width="2" />
+    <line x1="190" y1="44" x2="190" y2="270" stroke="#64748b" stroke-width="2" />
+    <line x1="90" y1="270" x2="190" y2="270" stroke="#64748b" stroke-width="2" />
+    <rect x="95" y="104" width="90" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+    <text x="140" y="135" text-anchor="middle" font-size="17" fill="#0f172a">3</text>
+    <rect x="95" y="160" width="90" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+    <text x="140" y="191" text-anchor="middle" font-size="17" fill="#0f172a">2</text>
+    <rect x="95" y="216" width="90" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+    <text x="140" y="247" text-anchor="middle" font-size="17" fill="#0f172a">1</text>
+    <text x="205" y="96" font-size="12" fill="#64748b">top ↑</text>
+    <text x="140" y="296" text-anchor="middle" font-size="13" fill="#334155">push(x) vào đây</text>
+    <!-- arrow -->
+    <line x1="240" y1="165" x2="430" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#q-arrow)" />
+    <text x="335" y="150" text-anchor="middle" font-size="13" fill="#334155">out rỗng → trung chuyển 1 lần</text>
+    <!-- out box (open top) -->
+    <line x1="470" y1="44" x2="470" y2="270" stroke="#64748b" stroke-width="2" />
+    <line x1="570" y1="44" x2="570" y2="270" stroke="#64748b" stroke-width="2" />
+    <line x1="470" y1="270" x2="570" y2="270" stroke="#64748b" stroke-width="2" />
+    <rect x="475" y="104" width="90" height="50" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+    <text x="520" y="135" text-anchor="middle" font-size="17" fill="#0f172a">1</text>
+    <rect x="475" y="160" width="90" height="50" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+    <text x="520" y="191" text-anchor="middle" font-size="17" fill="#0f172a">2</text>
+    <rect x="475" y="216" width="90" height="50" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" />
+    <text x="520" y="247" text-anchor="middle" font-size="17" fill="#0f172a">3</text>
+    <text x="585" y="96" font-size="12" fill="#64748b">top ↑</text>
+    <text x="520" y="296" text-anchor="middle" font-size="13" fill="#334155">pop()/peek() lấy ở đây</text>
+    <text x="330" y="322" text-anchor="middle" font-size="13" fill="#64748b">Mỗi phần tử chỉ di chuyển in → out TỐI ĐA 1 lần</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> (đúng dãy thao tác trong dry run):</p>
+  <table class="dryrun-table">
+    <tr><th>Thao tác</th><th>in (top→bottom)</th><th>out (top→bottom)</th><th>Kết quả / ghi chú</th></tr>
+    <tr><td>push(1), push(2), push(3)</td><td>[3,2,1]</td><td>[]</td><td>chưa cần trung chuyển</td></tr>
+    <tr><td>peek()</td><td>[]</td><td>[1,2,3]</td><td>trung chuyển 1 lần → 1</td></tr>
+    <tr><td>pop()</td><td>[]</td><td>[2,3]</td><td>lấy 1 — KHÔNG trung chuyển</td></tr>
+    <tr><td>pop()</td><td>[]</td><td>[3]</td><td>lấy 2</td></tr>
+    <tr><td>push(4)</td><td>[4]</td><td>[3]</td><td>push luôn O(1)</td></tr>
+    <tr><td>peek()</td><td>[4]</td><td>[3]</td><td>out còn dữ liệu → 3, không di chuyển gì</td></tr>
+    <tr><td>pop()</td><td>[4]</td><td>[]</td><td>lấy 3</td></tr>
+    <tr><td>pop()</td><td>[]</td><td>[4]</td><td>out rỗng → trung chuyển [4] → lấy 4</td></tr>
+    <tr><td>empty()</td><td>[]</td><td>[]</td><td>cả hai rỗng → true</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — push:</strong> O(1) cứng — chỉ <code>in.push(x)</code>, một thao tác ArrayDeque.</li>
+    <li><strong>Time — pop/peek (worst-case một lời gọi):</strong> O(n) — khi <code>out</code> rỗng phải trung chuyển toàn bộ n phần tử. Nhưng trường hợp này xảy ra <em>hiếm</em>: sau một lần trung chuyển, <code>out</code> đủ dữ liệu cho tới khi cạn.</li>
+    <li><strong>Time — pop/peek (amortized):</strong> O(1) — lý do: mỗi phần tử bị <code>in.pop</code> + <code>out.push</code> tối đa 1 lần trong đời. Tổng chi phí trung chuyển trên n push ≤ n lần di chuyển = O(n); cộng thêm n lần pop/peek O(1) → tổng O(n) cho O(n) thao tác → trung bình O(1)/thao tác (aggregate method).</li>
+    <li><strong>Space:</strong> O(n) auxiliary cho hai stack — tổng số phần tử ≤ n, không nhân đôi. (Không tính output vì bài này không trả mảng.)</li>
+    <li><strong>Best/Average/Worst:</strong> push đều O(1); pop/peek best O(1) (out còn phần tử), worst O(n) (out rỗng), average amortized O(1).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (1 stack, trung chuyển mỗi lần)</th><th>Optimized (2 stack, trung chuyển khi out rỗng)</th></tr>
+    <tr><td>push</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>pop/peek — một lời gọi</td><td>O(n) <em>mọi</em> lời gọi</td><td>O(n) <em>chỉ khi</em> out rỗng</td></tr>
+    <tr><td>pop/peek — amortized</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Số lần di chuyển mỗi phần tử</td><td>2 mỗi lần pop/peek (ra + vào lại)</td><td>tối đa 1 lần trọn đời</td></tr>
+    <tr><td>Space</td><td>O(n) + temp O(n)</td><td>O(n) (in + out gộp ≤ n)</td></tr>
+  </table>
+  <p>Bài này là ví dụ điển hình nhất của <em>amortized analysis</em> trong lộ trình: worst-case từng lời gọi không đổi (vẫn có thể O(n)), nhưng <strong>tổng chi phí chia đều</strong> cho mọi lời gọi là O(1). Nhận ra "chi phí đang bị tính lại" chính là mỏ neo suy luận từ brute sang optimized.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant</strong> (phù hợp vì thuật toán có vòng lặp trung chuyển và các thao tác giữ nguyên trạng thái). Định nghĩa hàng đợi logic = (phần tử trong <code>out</code> đọc từ top xuống) nối tiếp (phần tử trong <code>in</code> đọc từ bottom lên).</p>
+  <p><strong>Invariant I:</strong> sau mọi thao tác, (a) thứ tự trong <code>out</code> (top→bottom) là đúng FIFO của các phần tử nằm trong <code>out</code>; (b) thứ tự trong <code>in</code> (bottom→top) là đúng FIFO của các phần tử nằm trong <code>in</code>; (c) nếu <code>out</code> không rỗng thì <code>out.top()</code> = phần tử đầu tiên của hàng đợi logic.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> hai stack đều rỗng — (a)(b) đúng (vô nghiệm), (c) không áp dụng. Hàng đợi rỗng, <code>empty()</code> = true ✓.</li>
+    <li><strong>Bảo toàn — push(x):</strong> <code>in.push(x)</code> đặt x vào top của <code>in</code>. Đọc <code>in</code> từ bottom lên, x xuất hiện sau cùng — đúng FIFO vì x mới được thêm vào đuôi hàng đợi. (a)(c) không đổi ✓.</li>
+    <li><strong>Bảo toàn — shift() khi <code>out</code> rỗng:</strong> mỗi bước lấy <code>in.pop()</code> (lấy từ top của <code>in</code> = phần tử FIFO <em>lớn nhất</em> trong <code>in</code>, tức phần tử phải ra <em>sau cùng</em> trong nhóm này) rồi <code>out.push</code> — đẩy theo thứ tự từ "ra sau" đến "ra trước" lên <code>out</code>, nên top của <code>out</code> kết thúc bằng phần tử "ra trước" = cũ nhất. (Nói cách khác: trung chuyển đảo đúng một lần, hoán đổi hai đầu của trật tự → FIFO được bảo toàn trong <code>out</code>.) (a)(b)(c) đều đúng sau vòng lặp ✓. Khi <code>out</code> không rỗng, shift là no-op → trạng thái giữ nguyên ✓.</li>
+    <li><strong>Bảo toàn — pop()/peek():</strong> sau shift, (c) đảm bảo <code>out.top()</code> là phần tử đầu. Pop xóa đúng nó; peek chỉ đọc. Cả hai không đụng tới <code>in</code> → (b) giữ nguyên, (a) giữ nguyên (bỏ phần tử đầu khỏi FIFO vẫn là FIFO) ✓.</li>
+    <li><strong>Bảo toàn — empty():</strong> hàng đợi logic = out + in, nên rỗng⇔ cả hai rỗng ✓.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> bằng phép quy toàn cấu trúc trên các thao tác, mọi trạng thái đều thỏa invariant → mọi <code>pop</code>/<code>peek</code> trả đúng phần tử FIFO đầu tiên. □</p>
+  <p><strong>Amortized O(1) (aggregate method):</strong> mỗi phần tử trải qua tối đa 4 thao tác O(1) — 1 lần <code>in.push</code> (khi vào hàng đợi), 1 lần <code>in.pop</code> + 1 lần <code>out.push</code> (khi trung chuyển, tối đa 1 lần), 1 lần <code>out.pop</code>/<code>peek</code> (khi ra). Với m thao tác, tổng ≤ 4m → trung bình O(1)/thao tác. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Trung chuyển MỖI lần pop/peek kể cả khi <code>out</code> còn dữ liệu:</strong> viết <code>shift()</code> thành <code>while (!in.isEmpty()) ...</code> không kèm điều kiện <code>out.isEmpty()</code> → mọi ưu tiên mất hết, pop thành O(n) hoài. Điều kiện "chỉ khi out rỗng" chính là trái tim của amortized O(1).</li>
+    <li><strong>Đảo sai chiều khi trung chuyển:</strong> dùng <code>out.push(in.pop())</code> là đúng (đảo 1 lần); nhưng nếu vội viết <code>out.push(in.peek())</code> hoặc pop/push lộn xộn → thứ tự trong <code>out</code> không phải FIFO → hàng đợi thành LIFO (thành stack!). Luôn tự kiểm: push(1),push(2) rồi pop phải ra 1.</li>
+    <li><strong>Chỉ check 1 stack trong <code>empty()</code>:</strong> <code>return out.isEmpty()</code> sẽ trả <code>true</code> sai khi <code>out</code> cạn nhưng <code>in</code> vẫn còn phần tử (ví dụ sau push(4) mà chưa shift). Phải là <code>in.isEmpty() &amp;&amp; out.isEmpty()</code>.</li>
+    <li><strong>Quên shift trước pop/peek:</strong> nếu <code>out</code> rỗng mà vẫn <code>out.pop()</code> → NoSuchElementException. Đảm bảo pop/peek luôn gọi <code>shift()</code> trước (hoặc kiểm tra hàng đợi rỗng trước — đề bài đảm bảo nhưng code vẫn nên mạch lạc).</li>
+    <li><strong>Trong brute: quên khôi phục stack sau khi lấy oldest:</strong> nếu bỏ bước "đặt temp về stack", các phần tử còn lại biến mất khỏi trạng thái push → mất dữ liệu, push sau đó tạo trạng thái sai. Đây là lỗi khiến brute "đúng pop nhưng sai bài toàn bộ".</li>
+    <li><strong>Nhầm <code>peek()</code> với <code>pop()</code>:</strong> viết <code>peek()</code> gọi <code>pop()</code> rồi trả kết quả mà không đẩy lại → phần tử đầu bị xóa oan. Hai thao tác chỉ khác một chi tiết: xóa hay không xóa.</li>
+    <li><strong>Dùng <code>Stack&lt;Integer&gt;</code> (class legacy):</code> kế thừa <code>Vector</code> (synchronized, chậm); dùng <code>ArrayDeque</code> — nhanh, không sync, đúng công cụ cho LIFO/FIFO. (Chú ý: <code>Deque</code> cũng có <code>addLast/removeLast</code> — chọn push/pop (đầu) hay addLast/removeLast (đuôi) nhất quán một kiểu, đừng trộn.)</li>
+    <li><strong>Lo lắng sai về worst-case:</strong> cho rằng "pop có lúc O(n) nên optimized sai/ chưa đủ". Sai — yêu cầu của bài là các thao tác hiệu quả (đề bài ngầm amortized); worst-case O(n) từng lời gọi vẫn chấp nhận được vì nó xảy ra cực hiếm. Biết phân biệt O(1) cứng với amortized O(1) là bài học chính của bài này.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>push(1), push(2), push(3), peek(), pop(), pop(), push(4), peek(), pop(), pop(), empty()</td><td>1, 1, 2, 3, 3, 4, true</td><td>đề bài cho, xen kẽ push/pop</td></tr>
+    <tr><td>Single</td><td>empty?, push(42), empty?, peek(), pop(), empty?</td><td>true, false, 42, 42, true</td><td>1 phần tử — trung chuyển đúng 1 phần tử</td></tr>
+    <tr><td>Duplicates</td><td>push(7)×3, pop(), push(8), pop(), pop(), pop()</td><td>7, 7, 7, 8</td><td>giá trị trùng không được gộp</td></tr>
+    <tr><td>Interleave</td><td>push 0..999, pop 500 lần, push 1000..1499, pop hết</td><td>0..1499 đúng FIFO</td><td>trung chuyển xảy ra nhiều lần giữa chừng</td></tr>
+    <tr><td>Boundary (mới tạo)</td><td>queue rỗng → empty()</td><td>true</td><td>không push/pop gì</td></tr>
+    <tr><td>Large</td><td>1500 thao tác xen kẽ (900 push + 600 pop rồi hết)</td><td>thứ tự FIFO tuyệt đối</td><td>kiểm tra không timeout, không rò rỉ phần tử</td></tr>
+    <tr><td>Giá trị biên int</td><td>push(Integer.MIN_VALUE), push(Integer.MAX_VALUE), pop(), pop()</td><td>MIN_VALUE, MAX_VALUE</td><td>chỉ lưu/không tính toán → không overflow</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean cond, String name) {
+        if (!cond) throw new AssertionError(name);
+    }
+
+    static void checkInt(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test 1: normal — đúng dãy thao tác trong đề
+        MyQueue q1 = new MyQueue();
+        q1.push(1); q1.push(2); q1.push(3);
+        checkInt(q1.peek(), 1, "t1-peek1");
+        checkInt(q1.pop(), 1, "t1-pop1");
+        checkInt(q1.pop(), 2, "t1-pop2");
+        q1.push(4);
+        checkInt(q1.peek(), 3, "t1-peek2");
+        checkInt(q1.pop(), 3, "t1-pop3");
+        checkInt(q1.pop(), 4, "t1-pop4");
+        check(q1.empty(), "t1-empty");
+
+        // Test 2: single element — trung chuyển 1 phần tử rồi lấy ngay
+        MyQueue q2 = new MyQueue();
+        check(q2.empty(), "t2-init");
+        q2.push(42);
+        check(!q2.empty(), "t2-notempty");
+        checkInt(q2.peek(), 42, "t2-peek");
+        checkInt(q2.pop(), 42, "t2-pop");
+        check(q2.empty(), "t2-empty-after");
+
+        // Test 3: duplicates — giá trị trùng không được gộp
+        MyQueue q3 = new MyQueue();
+        q3.push(7); q3.push(7); q3.push(7);
+        checkInt(q3.pop(), 7, "t3-pop1");
+        q3.push(8);
+        checkInt(q3.pop(), 7, "t3-pop2");
+        checkInt(q3.pop(), 7, "t3-pop3");
+        checkInt(q3.pop(), 8, "t3-pop4");
+        check(q3.empty(), "t3-empty");
+
+        // Test 4: interleave lớn — FIFO tuyệt đối qua nhiều lần trung chuyển
+        MyQueue q4 = new MyQueue();
+        for (int i = 0; i &lt; 1000; i++) q4.push(i);
+        for (int i = 0; i &lt; 500; i++) checkInt(q4.pop(), i, "t4-popA-" + i);
+        for (int i = 1000; i &lt; 1500; i++) q4.push(i);
+        for (int i = 500; i &lt; 1500; i++) checkInt(q4.pop(), i, "t4-popB-" + i);
+        check(q4.empty(), "t4-empty");
+
+        // Test 5: adapter Solution dùng chung interface
+        Solution s = new Solution();
+        s.push(5); s.push(6);
+        checkInt(s.peek(), 5, "t5-peek");
+        checkInt(s.pop(), 5, "t5-pop1");
+        checkInt(s.pop(), 6, "t5-pop2");
+        check(s.empty(), "t5-empty");
+
+        // Test 6: giá trị biên int — chỉ lưu, không tính toán -> không overflow
+        MyQueue q6 = new MyQueue();
+        q6.push(Integer.MIN_VALUE);
+        q6.push(Integer.MAX_VALUE);
+        checkInt(q6.pop(), Integer.MIN_VALUE, "t6-min");
+        checkInt(q6.pop(), Integer.MAX_VALUE, "t6-max");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đảo ngược bài toán — cài stack dùng queue (LeetCode 225, bài 047 trong lộ trình):</strong> — bạn sẽ chọn "trung chuyển mỗi lần" hay "giữ lại kết quả trung chuyển"? Hai bài có cấu trúc đối xứng nhưng chi phí lại lệch nhau — tự giải thích vì sao.</li>
+    <li><strong>Yêu cầu worst-case thật sự O(1) cho MỌI thao tác (không chỉ amortized) thì sao?</strong> — Hướng suy luận: với chỉ 2 stack, mỗi phần tử có thể bắt buộc phải di chuyển nhiều lần trong chuỗi push/pop cụ thể; bạn có thể dùng cấu trúc khác (ví dụ deque/mảng vòng) để được O(1) cứng — hãy cân nhắc đánh đổi giữa "đúng constraint của đề" và "siêu tối ưu".</li>
+    <li><strong>Thêm <code>min()</code> vào queue này — trả về phần tử nhỏ nhất hiện có trong O(1)?</strong> — Hướng: kết hợp bài 049 (Min Stack) — auxiliary stack phải "đồng bộ" với hai stack in/out, và trung chuyển sẽ làm gì với min?</li>
+    <li><strong>Hàng đợi đa luồng (thread-safe) hoặc stream không biết trước số lượng phần tử tối đa?</strong> — Hướng: ArrayDeque không sync (cần wrapper), và amortized O(1) có còn đúng khi mỗi trung chuyển bị "cắt nhỏ" bởi giới hạn thời gian (incremental shift)?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "queue dùng stack" nhận diện bằng dấu hiệu nào, và mâu thuẫn cốt lõi là gì?</div>
+    <div class="fc-back">Đề yêu cầu FIFO nhưng cấu trúc cung cấp là LIFO: stack chỉ lấy được phần tử mới nhất, queue cần phần tử cũ nhất — mâu thuẫn nằm ở chiều của thao tác lấy ra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vai trò của hai stack <code>in</code> và <code>out</code>, và QUY TẮC trung chuyển là gì?</div>
+    <div class="fc-back"><code>in</code> chỉ nhận push; <code>out</code> chỉ trả pop/peek. Trung chuyển toàn bộ <code>in → out</code> CHỈ khi <code>out</code> rỗng, không bao giờ chuyển ngược.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao pop/peek amortized O(1) dù một lời gọi có thể O(n)?</div>
+    <div class="fc-back">Mỗi phần tử bị trung chuyển tối đa 1 lần trong đời (tổng ≤ n lần di chuyển trên n push) → chi phí O(n) chia đều cho hàng loạt thao tác → O(1)/thao tác (aggregate method).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trung chuyển giữ nguyên FIFO bằng cách nào?</div>
+    <div class="fc-back">Trung chuyển đảo đúng một lần: top của in (mới nhất) xuống đáy out, phần tử cũ nhất (đáy in) lên top out → out top→bottom đúng thứ tự FIFO. (Đảo 2 lần = về lại thứ tự gốc.)</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất của bài này là gì?</div>
+    <div class="fc-back">Quên điều kiện <code>out.isEmpty()</code> khi shift (trung chuyển mỗi lần → mất amortized), và <code>empty()</code> chỉ check 1 stack (trả true sai khi in còn dữ liệu).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Sau push(1), push(2), push(3), hàm peek() trả về giá trị nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">1</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">out rỗng → trung chuyển in sang out: out (top→bottom) = [1,2,3], top = 1 = phần tử push đầu tiên. peek() = 1 (không xóa).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Khi nào hàm shift() thực sự trung chuyển dữ liệu từ in sang out?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi lần gọi pop() hoặc peek()</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ khi out rỗng và in còn phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Mỗi lần gọi push()</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi in rỗng</button>
+    <div class="quiz-explain">Điều kiện <code>out.isEmpty()</code> là trái tim của giải pháp: trung chuyển xảy ra hiếm khi, nhờ đó mỗi phần tử chỉ di chuyển tối đa 1 lần → amortized O(1). Trung chuyển mỗi lần sẽ quay về độ phức tạp của brute.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Time complexity amortized của pop() trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n²)</button>
+    <div class="quiz-explain">Tổng chi phí trên m thao tác ≤ 4m thao tác O(1) (mỗi phần tử: 1 push vào in, tối đa 1 lần trung chuyển, 1 lần lấy ra) → trung bình O(1)/thao tác. Worst-case một lời gọi vẫn có thể O(n) khi out vừa rỗng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">4. empty() phải trả về true khi nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Khi stack out rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi stack in rỗng</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi CẢ in và out đều rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">Không bao giờ — luôn false sau khi push</button>
+    <div class="quiz-explain">Hàng đợi logic = out + in. out có thể rỗng trong khi in vẫn còn (ví dụ push(4) chưa shift) — chỉ check out sẽ trả true sai. Phải kiểm tra cả hai.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. push(1), push(2), push(3) rồi pop() ba lần liên tiếp — kết quả theo thứ tự?</p>
+    <button type="button" class="quiz-option" data-opt="A">3, 2, 1</button>
+    <button type="button" class="quiz-option" data-opt="B">1, 2, 3</button>
+    <button type="button" class="quiz-option" data-opt="C">1, 3, 2</button>
+    <button type="button" class="quiz-option" data-opt="D">2, 1, 3</button>
+    <div class="quiz-explain">Queue là FIFO: vào trước ra trước — 1 được push sớm nhất nên ra trước, rồi 2, rồi 3. Lần pop đầu trung chuyển [3,2,1]→out=[1,2,3]; hai lần sau lấy thẳng từ out, không trung chuyển.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

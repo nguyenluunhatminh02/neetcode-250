@@ -1,0 +1,574 @@
+<article class="lesson" id="lesson-151"
+  data-global-index="151"
+  data-topic-slug="graphs"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="417"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array 2D; DFS/BFS; Khái niệm đồ thị có hướng"
+  data-skills="Reverse BFS multi-source; Reachability; Boolean matrix; Path reversal">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/pacific-atlantic-water-flow/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">151. Pacific Atlantic Water Flow</h2>
+  <p class="lesson-summary">Cho lưới cao độ địa hình, nước chảy xuống (hoặc đi ngang bằng) tới đại dương. Tìm mọi ô mà nước từ đó chảy được tới CẢ Thái Bình Dương lẫn Đại Tây Dương — bằng cách đảo chiều vấn đề: BFS từ mép đại dương vào trong.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Pacific Atlantic Water Flow</td></tr>
+    <tr><td>LeetCode</td><td>#417</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS — Reverse BFS (multi-source từ mép đại dương)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/">leetcode.com/problems/pacific-atlantic-water-flow</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2D; DFS/BFS; Khái niệm đồ thị có hướng</td></tr>
+    <tr><td>Skills learned</td><td>Reverse BFS multi-source; Reachability; Boolean matrix; Path reversal</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> ma trận <code>heights[m][n]</code> là độ cao từng ô đất. Nước tại một ô có thể tràn sang ô kề (4 hướng lên/xuống/trái/phải) nếu ô kề cao độ ≤ ô hiện tại. Thái Bình Dương nằm ở mép <strong>Bắc (hàng 0)</strong> và <strong>Tây (cột 0)</strong>; Đại Tây Dương nằm ở mép <strong>Nam (hàng m−1)</strong> và <strong>Đông (cột n−1)</strong>. Trả về mọi ô mà nước xuất phát từ đó chảy được tới cả hai đại dương.</p>
+    <p><strong>Input:</strong> int[][] heights (1 ≤ m, n ≤ 200, 0 ≤ heights[i][j] ≤ 10⁵). <strong>Output:</strong> List&lt;List&lt;Integer&gt;&gt; — danh sách tọa độ [row, col], thứ tự tùy ý. <strong>Constraints:</strong> lưới ít nhất 1 ô; cao độ bằng nhau vẫn cho phép tràn nước.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (heights)</th><th>Expected</th></tr>
+      <tr><td>normal (LC example)</td><td>5×5 [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]</td><td>[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]</td></tr>
+      <tr><td>small 2×2</td><td>[[1,2],[4,3]]</td><td>[[0,1],[1,0],[1,1]]</td></tr>
+      <tr><td>single</td><td>[[7]]</td><td>[[0,0]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Tóm tắt đề bằng lời mình:</strong> bạn có một bản đồ địa hình dạng lưới, mỗi ô mang một số là độ cao. Nước mưa rơi xuống một ô rồi tràn sang 4 hướng kề — nhưng chỉ chảy được tới ô có độ cao <em>nhỏ hơn hoặc bằng</em> (nước không tự chảy ngược lên dốc). Mép trên và mép trái của lưới giáp Thái Bình Dương; mép dưới và mép phải giáp Đại Tây Dương. Câu hỏi: đánh dấu tất cả các ô mà nếu đổ nước vào đó, nước rồi sẽ tới được <strong>cả hai</strong> bờ biển.</p>
+  <ul>
+    <li><strong>Input:</strong> ma trận 2D <code>heights</code>, kích thước m × n (m, n ≥ 1).</li>
+    <li><strong>Output:</strong> danh sách các cặp <code>[row, col]</code> — chỉ số 0-based; thứ tự tùy ý (LeetCode chấp nhận mọi thứ tự).</li>
+    <li><strong>Constraints:</strong> m, n ≤ 200 → tổng ô ≤ 40.000, thừa sức cho BFS/DFS O(m·n); cao độ ≤ 10⁵.</li>
+    <li><strong>Edge cases:</strong> lưới 1×1 (ô duy nhất nằm trên cả 4 mép → luôn là đáp án); toàn lưới bằng phẳng (mọi ô chảy được mọi nơi); cao độ bằng nhau vẫn cho phép tràn (điều kiện là ≤, không phải &lt;); ô ở góc chạm 2 mép cùng lúc.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải kỹ thuật BFS/DFS (bạn đã biết), mà là <em>định hướng đúng câu hỏi</em>: kiểm tra "từ ô này có tới đại dương không" cho từng ô là tự nhiên nhưng chậm; phải nhận ra mình có thể đảo vấn đề lại.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lưới 2×2 <code>[[1,2],[4,3]]</code>. Ô (0,1)=2 nằm ngay mép Đông → chảy tới Đại Tây Dương; đồng thời nằm mép Bắc → Thái Bình Dương. Vậy (0,1) là đáp án. Trong khi đó (0,0)=1 chỉ giáp 2 mép Thái Bình Dương, nhưng 1 là ô thấp nhất — không có đường nào đi xuống để ra mép Nam/Đông → không phải đáp án. Đáp án đầy đủ: <code>[[0,1],[1,0],[1,1]]</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Trước khi viết code, hãy mô hình hóa đề bài thành đồ thị: mỗi ô là một đỉnh; có cạnh có hướng từ ô <code>(r,c)</code> sang ô kề <code>(nr,nc)</code> khi <code>heights[nr][nc] ≤ heights[r][c]</code> (nước chảy xuống/ngang). Đại dương = tập đỉnh "exit" trên mép. Bài toán trở thành: với mỗi đỉnh, nó có đường dẫn tới tập Pacific? tới tập Atlantic? Đây là bài <strong>reachability</strong> kinh điển — nhưng số đỉnh lên tới 40.000, nên cách "chạy BFS mới cho mỗi đỉnh" cần được cân nhắc kỹ.</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu bạn phải trả lời "ô X có chảy tới Thái Bình Dương không", bạn sẽ duyệt thế nào — và mỗi lần duyệt bạn mất bao nhiêu bước trên địa hình phẳng toàn ô bằng cao độ?</strong></li>
+    <li><strong>Hai ô kề nhau có chung cao độ: câu trả lời "có/không tới đại dương" của chúng liên hệ với nhau thế nào — có thông tin nào bị làm lại thừa không?</strong></li>
+    <li><strong>Thay vì xuất phát từ từng ô và hỏi "đi đâu để ra biển?", bạn có thể xuất phát từ biển và hỏi "đi đâu để vào đất liền?" được không — điều kiện cao độ khi đó đảo chiều thế nào?</strong></li>
+    <li><strong>Nước chỉ chảy xuống (≤), vậy khi đi NGƯỢC dòng từ mép biển vào trong, bạn được phép bước tới ô nào?</strong></li>
+    <li><strong>Đáp án cuối cùng là phép giao của hai tập nào? Bạn có thể tính cả hai tập bằng đúng một kiểu duyệt không?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi reachability trên lưới có hướng theo điều kiện cao độ, với nhiều nguồn (từng ô) cần trả lời → nghĩ ngay tới <em>multi-source BFS/DFS</em>; khi việc kiểm tra từng nguồn lặp lại công việc, dấu hiệu kinh điển là <strong>đảo hướng cạnh</strong> (reverse the graph / đi ngược dòng nước) rồi giao hai tập kết quả.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tách đề bài thành 2 câu hỏi độc lập: "ô này có tới Thái Bình Dương?" và "ô này có tới Đại Tây Dương?". Với mỗi câu, bạn cần một thuật toán trả lời cho TẤT CẢ các ô — không phải chỉ một ô. Nghĩ về cấu trúc nào cho phép trả lời hàng loạt câu reachability cùng lúc.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Bottleneck của brute force: trên địa hình phẳng (nhiều ô bằng cao độ), DFS từ mỗi ô gần như quét lại TOÀN BỘ lưới — 40.000 ô × 40.000 lượt thăm ≈ 1.6 tỷ bước. Nhiều ô kề nhau "biết" đáp án của nhau nhưng không hề chia sẻ. Vậy xuất phát từ đâu để mỗi ô chỉ được xử lý MỘT lần?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đảo vấn đề: BFS đa nguồn xuất phát từ TẤT CẢ ô trên mép Thái Bình Dương, cho phép bước sang ô kề có cao độ <strong>≥ ô hiện tại</strong> (ngược chiều dòng nước). Tập ô được thăm = chính xác những ô chảy tới Thái Bình Dương. Làm tương tự với Đại Tây Dương, rồi lấy giao hai tập.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ chính định nghĩa đề bài — với MỖI ô, mô phỏng dòng nước bằng DFS/BFS để xem nước có chạm được mép Thái Bình Dương, và riêng biệt chạm được mép Đại Tây Dương hay không. Nếu cả hai đều True → thêm vào kết quả. Đây là cách nghĩ "ngay thẳng" nhất: định nghĩa nói gì thì làm y như vậy.</p>
+  <p><strong>Các bước:</strong> (1) lặp mọi ô (r,c); (2) DFS từ (r,c), chỉ bước sang ô kề có cao độ ≤ ô hiện tại, nếu chạm hàng 0 hoặc cột 0 → Pacific reachable; (3) DFS tương tự với đích hàng m−1 hoặc cột n−1 → Atlantic reachable; (4) cả hai True thì lưu [r,c].</p>
+  <pre class="pseudo"><code>BRUTE(heights):
+  m, n = dimensions
+  result = []
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if flowsToPacific(r, c) AND flowsToAtlantic(r, c):
+        result.append([r, c])
+  return result
+
+flowsToPacific(r, c):   # DFS, visited mới mỗi lần gọi
+  stack = [(r, c)]; visited = {(r, c)}
+  while stack not empty:
+    (x, y) = pop(stack)
+    if x == 0 or y == 0: return True      # chạm mép Pacific
+    for each neighbor (nx, ny) 4 hướng:
+      if in bounds and not visited and heights[nx][ny] &lt;= heights[x][y]:
+        visited.add((nx, ny)); push (nx, ny)
+  return False
+# flowsToAtlantic tương tự, đích x == m-1 or y == n-1</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: với từng ô, DFS mô phỏng dòng nước tới từng đại dương.
+// Nước chảy sang ô kề khi cao độ ô kề &lt;= ô hiện tại (không ngược dốc).
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; pacificAtlantic(int[][] heights) {
+        int m = heights.length;
+        int n = heights[0].length;
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                // Ô phải chảy được tới CẢ HAI đại dương
+                if (reachOcean(heights, r, c, true)
+                        &amp;&amp; reachOcean(heights, r, c, false)) {
+                    result.add(Arrays.asList(r, c));
+                }
+            }
+        }
+        return result;
+    }
+
+    // DFS từ ô xuất phát; pacific = true thì đích là mép Bắc/Tây,
+    // pacific = false thì đích là mép Nam/Đông.
+    public boolean reachOcean(int[][] h, int startR, int startC, boolean pacific) {
+        int m = h.length, n = h[0].length;
+        boolean[][] visited = new boolean[m][n];
+        Deque&lt;int[]&gt; stack = new ArrayDeque&lt;&gt;();
+        stack.push(new int[]{startR, startC});
+        visited[startR][startC] = true;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!stack.isEmpty()) {
+            int[] cur = stack.pop();
+            int r = cur[0], c = cur[1];
+            // Chạm mép đại dương thì thành công
+            if (pacific &amp;&amp; (r == 0 || c == 0)) return true;
+            if (!pacific &amp;&amp; (r == m - 1 || c == n - 1)) return true;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n) continue;
+                if (visited[nr][nc]) continue;
+                // Chỉ tràn được sang ô cao bằng hoặc thấp hơn
+                if (h[nr][nc] &gt; h[r][c]) continue;
+                visited[nr][nc] = true;
+                stack.push(new int[]{nr, nc});
+            }
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>[[1,2],[4,3]]</code> (m=n=2):</p>
+  <table class="dryrun-table">
+    <tr><th>Ô</th><th>DFS Pacific</th><th>DFS Atlantic</th><th>Kết quả</th></tr>
+    <tr><td>(0,0)=1</td><td>ngay hàng 0 → True</td><td>chưa ở hàng m−1=1 hay cột n−1=1; hàng xóm 2 và 4 đều &gt; 1 → không tràn được, kẹt → False</td><td>bỏ</td></tr>
+    <tr><td>(0,1)=2</td><td>hàng 0 → True</td><td>cột 1 = n−1 → True</td><td><strong>lưu</strong></td></tr>
+    <tr><td>(1,0)=4</td><td>cột 0 → True</td><td>hàng 1 = m−1 → True</td><td><strong>lưu</strong></td></tr>
+    <tr><td>(1,1)=3</td><td>lên (0,1)=2 ≤ 3 → chạm hàng 0 → True</td><td>hàng 1 → True</td><td><strong>lưu</strong></td></tr>
+  </table>
+  <p>Kết quả: <code>[[0,1],[1,0],[1,1]]</code> ✓ — khớp đáp án đã kiểm chứng.</p>
+  <p><strong>Time Complexity:</strong> O(m·n · S) với S = số ô mỗi DFS quét; worst case địa hình phẳng S = m·n → <strong>O(m²n²)</strong> (40.000² ≈ 1.6×10⁹ — quá chậm trên máy chạy LeetCode). Lý do: bài toán worst-case không có early exit vì mọi ô đều reachable, và mỗi DFS phải thăm gần như toàn bộ lưới. <strong>Space:</strong> O(m·n) cho mảng <code>visited</code> của mỗi lần DFS (tạo lại mỗi ô).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, dễ tin. <strong>Nhược điểm:</strong> công việc lặp lại trầm trọng — mỗi ô "tự khám phá" lại những đường nước mà ô kề đã biết; không scale tới m=n=200.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> vòng lặp ngoài chạy m·n lần, mỗi lần một DFS riêng với <code>visited</code> mới. Trên địa hình phẳng (cao độ bằng nhau cho phép đi khắp nơi), mỗi DFS quét Θ(m·n) ô → tích số Θ(m²n²). Cả hai DFS (Pacific/Atlantic) còn làm gần như cùng một việc: chúng chỉ khác đích.</p>
+  <p><strong>Phép tính lặp lại:</strong> xét hai ô kề (r,c) và (r+1,c) cùng cao độ. Nếu (r+1,c) đã biết "chảy tới Pacific được" thì (r,c) cũng gần như chắc chắn biết — thông tin reachability <em>lan truyền dọc theo đường nước</em>, nhưng brute force không hề lưu lại hay chia sẻ nó. Mọi thông tin trung gian bị vứt bỏ sau mỗi DFS.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li><em>Ghi lại thay vì bỏ:</em> thay vì hỏi từng ô một cách độc lập, ta hỏi hàng loạt và lưu kết quả vào boolean matrix — nhưng lưu kiểu gì?</li>
+    <li><em>Nhìn lại định nghĩa:</em> "ô X chảy tới Thái Bình Dương" ⟺ tồn tại đường dẫn có hướng từ X tới tập mép Bắc/Tây trong đồ thị các ô. Reachability từ TẬP NGUỒN (mép biển) tới mọi đỉnh là bài toán BFS/DFS chuẩn — nhưng đồ thị của ta có cạnh theo chiều dòng nước (cao → thấp).</li>
+    <li><em>Đảo cạnh:</em> tính "tập đỉnh nào CHẠY ĐƯỢC TỚI mép biển" bằng cách duyệt "tập đỉnh nào TỪ mép biển CHẠY ĐƯỢC TỚI" trên đồ thị đảo cạnh. Đảo cạnh một đồ thị có hướng ⟺ đổi điều kiện so sánh: nếu chiều gốc cho phép sang ô có cao độ ≤ hiện tại, thì chiều đảo cho phép sang ô có cao độ <strong>≥</strong> hiện tại. (Nước không tự chảy ngược dốc — nên khi "đi ngược dòng nước" từ biển vào đất, ta được quyền bước lên dốc.)</li>
+    <li><em>Multi-source:</em> xuất phát BFS từ TẤT CẢ ô mép biển cùng lúc (không cần chạy riêng từng ô) — mỗi ô chỉ được enqueue một lần → tổng O(m·n) cho một đại dương.</li>
+    <li><em>Giao hai tập:</em> duyệt riêng cho Pacific và Atlantic (2 BFS), ô nào cả hai boolean đều True chính là đáp án.</li>
+  </ol>
+  <p><strong>Invariant của BFS đảo:</strong> tại mọi thời điểm, tập ô đã đánh dấu <code>reachP</code> = chính xác những ô đã được chứng minh có đường "ngược dòng" (không giảm cao độ) từ mép Pacific. Ban đầu đúng (chỉ có ô mép); mỗi bước mở rộng giữ tính đúng đắn nhờ điều kiện <code>heights[nr][nc] ≥ heights[r][c]</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> BFS đa nguồn (multi-source BFS) xuất phát từ mép đại dương, đi theo chiều NGƯỢC dòng nước (chỉ bước tới ô cao bằng hoặc cao hơn). Mỗi đại dương cho một boolean matrix; đáp án = giao hai matrix.</p>
+  <p><strong>Key Observation:</strong> (1) Đảo chiều reachability là hợp lệ vì đường nước X→biển luôn có thể đọc ngược thành đường biển→X với mọi bất đẳng thức lật chiều. (2) Multi-source BFS từ toàn bộ mép biển cho đúng tập kết quả vì bất kỳ ô nào chảy tới biển đều nằm trên một đường xuất phát từ đúng ô mép biển đó. (3) Mỗi ô được enqueue tối đa 1 lần mỗi ocean → tổng O(m·n).</p>
+  <pre class="pseudo"><code>OPTIMIZED(heights):
+  m, n = dimensions
+  reachP = boolean[m][n]   # True nếu ô chảy tới Pacific
+  reachA = boolean[m][n]   # True nếu ô chảy tới Atlantic
+
+  # Multi-source BFS đảo dòng từ mép Pacific (Bắc + Tây)
+  for each ô (r,c) trên hàng 0 hoặc cột 0:
+    BFS_uphill(r, c, reachP)
+  # Multi-source BFS đảo dòng từ mép Atlantic (Nam + Đông)
+  for each ô (r,c) trên hàng m-1 hoặc cột n-1:
+    BFS_uphill(r, c, reachA)
+
+  result = []
+  for r, c mọi ô:
+    if reachP[r][c] AND reachA[r][c]: result.append([r, c])
+  return result
+
+BFS_uphill(sr, sc, reach):
+  if reach[sr][sc]: return          # đã thăm từ seed khác
+  reach[sr][sc] = True; queue = [(sr, sc)]
+  while queue not empty:
+    (r, c) = pop_front(queue)
+    for neighbor (nr, nc) 4 hướng:
+      if in bounds and not reach[nr][nc] and heights[nr][nc] &gt;= heights[r][c]:
+        reach[nr][nc] = True; enqueue (nr, nc)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// Optimized: BFS đa nguồn ĐẢO CHIỀU từ mép đại dương.
+// Đi ngược dòng nước = chỉ bước tới ô cao bằng hoặc cao hơn.
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; pacificAtlantic(int[][] heights) {
+        int m = heights.length;
+        int n = heights[0].length;
+        boolean[][] reachP = new boolean[m][n];
+        boolean[][] reachA = new boolean[m][n];
+
+        // Mép Pacific: hàng 0 (Bắc) + cột 0 (Tây) — seed tất cả cùng lúc
+        for (int c = 0; c &lt; n; c++) {
+            bfsUphill(heights, 0, c, reachP);
+            bfsUphill(heights, m - 1, c, reachA);
+        }
+        for (int r = 0; r &lt; m; r++) {
+            bfsUphill(heights, r, 0, reachP);
+            bfsUphill(heights, r, n - 1, reachA);
+        }
+
+        // Giao hai tập: ô nào chảy được tới cả hai đại dương
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (reachP[r][c] &amp;&amp; reachA[r][c]) {
+                    result.add(Arrays.asList(r, c));
+                }
+            }
+        }
+        return result;
+    }
+
+    // BFS một nguồn; caller đã seed TẤT CẢ ô mép nên mỗi ô enqueue tối đa 1 lần.
+    // Điều kiện >= chính là đảo chiều của điều kiện &lt;= trong dòng nước.
+    public void bfsUphill(int[][] h, int startR, int startC, boolean[][] reach) {
+        int m = h.length, n = h[0].length;
+        if (reach[startR][startC]) return; // đã thăm bởi seed trước đó
+        reach[startR][startC] = true;
+        Deque&lt;int[]&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.add(new int[]{startR, startC});
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            int[] cur = queue.poll();
+            int r = cur[0], c = cur[1];
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n) continue;
+                if (reach[nr][nc]) continue;
+                // Đảo chiều: chỉ lên dốc (hoặc bằng) — nước từ ô cao hơn chảy về đây
+                if (h[nr][nc] &lt; h[r][c]) continue;
+                reach[nr][nc] = true;
+                queue.add(new int[]{nr, nc});
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>[[1,2],[4,3]]</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>reachP</th><th>reachA</th></tr>
+    <tr><td>1</td><td>Seed Pacific: (0,0)=1,(0,1)=2,(1,0)=4</td><td>3 ô đầu True</td><td>—</td></tr>
+    <tr><td>2</td><td>BFS uphill từ (0,0): 1→(0,1)=2≥1 ✓, 1→(1,0)=4≥1 ✓; từ (0,1)=2→(1,1)=3≥2 ✓</td><td><strong>tất cả 4 ô</strong></td><td>—</td></tr>
+    <tr><td>3</td><td>Seed Atlantic: (1,0),(1,1),(0,1); uphill: 4 không có hàng xóm ≥4 (1 và 3 &lt; 4)…</td><td>—</td><td>(1,0),(1,1),(0,1)</td></tr>
+    <tr><td>4</td><td>Giao: 4 ∩ 3</td><td colspan="2"><strong>[[0,1],[1,0],[1,1]]</strong> ✓</td></tr>
+  </table>
+  <p><strong>Edge cases:</strong> lưới 1×1 — ô nằm trên cả 4 mép, hai BFS đều đánh dấu ô đó ngay từ seed → nằm trong giao. Toàn lưới bằng phẳng (cao độ bằng nhau) — điều kiện ≥ cho phép đi khắp nơi, hai tập đều = toàn bộ lưới → mọi ô là đáp án (đúng: nước tràn được mọi nơi). Cao độ bằng nhau vẫn đi được vì dùng <code>&lt;</code> để loại, không phải <code>&lt;=</code> — tức giữ lại ô bằng cao độ. Khi <code>reach[sr][sc]</code> đã True thì skip an toàn: ô đó đã được BFS trước đó enqueue và xử lý hết hàng xóm rồi.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: lưới 3×3 tăng dần <code>[[1,2,3],[4,5,6],[7,8,9]]</code>. Mép Bắc + Tây tô xanh dương (Pacific), mép Nam + Đông tô cam (Atlantic). Các ô có viền xanh lá là đáp án (nước chảy được tới cả hai).</p>
+  <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lưới 3x3 Pacific Atlantic với 5 ô đáp án được đánh dấu">
+    <rect x="0" y="0" width="560" height="330" fill="transparent"/>
+    <!-- Pacific edge markers: top + left -->
+    <rect x="70" y="24" width="216" height="8" rx="3" fill="#3b82f6"/>
+    <rect x="58" y="40" width="8" height="216" rx="3" fill="#3b82f6"/>
+    <text x="150" y="18" fill="#3b82f6" font-size="13" font-weight="bold">PACIFIC (Bắc + Tây)</text>
+    <!-- Atlantic edge markers: bottom + right -->
+    <rect x="70" y="268" width="216" height="8" rx="3" fill="#f59e0b"/>
+    <rect x="294" y="40" width="8" height="216" rx="3" fill="#f59e0b"/>
+    <text x="316" y="288" fill="#f59e0b" font-size="13" font-weight="bold">ATLANTIC (Nam + Đông)</text>
+    <!-- cells: x = 70+72*c, y = 40+72*r, size 68 -->
+    <!-- row 0: 1 2 3 ; answer (0,2) -->
+    <rect x="70" y="40" width="68" height="68" fill="#1e293b" stroke="#475569" rx="4"/>
+    <text x="104" y="80" fill="currentColor" font-size="20" text-anchor="middle">1</text>
+    <rect x="142" y="40" width="68" height="68" fill="#1e293b" stroke="#475569" rx="4"/>
+    <text x="176" y="80" fill="currentColor" font-size="20" text-anchor="middle">2</text>
+    <rect x="214" y="40" width="68" height="68" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="4"/>
+    <text x="248" y="80" fill="#4ade80" font-size="20" text-anchor="middle">3</text>
+    <!-- row 1: 4 5 6 ; answer (1,2) -->
+    <rect x="70" y="112" width="68" height="68" fill="#1e293b" stroke="#475569" rx="4"/>
+    <text x="104" y="152" fill="currentColor" font-size="20" text-anchor="middle">4</text>
+    <rect x="142" y="112" width="68" height="68" fill="#1e293b" stroke="#475569" rx="4"/>
+    <text x="176" y="152" fill="currentColor" font-size="20" text-anchor="middle">5</text>
+    <rect x="214" y="112" width="68" height="68" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="4"/>
+    <text x="248" y="152" fill="#4ade80" font-size="20" text-anchor="middle">6</text>
+    <!-- row 2: 7 8 9 ; answers (2,0)(2,1)(2,2) -->
+    <rect x="70" y="184" width="68" height="68" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="4"/>
+    <text x="104" y="224" fill="#4ade80" font-size="20" text-anchor="middle">7</text>
+    <rect x="142" y="184" width="68" height="68" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="4"/>
+    <text x="176" y="224" fill="#4ade80" font-size="20" text-anchor="middle">8</text>
+    <rect x="214" y="184" width="68" height="68" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="4"/>
+    <text x="248" y="224" fill="#4ade80" font-size="20" text-anchor="middle">9</text>
+    <!-- legend -->
+    <rect x="330" y="50" width="18" height="18" fill="#052e16" stroke="#22c55e" stroke-width="3" rx="3"/>
+    <text x="356" y="64" fill="currentColor" font-size="13">ô = đáp án (giao 2 tập)</text>
+    <rect x="330" y="82" width="18" height="18" fill="#1e293b" stroke="#475569" rx="3"/>
+    <text x="356" y="96" fill="currentColor" font-size="13">ô thường</text>
+    <text x="330" y="140" fill="currentColor" font-size="13">reachP = 9 ô (toàn bộ:</text>
+    <text x="330" y="160" fill="currentColor" font-size="13">đi ngược dòng từ 2 mép</text>
+    <text x="330" y="180" fill="currentColor" font-size="13">với điều kiện ≥)</text>
+    <text x="330" y="212" fill="currentColor" font-size="13">reachA = 5 ô: cột phải</text>
+    <text x="330" y="232" fill="currentColor" font-size="13">+ hàng dưới (3,6,7,8,9)</text>
+    <text x="330" y="264" fill="#4ade80" font-size="13" font-weight="bold">Giao = 5 ô đáp án</text>
+    <text x="70" y="322" fill="currentColor" font-size="12">Áp dụng lên lưới LC example 5×5 sẽ ra 7 ô: [0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — BFS đảo cho Pacific trên lưới 3×3 (điều kiện hàng xóm ≥ ô hiện tại):</p>
+  <table class="dryrun-table">
+    <tr><th>Wave</th><th>Queue (ô đang mở rộng)</th><th>Ô mới đánh dấu reachP</th><th>Lý do</th></tr>
+    <tr><td>seed</td><td>(0,0)=1, (0,1)=2, (0,2)=3, (1,0)=4, (2,0)=7</td><td>5 ô mép Bắc/Tây</td><td>multi-source từ toàn bộ mép Pacific</td></tr>
+    <tr><td>1</td><td>×5</td><td>(1,1)=5, (1,2)=6, (2,1)=8</td><td>5≥4 (từ (1,0)), 6≥3, 8≥7… (chỉ lên dốc)</td></tr>
+    <tr><td>2</td><td>×3</td><td>(2,2)=9</td><td>9≥8 (từ (2,1))</td></tr>
+    <tr><td>3</td><td>empty</td><td>—</td><td>reachP = 9/9 ô; BFS Pacific xong</td></tr>
+  </table>
+  <p>Tương tự reachA dừng sớm hơn nhiều: các ô lõi 1, 2, 4, 5 đều thấp hơn ô mép Nam/Đông kề bên (2&lt;3, 4&lt;7, 5&lt;6, 5&lt;8) nên BFS chỉ-đi-lên-dốc từ mép không thể “xuống dốc” vào tới chúng — chỉ 5 ô được đánh dấu. Giao = 5 ô viền xanh lá.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Brute:</strong> O(m·n) lần gọi DFS, mỗi lần worst case thăm O(m·n) ô (địa hình phẳng không có early exit) → O(m²n²). Với m=n=200: ~1.6×10⁹ thao tác — quá chậm.</li>
+    <li><strong>Time — Optimized:</strong> O(m·n). Mỗi ô được enqueue tối đa 1 lần cho mỗi ocean (mảng <code>reach</code> chặn enqueue trùng), 2 ocean → 2·m·n lần xử lý, mỗi lần O(1) với 4 hướng. Duyệt giao thêm O(m·n). Tổng O(m·n).</li>
+    <li><strong>Space — Brute:</strong> O(m·n) cho <code>visited</code> mỗi DFS (phân bổ lại mỗi ô, nhưng cùng độ lớn); stack DFS O(m·n) worst case.</li>
+    <li><strong>Space — Optimized:</strong> O(m·n) cho hai boolean matrix + queue BFS (O(min(m,n)) tới O(m·n)). Auxiliary thực sự là 2 boolean matrix = O(m·n).</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều Θ(m·n) — BFS có thể sớm hết khi tập reachable nhỏ (chỉ O(m+n) ô mép), nhưng vòng giao cuối cùng luôn quét toàn bộ m·n ô, nên tổng luôn Θ(m·n) bất phân bố cao độ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS từng ô)</th><th>Optimized (Reverse multi-source BFS)</th></tr>
+    <tr><td>Time</td><td>O(m²n²) worst case</td><td>O(m·n)</td></tr>
+    <tr><td>Space</td><td>O(m·n)</td><td>O(m·n)</td></tr>
+    <tr><td>Số lần duyệt lưới</td><td>2·m·n (mỗi ô 2 DFS)</td><td>2 (mỗi ocean một BFS)</td></tr>
+    <tr><td>Chia sẻ thông tin</td><td>không — visited vứt sau mỗi ô</td><td>có — boolean matrix dùng chung</td></tr>
+    <tr><td>Điều kiện cao độ</td><td><code>≤</code> (theo dòng nước)</td><td><code>≥</code> (đảo chiều)</td></tr>
+  </table>
+  <p>Lý do O(m·n) là tối ưu asymptotic: mọi thuật toán phải đọc ít nhất mỗi ô một lần (Ω(m·n) input), và optimized đã chạm đúng lower bound đó.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh gồm 2 lớp: (1) <strong>Lemma đảo chiều</strong> — tập "chảy tới biển" = tập "từ biển chảy tới" trên đồ thị đảo; (2) <strong>Loop invariant của BFS</strong> — BFS multi-source ghi đúng tập đó. Phương pháp phù hợp: <em>path reversal</em> + <em>loop invariant</em> (đây là bài reachability trên đồ thị có hướng, không có optimal substructure để dùng DP, cũng không có greedy choice).</p>
+  <p><strong>Lemma (Path reversal):</strong> ô X chảy được tới mép Pacific ⟺ trong đồ thị với mọi cạnh đảo chiều, có đường từ một ô mép Pacific tới X.</p>
+  <ul>
+    <li>(⇒) Nếu có đường nước X = v₀ → v₁ → … → vₖ (vₖ ở mép) với mỗi bước h[vᵢ₊₁] ≤ h[vᵢ], thì đọc ngược vₖ → … → v₀ là đường trong đồ thị đảo vì mỗi bước ngược thỏa h[vᵢ] ≥ h[vᵢ₊₁] — đúng điều kiện <code>≥</code> của <code>bfsUphill</code>. v₀ = X cần chứng minh nằm trong tập BFS từ vₖ (ô mép Pacific, là seed).</li>
+    <li>(⇐) Ngược lại, nếu BFS đảo (chỉ đi tới ô ≥ hiện tại) đánh dấu X, thì chuỗi ô BFS tạo ra khi đọc ngược là đường nước từ X xuống mép (mọi bước ≤ theo bất đẳng thức đã đảo) — X thực sự chảy tới Pacific.</li>
+  </ul>
+  <p><strong>Loop invariant (bfsUphill với reachP):</strong> trước mỗi lần dequeue, mọi ô đã đánh dấu <code>reachP[r][c] = true</code> đều tồn tại đường hợp lệ từ một seed mép Pacific tới ô đó (theo điều kiện ≥); và mọi ô trên đường đó cũng đã được đánh dấu.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> ngay sau khi seed, các ô mép Pacific được đánh dấu — đường dài 0 từ chính nó, invariant đúng. (Các seed khác được đánh dấu qua lời gọi có <code>if (reach) return</code> — nếu đã True thì ô đó đã có đường từ seed trước, invariant giữ.)</li>
+    <li><strong>Bảo toàn:</strong> khi dequeue (r,c) và cân nhắc hàng xóm (nr,nc) với h[nr][nc] ≥ h[r][c] và chưa đánh dấu: kéo dài đường hợp lệ hiện có của (r,c) bằng một bước tới (nr,nc) → đường tới (nr,nc) tồn tại, đánh dấu nó. Các ô đã đánh dấu không đổi → invariant giữ.</li>
+    <li><strong>Termination:</strong> mỗi bước đánh dấu đúng 1 ô mới; số ô hữu hạn → BFS dừng. Khi dừng, không còn hàng xóm hợp lệ nào chưa đánh dấu — tập đánh dấu đóng (closed) theo điều kiện ≥, và mọi phần tử đều có đường từ seed (tính đúng theo invariant).</li>
+    <li><strong>Đủ (completeness):</strong> giả sử X chảy tới Pacific theo đường X=v₀→…→vₖ. vₖ là seed nên được đánh dấu. Giả sử đánh dấu đến vᵢ (i&gt;0); vᵢ₋₁ có h ≥ h[vᵢ] và là hàng xóm chưa đánh dấu (hoặc đã đánh dấu — cũng không sao) → BFS sẽ đánh dấu vᵢ₋₁. Suy quy tới X được đánh dấu.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> <code>reachP</code> đúng = tập chảy tới Pacific; tương tự <code>reachA</code> đúng. Vòng giao giữ đúng những ô thuộc cả hai tập = đáp án đề bài. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Lật nhầm điều kiện cao độ khi BFS đảo:</strong> viết <code>h[nr][nc] &lt;= h[r][c]</code> (giống chiều dòng nước) khi đang đi ngược từ biển → chỉ loanh quanh mép, thiếu gần hết đáp án. Phải là <code>&gt;=</code> (được phép lên dốc khi đi ngược dòng). Đây là lỗi phổ biến nhất vì copy condition từ brute mà quên đảo.</li>
+    <li><strong>Gọi DFS/BFS mới cho từng ô mà không nhớ visited đã visit:</strong> đúng về độ phức tạp nhưng chính là bottleneck O(m²n²); nhiều bạn nghĩ đã "tối ưu bằng visited" nhưng visited chỉ dùng trong một lần DFS, không dùng chung giữa các ô.</li>
+    <li><strong>Đánh dấu visited sau khi dequeue thay vì khi enqueue:</strong> một ô có thể bị enqueue nhiều lần (trùng hàng xóm) → queue phình, có thể vẫn đúng kết quả nhưng phức tạp xấu đi; cách an toàn: đánh dấu ngay lúc push/enqueue như code mẫu.</li>
+    <li><strong>Nhầm mép đại dương:</strong> Pacific = Bắc (hàng 0) + Tây (cột 0); Atlantic = Nam (hàng m−1) + Đông (cột n−1). Đảo nhầm cặp này (ví dụ gán Pacific = hàng cuối) cho đáp án sai hoàn toàn — đề bài cố ý đặt hai tên này như thế, phải nhớ chính xác.</li>
+    <li><strong>Dùng điều kiện <code>&lt;</code> (strict) thay vì <code>&lt;=</code>:</strong> đề bài cho phép tràn sang ô CÙNG cao độ (nước đứng yên cũng "chảy tới"). Bỏ qua ô bằng cao độ làm mất chuỗi đáp án trên địa hình phẳng — ví dụ toàn bộ lưới bằng 1 sẽ ra rỗng thay vì toàn bộ.</li>
+    <li><strong>Quên ô xuất phát nằm sẵn trên mép:</strong> trong brute DFS, nếu chỉ kiểm tra điều kiện mép khi di chuyển sang hàng xóm mà không check NGAY lúc pop ô xuất phát, ô nằm trên mép sẽ bị bỏ sót (code mẫu check ngay phần tử đầu tiên nên an toàn). Trong optimized, nếu seed không đủ mọi ô mép — ví dụ chỉ seed hàng 0 mà quên cột 0 — thì tập reach thiếu ô và đáp án bị hụt; phải seed đủ hàng 0 + cột 0 (Pacific) và hàng m−1 + cột n−1 (Atlantic) như code mẫu.</li>
+    <li><strong>Trả về <code>int[]</code> thay vì <code>List&lt;List&lt;Integer&gt;&gt;</code>:</strong> sai signature LeetCode → không compile trên judge. Nhớ đúng kiểu trả về và <code>Arrays.asList(r, c)</code> để tạo mỗi hàng kết quả.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (heights)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC example)</td><td>5×5 [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]</td><td>[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]</td><td>đề bài LeetCode — 7 ô</td></tr>
+    <tr><td>Small</td><td>2×2 [[1,2],[4,3]]</td><td>[[0,1],[1,0],[1,1]]</td><td>(0,0)=1 kẹt không ra Atlantic</td></tr>
+    <tr><td>Monotonic</td><td>3×3 [[1,2,3],[4,5,6],[7,8,9]]</td><td>[[0,2],[1,2],[2,0],[2,1],[2,2]]</td><td>lõi 1,4,5 không với tới Atlantic</td></tr>
+    <tr><td>Valley</td><td>2×2 [[2,1],[1,2]]</td><td>cả 4 ô</td><td>hai ô 1 trên chéo phụ là thung lũng; mọi ô đều tràn ra được cả hai mép</td></tr>
+    <tr><td>Single element</td><td>1×1 [[7]]</td><td>[[0,0]]</td><td>ô duy nhất giáp cả 4 mép</td></tr>
+    <tr><td>Duplicates / flat</td><td>3×3 toàn 1</td><td>cả 9 ô</td><td>điều kiện ≤ (≥) cho phép tràn bằng cao độ</td></tr>
+    <tr><td>Large input</td><td>100×100 toàn 1</td><td>10.000 ô</td><td>kiểm tra không timeout, đủ đáp án</td></tr>
+    <tr><td>Boundary max size</td><td>200×200 gradient</td><td>tính bằng code tham chiếu</td><td>m·n = 40.000, O(m·n) phải chạy &lt; 1s</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness chạy cùng khối Solution tối ưu do extract_java ghép.
+// Dùng tên class hoàn toàn để không phụ thuộc import của khối Solution.
+class Harness {
+    static java.util.List&lt;java.util.List&lt;Integer&gt;&gt; norm(
+            java.util.List&lt;java.util.List&lt;Integer&gt;&gt; in) {
+        java.util.List&lt;java.util.List&lt;Integer&gt;&gt; out = new java.util.ArrayList&lt;&gt;();
+        for (java.util.List&lt;Integer&gt; p : in) {
+            out.add(new java.util.ArrayList&lt;&gt;(p));
+        }
+        // LeetCode nhận mọi thứ tự → chuẩn hóa trước khi so sánh
+        out.sort((a, b) -&gt; a.get(0) != b.get(0)
+                ? Integer.compare(a.get(0), b.get(0))
+                : Integer.compare(a.get(1), b.get(1)));
+        return out;
+    }
+
+    static void check(int[][] h, int[][] want, String name) {
+        Solution s = new Solution();
+        java.util.List&lt;java.util.List&lt;Integer&gt;&gt; got = norm(s.pacificAtlantic(h));
+        java.util.List&lt;java.util.List&lt;Integer&gt;&gt; exp = new java.util.ArrayList&lt;&gt;();
+        for (int[] p : want) exp.add(java.util.Arrays.asList(p[0], p[1]));
+        exp = norm(exp);
+        if (!got.equals(exp)) {
+            throw new AssertionError(name + ": got " + got + " want " + exp);
+        }
+    }
+
+    public static void main(String[] args) {
+        // LC example 5×5
+        check(new int[][]{
+                {1, 2, 2, 3, 5},
+                {3, 2, 3, 4, 4},
+                {2, 4, 5, 3, 1},
+                {6, 7, 1, 4, 5},
+                {5, 1, 1, 2, 4}},
+              new int[][]{{0, 4}, {1, 3}, {1, 4}, {2, 2}, {3, 0}, {3, 1}, {4, 0}},
+              "lc-example");
+        // Small 2×2
+        check(new int[][]{{1, 2}, {4, 3}},
+              new int[][]{{0, 1}, {1, 0}, {1, 1}}, "small-2x2");
+        // Monotonic 3×3
+        check(new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}},
+              new int[][]{{0, 2}, {1, 2}, {2, 0}, {2, 1}, {2, 2}}, "monotonic");
+        // Valley — cả 4 ô
+        check(new int[][]{{2, 1}, {1, 2}},
+              new int[][]{{0, 0}, {0, 1}, {1, 0}, {1, 1}}, "valley");
+        // Single cell
+        check(new int[][]{{7}}, new int[][]{{0, 0}}, "single");
+        // Flat 3×3 toàn 1 — cả 9 ô (điều kiện bằng cao độ)
+        int[][] flat = new int[][]{{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+        check(flat, new int[][]{
+                {0, 0}, {0, 1}, {0, 2}, {1, 0}, {1, 1},
+                {1, 2}, {2, 0}, {2, 1}, {2, 2}}, "flat-3x3");
+        // Large flat 100×100 — mọi ô là đáp án
+        int[][] big = new int[100][100];
+        for (int i = 0; i &lt; 100; i++) java.util.Arrays.fill(big[i], 1);
+        java.util.List&lt;java.util.List&lt;Integer&gt;&gt; res =
+                new Solution().pacificAtlantic(big);
+        if (res.size() != 10000) {
+            throw new AssertionError("large-flat size: " + res.size());
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Thay vì danh sách tọa độ, hãy trả về SỐ ô chảy được tới cả hai đại dương?</strong> — Hướng suy nghĩ: bạn còn cần dựng danh sách không, hay đếm trong lúc giao? O(m·n) còn giảm được gì ở constant factor?</li>
+    <li><strong>Nếu nước chỉ tràn sang ô THẤP HƠN strictly (&lt;, không ≤)?</strong> — Hướng: điều kiện nào trong code phải đổi? Liệu lemma đảo chiều còn đúng khi quan hệ "cao hơn" không bao giờ đồng đẳng (bằng cao độ bị loại)?</li>
+    <li><strong>Nếu thêm "chướng ngại vật" (một số ô không cho nước đi qua)?</strong> — Hướng: obstacle ảnh hưởng tới BFS hai chiều như thế nào — cần visited mới hay chỉ skip ô đó? Seed có bị chia cắt thành nhiều thành phần liên thông không?</li>
+    <li><strong>Có cách nào dùng Union Find thay BFS cho bài này không?</strong> — Hướng: nối các ô có quan hệ cao độ hợp lệ thành component, rồi mỗi component biết chứa mấy mép biển? Nghĩ về điều kiện nào cho phép union (so sánh với ≤ hay ≥).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định vị đại dương trong Pacific Atlantic Water Flow?</div>
+    <div class="fc-back">Pacific = mép Bắc (hàng 0) + mép Tây (cột 0). Atlantic = mép Nam (hàng m−1) + mép Đông (cột n−1). Nước chảy theo điều kiện cao độ hàng xóm ≤ ô hiện tại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Core idea tối ưu cho bài này là gì, và tại sao?</div>
+    <div class="fc-back">Đảo chiều vấn đề: multi-source BFS xuất phát từ mép đại dương, chỉ bước tới ô cao ≥ hiện tại. Tập BFS = đúng đáp án cho ocean đó; lấy giao 2 tập. Do reachability trên đồ thị đảo = đảo đường, mỗi ô xử lý O(1) → O(m·n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">So sánh điều kiện cao độ: chiều dòng nước vs chiều BFS đảo?</div>
+    <div class="fc-back">Dòng nước (brute): sang ô kề nếu h[nr][nc] ≤ h[r][c]. BFS đảo (optimized): sang ô kề nếu h[nr][nc] ≥ h[r][c] — được phép "lên dốc" vì đang đi ngược từ biển vào đất liền.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của optimized, và vì sao không thể tốt hơn về asymptotic?</div>
+    <div class="fc-back">Time O(m·n) (mỗi ô enqueue tối đa 1 lần mỗi ocean), Space O(m·n) (2 boolean matrix). Lower bound Ω(m·n) vì phải đọc toàn bộ input.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force chậm ở đâu chính xác?</div>
+    <div class="fc-back">DFS riêng cho từng ô, visited mới mỗi lần, không chia sẻ thông tin giữa các ô kề. Worst case địa hình phẳng: 2·m·n DFS × Θ(m·n) mỗi DFS = O(m²n²) — ~1.6×10⁹ với 200×200.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong bài này, Thái Bình Dương giáp với những mép nào của lưới?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mép Nam (hàng m−1) và mép Đông (cột n−1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Mép Bắc (hàng 0) và mép Tây (cột 0)</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ mép Bắc (hàng 0)</button>
+    <button type="button" class="quiz-option" data-opt="D">Cả 4 mép của lưới</button>
+    <div class="quiz-explain">Đề bài đặt Thái Bình Dương ở phía bắc–tây (top + left), Đại Tây Dương ở phía nam–đông (bottom + right). Đảo nhầm cặp mép này (A) sẽ cho tập seed sai và đáp án hoàn toàn sai. D sai vì mỗi đại dương chỉ giáp 2 mép.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Khi BFS đảo từ mép đại dương vào đất liền, điều kiện cao độ với ô kề phải là?</p>
+    <button type="button" class="quiz-option" data-opt="A">h[nr][nc] &lt; h[r][c] — chỉ đi xuống dốc</button>
+    <button type="button" class="quiz-option" data-opt="B">h[nr][nc] &lt;= h[r][c] — đi xuống hoặc bằng</button>
+    <button type="button" class="quiz-option" data-opt="C">h[nr][nc] &gt;= h[r][c] — đi lên hoặc bằng</button>
+    <button type="button" class="quiz-option" data-opt="D">không giới hạn cao độ — đi mọi ô kề</button>
+    <div class="quiz-explain">Đi ngược dòng nước nghĩa là đọc lật các bất đẳng thức: nước từ ô cao hơn có thể chảy về ô hiện tại, nên ô kề phải có h ≥ ô hiện tại. B là chiều dòng nước gốc (dùng cho brute), không phải BFS đảo. D sẽ gộp cả ô không thể nối với biển qua điều kiện chảy nước.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đáp án cuối cùng được tính bằng phép nào trên hai boolean matrix reachP và reachA?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giao (AND) — ô phải nằm trong CẢ HAI tập</button>
+    <button type="button" class="quiz-option" data-opt="B">Hợp (OR) — đủ chảy tới MỘT đại dương</button>
+    <button type="button" class="quiz-option" data-opt="C">Hiệu (set difference) — chảy tới Pacific nhưng không tới Atlantic</button>
+    <button type="button" class="quiz-option" data-opt="D">Đảo boolean của reachP rồi giao với reachA</button>
+    <div class="quiz-explain">Đề bài yêu cầu chảy tới CẢ HAI đại dương → AND từng ô: reachP[r][c] &amp;&amp; reachA[r][c]. OR (B) sẽ thừa đáp án (chỉ một biển), C sai vì loại đúng những ô cần giữ.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Độ phức tạp Time của optimized solution tại sao là O(m·n)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì BFS luôn chạy đúng m+n bước</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì mỗi ô được enqueue O(m·n) lần nhưng mỗi lần O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì brute force đã O(m·n) nên tối ưu cũng vậy</button>
+    <button type="button" class="quiz-option" data-opt="D">Mỗi ô enqueue tối đa 1 lần mỗi ocean (mảng reach chặn trùng), 2 ocean → 2·m·n xử lý O(1)</button>
+    <div class="quiz-explain">Khóa chính là <code>if (reach[nr][nc]) continue</code>: mỗi ô chỉ được đánh dấu một lần trong mỗi boolean matrix. Tổng 2 BFS = O(m·n), cộng vòng giao O(m·n). A sai (m+n chỉ đúng cho hình chữ nhật rất hẹp), B mâu thuẫn với chính định nghĩa enqueue-một-lần, C là lý luận sai (đáp án đúng không tự suy ra từ độ phức tạp brute).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Vì sao đảo chiều (tính reachability từ biển vào thay vì từ ô ra biển) vẫn cho đúng đáp án?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì BFS và DFS luôn cho cùng kết quả</button>
+    <button type="button" class="quiz-option" data-opt="B">Mọi đường X→biển đọc ngược là biển→X với mọi bất đẳng thức cao độ lật chiều — tập reachability không đổi khi đảo cạnh</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì lưới hình vuông nên hai hướng đối xứng</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì constraints cho phép duyệt cả hai chiều trong O(m·n)</button>
+    <div class="quiz-explain">Đây là lemma path-reversal: một chuỗi bất đẳng thức h[v₁]≤h[v₀], h[v₂]≤h[v₁]… đọc ngược thành h[v₀]≥h[v₁]… — đúng điều kiện ≥ của BFS đảo. Không phụ thuộc hình dạng lưới (C sai), và là tính chất reachability chứ không phải "BFS=DFS" (A sai); D nói về độ phức tạp, không nói về tính đúng đắn.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

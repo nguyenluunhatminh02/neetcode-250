@@ -1,0 +1,533 @@
+<article class="lesson" id="lesson-108"
+  data-global-index="108"
+  data-topic-slug="trees"
+  data-index-in-topic="22"
+  data-difficulty="Hard"
+  data-leetcode="124"
+  data-pattern="Tree DFS"
+  data-estimated-min="75"
+  data-prerequisites="Binary Tree; Recursion; DFS; Post-order traversal"
+  data-skills="Global max tracking; Branch vs path distinction; Post-order return value">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/binary-tree-maximum-path-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">108. Binary Tree Maximum Path Sum</h2>
+  <p class="lesson-summary">Tìm tổng lớn nhất của một "đường đi" trong cây nhị phân — đường đi có thể bắt đầu và kết thúc ở bất kỳ nút nào, miễn là liên tục theo quan hệ cha-con. Bài toán đòi hỏi phân biệt rõ "nhánh trả về cho cha" và "đường đi đầy đủ qua nút hiện tại".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Binary Tree Maximum Path Sum</td></tr>
+    <tr><td>LeetCode</td><td>#124</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / Post-order</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/binary-tree-maximum-path-sum/">leetcode.com/problems/binary-tree-maximum-path-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Tree; Recursion; DFS; Post-order traversal</td></tr>
+    <tr><td>Skills learned</td><td>Global max tracking; Branch vs path distinction; Post-order return value</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> TreeNode root — cây nhị phân với 1 ≤ số nút ≤ 3·10⁴, -1000 ≤ Node.val ≤ 1000. <strong>Output:</strong> int — tổng lớn nhất của mọi đường đi hợp lệ trong cây. <strong>Constraints:</strong> đường đi phải liên tục theo cạnh cha-con, có ít nhất 1 nút, không bắt buộc qua root.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxPathSum(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3]</td><td>6 (đường 2→1→3)</td></tr>
+      <tr><td>negative</td><td>[-10,9,20,null,null,15,7]</td><td>42 (đường 15→20→7)</td></tr>
+      <tr><td>single</td><td>[-3]</td><td>-3</td></tr>
+      <tr><td>all-negative</td><td>[-2,-1,-3]</td><td>-1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho cây nhị phân (có thể chứa giá trị âm), tìm <strong>tổng lớn nhất</strong> của một <em>đường đi</em> (path). Đường đi ở đây được định nghĩa là một dãy các nút <strong>liên tiếp theo cạnh cha-con</strong>, không nhất thiết phải đi từ root xuống lá, và <strong>không cần đi qua root</strong>. Mỗi nút xuất hiện tối đa một lần trong đường đi.</p>
+  <ul>
+    <li><strong>Input:</strong> root của cây nhị phân, giá trị nút trong khoảng [-1000, 1000], số nút ≤ 3·10⁴.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng lớn nhất trong mọi đường đi hợp lệ.</li>
+    <li><strong>Định nghĩa "đường đi":</strong> dãy nút liên tiếp, mỗi bước đi từ cha sang con hoặc từ con lên cha, nhưng <strong>không được quay đầu</strong> — tức là đường đi có dạng: đi lên từ một nút tới "đỉnh" (nút cao nhất), rồi đi xuống tới một nút khác. Hình dạng giống chữ ∩ (hoặc chỉ một nhánh nếu đỉnh trùng một đầu).</li>
+    <li><strong>Edge cases:</strong> cây chỉ 1 nút (trả về chính nút đó); tất cả giá trị âm (trả về giá trị âm <em>lớn nhất</em>, vì phải chọn ít nhất 1 nút); cây lệch hoàn toàn; root âm nhưng hai nhánh dương rất lớn.</li>
+    <li><strong>Điều khiến bài khó:</strong> khác với các bài "tổng đường đi từ root xuống lá", ở đây đường đi có thể <em>bắt đầu và kết thúc ở bất kỳ đâu</em>, và có thể "quẹo" tại một nút trung gian (đi lên từ nhánh trái, qua nút đó, rồi đi xuống nhánh phải). Ta cần theo dõi cả <strong>global maximum</strong> lẫn <strong>giá trị trả về cho cha</strong> — hai khái niệm này khác nhau và dễ nhầm lẫn.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây [-10,9,20,null,null,15,7] — đường đi lớn nhất là 15→20→7 với tổng 42, không đi qua root -10. Nếu chọn đường 9→-10→20→15 = 34 thì nhỏ hơn. Nhận xét: tại nút 20, đường đi "tốt nhất qua 20" là 15+20+7 = 42, nhưng giá trị trả về cho cha của 20 (nếu có) chỉ được chọn <em>một</em> trong hai nhánh: max(15,7)+20 = 35.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Một đường đi bất kỳ trong cây nhị phân, nếu nhìn từ trên xuống, có hình dạng gì? Nó "quẹo" tại nút nào, và nút đó đóng vai trò gì?</li>
+    <li>Nếu bạn đang đứng tại một nút và muốn tính tổng đường đi lớn nhất <em>đi qua nút này</em> (nút này là đỉnh chữ ∩), bạn cần thông tin gì từ hai nhánh con?</li>
+    <li>Khi đệ quy quay về cha, cha chỉ có thể "nối thêm" một nhánh từ con — vậy hàm đệ quy nên trả về giá trị gì? Giá trị đó có giống với "tổng đường đi lớn nhất qua nút con" không?</li>
+    <li>Nếu tất cả giá trị trong cây đều âm, bạn có nên chọn đường đi rỗng (tổng = 0) không? Điều này ảnh hưởng thế nào đến cách khởi tạo biến global max?</li>
+    <li>Bạn có thể cập nhật biến global max ở đâu trong quá trình DFS — trước khi đệ quy, sau khi đệ quy, hay ở giữa? Thứ tự nào cho bạn đủ thông tin từ cả hai nhánh?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "tổng/cực trị trên một đường đi trong cây", đường đi có thể "quẹo" tại một nút → nghĩ đến <em>post-order DFS</em> mà mỗi nút tính toán dựa trên kết quả hai con, đồng thời cập nhật một biến global. Dạng bài gốc "max path sum từ root xuống lá" chỉ cần giá trị trả về; bài 124 Hard này là biến thể nâng cao — đường đi bất kỳ nên phải theo dõi cả global max lẫn giá trị trả về.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng mỗi nút là "đỉnh" của một đường đi hình chữ ∩. Đường đi này gồm: nút hiện tại + một nhánh đơn từ con trái đi lên + một nhánh đơn từ con phải đi lên. Nếu bạn biết "nhánh đơn tốt nhất" của mỗi con, bạn sẽ tính được tổng đường đi qua nút hiện tại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hàm đệ quy <code>maxBranch(node)</code> trả về tổng lớn nhất của một <em>nhánh đơn</em> bắt đầu từ node đi xuống (chọn trái hoặc phải, hoặc chỉ mình node). Công thức: <code>node.val + max(0, maxBranch(left), maxBranch(right))</code>. Lưu ý <code>max(0, ...)</code> — nếu cả hai nhánh đều âm, thà không nhận gì từ con còn hơn.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Tại mỗi nút, sau khi có <code>leftGain = max(0, maxBranch(left))</code> và <code>rightGain = max(0, maxBranch(right))</code>, đường đi đầy đủ qua nút này có tổng = <code>node.val + leftGain + rightGain</code>. Cập nhật biến global <code>maxSum</code> với giá trị này. Hàm trả về <code>node.val + max(leftGain, rightGain)</code> — chỉ một nhánh, vì cha chỉ nối được một đường.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với mọi cặp nút (u, v) trong cây, tìm đường đi duy nhất từ u tới v (đi qua LCA của chúng), tính tổng và lấy max. Đây là cách bám sát định nghĩa nhất: liệt kê mọi đường đi có thể.</p>
+  <p><strong>Các bước:</strong> mỗi đường đi có đúng một "đỉnh" — nút cao nhất trên đường đi (nếu đỉnh trùng một đầu thì đường đi chỉ là một nhánh đơn). Vậy ta: (1) duyệt mọi nút u trong cây làm đỉnh; (2) với mỗi u, tính tổng nhánh đơn tốt nhất từ con trái và con phải bằng một DFS riêng; (3) cập nhật <code>maxSum = max(maxSum, u.val + max(0,leftGain) + max(0,rightGain))</code>. Mọi đường đi đều được xét qua đúng đỉnh của nó — điểm chậm là mỗi lần tính nhánh đơn là chạy DFS lại subtree từ đầu, không nhớ kết quả.</p>
+  <pre class="pseudo"><code>BRUTE(root):
+  maxSum = -∞
+  enumeratePeaks(root)  // duyệt mọi nút làm "đỉnh"
+  return maxSum
+
+enumeratePeaks(node):
+  if node == null: return
+  leftGain = maxSingleBranch(node.left)   // nhánh đơn tốt nhất từ con trái
+  rightGain = maxSingleBranch(node.right) // nhánh đơn tốt nhất từ con phải
+  fullPath = node.val + max(0, leftGain) + max(0, rightGain)
+  maxSum = max(maxSum, fullPath)          // cập nhật global max
+  enumeratePeaks(node.left)               // đệ quy coi con trái cũng là đỉnh
+  enumeratePeaks(node.right)              // đệ quy coi con phải cũng là đỉnh
+
+maxSingleBranch(node):  // trả về nhánh đơn tốt nhất từ node đi xuống
+  if node == null: return 0
+  left = maxSingleBranch(node.left)
+  right = maxSingleBranch(node.right)
+  return node.val + max(0, max(left, right))</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    private int maxSum = Integer.MIN_VALUE;
+
+    public int maxPathSum(TreeNode root) {
+        // Brute: duyệt mọi nút làm "đỉnh", với mỗi đỉnh thử mọi đường đi qua nó
+        // bằng cách tính tổng nhánh đơn tốt nhất từ mỗi con (dùng DFS riêng).
+        maxSum = Integer.MIN_VALUE;
+        enumeratePeaks(root);
+        return maxSum;
+    }
+
+    // Duyệt mọi nút, coi mỗi nút là "đỉnh" và tính đường đi tốt nhất qua nó
+    private void enumeratePeaks(TreeNode node) {
+        if (node == null) return;
+        // Nhánh đơn tốt nhất từ node.left đi xuống (có thể bỏ qua nếu âm)
+        int leftGain = maxSingleBranch(node.left);
+        // Nhánh đơn tốt nhất từ node.right đi xuống
+        int rightGain = maxSingleBranch(node.right);
+        // Đường đi đầy đủ qua node: trái + node + phải
+        int fullPath = node.val + Math.max(0, leftGain) + Math.max(0, rightGain);
+        maxSum = Math.max(maxSum, fullPath);
+        // Đệ quy coi các nút con cũng có thể là đỉnh
+        enumeratePeaks(node.left);
+        enumeratePeaks(node.right);
+    }
+
+    // Trả về tổng lớn nhất của một nhánh đơn bắt đầu từ node đi xuống
+    // (chọn hoặc trái hoặc phải, không được cả hai)
+    private int maxSingleBranch(TreeNode node) {
+        if (node == null) return 0;
+        int left = maxSingleBranch(node.left);
+        int right = maxSingleBranch(node.right);
+        return node.val + Math.max(0, Math.max(left, right));
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [1,2,3] (root=1, left=2, right=3):</p>
+  <ul>
+    <li>Đỉnh = 1: leftGain = maxSingleBranch(2) = 2; rightGain = maxSingleBranch(3) = 3; fullPath = 1+2+3 = 6 → maxSum = 6.</li>
+    <li>Đỉnh = 2: leftGain = 0, rightGain = 0, fullPath = 2 → maxSum vẫn 6.</li>
+    <li>Đỉnh = 3: fullPath = 3 → maxSum vẫn 6.</li>
+    <li>Kết quả: 6 ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> cây [-10,9,20,null,null,15,7]:</p>
+  <ul>
+    <li>Đỉnh = -10: leftGain = 9, rightGain = maxSingleBranch(20) = 20+15 = 35; fullPath = -10+9+35 = 34.</li>
+    <li>Đỉnh = 9: fullPath = 9.</li>
+    <li>Đỉnh = 20: leftGain = 15, rightGain = 7; fullPath = 20+15+7 = 42 → maxSum = 42.</li>
+    <li>Kết quả: 42 ✓.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) — với mỗi nút làm đỉnh (n nút), hàm <code>maxSingleBranch</code> duyệt lại toàn bộ subtree, tổng cộng O(n) cho mỗi đỉnh trong worst case (cây lệch). <strong>Space Complexity:</strong> O(h) cho stack đệ quy, với h là chiều cao cây.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, bám sát định nghĩa, đúng với mọi trường hợp. <strong>Nhược điểm:</strong> tính toán lại nhiều lần — <code>maxSingleBranch</code> của một nút được gọi lại mỗi khi nút cha (hoặc tổ tiên) được xét làm đỉnh, dẫn tới O(n²).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force gọi <code>maxSingleBranch(node)</code> nhiều lần cho cùng một nút — mỗi khi một tổ tiên được xét làm "đỉnh", nó lại duyệt lại subtree của node đó. Đây chính là phép tính lặp lại cần loại bỏ.</p>
+  <p><strong>Phép tính lặp lại:</strong> "nhánh đơn tốt nhất từ nút X đi xuống" là một giá trị cố định, không phụ thuộc vào việc ai đang gọi nó. Nếu ta tính giá trị này <em>một lần</em> cho mỗi nút và lưu lại, mọi lời gọi sau đều dùng lại được.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> chính là giá trị trả về của đệ quy post-order. Khi xử lý nút node, ta đã có kết quả của node.left và node.right (vì post-order: trái → phải → gốc). Giá trị "nhánh đơn tốt nhất từ node đi xuống" = <code>node.val + max(0, leftBranch, rightBranch)</code> — đây cũng chính là thứ ta trả về cho cha của node.</p>
+  <p><strong>Chuỗi suy luận từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute duyệt mọi nút làm đỉnh, mỗi lần tính lại nhánh đơn từ các con → O(n²).</li>
+    <li>Nhận xét: "nhánh đơn tốt nhất từ node X" chỉ phụ thuộc vào subtree của X, không phụ thuộc vào ngữ cảnh bên ngoài → có thể tính <em>một lần</em> khi duyệt post-order.</li>
+    <li>Trong post-order DFS, khi đang xử lý node, ta đã biết <code>leftBranch</code> (nhánh đơn tốt nhất từ node.left) và <code>rightBranch</code> (từ node.right) — vì hai con đã được xử lý trước.</li>
+    <li>Đường đi đầy đủ qua node (coi node là đỉnh chữ ∩) = <code>node.val + max(0, leftBranch) + max(0, rightBranch)</code>. Đây là ứng viên cho global max.</li>
+    <li>Nhánh đơn tốt nhất từ node đi xuống (để trả về cho cha của node) = <code>node.val + max(0, max(leftBranch, rightBranch))</code> — chỉ chọn một nhánh, vì cha chỉ nối được một đường.</li>
+    <li>Biến global <code>maxSum</code> được cập nhật tại MỌI nút (vì mọi nút đều có thể là đỉnh), nên cuối cùng nó chứa giá trị lớn nhất trong mọi đường đi hợp lệ.</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau khi <code>maxBranch(node)</code> hoàn tất, (1) biến global <code>maxSum</code> đã xét mọi đường đi có đỉnh nằm trong subtree của node, và (2) giá trị trả về là nhánh đơn tốt nhất bắt đầu từ node. Ban đầu <code>maxSum = -∞</code>; sau khi gọi <code>maxBranch(root)</code>, invariant tại root đảm bảo mọi đường đi trong toàn cây đã được xét.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> post-order DFS, mỗi nút tính hai thứ cùng lúc: (a) cập nhật global max với đường đi đầy đủ qua nó, (b) trả về cho cha giá trị nhánh đơn tốt nhất.</p>
+  <p><strong>Key Observation:</strong> "nhánh đơn" (branch) và "đường đi đầy đủ" (full path) là hai khái niệm khác nhau — nhánh đơn chỉ đi một hướng (để cha nối tiếp được), đường đi đầy đủ có thể quẹo tại nút hiện tại (trái → nút → phải). Hàm đệ quy trả về nhánh đơn; global max ghi nhận đường đi đầy đủ.</p>
+  <pre class="pseudo"><code>maxSum = -∞
+
+maxBranch(node):
+  if node == null: return 0
+  leftGain  = max(0, maxBranch(node.left))
+  rightGain = max(0, maxBranch(node.right))
+  // Đường đi đầy đủ qua node (trái → node → phải)
+  maxSum = max(maxSum, node.val + leftGain + rightGain)
+  // Trả về nhánh đơn tốt nhất cho cha
+  return node.val + max(leftGain, rightGain)
+
+maxPathSum(root):
+  maxBranch(root)
+  return maxSum</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    private int maxSum;
+
+    public int maxPathSum(TreeNode root) {
+        maxSum = Integer.MIN_VALUE;
+        maxBranch(root);
+        return maxSum;
+    }
+
+    // Trả về tổng lớn nhất của một nhánh đơn bắt đầu từ node đi xuống
+    // (chọn trái HOẶC phải, không cả hai). Đồng thời cập nhật maxSum
+    // với đường đi đầy đủ qua node (trái → node → phải).
+    private int maxBranch(TreeNode node) {
+        if (node == null) return 0;
+
+        // Nhánh đơn tốt nhất từ mỗi con; bỏ qua nếu âm (thà không nhận)
+        int leftGain  = Math.max(0, maxBranch(node.left));
+        int rightGain = Math.max(0, maxBranch(node.right));
+
+        // Đường đi đầy đủ qua node: trái + node + phải
+        // Đây là ứng viên cho đáp án toàn cục
+        int fullPath = node.val + leftGain + rightGain;
+        maxSum = Math.max(maxSum, fullPath);
+
+        // Trả về nhánh đơn tốt nhất cho cha (chỉ một phía)
+        return node.val + Math.max(leftGain, rightGain);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây [-10,9,20,null,null,15,7]:</p>
+  <ul>
+    <li>maxBranch(9): left=0, right=0 → fullPath=9, maxSum=9; trả về 9.</li>
+    <li>maxBranch(15): fullPath=15, maxSum=15; trả về 15.</li>
+    <li>maxBranch(7): fullPath=7, maxSum vẫn 15; trả về 7.</li>
+    <li>maxBranch(20): leftGain=15, rightGain=7 → fullPath=20+15+7=42, maxSum=42; trả về 20+max(15,7)=35.</li>
+    <li>maxBranch(-10): leftGain=max(0,9)=9, rightGain=max(0,35)=35 → fullPath=-10+9+35=34, maxSum vẫn 42; trả về -10+35=25.</li>
+    <li>Kết quả: 42 ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Cây 1 nút [-3]:</strong> maxBranch(-3): left=0, right=0 → fullPath=-3, maxSum=-3; trả về -3+0=-3. Kết quả -3 ✓ (phải chọn ít nhất 1 nút).</li>
+    <li><strong>Toàn âm [-2,-1,-3]:</strong> maxBranch(-1)=-1, maxBranch(-3)=-3; maxBranch(-2): leftGain=max(0,-1)=0, rightGain=max(0,-3)=0 → fullPath=-2, maxSum=max(-1,-2)=-1. Kết quả -1 ✓ (chọn nút -1).</li>
+    <li><strong>Cây lệch:</strong> chiều cao O(n), stack đệ quy O(n) — vẫn chạy tốt với n ≤ 3·10⁴.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình minh họa quá trình DFS trên cây [-10,9,20,null,null,15,7]. Mỗi nút hiển thị <code>fullPath / return</code> — đường đi đầy đủ qua nút (ứng viên maxSum) và giá trị trả về cho cha (nhánh đơn tốt nhất).</p>
+  <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa DFS Binary Tree Maximum Path Sum" style="max-width:600px;width:100%;height:auto;">
+    <style>
+      .node-circle { fill: #2563eb; stroke: #1e40af; stroke-width: 2; }
+      .node-text { fill: #fff; font: bold 14px sans-serif; text-anchor: middle; }
+      .label { fill: #0f172a; font: 12px sans-serif; text-anchor: middle; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .highlight { fill: #f59e0b; stroke: #b45309; stroke-width: 2; }
+      .best-path { stroke: #dc2626; stroke-width: 3; fill: none; stroke-dasharray: 6 3; }
+    </style>
+    <!-- Edges -->
+    <line class="edge" x1="300" y1="60" x2="150" y2="140"/>
+    <line class="edge" x1="300" y1="60" x2="450" y2="140"/>
+    <line class="edge" x1="450" y1="140" x2="370" y2="220"/>
+    <line class="edge" x1="450" y1="140" x2="530" y2="220"/>
+    <!-- Best path highlight: 15 -> 20 -> 7 -->
+    <path class="best-path" d="M 370 220 L 450 140 L 530 220"/>
+    <!-- Nodes -->
+    <circle class="node-circle" cx="300" cy="60" r="26"/>
+    <text class="node-text" x="300" y="65">-10</text>
+    <text class="label" x="300" y="105">fullPath=34, ret=25</text>
+
+    <circle class="node-circle" cx="150" cy="140" r="26"/>
+    <text class="node-text" x="150" y="145">9</text>
+    <text class="label" x="150" y="185">fullPath=9, ret=9</text>
+
+    <circle class="highlight" cx="450" cy="140" r="26"/>
+    <text class="node-text" x="450" y="145">20</text>
+    <text class="label" x="450" y="185" style="font-weight:bold;fill:#b45309;">fullPath=42 ★, ret=35</text>
+
+    <circle class="highlight" cx="370" cy="220" r="26"/>
+    <text class="node-text" x="370" y="225">15</text>
+    <text class="label" x="370" y="265">fullPath=15, ret=15</text>
+
+    <circle class="highlight" cx="530" cy="220" r="26"/>
+    <text class="node-text" x="530" y="225">7</text>
+    <text class="label" x="530" y="265">fullPath=7, ret=7</text>
+
+    <!-- Legend -->
+    <text x="20" y="300" style="font:12px sans-serif;fill:#475569;">★ Đường đi tốt nhất: 15 → 20 → 7 = 42 (đỉnh tại 20)</text>
+    <text x="20" y="316" style="font:12px sans-serif;fill:#475569;">Mỗi nút: fullPath = trái + node + phải; ret = node + max(trái, phải)</text>
+  </svg>
+  <p><strong>Bảng step-by-step (thứ tự post-order: 9 → 15 → 7 → 20 → -10):</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Nút</th><th>leftGain</th><th>rightGain</th><th>fullPath</th><th>maxSum</th><th>Trả về</th></tr>
+    <tr><td>1</td><td>9</td><td>0</td><td>0</td><td>9</td><td>9</td><td>9</td></tr>
+    <tr><td>2</td><td>15</td><td>0</td><td>0</td><td>15</td><td>15</td><td>15</td></tr>
+    <tr><td>3</td><td>7</td><td>0</td><td>0</td><td>7</td><td>15</td><td>7</td></tr>
+    <tr><td>4</td><td>20</td><td>15</td><td>7</td><td>42</td><td>42</td><td>35</td></tr>
+    <tr><td>5</td><td>-10</td><td>9</td><td>35</td><td>34</td><td>42</td><td>25</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time: O(n)</strong> — mỗi nút được thăm đúng một lần trong post-order DFS, tại mỗi nút thực hiện O(1) phép toán (so sánh, cộng, cập nhật max). Tổng: n nút × O(1) = O(n).</li>
+    <li><strong>Space: O(h)</strong> — stack đệ quy sâu tối đa h (chiều cao cây). Cây cân bằng: h = O(log n); cây lệch: h = O(n). Không dùng cấu trúc dữ liệu phụ nào khác (biến global <code>maxSum</code> là O(1)).</li>
+    <li><strong>Auxiliary space (không tính stack):</strong> O(1) — chỉ một biến <code>maxSum</code> và các biến cục bộ trong mỗi frame.</li>
+    <li><strong>Best/Average/Worst:</strong> Time luôn O(n) vì phải thăm mọi nút. Space worst-case O(n) khi cây lệch hoàn toàn (ví dụ: mỗi nút chỉ có con phải).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force</th><th>Optimized (Post-order DFS)</th></tr>
+    <tr><td>Time</td><td>O(n²) — duyệt lại subtree cho mỗi đỉnh</td><td>O(n) — mỗi nút thăm đúng 1 lần</td></tr>
+    <tr><td>Space</td><td>O(h) stack</td><td>O(h) stack</td></tr>
+    <tr><td>Số lần tính maxSingleBranch</td><td>O(n) lần, mỗi lần O(n)</td><td>0 — gộp vào chính DFS</td></tr>
+    <tr><td>Biến global</td><td>cần</td><td>cần (maxSum)</td></tr>
+    <tr><td>Ý tưởng chính</td><td>liệt kê mọi đỉnh + mọi đường</td><td>phân biệt branch (trả về) vs path (global max)</td></tr>
+  </table>
+  <p>Cải tiến từ O(n²) xuống O(n) nhờ nhận ra "nhánh đơn tốt nhất" là giá trị cố định của mỗi subtree, tính được một lần qua post-order và dùng lại ngay khi cần.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant trên post-order DFS + chứng minh bằng induction trên cấu trúc cây.</p>
+  <p><strong>Mệnh đề P(node):</strong> Sau khi <code>maxBranch(node)</code> hoàn tất, (1) biến global <code>maxSum</code> ≥ tổng của mọi đường đi hợp lệ nằm hoàn toàn trong subtree của node, và (2) giá trị trả về = tổng lớn nhất của một nhánh đơn bắt đầu từ node đi xuống (có thể rỗng ở phía con, tức chỉ gồm node nếu cả hai nhánh âm).</p>
+  <p><strong>Base case:</strong> node = null. Hàm trả về 0, không cập nhật maxSum. Mệnh đề đúng (không có đường đi nào trong subtree rỗng).</p>
+  <p><strong>Inductive step:</strong> Giả sử P(node.left) và P(node.right) đúng. Khi xử lý node:</p>
+  <ul>
+    <li><code>leftGain = max(0, maxBranch(node.left))</code>: theo (2) của P(node.left), <code>maxBranch(node.left)</code> là nhánh đơn tốt nhất từ node.left; <code>max(0, ...)</code> đảm bảo không nhận giá trị âm. Vậy <code>leftGain</code> = đóng góp tốt nhất từ nhánh trái vào đường đi qua node.</li>
+    <li>Tương tự, <code>rightGain</code> = đóng góp tốt nhất từ nhánh phải.</li>
+    <li><code>fullPath = node.val + leftGain + rightGain</code>: đây là tổng lớn nhất trong các đường đi có dạng (nhánh trái) → node → (nhánh phải) với đỉnh là node. Mọi đường đi có đỉnh là node đều là một biến thể của dạng này với các nhánh không tốt hơn (trường hợp đường đi chỉ có một nhánh được bao hàm vì gain có thể = 0), nên <code>fullPath</code> ≥ tổng của mọi đường đi có đỉnh là node.</li>
+    <li>Cập nhật <code>maxSum = max(maxSum, fullPath)</code>: kết hợp với invariant P(node.left) và P(node.right) (mọi đường đi trong hai subtree đã được xét khi đệ quy), ta có P(node) phần (1) đúng.</li>
+    <li>Hàm trả về <code>node.val + max(leftGain, rightGain)</code>: đây là nhánh đơn tốt nhất từ node (chọn trái hoặc phải, hoặc không chọn nếu cả hai ≤ 0). P(node) phần (2) đúng.</li>
+  </ul>
+  <p><strong>Kết luận:</strong> P(root) đúng sau khi gọi <code>maxBranch(root)</code>. Phần (1) của P(root) nói <code>maxSum</code> ≥ mọi đường đi trong toàn cây. Mặt khác, <code>maxSum</code> chỉ được gán bởi các giá trị <code>fullPath</code> hợp lệ, nên <code>maxSum</code> = đúng đáp án. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Trả về fullPath thay vì branch:</strong> <code>return node.val + leftGain + rightGain</code> — sai vì cha chỉ nối được một nhánh, không thể "quẹo" thêm lần nữa. Hậu quả: tính trùng nút, tổng sai.</li>
+    <li><strong>Khởi tạo maxSum = 0:</strong> khi tất cả giá trị âm, kết quả sẽ là 0 (sai vì phải chọn ít nhất 1 nút). Phải khởi tạo <code>maxSum = Integer.MIN_VALUE</code>.</li>
+    <li><strong>Quên max(0, gain):</strong> nếu nhánh con âm mà vẫn cộng vào, fullPath sẽ nhỏ hơn node.val đơn lẻ. Phải "cắt bỏ" nhánh âm bằng <code>Math.max(0, ...)</code>.</li>
+    <li><strong>Chỉ xét đường đi từ root xuống lá:</strong> bài cho phép đường đi bất kỳ, không qua root cũng được. Nếu chỉ xét root-to-leaf sẽ bỏ qua đáp án đúng (như ví dụ 42 không qua root -10).</li>
+    <li><strong>Dùng biến cục bộ thay vì global:</strong> nếu chỉ trả về giá trị từ <code>maxBranch</code> mà không có biến global cập nhật tại mỗi nút, bạn chỉ lấy được nhánh đơn tốt nhất từ root, không phải đường đi đầy đủ qua một nút trung gian.</li>
+    <li><strong>Off-by-one với null:</strong> quên xử lý <code>node == null</code> → NullPointerException. Luôn check null ở đầu hàm đệ quy.</li>
+    <li><strong>Nhầm với bài "Max Path Sum từ root đến lá":</strong> bài đó chỉ cần trả về, không cần global max; bài này cần cả hai vì đáp án có thể nằm ở bất kỳ subtree nào.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,2,3]</td><td>6</td><td>đường 2→1→3</td></tr>
+    <tr><td>Normal</td><td>[-10,9,20,null,null,15,7]</td><td>42</td><td>đường 15→20→7, không qua root</td></tr>
+    <tr><td>Single element</td><td>[-3]</td><td>-3</td><td>chỉ 1 nút, phải chọn nó</td></tr>
+    <tr><td>All negative</td><td>[-2,-1,-3]</td><td>-1</td><td>chọn nút lớn nhất</td></tr>
+    <tr><td>All negative deep</td><td>[-5,-3,-7,-1,-4]</td><td>-1</td><td>cây có nút -1, chọn nó</td></tr>
+    <tr><td>Skewed right</td><td>[1,null,2,null,3]</td><td>6</td><td>đường 1→2→3</td></tr>
+    <tr><td>Skewed left</td><td>[1,2,null,3]</td><td>6</td><td>đường 3→2→1</td></tr>
+    <tr><td>Large values</td><td>[1000,1000,1000]</td><td>3000</td><td>tràn int nếu không cẩn thận? Không, 3000 &lt; 2^31</td></tr>
+    <tr><td>Large input</td><td>cây đầy đủ 15 nút, mọi giá trị = 1</td><td>7</td><td>đường kính 7 nút đi qua root; kiểm tra không stack overflow</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static TreeNode buildTree(Integer[] vals) {
+        if (vals == null || vals.length == 0 || vals[0] == null) return null;
+        TreeNode root = new TreeNode(vals[0]);
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.LinkedList&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; vals.length) {
+            TreeNode curr = q.poll();
+            if (vals[i] != null) {
+                curr.left = new TreeNode(vals[i]);
+                q.add(curr.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                curr.right = new TreeNode(vals[i]);
+                q.add(curr.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.maxPathSum(buildTree(new Integer[]{1,2,3})), 6, "normal-1");
+        check(s.maxPathSum(buildTree(new Integer[]{-10,9,20,null,null,15,7})), 42, "normal-2");
+        check(s.maxPathSum(buildTree(new Integer[]{-3})), -3, "single");
+        check(s.maxPathSum(buildTree(new Integer[]{-2,-1,-3})), -1, "all-negative");
+        check(s.maxPathSum(buildTree(new Integer[]{-5,-3,-7,-1,-4})), -1, "all-neg-deep");
+        check(s.maxPathSum(buildTree(new Integer[]{1,null,2,null,3})), 6, "skewed-right");
+        check(s.maxPathSum(buildTree(new Integer[]{1,2,null,3})), 6, "skewed-left");
+        check(s.maxPathSum(buildTree(new Integer[]{1000,1000,1000})), 3000, "large-values");
+        // Cây đầy đủ 15 nút, mọi giá trị = 1: đường đi dài nhất qua root = 7 nút = 7
+        Integer[] full15 = new Integer[]{1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
+        check(s.maxPathSum(buildTree(full15)), 7, "full-15");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu cây là BST, bạn có thể tận dụng tính chất sắp xếp để cắt ngắn quá trình DFS không?</strong> — Hướng suy luận: BST property giúp loại bỏ nhánh, nhưng "max path sum" phụ thuộc vào giá trị cụ thể chứ không chỉ thứ tự — liệu có trường hợp nào thực sự cắt ngắn được không?</li>
+    <li><strong>Nếu thay vì tổng, bạn cần tích lớn nhất của một đường đi (với giá trị có thể âm, 0, dương), bài toán thay đổi thế nào?</strong> — Hướng: tích có tính chất "âm × âm = dương", nên bạn cần theo dõi cả min và max tại mỗi nút (tương tự bài "Maximum Product Subarray" trên mảng).</li>
+    <li><strong>Nếu cây có trọng số âm trên cạnh thay vì nút, bạn mô hình hóa lại bài toán ra sao?</strong> — Hướng: chuyển trọng số cạnh về nút (mỗi nút nhận trọng số của cạnh nối nó với cha), rồi áp dụng cùng thuật toán với điều chỉnh ở root.</li>
+    <li><strong>Nếu cần trả về chính đường đi (dãy nút) thay vì chỉ tổng, bạn sửa code thế nào?</strong> — Hướng: tại mỗi nút, ghi nhận "nút đỉnh" cho đáp án tốt nhất; sau khi DFS xong, truy vết từ đỉnh xuống hai nhánh bằng cách lưu thêm con trỏ "nhánh nào được chọn".</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "max path sum trong cây nhị phân" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề hỏi tổng/cực trị của một đường đi bất kỳ trong cây, đường đi có thể "quẹo" tại một nút trung gian → post-order DFS với global max.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Sự khác biệt giữa "branch" và "full path" trong bài này?</div>
+    <div class="fc-back">Branch = nhánh đơn từ nút đi xuống (chọn trái HOẶC phải), trả về cho cha. Full path = trái + nút + phải, dùng để cập nhật global max. Hàm đệ quy trả về branch, không phải full path.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải khởi tạo maxSum = Integer.MIN_VALUE thay vì 0?</div>
+    <div class="fc-back">Vì đề yêu cầu chọn ít nhất 1 nút. Nếu mọi giá trị âm, đáp án là số âm lớn nhất; khởi tạo 0 sẽ trả về sai (0 không phải đường đi hợp lệ).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức trả về cho cha của nút node?</div>
+    <div class="fc-back"><code>node.val + Math.max(leftGain, rightGain)</code> với <code>leftGain = Math.max(0, maxBranch(node.left))</code>. Chỉ chọn một nhánh vì cha chỉ nối được một đường.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n) — mỗi nút thăm đúng 1 lần. Space O(h) cho stack đệ quy (h = chiều cao cây), auxiliary O(1) cho biến global maxSum.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với cây [1,2,3], đường đi nào cho tổng lớn nhất?</p>
+    <button type="button" class="quiz-option" data-opt="A">1→2 (tổng 3)</button>
+    <button type="button" class="quiz-option" data-opt="B">2→1→3 (tổng 6)</button>
+    <button type="button" class="quiz-option" data-opt="C">1→3 (tổng 4)</button>
+    <button type="button" class="quiz-option" data-opt="D">1 (tổng 1)</button>
+    <div class="quiz-explain">Đường đi 2→1→3 đi qua root, quẹo tại root, tổng = 2+1+3 = 6. Các đáp án khác chỉ là nhánh đơn hoặc một phần.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Hàm đệ quy maxBranch(node) trả về giá trị gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tổng đường đi đầy đủ qua node (trái + node + phải)</button>
+    <button type="button" class="quiz-option" data-opt="B">Tổng lớn nhất trong toàn subtree của node</button>
+    <button type="button" class="quiz-option" data-opt="C">Tổng nhánh đơn tốt nhất từ node đi xuống (chọn trái hoặc phải)</button>
+    <button type="button" class="quiz-option" data-opt="D">Giá trị của chính node</button>
+    <div class="quiz-explain">maxBranch trả về nhánh đơn (branch) để cha có thể nối tiếp. Full path (đáp án A) được dùng để cập nhật biến global maxSum, không phải giá trị trả về.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Với cây toàn giá trị âm [-2,-1,-3], đáp án đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">0 (chọn đường đi rỗng)</button>
+    <button type="button" class="quiz-option" data-opt="B">-6 (đường -1→-2→-3)</button>
+    <button type="button" class="quiz-option" data-opt="C">-2 (chọn root)</button>
+    <button type="button" class="quiz-option" data-opt="D">-1 (chọn nút lớn nhất)</button>
+    <div class="quiz-explain">Đề yêu cầu chọn ít nhất 1 nút. Với toàn âm, ta chọn nút có giá trị lớn nhất (gần 0 nhất) = -1. Đáp án A sai vì đường đi rỗng không hợp lệ; B sai vì đường -1→-2→-3 tuy hợp lệ nhưng tổng -1 + (-2) + (-3) = -6 nhỏ hơn -1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Trong công thức <code>leftGain = Math.max(0, maxBranch(node.left))</code>, việc max(0, ...) có tác dụng gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Bỏ qua nhánh con nếu nó làm giảm tổng (nhánh âm)</button>
+    <button type="button" class="quiz-option" data-opt="B">Đảm bảo không vượt quá giới hạn int</button>
+    <button type="button" class="quiz-option" data-opt="C">Xử lý trường hợp node.left == null</button>
+    <button type="button" class="quiz-option" data-opt="D">Chọn nhánh lớn hơn trong hai nhánh</button>
+    <div class="quiz-explain">Nếu maxBranch(node.left) &lt; 0, việc cộng nó vào fullPath sẽ làm giảm tổng. max(0, ...) cho phép ta "không nhận gì từ nhánh trái" thay vì nhận giá trị âm. Đáp án C sai vì null đã được xử lý trong maxBranch (trả về 0).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity của optimized solution là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n log n) — vì cây cân bằng</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) — mỗi nút thăm đúng 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²) — vì phải xét mọi cặp nút</button>
+    <button type="button" class="quiz-option" data-opt="D">O(h) — với h là chiều cao cây</button>
+    <div class="quiz-explain">Post-order DFS thăm mỗi nút đúng 1 lần, tại mỗi nút làm O(1) công việc → O(n). Đáp án D sai vì O(h) là space complexity (stack), không phải time. Đáp án C là brute force.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="108">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="108">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

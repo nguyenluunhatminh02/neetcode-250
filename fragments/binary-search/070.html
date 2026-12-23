@@ -1,0 +1,490 @@
+<article class="lesson" id="lesson-070"
+  data-global-index="70"
+  data-topic-slug="binary-search"
+  data-index-in-topic="12"
+  data-difficulty="Hard"
+  data-leetcode="410"
+  data-pattern="Binary Search"
+  data-estimated-min="60"
+  data-prerequisites="Array; Loop; Prefix Sum; Binary Search cơ bản"
+  data-skills="Binary Search on Answer; Greedy feasibility check; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/split-array-largest-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">70. Split Array Largest Sum</h2>
+  <p class="lesson-summary">Chia mảng thành đúng k đoạn liên tiếp sao cho tổng của đoạn lớn nhất là nhỏ nhất — bài kinh điển của Binary Search on Answer (tìm đáp án trong không gian giá trị, không phải trong mảng).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Split Array Largest Sum</td></tr>
+    <tr><td>LeetCode</td><td>#410</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Search on Answer (tìm đáp án qua khoảng giá trị + kiểm tra khả thi)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/split-array-largest-sum/">leetcode.com/problems/split-array-largest-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Array; Loop; Prefix Sum; Binary Search cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Binary Search on Answer; Greedy feasibility check; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho mảng số nguyên <code>nums</code> và số nguyên <code>k</code>. Chia <code>nums</code> thành đúng <code>k</code> đoạn liên tiếp (mỗi phần tử thuộc đúng một đoạn, thứ tự giữ nguyên), sao cho tổng lớn nhất trong các đoạn đó là <strong>nhỏ nhất có thể</strong>. Trả về giá trị tổng lớn nhất đó.</p>
+    <p><strong>Input:</strong> int[] nums (1 ≤ n ≤ 1000, 0 ≤ nums[i] ≤ 10<sup>6</sup>), int k (1 ≤ k ≤ min(50, n)). <strong>Output:</strong> int — giá trị nhỏ nhất của "tổng đoạn lớn nhất" trong tất cả các cách chia.</p>
+    <p><strong>Constraints:</strong> đáp án luôn vừa trong 32-bit integer; tổng mảng ≤ 10<sup>9</sup>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int splitArray(int[] nums, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>nums=[7,2,5,10,8], k=2</td><td>18</td></tr>
+      <tr><td>normal</td><td>nums=[1,2,3,4,5], k=2</td><td>9</td></tr>
+      <tr><td>edge k=1</td><td>nums=[1,2,3], k=1</td><td>6</td></tr>
+      <tr><td>edge k=n</td><td>nums=[3,3,3,3], k=4</td><td>3</td></tr>
+      <tr><td>single</td><td>nums=[42], k=1</td><td>42</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng <code>nums</code> và số <code>k</code>, ta phải cắt mảng thành <strong>đúng k đoạn liên tiếp</strong> — mỗi phần tử rơi vào đúng một đoạn, thứ tự gốc được giữ nguyên, không được bỏ sót hay đảo lộn. Mỗi cách cắt cho ra "tổng lớn nhất trong k đoạn"; nhiệm vụ là tìm cách cắt làm con số đó <strong>nhỏ nhất</strong> và trả về chính giá trị đó (không phải vị trí cắt).</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums (n ≤ 1000) và số đoạn k (1 ≤ k ≤ min(50, n) — luôn có thể chia vì k ≤ n).</li>
+    <li><strong>Output:</strong> một số nguyên duy nhất — giá trị tối ưu của "tổng đoạn lớn nhất".</li>
+    <li><strong>Constraints:</strong> nums[i] ≤ 10<sup>6</sup>, tổng mảng ≤ 10<sup>9</sup> (vừa 32-bit nhưng rất sát — đề phòng tràn số khi tính trung gian).</li>
+    <li><strong>Edge cases:</strong> k = 1 (không cắt gì, đáp án = tổng cả mảng); k = n (mỗi phần tử một đoạn, đáp án = max(nums)); n = 1; toàn bộ phần tử bằng nhau; một phần tử khổng lồ "chiếm" gần hết tổng.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) đáp án <em>không nằm sẵn trong mảng</em> — nó là một số bí ẩn trong khoảng [max(nums), sum(nums)]; (2) số cách cắt là tổ hợp C(n−1, k−1) — với n = 1000, k = 50 thì là con số khoảng 10<sup>84</sup>, không thể duyệt; (3) phải phát minh ra một câu hỏi trung gian ("có chia được với giới hạn X không?") thay vì hỏi trực tiếp "cách cắt nào tốt nhất".</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,2,3,4,5], k = 2. Thử 4 cách cắt: [1|2,3,4,5] → max(1,14) = 14; [1,2|3,4,5] → max(3,12) = 12; [1,2,3|4,5] → max(6,9) = <strong>9</strong>; [1,2,3,4|5] → max(10,5) = 10. Lấy min → đáp án 9.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đáp án nằm ở đâu?</strong> Nó có phải là một phần tử của nums, một tổng tiền tố, hay nằm trong khoảng giá trị nào đó — và bạn chứng minh được cận dưới/cận trên bằng cách nào?</li>
+    <li><strong>Bạn thực sự cần gì?</strong> Đề bài chỉ trả về một con số — bạn cần biết chính xác các đường cắt, hay chỉ cần biết "giá trị nhỏ nhất có thể đạt được"?</li>
+    <li><strong>Nếu ai đó tuyên bố "tôi chia được với giới hạn mỗi đoạn ≤ X"</strong> thì bạn kiểm tra tuyên bố đó bằng cách nào? Liệt kê mọi cách cắt, hay đi một lượt mảng là đủ?</li>
+    <li><strong>Hàm "X có khả thi không" tăng hay giảm theo X?</strong> Nếu X chia được thì X + 1000 có chia được không — và điều đó gợi ý kỹ thuật tìm kiếm nào?</li>
+    <li><strong>Tại sao duyệt tổ hợp C(n−1, k−1) sụp đổ?</strong> Bạn có thể giảm vấn đề từ "tìm cách cắt tốt nhất" xuống một bài quyết định (decision) đơn giản hơn không?</li>
+    <li><strong>Bài này giống bài nào bạn đã gặp?</strong> "Tìm min của max", "capacity tối thiểu để hoàn thành trong k lượt" — chúng có cùng bộ khung nào?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu <em>minimize the maximum</em> (làm cái tệ nhất nhỏ nhất) khi chia đối tượng thành k phần; đồng thời bài cho phép tự chọn "giới hạn X" rồi kiểm tra tính khả thi trong O(n). Khi thấy hai dấu hiệu này cùng xuất hiện — và khi bạn nhận ra giá trị đáp án nằm trong một khoảng giá trị hẹp có thể tính được trước ([max, sum]) thay vì trong chính mảng — hãy nghĩ ngay tới <strong>Binary Search on Answer</strong>: Binary Search không tìm trong mảng, mà tìm trong <em>không gian của đáp án</em>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy khoanh vùng đáp án: đoạn nào chứa phần tử lớn nhất của mảng? Tổng của đoạn đó ít nhất bằng bao nhiêu? Ngược lại, cách chia "lười" nhất cho tổng đoạn lớn nhất bằng bao nhiêu? Đáp án luôn nằm giữa hai con số đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thay vì hỏi "cách cắt nào tốt nhất", hãy hỏi câu dễ hơn: "cho trước giới hạn X, có cách chia sao cho mọi đoạn đều có tổng ≤ X với không quá k đoạn không?". Kiểm tra bằng cách đi một lượt mảng: cứ ghép phần tử vào đoạn hiện tại, khi sắp vượt X thì cắt — mỗi phần tử xử lý O(1).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Nếu X khả thi thì mọi X' &gt; X cũng khả thi (cách cắt cũ vẫn còn hợp lệ) — hàm khả thi là bậc thang đơn điệu. Tìm "biên đầu tiên mà hàm trả về true" trong khoảng [max(nums), sum(nums)] chính là việc Binary Search chuẩn làm: mỗi bước chia đôi khoảng, mỗi mid kiểm tra bằng greedy O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất theo đúng định nghĩa đề bài — liệt kê <em>mọi</em> cách cắt mảng thành k đoạn liên tiếp, với mỗi cách tính tổng của k đoạn rồi lấy giá trị lớn nhất, cuối cùng lấy min qua tất cả các cách. Đây là lời giải "đúng nhưng không dùng được": nó trả lời đúng câu hỏi, chỉ là không bao giờ chạy kịp.</p>
+  <p><strong>Tại sao nghĩ ra cách này?</strong> Đề bài nói "mọi cách chia" và "lấy cái tốt nhất" — phản xạ đầu tiên của mọi người là duyệt hết và lấy min. Đây chính là điểm xuất phát cần có để nhìn thấy điểm nghẽn ở mục E.</p>
+  <p><strong>Các bước:</strong> (1) sinh tất cả tổ hợp chọn k−1 vị trí cắt trong n−1 khe hở giữa các phần tử; (2) với mỗi tổ hợp, cắt mảng thành k đoạn; (3) tính tổng từng đoạn, giữ lại max của cách đó; (4) lấy min qua mọi cách.</p>
+  <pre class="pseudo"><code>BRUTE(nums, k):
+  best = +inf
+  cho mỗi tổ hợp C(n-1, k-1) vị trí cắt:
+    cuts = [c1, c2, ..., c_{k-1}]   // tăng dần, 0 &lt;= ci &lt; n-1
+    maxSum = 0; start = 0
+    cho mỗi cut trong cuts + [n-1]:
+      s = sum(nums[start..cut])
+      maxSum = max(maxSum, s)
+      start = cut + 1
+    best = min(best, maxSum)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: thử mọi cách đặt k-1 đường cắt vào n-1 khe hở.
+    // Với mỗi cách, tính tổng đoạn lớn nhất, rồi lấy min.
+    public int splitArray(int[] nums, int k) {
+        int n = nums.length;
+        long best = Long.MAX_VALUE;
+        // cuts[j] = vị trí cắt thứ j (phần tử cuối của đoạn j), 0 &lt;= cuts[j] &lt; n-1
+        int[] cuts = new int[k - 1];
+        best = enumerate(nums, k, cuts, 0, 0, best);
+        return (int) best;
+    }
+
+    // Đặt các đường cắt còn lại; startIdx = vị trí bắt đầu đoạn hiện tại,
+    // cutIdx = số đường cắt đã đặt, best = min tạm thời (truyền theo).
+    private long enumerate(int[] nums, int k, int[] cuts, int cutIdx,
+                           int startIdx, long best) {
+        int n = nums.length;
+        if (cutIdx == k - 1) {
+            // Đã đủ k-1 cắt: đoạn cuối chạy từ startIdx đến n-1
+            long maxSum = 0;
+            int start = 0;
+            for (int c = 0; c &lt; cuts.length; c++) {
+                long s = 0;
+                for (int i = start; i &lt;= cuts[c]; i++) s += nums[i];
+                if (s &gt; maxSum) maxSum = s;
+                start = cuts[c] + 1;
+            }
+            long last = 0;
+            for (int i = start; i &lt; n; i++) last += nums[i];
+            if (last &gt; maxSum) maxSum = last;
+            return Math.min(best, maxSum);
+        }
+        // Cắt thứ cutIdx có thể nằm startIdx .. n-2 (phải chừa ít nhất 1 phần tử cho mỗi đoạn còn lại)
+        int maxPos = n - 2 - (k - 2 - cutIdx);
+        for (int p = startIdx; p &lt;= maxPos; p++) {
+            cuts[cutIdx] = p;
+            best = enumerate(nums, k, cuts, cutIdx + 1, p + 1, best);
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,2,3,4,5], k=2: có 4 cách (1 đường cắt ở vị trí 0..3): cắt sau 1 → max(1,14)=14; sau 2 → max(3,12)=12; sau 3 → max(6,9)=9; sau 4 → max(10,5)=10. best = min(14,12,9,10) = <strong>9</strong> ✓</p>
+  <p><strong>Time Complexity:</strong> O(C(n−1, k−1) × n) — mỗi tổ hợp cắt tốn O(n) để tính tổng k đoạn (hoặc O(k) nếu giữ tổng tiền tố), nhưng số tổ hợp C(n−1, k−1) mới là thủ phạm: với n=1000, k=50 nó ≈ 10<sup>84</sup> — không máy tính nào duyệt nổi. <strong>Space:</strong> O(k) cho mảng cuts + O(k) stack đệ quy (không tính input/output).</p>
+  <p><strong>Ưu điểm:</strong> đúng trực tiếp theo định nghĩa, không cần ý tưởng nào xa lạ; dễ kiểm chứng với input nhỏ. <strong>Nhược điểm:</strong> số lời giải tăng theo cấp số tổ hợp — exponential; ngoài ra mỗi cách cắt lại phải cộng dồn từ đầu, lặp lại phép tính giống nhau rất nhiều lần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>1. Điểm nghẽn brute force:</strong> vòng lặp ngoài cùng duyệt C(n−1, k−1) tổ hợp — đây không phải "chậm một chút" mà là sụp đổ hoàn toàn. Đáng chú ý: bên trong mỗi tổ hợp, việc tính tổng chỉ tốn O(n); tức là <em>công việc mỗi lần thử rất rẻ, nhưng số lần thử thì vô hạn</em>. Bất kỳ tối ưu nào còn giữ cấu trúc "thử mọi cách cắt" đều sẽ chết.</p>
+  <p><strong>2. Đặt lại câu hỏi (bước quan trọng nhất):</strong> ta thực sự cần gì? Đề bài chỉ trả về một con số X* — giá trị nhỏ nhất của "tổng đoạn lớn nhất". Ta <em>không cần biết các đường cắt</em>. Vậy thay vì hỏi "cách cắt nào tốt nhất?", hãy hỏi câu dễ hơn nhiều: <strong>"giới hạn X nào là nhỏ nhất sao cho còn tồn tại cách chia với mọi đoạn đều ≤ X?"</strong>. Đây là bài toán quyết định (decision problem): kiểm tra một X cho trước là được hay không.</p>
+  <p><strong>3. Kiểm tra X bằng greedy — O(n), không liệt kê cách cắt:</strong> với X cho trước, đi một lượt mảng từ trái sang phải, cứ ghép phần tử vào đoạn hiện tại chừng nào tổng chưa vượt X; khi phần tử kế tiếp khiến tổng &gt; X thì cắt đoạn và bắt đầu đoạn mới. Đếm số đoạn tạo ra: nếu ≤ k thì X khả thi. Tại sao greedy đúng? Bởi vì "cắt sớm không bao giờ tốt hơn cắt muộn" — nếu một cách cắt hợp lệ tồn tại thì cách luôn ghép dài nhất cũng dùng không nhiều đoạn hơn (chứng minh exchange argument ở mục Proof). Mỗi phần tử được xử lý đúng một lần → O(n).</p>
+  <p><strong>4. Lưu trữ trung gian:</strong> thay vì nhớ bộ tổ hợp cắt (bộ nhớ nổ), ta chỉ cần giữ <em>một khoảng giá trị [lo, hi]</em> mà đáp án chắc chắn nằm bên trong, cùng một biến đếm đoạn cho lần kiểm tra hiện tại. Mọi thông tin khác đều vứt đi — invariant là "đáp án luôn nằm trong [lo, hi]".</p>
+  <p><strong>5. Tính đơn điệu → Binary Search:</strong> quan sát: nếu X khả thi thì mọi X' &gt; X cũng khả thi (cách cắt cũ vẫn còn hợp lệ vì mỗi đoạn giờ dư dả dung lượng). Nghĩa là hàm "khả thi(X)" là một bậc thang: false false … false true true … true — và ta cần <strong>biên đầu tiên</strong> chuyển sang true. Tìm biên trên dãy số nguyên có thứ tự bằng Binary Search: mỗi bước lấy mid, kiểm tra greedy O(n), thu khoảng về một nửa. Khoảng [max(nums), sum(nums)] có kích thước ≤ 10<sup>9</sup> → chỉ ~30 bước.</p>
+  <p><strong>6. Cận của khoảng tìm:</strong> cận dưới = max(nums): đoạn nào chứa phần tử lớn nhất cũng phải mang tổng ≥ phần tử đó. Cận trên = sum(nums): cách chia k=1 luôn khả thi. Đáp án không bao giờ nằm ngoài [max, sum] → Binary Search trên chính khoảng này là đủ.</p>
+  <p><strong>Chuỗi suy luận hoàn chỉnh (không nhảy cóc):</strong> duyệt tổ hợp sụp đổ ⇒ đổi câu hỏi từ "cách cắt" sang "giá trị X" ⇒ kiểm tra X bằng greedy O(n) (thay vì liệt kê) ⇒ nhận ra hàm kiểm tra đơn điệu ⇒ tìm biên true đầu tiên bằng Binary Search trên [max, sum] ⇒ O(n log(sum − max)).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary Search on Answer — không tìm trong mảng nums mà Binary Search trong <em>không gian đáp án</em> [max(nums), sum(nums)]. Mỗi mốc mid được kiểm tra bằng một hàm greedy O(n) "có chia được thành ≤ k đoạn mỗi đoạn ≤ mid không?".</p>
+  <p><strong>Key Observation:</strong> (1) hàm khả thi đơn điệu theo X — nếu X chạy được thì mọi X' &gt; X cũng chạy được; (2) kiểm tra khả thi bằng greedy "ghép dài nhất có thể" là chính xác và luôn dùng ít đoạn nhất cho X đó; (3) đáp án nằm gọn trong [max(nums), sum(nums)], kích thước ≤ 10<sup>9</sup> nên chỉ ~30 lần kiểm tra.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums, k):
+  lo = max(nums); hi = sum(nums)
+  while lo &lt; hi:
+    mid = lo + (hi - lo) / 2
+    if canSplit(nums, mid, k):   // greedy O(n)
+      hi = mid                   // mid khả thi → đáp án &lt;= mid
+    else:
+      lo = mid + 1               // mid không khả thi → đáp án &gt; mid
+  return lo                      // lo == hi == X* tối ưu
+
+canSplit(nums, X, k):
+  parts = 1; cur = 0
+  for x in nums:
+    if cur + x &gt; X: parts++; cur = x
+    else: cur += x
+    if parts &gt; k: return false
+  return true</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Binary Search on Answer: tìm X* nhỏ nhất sao cho "chia được thành k đoạn
+    // với mọi đoạn sum &lt;= X*" là đúng. Không gian tìm: [max(nums), sum(nums)].
+    public int splitArray(int[] nums, int k) {
+        int maxVal = 0;
+        long total = 0;
+        for (int x : nums) {
+            if (x &gt; maxVal) maxVal = x;
+            total += x;            // tổng có thể tới 10^9 → dùng long cho an toàn
+        }
+        long lo = maxVal;          // cận dưới: đoạn chứa max(nums) luôn &gt;= maxVal
+        long hi = total;           // cận trên: cách chia k=1 (không cắt) luôn khả thi
+        while (lo &lt; hi) {
+            long mid = lo + (hi - lo) / 2;  // tránh tràn so với (lo+hi)/2
+            if (canSplit(nums, mid, k)) {
+                hi = mid;          // mid khả thi → X* &lt;= mid, thu biên phải
+            } else {
+                lo = mid + 1;      // mid không khả thi → X* &gt; mid, bỏ qua mid
+            }
+        }
+        return (int) lo;           // lo == hi: X* tối ưu (đáp án luôn vừa 32-bit)
+    }
+
+    // Greedy: ghép phần tử vào đoạn hiện tại đến hết mức; sắp vượt X thì cắt.
+    // Đếm số đoạn; true nếu số đoạn &lt;= k.
+    private boolean canSplit(int[] nums, long X, int k) {
+        int parts = 1;             // đã mở 1 đoạn (đoạn đầu tiên)
+        long cur = 0;              // tổng đoạn hiện tại
+        for (int x : nums) {
+            if (cur + x &gt; X) {     // không bỏ x được vào đoạn này → cắt
+                parts++;
+                cur = x;
+                if (parts &gt; k) return false;  // thừa k đoạn → X quá nhỏ
+            } else {
+                cur += x;
+            }
+        }
+        return true;               // đủ điều kiện: số đoạn &lt;= k
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[7,2,5,10,8], k=2: max=10, total=32 → lo=10, hi=32.</p>
+  <ul>
+    <li>mid=21: greedy → [7,2,5]=14, [10,8]=18 → 2 đoạn ≤ 2 ✓ → hi=21</li>
+    <li>mid=15: [7,2,5]=14, [10]=10, [8]=8 → 3 đoạn &gt; 2 ✗ → lo=16</li>
+    <li>mid=18 (=(16+21)/2): [7,2,5]=14, [10,8]=18 → 2 ✓ → hi=18</li>
+    <li>mid=17 (=(16+18)/2): [7,2,5]=14, [10]=10, [8]=8 → 3 ✗ → lo=18</li>
+    <li>lo=hi=18 → trả về <strong>18</strong> ✓ (cách cắt: [7,2,5 | 10,8])</li>
+  </ul>
+  <p><strong>Edge cases:</strong> k=1 → canSplit(X) chỉ đúng khi X ≥ total → Binary Search hội tụ về total (đúng: không cắt); k=n → mọi X ≥ maxVal cho đúng n đoạn (mỗi phần tử một đoạn) → hội tụ về maxVal; n=1 → lo=hi=nums[0]; phần tử 0 trong mảng (nums[i]=0) không làm hỏng greedy vì cur + 0 ≤ X luôn đúng; tổng 10<sup>9</sup> → dùng long cho total/mid để không tràn khi cộng dồn.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa hai việc song song: (1) hàm greedy <code>canSplit(18)</code> quét mảng và cắt đoạn; (2) Binary Search thu khoảng giá trị [lo, hi] về điểm hội tụ 18.</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Greedy canSplit va Binary Search on Answer">
+    <text x="20" y="26" font-size="15" font-weight="bold" fill="#1e293b">Greedy check với X = 18: ghép dài nhất có thể, cắt khi sắp vượt X</text>
+    <!-- 5 ô nums -->
+    <g font-size="14" font-weight="bold" text-anchor="middle" font-family="monospace">
+      <rect x="20" y="44" width="64" height="44" rx="8" fill="#3b82f6"/>
+      <text x="52" y="72" fill="#ffffff">7</text>
+      <rect x="90" y="44" width="64" height="44" rx="8" fill="#3b82f6"/>
+      <text x="122" y="72" fill="#ffffff">2</text>
+      <rect x="160" y="44" width="64" height="44" rx="8" fill="#3b82f6"/>
+      <text x="192" y="72" fill="#ffffff">5</text>
+      <rect x="244" y="44" width="64" height="44" rx="8" fill="#10b981"/>
+      <text x="276" y="72" fill="#ffffff">10</text>
+      <rect x="314" y="44" width="64" height="44" rx="8" fill="#10b981"/>
+      <text x="346" y="72" fill="#ffffff">8</text>
+    </g>
+    <!-- đường cắt -->
+    <line x1="234" y1="38" x2="234" y2="94" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 4"/>
+    <text x="234" y="112" font-size="12" fill="#ef4444" text-anchor="middle">cắt</text>
+    <!-- nhãn đoạn -->
+    <path d="M 20 130 L 20 140 L 224 140 L 224 130" fill="none" stroke="#3b82f6" stroke-width="2"/>
+    <text x="122" y="158" font-size="13" fill="#1e293b" text-anchor="middle">Đoạn 1: 7+2+5 = 14 ≤ 18 ✓</text>
+    <path d="M 244 130 L 244 140 L 378 140 L 378 130" fill="none" stroke="#10b981" stroke-width="2"/>
+    <text x="311" y="158" font-size="13" fill="#1e293b" text-anchor="middle">Đoạn 2: 10+8 = 18 ≤ 18 ✓</text>
+    <text x="450" y="80" font-size="14" fill="#1e293b">parts = 2 ≤ k = 2</text>
+    <text x="450" y="102" font-size="14" fill="#10b981" font-weight="bold">→ canSplit(18) = true</text>
+    <text x="450" y="128" font-size="13" fill="#64748b">(X = 17: 10+8 = 18 &gt; 17 → cắt</text>
+    <text x="450" y="146" font-size="13" fill="#64748b">thành 3 đoạn → false)</text>
+    <!-- trục Binary Search -->
+    <text x="20" y="200" font-size="15" font-weight="bold" fill="#1e293b">Binary Search trên khoảng giá trị [10 .. 32]: mỗi mid kiểm tra bằng greedy</text>
+    <line x1="60" y1="240" x2="620" y2="240" stroke="#94a3b8" stroke-width="3"/>
+    <!-- vạch mốc: 10→x=60, 32→x=620, scale = 560/22 ≈ 25.45 -->
+    <g font-size="12" text-anchor="middle" fill="#1e293b">
+      <line x1="60" y1="232" x2="60" y2="248" stroke="#1e293b" stroke-width="2"/>
+      <text x="60" y="266" font-weight="bold">lo=10</text>
+      <line x1="187" y1="234" x2="187" y2="246" stroke="#ef4444" stroke-width="2"/>
+      <text x="187" y="266" fill="#ef4444">mid=15 ✗</text>
+      <line x1="264" y1="230" x2="264" y2="250" stroke="#10b981" stroke-width="3"/>
+      <text x="264" y="284" fill="#10b981" font-weight="bold">18 = đáp án</text>
+      <line x1="340" y1="234" x2="340" y2="246" stroke="#3b82f6" stroke-width="2"/>
+      <text x="340" y="266" fill="#3b82f6">mid=21 ✓</text>
+      <line x1="620" y1="232" x2="620" y2="248" stroke="#1e293b" stroke-width="2"/>
+      <text x="620" y="266" font-weight="bold">hi=32</text>
+    </g>
+    <text x="60" y="222" font-size="11" fill="#64748b" text-anchor="start">21 ✓ → hi=21 · 15 ✗ → lo=16 · 18 ✓ → hi=18 · 17 ✗ → lo=18 · hội tụ</text>
+  </svg>
+  <div class="viz" data-viz="search" data-values="10,13,15,17,18,21,26,32" data-lo="0" data-hi="7" data-mid="4" data-caption="Không gian tìm kiếm Binary Search on Answer: khoảng [max=10 .. total=32], mid trỏ vào ứng viên 18"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>hi</th><th>mid</th><th>canSplit(mid)</th><th>Hành động</th></tr>
+    <tr><td>1</td><td>10</td><td>32</td><td>21</td><td>true ([7,2,5], [10,8])</td><td>hi = 21</td></tr>
+    <tr><td>2</td><td>10</td><td>21</td><td>15</td><td>false (cần 3 đoạn)</td><td>lo = 16</td></tr>
+    <tr><td>3</td><td>16</td><td>21</td><td>18</td><td>true</td><td>hi = 18</td></tr>
+    <tr><td>4</td><td>16</td><td>18</td><td>17</td><td>false</td><td>lo = 18</td></tr>
+    <tr><td>5</td><td>18</td><td>18</td><td>—</td><td>—</td><td>dừng, trả 18</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n × log(sum − max)) — mỗi lần gọi <code>canSplit</code> quét đúng một lượt n phần tử, mỗi phần tử xử lý O(1) (cộng dồn và so sánh) nên một lần kiểm tra là O(n); Binary Search trên khoảng [max, sum] có độ rộng ≤ 10<sup>9</sup> nên mỗi bước chia đôi khoảng → không quá ⌈log<sub>2</sub>(10<sup>9</sup>)⌉ ≈ 30 lần kiểm tra. Tổng: 30 × O(n) = O(n log(sum − max)). Vì sao không tốt hơn: mỗi lần kiểm tra phải đọc toàn bộ mảng (không biết đoạn cắt trước khi quét hết), và log là số bước tối thiểu để thu khoảng 10<sup>9</sup> về 1 nếu mỗi bước chỉ chia đôi.</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ vài biến lo, hi, mid, parts, cur; không dùng mảng phụ, không đệ quy (canSplit là vòng lặp).</li>
+    <li><strong>Best/Avg/Worst:</strong> đều O(n log(sum − max)) — Binary Search luôn chạy ⌈log(range)⌉ bước cố định; canSplit có thể early-return khi parts &gt; k (worst case vẫn quét hết n phần tử, ví dụ khi k rất lớn).</li>
+    <li><strong>Time (brute):</strong> O(C(n−1, k−1) × n) — số tổ hợp cắt × công việc mỗi cách. Với n=1000, k=50 thì C(999,49) ≈ 10<sup>84</sup> — tuyệt đối không khả thi.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (duyệt tổ hợp cắt)</th><th>Optimized (Binary Search on Answer)</th></tr>
+    <tr><td>Time</td><td>O(C(n−1, k−1) × n) — exponential</td><td>O(n × log(sum − max)) — ~30n</td></tr>
+    <tr><td>Space</td><td>O(k) (mảng cuts + stack)</td><td>O(1)</td></tr>
+    <tr><td>Số lần xử lý mỗi phần tử</td><td>mỗi tổ hợp lại cộng từ đầu</td><td>mỗi lần canSplit quét 1 lượt</td></tr>
+    <tr><td>Cách tiếp cận</td><td>trả lời đúng câu hỏi gốc (cách cắt nào tốt nhất)</td><td>đổi câu hỏi: tìm biên khả thi đơn điệu</td></tr>
+    <tr><td>Với n=1000, k=50</td><td>~10<sup>84</sup> tổ hợp — không chạy nổi</td><td>~30 × 1000 = 30.000 phép tính — tức thì</td></tr>
+  </table>
+  <p><strong>So sánh then chốt:</strong> brute tối ưu từng phép tính bên trong nhưng giữ sai cấu trúc bài toán (duyệt không gian cách cắt — siêu lớn); optimized đổi sang không gian giá trị của đáp án (chỉ 10<sup>9</sup>) và dùng tính đơn điệu để cắt mỗi bước đi một nửa — đây chính là sức mạnh của Binary Search on Answer.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh gồm 2 mảnh: (A) hàm greedy <code>canSplit</code> trả về đúng ý nghĩa "chia được thành ≤ k đoạn mỗi đoạn ≤ X" — dùng <strong>greedy choice / exchange argument</strong>; (B) Binary Search hội tụ đúng X* — dùng <strong>loop invariant</strong>. Hai mảnh ghép lại cho lời giải optimized đúng.</p>
+  <p><strong>A. Lemma (greedy dùng ít đoạn nhất cho giới hạn X).</strong> Với X cho trước, cách "ghép dài nhất có thể" (greedy) tạo ra số đoạn ≤ số đoạn của BẤT KỲ cách chia hợp lệ nào (mỗi đoạn ≤ X).</p>
+  <ul>
+    <li><strong>Exchange argument:</strong> xét cách chia hợp lệ tùy ý T với các đường cắt ở vị trí t<sub>1</sub> &lt; t<sub>2</sub> &lt; …. Đường cắt đầu tiên của greedy g<sub>1</sub> là vị trí CUỐI CÙNG mà tổng từ đầu đến đó vẫn ≤ X; vì đoạn đầu của T cũng có tổng ≤ X nên t<sub>1</sub> ≤ g<sub>1</sub>. Kéo đường cắt đầu của T sang phải tới g<sub>1</sub>: đoạn đầu vẫn ≤ X (đúng bằng greedy), các đoạn sau chỉ bị ngắn đi nên tổng mỗi đoạn không tăng — cách chia mới vẫn hợp lệ và vẫn có cùng số đoạn.</li>
+    <li>Lặp lại thao tác cho đường cắt thứ hai, thứ ba… trên đoạn đuôi còn lại (quy nạp theo số đoạn): ta biến T thành đúng cách của greedy mà không tăng số đoạn. Vậy số đoạn greedy ≤ số đoạn mọi cách hợp lệ.□</li>
+    <li><strong>Hệ quả:</strong> greedy trả về true (≤ k đoạn) ⇔ tồn tại cách chia thỏa mãn giới hạn X. Nghĩa là <code>canSplit</code> quyết định đúng bài toán quyết định.</li>
+    <li><strong>Chốt "không quá k đoạn" với "đúng k đoạn":</strong> bài gốc yêu cầu đúng k đoạn, còn canSplit kiểm tra không quá k đoạn — hai câu hỏi lại cho cùng một X*. Chiều "đúng k → không quá k" là hiển nhiên. Chiều ngược: nếu chia được thành m ≤ k đoạn thì tách thêm được — mỗi đoạn có ≥ 2 phần tử thì tách làm hai đoạn con không rỗng, tổng mỗi con không vượt tổng đoạn gốc (vẫn ≤ X); làm vậy tới khi đủ k đoạn, và luôn làm được vì m &lt; k ≤ n nghĩa là còn đoạn dài ≥ 2 để tách. Vậy tập X khả thi của hai câu hỏi trùng nhau → X* trùng nhau → canSplit giải đúng bài gốc.□</li>
+  </ul>
+  <p><strong>B. Loop invariant cho Binary Search.</strong> Biến giữ: <strong>"X* luôn nằm trong khoảng [lo, hi]"</strong> (và hi luôn khả thi, lo − 1 luôn không khả thi sau bước đầu tiên).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> lo = max(nums) ≤ X* (đoạn chứa phần tử lớn nhất mang tổng ≥ phần tử đó — chứng minh cận dưới); hi = sum(nums) ≥ X* (cách k=1 luôn khả thi). Invariant đúng ngay từ đầu.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại đầu vòng. mid = ⌊(lo+hi)/2⌋. Nếu canSplit(mid) = true thì mid ≥ X* (vì X* là đáp án nhỏ nhất khả thi) → X* ∈ [lo, mid] → ghi hi = mid, invariant giữ. Nếu canSplit(mid) = false thì mid &lt; X* → X* ∈ [mid+1, hi] → ghi lo = mid+1, invariant giữ. (Dùng X* là giá trị khả thi nhỏ nhất để xác định nhánh.)</li>
+    <li><strong>Kết thúc:</strong> mỗi bước khoảng hẹp đi ít nhất 1 (mid &lt; hi khi lo &lt; hi, nên hi = mid làm hi giảm; hoặc lo = mid+1 &gt; lo) → vòng lặp dừng với lo = hi. Theo invariant, X* ∈ [lo, lo] → lo = X*. □</li>
+  </ul>
+  <p><strong>Kết luận:</strong> canSplit quyết định đúng (mảnh A) và Binary Search tìm đúng biên khả thi đầu tiên (mảnh B) → thuật toán optimized trả về đúng X*.□</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Cận dưới sai: đặt lo = 0 hoặc lo = sum/k thay vì max(nums).</strong> Với lo = 0, hàm greedy gặp phần tử x &gt; X: nếu viết <code>cur = x</code> rồi vẫn coi đoạn hợp lệ thì X &lt; max âm thầm "chia được" → Binary Search trả đáp án quá nhỏ (sai). Nếu viết chặt hơn thì mất công kiểm tra vô nghĩa. max(nums) vừa là cận đúng (chứng minh ở Proof) vừa loại luôn trường hợp phần tử &gt; X.</li>
+    <li><strong>Cắt nhầm ở dấu bằng: dùng <code>cur + x &gt;= X</code> thay vì <code>&gt; X</code>.</strong> Khi tổng đoạn hiện tại + x đúng bằng X thì vẫn được phép cho vào (điều kiện là ≤ X). Cắt sớm hơn cần thiết làm greedy dùng nhiều đoạn hơn tối ưu → có thể báo false cho X vẫn khả thi → Binary Search đẩy lo lên → đáp án lớn hơn thật. Ví dụ nums=[1,4], k=1, X=5: đúng là gộp [1,4] thành 1 đoạn tổng 5 ≤ 5 → khả thi; nhưng cắt ở dấu bằng lại tách [1] [4] → 2 đoạn &gt; k → báo false sai. Tương tự nums=[1,4,4], k=2, X=5: [1,4]=5 đúng bằng, cắt sớm thành [1][4][4] = 3 đoạn → false sai, trong khi đúng là 2 đoạn [1,4] [4].</li>
+    <li><strong>Sai đếm số đoạn: khởi tạo parts = 0, hoặc quên parts++ khi mở đoạn đầu, hoặc quên +1 lần cuối.</strong> Ví dụ parts=0 rồi chỉ tăng khi cắt → kết quả luôn thiếu 1 đoạn → báo "khả thi" khi thật ra cần k+1 đoạn → đáp án sai. Cách nhớ chắc: parts = 1 ngay từ đầu (đoạn thứ nhất được mở trước khi gặp phần tử nào), mỗi lần cắt thì parts++ ngay.</li>
+    <li><strong>Viết <code>while (lo &lt;= hi)</code> rồi cập nhật như nhánh trên, hoặc trả về hi/lo lung tung.</strong> Với bài "tìm min khả thi", cập nhật chuẩn là <code>hi = mid</code> khi true và <code>lo = mid + 1</code> khi false, dừng khi <code>lo &lt; hi</code>, trả <code>lo</code>. Dùng <code>lo &lt;= hi</code> với nhánh trên sẽ lặp vô hạn (mid không di chuyển khi lo==hi mà hi=mid) hoặc lệch một đơn vị.</li>
+    <li><strong>Tràn số khi tính mid và tổng.</strong> sum có thể đạt 10<sup>9</sup>; viết <code>(lo + hi) / 2</code> với int thì lo+hi có thể vượt 2<sup>31</sup>−1 ở các bài có ràng buộc lớn hơn → nghiệm sai/lạnh. Dùng <code>lo + (hi - lo) / 2</code> và khai báo lo/hi/mid/cur là long cho an toàn. Đây là bài có tổng ≤ 10<sup>9</sup> nên int còn vừa, nhưng thói quen long sẽ cứu bạn ở bài sau.</li>
+    <li><strong>Quên early-return trong canSplit.</strong> Không kiểm tra <code>parts &gt; k</code> bên trong vòng lặp → luôn quét hết mảng rồi mới so sánh (đúng nhưng chậm hơn cần thiết khi X quá nhỏ). Ngay cả khi có so ở cuối, lệch ranh giới một đơn vị cũng sai theo một trong hai hướng: viết <code>parts &lt; k</code> là quá chặt — từ chối cách chia dùng đúng k đoạn → X bị coi là không khả thi → đáp án lớn hơn thật; viết <code>parts &lt;= k + 1</code> là quá lỏng — chấp nhận cách chia dùng k+1 đoạn → đáp án nhỏ hơn thật. Ranh giới đúng: trả false ngay khi parts vượt k; true khi kết thúc vòng với parts ≤ k.</li>
+    <li><strong>Sai ranh giới cắt trong brute (nếu vẫn code brute để so sánh):</strong> cho phép đường cắt cuối ở vị trí n−1 → đoạn cuối rỗng; hoặc cắt khi đã hết phần tử cho các đoạn còn lại → ArrayIndexOutOfBounds / đoạn âm. Ranh giới đúng: cắt thứ j phải để lại ≥ (k−1−j) phần tử cho các đoạn sau.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>nums=[7,2,5,10,8], k=2</td><td>18</td><td>đề bài: [7,2,5 | 10,8]</td></tr>
+    <tr><td>Normal</td><td>nums=[1,2,3,4,5], k=2</td><td>9</td><td>[1,2,3 | 4,5]</td></tr>
+    <tr><td>Normal</td><td>nums=[1,4,4], k=3</td><td>4</td><td>mỗi phần tử một đoạn → đáp án = max</td></tr>
+    <tr><td>Edge k=1</td><td>nums=[1,2,3], k=1</td><td>6</td><td>không cắt → tổng cả mảng</td></tr>
+    <tr><td>Edge k=n</td><td>nums=[3,3,3,3], k=4</td><td>3</td><td>mỗi phần tử một đoạn → max(nums)</td></tr>
+    <tr><td>Single element</td><td>nums=[42], k=1</td><td>42</td><td>n=1 nhỏ nhất</td></tr>
+    <tr><td>Duplicates</td><td>nums=[1,1,1,1], k=2</td><td>2</td><td>toàn giá trị giống nhau</td></tr>
+    <tr><td>Boundary</td><td>nums=[1000,1,1], k=2</td><td>1000</td><td>1 phần tử lớn bằng tổng phần còn lại +1; lo=1000 hội tụ ngay</td></tr>
+    <tr><td>Large input</td><td>1000 phần tử × 10<sup>6</sup>, k=50</td><td>20.000.000</td><td>n max, k max; mỗi đoạn 20 phần tử → kiểm tra không tràn, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal — ví dụ chính thức
+        check(s.splitArray(new int[]{7, 2, 5, 10, 8}, 2), 18, "example1");
+        check(s.splitArray(new int[]{1, 2, 3, 4, 5}, 2), 9, "example2");
+        check(s.splitArray(new int[]{1, 4, 4}, 3), 4, "example3");
+        // Edge: k = 1 và k = n
+        check(s.splitArray(new int[]{1, 2, 3}, 1), 6, "k-equals-1");
+        check(s.splitArray(new int[]{3, 3, 3, 3}, 4), 3, "k-equals-n");
+        // Single element
+        check(s.splitArray(new int[]{42}, 1), 42, "single");
+        // Duplicates
+        check(s.splitArray(new int[]{1, 1, 1, 1}, 2), 2, "duplicates");
+        // Boundary: một phần tử lớn ngang tổng còn lại
+        check(s.splitArray(new int[]{1000, 1, 1}, 2), 1000, "boundary");
+        // Large input: n = 1000 (max), k = 50 (max), mỗi phần tử 10^6
+        int[] big = new int[1000];
+        java.util.Arrays.fill(big, 1_000_000);
+        check(s.splitArray(big, 50), 20_000_000, "large-input");
+        check(s.splitArray(big, 1), 1_000_000_000, "large-k1");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Capacity To Ship Packages Within D Days (LC 1011) — bài đối ngẫu:</strong> ở đó trọng số hàng đã cho, cần tìm capacity tàu nhỏ nhất để giao đủ trong D ngày. So sánh: cùng một hàm "greedy kiểm tra capacity", cùng tính đơn điệu — chỉ khác hướng tìm (đáp án là capacity, không phải tổng đoạn). <em>Hướng suy luận:</em> nhận ra đây là cùng một khung "minimize the maximum với ràng buộc số lượt"; viết lại canSplit với ngôn ngữ "ngày" thay vì "đoạn" là xong.</li>
+    <li><strong>Trả về cả vị trí cắt (không chỉ giá trị):</strong> sau khi Binary Search ra X*, bạn còn biết gì? <em>Hướng suy luận:</em> chạy lại đúng hàm greedy với X* một lần nữa và ghi lại mỗi vị trí cắt — O(n) và không cần đổi thuật toán chính.</li>
+    <li><strong>So sánh với DP O(k·n²):</strong> dp[j][i] = giá trị tối ưu khi chia i phần tử đầu thành j đoạn, chuyển trạng thái bằng cách thử mọi điểm cắt trước i. <em>Hướng suy luận:</em> với n ≤ 1000, k ≤ 50 thì DP ≈ 5×10<sup>7</sup> — có thể chạy được nhưng sát biên; bài này cho thấy Binary Search on Answer nhánh nhẹ hơn thế nào. Khi nào DP lại thắng (ví dụ predicate không đơn điệu, hoặc cần đếm số cách)?</li>
+    <li><strong>Variant: minimize tổng lớn nhất nhưng mỗi đoạn dài tối đa L phần tử?</strong> <em>Hướng suy luận:</em> ràng buộc mới có đơn điệu theo X không? Nếu có thì vẫn binary search được, chỉ sửa hàm kiểm tra (vừa kiểm tra tổng, vừa đếm chiều dài đoạn).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "Binary Search on Answer" kiểu Split Array?</div>
+    <div class="fc-back">Câu hỏi minimize-the-maximum ("làm cái tệ nhất nhỏ nhất" khi chia k phần) + có thể kiểm tra "giới hạn X có khả thi không?" bằng một lượt O(n) + hàm khả thi đơn điệu theo X + đáp án nằm trong khoảng [max, sum] tính được trước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao lower bound của Binary Search là max(nums), không phải 0?</div>
+    <div class="fc-back">Mỗi đoạn chứa ít nhất một phần tử, đoạn chứa phần tử lớn nhất mang tổng ≥ max(nums) → đáp án ≥ max(nums). Đặt lo=0 còn làm greedy gặp phần tử x &gt; X và có thể trả kết quả sai/nhảm nếu không xử lý riêng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">canSplit(X) làm gì, chạy bao lâu, và vì sao greedy đúng?</div>
+    <div class="fc-back">Đi một lượt mảng, ghép phần tử vào đoạn hiện tại đến khi sắp vượt X thì cắt; đếm số đoạn, true nếu ≤ k. O(n). Đúng vì exchange argument: cắt luôn ở vị trí muộn nhất không làm tăng số đoạn — nên greedy dùng ít đoạn nhất cho X đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Binary Search on Answer?</div>
+    <div class="fc-back">Time O(n × log(sum − max)): mỗi lần kiểm tra O(n), số lần kiểm tra log(range) ≈ 30 với range ≤ 10<sup>9</sup>. Space O(1) auxiliary — chỉ vài biến, không đệ quy.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai mốc cập nhật Binary Search cho "tìm min khả thi"?</div>
+    <div class="fc-back">canSplit(mid) = true → hi = mid (mid đã đủ tốt, đáp án ≤ mid); false → lo = mid + 1 (mid quá nhỏ, đáp án &gt; mid). Dừng khi lo = hi, trả lo. Invariant: đáp án luôn nằm trong [lo, hi].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Trong Binary Search on Answer của bài này, cận dưới lo nên bằng giá trị nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">0</button>
+    <button type="button" class="quiz-option" data-opt="B">sum(nums) / k</button>
+    <button type="button" class="quiz-option" data-opt="C">max(nums)</button>
+    <button type="button" class="quiz-option" data-opt="D">nums[0]</button>
+    <div class="quiz-explain">C đúng: đoạn nào cũng chứa ít nhất một phần tử, và đoạn chứa phần tử lớn nhất mang tổng ≥ max(nums) → đáp án không bao giờ nhỏ hơn max(nums). A sai (quá rộng, còn có thể khiến greedy xử lý phần tử &gt; X); B chỉ là ước lượng trung bình, có thể nhỏ hơn max(nums) (vd [100,1,1], k=2 → sum/k = 51 &lt; 100) nên không phải cận an toàn; D vô lý vì nums[0] có thể là phần tử nhỏ nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Với nums=[7,2,5,10,8], k=2, ta đang ở bước lo=10, hi=21, mid=15 và canSplit(15) = false (greedy cần 3 đoạn). Cập nhật nào là đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">hi = 15</button>
+    <button type="button" class="quiz-option" data-opt="B">lo = 16</button>
+    <button type="button" class="quiz-option" data-opt="C">hi = 14</button>
+    <button type="button" class="quiz-option" data-opt="D">trả về 15</button>
+    <div class="quiz-explain">B đúng: canSplit(15) = false nghĩa là 15 quá nhỏ → mọi giá trị ≤ 15 đều không khả thi → đáp án &gt; 15 → lo = mid + 1 = 16. A và C sai vì thu biên về phía không khả thi sẽ loại mất đáp án (18 &gt; 15 vẫn có thể là đáp án); D sai vì 15 đã bị chứng minh không khả thi.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Time Complexity của lời giải optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n × k)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n × log(sum − max))</button>
+    <button type="button" class="quiz-option" data-opt="D">O(C(n−1, k−1) × n)</button>
+    <div class="quiz-explain">C đúng: mỗi lần canSplit quét hết n phần tử → O(n); Binary Search trên khoảng [max, sum] có độ rộng ≤ 10<sup>9</sup> → O(log(sum − max)) ≈ 30 bước. A sai (không có log n nào từ việc sắp xếp); B là độ phức tạp của DP O(k·n²)/O(nk) biến thể, không phải lời giải này; D là brute force duyệt tổ hợp.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Vì sao trong canSplit phải cắt đoạn khi cur + x &gt; X (dấu &gt;) thay vì cur + x ≥ X?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì ≥ sẽ gây tràn số</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì điều kiện cho phép là tổng đoạn ≤ X — đúng bằng X vẫn hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì X luôn lẻ</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì greedy bắt buộc mỗi đoạn phải dư đúng 1 đơn vị</button>
+    <div class="quiz-explain">B đúng: đề bài giới hạn tổng đoạn là ≤ X, nên tổng bằng X vẫn hợp lệ; cắt sớm ở dấu bằng làm greedy dùng nhiều đoạn hơn tối ưu → có thể báo false sai cho X vẫn khả thi → Binary Search trả đáp án lớn hơn thật. A, C, D đều vô lý: dấu bằng không liên quan đến tràn số, X có thể chẵn, và greedy không có quy tắc "dư 1 đơn vị".</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Điều nào ĐÚNG về mối quan hệ giữa brute force và optimized trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Brute duyệt không gian cách cắt (tổ hợp); optimized đổi sang Binary Search trên không gian giá trị của đáp án</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized là brute force chạy nhanh hơn nhờ cải tiến thuật toán vòng lặp</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute force dùng Binary Search còn optimized dùng DFS</button>
+    <button type="button" class="quiz-option" data-opt="D">Hai lời giải có cùng độ phức tạp, chỉ khác hằng số</button>
+    <div class="quiz-explain">A đúng: đây là bản chất của sự chuyển đổi — đổi không gian tìm kiếm từ C(n−1, k−1) cách cắt (exponential) sang khoảng [max, sum] chỉ ~10<sup>9</sup> giá trị, kèm hàm kiểm tra đơn điệu O(n). B sai vì optimized không phải "brute nhanh hơn" mà đổi hẳn cấu trúc bài toán; C sai ngược (brute mới là duyệt, optimized là Binary Search); D sai vì exponential và O(n log(sum−max)) chênh lệch không tưởng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

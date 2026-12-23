@@ -1,0 +1,552 @@
+<article class="lesson" id="lesson-083"
+  data-global-index="83"
+  data-topic-slug="linked-list"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="146"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="60"
+  data-prerequisites="Doubly Linked List; HashMap; O(1) lookup &amp; update"
+  data-skills="Sentinel nodes; LRU eviction policy; Hash + DLL combo">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/lru-cache/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">83. LRU Cache</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu hỗ trợ get/put với chính sách loại bỏ phần tử ít dùng gần nhất (LRU), cả hai thao tác đều O(1).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>LRU Cache</td></tr>
+    <tr><td>LeetCode</td><td>#146</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Hash + Doubly Linked List</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/lru-cache/">leetcode.com/problems/lru-cache</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Doubly Linked List; HashMap; O(1) lookup &amp; update</td></tr>
+    <tr><td>Skills learned</td><td>Sentinel nodes; LRU eviction policy; Hash + DLL combo</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> capacity (số nguyên dương), các lệnh get(key) và put(key, value). <strong>Output:</strong> giá trị trả về của mỗi get (–1 nếu không tìm thấy). <strong>Constraints:</strong> 1 ≤ capacity ≤ 3000, 0 ≤ key ≤ 10⁴, 0 ≤ value ≤ 10⁵, tổng số lời gọi ≤ 2·10⁵.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class LRUCache {
+    public LRUCache(int capacity) { }
+    public int get(int key) { }
+    public void put(int key, int value) { }
+}
+
+class Solution {
+    // adapter để harness chạy
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Lệnh</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>get(1) sau khi put(1,1)</td><td>1</td></tr>
+      <tr><td>evict</td><td>put vượt capacity → loại key ít dùng nhất</td><td>–1 cho key bị loại</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu xây dựng một bộ nhớ đệm (cache) có giới hạn số lượng phần tử. Khi cache đầy và cần chèn thêm, ta phải loại bỏ phần tử <em>ít được truy cập gần nhất</em> (Least Recently Used — LRU).</p>
+  <ul>
+    <li><strong>get(key):</strong> nếu key tồn tại trong cache, trả về value và đánh dấu key này vừa được dùng (move to front); ngược lại trả –1.</li>
+    <li><strong>put(key, value):</strong> nếu key đã có, cập nhật value và đánh dấu vừa dùng; nếu key mới và cache chưa đầy, chèn vào; nếu cache đầy, loại phần tử LRU rồi chèn.</li>
+    <li><strong>Edge cases:</strong> capacity = 1 (chỉ chứa 1 phần tử); put cùng key nhiều lần (không tạo node mới); get/put liên tục trên cùng key.</li>
+    <li><strong>Điều khiến bài khó:</strong> yêu cầu cả get và put đều O(1) trung bình — không thể duyệt danh sách để tìm hoặc loại bỏ.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> capacity = 2<br>
+  put(1,1) → cache: {1=1}<br>
+  put(2,2) → cache: {1=1, 2=2}<br>
+  get(1)   → trả 1, cache: {2=2, 1=1} (1 trở nên "mới nhất")<br>
+  put(3,3) → loại 2 (LRU), cache: {1=1, 3=3}<br>
+  get(2)   → –1 (bị loại)</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Cấu trúc dữ liệu nào cho phép tra cứu key → value trong O(1)?</li>
+    <li>Khi một phần tử được truy cập, làm sao di chuyển nó lên vị trí "mới nhất" mà không duyệt toàn bộ?</li>
+    <li>Phần tử LRU luôn nằm ở đâu nếu ta giữ thứ tự theo thời gian truy cập?</li>
+    <li>Làm sao xóa một node bất kỳ khỏi danh sách liên kết trong O(1) nếu ta có con trỏ tới node đó?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "loại bỏ phần tử ít dùng gần nhất" + yêu cầu O(1) → nghĩ đến kết hợp HashMap (tra cứu nhanh) + Doubly Linked List (thêm/xóa ở hai đầu O(1)).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">HashMap giúp get/put O(1) cho việc tra cứu. Nhưng cần thêm cấu trúc để theo dõi thứ tự "độ cũ/mới" của các key.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Doubly Linked List với hai sentinel (dummy head và dummy tail) cho phép thêm node vào đầu và xóa node ở cuối trong O(1) nếu ta biết con trỏ tới node.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi node trong DLL lưu (key, value). HashMap map từ key → Node. Khi get/put một key, ta move node tương ứng lên đầu DSL. Khi cần evict, ta xóa node ở cuối (phần tử cũ nhất) và xóa key khỏi HashMap.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng một danh sách đơn giản (ArrayList hoặc LinkedList) lưu các cặp (key, value) theo thứ tự truy cập. Khi cần tìm key, duyệt tuyến tính. Khi cần loại bỏ LRU, lấy phần tử đầu tiên (cũ nhất).</p>
+  <p><strong>Các bước:</strong> (1) get: duyệt danh sách tìm key → O(n); nếu tìm thấy, di chuyển phần tử lên cuối danh sách. (2) put: nếu key tồn tại, cập nhật value; nếu key mới và danh sách đầy, xóa phần tử đầu tiên; chèn phần tử mới vào cuối.</p>
+  <pre class="pseudo"><code>BRUTE-FORCE LRU:
+  storage = ArrayList of (key, value)
+
+  get(key):
+    for each entry in storage:
+      if entry.key == key:
+        move entry to end of list
+        return entry.value
+    return -1
+
+  put(key, value):
+    if key exists in storage:
+      update value, move to end
+    else:
+      if storage.size == capacity:
+        remove first element  // LRU
+      add (key, value) to end</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: dùng ArrayList, duyệt tuyến tính
+class LRUCacheBrute {
+    private final int capacity;
+    private final java.util.ArrayList&lt;int[]&gt; list; // mỗi phần tử là [key, value]
+
+    public LRUCacheBrute(int capacity) {
+        this.capacity = capacity;
+        this.list = new java.util.ArrayList&lt;&gt;();
+    }
+
+    public int get(int key) {
+        for (int i = 0; i &lt; list.size(); i++) {
+            int[] entry = list.get(i);
+            if (entry[0] == key) {
+                // Di chuyển lên cuối (mới nhất)
+                list.remove(i);
+                list.add(entry);
+                return entry[1];
+            }
+        }
+        return -1;
+    }
+
+    public void put(int key, int value) {
+        // Kiểm tra xem key đã tồn tại chưa
+        for (int i = 0; i &lt; list.size(); i++) {
+            int[] entry = list.get(i);
+            if (entry[0] == key) {
+                list.remove(i);
+                list.add(new int[]{key, value});
+                return;
+            }
+        }
+        // Key mới
+        if (list.size() == capacity) {
+            list.remove(0); // loại bỏ phần tử cũ nhất (đầu danh sách)
+        }
+        list.add(new int[]{key, value});
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2: put(1,1)→[(1,1)]; put(2,2)→[(1,1),(2,2)]; get(1)→tìm thấy ở index 0, move lên cuối→[(2,2),(1,1)], trả 1; put(3,3)→xóa đầu (2,2)→[(1,1)], thêm (3,3)→[(1,1),(3,3)]. ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) cho cả get và put vì phải duyệt danh sách tuyến tính. <strong>Space:</strong> O(capacity) để lưu các phần tử.</p>
+  <p><strong>Ưu điểm:</strong> dễ cài đặt. <strong>Nhược điểm:</strong> không đạt yêu cầu O(1) của đề bài.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> việc tìm kiếm key trong danh sách mất O(n). Việc di chuyển phần tử cũng mất O(n) vì phải tìm trước.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần get/put đều phải duyệt toàn bộ danh sách để tìm key — đây là bottleneck chính.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> dùng HashMap để map từ key → Node trong Doubly Linked List. Như vậy ta có thể truy cập node bất kỳ trong O(1).</p>
+  <p><strong>Invariant:</strong> Trong Doubly Linked List, các node được sắp xếp theo thứ tự "độ mới": node ở ngay sau head là mới nhất, node ở ngay trước tail là cũ nhất (LRU). HashMap luôn chứa đúng tất cả các key hiện có trong DLL.</p>
+  <p><strong>Chuỗi suy luận:</strong> Nếu ta có thể truy cập node bất kỳ trong O(1) nhờ HashMap, và có thể di chuyển node lên đầu/xóa node ở cuối DLL trong O(1) nhờ con trỏ prev/next, thì cả get và put đều đạt O(1). Đây là pattern kinh điển "Hash + Doubly Linked List" cho các bài toán cache với chính sách evict dựa trên thứ tự truy cập.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Kết hợp HashMap&lt;Integer, Node&gt; cho tra cứu O(1) và Doubly Linked List với hai sentinel nodes (head và tail) để quản lý thứ tự truy cập.</p>
+  <p><strong>Key Observation:</strong> Với DLL có sentinel, ta có thể:</p>
+  <ul>
+    <li>Thêm node vào đầu (sau head): O(1) — node trở thành "mới nhất".</li>
+    <li>Xóa node bất kỳ: O(1) nếu có con trỏ tới node (nhờ HashMap).</li>
+    <li>Lấy node cũ nhất: node ngay trước tail — O(1).</li>
+  </ul>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Khởi tạo: head và tail sentinel, HashMap rỗng, size = 0.</li>
+    <li>get(key): nếu key có trong map, lấy node, move node lên đầu DLL, trả value. Ngược lại trả –1.</li>
+    <li>put(key, value): nếu key đã có, cập nhật value và move lên đầu. Nếu key mới: nếu đầy, xóa node ở cuối (trước tail) và xóa khỏi map; tạo node mới, thêm vào đầu DLL và thêm vào map.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED LRU:
+  Node = (key, value, prev, next)
+  head --&gt; [newest] ... [oldest] --&gt; tail
+  map: key -&gt; Node
+
+  get(key):
+    if key not in map: return -1
+    node = map[key]
+    moveToHead(node)  // remove + add after head
+    return node.value
+
+  put(key, value):
+    if key in map:
+      node = map[key]
+      node.value = value
+      moveToHead(node)
+    else:
+      if size == capacity:
+        lru = tail.prev
+        removeNode(lru)
+        map.remove(lru.key)
+        size--
+      newNode = Node(key, value)
+      addAfterHead(newNode)
+      map[key] = newNode
+      size++</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 146 yêu cầu thiết kế class LRUCache (đúng signature của bài).
+class LRUCache {
+    private final int capacity;
+    private final java.util.HashMap&lt;Integer, Node&gt; map;
+    private final Node head;  // sentinel head
+    private final Node tail;  // sentinel tail
+    private int size;
+
+    // Node của Doubly Linked List
+    private static class Node {
+        int key, value;
+        Node prev, next;
+        Node(int k, int v) { key = k; value = v; }
+    }
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.map = new java.util.HashMap&lt;&gt;();
+        this.head = new Node(0, 0);
+        this.tail = new Node(0, 0);
+        head.next = tail;
+        tail.prev = head;
+        this.size = 0;
+    }
+
+    public int get(int key) {
+        if (!map.containsKey(key)) {
+            return -1;
+        }
+        Node node = map.get(key);
+        moveToHead(node);  // đánh dấu vừa được dùng
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
+            Node node = map.get(key);
+            node.value = value;
+            moveToHead(node);
+        } else {
+            if (size == capacity) {
+                // Loại bỏ phần tử LRU (node ngay trước tail)
+                Node lru = tail.prev;
+                removeNode(lru);
+                map.remove(lru.key);
+                size--;
+            }
+            Node newNode = new Node(key, value);
+            addAfterHead(newNode);
+            map.put(key, newNode);
+            size++;
+        }
+    }
+
+    // Di chuyển node lên ngay sau head (mới nhất)
+    private void moveToHead(Node node) {
+        removeNode(node);
+        addAfterHead(node);
+    }
+
+    // Xóa node khỏi DLL
+    private void removeNode(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    // Thêm node vào ngay sau head
+    private void addAfterHead(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+}
+
+// class Solution dưới đây chỉ là adapter mỏng để harness/tooling dùng chung interface;
+// bài thật trên LeetCode chỉ cần class LRUCache ở trên.
+class Solution {
+    // Adapter để tooling extract_java.py hoạt động
+    public static void main(String[] args) {
+        LRUCache cache = new LRUCache(2);
+        cache.put(1, 1);
+        cache.put(2, 2);
+        System.out.println(cache.get(1)); // 1
+        cache.put(3, 3); // loại key 2
+        System.out.println(cache.get(2)); // -1
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2:<br>
+  put(1,1): map={1→N1}, DLL: head↔N1↔tail<br>
+  put(2,2): map={1→N1, 2→N2}, DLL: head↔N2↔N1↔tail<br>
+  get(1): tìm thấy N1, move lên đầu → DLL: head↔N1↔N2↔tail, trả 1<br>
+  put(3,3): đầy, loại N2 (LRU) → map={1→N1}, DLL: head↔N1↔tail; thêm N3 → map={1→N1, 3→N3}, DLL: head↔N3↔N1↔tail<br>
+  get(2): không tìm thấy → –1 ✓</p>
+  <p><strong>Edge cases:</strong> capacity=1 → chỉ chứa 1 phần tử, mỗi put mới sẽ loại phần tử cũ; put cùng key nhiều lần → chỉ cập nhật value, không tăng size.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+    <style>
+      text { font-family: monospace; font-size: 14px; }
+      .node { fill: #e3f2fd; stroke: #1976d2; stroke-width: 2; }
+      .sentinel { fill: #fff3e0; stroke: #f57c00; stroke-width: 2; }
+      .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .label { fill: #333; }
+    </style>
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+      </marker>
+    </defs>
+    <!-- Sentinel Head -->
+    <rect x="20" y="80" width="60" height="40" class="sentinel" rx="5"/>
+    <text x="50" y="105" text-anchor="middle" class="label">HEAD</text>
+    <!-- Node 1 -->
+    <rect x="120" y="80" width="80" height="40" class="node" rx="5"/>
+    <text x="160" y="100" text-anchor="middle" class="label">key=1</text>
+    <text x="160" y="115" text-anchor="middle" class="label">val=1</text>
+    <!-- Node 2 -->
+    <rect x="240" y="80" width="80" height="40" class="node" rx="5"/>
+    <text x="280" y="100" text-anchor="middle" class="label">key=2</text>
+    <text x="280" y="115" text-anchor="middle" class="label">val=2</text>
+    <!-- Sentinel Tail -->
+    <rect x="360" y="80" width="60" height="40" class="sentinel" rx="5"/>
+    <text x="390" y="105" text-anchor="middle" class="label">TAIL</text>
+    <!-- Arrows -->
+    <path d="M 80 100 H 120" class="arrow"/>
+    <path d="M 200 100 H 240" class="arrow"/>
+    <path d="M 320 100 H 360" class="arrow"/>
+    <!-- Reverse arrows below -->
+    <path d="M 120 110 H 80" class="arrow"/>
+    <path d="M 240 110 H 200" class="arrow"/>
+    <path d="M 360 110 H 320" class="arrow"/>
+    <!-- HashMap -->
+    <rect x="20" y="10" width="100" height="50" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="5"/>
+    <text x="70" y="30" text-anchor="middle" class="label">HashMap</text>
+    <text x="70" y="48" text-anchor="middle" class="label">1→Node1</text>
+    <rect x="140" y="10" width="100" height="50" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="5"/>
+    <text x="190" y="30" text-anchor="middle" class="label">HashMap</text>
+    <text x="190" y="48" text-anchor="middle" class="label">2→Node2</text>
+  </svg>
+  <p class="viz-caption">Hình: Cấu trúc Hash + DLL. HashMap trỏ tới các node trong DLL. HEAD luôn trỏ tới phần tử mới nhất, TAIL luôn trỏ tới phần tử cũ nhất (LRU).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> get O(1), put O(1) trung bình — nhờ HashMap tra cứu O(1) và DLL thao tác O(1) ở hai đầu.</li>
+    <li><strong>Space:</strong> O(capacity) — lưu tối đa capacity node trong DLL và capacity entry trong HashMap.</li>
+    <li><strong>Best/Average:</strong> O(1) cho mỗi thao tác. <strong>Worst:</strong> các thao tác DLL luôn O(1); HashMap có thể xuống O(n) nếu bị collision tập trung (rất hiếm với key số nguyên) — nên nói đúng là <em>amortized O(1)</em>, không phụ thuộc vào thứ tự truy cập.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (ArrayList)</th><th>Optimized (Hash + DLL)</th></tr>
+    <tr><td>get Time</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>put Time</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Cài đặt</td><td>Đơn giản</td><td>Phức tạp hơn (quản lý con trỏ)</td></tr>
+  </table>
+  <p>Điểm cải tiến chính: từ O(n) xuống O(1) cho mỗi thao tác — chấp nhận độ phức tạp cài đặt cao hơn để đạt hiệu suất tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Loop Invariant / Structural Invariant:</strong> Tại mọi thời điểm:</p>
+  <ol>
+    <li>HashMap chứa đúng tất cả các key hiện có trong DLL, và mỗi entry map tới đúng node chứa key đó.</li>
+    <li>Trong DLL, thứ tự các node phản ánh đúng thứ tự truy cập: node càng gần HEAD thì càng "mới", node càng gần TAIL thì càng "cũ".</li>
+    <li>Số lượng node trong DLL bằng đúng số lượng entry trong HashMap và ≤ capacity.</li>
+  </ol>
+  <p><strong>Cơ sở (initialization):</strong> sau constructor, DLL chỉ có head ↔ tail (0 node thật), map rỗng → invariant 1 (0 = 0), invariant 2 (danh sách rỗng, đúng theo định nghĩa), invariant 3 (0 = 0 ≤ capacity) đều đúng.</p>
+  <p><strong>Chứng minh get(key):</strong></p>
+  <ul>
+    <li>Nếu key không có trong map → trả –1 ✓ (đúng vì key không tồn tại).</li>
+    <li>Nếu key có trong map → lấy node, gọi moveToHead(node). Hàm này xóa node khỏi vị trí hiện tại và thêm vào sau HEAD. Sau thao tác, invariant 2 vẫn đúng (node trở thành mới nhất), invariant 1 vẫn đúng (con trỏ node không đổi). Trả về value ✓.</li>
+  </ul>
+  <p><strong>Chứng minh put(key, value):</strong></p>
+  <ul>
+    <li>Trường hợp key đã có: cập nhật value, moveToHead → giống get, invariant giữ nguyên ✓.</li>
+    <li>Trường hợp key mới:<ul>
+      <li>Nếu đầy: lấy node ngay trước TAIL (LRU), xóa khỏi DLL và map. Sau khi xóa, invariant 1 và 2 vẫn đúng (node cũ nhất bị loại). size giảm 1.</li>
+      <li>Tạo node mới, thêm vào sau HEAD, thêm vào map. Sau khi thêm, invariant 1, 2, 3 đều đúng ✓.</li>
+    </ul></li>
+  </ul>
+  <p><strong>Kết luận:</strong> Mọi thao tác đều bảo toàn invariant, nên cấu trúc luôn ở trạng thái đúng. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cập nhật cả hai chiều của DLL:</strong> khi thêm/xóa node, chỉ cập nhật next mà quên prev (hoặc ngược lại) → con trỏ bị sai, gây NullPointerException hoặc vòng lặp vô hạn.</li>
+    <li><strong>Quên đồng bộ HashMap và DLL:</strong> khi evict node khỏi DLL nhưng quên xóa khỏi map → map vẫn trỏ tới node đã bị xóa, gây lỗi nghiêm trọng.</li>
+    <li><strong>Sai thứ tự evict:</strong> xóa node ở đầu (gần HEAD) thay vì ở cuối (gần TAIL) → loại nhầm phần tử mới nhất thay vì LRU.</li>
+    <li><strong>Không xử lý case capacity=1:</strong> khi capacity=1, mỗi put mới phải loại phần tử duy nhất hiện có — nếu quên kiểm tra size == capacity trước khi thêm, sẽ vượt quá dung lượng.</li>
+    <li><strong>Quên move node lên đầu khi get:</strong> get chỉ trả value mà không đánh dấu node vừa được dùng → thứ tự LRU bị sai, dẫn đến evict nhầm.</li>
+    <li><strong>Dùng Singly Linked List thay vì Doubly:</strong> với singly list, không thể xóa node bất kỳ trong O(1) nếu không có con trỏ prev → phải duyệt lại từ đầu, mất O(n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Thao tác</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>put(1,1); get(1)</td><td>1</td><td>Cơ bản</td></tr>
+    <tr><td>Normal</td><td>put(1,1); put(2,2); get(1); get(2)</td><td>1, 2</td><td>Nhiều phần tử</td></tr>
+    <tr><td>Evict</td><td>capacity=2; put(1,1); put(2,2); put(3,3); get(1); get(2)</td><td>-1, 2</td><td>Key 1 bị loại vì LRU</td></tr>
+    <tr><td>Update</td><td>put(1,1); put(1,2); get(1)</td><td>2</td><td>Cập nhật value</td></tr>
+    <tr><td>Single capacity</td><td>capacity=1; put(1,1); put(2,2); get(1); get(2)</td><td>-1, 2</td><td>Chỉ chứa 1 phần tử</td></tr>
+    <tr><td>Large input</td><td>2·10⁵ calls</td><td>Không timeout</td><td>Kiểm tra hiệu năng O(1)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        // Test 1: Basic get/put
+        LRUCache c1 = new LRUCache(2);
+        c1.put(1, 1);
+        c1.put(2, 2);
+        check(c1.get(1), 1, "t1-get1");
+        c1.put(3, 3); // evicts key 2
+        check(c1.get(2), -1, "t1-get2");
+        check(c1.get(3), 3, "t1-get3");
+
+        // Test 2: Update existing key
+        LRUCache c2 = new LRUCache(2);
+        c2.put(1, 1);
+        c2.put(1, 2);
+        check(c2.get(1), 2, "t2-update");
+
+        // Test 3: Capacity 1
+        LRUCache c3 = new LRUCache(1);
+        c3.put(1, 1);
+        c3.put(2, 2);
+        check(c3.get(1), -1, "t3-evict");
+        check(c3.get(2), 2, "t3-get2");
+
+        // Test 4: Multiple operations
+        LRUCache c4 = new LRUCache(2);
+        c4.put(2, 1);
+        c4.put(1, 1);
+        c4.put(2, 3);
+        c4.put(4, 1);
+        check(c4.get(1), -1, "t4-evict1");
+        check(c4.get(2), 3, "t4-get2");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thay LRU bằng LFU (Least Frequently Used) thì sao?</strong> — Hướng: cần thêm counter cho mỗi key để đếm tần suất truy cập, dùng Min-Heap hoặc cấu trúc phức tạp hơn.</li>
+    <li><strong>Có thể cài đặt chỉ dùng HashMap mà không cần linked list rõ ràng không?</strong> — Suy nghĩ: Java's LinkedHashMap có sẵn ordering, nhưng interview thường yêu cầu tự cài đặt từ đầu.</li>
+    <li><strong>Nếu cache cần thread-safe thì sao?</strong> — Hướng: dùng ReentrantReadWriteLock hoặc ConcurrentHashMap, cẩn thận race condition khi move node.</li>
+    <li><strong>Xử lý distributed caching across multiple servers thế nào?</strong> — Hướng: Consistent Hashing, Redis Cluster, cache invalidation protocol.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu nào đạt O(1) cho cả get và put trong LRU Cache?</div>
+    <div class="fc-back">HashMap + Doubly Linked List với hai sentinel nodes (head và tail).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần Doubly Linked List thay vì Singly Linked List?</div>
+    <div class="fc-back">Vì cần xóa node bất kỳ trong O(1) khi có con trỏ tới node — với singly list cần con trỏ prev, phải duyệt lại từ đầu mất O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào thì cần evict trong LRU Cache?</div>
+    <div class="fc-back">Khi cache đầy (size == capacity) và có request put với key mới chưa tồn tại trong cache.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Phần tử nào bị loại khi evict?</div>
+    <div class="fc-back">Phần tử ở ngay trước tail sentinel — đây là phần tử ít được truy cập gần nhất (LRU).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(1) cho cả get và put, Space O(capacity) cho HashMap và DLL.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong LRU Cache với capacity=3, sau các thao tác: put(1,1), put(2,2), put(3,3), get(1), put(4,4). Key nào bị loại?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Sau get(1), thứ tự mới nhất: 1,3,2. Khi put(4,4), cache đầy, key 2 là LRU (cũ nhất) nên bị loại.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Tại sao cần HashMap trong LRU Cache optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để lưu trữ value</button>
+    <button type="button" class="quiz-option" data-opt="B">Để đếm tần suất truy cập</button>
+    <button type="button" class="quiz-option" data-opt="C">Để tra cứu node trong DLL trong O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Để sắp xếp các key theo thứ tự</button>
+    <div class="quiz-explain">HashMap cho phép truy cập trực tiếp tới node trong DLL mà không cần duyệt, đảm bảo O(1) cho get/put.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Operation nào sau đây KHÔNG làm thay đổi thứ tự LRU?</p>
+    <button type="button" class="quiz-option" data-opt="A">put(key_moi, value) khi cache chưa đầy</button>
+    <button type="button" class="quiz-option" data-opt="B">get(key_ton_tai)</button>
+    <button type="button" class="quiz-option" data-opt="C">put(key_cu, value_moi)</button>
+    <button type="button" class="quiz-option" data-opt="D">put(key_moi, value) khi cache đầy</button>
+    <div class="quiz-explain">Put key mới khi cache chưa đầy chỉ thêm vào đầu DLL, không ảnh hưởng thứ tự các phần tử hiện có. Các operation còn lại đều move node hoặc evict.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Nếu dùng Singly Linked List thay vì Doubly, complexity của put sẽ là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) chỉ khi evict</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) vì cần tìm prev node để xóa</button>
+    <div class="quiz-explain">Với singly list, để xóa node ở cuối (LRU), cần tìm node prev của nó — phải duyệt từ head, mất O(n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="83">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="83">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

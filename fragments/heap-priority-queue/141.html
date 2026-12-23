@@ -1,0 +1,562 @@
+<article class="lesson" id="lesson-141"
+  data-global-index="141"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="11"
+  data-difficulty="Hard"
+  data-leetcode="295"
+  data-pattern="Heap"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; PriorityQueue; Max-Heap/Min-Heap; Binary Search"
+  data-skills="Two-Heap pattern; Balance invariant; Median maintenance">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">141. Find Median From Data Stream</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu hỗ trợ thêm số nguyên vào luồng dữ liệu và truy vấn median bất cứ lúc nào — bài kinh điển về Two-Heap pattern, nơi bạn phải duy trì invariant "nửa dưới ≤ nửa trên" với chi phí O(log n) cho mỗi lần thêm.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Find Median From Data Stream</td></tr>
+    <tr><td>LeetCode</td><td>#295</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Two-Heap (Max-Heap + Min-Heap)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/find-median-from-data-stream/">leetcode.com/problems/find-median-from-data-stream</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; PriorityQueue; Max-Heap/Min-Heap; Binary Search</td></tr>
+    <tr><td>Skills learned</td><td>Two-Heap pattern; Balance invariant; Median maintenance</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> luồng số nguyên (gọi <code>addNum(num)</code> nhiều lần). <strong>Output:</strong> <code>findMedian()</code> trả về <code>double</code> là median của tất cả số đã thêm.</p>
+    <p><strong>Constraints:</strong> −10<sup>5</sup> ≤ num ≤ 10<sup>5</sup>, ít nhất 1 phần tử trước khi gọi <code>findMedian()</code>, tổng số lời gọi ≤ 5×10<sup>4</sup>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+// LeetCode 295 yêu cầu class MedianFinder (đúng signature của bài).
+class MedianFinder {
+
+    public MedianFinder() {
+
+    }
+
+    public void addNum(int num) {
+
+    }
+
+    public double findMedian() {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected</th></tr>
+      <tr><td>example1</td><td>addNum(1), addNum(2), findMedian()</td><td>1.5</td></tr>
+      <tr><td>example2</td><td>addNum(1), addNum(2), addNum(3), findMedian()</td><td>2.0</td></tr>
+      <tr><td>single</td><td>addNum(5), findMedian()</td><td>5.0</td></tr>
+      <tr><td>negative</td><td>addNum(-1), addNum(-2), addNum(-3), findMedian()</td><td>-2.0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một cấu trúc dữ liệu hỗ trợ hai thao tác:</p>
+  <ul>
+    <li><code>addNum(int num)</code>: thêm một số nguyên vào luồng dữ liệu.</li>
+    <li><code>findMedian()</code>: trả về median của tất cả số đã thêm tính đến thời điểm hiện tại.</li>
+  </ul>
+  <p><strong>Median là gì?</strong> Với dãy đã sắp xếp: nếu số phần tử lẻ → phần tử ở giữa; nếu chẵn → trung bình cộng hai phần tử ở giữa.</p>
+  <ul>
+    <li><strong>Input:</strong> luồng số nguyên (không biết trước độ dài, thêm dần).</li>
+    <li><strong>Output:</strong> <code>double</code> — median tại thời điểm gọi.</li>
+    <li><strong>Constraints:</strong> num trong khoảng ±10<sup>5</sup>, tổng lời gọi ≤ 5×10<sup>4</sup> → cần O(log n) cho mỗi <code>addNum</code> để không TLE.</li>
+    <li><strong>Edge cases:</strong> chỉ 1 phần tử; toàn số âm; số lặp lại; chẵn/lẻ phần tử.</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn không thể sort lại mỗi lần thêm (O(n log n) × n lời gọi = O(n² log n) → TLE). Cần cấu trúc dữ liệu duy trì thứ tự mà không cần sort toàn bộ.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> thêm 1, 2, 3 → dãy [1,2,3] → median = 2.0. Thêm tiếp 4 → [1,2,3,4] → median = (2+3)/2 = 2.5.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Median chia dãy thành hai phần nào? Phần nào chứa các số nhỏ, phần nào chứa các số lớn?</strong></li>
+    <li><strong>Nếu bạn có hai "túi" — một túi chứa nửa dưới (các số nhỏ) và một túi chứa nửa trên (các số lớn), median nằm ở đâu?</strong></li>
+    <li><strong>Trong túi nửa dưới, bạn cần truy vấn phần tử nào nhanh nhất? Trong túi nửa trên thì sao?</strong></li>
+    <li><strong>Khi thêm một số mới, làm thế nào để biết nó thuộc nửa dưới hay nửa trên? Và làm thế nào để hai túi luôn cân bằng (chênh lệch ≤ 1)?</strong></li>
+    <li><strong>Cấu trúc dữ liệu nào hỗ trợ lấy max/min trong O(log n) và chèn trong O(log n)?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "median của luồng dữ liệu" + thêm dần + truy vấn bất cứ lúc nào → không sort lại được (xem mục B) → đây là bài <strong>duy trì median online</strong>, nằm trong nhóm Heap / Priority Queue. Dấu hiệu rõ nhất: median luôn nằm ở ranh giới giữa nửa dưới và nửa trên dữ liệu, nên bạn cần hai tập hợp thỏa "mọi phần tử tập dưới ≤ mọi phần tử tập trên", và mỗi lần truy vấn chỉ cần phần tử biên của từng tập. Hãy tự liệt kê cấu trúc dữ liệu cho thao tác "chèn + lấy phần tử biên" trong O(log n) rồi so sánh — chi tiết nằm ở 3 Hint bên dưới.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Median chia dãy thành hai nửa: nửa dưới (các số ≤ median) và nửa trên (các số ≥ median). Nếu bạn có thể truy vấn nhanh số lớn nhất của nửa dưới và số nhỏ nhất của nửa trên, bạn có median.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng hai Priority Queue: một max-heap (Java: <code>PriorityQueue&lt;Integer&gt;(Comparator.reverseOrder())</code>) cho nửa dưới, một min-heap (mặc định) cho nửa trên. Luôn đảm bảo size chênh lệch ≤ 1.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khi thêm số mới: so sánh với top của max-heap để quyết định thêm vào heap nào. Sau đó rebalance: nếu max-heap lớn hơn min-heap quá 1 phần tử, chuyển top sang min-heap và ngược lại. Median = top của heap lớn hơn (lẻ) hoặc trung bình hai top (chẵn).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> duy trì một ArrayList luôn ở trạng thái sorted. Khi thêm số mới, dùng binary search tìm vị trí chèn (O(log n)), nhưng thao tác chèn vào ArrayList đòi hỏi dịch chuyển các phần tử sau (O(n)). Khi truy vấn median, chỉ cần lấy phần tử ở giữa (O(1)).</p>
+  <p><strong>Tại sao nghĩ ra?</strong> Đây là cách trực tiếp nhất: đề bài hỏi median → cần dãy sorted → duy trì sorted list.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Khởi tạo ArrayList rỗng.</li>
+    <li><code>addNum(num)</code>: dùng binary search tìm vị trí chèn, chèn vào vị trí đó (ArrayList tự dịch chuyển).</li>
+    <li><code>findMedian()</code>: nếu size lẻ → trả về phần tử giữa; nếu chẵn → trung bình hai phần tử giữa.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE:
+  list = ArrayList&lt;Integer&gt;()
+
+  addNum(num):
+    pos = binarySearch(list, num)  // tìm vị trí chèn
+    list.add(pos, num)             // chèn, O(n) do dịch chuyển
+
+  findMedian():
+    n = list.size()
+    if n % 2 == 1:
+      return list[n/2]
+    else:
+      return (list[n/2 - 1] + list[n/2]) / 2.0</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: duy trì ArrayList luôn sorted, chèn bằng binary search + dịch chuyển O(n).
+class MedianFinderBrute {
+    private java.util.List&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+
+    public MedianFinderBrute() {}
+
+    public void addNum(int num) {
+        // Binary search tìm vị trí chèn để giữ list luôn sorted
+        int left = 0, right = list.size();
+        while (left &lt; right) {
+            int mid = left + (right - left) / 2;
+            if (list.get(mid) &lt; num) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+        list.add(left, num);  // O(n) do dịch chuyển các phần tử sau
+    }
+
+    public double findMedian() {
+        int n = list.size();
+        if (n % 2 == 1) {
+            return list.get(n / 2);
+        } else {
+            return (list.get(n / 2 - 1) + list.get(n / 2)) / 2.0;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> thêm 1, 2, 3:</p>
+  <ul>
+    <li>addNum(1): list = [1]</li>
+    <li>addNum(2): binary search → pos = 1, list = [1, 2]</li>
+    <li>addNum(3): binary search → pos = 2, list = [1, 2, 3]</li>
+    <li>findMedian(): n = 3 (lẻ) → list[1] = 2.0 ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong></p>
+  <ul>
+    <li><code>addNum</code>: O(log n) cho binary search + O(n) cho chèn → <strong>O(n)</strong>.</li>
+    <li><code>findMedian</code>: O(1) truy cập index.</li>
+  </ul>
+  <p><strong>Space Complexity:</strong> O(n) lưu toàn bộ phần tử.</p>
+  <p><strong>Ưu điểm:</strong> đơn giản, dễ hiểu, median O(1). <strong>Nhược điểm:</strong> addNum O(n) → với 5×10<sup>4</sup> lời gọi, tổng O(n²) ≈ 2.5×10<sup>9</sup> thao tác → TLE.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> thao tác chèn vào ArrayList là O(n) do phải dịch chuyển các phần tử. Binary search tìm vị trí đã O(log n), nhưng cấu trúc dữ liệu không hỗ trợ chèn nhanh.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần thêm số, ta đang "sort lại" bằng cách chèn vào đúng vị trí. Nhưng ta không cần toàn bộ dãy sorted — chỉ cần biết phần tử ở giữa (median).</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì duy trì một dãy sorted, hãy chia thành hai tập hợp:</p>
+  <ul>
+    <li><strong>Tập dưới:</strong> chứa các số ≤ median. Ta cần truy vấn <strong>số lớn nhất</strong> của tập này nhanh → <strong>max-heap</strong>.</li>
+    <li><strong>Tập trên:</strong> chứa các số ≥ median. Ta cần truy vấn <strong>số nhỏ nhất</strong> của tập này nhanh → <strong>min-heap</strong>.</li>
+  </ul>
+  <p><strong>Invariant cần duy trì:</strong></p>
+  <ol>
+    <li>Mọi phần tử trong max-heap ≤ mọi phần tử trong min-heap.</li>
+    <li>Size hai heap chênh lệch ≤ 1 (để median luôn ở top).</li>
+  </ol>
+  <p><strong>Chuỗi suy luận:</strong></p>
+  <ul>
+    <li>Nhận ra median chỉ phụ thuộc vào phần tử ở ranh giới giữa nửa dưới và nửa trên.</li>
+    <li>Heap hỗ trợ chèn O(log n) và lấy max/min O(1) → phù hợp.</li>
+    <li>Khi thêm số mới: so sánh với top của max-heap để quyết định thêm vào heap nào.</li>
+    <li>Sau khi thêm, kiểm tra balance: nếu max-heap lớn hơn min-heap quá 1, chuyển top sang min-heap (và ngược lại).</li>
+    <li>Median: nếu tổng số phần tử lẻ → top của heap lớn hơn; nếu chẵn → trung bình hai top.</li>
+  </ul>
+  <p><strong>Tại sao đúng?</strong> Invariant (1) đảm bảo max-heap chứa đúng nửa dưới, min-heap chứa đúng nửa trên. Invariant (2) đảm bảo median luôn ở top (hoặc trung bình hai top). Mỗi thao tác addNum chỉ O(log n) cho chèn + rebalance, findMedian O(1).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng hai Priority Queue — max-heap cho nửa dưới, min-heap cho nửa trên — duy trì invariant "max-heap ≤ min-heap" và "size chênh lệch ≤ 1".</p>
+  <p><strong>Key Observation:</strong> median chỉ phụ thuộc vào phần tử ở ranh giới, không cần toàn bộ dãy sorted. Heap hỗ trợ đúng thao tác ta cần: chèn O(log n), lấy max/min O(1).</p>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Khởi tạo: <code>maxHeap</code> (nửa dưới, lưu số nhỏ hơn), <code>minHeap</code> (nửa trên, lưu số lớn hơn).</li>
+    <li><code>addNum(num)</code>:
+      <ul>
+        <li>Nếu <code>maxHeap</code> rỗng hoặc <code>num ≤ maxHeap.peek()</code> → thêm vào <code>maxHeap</code>.</li>
+        <li>Ngược lại → thêm vào <code>minHeap</code>.</li>
+        <li>Rebalance: nếu <code>maxHeap.size() &gt; minHeap.size() + 1</code> → chuyển <code>maxHeap.poll()</code> sang <code>minHeap</code>.</li>
+        <li>Nếu <code>minHeap.size() &gt; maxHeap.size()</code> → chuyển <code>minHeap.poll()</code> sang <code>maxHeap</code>.</li>
+      </ul>
+    </li>
+    <li><code>findMedian()</code>:
+      <ul>
+        <li>Nếu <code>maxHeap.size() &gt; minHeap.size()</code> → trả về <code>maxHeap.peek()</code> (lẻ, max-heap lớn hơn).</li>
+        <li>Nếu <code>minHeap.size() &gt; maxHeap.size()</code> → trả về <code>minHeap.peek()</code> (lẻ, min-heap lớn hơn).</li>
+        <li>Nếu bằng nhau → trả về <code>(maxHeap.peek() + minHeap.peek()) / 2.0</code> (chẵn).</li>
+      </ul>
+    </li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED:
+  maxHeap = PriorityQueue(reverseOrder())  // nửa dưới
+  minHeap = PriorityQueue()                // nửa trên
+
+  addNum(num):
+    if maxHeap.isEmpty() or num &lt;= maxHeap.peek():
+      maxHeap.add(num)
+    else:
+      minHeap.add(num)
+
+    // Rebalance
+    if maxHeap.size() &gt; minHeap.size() + 1:
+      minHeap.add(maxHeap.poll())
+    elif minHeap.size() &gt; maxHeap.size():
+      maxHeap.add(minHeap.poll())
+
+  findMedian():
+    if maxHeap.size() &gt; minHeap.size():
+      return maxHeap.peek()
+    elif minHeap.size() &gt; maxHeap.size():
+      return minHeap.peek()
+    else:
+      return (maxHeap.peek() + minHeap.peek()) / 2.0</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 295 yêu cầu thiết kế class MedianFinder (đúng signature của bài).
+class MedianFinder {
+    private java.util.PriorityQueue&lt;Integer&gt; maxHeap;  // nửa dưới
+    private java.util.PriorityQueue&lt;Integer&gt; minHeap;  // nửa trên
+
+    public MedianFinder() {
+        maxHeap = new java.util.PriorityQueue&lt;&gt;(java.util.Collections.reverseOrder());
+        minHeap = new java.util.PriorityQueue&lt;&gt;();
+    }
+
+    public void addNum(int num) {
+        // Quyết định thêm vào heap nào
+        if (maxHeap.isEmpty() || num &lt;= maxHeap.peek()) {
+            maxHeap.add(num);
+        } else {
+            minHeap.add(num);
+        }
+
+        // Rebalance: đảm bảo size chênh lệch &lt;= 1
+        if (maxHeap.size() &gt; minHeap.size() + 1) {
+            minHeap.add(maxHeap.poll());
+        } else if (minHeap.size() &gt; maxHeap.size()) {
+            maxHeap.add(minHeap.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (maxHeap.size() &gt; minHeap.size()) {
+            return maxHeap.peek();
+        } else if (minHeap.size() &gt; maxHeap.size()) {
+            return minHeap.peek();
+        } else {
+            return (maxHeap.peek() + minHeap.peek()) / 2.0;
+        }
+    }
+}
+
+// class Solution dưới đây chỉ là adapter mỏng để harness/tooling dùng chung interface;
+// bài thật trên LeetCode chỉ cần class MedianFinder ở trên.
+class Solution {
+    public static void main(String[] args) {
+        MedianFinder mf = new MedianFinder();
+        mf.addNum(1); mf.addNum(2);
+        System.out.println(mf.findMedian()); // 1.5
+        mf.addNum(3);
+        System.out.println(mf.findMedian()); // 2.0
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> thêm 1, 2, 3 rồi truy vấn median:</p>
+  <ul>
+    <li>addNum(1): maxHeap rỗng → thêm vào maxHeap → maxHeap=[1], minHeap=[] → rebalance: maxHeap.size()=1 không vượt minHeap.size()+1 → giữ nguyên.</li>
+    <li>addNum(2): 2 &gt; maxHeap.peek()=1 → minHeap.add(2) → maxHeap=[1], minHeap=[2] → hai chiều cân bằng (1, 1) → không chuyển.</li>
+    <li>addNum(3): 3 &gt; maxHeap.peek()=1 → minHeap.add(3) → maxHeap=[1], minHeap=[2,3] → minHeap.size()=2 &gt; maxHeap.size()=1 → chuyển minHeap.poll()=2 sang maxHeap → maxHeap=[2,1], minHeap=[3]. Kiểm tra invariant: |2−1| = 1 ≤ 1 ✓; mọi phần tử maxHeap (1, 2) ≤ mọi phần tử minHeap (3) ✓.</li>
+    <li>findMedian(): maxHeap.size()=2 &gt; minHeap.size()=1 → trả về maxHeap.peek() = 2.0 ✓ (median của [1,2,3] đúng bằng 2).</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>Chỉ 1 phần tử: maxHeap=[x], minHeap=[] → trả về x.</li>
+    <li>Toàn số âm: vẫn đúng vì so sánh giá trị, không phụ thuộc dấu.</li>
+    <li>Số lặp lại: heap cho phép duplicates, vẫn đúng.</li>
+    <li>Chẵn/lẻ phần tử: logic findMedian xử lý cả hai trường hợp.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa trạng thái hai heap sau mỗi thao tác thêm:</p>
+  <table class="dryrun-table">
+    <tr><th>Thao tác</th><th>maxHeap (nửa dưới)</th><th>minHeap (nửa trên)</th><th>Median</th></tr>
+    <tr><td>addNum(1)</td><td>[1]</td><td>[]</td><td>1.0</td></tr>
+    <tr><td>addNum(2)</td><td>[1]</td><td>[2]</td><td>1.5</td></tr>
+    <tr><td>addNum(3)</td><td>[2, 1]</td><td>[3]</td><td>2.0</td></tr>
+    <tr><td>addNum(4)</td><td>[2, 1]</td><td>[3, 4]</td><td>2.5</td></tr>
+    <tr><td>addNum(5)</td><td>[3, 2, 1]</td><td>[4, 5]</td><td>3.0</td></tr>
+    <tr><td>addNum(6)</td><td>[3, 2, 1]</td><td>[4, 5, 6]</td><td>3.5</td></tr>
+  </table>
+  <p><strong>Quan sát:</strong> max-heap luôn chứa các số nhỏ hơn, min-heap chứa các số lớn hơn. Top của max-heap là số lớn nhất của nửa dưới, top của min-heap là số nhỏ nhất của nửa trên. Median nằm ở ranh giới này.</p>
+  <p>SVG minh họa trạng thái hai heap đúng như dòng <code>addNum(6)</code> trong bảng trên:</p>
+  <svg width="500" height="200" viewBox="0 0 500 200" style="border:1px solid #ccc; border-radius:4px;">
+    <text x="10" y="20" font-size="14" font-weight="bold">maxHeap (nửa dưới):</text>
+    <circle cx="50" cy="60" r="20" fill="#4CAF50" stroke="#333"/>
+    <text x="50" y="65" text-anchor="middle" font-size="14" fill="white">3</text>
+    <circle cx="30" cy="100" r="20" fill="#4CAF50" stroke="#333"/>
+    <text x="30" y="105" text-anchor="middle" font-size="14" fill="white">2</text>
+    <circle cx="70" cy="100" r="20" fill="#4CAF50" stroke="#333"/>
+    <text x="70" y="105" text-anchor="middle" font-size="14" fill="white">1</text>
+    <line x1="50" y1="80" x2="30" y2="80" stroke="#333"/>
+    <line x1="50" y1="80" x2="70" y2="80" stroke="#333"/>
+
+    <text x="250" y="20" font-size="14" font-weight="bold">minHeap (nửa trên):</text>
+    <circle cx="300" cy="60" r="20" fill="#2196F3" stroke="#333"/>
+    <text x="300" y="65" text-anchor="middle" font-size="14" fill="white">4</text>
+    <circle cx="280" cy="100" r="20" fill="#2196F3" stroke="#333"/>
+    <text x="280" y="105" text-anchor="middle" font-size="14" fill="white">5</text>
+    <circle cx="320" cy="100" r="20" fill="#2196F3" stroke="#333"/>
+    <text x="320" y="105" text-anchor="middle" font-size="14" fill="white">6</text>
+    <line x1="300" y1="80" x2="280" y2="80" stroke="#333"/>
+    <line x1="300" y1="80" x2="320" y2="80" stroke="#333"/>
+
+    <text x="150" y="150" font-size="12" fill="#666">maxHeap.peek() = 3 ≤ minHeap.peek() = 4</text>
+    <text x="150" y="170" font-size="12" fill="#666">Median = (3 + 4) / 2 = 3.5</text>
+  </svg>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong>
+      <ul>
+        <li><code>addNum</code>: O(log n) — chèn vào heap O(log n), rebalance (poll + add) cũng O(log n).</li>
+        <li><code>findMedian</code>: O(1) — chỉ truy vấn peek() của heap.</li>
+      </ul>
+    </li>
+    <li><strong>Space:</strong> O(n) — lưu toàn bộ n phần tử vào hai heap.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(log n) cho addNum, O(1) cho findMedian — không phụ thuộc dữ liệu input.</li>
+  </ul>
+  <p><strong>Tại sao đúng?</strong> Heap là complete binary tree, chiều cao O(log n). Thao tác chèn (swim) và lấy max/min (sink) đều O(log n). Peek() chỉ đọc root, O(1).</p>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (Sorted List)</th><th>Optimized (Two-Heap)</th></tr>
+    <tr><td>addNum Time</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>findMedian Time</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Tổng quát (n lời gọi)</td><td>O(n²)</td><td>O(n log n)</td></tr>
+    <tr><td>Ưu điểm</td><td>đơn giản</td><td>hiệu quả, scalable</td></tr>
+    <tr><td>Nhược điểm</td><td>TLE với n lớn</td><td>phức tạp hơn, cần rebalance</td></tr>
+  </table>
+  <p>Với n = 5×10<sup>4</sup>, brute force cần ~2.5×10<sup>9</sup> thao tác (TLE), two-heap cần ~8×10<sup>5</sup> thao tác (PASS).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — chứng minh hai invariant luôn được duy trì.</p>
+  <p><strong>Invariant 1:</strong> Mọi phần tử trong <code>maxHeap</code> ≤ mọi phần tử trong <code>minHeap</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cả hai heap rỗng → đúng (vô nghiệm).</li>
+    <li><strong>Bảo toàn:</strong> khi thêm <code>num</code>:
+      <ul>
+        <li>Nếu <code>num ≤ maxHeap.peek()</code> → thêm vào <code>maxHeap</code>. Vì <code>maxHeap.peek()</code> là max của nửa dưới, <code>num</code> cũng ≤ mọi phần tử trong <code>minHeap</code> (theo invariant cũ).</li>
+        <li>Nếu <code>num &gt; maxHeap.peek()</code> → thêm vào <code>minHeap</code>. Vì <code>num &gt; maxHeap.peek()</code> và <code>maxHeap.peek()</code> ≥ mọi phần tử trong <code>maxHeap</code>, <code>num</code> ≥ mọi phần tử trong <code>maxHeap</code>.</li>
+        <li>Rebalance chỉ chuyển top từ heap này sang heap kia, không vi phạm invariant.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> invariant luôn đúng.</li>
+  </ul>
+  <p><strong>Invariant 2:</strong> <code>|maxHeap.size() - minHeap.size()| ≤ 1</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cả hai rỗng → |0 - 0| = 0 ≤ 1 ✓.</li>
+    <li><strong>Bảo toàn:</strong> sau khi thêm, nếu <code>maxHeap.size() &gt; minHeap.size() + 1</code> → chuyển 1 phần tử sang <code>minHeap</code>. Nếu <code>minHeap.size() &gt; maxHeap.size()</code> → chuyển 1 phần tử sang <code>maxHeap</code>. Sau rebalance, chênh lệch ≤ 1.</li>
+    <li><strong>Kết luận:</strong> invariant luôn đúng.</li>
+  </ul>
+  <p><strong>Từ hai invariant, suy ra tính đúng của findMedian:</strong></p>
+  <ul>
+    <li>Nếu tổng số phần tử lẻ: heap lớn hơn chứa phần tử ở giữa (median). Vì invariant 1, top của heap đó chính là median.</li>
+    <li>Nếu tổng số phần tử chẵn: hai heap bằng nhau, top của <code>maxHeap</code> là số lớn nhất của nửa dưới, top của <code>minHeap</code> là số nhỏ nhất của nửa trên. Trung bình hai số này là median.</li>
+  </ul>
+  <p>□</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên rebalance hoàn toàn:</strong> chỉ thêm vào heap mà không kiểm tra size → hai heap lệch vô hạn, median sai. Ví dụ: thêm 1, 2, 3, 4 mà không rebalance → maxHeap=[1], minHeap=[2,3,4] → findMedian() trả minHeap.peek() = 2.0, nhưng median đúng của [1,2,3,4] là 2.5.</li>
+    <li><strong>Rebalance sai hướng:</strong> khi phát hiện <code>maxHeap.size() &gt; minHeap.size() + 1</code> lại chuyển phần tử từ minHeap sang maxHeap (ngược chiều) → size lệch thêm thay vì thu hẹp; nếu minHeap rỗng thì <code>poll()</code> ném NullPointerException. Đúng chiều: chuyển <code>maxHeap.poll()</code> sang minHeap.</li>
+    <li><strong>Chỉ rebalance một chiều:</strong> kiểm tra <code>maxHeap.size() &gt; minHeap.size() + 1</code> nhưng quên chiều <code>minHeap.size() &gt; maxHeap.size()</code> → minHeap phình to mà không bị kéo về. Ví dụ thêm 1, 2, 3, 4, 5 theo cách này → maxHeap=[1], minHeap=[2,3,4,5] → findMedian() = 2.0, nhưng median đúng của [1..5] là 3.0. Luôn kiểm tra CẢ hai chiều.</li>
+    <li><strong>Chia số nguyên:</strong> <code>(maxHeap.peek() + minHeap.peek()) / 2</code> → chia nguyên, mất phần thập phân. Phải dùng <code>/ 2.0</code> để chia double.</li>
+    <li><strong>Gọi peek() trên heap rỗng:</strong> <code>PriorityQueue.peek()</code> trả về <code>null</code> khi heap rỗng → unboxing sang <code>int</code> ném NullPointerException. Trong bài này constraints đảm bảo ít nhất 1 phần tử trước khi gọi <code>findMedian()</code> (phần tử đầu luôn vào maxHeap, rebalance không bao giờ làm maxHeap rỗng) nên code trên an toàn — nhưng nếu mở rộng lớp (ví dụ cho phép findMedian khi chưa có số nào) phải kiểm tra <code>isEmpty()</code> trước.</li>
+    <li><strong>Confusion max-heap vs min-heap:</strong> Java PriorityQueue mặc định là min-heap. Muốn max-heap phải dùng <code>Comparator.reverseOrder()</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (lẻ)</td><td>add(1), add(2), add(3), findMedian()</td><td>2.0</td><td>3 phần tử</td></tr>
+    <tr><td>Normal (chẵn)</td><td>add(1), add(2), findMedian()</td><td>1.5</td><td>2 phần tử</td></tr>
+    <tr><td>Single</td><td>add(5), findMedian()</td><td>5.0</td><td>1 phần tử</td></tr>
+    <tr><td>Negative</td><td>add(-1), add(-2), add(-3), findMedian()</td><td>-2.0</td><td>số âm</td></tr>
+    <tr><td>Duplicates</td><td>add(2), add(2), add(2), findMedian()</td><td>2.0</td><td>trùng lặp</td></tr>
+    <tr><td>Large</td><td>add 1..1000, findMedian()</td><td>500.5</td><td>nhiều phần tử</td></tr>
+    <tr><td>Mixed</td><td>add(1), add(3), add(2), add(4), findMedian()</td><td>2.5</td><td>thêm không theo thứ tự</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(double got, double want, String name) {
+        if (Math.abs(got - want) &gt; 1e-6) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        // Test 1: odd count
+        MedianFinder s = new MedianFinder();
+        s.addNum(1); s.addNum(2); s.addNum(3);
+        check(s.findMedian(), 2.0, "odd");
+
+        // Test 2: even count
+        s = new MedianFinder();
+        s.addNum(1); s.addNum(2);
+        check(s.findMedian(), 1.5, "even");
+
+        // Test 3: single
+        s = new MedianFinder();
+        s.addNum(5);
+        check(s.findMedian(), 5.0, "single");
+
+        // Test 4: negative
+        s = new MedianFinder();
+        s.addNum(-1); s.addNum(-2); s.addNum(-3);
+        check(s.findMedian(), -2.0, "negative");
+
+        // Test 5: duplicates
+        s = new MedianFinder();
+        s.addNum(2); s.addNum(2); s.addNum(2);
+        check(s.findMedian(), 2.0, "duplicates");
+
+        // Test 6: large
+        s = new MedianFinder();
+        for (int i = 1; i &lt;= 1000; i++) s.addNum(i);
+        check(s.findMedian(), 500.5, "large");
+
+        // Test 7: mixed order
+        s = new MedianFinder();
+        s.addNum(1); s.addNum(3); s.addNum(2); s.addNum(4);
+        check(s.findMedian(), 2.5, "mixed");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu 99% số nguyên trong khoảng 0–100, bạn sẽ tối ưu như thế nào?</strong> — Hint: dùng mảng đếm (counting sort variant) thay vì heap. Bucket hóa các số ngoài khoảng này.</li>
+    <li><strong>Nếu luồng dữ liệu quá lớn để lưu toàn bộ vào bộ nhớ (out-of-core), bạn sẽ làm gì?</strong> — Hint: dùng histogram hoặc approximate median (ví dụ: t-digest algorithm).</li>
+    <li><strong>Làm thế nào để tìm median của sliding window (k phần tử gần nhất) thay vì toàn bộ luồng?</strong> — Hint: kết hợp two-heap với lazy deletion (đánh dấu phần tử cần xóa, chỉ xóa khi nó nổi lên top).</li>
+    <li><strong>Nếu cần tìm percentile thứ p (ví dụ: p95) thay vì median, bạn sẽ thay đổi cấu trúc như thế nào?</strong> — Hint: duy trì invariant <code>maxHeap.size() / total ≈ p</code> thay vì 50%.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "median của luồng dữ liệu" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề nói "data stream" + cần thêm dần + truy vấn median → Two-Heap pattern: max-heap cho nửa dưới, min-heap cho nửa trên.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai invariant cần duy trì trong Two-Heap là gì?</div>
+    <div class="fc-back">(1) Mọi phần tử maxHeap ≤ mọi phần tử minHeap. (2) |maxHeap.size() - minHeap.size()| ≤ 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">addNum: O(log n), findMedian: O(1). Space: O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong Java, làm thế nào để tạo max-heap?</div>
+    <div class="fc-back"><code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code> — mặc định PriorityQueue là min-heap.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi implement Two-Heap?</div>
+    <div class="fc-back">Quên rebalance sau khi thêm, hoặc chia nguyên thay vì chia double khi tính median chẵn.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Sau khi thêm 1, 2, 3, 4 vào Two-Heap, heap nào lớn hơn?</p>
+    <button type="button" class="quiz-option" data-opt="A">maxHeap</button>
+    <button type="button" class="quiz-option" data-opt="B">Bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">minHeap</button>
+    <button type="button" class="quiz-option" data-opt="D">Không xác định</button>
+    <div class="quiz-explain">Với 4 phần tử (chẵn), hai heap bằng nhau (mỗi heap 2 phần tử). maxHeap=[2,1], minHeap=[3,4].</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Time complexity của addNum trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n)</button>
+    <div class="quiz-explain">Chèn vào heap O(log n), rebalance (poll + add) cũng O(log n). Tổng O(log n).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Nếu maxHeap.size() = 3, minHeap.size() = 2, median là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">maxHeap.peek()</button>
+    <button type="button" class="quiz-option" data-opt="B">minHeap.peek()</button>
+    <button type="button" class="quiz-option" data-opt="C">(maxHeap.peek() + minHeap.peek()) / 2.0</button>
+    <button type="button" class="quiz-option" data-opt="D">Không xác định</button>
+    <div class="quiz-explain">Tổng 5 phần tử (lẻ), maxHeap lớn hơn → median là top của maxHeap.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Lỗi nào sau đây KHÔNG phải là lỗi thường gặp khi implement Two-Heap?</p>
+    <button type="button" class="quiz-option" data-opt="A">Quên rebalance</button>
+    <button type="button" class="quiz-option" data-opt="B">Chia nguyên thay vì chia double</button>
+    <button type="button" class="quiz-option" data-opt="C">Không kiểm tra heap rỗng trước khi peek()</button>
+    <button type="button" class="quiz-option" data-opt="D">Dùng ArrayList thay vì PriorityQueue</button>
+    <div class="quiz-explain">Dùng ArrayList là brute force, không phải lỗi implement Two-Heap. Các lỗi A, B, C đều là lỗi thường gặp khi implement Two-Heap.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

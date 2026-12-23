@@ -1,0 +1,475 @@
+<article class="lesson" id="lesson-064"
+  data-global-index="64"
+  data-topic-slug="binary-search"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="875"
+  data-pattern="Binary Search"
+  data-estimated-min="55"
+  data-prerequisites="Binary Search cơ bản (bài 59); ceil division; Loop invariant"
+  data-skills="Binary Search trên đáp án; Monotonic predicate; Ceil division trick">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">64. Koko Eating Bananas</h2>
+  <p class="lesson-summary">Tìm tốc độ ăn chuối <em>nhỏ nhất</em> (nguyên, tính bằng chuối/giờ) để Koko ăn hết tất cả các pile trong đúng h giờ — một bài kinh điển của pattern "Binary Search trên đáp án".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Koko Eating Bananas</td></tr>
+    <tr><td>LeetCode</td><td>#875</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Search trên không gian đáp án</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/koko-eating-bananas/">leetcode.com/problems/koko-eating-bananas</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search cơ bản (bài 59); ceil division; Loop invariant</td></tr>
+    <tr><td>Skills learned</td><td>Binary Search trên đáp án; Monotonic predicate; Ceil division trick</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] piles (1 ≤ piles.length ≤ 10<sup>4</sup>, 1 ≤ piles[i] ≤ 10<sup>9</sup>), int h (piles.length ≤ h ≤ 10<sup>9</sup>). <strong>Output:</strong> int — tốc độ ăn nguyên nhỏ nhất k sao cho Koko ăn hết mọi pile trong ≤ h giờ. Mỗi giờ, Koko chọn một pile và ăn k chuối; nếu pile còn ít hơn k, cô ăn hết và nghỉ chờ hết giờ.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>piles=[3,6,7,11], h=8</td><td>4</td></tr>
+      <tr><td>normal 2</td><td>piles=[30,11,23,4,20], h=5</td><td>30</td></tr>
+      <tr><td>normal 3</td><td>piles=[30,11,23,4,20], h=6</td><td>23</td></tr>
+      <tr><td>single pile</td><td>piles=[100], h=2</td><td>50</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: Koko có <code>piles</code> đống chuối và <code>h</code> giờ trước khi bảo vệ đến. Mỗi giờ, cô <strong>chọn một pile</strong> và ăn đúng <code>k</code> chuối (tốc độ cố định trong suốt quá trình). Nếu pile còn ít hơn <code>k</code>, cô ăn hết pile đó và <strong>không ăn pile khác trong giờ đó</strong> — phải đợi hết giờ. Tìm <code>k</code> <strong>nguyên dương nhỏ nhất</strong> để cô ăn hết tất cả pile trong ≤ <code>h</code> giờ.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>piles</code> (độ dài n, mỗi pile ≥ 1), và số giờ <code>h</code> (h ≥ n theo constraints).</li>
+    <li><strong>Output:</strong> một số nguyên k ≥ 1 — tốc độ ăn nhỏ nhất.</li>
+    <li><strong>Thời gian ăn pile p với tốc độ k:</strong> <code>ceil(p / k)</code> giờ. Ví dụ pile 7, k=3 → cần 3 giờ (3+3+1).</li>
+    <li><strong>Tổng thời gian:</strong> <code>sum(ceil(piles[i] / k))</code> phải ≤ h.</li>
+    <li><strong>Constraints quan trọng:</strong> piles[i] ≤ 10<sup>9</sup>, h ≤ 10<sup>9</sup>, n ≤ 10<sup>4</sup>. → k có thể lên tới 10<sup>9</sup>, không thể duyệt tuyến tính.</li>
+    <li><strong>Edge cases:</strong> h = n (mỗi pile đúng 1 giờ → k phải ≥ max(piles)); h rất lớn (k = 1 đủ); pile đơn; tất cả pile bằng nhau.</li>
+    <li><strong>Điều khiến bài khó:</strong> ta KHÔNG tìm một vị trí trong mảng, mà tìm một <em>giá trị k</em> trong một khoảng vô hình. Đây là bước nhảy tư duy từ "Binary Search trên mảng" sang "Binary Search trên không gian đáp án".</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> piles=[3,6,7,11], h=8. Thử k=4: ceil(3/4)+ceil(6/4)+ceil(7/4)+ceil(11/4) = 1+2+2+3 = 8 ≤ 8 ✓. Thử k=3: 1+2+3+4 = 10 &gt; 8 ✗. Vậy k nhỏ nhất = 4.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu k tăng, tổng thời gian cần thiết sẽ tăng hay giảm?</strong> — Giảm (hoặc giữ nguyên). Ăn nhanh hơn → ít giờ hơn. Đây là tính <em>đơn điệu</em>.</li>
+    <li><strong>Nếu một giá trị k "đủ nhanh" (tổng giờ ≤ h), thì mọi k' &gt; k có cũng đủ nhanh không?</strong> — Có, vì tính đơn điệu. Đây chính là dấu hiệu của "monotonic predicate" — điều kiện lý tưởng cho Binary Search.</li>
+    <li><strong>Khoảng tìm kiếm của k là gì?</strong> — Tối thiểu 1 (ăn chậm nhất), tối đa max(piles) (ăn hết pile lớn nhất trong 1 giờ — chắc chắn đủ vì h ≥ n).</li>
+    <li><strong>Với một k cho trước, làm sao kiểm tra xem có đủ nhanh không?</strong> — Tính tổng ceil(piles[i] / k) và so sánh với h. Mất O(n).</li>
+    <li><strong>Nếu không gian đáp án là [1, 10<sup>9</sup>] và mỗi lần kiểm tra mất O(n), tổng chi phí là bao nhiêu?</strong> — O(n · log(maxPile)) — hoàn toàn chấp nhận được với n=10<sup>4</sup>, max=10<sup>9</sup> (khoảng 30 × 10<sup>4</sup> = 3×10<sup>5</sup> phép tính).</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern "Binary Search trên đáp án":</strong></p>
+  <ul>
+    <li>Đề yêu cầu tìm <strong>giá trị nhỏ nhất / lớn nhất</strong> thỏa điều kiện.</li>
+    <li>Điều kiện có tính <strong>đơn điệu</strong>: nếu k thỏa, mọi k' &gt; k cũng thỏa (hoặc ngược lại).</li>
+    <li>Không gian đáp án có thể rất lớn (10<sup>9</sup>) nhưng <strong>kiểm tra một giá trị</strong> thì nhanh (O(n)).</li>
+    <li>Không có công thức đóng để tính trực tiếp đáp án.</li>
+  </ul>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng cố tìm k bằng công thức. Hãy nghĩ: nếu có một hàm <code>canFinish(k)</code> trả về true/false, hàm này có tính chất gì đặc biệt khi k tăng dần? (Gợi ý: nó chuyển từ false sang true đúng một lần.)</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khoảng tìm kiếm: <code>lo = 1</code>, <code>hi = max(piles)</code>. Với mỗi <code>mid</code>, tính tổng giờ cần thiết. Nếu ≤ h → mid đủ nhanh, nhưng có thể còn k nhỏ hơn → thử nửa trái (hi = mid). Nếu &gt; h → mid quá chậm → thử nửa phải (lo = mid + 1).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức ceil(p/k) trong Java với số nguyên dương: <code>(p + k - 1) / k</code>. Tránh viết <code>Math.ceil(p / k)</code> khi p, k đều là int — Java chia integer trước (cắt phần thập phân), rồi <code>ceil</code> thành thao tác vô nghĩa. Vòng lặp Binary Search: <code>while (lo &lt; hi)</code>, trả về <code>lo</code> khi dừng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> duyệt k từ 1 tăng dần, với mỗi k tính tổng giờ cần thiết. Giá trị k đầu tiên mà tổng giờ ≤ h chính là đáp án. Cách này đúng vì ta đang tìm giá trị <em>nhỏ nhất</em> — duyệt từ nhỏ đến lớn, gặp cái đầu tiên thỏa là dừng.</p>
+  <p><strong>Tại sao nghĩ ra?</strong> Khi chưa nhận ra tính đơn điệu, cách tự nhiên nhất là "thử từng giá trị". Đây cũng là baseline để so sánh với optimized.</p>
+  <p><strong>Các bước:</strong> (1) tìm maxPile = max(piles); (2) for k = 1 to maxPile; (3) tính tổng giờ = sum(ceil(piles[i]/k)); (4) nếu tổng ≤ h → return k.</p>
+  <pre class="pseudo"><code>BRUTE(piles, h):
+  maxPile = max(piles)
+  for k = 1 .. maxPile:
+    totalHours = 0
+    for p in piles:
+      totalHours += ceil(p / k)
+    if totalHours &lt;= h:
+      return k
+  return maxPile  // luôn tìm thấy trước khi đến đây</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int maxPile = 0;
+        for (int p : piles) {
+            if (p &gt; maxPile) maxPile = p;
+        }
+
+        // Duyệt k từ 1 đến maxPile — gặp giá trị đầu tiên thỏa là trả về
+        for (int k = 1; k &lt;= maxPile; k++) {
+            long totalHours = 0;
+            for (int p : piles) {
+                // ceil(p / k) = (p + k - 1) / k với số nguyên dương
+                totalHours += (p + k - 1) / k;
+            }
+            if (totalHours &lt;= h) {
+                return k;  // k nhỏ nhất thỏa
+            }
+        }
+        return maxPile;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> piles=[3,6,7,11], h=8:</p>
+  <ul>
+    <li>k=1: total = 3+6+7+11 = 27 &gt; 8 ✗</li>
+    <li>k=2: total = 2+3+4+6 = 15 &gt; 8 ✗</li>
+    <li>k=3: total = 1+2+3+4 = 10 &gt; 8 ✗</li>
+    <li>k=4: total = 1+2+2+3 = 8 ≤ 8 ✓ → return 4</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(maxPile · n). Với maxPile = 10<sup>9</sup>, n = 10<sup>4</sup> → 10<sup>13</sup> phép tính → <strong>chắc chắn TLE</strong>. <strong>Space Complexity:</strong> O(1) — chỉ dùng biến đếm.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ chứng minh đúng, không cần suy nghĩ nhiều. <strong>Nhược điểm:</strong> không thể chạy với constraints thực tế; không tận dụng tính đơn điệu của bài toán.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta đang duyệt tuyến tính qua <em>từng giá trị k</em> trong khoảng [1, maxPile]. Nhưng nếu k=3 quá chậm (tổng &gt; h), thì k=1, k=2 cũng chắc chắn quá chậm — không cần kiểm tra lại! Ngược lại, nếu k=4 đủ nhanh, thì k=5, k=6, ... cũng đủ nhanh — ta chỉ cần tìm cái <em>nhỏ nhất</em> trong nhóm "đủ nhanh".</p>
+  <p><strong>Phép tính lặp lại:</strong> brute force tính lại tổng giờ cho mỗi k, dù thông tin từ k trước đó cho biết hướng đi. Nếu k quá chậm → mọi k' &lt; k cũng chậm. Nếu k đủ nhanh → mọi k' &gt; k cũng nhanh. Đây chính là <strong>tính đơn điệu</strong> (monotonicity).</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì nhớ từng kết quả, ta duy trì một <em>đoạn tìm kiếm</em> [lo, hi] chứa đáp án. Mỗi bước, kiểm tra mid = (lo+hi)/2, rồi <strong>loại bỏ nửa</strong> không gian dựa trên kết quả — giống hệt Binary Search bài 59, chỉ khác là ta tìm trên <em>giá trị</em> thay vì <em>index</em>.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li>Xác định không gian đáp án: k ∈ [1, maxPile]. Đây là khoảng hữu hạn, có thể áp dụng Binary Search.</li>
+    <li>Chứng minh tính đơn điệu: hàm f(k) = tổng giờ là <strong>giảm đơn điệu</strong> theo k. Khi k tăng, mỗi ceil(p/k) giảm hoặc giữ nguyên → tổng giảm hoặc giữ nguyên.</li>
+    <li>Do f giảm đơn điệu, tồn tại một ngưỡng k* sao cho: với k &lt; k* → f(k) &gt; h (quá chậm), với k ≥ k* → f(k) ≤ h (đủ nhanh). Ta cần tìm k*.</li>
+    <li>Binary Search trên [1, maxPile]: mỗi bước kiểm tra mid, nếu f(mid) ≤ h → k* ≤ mid → thu hẹp hi = mid; nếu f(mid) &gt; h → k* &gt; mid → thu hẹp lo = mid + 1.</li>
+    <li>Khi lo == hi, ta tìm được k* = lo.</li>
+  </ol>
+  <p><strong>Invariant:</strong> Đáp án k* LUÔN nằm trong đoạn [lo, hi] hiện tại. Ban đầu [1, maxPile] chứa k* (vì k=maxPile chắc chắn đủ nhanh: mỗi pile mất 1 giờ, tổng = n ≤ h). Mỗi bước, ta thu hẹp đoạn nhưng vẫn giữ invariant.</p>
+  <p><strong>So sánh với Binary Search bài 59:</strong> bài 59 tìm <em>vị trí</em> trong mảng đã sắp xếp; bài này tìm <em>giá trị</em> trong khoảng [1, maxPile] mà hàm f đơn điệu. Cùng ý tưởng "chia đôi không gian", khác không gian tìm kiếm.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary Search trên không gian đáp án [1, maxPile]. Với mỗi mid, tính tổng giờ cần thiết. Nếu ≤ h → mid đủ nhanh, nhưng có thể còn k nhỏ hơn → thử nửa trái. Nếu &gt; h → mid quá chậm → thử nửa phải.</p>
+  <p><strong>Key Observation:</strong> Hàm f(k) = tổng ceil(piles[i]/k) <strong>giảm đơn điệu</strong> theo k. Đây là điều kiện tiên quyết để Binary Search tìm ngưỡng.</p>
+  <pre class="pseudo"><code>OPTIMIZED(piles, h):
+  lo = 1
+  hi = max(piles)
+  while lo &lt; hi:
+    mid = lo + (hi - lo) / 2
+    totalHours = sum(ceil(p / mid) for p in piles)
+    if totalHours &lt;= h:
+      hi = mid      // mid đủ nhanh, nhưng có thể còn k nhỏ hơn
+    else:
+      lo = mid + 1  // mid quá chậm, cần k lớn hơn
+  return lo</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        // Tìm maxPile — cận trên của k
+        int maxPile = 0;
+        for (int p : piles) {
+            if (p &gt; maxPile) maxPile = p;
+        }
+
+        // Binary Search trên không gian đáp án [1, maxPile]
+        int lo = 1;
+        int hi = maxPile;
+
+        while (lo &lt; hi) {
+            int mid = lo + (hi - lo) / 2;
+
+            // Tính tổng giờ cần thiết với tốc độ mid
+            long totalHours = 0;
+            for (int p : piles) {
+                // ceil(p / mid) = (p + mid - 1) / mid cho số nguyên dương
+                totalHours += (p + mid - 1) / mid;
+            }
+
+            if (totalHours &lt;= h) {
+                // mid đủ nhanh — nhưng có thể còn k nhỏ hơn
+                // Giữ mid vào khoảng tìm kiếm, thu hẹp hi
+                hi = mid;
+            } else {
+                // mid quá chậm — cần k lớn hơn
+                lo = mid + 1;
+            }
+        }
+
+        // Khi lo == hi, ta tìm được k nhỏ nhất thỏa
+        return lo;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> piles=[3,6,7,11], h=8, maxPile=11:</p>
+  <ul>
+    <li>lo=1, hi=11 → mid=6, total=1+1+2+2=6 ≤ 8 → hi=6</li>
+    <li>lo=1, hi=6 → mid=3, total=1+2+3+4=10 &gt; 8 → lo=4</li>
+    <li>lo=4, hi=6 → mid=5, total=1+2+2+3=8 ≤ 8 → hi=5</li>
+    <li>lo=4, hi=5 → mid=4, total=1+2+2+3=8 ≤ 8 → hi=4</li>
+    <li>lo=4, hi=4 → dừng, return 4 ✓</li>
+  </ul>
+  <p><strong>Dry run</strong> piles=[30,11,23,4,20], h=5, maxPile=30:</p>
+  <ul>
+    <li>lo=1, hi=30 → mid=15, total=2+1+2+1+2=8 &gt; 5 → lo=16</li>
+    <li>lo=16, hi=30 → mid=23, total=2+1+1+1+1=6 &gt; 5 → lo=24</li>
+    <li>lo=24, hi=30 → mid=27, total=2+1+1+1+1=6 &gt; 5 → lo=28</li>
+    <li>lo=28, hi=30 → mid=29, total=2+1+1+1+1=6 &gt; 5 → lo=30</li>
+    <li>lo=30, hi=30 → dừng, return 30 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>h = n (mỗi pile đúng 1 giờ):</strong> k phải ≥ maxPile. Binary Search sẽ hội tụ về maxPile.</li>
+    <li><strong>h rất lớn (h ≥ sum(piles)):</strong> k=1 đủ nhanh. Binary Search sẽ hội tụ về 1.</li>
+    <li><strong>Một pile duy nhất:</strong> k = ceil(pile[0] / h). Binary Search vẫn đúng.</li>
+    <li><strong>Tất cả pile bằng nhau (giá trị p):</strong> k = ceil(p / floor(h/n)). Binary Search vẫn đúng.</li>
+    <li><strong>Overflow:</strong> totalHours có thể lên tới n × maxPile = 10<sup>4</sup> × 10<sup>9</sup> = 10<sup>13</sup> → phải dùng <code>long</code> cho totalHours.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p><strong>Minh họa quá trình Binary Search:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>hi</th><th>mid</th><th>Tổng giờ</th><th>Hành động</th></tr>
+    <tr><td>1</td><td>1</td><td>11</td><td>6</td><td>6 ≤ 8</td><td>hi = 6 (mid đủ nhanh, thử nhỏ hơn)</td></tr>
+    <tr><td>2</td><td>1</td><td>6</td><td>3</td><td>10 &gt; 8</td><td>lo = 4 (mid quá chậm, cần nhanh hơn)</td></tr>
+    <tr><td>3</td><td>4</td><td>6</td><td>5</td><td>8 ≤ 8</td><td>hi = 5</td></tr>
+    <tr><td>4</td><td>4</td><td>5</td><td>4</td><td>8 ≤ 8</td><td>hi = 4</td></tr>
+    <tr><td>5</td><td>4</td><td>4</td><td>—</td><td>—</td><td>lo == hi → return 4</td></tr>
+  </table>
+  <p><strong>Đồ thị hàm f(k) = tổng giờ:</strong></p>
+  <svg viewBox="0 0 400 200" style="max-width:500px;display:block;margin:1rem auto;">
+    <line x1="40" y1="180" x2="380" y2="180" stroke="#888" stroke-width="1"/>
+    <line x1="40" y1="20" x2="40" y2="180" stroke="#888" stroke-width="1"/>
+    <text x="210" y="198" text-anchor="middle" font-size="12">k (tốc độ ăn)</text>
+    <text x="15" y="100" text-anchor="middle" font-size="12" transform="rotate(-90 15 100)">Tổng giờ</text>
+    <!-- Đường cong giảm đơn điệu -->
+    <path d="M 50 30 Q 100 80, 150 110 T 250 140 T 370 160" fill="none" stroke="#3b82f6" stroke-width="2"/>
+    <!-- Đường ngang h=8 -->
+    <line x1="40" y1="100" x2="380" y2="100" stroke="#ef4444" stroke-width="1" stroke-dasharray="4"/>
+    <text x="385" y="105" font-size="11" fill="#ef4444">h=8</text>
+    <!-- Điểm k*=4 -->
+    <circle cx="110" cy="100" r="4" fill="#10b981"/>
+    <text x="115" y="95" font-size="11" fill="#10b981">k*=4</text>
+    <!-- Chú thích -->
+    <text x="200" y="15" text-anchor="middle" font-size="12" font-weight="bold">f(k) giảm đơn điệu — Binary Search tìm ngưỡng</text>
+  </svg>
+  <p>Đường xanh là f(k) — tổng giờ cần thiết. Đường đỏ là h=8. Giao điểm là k*=4. Với k &lt; 4, f(k) &gt; 8 (quá chậm). Với k ≥ 4, f(k) ≤ 8 (đủ nhanh). Binary Search tìm giao điểm này trong O(log(maxPile)) bước.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time Complexity:</strong> O(n · log(maxPile)). Vòng Binary Search chạy log<sub>2</sub>(maxPile) ≈ 30 bước (với maxPile=10<sup>9</sup>). Mỗi bước, ta duyệt qua n phần tử để tính tổng giờ. Với n=10<sup>4</sup>, tổng = 30 × 10<sup>4</sup> = 3×10<sup>5</sup> phép tính — rất nhanh.</li>
+    <li><strong>Space Complexity:</strong> O(1) — chỉ dùng biến lo, hi, mid, totalHours. Không dùng cấu trúc dữ liệu phụ.</li>
+    <li><strong>Best case:</strong> O(n · log(maxPile)) — vẫn phải chạy đủ số bước Binary Search.</li>
+    <li><strong>Worst case:</strong> O(n · log(maxPile)) — không phụ thuộc dữ liệu input.</li>
+    <li><strong>Average case:</strong> O(n · log(maxPile)) — số bước xấp xỉ log<sub>2</sub>(maxPile).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force (Duyệt tuyến tính)</th><th>Optimized (Binary Search)</th></tr>
+    <tr><td>Time</td><td>O(maxPile · n) ≈ 10<sup>13</sup></td><td>O(n · log(maxPile)) ≈ 3×10<sup>5</sup></td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Ví dụ maxPile=10<sup>9</sup>, n=10<sup>4</sup></td><td>10<sup>13</sup> phép tính → TLE</td><td>3×10<sup>5</sup> phép tính → &lt;1ms</td></tr>
+    <tr><td>Tận dụng tính đơn điệu?</td><td>Không</td><td>Có — chia đôi không gian</td></tr>
+    <tr><td>Có thể áp dụng cho bài tương tự?</td><td>Không</td><td>Có — pattern "Binary Search trên đáp án"</td></tr>
+  </table>
+  <p>Từ O(maxPile · n) xuống O(n · log(maxPile)) — cải tiến theo cấp số nhân. Đây là sức mạnh của Binary Search: biến bài toán "không thể chạy" thành "chạy trong nháy mắt".</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — chứng minh rằng đáp án k* LUÔN nằm trong đoạn [lo, hi] hiện tại.</p>
+  <p><strong>Loop Invariant:</strong> Trước mỗi bước lặp, k* ∈ [lo, hi].</p>
+  <ul>
+    <li><strong>Khởi tạo (Initialization):</strong> Ban đầu lo=1, hi=maxPile.
+      <ul>
+        <li>k* ≥ 1 vì tốc độ ăn phải nguyên dương.</li>
+        <li>k* ≤ maxPile vì với k=maxPile, mỗi pile mất 1 giờ, tổng = n ≤ h (theo constraints h ≥ n). Vậy k=maxPile đủ nhanh, nên k* ≤ maxPile.</li>
+        <li>Do đó k* ∈ [1, maxPile]. ✓</li>
+      </ul>
+    </li>
+    <li><strong>Bảo toàn (Maintenance):</strong> Giả sử invariant đúng trước bước lặp hiện tại, tức k* ∈ [lo, hi]. Xét mid = (lo+hi)/2:
+      <ul>
+        <li><strong>Trường hợp 1:</strong> f(mid) ≤ h (mid đủ nhanh). Theo định nghĩa k* là giá trị <em>nhỏ nhất</em> thỏa f(k) ≤ h. Vì f giảm đơn điệu, nếu f(mid) ≤ h thì mọi k ≥ mid cũng thỏa. Nhưng k* là nhỏ nhất, nên k* ≤ mid. Vậy k* ∈ [lo, mid]. Ta set hi = mid → invariant giữ. ✓</li>
+        <li><strong>Trường hợp 2:</strong> f(mid) &gt; h (mid quá chậm). Vì f giảm đơn điệu, nếu f(mid) &gt; h thì mọi k ≤ mid cũng &gt; h. Vậy k* &gt; mid, tức k* ≥ mid+1. Vậy k* ∈ [mid+1, hi]. Ta set lo = mid+1 → invariant giữ. ✓</li>
+      </ul>
+    </li>
+    <li><strong>Kết thúc (Termination):</strong> Vòng lặp dừng khi lo == hi. Theo invariant, k* ∈ [lo, hi] = [lo, lo] = {lo}. Vậy k* = lo. Trả về lo là đúng. ✓</li>
+  </ul>
+  <p><strong>Kết luận:</strong> Thuật toán luôn trả về đúng giá trị k nhỏ nhất để Koko ăn hết chuối trong ≤ h giờ. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Viết <code>Math.ceil(p / k)</code> với p, k đều là int:</strong> Java thực hiện chia integer trước (cắt phần thập phân), ví dụ <code>Math.ceil(7 / 3)</code> = <code>Math.ceil(2)</code> = 2 thay vì 3. Nếu muốn dùng double thì phải ép kiểu đúng chỗ: <code>Math.ceil((double) p / k)</code>. Cách an toàn và nhanh hơn: <code>(p + k - 1) / k</code> — thuần integer, chính xác tuyệt đối với mọi p, k ≥ 1.</li>
+    <li><strong>Quên dùng <code>long</code> cho totalHours:</strong> tổng giờ có thể lên tới n × maxPile = 10<sup>4</sup> × 10<sup>9</sup> = 10<sup>13</sup>, vượt Integer.MAX_VALUE (2×10<sup>9</sup>). Phải dùng <code>long</code> để tránh overflow.</li>
+    <li><strong>Sai điều kiện vòng lặp:</strong> dùng <code>while (lo &lt;= hi)</code> thay vì <code>while (lo &lt; hi)</code>. Khi tìm giá trị nhỏ nhất thỏa điều kiện, ta cần <code>lo &lt; hi</code> và cập nhật <code>hi = mid</code> (không phải mid-1). Dùng <code>&lt;=</code> sẽ gây infinite loop hoặc sai đáp án.</li>
+    <li><strong>Cập nhật sai lo/hi:</strong> khi f(mid) ≤ h, dùng <code>hi = mid - 1</code> thay vì <code>hi = mid</code>. Vì mid có thể là đáp án (k* = mid), ta phải giữ mid vào khoảng tìm kiếm. Dùng <code>mid - 1</code> sẽ bỏ sót đáp án.</li>
+    <li><strong>Chọn sai cận trên hi:</strong> dùng <code>hi = sum(piles)</code> thay vì <code>hi = max(piles)</code>. Cận trên đúng là maxPile vì với k=maxPile, mỗi pile mất 1 giờ, tổng = n ≤ h. Dùng sum(piles) sẽ làm không gian tìm kiếm lớn hơn không cần thiết.</li>
+    <li><strong>Không xử lý edge case h = n:</strong> khi h = n, k phải ≥ maxPile. Binary Search vẫn đúng, nhưng cần hiểu tại sao: với k=maxPile, tổng = n = h, vừa đủ. Nếu k &lt; maxPile, pile lớn nhất mất ≥ 2 giờ, tổng &gt; n = h → không thỏa.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>piles=[3,6,7,11], h=8</td><td>4</td><td>đề bài cho</td></tr>
+    <tr><td>Normal</td><td>piles=[30,11,23,4,20], h=5</td><td>30</td><td>h = n → k = maxPile</td></tr>
+    <tr><td>Normal</td><td>piles=[30,11,23,4,20], h=6</td><td>23</td><td>h = n+1</td></tr>
+    <tr><td>Single pile</td><td>piles=[100], h=2</td><td>50</td><td>ceil(100/50) = 2</td></tr>
+    <tr><td>Single pile exact</td><td>piles=[100], h=10</td><td>10</td><td>100/10 = 10</td></tr>
+    <tr><td>All same</td><td>piles=[5,5,5,5], h=4</td><td>5</td><td>h = n → k = maxPile</td></tr>
+    <tr><td>Large h</td><td>piles=[1,2,3], h=100</td><td>1</td><td>k=1 đủ nhanh</td></tr>
+    <tr><td>Large pile</td><td>piles=[1000000000], h=1</td><td>1000000000</td><td>maxPile = 10<sup>9</sup></td></tr>
+    <tr><td>Two piles</td><td>piles=[10,20], h=3</td><td>10</td><td>ceil(10/10)+ceil(20/10)=1+2=3</td></tr>
+    <tr><td>Large input</td><td>10<sup>4</sup> piles, mỗi pile 10<sup>5</sup>, h=10<sup>4</sup></td><td>100000</td><td>kiểm tra hiệu suất</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal cases
+        check(s.minEatingSpeed(new int[]{3,6,7,11}, 8), 4, "normal1");
+        check(s.minEatingSpeed(new int[]{30,11,23,4,20}, 5), 30, "h=n");
+        check(s.minEatingSpeed(new int[]{30,11,23,4,20}, 6), 23, "h=n+1");
+
+        // Single pile
+        check(s.minEatingSpeed(new int[]{100}, 2), 50, "single-pile");
+        check(s.minEatingSpeed(new int[]{100}, 10), 10, "single-exact");
+
+        // All same
+        check(s.minEatingSpeed(new int[]{5,5,5,5}, 4), 5, "all-same");
+
+        // Large h
+        check(s.minEatingSpeed(new int[]{1,2,3}, 100), 1, "large-h");
+
+        // Large pile
+        check(s.minEatingSpeed(new int[]{1000000000}, 1), 1000000000, "large-pile");
+
+        // Two piles
+        check(s.minEatingSpeed(new int[]{10,20}, 3), 10, "two-piles");
+
+        // Large input
+        int[] large = new int[10000];
+        java.util.Arrays.fill(large, 100000);
+        check(s.minEatingSpeed(large, 10000), 100000, "large-input");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if đề yêu cầu tìm tốc độ ăn LỚN NHẤT sao cho tổng giờ đúng bằng h (thay vì ≤ h)?</strong> — Hint: với tốc độ k, tổng giờ f(k) là một giá trị cố định (không có cách "phân bổ" giờ nào khác để chọn) và f vẫn giảm đơn điệu. Hãy nghĩ: tập các k có f(k) = h có cấu trúc gì, tập đó có bị chặn trên không? (Gợi ý thêm: xét riêng case h = n.)</li>
+    <li><strong>What if mỗi pile có một "deadline" khác nhau (pile i phải ăn xong trước giờ d<sub>i</sub>)?</strong> — Hint: bài toán trở thành scheduling problem. Có thể dùng Binary Search trên đáp án kết hợp với greedy check, hoặc cần thuật toán phức tạp hơn.</li>
+    <li><strong>Can you tối ưu không gian tìm kiếm?</strong> — Hint: cận dưới không phải 1, mà là ceil(sum(piles) / h) — vì tổng số chuối là sum(piles), trong h giờ, tốc độ trung bình ít nhất phải bằng ceil(sum/h). Cận trên vẫn là maxPile. Thu hẹp không gian tìm kiếm giúp giảm số bước Binary Search.</li>
+    <li><strong>What if piles là stream (không biết trước độ dài)?</strong> — Hint: khó hơn vì không thể tính maxPile trước. Có thể dùng exponential search (thử k=1, 2, 4, 8, ... đến khi đủ nhanh) để tìm cận trên, rồi Binary Search trong khoảng đó.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết pattern "Binary Search trên đáp án"?</div>
+    <div class="fc-back">Đề yêu cầu tìm giá trị nhỏ nhất/lớn nhất thỏa điều kiện, điều kiện có tính đơn điệu (nếu k thỏa, mọi k' &gt; k cũng thỏa), không gian đáp án lớn nhưng kiểm tra một giá trị nhanh (O(n)).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức ceil(p/k) cho số nguyên dương trong Java?</div>
+    <div class="fc-back"><code>(p + k - 1) / k</code> — tránh viết <code>Math.ceil(p / k)</code> với int (chia integer trước rồi ceil vô nghĩa, ví dụ ceil(7/3)=2). Công thức này đúng cho mọi p, k ≥ 1, thuần integer.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao totalHours phải dùng <code>long</code>?</div>
+    <div class="fc-back">Tổng giờ có thể lên tới n × maxPile = 10<sup>4</sup> × 10<sup>9</sup> = 10<sup>13</sup>, vượt Integer.MAX_VALUE (2×10<sup>9</sup>). Dùng <code>long</code> để tránh overflow.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện vòng lặp Binary Search khi tìm giá trị nhỏ nhất thỏa?</div>
+    <div class="fc-back"><code>while (lo &lt; hi)</code> — KHÔNG phải <code>&lt;=</code>. Khi f(mid) ≤ h, set <code>hi = mid</code> (giữ mid vào khoảng tìm kiếm vì mid có thể là đáp án). Khi f(mid) &gt; h, set <code>lo = mid + 1</code>. Khi lo == hi, trả về lo.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cận trên của k trong bài Koko Eating Bananas?</div>
+    <div class="fc-back"><code>max(piles)</code> — vì với k=maxPile, mỗi pile mất 1 giờ, tổng = n ≤ h (theo constraints). Không dùng sum(piles) vì không cần thiết, làm không gian tìm kiếm lớn hơn.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với piles=[3,6,7,11], h=8, tổng giờ cần thiết với k=5 là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">6</button>
+    <button type="button" class="quiz-option" data-opt="B">8</button>
+    <button type="button" class="quiz-option" data-opt="C">10</button>
+    <button type="button" class="quiz-option" data-opt="D">12</button>
+    <div class="quiz-explain">ceil(3/5)+ceil(6/5)+ceil(7/5)+ceil(11/5) = 1+2+2+3 = 8. Đáp án B đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Tại sao dùng <code>while (lo &lt; hi)</code> thay vì <code>while (lo &lt;= hi)</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để code ngắn hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Để chạy nhanh hơn</button>
+    <button type="button" class="quiz-option" data-opt="C">Để tránh infinite loop khi cập nhật hi = mid</button>
+    <button type="button" class="quiz-option" data-opt="D">Để dễ hiểu hơn</button>
+    <div class="quiz-explain">Khi f(mid) ≤ h, ta set hi = mid (giữ mid vào khoảng tìm kiếm). Nếu dùng <code>&lt;=</code>, khi lo == hi, mid = lo = hi, nếu f(mid) ≤ h thì hi = mid = lo → không thay đổi → infinite loop. Dùng <code>&lt;</code> đảm bảo vòng lặp dừng khi lo == hi. Đáp án C đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với piles=[30,11,23,4,20], h=5, đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">30</button>
+    <button type="button" class="quiz-option" data-opt="B">23</button>
+    <button type="button" class="quiz-option" data-opt="C">20</button>
+    <button type="button" class="quiz-option" data-opt="D">11</button>
+    <div class="quiz-explain">h = n = 5, mỗi pile phải ăn xong trong 1 giờ. Vậy k phải ≥ maxPile = 30. Với k=30, tổng = 1+1+1+1+1 = 5 ≤ 5 ✓. Đáp án A đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time Complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(maxPile)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n · log(maxPile))</button>
+    <div class="quiz-explain">Binary Search chạy log(maxPile) bước, mỗi bước duyệt n phần tử để tính tổng giờ. Vậy O(n · log(maxPile)). Đáp án D đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">5. Công thức nào tính ceil(p/k) đúng cho số nguyên dương?</p>
+    <button type="button" class="quiz-option" data-opt="A"><code>(p / k) + 1</code></button>
+    <button type="button" class="quiz-option" data-opt="B"><code>(p + k - 1) / k</code></button>
+    <button type="button" class="quiz-option" data-opt="C"><code>p / k + (p % k != 0 ? 1 : 0)</code></button>
+    <button type="button" class="quiz-option" data-opt="D">Cả B và C đều đúng</button>
+    <div class="quiz-explain">B = (p + k - 1) / k và C = p / k + (p % k != 0 ? 1 : 0) đều cho đúng ceil(p/k) với số nguyên dương — nên đáp án D mới là chọn đúng. A sai (ví dụ p=6, k=3 → 6/3+1 = 3 thay vì 2). B được ưa chuộng nhất vì ngắn gọn, không cần nhánh điều kiện, và không phụ thuộc phép chia dấu phẩy.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

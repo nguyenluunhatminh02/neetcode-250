@@ -1,0 +1,405 @@
+<article class="lesson" id="lesson-052"
+  data-global-index="52"
+  data-topic-slug="stack"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="739"
+  data-pattern="Monotonic Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Stack (LIFO)"
+  data-skills="Monotonic Stack; Index tracking; Amortized analysis">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Monotonic Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/daily-temperatures/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">8. Daily Temperatures</h2>
+  <p class="lesson-summary">Với mỗi ngày, đếm bao nhiêu ngày nữa mới có ngày ấm hơn — dùng monotonic stack để trả lời tất cả truy vấn trong O(n).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Daily Temperatures</td></tr>
+    <tr><td>LeetCode</td><td>#739</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Monotonic Stack (giảm dần)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/daily-temperatures/">leetcode.com/problems/daily-temperatures</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Stack (LIFO)</td></tr>
+    <tr><td>Skills learned</td><td>Monotonic Stack; Index tracking; Amortized analysis</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> mảng <code>temperatures</code> gồm n nhiệt độ nguyên (1 ≤ n ≤ 10<sup>5</sup>, 30 ≤ temperatures[i] ≤ 100). <strong>Output:</strong> mảng <code>answer</code> độ dài n, trong đó <code>answer[i]</code> = số ngày phải đợi sau ngày i để gặp ngày có nhiệt độ cao hơn; nếu không có ngày nào ấm hơn phía sau thì <code>answer[i] = 0</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[73,74,75,71,69,72,76,73]</td><td>[1,1,4,2,1,1,0,0]</td></tr>
+      <tr><td>all equal</td><td>[30,30,30]</td><td>[0,0,0]</td></tr>
+      <tr><td>single</td><td>[55]</td><td>[0]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng nhiệt độ theo từng ngày (ngày 0, ngày 1, …), với mỗi ngày i hãy tìm <strong>ngày gần nhất phía sau</strong> có nhiệt độ <em>cao hơn</em> ngày i, rồi trả về khoảng cách ngày (số ngày phải chờ). Nếu phía sau không còn ngày nào ấm hơn thì trả về 0.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>temperatures</code> độ dài n ≥ 1, mọi giá trị trong [30, 100].</li>
+    <li><strong>Output:</strong> mảng <code>answer</code> cùng độ dài n, mỗi phần tử là khoảng cách ngày (≥ 0).</li>
+    <li><strong>Constraints:</strong> n ≤ 100 000 — lời giải O(n²) sẽ quá chậm (≈ 5×10<sup>9</sup> phép so sánh), cần O(n) hoặc O(n log n).</li>
+    <li><strong>Edge cases:</strong> n = 1 (luôn trả [0]); mảng giảm dần ([5,4,3,2,1] → toàn 0); mảng tăng dần ([1,2,3,4] → [1,1,1,0]); toàn bộ giá trị bằng nhau (không ngày nào "ấm hơn", nên toàn 0).</li>
+    <li><strong>Điều khiến bài khó:</strong> mỗi ngày i lại cần một truy vấn "ngày nào đầu tiên lớn hơn tôi" — làm độc lập từng truy vấn sẽ lặp lại công việc; phải trả lời hàng loạt truy vấn sao cho tổng chi phí chỉ O(n).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>[73,74,75,71,69,72,76,73]</code> → ngày 0 (73): ngày 1 có 74 &gt; 73, nên chờ 1 ngày → answer[0] = 1. Ngày 2 (75): ngày kế tiếp ấm hơn là ngày 6 (76) → answer[2] = 4. Ngày 6 (76): phía sau chỉ còn 73 &lt; 76 → answer[6] = 0.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với một ngày i, điều kiện nào thì answer[i] &gt; 0, và "ngày ấm hơn gần nhất" nghĩa là gì chính xác?</strong> — Phải là ngày j &gt; i với temperatures[j] &gt; temperatures[i] và không có ngày nào giữa i và j cũng ấm hơn i (nếu có thì ngày đó mới là "gần nhất").</li>
+    <li><strong>Nếu làm độc lập từng ngày (quét về sau tới khi gặp ngày ấm hơn), chi phí tổng cộng là bao nhiêu với mảng giảm dần?</strong> — Mỗi ngày quét tới tận cuối → O(n²) worst case; với n = 10<sup>5</sup> là khoảng 5×10<sup>9</sup> lần so sánh, quá chậm.</li>
+    <li><strong>Ngày nào trong mảng chắc chắn answer = 0, và ta biết điều đó ngay khi nào?</strong> — Ngày không còn ngày nào ấm hơn phía sau; nếu quét từ trái sang phải, ta chưa biết chắc cho tới khi chạm cuối mảng.</li>
+    <li><strong>Khi đọc temperatures[i], những ngày nào phía trước CHƯA có đáp án mà i có thể trả lời giúp?</strong> — Những ngày j &lt; i đang "chờ" một ngày ấm hơn và temperatures[i] &gt; temperatures[j]: i chính là ngày ấm hơn gần nhất của j (vì mọi ngày giữa j và i đều ≤ temperatures[j] nếu ta chỉ giữ đúng những ngày còn chờ).</li>
+    <li><strong>Cấu trúc nào giúp "nhớ" các ngày chưa có đáp án theo thứ tự nhiệt độ, và vì sao truy xuất LIFO lại phù hợp?</strong> — Ngày mới hơn (gần i hơn) nên được trả lời trước nếu cùng điều kiện; stack LIFO cho đúng thứ tự "ngày gần nhất trước".</li>
+    <li><strong>Ta có thể loại bỏ ngày nào khỏi stack ngay khi gặp temperatures[i], và việc đó có thể mất O(n) cho một phần tử không?</strong> — Loại mọi ngày có nhiệt độ <strong>nhỏ hơn</strong> temperatures[i] (chính i là ngày ấm hơn gần nhất của chúng — mỗi ngày chỉ bị loại đúng một lần); ngày bằng nhiệt độ thì KHÔNG bị loại vì "ấm hơn" là so sánh chặt. Một lần i có thể loại nhiều ngày (O(n) cho riêng i) nhưng tổng push/pop mỗi phần tử ≤ 1 → amortized O(1).</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài hỏi "phần tử kế tiếp lớn hơn bên phải" / "khoảng cách tới phần tử lớn hơn gần nhất" → <strong>Monotonic Stack</strong>. Một dấu hiệu khác: kết quả của ngày j phụ thuộc vào "ngày nào chưa có đáp án còn lại" — tức là cần duy trì một tập hợp các ứng viên đang chờ, với thao tác "loại bỏ các ứng viên nhỏ hơn giá trị hiện tại".</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> Stack (Deque) lưu <em>index</em> của các ngày chưa có đáp án; mảng <code>answer</code> để ghi kết quả khi ngày đang chờ được "giải phóng". Lưu index chứ không lưu nhiệt độ — vì output cần khoảng cách <code>i - j</code>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy quét mảng từ trái sang phải và tự hỏi: tại thời điểm đọc ngày i, những ngày nào "vẫn còn đang chờ" tìm ngày ấm hơn? Làm sao để không phải quét lại phía sau cho từng ngày?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giữ các ngày chưa có đáp án trong một stack theo thứ tự ngày (ngày mới nhất ở top). Khi gặp temperatures[i]: nếu nhiệt độ của top <strong>nhỏ hơn</strong> temperatures[i] (so sánh chặt &lt;, ngày bằng KHÔNG được pop), thì i chính là ngày ấm hơn gần nhất của top — pop và ghi answer[top] = i - top. Lặp lại cho tới khi nhiệt độ top ≥ temperatures[i] hoặc stack rỗng, rồi push i vào.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Stack phải luôn giảm dần nhiệt độ từ dưới lên (monotonic decreasing, so sánh không chặt): mọi phần tử trong stack đều chưa có đáp án và không mát hơn phần tử phía trên chúng (bằng nhau thì vẫn giữ — vì "ấm hơn" là so sánh chặt). Phần tử nào còn lại sau cùng khi kết thúc quét chắc chắn answer = 0. Phân tích amortized: mỗi index được push đúng 1 lần và pop tối đa 1 lần → tổng O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với mỗi ngày i, quét tiếp về phía phải cho tới khi gặp ngày j đầu tiên có temperatures[j] &gt; temperatures[i]; answer[i] = j - i. Nếu hết mảng mà chưa gặp thì answer[i] = 0. Đây là cách dịch trực tiếp từ định nghĩa "ngày ấm hơn gần nhất" — không cần ý tưởng gì thêm.</p>
+  <p><strong>Các bước:</strong> (1) tạo answer[n] toàn 0; (2) với mỗi i từ 0 đến n-1: quét j từ i+1 tới n-1; (3) nếu temperatures[j] &gt; temperatures[i] thì answer[i] = j - i và dừng quét; (4) trả về answer.</p>
+  <pre class="pseudo"><code>BRUTE(temperatures):
+  n = temperatures.length
+  answer = new int[n]  // mặc định 0
+  for i = 0 .. n-1:
+    for j = i+1 .. n-1:
+      if temperatures[j] &gt; temperatures[i]:
+        answer[i] = j - i
+        break            // gặp ngày ấm hơn đầu tiên thì dừng
+  return answer</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteDailyTemperatures {
+    // Brute force: với mỗi ngày i, quét về phải tới ngày ấm hơn đầu tiên
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] answer = new int[n]; // mặc định 0 — không có ngày ấm hơn thì giữ 0
+        for (int i = 0; i &lt; n; i++) {
+            // Quét từ i+1 trở đi, dừng ngay khi gặp ngày ấm hơn
+            for (int j = i + 1; j &lt; n; j++) {
+                if (temperatures[j] &gt; temperatures[i]) {
+                    answer[i] = j - i; // số ngày phải chờ
+                    break;
+                }
+            }
+        }
+        return answer;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> temps = [73, 74, 75, 71]:</p>
+  <ul>
+    <li>i = 0 (73): j = 1 → 74 &gt; 73 ✓ → answer[0] = 1 - 0 = 1.</li>
+    <li>i = 1 (74): j = 2 → 75 &gt; 74 ✓ → answer[1] = 1.</li>
+    <li>i = 2 (75): j = 3 → 71 ≤ 75; hết mảng → answer[2] = 0 (giữ mặc định).</li>
+    <li>i = 3 (71): không có j → answer[3] = 0. Kết quả: [1, 1, 0, 0].</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — với mảng giảm dần (vd [5,4,3,2,1]), mỗi ngày i quét hết phần còn lại: tổng ~(n-1)+(n-2)+…+1 = n(n-1)/2 phép so sánh. Best case O(n) khi mảng tăng dần (mỗi i gặp ngay j = i+1). <strong>Space Complexity:</strong> O(n) cho mảng answer (output bắt buộc); auxiliary thêm O(1).</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ viết, dễ hiểu đúng định nghĩa, không cần chứng minh phức tạp. <strong>Nhược điểm:</strong> worst case O(n²) — với n = 100 000 khoảng 5×10<sup>9</sup> phép so sánh, vượt quá giới hạn thời gian của LeetCode; quan trọng hơn là mỗi cặp (i, j) có thể bị so sánh nhiều lần ở các câu hỏi khác nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp trong của brute force quét về phải cho từng i — đặc biệt tệ với mảng giảm dần, vì ngày nào cũng phải đi tới tận cuối mảng mà cuối cùng vẫn trả 0. Cái lặp lại là: hàng loạt ngày liên tiếp đều "hỏi cùng một câu" và cùng nhận câu trả lời "không có" hoặc cùng một ngày ấm hơn.</p>
+  <p><strong>Phép tính lặp lại:</strong> brute để mỗi ngày tự quét lại một đoạn phía sau — với mảng giảm dần, ngày 0 quét n-1 phần tử, ngày 1 quét n-2 phần tử, …, mọi cặp (i, j) với j &gt; i đều bị so sánh dù kết quả cuối cùng toàn 0; đó là công việc lặp lại vô ích. Chú ý: khi ngày i xuất hiện, nó có thể trả lời ngay cho MỘT TẬP ngày đang chờ phía trước — cụ thể mọi ngày j đang chờ có temperatures[j] &lt; temperatures[i] (i chính là ngày ấm hơn gần nhất của j, vì j đang chờ nghĩa là chưa ngày nào sau j ấm hơn j). Quan trọng: mỗi ngày chỉ cần được trả lời đúng MỘT lần — sau khi có answer, j không bao giờ cần xét lại. Vậy bài toán quy về: duy trì tập ngày chưa có đáp án, và mỗi ngày mới "trả lời hàng loạt" cho những ngày mát hơn nó trong tập đó.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì quét lại về phải, lưu <em>index</em> của các ngày chưa có đáp án vào một stack (LIFO: ngày mới nhất lên trên). Khi đọc ngày i:</p>
+  <ol>
+    <li>Trong khi stack không rỗng và temperatures[top] &lt; temperatures[i]: ngày i chính là ngày ấm hơn gần nhất của top → pop, ghi answer[top] = i - top.</li>
+    <li>Sau khi thoái hết các ngày mát hơn i: push i vào stack (i chưa có đáp án, và các phần tử còn lại đều không mát hơn i — tức nhiệt độ ≥ temperatures[i] → stack giữ tính giảm dần; nếu bằng nhau thì vẫn giữ, vì "ấm hơn" là so sánh chặt).</li>
+    <li>Kết thúc quét: mọi ngày còn trong stack không có ngày nào ấm hơn phía sau → answer = 0 (đã là mặc định).</li>
+  </ol>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong> (1) Brute lặp lại việc quét phải cho từng i → (2) nhận ra nhiều ngày liên tiếp "hỏi thừa": ngày i có thể trả lời ngay cho những ngày đang chờ phía trước mà temperatures[i] &gt; temperatures[those] → (3) vậy cần một "khu chờ" các ngày chưa có đáp án, với thao tác "trả lời cho mọi ngày trong khu chờ mát hơn i" → (4) khu chờ nên là stack để thao tác pop từ ngày mới nhất (đúng thứ tự "gần nhất"), và mỗi ngày chỉ bị pop đúng 1 lần → (5) chọn index thay vì nhiệt độ để tính khoảng cách i - top → (6) push/pop mỗi phần tử ≤ 1 lần ⇒ tổng O(n). Không có bước nhảy cóc: mỗi bước đều giải quyết một hình thức lặp đã thấy ở brute.</p>
+  <p><strong>Invariant của stack:</strong> tại mọi thời điểm sau khi xử lý xong ngày i, stack (từ dưới lên) chứa đúng tập các ngày chưa có đáp án, theo thứ tự ngày tăng dần (dưới = cũ hơn), và nhiệt độ của chúng <strong>không tăng từ dưới lên</strong> (giảm dần, so sánh không chặt) — tức temperatures[stack[0]] ≥ temperatures[stack[1]] ≥ … ≥ temperatures[top]; các ngày bằng nhiệt độ được phép đứng cạnh nhau vì "ấm hơn" là so sánh chặt. Tính chất này đảm bảo: mọi ngày trong stack đều chưa tìm được người trả lời, và ta chỉ cần so sánh với top để quyết định pop.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Monotonic stack lưu index của các ngày chưa có đáp án; khi gặp ngày ấm hơn, nó trả lời (pop) cho mọi ngày mát hơn đang chờ ở top.</p>
+  <p><strong>Key Observation:</strong> answer[j] chỉ bị quyết định bởi ngày ấm hơn <em>đầu tiên</em> sau j — nên mỗi ngày chỉ cần được pop đúng một lần. Tập ngày "đang chờ" có thể bị cắt gọn nhờ tính giảm dần: nếu temperatures[i] ≤ temperatures[top] thì i không trả lời được cho top; mà vì stack giảm dần, mọi ngày dưới top còn không mát hơn top, càng không thể bị i trả lời → i chỉ cần xếp lên trên top và các bước sau chỉ cần so sánh với top. Ngược lại nếu temperatures[i] &gt; temperatures[top] thì i trả lời cho top ngay và tiếp tục. Kết quả: stack luôn giảm dần nhiệt độ (bằng nhau được giữ), mỗi phần tử push/pop tối đa 1 lần.</p>
+  <pre class="pseudo"><code>OPTIMIZED(temperatures):
+  n = temperatures.length
+  answer = new int[n]           // mặc định 0
+  stack = empty stack of index   // các ngày chưa có đáp án
+  for i = 0 .. n-1:
+    while stack not empty AND temperatures[stack.peek] &lt; temperatures[i]:
+      j = stack.pop()
+      answer[j] = i - j          // i là ngày ấm hơn gần nhất của j
+    stack.push(i)                // i chưa có đáp án, chờ ngày ấm hơn
+  return answer                  // ngày còn lại trong stack giữ 0</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] answer = new int[n]; // mặc định 0: không có ngày ấm hơn thì chờ mãi
+        // stack lưu INDEX của ngày chưa có đáp án; nhiệt độ giảm dần từ dưới lên
+        Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            // Ngày i ấm hơn top: i chính là ngày ấm hơn gần nhất của top
+            while (!stack.isEmpty() &amp;&amp; temperatures[stack.peek()] &lt; temperatures[i]) {
+                int j = stack.pop();
+                answer[j] = i - j; // khoảng cách ngày
+            }
+            // Các ngày còn lại trong stack đều không mát hơn i → giữ i (giảm dần)
+            stack.push(i);
+        }
+        // Ngày còn sót trong stack: không có ai ấm hơn phía sau → answer đã là 0
+        return answer;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> temps = [73, 74, 75, 71, 69, 72, 76, 73]:</p>
+  <ul>
+    <li>i=0 (73): stack [] → push 0. stack=[0]. answer=[0,0,0,0,0,0,0,0]</li>
+    <li>i=1 (74): top=0, 73&lt;74 → pop 0, answer[0]=1-0=1; push 1. stack=[1].</li>
+    <li>i=2 (75): top=1, 74&lt;75 → pop 1, answer[1]=1; push 2. stack=[2].</li>
+    <li>i=3 (71): 75≯71 → push 3. stack=[2,3].</li>
+    <li>i=4 (69): 71≯69 → push 4. stack=[2,3,4].</li>
+    <li>i=5 (72): top=4 (69&lt;72) → pop 4, answer[4]=5-4=1; top=3 (71&lt;72) → pop 3, answer[3]=5-3=2; top=2 (75≯72) dừng; push 5. stack=[2,5].</li>
+    <li>i=6 (76): top=5 (72&lt;76) → pop 5, answer[5]=1; top=2 (75&lt;76) → pop 2, answer[2]=6-2=4; push 6. stack=[6].</li>
+    <li>i=7 (73): 76≯73 → push 7. stack=[6,7]. Hết vòng: answer[6]=answer[7]=0.</li>
+    <li>Kết quả: [1,1,4,2,1,1,0,0] ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> n = 1 → loop chạy 1 lần, answer = [0]; mảng giảm dần ([5,4,3]) → không bao giờ pop, stack chứa hết, answer toàn 0; mảng tăng dần ([1,2,3]) → mỗi i pop đúng 1 phần tử, answer = [1,1,0]; toàn giá trị bằng nhau (30,30,30) → điều kiện &lt; không thỏa, không pop, answer toàn 0; temperatures[i] = 100 (max) → vẫn chỉ pop các ngày mát hơn, không có overflow vì i - j ≤ n-1 &lt; 10<sup>5</sup>.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa trạng thái stack qua từng bước với input [73, 74, 75, 71, 69, 72, 76, 73] (chỉ hiển thị các bước có pop/push đáng chú ý):</p>
+  <div class="viz" data-viz="array" data-values="73,74,75,71,69,72,76,73" data-cursors="i:0" data-highlight="0" data-caption="Bước 1: push index 0 (73) — chưa có ngày ấm hơn"></div>
+  <div class="viz" data-viz="array" data-values="73,74,75,71,69,72,76,73" data-cursors="i:1" data-highlight="0,1" data-caption="i=1 (74) &gt; 73: pop 0, answer[0]=1; push 1. Stack=[1]"></div>
+  <div class="viz" data-viz="array" data-values="73,74,75,71,69,72,76,73" data-cursors="i:5" data-highlight="3,4,5" data-caption="i=5 (72): pop 4 (69)→answer[4]=1, pop 3 (71)→answer[3]=2, giữ 2 (75); push 5. Stack=[2,5]"></div>
+  <div class="viz" data-viz="array" data-values="73,74,75,71,69,72,76,73" data-cursors="i:6" data-highlight="2,5,6" data-caption="i=6 (76): pop 5→answer[5]=1, pop 2→answer[2]=4; push 6. Stack=[6]"></div>
+  <div class="viz" data-viz="array" data-values="1,1,4,2,1,1,0,0" data-highlight="0,1,2,3,4,5,6,7" data-caption="Kết quả: các ô 0 là ngày còn lại trong stack khi kết thúc"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước i (nhiệt độ)</th><th>Thao tác</th><th>Stack sau bước (index, từ dưới lên)</th><th>answer cập nhật</th></tr>
+    <tr><td>0 (73)</td><td>push 0</td><td>[0]</td><td>—</td></tr>
+    <tr><td>1 (74)</td><td>pop 0, push 1</td><td>[1]</td><td>answer[0]=1</td></tr>
+    <tr><td>2 (75)</td><td>pop 1, push 2</td><td>[2]</td><td>answer[1]=1</td></tr>
+    <tr><td>3 (71)</td><td>push 3</td><td>[2,3]</td><td>—</td></tr>
+    <tr><td>4 (69)</td><td>push 4</td><td>[2,3,4]</td><td>—</td></tr>
+    <tr><td>5 (72)</td><td>pop 4, pop 3, push 5</td><td>[2,5]</td><td>answer[4]=1, answer[3]=2</td></tr>
+    <tr><td>6 (76)</td><td>pop 5, pop 2, push 6</td><td>[6]</td><td>answer[5]=1, answer[2]=4</td></tr>
+    <tr><td>7 (73)</td><td>push 7</td><td>[6,7]</td><td>— (còn lại = 0)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — vòng lặp ngoài chạy n lần; tổng số lần vào <code>while</code> (pop) trên toàn bộ thuật toán ≤ n vì mỗi index chỉ được push đúng 1 lần và mỗi pop xóa vĩnh viễn một phần tử khỏi stack. Mỗi thao tác push/pop/so sánh là O(1) ⇒ tổng O(n) (phân tích amortized).</li>
+    <li><strong>Time (brute):</strong> O(n²) worst case — mảng giảm dần khiến mỗi i quét hết phần còn lại; lý do: không có early-exit hữu ích, mọi cặp (i,j) với j &gt; i đều có thể bị so sánh.</li>
+    <li><strong>Space (optimized):</strong> O(n) auxiliary cho stack — worst case mảng giảm dần, không ngày nào bị pop, stack chứa n index. Không tính mảng answer (output bắt buộc, mọi lời giải đều có).</li>
+    <li><strong>Space (brute):</strong> O(n) cho answer; auxiliary O(1).</li>
+    <li><strong>Best/Average/Worst:</strong> optimized luôn Θ(n) (best = worst = average, vì mỗi phần tử push/pop ≤ 1 lần bất kể dữ liệu); brute best O(n) (tăng dần), worst O(n²) (giảm dần).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét phải từng ngày)</th><th>Optimized (Monotonic Stack)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst, O(n) best</td><td>Θ(n) mọi trường hợp</td></tr>
+    <tr><td>Space</td><td>O(n) output, O(1) auxiliary</td><td>O(n) output + O(n) stack</td></tr>
+    <tr><td>Công việc lặp lại</td><td>quét lại phía sau cho mỗi i</td><td>mỗi ngày chỉ push/pop ≤ 1 lần</td></tr>
+    <tr><td>Với n = 10<sup>5</sup>, mảng giảm dần</td><td>~5×10<sup>9</sup> so sánh → TLE</td><td>~2×10<sup>5</sup> thao tác → AC</td></tr>
+  </table>
+  <p>Tại sao O(n) là tối ưu ở đây? Phải đọc n nhiệt độ → ít nhất Ω(n). Bài này đạt đúng hạ tầng đó — trade O(n) auxiliary cho việc loại bỏ hoàn toàn O(n²) lặp.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> (chuẩn bị cho chứng minh đúng của monotonic stack — không phải greedy/optimal substructure vì thuật toán không chọn "lựa chọn tốt nhất" theo từng bước độc lập, mà duy trì tập ứng viên chờ).</p>
+  <p><strong>Invariant:</strong> sau khi xử lý xong ngày i (vào cuối vòng lặp với chỉ số i), stack (từ dưới lên) chứa đúng tập hợp các ngày j ≤ i <em>chưa có đáp án</em>, sắp theo thứ tự ngày tăng dần, và nhiệt độ của chúng <strong>giảm dần từ dưới lên</strong> (so sánh không chặt — ngày bằng nhiệt độ được giữ cạnh nhau). Với mọi ngày j đã bị pop khỏi stack, answer[j] đã được ghi đúng bằng khoảng cách tới ngày ấm hơn gần nhất nằm trong [0, i].</p>
+  <ul>
+    <li><strong>Khởi tạo (trước i = 0):</strong> stack rỗng — tập ngày chưa có đáp án rỗng, tính chất giảm dần vô nghiệm. Đúng.</li>
+    <li><strong>Bảo toàn:</strong> Giả sử invariant đúng trước khi xử lý ngày i.
+      <ul>
+        <li>Trong <code>while</code>: mỗi lần pop j — điều kiện temperatures[j] &lt; temperatures[i] nghĩa là i ấm hơn j. Cần chứng minh i là ngày ấm hơn <em>gần nhất</em> của j: khi j vẫn còn nằm trong stack ở thời điểm i, nghĩa là chưa ngày nào k với j &lt; k &lt; i có temperatures[k] &gt; temperatures[j] — vì nếu có ngày như vậy, khi duyệt ngày k đó, các phần tử phía trên j (nhiệt độ ≤ temperatures[j] &lt; temperatures[k]) sẽ bị pop trước, rồi đến lượt j bị pop. Vậy i chính là ngày ấm hơn đầu tiên sau j → answer[j] = i - j đúng. Sau khi pop j, tính chất giảm dần của phần còn lại vẫn giữ (bỏ một phần tử không làm thay đổi thứ tự).</li>
+        <li>Push i: i chưa có ai trả lời (vì while đã thoái hết mọi ngày mát hơn i; các ngày còn lại đều không mát hơn i) → i thuộc tập chờ; nhiệt độ i ≤ mọi nhiệt độ dưới → giảm dần được bảo toàn. Tập chờ giờ chứa đúng các ngày chưa đáp án ≤ i.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau vòng lặp, mọi ngày bị pop đã có answer đúng; ngày còn lại trong stack (theo invariant) chưa có đáp án, và không còn ngày nào sau chúng để xét → answer = 0 (giá trị mặc định) đúng. □</li>
+  </ul>
+  <p><strong>Chứng minh nhanh về độ phức tạp O(n):</strong> mỗi index được push đúng 1 lần; mỗi phần tử bị pop đúng tối đa 1 lần (ra khỏi stack vĩnh viễn). Tổng push + pop ≤ 2n ⇒ tổng thời gian while-loop ≤ O(n).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>So sánh sai chiều / dùng ≤ thay vì &lt;:</strong> viết <code>temperatures[peek] &lt;= temperatures[i]</code> (hoặc <code>temperatures[i] &gt;= temperatures[peek]</code>) sẽ pop cả ngày CÓ NHIỆT ĐỘ BẰNG i — nhưng ngày bằng thì KHÔNG phải "ấm hơn", answer của ngày đó vẫn phải chờ ngày thực sự nóng hơn (vd [30,30] phải ra [0,0]). Phải là <code>&lt;</code> chặt.</li>
+    <li><strong>Lưu nhiệt độ thay vì index vào stack:</strong> stack chứa giá trị nhiệt độ thì không tính được <code>i - j</code> (khoảng cách ngày) — output cần vị trí, không cần giá trị. Đặc biệt lỗi nặng khi có nhiệt độ trùng lặp (không phân biệt được ngày nào).</li>
+    <li><strong>Quên ghi answer ngay lúc pop, hoặc ghi sai công thức:</strong> <code>answer[j] = i - j</code> (ngày sau trừ ngày trước), nhầm thành <code>j - i</code> sẽ ra số âm; hoặc ghi <code>answer[i] = ...</code> thay vì <code>answer[j] = ...</code> (chỉ số sai — i là ngày đang xét, j mới là ngày cần đáp án).</li>
+    <li><strong>Không xử lý phần tử còn lại trong stack:</strong> nghĩ rằng "phải pop hết stack" — thực ra ngày còn sót chính là ngày không có ai ấm hơn, và answer của chúng đã đúng bằng 0 (giá trị khởi tạo). Đừng ghi đè bằng gì khác.</li>
+    <li><strong>Off-by-one khi quét / push sai thứ tự:</strong> push i vào stack <em>trước</em> khi while — vòng while sẽ so sánh i với chính nó (temperatures[i] &lt; temperatures[i] luôn sai) nên không ngày nào bị pop → sai toàn bộ đáp án; hoặc nếu điều kiện viết sai thành ≤ thì i tự pop chính mình ngay. Thứ tự đúng: while (pop) trước, rồi push(i). Ngoài ra, vòng lặp <code>i &lt;= n</code> sẽ tràn index.</li>
+    <li><strong>Dùng brute O(n²) rồi nộp:</strong> n ≤ 10<sup>5</sup> — mảng giảm dần sẽ TLE. Đây là lỗi "đúng thuật ngữ nhưng sai độ phức tạp": luôn kiểm tra constraints trước khi chọn lời giải.</li>
+    <li><strong>Stack của Java: nhầm peek/peekLast:</strong> với <code>ArrayDeque</code> dùng làm stack bằng <code>push/pop</code> (đầu deque = top) thì <code>peek()</code> đúng; nếu dùng <code>addLast/removeLast</code> thì top ở cuối — trộn hai kiểu sẽ so sai phần tử.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[73,74,75,71,69,72,76,73]</td><td>[1,1,4,2,1,1,0,0]</td><td>test case mẫu LeetCode</td></tr>
+    <tr><td>Single element</td><td>[55]</td><td>[0]</td><td>n = 1, không có ngày sau</td></tr>
+    <tr><td>All equal (duplicates)</td><td>[30,30,30]</td><td>[0,0,0]</td><td>không ngày nào "ấm hơn"</td></tr>
+    <tr><td>Increasing</td><td>[30,31,32,33]</td><td>[1,1,1,0]</td><td>mỗi ngày chờ đúng 1 ngày</td></tr>
+    <tr><td>Decreasing (worst brute)</td><td>[100,99,98,97]</td><td>[0,0,0,0]</td><td>stack không pop lần nào</td></tr>
+    <tr><td>Valley shape</td><td>[40,30,50]</td><td>[2,1,0]</td><td>đáy chờ ngày nóng hơn phía xa</td></tr>
+    <tr><td>Boundary temps</td><td>[30,100,30]</td><td>[1,0,0]</td><td>min=30, max=100 theo constraints</td></tr>
+    <tr><td>Large input</td><td>100 000 phần tử giảm dần</td><td>100 000 phần tử 0</td><td>kiểm tra không TLE, không stack overflow (dùng ArrayDeque, không đệ quy)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.dailyTemperatures(new int[]{73,74,75,71,69,72,76,73}),
+              new int[]{1,1,4,2,1,1,0,0}, "normal");
+        check(s.dailyTemperatures(new int[]{55}), new int[]{0}, "single");
+        check(s.dailyTemperatures(new int[]{30,30,30}), new int[]{0,0,0}, "equal");
+        check(s.dailyTemperatures(new int[]{30,31,32,33}), new int[]{1,1,1,0}, "increasing");
+        check(s.dailyTemperatures(new int[]{100,99,98,97}), new int[]{0,0,0,0}, "decreasing");
+        check(s.dailyTemperatures(new int[]{40,30,50}), new int[]{2,1,0}, "valley");
+        check(s.dailyTemperatures(new int[]{30,100,30}), new int[]{1,0,0}, "min-max");
+        // Large: 100k giảm dần — O(n) phải chạy nhanh, O(n²) sẽ TLE
+        int n = 100000;
+        int[] big = new int[n];
+        for (int i = 0; i &lt; n; i++) big[i] = n - i; // giảm dần 100000..1
+        int[] gotBig = s.dailyTemperatures(big);
+        for (int v : gotBig) {
+            if (v != 0) throw new AssertionError("large decreasing must be all 0");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài hỏi "ngày ấm hơn xa nhất" (farther warmer) thay vì gần nhất?</strong> — Hướng suy luận: lần này không thể pop ngay khi gặp người trả lời; hãy nghĩ stack nào nên giữ (đơn điệu tăng?) và khi nào thì một ngày mới "đè" được ứng viên cũ — invariant sẽ đổi thành gì?</li>
+    <li><strong>Nếu nhiệt độ có thể âm và mảng dài 10<sup>6</sup>, memory rất chặt?</strong> — Hint: stack lưu index (int) chứ không object; cân nhắc ring buffer / mảng cố định thay vì <code>Deque&lt;Integer&gt;</code> để tránh boxing — còn độ phức tạp thay đổi không?</li>
+    <li><strong>Trả lời Q truy vấn offline: "ngày nào trong đoạn [l,r] có nhiệt độ cao nhất?"</strong> — Hướng: nối tiếp pattern "next greater" với Sparse Table / Segment Tree — tại sao monotonic stack không còn phù hợp khi truy vấn là đoạn tùy ý?</li>
+    <li><strong>Ứng dụng thực tế: nhiệt độ thời tiết, giá cổ phiếu ("bao nhiêu ngày nữa giá tăng?")</strong> — cùng dạng "next greater element". Nếu giá trị đến theo stream (không biết trước n), bạn thay đổi thuật toán thế nào — còn giữ được O(n) amortized không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "Monotonic Stack" trong đề toán?</div>
+    <div class="fc-back">Hỏi "phần tử lớn hơn nhỏ hơn / gần nhất bên trái hoặc bên phải" với ràng buộc O(n) trên mảng 10<sup>5</sup>; cần trả lời hàng loạt truy vấn "next greater/smaller" — quét một lượt + stack giữ ứng viên chờ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Stack trong Daily Temperatures lưu cái gì, theo thứ tự nào?</div>
+    <div class="fc-back">Lưu INDEX của ngày CHƯA có answer; từ dưới lên nhiệt độ GIẢM DẪN (ngày cũ hơn nằm dưới, ngày mới hơn ở top) — mỗi phần tử push/pop tối đa 1 lần.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện while để pop trong lời giải O(n)?</div>
+    <div class="fc-back"><code>!stack.isEmpty() &amp;&amp; temperatures[peek] &lt; temperatures[i]</code> — strict &lt; (bằng nhau KHÔNG phải "ấm hơn"); ghi answer[j] = i - j rồi push i.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao thuật toán optimized là O(n) chứ không phải O(n²)?</div>
+    <div class="fc-back">Amortized analysis: mỗi index push đúng 1 lần và pop tối đa 1 lần → tổng ≤ 2n thao tác stack trên toàn bộ n phần tử, bất kể dữ liệu input thế nào.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ngày nào cuối cùng vẫn nằm trong stack thì answer của nó bằng bao nhiêu, vì sao?</div>
+    <div class="fc-back">Bằng 0 (giá trị khởi tạo) — invariant đảm bảo chúng là ngày chưa tìm thấy ngày nào ấm hơn, và sau khi hết mảng thì không còn ứng viên nào → không bao giờ pop, không ghi đè.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với temps = [30, 40, 20, 50], kết quả answer là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1, 0, 1, 0]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1, 2, 1, 0]</button>
+    <button type="button" class="quiz-option" data-opt="C">[1, 0, 2, 0]</button>
+    <button type="button" class="quiz-option" data-opt="D">[2, 2, 1, 0]</button>
+    <div class="quiz-explain">Đáp án B: ngày 0 (30) ấm hơn đầu tiên là ngày 1 (40) → 1; ngày 1 (40) phải chờ tới ngày 3 (50) → 2; ngày 2 (20) gặp ngay ngày 3 (50) → 1; ngày 3 không có ai ấm hơn → 0. A sai ở answer[1] = 0 (phải 2); C sai ở answer[1] = 0 (phải 2) và answer[2] = 2 (phải 1); D sai ở answer[0] = 2 (phải 1).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong khi-while của monotonic stack, tại sao điều kiện phải là &lt; chặt thay vì &lt;= ?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tránh index âm trong answer</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì ArrayDeque không cho so sánh bằng</button>
+    <button type="button" class="quiz-option" data-opt="C">Nhiệt độ bằng nhau không phải "ấm hơn" — ngày đó vẫn phải chờ người thực sự nóng hơn</button>
+    <button type="button" class="quiz-option" data-opt="D">Để stack luôn lưu đúng n phần tử</button>
+    <div class="quiz-explain">C đúng: đề bài yêu cầu ngày có nhiệt độ CAO HƠN (strict). Nếu pop với &lt;=, ngày bằng nhau bị ghi answer sai (coi như đã tìm được ngày ấm hơn trong khi chưa). A, B, D không liên quan tới ngữ nghĩa đề bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Độ phức tạp Time/Space auxiliary của lời giải Monotonic Stack là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n²) time, O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) time, O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) time, O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) time, O(n) space auxiliary</button>
+    <div class="quiz-explain">D đúng: mỗi phần tử push/pop ≤ 1 lần → O(n) amortized; stack worst case giữ n index (mảng giảm dần) → O(n) auxiliary (chưa tính mảng answer output). C sai vì auxiliary không phải O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Với input giảm dần [5,4,3,2,1], thuật toán optimized làm gì với stack?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không pop lần nào; push hết 5 index, answer toàn 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Pop 4 lần, answer toàn 1</button>
+    <button type="button" class="quiz-option" data-opt="C">Pop 5 lần rồi stack rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">Bị lỗi ArrayIndexOutOfBounds</button>
+    <div class="quiz-explain">A đúng: không ngày nào sau có nhiệt độ lớn hơn → điều kiện while không bao giờ thỏa → không pop; mọi answer giữ mặc định 0. Đây cũng là worst case Space của stack và worst case của brute force.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Vì sao khi gặp temperatures[i], ta chỉ cần so sánh với TOP của stack chứ không duyệt cả stack?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì stack đã sắp xếp theo ngày</button>
+    <button type="button" class="quiz-option" data-opt="B">Invariant: stack giảm dần nhiệt độ — nếu top đã ≥ i thì mọi phần tử dưới cũng ≥ i, không ai bị i trả lời; nếu top &lt; i thì top chính là ứng viên cần pop trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì duyệt stack sẽ làm mất dữ liệu</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ArrayDeque chỉ hỗ trợ peek</button>
+    <div class="quiz-explain">B đúng — đó chính là lý do thuật toán O(n): monotonic invariant cho phép early-stop khi so với top. A mô tả đúng thứ tự ngày nhưng chưa giải thích việc dừng so sánh; C, D sai.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,445 @@
+<article class="lesson" id="lesson-192"
+  data-global-index="192"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="2"
+  data-difficulty="Medium"
+  data-leetcode="63"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array 2D; Loop lồng nhau; Bài 191 Unique Paths"
+  data-skills="2-D DP table; Grid traversal; Obstacle handling; Space compression">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/unique-paths-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">63. Unique Paths II</h2>
+  <p class="lesson-summary">Đếm số đường đi từ góc trên-trái sang góc dưới-phải trên lưới có chướng ngại vật — mở rộng công thức của Unique Paths bằng cách "chặn" các ô có obstacle.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Unique Paths II</td></tr>
+    <tr><td>LeetCode</td><td>#63</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (grid / 2-D table)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/unique-paths-ii/">leetcode.com/problems/unique-paths-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2D; Loop lồng nhau; Bài 191 Unique Paths</td></tr>
+    <tr><td>Skills learned</td><td>2-D DP table; Grid traversal; Obstacle handling; Space compression</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> mảng 2D <code>int[][] obstacleGrid</code> kích thước m × n, mỗi ô là 0 (đi được) hoặc 1 (chướng ngại vật — không đi qua). <strong>Output:</strong> <code>int</code> — số đường đi duy nhất từ (0,0) sang (m−1,n−1), chỉ được di chuyển phải hoặc xuống dưới.</p>
+    <p><strong>Constraints:</strong> 1 ≤ m, n ≤ 100; obstacleGrid[i][j] ∈ {0,1}; ô start hoặc goal có thể là obstacle (khi đó trả về 0); LeetCode guarantee đáp án trong test ≤ 2×10⁹ (nên signature <code>int</code> an toàn).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int uniquePathsWithObstacles(int[][] obstacleGrid) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[0,0,0],[0,1,0],[0,0,0]]</td><td>2</td></tr>
+      <tr><td>start blocked</td><td>[[1]]</td><td>0</td></tr>
+      <tr><td>goal blocked</td><td>[[0,0],[0,1]]</td><td>0</td></tr>
+      <tr><td>no obstacle</td><td>[[0,0],[0,0]]</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một lưới m × n, mỗi ô chứa 0 hoặc 1. Số 1 nghĩa là chướng ngại vật — robot không được bước vào ô đó. Robot xuất phát ở ô trên-trái (0,0) và muốn đến ô dưới-phải (m−1, n−1), mỗi bước chỉ được <strong>phải</strong> hoặc <strong>xuống dưới</strong>. Đếm tổng số đường đi <em>khác nhau</em> mà robot có thể đi.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2D <code>obstacleGrid[m][n]</code>, m và n ≥ 1.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng số đường hợp lệ (có thể bằng 0).</li>
+    <li><strong>Constraints:</strong> m, n ≤ 100 ⇒ bảng DP tối đa 10⁴ ô, thoải mái cho O(m·n). Về mặt lý thuyết, lưới trống 100×100 có C(198,99) ≈ 2,3×10⁵⁸ đường — vượt xa int — nhưng LeetCode guarantee đáp án trong mọi test case ≤ 2×10⁹, nên signature <code>int</code> là an toàn (nếu không có guarantee đó thì phải dùng <code>long</code>).</li>
+    <li><strong>Edge cases:</strong> (1) lưới 1×1: trả về 1 nếu ô[0][0]=0, 0 nếu =1; (2) ô start hoặc goal là obstacle → 0; (3) obstacle chặn toàn bộ đường; (4) toàn bộ là 0 (trở lại bài Unique Paths).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải đếm đường — mà xử lý obstacle sao cho <em>mọi</em> ô bị chặn đều "khóa" số đường đi qua nó, và hàng/cột đầu tiên bị chặn ở giữa sẽ làm sập toàn bộ phần lưới phía sau.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lưới <code>[[0,0,0],[0,1,0],[0,0,0]]</code> — ô giữa (1,1) là obstacle. Có đúng 2 đường: phải→phải→xuống→xuống và xuống→xuống→phải→phải.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu chưa có obstacle, bạn đã có công thức nào cho số đường đi trên lưới m×n chưa? (bài 191 — nó cho ta manh mối gì?)</li>
+    <li>Mỗi ô (i,j) — số đường tới nó phụ thuộc vào những ô nào? Tại sao chỉ cần đúng 2 ô "bước tới"?</li>
+    <li>Khi ô (i,j) chứa obstacle, giá trị dp[i][j] nên là bao nhiêu? Và điều đó ảnh hưởng thế nào tới các ô phía phải / phía dưới của nó?</li>
+    <li>Hàng 0 và cột 0 (ô đầu tiên) — nếu gặp obstacle ở giữa hàng/cột, các ô phía sau có còn đường không? Bạn sẽ ghi mốc "đã chặn" bằng cách nào?</li>
+    <li>Có thể tiết kiệm bộ nhớ bằng cách chỉ giữ 1 hàng dp thay vì cả bảng m×n không? Điều gì bắt buộc bạn phải duyệt theo đúng thứ tự?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài "đếm số cách" + di chuyển phải/xuống trên lưới → 2-D DP / grid path counting. Khi có obstacle, đó chính là bản mở rộng của Unique Paths: thay vì chỉ cộng, ta "đè 0" lên ô bị chặn. Nếu sau khi cộng hai hướng mà thấy ô mình đứng là obstacle → đặt lại 0.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Vẫn dùng bảng dp[i][j] = số đường từ (0,0) đến (i,j). Trước khi xử lý obstacle, hãy tự trả lời: nếu ô (i,j) là 0 bình thường, dp[i][j] lấy giá trị từ đâu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Quy tắc chung: dp[i][j] = dp[i-1][j] + dp[i][j-1] (với ô trên-trái là dp[0][0]=1). Giờ thêm: nếu obstacleGrid[i][j]==1 thì ghi đè dp[i][j]=0 — và nhớ xử lý trường hợp ô start bị chặn ngay từ đầu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Hàng 0 và cột 0: đi tới obstacle thì các ô sau bị "chặn cứng" (dp=0). Có thể dùng một cờ <code>blocked</code> để không phải viết lại vòng lặp. Sau đó duyệt phần còn lại theo thứ tự row-major (trên xuống, trái sang phải) — mỗi ô chỉ cần hàng trước + ô trái, nên space có thể nén còn O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đếm trực tiếp bằng recursion — tại mỗi ô, thử bước phải (nếu còn cột) và bước xuống (nếu còn hàng), trừ đi các ô obstacle. Đây là cách "nghe theo định nghĩa" nhất: mỗi nhánh = một đường đi.</p>
+  <p><strong>Các bước:</strong> (1) nếu ô hiện tại là obstacle → 0 đường; (2) nếu là ô đích → 1 (đã tới); (3) nếu ra ngoài lưới → 0; (4) ngược lại: số đường = count(i, j+1) + count(i+1, j).</p>
+  <pre class="pseudo"><code>BRUTE(grid, i, j):
+  if i out of range or j out of range: return 0
+  if grid[i][j] == 1: return 0        // obstacle
+  if i == m-1 and j == n-1: return 1  // đích
+  return BRUTE(grid, i, j+1) + BRUTE(grid, i+1, j)
+
+answer = BRUTE(grid, 0, 0)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteUniquePaths {
+    // Brute force đệ quy: tại mỗi ô thử đi phải và đi xuống
+    static int countPaths(int[][] grid, int i, int j) {
+        int m = grid.length, n = grid[0].length;
+        // Ra ngoài lưới → không có đường
+        if (i &gt;= m || j &gt;= n) return 0;
+        // Ô chướng ngại vật → không đi qua được
+        if (grid[i][j] == 1) return 0;
+        // Đã tới đích → đúng 1 đường (đường này)
+        if (i == m - 1 &amp;&amp; j == n - 1) return 1;
+        // Tổng số đường = đi phải + đi xuống
+        return countPaths(grid, i, j + 1) + countPaths(grid, i + 1, j);
+    }
+
+    public int uniquePathsWithObstacles(int[][] obstacleGrid) {
+        return countPaths(obstacleGrid, 0, 0);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 2×2 toàn 0: count(0,0) = count(0,1) + count(1,0). count(0,1) = count(0,2) + count(1,1) = 0 + 1 = 1 (count(0,2) ra ngoài lưới). count(1,0) = count(1,1) + count(2,1) = 1 + 0 = 1 (count(2,1) ra ngoài lưới). Tổng = 1 + 1 = 2 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2^(m+n)) — mỗi bước có 2 nhánh, độ sâu tối đa m+n; thực tế các nhánh trùng lặp nặng (nhiều lần tính lại cùng ô). <strong>Space:</strong> O(m+n) — chiều sâu stack đệ quy tối đa.</p>
+  <p><strong>Ưu:</strong> đúng, dễ viết, dễ hiểu theo định nghĩa. <strong>Nhược:</strong> exponential — với lưới 10×10 đã tính lại hàng triệu lần; TLE ngay.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> recursion tính lại <em>cùng một ô (i,j)</em> nhiều lần trên nhiều nhánh khác nhau. Ví dụ 5×5, ô (2,2) có thể được gọi từ vô số đường đi trước đó — mỗi lần gọi lại đệ quy tiếp cả cây con bên dưới. Số phép tính tăng theo cấp số nhân, trong khi số ô duy nhất chỉ có m×n.</p>
+  <p><strong>Phép tính lặp lại:</strong> count(i,j) luôn trả về <em>cùng một giá trị</em> dù được gọi từ đường nào — giá trị đó chỉ phụ thuộc vào lưới, không phụ thuộc "lịch sử" tới ô đó. Đây chính là dấu hiệu kinh điển của optimal substructure + overlapping subproblems → Dynamic Programming.</p>
+  <p><strong>Cách lưu trung gian:</strong> ghi kết quả count(i,j) vào bảng <code>dp[i][j]</code> ngay lần đầu tính. Gọi đệ quy chuyển thành tra bảng O(1).</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute: dp chưa có, mỗi ô tính lại cây con → exponential.</li>
+    <li>Thêm memo <code>dp[i][j]</code>: mỗi ô tính đúng 1 lần → O(m·n) state, mỗi state O(1) → O(m·n) time. Đã tối ưu thời gian, nhưng đệ quy vẫn tốn O(m+n) stack và ta muốn code iterative để dễ kiểm chứng.</li>
+    <li>Viết lại thành bảng lặp: duyệt row-major, mỗi ô phụ thuộc (i−1,j) và (i,j−1) — hai ô đã xử lý xong từ trước → cùng công thức, không cần đệ quy.</li>
+    <li>Thêm obstacle: khi grid[i][j]==1, dp[i][j] = 0 (bất kể tổng hai hướng là bao nhiêu) — vì không ai được đứng lên ô này, và các ô downstream sẽ cộng 0.</li>
+    <li>Khởi tạo biên: dp[0][0] = 1 nếu không phải obstacle (nếu start bị chặn → toàn bảng 0). Hàng 0 đi tới obstacle thì các ô sau = 0; tương tự cột 0.</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau khi xử lý xong ô (i,j), dp[a][b] với a&lt;i hoặc (a==i và b≤j) đã bằng đúng số đường từ start tới (a,b) trên lưới đầy đủ obstacle. Các ô chưa xử lý có thể còn giá trị tạm (giả định 0) — sẽ được ghi đè đúng khi tới lượt.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP 2-D trên lưới — dp[i][j] = số đường từ (0,0) đến (i,j). Quyết định tại mỗi ô: obstacle ⇒ 0, không thì dp[i−1][j] + dp[i][j−1].</p>
+  <p><strong>Key Observation:</strong> vì chỉ được đi phải/xuống, mọi đường tới (i,j) đều đi qua đúng một trong hai ô "cha": (i−1,j) hoặc (i,j−1). Vậy số đường là tổng của hai nguồn đó — <em>trừ khi</em> ô hiện tại bị chặn thì không có đường nào được "dừng" ở đây.</p>
+  <pre class="pseudo"><code>OPTIMIZED(grid):
+  m, n = dims of grid
+  if grid[0][0] == 1: return 0
+  dp = m×n array, all 0
+  dp[0][0] = 1
+  // Hàng 0: đi tới obstacle thì chặn cứng phần còn lại
+  for j = 1 .. n-1:
+    if grid[0][j] == 1: break       // các ô sau = 0
+    dp[0][j] = dp[0][j-1]
+  // Cột 0: tương tự
+  for i = 1 .. m-1:
+    if grid[i][0] == 1: break
+    dp[i][0] = dp[i-1][0]
+  // Nội bộ
+  for i = 1 .. m-1:
+    for j = 1 .. n-1:
+      if grid[i][j] == 1: dp[i][j] = 0
+      else: dp[i][j] = dp[i-1][j] + dp[i][j-1]
+  return dp[m-1][n-1]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int uniquePathsWithObstacles(int[][] obstacleGrid) {
+        int m = obstacleGrid.length;
+        int n = obstacleGrid[0].length;
+
+        // Start bị chặn thì không có đường nào cả
+        if (obstacleGrid[0][0] == 1) return 0;
+
+        // dp[i][j] = số đường từ (0,0) tới (i,j)
+        int[][] dp = new int[m][n];
+        dp[0][0] = 1;
+
+        // Hàng trên cùng: chỉ đi được từ trái sang; gặp obstacle thì đứng lại
+        for (int j = 1; j &lt; n; j++) {
+            if (obstacleGrid[0][j] == 1) break; // các ô sau tự động = 0
+            dp[0][j] = dp[0][j - 1];
+        }
+        // Cột trái nhất: tương tự, đi từ trên xuống
+        for (int i = 1; i &lt; m; i++) {
+            if (obstacleGrid[i][0] == 1) break;
+            dp[i][0] = dp[i - 1][0];
+        }
+
+        // Nội bộ: cộng hai hướng; ô obstacle bị đè về 0
+        for (int i = 1; i &lt; m; i++) {
+            for (int j = 1; j &lt; n; j++) {
+                if (obstacleGrid[i][j] == 1) {
+                    dp[i][j] = 0; // không ai được đứng ở ô này
+                } else {
+                    dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+                }
+            }
+        }
+        return dp[m - 1][n - 1];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[[0,0,0],[0,1,0],[0,0,0]]</code>: start ok → dp[0]= [1,1,1]. Cột0: dp[1][0]=1, dp[2][0]=1. (1,1): obstacle → 0. (1,2): 0+1=1. (2,1): dp[1][1]+dp[2][0]=0+1=1. (2,2): dp[1][2]+dp[2][1]=1+1=2 ✓.</p>
+  <p><strong>Edge cases:</strong> 1×1 grid = 0 → 1; = 1 → 0 (return sớm). Start blocked → 0. Goal blocked → dp[m−1][n−1] bị đè 0. Hàng 0 = [0,0,1,...] → break sớm, mọi dp[0][j] sau đó = 0 đúng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Lưới 3×3 với obstacle ở giữa — mỗi ô hiển thị số đường tới ô đó (dp), ô đỏ là obstacle:</p>
+  <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DP table cho Unique Paths II">
+    <!-- grid cells 3x3, cell 90x70, origin 30,30 -->
+    <!-- row 0 -->
+    <rect x="30"  y="30" width="90" height="70" fill="#1f6feb" stroke="#0d1117" stroke-width="2"/>
+    <text x="75"  y="70" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <rect x="120" y="30" width="90" height="70" fill="#1f6feb" stroke="#0d1117" stroke-width="2"/>
+    <text x="165" y="70" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <rect x="210" y="30" width="90" height="70" fill="#1f6feb" stroke="#0d1117" stroke-width="2"/>
+    <text x="255" y="70" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <!-- row 1 -->
+    <rect x="30"  y="100" width="90" height="70" fill="#1f6feb" stroke="#0d1117" stroke-width="2"/>
+    <text x="75"  y="140" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <rect x="120" y="100" width="90" height="70" fill="#da3633" stroke="#0d1117" stroke-width="2"/>
+    <text x="165" y="135" fill="#fff" font-size="18" text-anchor="middle" font-family="monospace">OBST</text>
+    <text x="165" y="155" fill="#ffd6d6" font-size="14" text-anchor="middle" font-family="monospace">dp=0</text>
+    <rect x="210" y="100" width="90" height="70" fill="#238636" stroke="#0d1117" stroke-width="2"/>
+    <text x="255" y="140" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <!-- row 2 -->
+    <rect x="30"  y="170" width="90" height="70" fill="#1f6feb" stroke="#0d1117" stroke-width="2"/>
+    <text x="75"  y="210" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <rect x="120" y="170" width="90" height="70" fill="#238636" stroke="#0d1117" stroke-width="2"/>
+    <text x="165" y="210" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">1</text>
+    <rect x="210" y="170" width="90" height="70" fill="#238636" stroke="#0d1117" stroke-width="2"/>
+    <text x="255" y="210" fill="#fff" font-size="22" text-anchor="middle" font-family="monospace">2</text>
+    <!-- labels -->
+    <text x="330" y="65"  fill="#8b949e" font-size="13" font-family="sans-serif">row 0: đi tới</text>
+    <text x="330" y="82"  fill="#8b949e" font-size="13" font-family="sans-serif">obstacle thì break</text>
+    <text x="330" y="140" fill="#8b949e" font-size="13" font-family="sans-serif">ô obstacle:</text>
+    <text x="330" y="157" fill="#8b949e" font-size="13" font-family="sans-serif">dp ép = 0</text>
+    <text x="330" y="210" fill="#8b949e" font-size="13" font-family="sans-serif">(2,2) = 1+1 = 2</text>
+    <!-- arrows row0 -->
+    <path d="M 95 65 L 115 65" stroke="#fff" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M 185 65 L 205 65" stroke="#fff" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M 75 100 L 75 165" stroke="#fff" stroke-width="2" marker-end="url(#a)"/>
+    <defs>
+      <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#fff"/>
+      </marker>
+    </defs>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Ô</th><th>Quyết định</th><th>dp sau bước</th></tr>
+    <tr><td>1</td><td>(0,0)</td><td>start = 0 → dp[0][0]=1</td><td>[[1,0,0],[0,0,0],[0,0,0]]</td></tr>
+    <tr><td>2</td><td>(0,1),(0,2)</td><td>hàng 0, lần lượt = ô trái</td><td>[[1,1,1],…]</td></tr>
+    <tr><td>3</td><td>(1,0),(2,0)</td><td>cột 0, lần lượt = ô trên</td><td>cột0 = [1,1,1]</td></tr>
+    <tr><td>4</td><td>(1,1)</td><td>obstacle → 0</td><td>dp[1][1]=0</td></tr>
+    <tr><td>5</td><td>(1,2)</td><td>0+1=1</td><td>dp[1][2]=1</td></tr>
+    <tr><td>6</td><td>(2,1)</td><td>0+1=1</td><td>dp[2][1]=1</td></tr>
+    <tr><td>7</td><td>(2,2)</td><td>1+1=2</td><td>Kết quả = 2 ✓</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(m·n) — duyệt đúng mỗi ô của lưới một lần (hàng 0: n bước, cột 0: m bước, phần nội bộ (m−1)(n−1) ô), mỗi thao tác O(1). Không thể tốt hơn về asymptotics vì phải đọc toàn bộ input.</li>
+    <li><strong>Space:</strong> O(m·n) auxiliary cho bảng dp. (Có thể nén còn O(n) bằng 1 mảng hàng — mỗi hàng chỉ phụ thuộc hàng trước; xem follow-up.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(m·n) — cấu trúc vòng lặp không phụ thuộc dữ liệu obstacle (chỉ giá trị dp thay đổi).</li>
+    <li><strong>Không gian output:</strong> O(1) — chỉ trả về một số nguyên.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (recursive)</th><th>Optimized (2-D DP)</th></tr>
+    <tr><td>Time</td><td>O(2^(m+n)) — tính lại cây con</td><td>O(m·n) — mỗi ô 1 lần</td></tr>
+    <tr><td>Space</td><td>O(m+n) stack (chưa kể memo)</td><td>O(m·n) bảng dp</td></tr>
+    <tr><td>Có memo?</td><td>Không</td><td>Không cần — lặp tuần tự đã đủ</td></tr>
+    <tr><td>Xử lý obstacle</td><td>return 0 tại ô blocked</td><td>dp[i][j] = 0 tại ô blocked</td></tr>
+    <tr><td>Lỗi dễ gặp</td><td>Quên base case obstacle</td><td>Sai khởi tạo hàng/cột 0</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (duyệt row-major trên bảng DP) — phù hợp vì thuật toán là vòng lặp ghi bảng, mỗi bước phụ thuộc đúng hai ô đã xử lý.</p>
+  <p><strong>Invariant I(i,j):</strong> sau khi vòng lặp xử lý xong ô (i,j) (theo thứ tự row-major: hàng 0 trái→phải, rồi hàng 1, …), mọi ô (a,b) đã xét đều thỏa dp[a][b] = số đường đi hợp lệ từ (0,0) đến (a,b) trên lưới có obstacle.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước khi duyệt, dp[0][0] = 1 nếu grid[0][0]=0 (đúng: đúng 1 đường — đứng yên tại start; thực tế "đường" gồm 0 bước), hoặc 0 nếu start bị chặn (return sớm). Hàng 0 và cột 0 xử lý bằng vòng riêng: mỗi ô ghi bằng ô liền trước/đứng trên <em>chỉ khi</em> không phải obstacle và ô đó đã đúng → invariant giữ cho biên.</li>
+    <li><strong>Bảo toàn:</strong> giả sử mọi ô đã xử lý trước (i,j) đúng. Khi tới (i,j): mọi đường hợp lệ tới (i,j) phải đi qua (i−1,j) (bước xuống cuối) hoặc (i,j−1) (bước phải cuối); hai tập này rời nhau (bước cuối khác nhau) và bằng nhau với tập đường hợp lệ, vì không có hướng khác. Nếu grid[i][j]==1: không đường nào được kết thúc tại ô này → dp=0 đúng. Nếu không: số đường = tổng hai nguồn đã đúng theo giả định → dp[i][j] đúng.</li>
+    <li><strong>Kết luận:</strong> khi duyệt hết, ô đích (m−1,n−1) đã được ghi đúng = số đường từ start tới đích. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên ô start bị obstacle:</strong> nếu grid[0][0]==1 mà vẫn gán dp[0][0]=1 → trả sai 1 thay vì 0. Phải return 0 ngay.</li>
+    <li><strong>Không đặt dp=0 ở ô obstacle nội bộ:</strong> vẫn cộng dp[i−1][j]+dp[i][j−1] vào ô blocked → đường "lọt" qua chướng ngại vật, kết quả lớn hơn thực tế.</li>
+    <li><strong>Sai khởi tạo hàng 0 / cột 0:</strong> gán dp[0][j]=1 cho mọi j dù có obstacle ở giữa → các ô sau vẫn "đi tiếp" qua obstacle. Đúng là phải <code>break</code> (hoặc đánh cờ blocked) để các ô phía sau giữ 0.</li>
+    <li><strong>Off-by-one ở ranh giới:</strong> chạy vòng <code>j &lt;= n</code> thay vì <code>j &lt; n</code> → ArrayIndexOutOfBounds; hoặc bỏ sót ô cuối do <code>i &lt; m-1</code>.</li>
+    <li><strong>Duyệt sai thứ tự:</strong> với space compression (1 hàng), duyệt từ dưới lên hoặc phải sang trái sẽ dùng giá trị đã ghi đè của chính hàng hiện tại → sai. Phải giữ thứ tự để dp[j−1] là "ô trái" cũ và dp[j] là "ô trên" cũ.</li>
+    <li><strong>Đảo chiều m/n:</strong> dùng obstacleGrid[0].length khi m hàng không đều (mảng ragged) — theo constraints là rectangular, nhưng nhớ <code>m = length</code>, <code>n = grid[0].length</code>.</li>
+    <li><strong>Trả về dp kích thước sai:</strong> với lưới 1×n hoặc n×1 (một hàng/một cột), bỏ qua vòng lặp nội bộ (vì bắt đầu từ i=1,j=1) — nếu biên chưa xử lý đúng sẽ trả 0 sai. Code mẫu xử lý được nhờ vòng hàng/cột riêng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[0,0,0],[0,1,0],[0,0,0]]</td><td>2</td><td>obstacle giữa, đúng đề</td></tr>
+    <tr><td>Normal</td><td>[[0,1],[0,0]]</td><td>1</td><td>chỉ 1 đường (phải rồi xuống)</td></tr>
+    <tr><td>Single element</td><td>[[0]]</td><td>1</td><td>start = goal, không obstacle</td></tr>
+    <tr><td>Single blocked</td><td>[[1]]</td><td>0</td><td>start bị chặn</td></tr>
+    <tr><td>Goal blocked</td><td>[[0,0],[0,1]]</td><td>0</td><td>ô đích là obstacle</td></tr>
+    <tr><td>Row with obstacle</td><td>[[0,0,1,0]]</td><td>0</td><td>hàng 1×4, chặn ở giữa → sau đó 0</td></tr>
+    <tr><td>Col blocked early</td><td>[[0,0],[1,0],[0,0]]</td><td>1</td><td>cột 0 bị chặn ở hàng 1 — vẫn còn 1 đường vòng phải</td></tr>
+    <tr><td>No obstacle</td><td>[[0,0,0],[0,0,0]]</td><td>3</td><td>2×3 toàn 0: cần 1 xuống + 2 phải → C(3,1)=3 đường</td></tr>
+    <tr><td>Duplicates / pattern</td><td>toàn 0 3×3</td><td>6</td><td>C(4,2)=6 — không obstacle</td></tr>
+    <tr><td>Large input</td><td>15×15 toàn 0</td><td>40116600</td><td>C(28,14) — số lớn nhưng &lt; 2×10⁹ nên vẫn nằm trong int; kiểm không timeout</td></tr>
+    <tr><td>Boundary</td><td>1×100 toàn 0</td><td>1</td><td>đúng 1 đường trên một hàng</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đúng đề
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0,0},{0,1,0},{0,0,0}}), 2, "normal");
+        // Chỉ 1 đường
+        check(s.uniquePathsWithObstacles(new int[][]{{0,1},{0,0}}), 1, "one-path");
+        // Single element
+        check(s.uniquePathsWithObstacles(new int[][]{{0}}), 1, "single-free");
+        check(s.uniquePathsWithObstacles(new int[][]{{1}}), 0, "single-blocked");
+        // Goal blocked
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0},{0,1}}), 0, "goal-blocked");
+        // Start blocked
+        check(s.uniquePathsWithObstacles(new int[][]{{1,0},{0,0}}), 0, "start-blocked");
+        // Hàng 1×4, obstacle ở cột 2
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0,1,0}}), 0, "row-blocked");
+        // Cột 0 chặn sớm — vẫn còn 1 đường vòng qua cột 1
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0},{1,0},{0,0}}), 1, "col-blocked");
+        // Không obstacle 2×3 → 3 đường? Tính: cần 1 xuống + 2 phải → C(3,1)=3
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0,0},{0,0,0}}), 3, "free-2x3");
+        // Không obstacle 3×3 → C(4,2)=6
+        check(s.uniquePathsWithObstacles(new int[][]{{0,0,0},{0,0,0},{0,0,0}}), 6, "free-3x3");
+        // Boundary: 1×100 toàn 0
+        int[] row = new int[100];
+        check(s.uniquePathsWithObstacles(new int[][]{row}), 1, "one-row");
+        // Large: 15×15 toàn 0 — C(28,14) = 40116600, số lớn nhưng vẫn trong int
+        int[][] big = new int[15][15];
+        check(s.uniquePathsWithObstacles(big), 40116600, "large-free-15x15");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Space O(n) thay vì O(m·n)?</strong> — Hướng suy luận: mỗi hàng chỉ phụ thuộc hàng trước + ô cùng cột bên trái. Bạn sẽ dùng cấu trúc gì (mảng 1D)? Thứ tự duyệt nào giữ đúng nghĩa "ô trên / ô trái"?</li>
+    <li><strong>Nếu cho phép đi chéo (xuống-trái, xuống-phải…)?</strong> — Hướng: công thức cộng thay đổi thế nào? Liệu có vẫn dùng cùng bảng DP với nhiều nguồn hơn không?</li>
+    <li><strong>Trả về <em>một</em> đường cụ thể (không chỉ đếm)?</strong> — Hướng: backtrack từ đích sử dụng dp[] để biết bước nào "giữ" được đường đi; hoặc ghi lại cha trong lúc duyệt.</li>
+    <li><strong>Lưới lớn tới 10⁵×10⁵ nhưng obstacle thưa?</strong> — Hướng: có thể chuyển sang graph + BFS/DFS trên các ô trống? Khi nào DP full-table vẫn là lựa chọn đúng?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức DP cơ bản cho số đường tới ô (i,j) khi không có obstacle?</div>
+    <div class="fc-back">dp[i][j] = dp[i−1][j] + dp[i][j−1], với dp[0][0] = 1 (start hợp lệ).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi ô (i,j) là obstacle, ghi gì vào dp[i][j]?</div>
+    <div class="fc-back">dp[i][j] = 0 — không có đường nào được "dừng" tại ô này; các ô downstream sẽ cộng 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hàng 0 gặp obstacle ở giữa — xử lý thế nào?</div>
+    <div class="fc-back">Break (đặt cờ blocked): các ô sau hàng 0 phải giữ dp = 0, không được ghi tiếp bằng ô trái.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Start bị obstacle thì trả về gì?</div>
+    <div class="fc-back">0 — return ngay trước khi khởi tạo dp[0][0] = 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của 2-D DP solution?</div>
+    <div class="fc-back">Time O(m·n) — mỗi ô xử lý 1 lần; Space O(m·n) (nén được O(n) nếu chỉ giữ 1 hàng).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với lưới [[0,0,0],[0,1,0],[0,0,0]], kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">6</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Obstacle ở giữa chặn nhiều đường; chỉ còn 2 đường đi hợp lệ (đúng đề bài).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. ObstacleGrid[0][0] == 1 thì nên làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Gán dp[0][0] = 1 như bình thường</button>
+    <button type="button" class="quiz-option" data-opt="B">Bỏ qua ô start, vẫn duyệt tiếp</button>
+    <button type="button" class="quiz-option" data-opt="C">Return ngay 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Ném exception</button>
+    <div class="quiz-explain">Start bị chặn thì không có đường nào bắt đầu được — trả 0 ngay, tránh gán sai dp[0][0]=1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time Complexity của solution 2-D DP?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(2^(m+n))</button>
+    <button type="button" class="quiz-option" data-opt="C">O(m+n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m²·n²)</button>
+    <div class="quiz-explain">Mỗi ô của lưới được xử lý đúng một lần, mỗi thao tác O(1) → O(m·n).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Hàng 0 = [0,0,1,0] (obstacle ở cột 2). dp[0][3] nên là?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">1 — vì dp[0][1] = 1 nên được copy sang các ô sau</button>
+    <button type="button" class="quiz-option" data-opt="D">0 — phải break, các ô sau bị chặn</button>
+    <div class="quiz-explain">Gặp obstacle ở cột 2 thì break: dp[0][2]=0 (obstacle), dp[0][3] giữ 0 — không được đi xuyên qua obstacle.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

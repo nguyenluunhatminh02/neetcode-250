@@ -1,0 +1,523 @@
+<article class="lesson" id="lesson-088"
+  data-global-index="88"
+  data-topic-slug="trees"
+  data-index-in-topic="2"
+  data-difficulty="Easy"
+  data-leetcode="144"
+  data-pattern="Tree DFS"
+  data-estimated-min="30"
+  data-prerequisites="Java cơ bản; Đệ quy (Recursion); Stack LIFO; Cấu trúc cây nhị phân"
+  data-skills="Preorder traversal; Recursion sang Iteration; Explicit stack (ArrayDeque)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~30 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/binary-tree-preorder-traversal/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">88. Binary Tree Preorder Traversal</h2>
+  <p class="lesson-summary">Duyệt cây nhị phân theo thứ tự tiền tố (gốc → trái → phải) và thu giá trị vào danh sách — bài kinh điển để luyện chuyển đệ quy sang stack tường minh.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Binary Tree Preorder Traversal</td></tr>
+    <tr><td>LeetCode</td><td>#144</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (preorder)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/binary-tree-preorder-traversal/">leetcode.com/problems/binary-tree-preorder-traversal</a></td></tr>
+    <tr><td>Estimated time</td><td>~30 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Đệ quy (Recursion); Stack LIFO; Cấu trúc cây nhị phân</td></tr>
+    <tr><td>Skills learned</td><td>Preorder traversal; Recursion sang Iteration; Explicit stack (ArrayDeque)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>TreeNode root</code> — gốc cây nhị phân (số node từ 0 đến 100, giá trị node trong [-100, 100]; <code>null</code> nghĩa là cây rỗng). <strong>Output:</strong> <code>List&lt;Integer&gt;</code> chứa giá trị các node theo thứ tự preorder — node gốc được thăm trước, rồi toàn bộ cây con trái, cuối cùng mới tới cây con phải. Cây rỗng → danh sách rỗng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public List<Integer> preorderTraversal(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (định dạng LeetCode)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,null,2,3]</td><td>[1,2,3]</td></tr>
+      <tr><td>full tree</td><td>[1,2,3,4,5]</td><td>[1,2,4,5,3]</td></tr>
+      <tr><td>empty</td><td>[] (root = null)</td><td>[]</td></tr>
+      <tr><td>single</td><td>[42]</td><td>[42]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho gốc <code>root</code> của một cây nhị phân (mỗi node có <code>val</code>, con <code>left</code>, con <code>right</code>), duyệt cây theo thứ tự <strong>preorder (tiền tố)</strong> và trả về một danh sách giá trị theo đúng thứ tự đó. "Preorder" nghĩa là: <em>trước</em> (pre) khi <em>thăm</em> (visit) các cây con, ta thăm node hiện tại đã — cụ thể là <strong>Gốc (Root) → Trái (Left) → Phải (Right)</strong>. Duyệt con trái là duyệt <em>toàn bộ</em> cây con trái trước khi chạm tới con phải, không phải xen kẽ từng tầng.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>TreeNode root</code> — có thể là <code>null</code> (cây rỗng, 0 node).</li>
+    <li><strong>Output:</strong> <code>List&lt;Integer&gt;</code> — thu giá trị theo thứ tự preorder; với cây rỗng phải trả về danh sách <em>rỗng</em> (không phải <code>null</code>).</li>
+    <li><strong>Constraints:</strong> số node từ 0 đến 100; giá trị node trong [-100, 100] — vừa sức cả đệ quy lẫn stack tường minh.</li>
+    <li><strong>Edge cases:</strong> <code>root == null</code> (0 node); đúng 1 node (kết quả = [val]); cây lệch hoàn toàn về trái hoặc phải (chiều cao = số node); giá trị trùng nhau giữa các node; giá trị âm.</li>
+    <li><strong>Điều khiến bài khó:</strong> ý tưởng preorder rất trực giác, cái khó là <em>hiểu đúng thứ tự</em> và <em>tự kiểm soát đường quay lại</em> — đệ quy giấu phần "quay về" vào call stack của hệ thống, còn stack tường minh buộc bạn phải tự quyết định push con nào trước.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây <code>1(2(4,5),3)</code> (gốc 1, con trái 2 có con 4 và 5, con phải 3): thăm 1 → sang cây trái, thăm 2 → thăm 4 (hết nhánh) → quay lại thăm 5 → hết cây trái → sang cây phải, thăm 3. Kết quả: <code>[1,2,4,5,3]</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic (hãy tự trả lời trước khi mở hint):</strong></p>
+  <ul class="socratic">
+    <li><strong>Đứng ở một node, bạn viết giá trị của nó vào kết quả vào thời điểm nào — ngay khi vừa gặp, hay phải đợi xử lý xong cây con rồi mới ghi?</strong></li>
+    <li><strong>Nếu cấm dùng đệ quy, sau khi thăm một node bạn cần nhớ điều gì để còn quay lại xử lý phần còn thiếu?</strong></li>
+    <li><strong>Danh sách các node "chờ xử lý" trong ví dụ 1(2(4,5),3) thay đổi thế nào theo từng bước — node nào vừa vào sẽ được xử lý kế tiếp?</strong></li>
+    <li><strong>Đệ quy và cách viết vòng lặp có cùng thứ tự thăm không — điểm khác nhau thực sự nằm ở đâu?</strong></li>
+    <li><strong>Cây rỗng và cây 1 node có cần nhánh xử lý riêng, hay code có thể tự xử lý gọn gàng?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> đề bài cho cây nhị phân nên đương nhiên ta nghĩ tới DFS; phần "điều hướng" có thể giao cho đệ quy (call stack ẩn) hoặc cho một cấu trúc LIFO tự quản lý (Stack / Deque / ArrayDeque). Không cần HashSet, không cần HashMap — mỗi node chỉ được thăm đúng một lần, không có gì phải deduplicate.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề nói "preorder / tiền tố / root-left-right", "thu giá trị theo thứ tự duyệt cây" → pattern <strong>Tree DFS</strong>. Ba thứ tự DFS (preorder, inorder, postorder) ở bản đệ quy dùng cùng một template, chỉ khác <em>đặt chỗ ghi kết quả</em> — nhận ra điều này bạn làm được cả 3 bài đệ quy chỉ bằng cách xê dịch một dòng (bản iterative mỗi thứ tự có vài nét riêng — xem Follow-up).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bắt đầu từ định nghĩa: preorder = Root → Left → Right. Hãy tự chạy tay trên cây 1(2(4,5),3) và ghi ra từng giá trị vào thời điểm bạn "ghé" node đó — thời điểm ghi này quyết định tất cả cách code về sau.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khi đang ở node 2 (đang xử lý cây trái), phần chưa xử lý của cả cây gồm những gì — cây con phải của 1 phải chờ ở đâu? Hãy liệt kê "các node chờ" sau mỗi bước và xem chúng vào/ra theo tính chất gì (vào sau thì ra trước?).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Các node chờ tạo thành một xấp LIFO. Sau khi thăm node, để LIFO trả về đúng thứ tự preorder thì con nào phải nằm trên đỉnh? Thử với node 1: kết quả cần 2 trước, rồi 4, 5, mới tới 3 — vậy khi push, con phải phải được push TRƯỚC con trái. Lưu kết quả vào lúc pop (không phải lúc push).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng &amp; tại sao nghĩ ra:</strong> cách trực tiếp nhất là <em>dịch nguyên định nghĩa thành lời gọi đệ quy</em> — định nghĩa preorder vốn đã đệ quy: "thăm node này, rồi duyệt trái, rồi duyệt phải". Không cần sáng tạo gì thêm: mỗi hàm làm đúng ba việc theo đúng thứ tự đó, việc "quay về" do hệ thống tự lo qua call stack.</p>
+  <p><strong>Các bước:</strong> (1) tạo danh sách kết quả rỗng; (2) gọi hàm phụ <code>collect(root, result)</code>; (3) nếu node là null thì dừng (base case); (4) ghi <code>node.val</code> vào kết quả; (5) gọi đệ quy với <code>node.left</code>; (6) gọi đệ quy với <code>node.right</code>; (7) trả về danh sách.</p>
+  <pre class="pseudo"><code>BRUTE(root):
+  result = empty list
+  collect(root, result)
+  return result
+
+collect(node, result):
+  if node == null: return          // base case
+  result.append(node.val)          // 1) Root — ghi NGAY khi gặp
+  collect(node.left, result)       // 2) Left — toàn bộ cây con trái
+  collect(node.right, result)      // 3) Right — rồi mới cây con phải</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge thường cung cấp sẵn; tự khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Brute: dịch nguyên định nghĩa preorder thành đệ quy
+class Solution {
+    public List&lt;Integer&gt; preorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        collect(root, result);
+        return result;
+    }
+
+    private void collect(TreeNode node, List&lt;Integer&gt; result) {
+        if (node == null) return;         // base case: hết đường đi, dừng ngay
+        result.add(node.val);             // 1) Root — thăm ngay khi gặp
+        collect(node.left, result);       // 2) Left — duyệt toàn bộ cây con trái
+        collect(node.right, result);      // 3) Right — rồi mới sang cây con phải
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>1(2(4,5),3)</code>: <code>collect(1)</code> ghi 1 → <code>collect(2)</code> ghi 2 → <code>collect(4)</code> ghi 4, hai con null dừng → quay về, <code>collect(5)</code> ghi 5 → hết cây trái, <code>collect(3)</code> ghi 3 → kết quả <code>[1,2,4,5,3]</code> ✓. Với <code>root == null</code>: lệnh đầu tiên là base case, trả về danh sách rỗng ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi node bị <code>collect</code> gọi đúng một lần, mỗi lần xử lý O(1) (một phép gán + hai lời gọi). Không thể tốt hơn vì phải chạm mọi node ít nhất một lần để thu giá trị.</p>
+  <p><strong>Space Complexity:</strong> O(h) — call stack tối sâu bằng chiều cao h của cây (mỗi frame chiếm O(1) cho tham số và return address). Cây cân thì h ≈ log n; cây lệch hoàn toàn thì h = n → O(n).</p>
+  <p><strong>Ưu điểm:</strong> ngắn gọn, đúng ngay từ cái nhìn đầu tiên, dễ chứng minh bằng cấu trúc đệ quy, edge case null tự xử lý gọn. <strong>Nhược điểm:</strong> phần "quay lại" nằm trong call stack <em>ẩn</em> của hệ thống — không nhìn thấy, không kiểm soát được; với cây lệch sâu (n lớn) có thể vượt stack hệ thống và ném <code>StackOverflowError</code>; mỗi frame cũng nặng hơn một phần tử stack thật (return address, biến local).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> time O(n) đã là tối ưu tuyệt đối (bắt buộc đọc n node), nên điểm nghẽn nằm ở <strong>space và tính kiểm soát</strong>: O(h) đó đang bị "giữ" trong call stack ẩn của hệ thống. Bạn không nhìn được nó, không giới hạn được nó, và với cây lệch có n node thì h = n — frame hệ thống nặng hơn phần tử stack thật, dễ vượt vùng stack (thường ~1MB) và crash bằng <code>StackOverflowError</code> trước khi chạm tới giới hạn O(n) lý thuyết.</p>
+  <p><strong>Phép tính lặp lại / nhận xét cốt lõi:</strong> call stack của đệ quy thực ra chỉ làm đúng hai việc: (a) <em>nhớ node nào sẽ quay lại xử lý sau</em> (con phải đang chờ), (b) <em>giữ thứ tự LIFO</em> — lời gọi nào vào sau thì trả về trước. Đây chính là hai đặc tính của một cấu trúc LIFO dữ liệu.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li>Brute đã đúng và O(n) time — không sửa logic thăm, chỉ thay <em>cái nhớ đường quay lại</em>.</li>
+    <li>Hỏi lại: sau khi thăm node x, "phần còn thiếu" của cây gồm những gì? Gồm cây con phải của x (nếu có) và mọi phần mà các tổ tiên của x còn nợ — ví dụ sau khi thăm 2 trong cây 1(2(4,5),3), còn nợ cây con phải của 1 (node 3).</li>
+    <li>Tập "các node chờ" này thay đổi theo đúng tính chất LIFO: node mới phát hiện được đưa vào, node nào ở đỉnh sẽ được xử lý ngay tiếp theo. Thử chạy tay: sau thăm 1 → chờ {2 (trên đỉnh), 3}; thăm 2 → chờ {4, 5, 3}; thăm 4 → chờ {5, 3}… — đỉnh luôn là node preorder kế tiếp.</li>
+    <li>Vậy thay recursion bằng <code>while</code> + một <code>Deque&lt;TreeNode&gt;</code> (stack tường minh): mỗi lượt pop đỉnh, ghi kết quả, rồi push các con vào — ta tự kiểm soát hoàn toàn, cấp phát trên heap, không lo stack hệ thống.</li>
+    <li>Chiều push: vì LIFO, muốn visit trái trước phải thì <strong>push con phải trước, push con trái sau</strong> — trái nằm trên đỉnh nên được pop trước. Đây là điểm sai phổ biến nhất, xem mục Mistakes.</li>
+    <li>Thứ tự ghi kết quả: ghi lúc <em>pop</em> (tức lúc thăm), không ghi lúc push — ghi lúc push sẽ cho thứ tự sai tùy cách push.</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> tại đầu mỗi lần vào vòng <code>while</code>, <code>result</code> là đúng tiền tố preorder của cây; stack (từ đỉnh xuống đáy) liệt kê đúng các node đã phát hiện nhưng chưa thăm, theo đúng thứ tự preorder sẽ thăm — đỉnh chính là node kế tiếp.</p>
+  <p><strong>Lưu trung gian:</strong> thay khung frame hệ thống bằng <code>ArrayDeque&lt;TreeNode&gt;</code> trên heap — vẫn O(h) về số phần tử, nhưng mỗi phần tử chỉ là một reference, nhẹ hơn và <em>nhìn thấy được</em> (in ra, debug, giới hạn kích thước).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mô phỏng đúng call stack của đệ quy bằng một stack tường minh — mỗi lượt lấy node ở đỉnh, ghi giá trị vào kết quả, rồi push con phải rồi con trái để LIFO trả về đúng thứ tự Root → Left → Right.</p>
+  <p><strong>Key Observation:</strong> preorder có tính "vừa gặp đã thăm", nên node ở đỉnh stack tại bất kỳ thời điểm nào chính là node preorder kế tiếp — chỉ cần ghi kết quả lúc pop. Thứ tự push phải-trái-là-khóa để con trái nổi lên trên con phải.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  result = empty list
+  if root == null: return result      // cây rỗng → list rỗng
+  stack = new stack
+  stack.push(root)
+  while stack not empty:
+    node = stack.pop()                // đỉnh = node kế tiếp theo preorder
+    result.append(node.val)           // thăm Root: ghi NGAY lúc pop
+    if node.right != null:            // push PHẢI trước...
+      stack.push(node.right)
+    if node.left != null:             // ...rồi TRÁI để nó nằm trên đỉnh
+      stack.push(node.left)
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge thường cung cấp sẵn; tự khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Optimized: stack tường minh — mô phỏng call stack, kiểm soát hoàn toàn
+class Solution {
+    public List&lt;Integer&gt; preorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        if (root == null) return result;   // cây rỗng: trả danh sách rỗng ngay
+        Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode node = stack.pop();   // LIFO: đỉnh chính là node kế tiếp
+            result.add(node.val);          // thăm Root — ghi lúc POP, không lúc push
+            // Push PHẢI trước, rồi TRÁI: LIFO sẽ pop trái trước (Root→Left→Right).
+            // ArrayDeque KHÔNG nhận phần tử null → bắt buộc check trước khi push.
+            if (node.right != null) stack.push(node.right);
+            if (node.left != null) stack.push(node.left);
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>1(2(4,5),3)</code> — "stack" ghi từ đỉnh (trái) sang đáy (phải):</p>
+  <ul>
+    <li>Khởi tạo: stack = [1], result = []</li>
+    <li>Pop 1 → result = [1]; push 3, push 2 → stack = [2, 3]</li>
+    <li>Pop 2 → result = [1,2]; push 5, push 4 → stack = [4, 5, 3]</li>
+    <li>Pop 4 → result = [1,2,4]; hai con null, không push → stack = [5, 3]</li>
+    <li>Pop 5 → result = [1,2,4,5]; không push → stack = [3]</li>
+    <li>Pop 3 → result = [1,2,4,5,3]; stack rỗng → thoát, trả kết quả ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>root == null</code> → return ngay danh sách rỗng, không đụng stack (không NPE) ✓; 1 node → push và pop đúng một lần, kết quả [val] ✓; cây lệch 100 node → cho đúng 100 phần tử theo thứ tự (lưu ý: cây lệch thuần stack chỉ giữ tối đa 1 phần tử vì mỗi lượt chỉ push được 1 con — muốn test stack sâu phải dùng cây hình lược, xem mục Testing); giá trị trùng/âm không ảnh hưởng vì chỉ đọc <code>node.val</code>; cây có node chỉ có con phải — push đúng con đang có, bỏ qua null.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa tĩnh: cây <code>1(2(4,5),3)</code> với huy hiệu số thứ tự thăm (preorder 1→2→4→5→3) và đường chấm cam mô tả hành trình DFS — mũi tên "quay lại" thể hiện việc điều hướng bằng stack.</p>
+  <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây nhị phân với thứ tự duyệt preorder 1-2-4-5-3">
+    <defs>
+      <marker id="arrO" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e67e22"/>
+      </marker>
+    </defs>
+    <!-- Đường hành trình DFS (dashed) — vẽ trước node để nằm bên dưới -->
+    <path d="M360,50 L220,150 L140,250 L220,150 L300,250 L220,150 L360,50 L500,150"
+          fill="none" stroke="#e67e22" stroke-width="2.5" stroke-dasharray="7,5"
+          stroke-opacity="0.75" marker-end="url(#arrO)"/>
+    <!-- Cạnh cây -->
+    <g stroke="#7f8c8d" stroke-width="2">
+      <line x1="360" y1="50" x2="220" y2="150"/>
+      <line x1="360" y1="50" x2="500" y2="150"/>
+      <line x1="220" y1="150" x2="140" y2="250"/>
+      <line x1="220" y1="150" x2="300" y2="250"/>
+    </g>
+    <!-- Node 1 -->
+    <circle cx="360" cy="50" r="26" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+    <text x="360" y="56" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff" font-family="monospace">1</text>
+    <circle cx="386" cy="26" r="11" fill="#27ae60"/>
+    <text x="386" y="30" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">1</text>
+    <!-- Node 2 -->
+    <circle cx="220" cy="150" r="26" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+    <text x="220" y="156" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff" font-family="monospace">2</text>
+    <circle cx="246" cy="126" r="11" fill="#27ae60"/>
+    <text x="246" y="130" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">2</text>
+    <!-- Node 3 -->
+    <circle cx="500" cy="150" r="26" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+    <text x="500" y="156" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff" font-family="monospace">3</text>
+    <circle cx="526" cy="126" r="11" fill="#27ae60"/>
+    <text x="526" y="130" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">5</text>
+    <!-- Node 4 -->
+    <circle cx="140" cy="250" r="26" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+    <text x="140" y="256" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff" font-family="monospace">4</text>
+    <circle cx="166" cy="226" r="11" fill="#27ae60"/>
+    <text x="166" y="230" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">3</text>
+    <!-- Node 5 -->
+    <circle cx="300" cy="250" r="26" fill="#3498db" stroke="#2c3e50" stroke-width="2"/>
+    <text x="300" y="256" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff" font-family="monospace">5</text>
+    <circle cx="326" cy="226" r="11" fill="#27ae60"/>
+    <text x="326" y="230" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">4</text>
+    <!-- Chú thích -->
+    <g font-size="13" fill="#2c3e50" font-family="sans-serif">
+      <text x="40" y="320">Huy hiệu xanh = thứ tự thăm preorder: 1 → 2 → 4 → 5 → 3</text>
+      <text x="40" y="342" fill="#e67e22">Đường chấm cam = hành trình DFS; mũi tên quay lại = điều hướng bằng stack</text>
+    </g>
+  </svg>
+  <div class="viz" data-viz="stack" data-values="3,5,4" data-caption="Stack sau khi pop 2 (top ở bên phải = 4 sẽ được pop tiếp) — result = [1,2]"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Pop (thăm)</th><th>result</th><th>Push (phải → trái)</th><th>Stack (đỉnh bên trái)</th></tr>
+    <tr><td>0 (init)</td><td>—</td><td>[]</td><td>push 1</td><td>[1]</td></tr>
+    <tr><td>1</td><td>1</td><td>[1]</td><td>3, rồi 2</td><td>[2, 3]</td></tr>
+    <tr><td>2</td><td>2</td><td>[1,2]</td><td>5, rồi 4</td><td>[4, 5, 3]</td></tr>
+    <tr><td>3</td><td>4</td><td>[1,2,4]</td><td>— (node 4 là lá)</td><td>[5, 3]</td></tr>
+    <tr><td>4</td><td>5</td><td>[1,2,4,5]</td><td>— (node 5 là lá)</td><td>[3]</td></tr>
+    <tr><td>5</td><td>3</td><td>[1,2,4,5,3]</td><td>— (node 3 là lá)</td><td>[] → thoát</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (cả hai):</strong> O(n) — mỗi node được thăm đúng một lần; mỗi bước trong đệ quy hay vòng <code>while</code> đều O(1) (một gán, vài lệnh gọi/push-pop). Không thể tốt hơn vì kết quả có n phần tử nên phải chạm n node.</li>
+    <li><strong>Space đệ quy:</strong> O(h) — độ sâu call stack bằng chiều cao cây h; cây cân h ≈ log n, cây lệch h = n. Mỗi frame hệ thống còn chứa return address + biến local nên "nặng" hơn một phần tử stack thật.</li>
+    <li><strong>Space stack tường minh:</strong> O(h) — stack chỉ chứa node đã phát hiện nhưng chưa thăm; liệt kê stack từ đỉnh xuống đáy thì độ sâu các node không tăng (node càng xuống dưới càng ít sâu hơn), nên số phần tử ≤ chiều cao cây h. Mỗi phần tử chỉ là một reference. Worst case O(n) đạt tới khi h = n và nhiều node chờ cùng lúc — ví dụ <em>cây hình lược</em>: nhánh trái sâu, mỗi nốt dọc nhánh có thêm con phải chờ; mỗi lượt pop đẩy cả 2 con nên stack tích lũy dần tới ≈ h. Ngược lại, cây lệch thuần (mỗi nốt chỉ 1 con) mỗi lượt chỉ push được 1 con nên stack chỉ giữ ~1 phần tử. Dù thế nào, stack nằm trên heap — kiểm soát được, không lo StackOverflow.</li>
+    <li><strong>Best/Average/Worst:</strong> time đều O(n) (không phụ thuộc dữ liệu); space best O(log n) (cây cân), worst O(n) — xảy ra với cây cao Θ(n) có nhiều node chờ (vd cây hình lược), không phải cây lệch thuần.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy)</th><th>Optimized (stack tường minh)</th></tr>
+    <tr><td>Time</td><td>O(n) — mỗi node 1 lời gọi</td><td>O(n) — mỗi node 1 push + 1 pop, mỗi thao tác O(1)</td></tr>
+    <tr><td>Space</td><td>O(h) call stack ẩn (frame nặng)</td><td>O(h) ArrayDeque trên heap (chỉ reference)</td></tr>
+    <tr><td>Worst-case space</td><td>O(n) — cây lệch, call stack sâu bằng n → dễ StackOverflow</td><td>O(n) — cây cao Θ(n) có nhiều node chờ (vd hình lược), an toàn về stack hệ thống</td></tr>
+    <tr><td>Kiểm soát bộ nhớ</td><td>không — ẩn, không debug được</td><td>có — nhìn thấy, in ra, giới hạn được</td></tr>
+    <tr><td>Độ dài code</td><td>ngắn, dễ viết đúng</td><td>dài hơn, dễ sai thứ tự push</td></tr>
+    <tr><td>Nguy cơ lỗi</td><td>thiếu base case → NPE / StackOverflow</td><td>push sai thứ tự → sai thứ tự duyệt</td></tr>
+  </table>
+  <p>Bài này time đã O(n) từ đầu — điểm khác biệt thật sự là <strong>không gian auxiliary được quản lý tường minh</strong>: cùng O(h), nhưng phiên bản stack chuyển "rủi ro hệ thống" thành "kết cấu dữ liệu kiểm soát được". Đây là kỹ năng Recursion → Iteration áp dụng cho mọi bài DFS sau này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp cho vòng lặp <code>while</code> với stack; không có optimal substructure hay greedy choice ở đây. (Đệ quy đúng theo cấu trúc: base case + giả định con trỏ đúng → nhưng ta chứng minh bản iterative là chính.)</p>
+  <p><strong>Invariant:</strong> tại <strong>đầu</strong> mỗi lần vào vòng <code>while</code>:</p>
+  <ul>
+    <li>(I1) <code>result</code> là đúng <em>tiền tố</em> của dãy preorder của cây (các node đã thăm đúng thứ tự preorder).</li>
+    <li>(I2) stack (đỉnh → đáy) liệt kê đúng các node <em>đã phát hiện nhưng chưa thăm</em>, sắp theo đúng thứ tự preorder sẽ thăm — node ở đỉnh chính là node kế tiếp trong preorder.</li>
+    <li>(I3) mọi node chưa thăm mà chưa nằm trong stack chỉ có thể được khám phá thông qua các node còn trong stack (không có đường nào bị mất).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp: nếu <code>root == null</code> ta đã return — dãy preorder của cây rỗng là rỗng, (I1) đúng. Nếu khác null: <code>result = []</code> là tiền tố rỗng của preorder (I1) ✓; stack = [root], đỉnh root đúng là node preorder đầu tiên (I2) ✓; (I3) đúng vì mọi node đều nằm dưới root, root còn trong stack.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng. Thân vòng:
+      <ol>
+        <li><code>node = stack.pop()</code> — theo (I2), node chính là node kế tiếp của preorder; <code>result.add(node.val)</code> → result vẫn đúng tiền tố, mở rộng đúng thêm một phần tử preorder kế tiếp → (I1) giữ.</li>
+        <li>Push con phải (nếu có) rồi con trái (nếu có) lên đỉnh. Theo (I2)+(I3): sau khi thăm node, phần preorder còn lại bắt đầu bằng cây con trái của node (nếu có) — con trái được push sau cùng nên nằm trên đỉnh, đúng=node kế tiếp; nếu không có con trái thì đỉnh mới là con phải (đúng node kế tiếp); nếu không có con nào thì đỉnh giữ nguyên là node chờ kế tiếp đã có từ trước. Các node trong cây con của node giờ đã "được phát hiện" (nằm trong stack dưới hình dạng đại diện là con trực tiếp) → (I2),(I3) giữ cho lần tới.</li>
+      </ol>
+    </li>
+    <li><strong>Kết thúc:</strong> vòng thoát khi stack rỗng. Theo (I3), khi stack rỗng không còn node nào chưa thăm (mọi đường đều đã được khám phá và thăm hết); theo (I1), result là tiền tố đúng của preorder, và vì mọi node đã được thăm đúng thứ tự, result chính là toàn bộ dãy preorder. Trả result là đúng. Cây rỗng: đã return sớm với []. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Push con trái trước, con phải sau:</strong> với LIFO, push trái trước sẽ khiến phải nằm trên đỉnh → pop ra trước → được thứ tự Root→Right→Left (vẫn là một thứ tự duyệt cây, nhưng KHÔNG phải preorder). Luôn nhớ: <em>push phải trước, push trái sau</em>.</li>
+    <li><strong>Ghi kết quả khi push thay vì khi pop:</strong> nếu push phải trước rồi ghi ngay giá trị khi push, thứ tự thành 1,3,2… ngay từ bước đầu. Kết quả phải được ghi lúc <em>thăm</em> (lúc pop).</li>
+    <li><strong>Quên check <code>root == null</code> / trả về <code>null</code>:</strong> với cây rỗng, đề bài yêu cầu danh sách <em>rỗng</em>, không phải null — trả null sẽ bị judge reject; còn <code>stack.push(null)</code> trên ArrayDeque thì ném NullPointerException ngay.</li>
+    <li><strong>Push không check null vào ArrayDeque:</strong> <code>stack.push(node.left)</code> khi <code>node.left == null</code> → NullPointerException (ArrayDeque không nhận phần tử null, khác <code>Stack</code> cổ điển). Phải bọc <code>if (... != null)</code>.</li>
+    <li><strong>Đệ quy thiếu base case hoặc ghi kết quả sai chỗ:</strong> thiếu <code>if (node == null) return</code> → NPE; ghi <code>result.add</code> <em>sau</em> lời gọi trái → ra inorder; ghi sau cả hai → postorder. Chỉ một dòng xê dịch là đổi cả thứ tự duyệt.</li>
+    <li><strong>Dùng Queue (FIFO) thay Stack (LIFO):</strong> push/pop hai đầu sai — biến DFS thành dạng BFS nửa vời, thứ tự sai hoàn toàn. Preorder cần đúng tính chất LIFO.</li>
+    <li><strong>Sai signature LeetCode:</strong> viết <code>int[]</code> hoặc <code>void</code> thay vì <code>List&lt;Integer&gt;</code> — judge không chấp nhận, dù logic đúng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,null,2,3]</td><td>[1,2,3]</td><td>1 → phải 2 → trái 3</td></tr>
+    <tr><td>Normal (full tree)</td><td>[1,2,3,4,5]</td><td>[1,2,4,5,3]</td><td>trường hợp kinh điển, có nhánh quay lại</td></tr>
+    <tr><td>Empty</td><td>null</td><td>[]</td><td>0 node — edge case quan trọng nhất</td></tr>
+    <tr><td>Single element</td><td>[42]</td><td>[42]</td><td>1 node — không có gì để duyệt</td></tr>
+    <tr><td>Duplicates</td><td>[1,1,1,1]</td><td>[1,1,1,1]</td><td>4 node cùng giá trị — thứ tự vẫn phải đúng</td></tr>
+    <tr><td>Negative values</td><td>[-1,-2,-3]</td><td>[-1,-2,-3]</td><td>giá trị âm trong [-100,100]</td></tr>
+    <tr><td>Boundary</td><td>100 node lệch trái</td><td>100 giá trị đúng thứ tự</td><td>max theo constraints — cây cao nhất (h = n), kiểm tra đúng thứ tự trên input mép</td></tr>
+    <tr><td>Large input</td><td>100 node lệch phải</td><td>100 giá trị đúng thứ tự</td><td>h = n theo constraints — kiểm tra không timeout trên cây cao nhất</td></tr>
+    <tr><td>Worst-case stack</td><td>cây hình lược 99 nốt (nhánh trái 1..50, mỗi nốt có 1 con phải)</td><td>1..50 rồi 1049..1001</td><td>hình dạng làm stack tích lũy tới ≈ h — worst case space của iterative (khác cây lệch thuần, stack chỉ ~1)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — dựng cây, assert kết quả
+class Harness {
+    // Dựng cây theo serialization kiểu LeetCode: [1,null,2,3] (level-order, null = không có node)
+    static TreeNode fromLevel(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode cur = q.poll();
+            if (i &lt; a.length) {
+                Integer v = a[i++];
+                if (v != null) { cur.left = new TreeNode(v); q.add(cur.left); }
+            }
+            if (i &lt; a.length) {
+                Integer v = a[i++];
+                if (v != null) { cur.right = new TreeNode(v); q.add(cur.right); }
+            }
+        }
+        return root;
+    }
+
+    static int[] range(int from, int to) {
+        int[] a = new int[to - from + 1];
+        for (int i = 0; i &lt; a.length; i++) a[i] = from + i;
+        return a;
+    }
+
+    public void check(java.util.List&lt;Integer&gt; got, int[] want, String name) {
+        if (got.size() != want.length) {
+            throw new AssertionError(name + ": size " + got.size() + " want " + want.length);
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (!got.get(i).equals(want[i])) {
+                throw new AssertionError(name + ": at " + i + " got " + got.get(i) + " want " + want[i]);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        Harness h = new Harness();
+        h.check(s.preorderTraversal(fromLevel(new Integer[]{1, null, 2, 3})),
+              new int[]{1, 2, 3}, "lc-example");
+        h.check(s.preorderTraversal(fromLevel(new Integer[]{1, 2, 3, 4, 5})),
+              new int[]{1, 2, 4, 5, 3}, "full-tree");
+        h.check(s.preorderTraversal(null), new int[]{}, "empty");
+        h.check(s.preorderTraversal(new TreeNode(42)), new int[]{42}, "single");
+        h.check(s.preorderTraversal(fromLevel(new Integer[]{1, 1, 1, 1})),
+              new int[]{1, 1, 1, 1}, "duplicates");
+        h.check(s.preorderTraversal(fromLevel(new Integer[]{-1, -2, -3})),
+              new int[]{-1, -2, -3}, "negatives");
+        // Boundary: 100 node (max theo constraints) — cây lệch toàn bộ, h = n
+        TreeNode leftSkew = null;
+        for (int i = 100; i &gt;= 1; i--) leftSkew = new TreeNode(i, leftSkew, null);
+        h.check(s.preorderTraversal(leftSkew), range(1, 100), "left-skew-100");
+        TreeNode rightSkew = null;
+        for (int i = 100; i &gt;= 1; i--) rightSkew = new TreeNode(i, null, rightSkew);
+        h.check(s.preorderTraversal(rightSkew), range(1, 100), "right-skew-100");
+        // Worst-case stack: cây hình lược — nhánh trái 1..50, mỗi nốt i&lt;50 có con phải 1000+i.
+        // preorder = 1..50, rồi leaf_49..leaf_1 = 1049..1001 (99 nốt, stack tích lũy tới ≈ h)
+        TreeNode comb = new TreeNode(50);
+        for (int i = 49; i &gt;= 1; i--) comb = new TreeNode(i, comb, new TreeNode(1000 + i));
+        int[] combWant = new int[99];
+        for (int i = 0; i &lt; 50; i++) combWant[i] = i + 1;
+        for (int i = 0; i &lt; 49; i++) combWant[50 + i] = 1049 - i;
+        h.check(s.preorderTraversal(comb), combWant, "comb-worst-stack");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Inorder và Postorder bằng cùng template:</strong> — Suy nghĩ: nếu đệ quy thì chỉ cần đổi chỗ dòng <code>result.add</code>; còn iterative thì đổi <em>thời điểm ghi</em> (lúc pop sớm nhất / lúc pop lần hai / ghi khi không còn con) — bạn thử viết inorder trước, rồi kéo dài sang postorder xem mất bao lâu?</li>
+    <li><strong>Level-order traversal (LC 102):</strong> — Hint: đổi cấu trúc LIFO sang FIFO (Queue) thì DFS biến thành BFS; tại sao đúng thứ tự từng tầng lại cần hàng đợi chứ không cần stack?</li>
+    <li><strong>Space O(1) auxiliary — Morris Traversal:</strong> — Hướng suy luận: có thể "thread" cây bằng cách mượn con trỏ null để quay lại cha mà không cần stack; sau khi xong phải vá lại cây như cũ. Bạn nghĩ tradeoff ở đây là gì (đọc/ghi cấu trúc cây)?</li>
+    <li><strong>Postorder bằng một stack (LC 145) — khó nhất trong 3 thứ tự:</strong> — Suy nghĩ: khi pop một node, bạn chưa chắc con phải đã xong — cần nhớ "lần cuối mình thấy nó" (lastVisited) để quyết định ghi hay chờ. Hai-stack solution đơn giản hơn nhưng tốn space — tại sao?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự preorder (tiền tố) của cây nhị phân là gì?</div>
+    <div class="fc-back">Root → Left → Right: thăm node hiện tại TRƯỚC, rồi duyệt toàn bộ cây con trái, cuối cùng mới tới cây con phải. Không phải xen kẽ từng tầng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong iterative preorder, tại sao phải push con phải TRƯỚC con trái?</div>
+    <div class="fc-back">Stack là LIFO — push phải trước thì trái nằm trên đỉnh, được pop (thăm) trước. Đảo chiều push sẽ cho Root→Right→Left (sai preorder).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ghi kết quả vào lúc push hay lúc pop, và vì sao?</div>
+    <div class="fc-back">Lúc pop (lúc thăm). Push chỉ là "đăng ký chờ xử lý" — ghi ngay khi push sẽ ra thứ tự sai tùy cách push.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của preorder iterative và điều kiện worst case?</div>
+    <div class="fc-back">Time O(n) mỗi node 1 push+1 pop; Space O(h) — best O(log n) cây cân, worst O(n) khi cây cao Θ(n) và nhiều node chờ (vd cây hình lược). Cây lệch thuần stack chỉ ~1 phần tử.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">preorderTraversal(null) trả về gì, và ArrayDeque có push được null không?</div>
+    <div class="fc-back">Trả về danh sách RỖNG [] (không phải null) nhờ check sớm. ArrayDeque KHÔNG nhận null — push không kiểm tra null sẽ NPE, phải bọc if (node.left != null).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Cây 1(2(4,5),3) cho ra dãy preorder nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,4,2,5,3]</button>
+    <button type="button" class="quiz-option" data-opt="B">[4,2,5,1,3]</button>
+    <button type="button" class="quiz-option" data-opt="C">[1,2,4,5,3]</button>
+    <button type="button" class="quiz-option" data-opt="D">[1,3,2,4,5]</button>
+    <div class="quiz-explain">Preorder = Root→Left→Right: thăm 1, sang cây trái thăm 2, 4 (hết nhánh), quay lại thăm 5, xong cây trái, mới sang phải thăm 3. [4,2,5,1,3] là inorder, [1,3,2,…] nhầm thứ tự con.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong iterative preorder, tại sao phải push con phải trước con trái?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tiết kiệm bộ nhớ hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì stack LIFO — push phải trước thì trái nằm trên đỉnh, pop ra trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Java ArrayDeque không push được con trái</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì preorder luôn duyệt phải trước</button>
+    <div class="quiz-explain">LIFO nghĩa là phần tử push sau cùng được pop trước. Muốn trái được thăm trước phải thì phải push phải trước, push trái sau. Các đáp án còn lại sai bản chất của stack và của preorder.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. <code>preorderTraversal(null)</code> phải trả về gì với code chuẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">null</button>
+    <button type="button" class="quiz-option" data-opt="B">Ném NullPointerException</button>
+    <button type="button" class="quiz-option" data-opt="C">Danh sách rỗng []</button>
+    <button type="button" class="quiz-option" data-opt="D">Danh sách [0]</button>
+    <div class="quiz-explain">Cây rỗng không có node nào để thu → kết quả là list rỗng, không phải null. Code chuẩn check <code>if (root == null) return result;</code> ngay đầu nên không NPE.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Time và Space của preorder iterative (stack tường minh) lần lượt là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) time, O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) time, O(h) space — worst O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²) time, O(h) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log n) time, O(n) space</button>
+    <div class="quiz-explain">Mỗi node push+pop đúng một lần, mỗi thao tác O(1) → O(n). Stack chỉ chứa node chưa thăm và số phần tử luôn ≤ chiều cao cây h (đỉnh stack là node sắp thăm, các phần tử dưới là node chờ ít sâu hơn) → space O(h); worst O(n) xảy ra khi cây cao Θ(n) và nhiều node chờ cùng lúc (vd cây hình lược).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Trong bản đệ quy, nếu đặt <code>result.add(node.val)</code> SAU lời gọi <code>collect(node.left)</code> (nhưng trước <code>collect(node.right)</code>) thì ta được thứ tự nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Preorder — vẫn đúng</button>
+    <button type="button" class="quiz-option" data-opt="B">Inorder — trái, gốc, phải</button>
+    <button type="button" class="quiz-option" data-opt="C">Postorder — trái, phải, gốc</button>
+    <button type="button" class="quiz-option" data-opt="D">Level order — theo từng tầng</button>
+    <div class="quiz-explain">Chỉ cần xê dịch một dòng: ghi SAU khi đi trái = inorder (Left→Root→Right). Ghi sau cả hai lời gọi mới là postorder. Đây là lý do 3 bài DFS dùng cùng một template.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

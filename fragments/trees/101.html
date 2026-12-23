@@ -1,0 +1,711 @@
+<article class="lesson" id="lesson-101"
+  data-global-index="101"
+  data-topic-slug="trees"
+  data-index-in-topic="15"
+  data-difficulty="Medium"
+  data-leetcode="427"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Recursion; Mảng 2 chiều; Tree cơ bản"
+  data-skills="Quad Tree; Divide and Conquer; 2D Prefix Sum; Region Sum Query">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/construct-quad-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">101. Construct Quad Tree</h2>
+  <p class="lesson-summary">Cho ma trận n×n toàn 0/1 (n là lũy thừa của 2), dựng Quad Tree: vùng ô vuông đồng nhất thành leaf, vùng hỗn hợp chia 4 phần tư rồi đệ quy — chuyển từ việc quét lại O(n² log n) xuống O(n²) nhờ 2D prefix sum.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Construct Quad Tree</td></tr>
+    <tr><td>LeetCode</td><td>#427</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / Divide and Conquer (xây dựng Quad Tree)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/construct-quad-tree/">leetcode.com/problems/construct-quad-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Mảng 2 chiều; Tree cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Quad Tree; Divide and Conquer; 2D Prefix Sum; Region Sum Query</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho ma trận vuông <code>grid</code> n×n toàn giá trị 0 hoặc 1 (n là lũy thừa của 2, 1 ≤ n ≤ 64), trả về gốc của Quad Tree biểu diễn lưới đó: vùng ô vuông mà mọi ô đều bằng nhau thì gói thành <strong>leaf</strong> mang giá trị chung; vùng hỗn hợp thì thành node nội bộ với đúng 4 con (topLeft, topRight, bottomLeft, bottomRight) và đệ quy trên 4 phần tư.</p>
+    <p><strong>Input:</strong> <code>int[][] grid</code>, n = grid.length = grid[i].length, n = 2^x với 0 ≤ x ≤ 6, grid[i][j] ∈ {0, 1}. <strong>Output:</strong> <code>Node</code> gốc của Quad Tree. <strong>Constraints:</strong> không sửa grid; node lá không có con; node nội bộ đủ 4 con.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public Node construct(int[][] grid) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[0,1],[1,0]]</td><td>root nội bộ + 4 leaf (0,1,1,0)</td></tr>
+      <tr><td>single</td><td>[[1]]</td><td>1 leaf, val=true</td></tr>
+      <tr><td>uniform</td><td>4×4 toàn 0</td><td>1 leaf, val=false</td></tr>
+      <tr><td>quadrant</td><td>TL 2×2 toàn 1, còn lại 0</td><td>root + 4 leaf (1,0,0,0)</td></tr>
+      <tr><td>boundary</td><td>64×64 toàn 1</td><td>1 leaf, val=true</td></tr>
+    </table>
+  </div>
+</section>
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: chuyển một <strong>lưới ảnh nhị phân</strong> (ma trận vuông toàn 0/1) thành cấu trúc <strong>Quad Tree</strong> — cây mà mỗi node nội bộ có đúng 4 con ứng với 4 phần tư của vùng ô vuông mà nó đại diện (topLeft, topRight, bottomLeft, bottomRight). Mục tiêu là nén: vùng nào "đều nhau" thì dừng lại ở một leaf, chỉ chia tiếp khi vùng thật sự hỗn hợp.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>grid</code> n×n, mỗi ô là 0 hoặc 1; n = 2^x với 0 ≤ x ≤ 6 (tức n ∈ {1, 2, 4, 8, 16, 32, 64}).</li>
+    <li><strong>Output:</strong> gốc (<code>Node</code>) của Quad Tree. Mỗi node có <code>val</code> và <code>isLeaf</code>: leaf thì <code>isLeaf=true</code>, không có con, <code>val</code> = giá trị chung của vùng (true nếu vùng toàn 1); node nội bộ thì <code>isLeaf=false</code>, có đủ 4 con (giá trị <code>val</code> của node nội bộ tùy ý — judge chấp nhận cả true lẫn false, mình đặt false cho gọn).</li>
+    <li><strong>Constraints:</strong> grid chỉ có 0/1; n luôn là lũy thừa 2 nên việc chia đôi không bao giờ bị lệch; không sửa grid gốc.</li>
+    <li><strong>Edge cases:</strong> n = 1 (một ô — luôn là leaf, kể cả khi ô đó bằng 0); toàn lưới đồng nhất (chỉ đúng 1 node); checkerboard tuyệt đối (mỗi ô một leaf — cây đầy đủ 1 + 4 + 16 + … node); quadrant này đồng nhất quadrant kia hỗn hợp (trung gian).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở đệ quy (ai cũng nghĩ ra "chia 4 rồi gọi tiếp"), mà khó ở hai chỗ: (1) kiểm tra "vùng có đồng nhất không" cho đúng với mọi kích thước; (2) nếu quét lại toàn vùng mỗi lần gọi, chi phí bị nhân lên log n lần — phải nhận ra điểm nghẽn đó để tối ưu.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>grid = [[0,1],[1,0]]</code> — cả lưới hỗn hợp nên gốc là node nội bộ; 4 phần tư mỗi phần chỉ 1 ô nên mỗi cái là một leaf: TL=0, TR=1, BL=1, BR=0. Còn <code>grid = [[1,1],[1,1]]</code> — mọi ô bằng 1 → kết quả chỉ là MỘT leaf <code>val=true</code>, không có con.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Một vùng ô vuông được phép trở thành leaf khi nào — và bạn sẽ kiểm tra điều đó bằng thuật toán gì?</strong></li>
+    <li><strong>Bạn sẽ chia tọa độ 4 phần tư như thế nào — mỗi con bắt đầu ở (hàng, cột) nào so với vùng cha, và nửa cạnh (<code>half</code>) tính ra sao?</strong></li>
+    <li><strong>Điều kiện dừng của đệ quy là gì — điều gì đảm bảo bạn không bao giờ đệ quy vô hạn, kể cả khi size = 1?</strong></li>
+    <li><strong>Nếu mỗi lời gọi đều quét hết mọi ô trong vùng để kiểm đồng nhất, mỗi ô của lưới bị đọc bao nhiêu lần trong toàn bộ quá trình?</strong></li>
+    <li><strong>Grid chỉ có 0 và 1 — "vùng toàn 0" hay "vùng toàn 1" có thể được nhận ra bằng một đại lượng tổng quát nào thay vì so từng ô?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu <em>xây dựng lại một cấu trúc cây</em> từ ma trận theo kiểu "nếu thỏa điều kiện thì dừng, nếu không thì chia 4 mảnh và gọi đệ quy" — đây là <strong>Divide and Conquer trên tọa độ</strong>, đi kèm duyệt cây (Tree DFS). Không phải BFS, không phải DP, không cần hash — chỉ cần tọa độ đúng, đệ quy đúng, và một cách kiểm đồng nhất hiệu quả.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Leaf nghĩa là "mọi ô trong vùng đều bằng nhau". Hãy viết trước một hàm kiểm tra <code>isUniform(row0, col0, size)</code>: lấy ô đầu tiên làm mốc, quét mọi ô trong vùng, nếu gặp ô khác mốc ngay lập tức trả về false. Đây là mức tối giản — chưa cần tối ưu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chia vùng bằng <code>half = size / 2</code>: topLeft bắt đầu ở (row0, col0), topRight ở (row0, col0+half), bottomLeft ở (row0+half, col0), bottomRight ở (row0+half, col0+half) — mỗi con cạnh <code>half</code>. Thứ tự 4 tham số trong <code>new Node(val, isLeaf, topLeft, topRight, bottomLeft, bottomRight)</code> phải khớp đúng thứ tự đó. Và nhớ: kiểm đồng nhất TRƯỚC khi chia — nếu đồng nhất thì trả leaf, không gọi tiếp (size = 1 tự động đồng nhất nên đệ quy luôn dừng).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Điểm nghẽn: mỗi cấp đệ quy các vùng cùng cấp phân hoạch toàn bộ lưới nên mỗi cấp tốn Θ(n²) phép so sánh, có log n cấp → O(n² log n). Vì giá trị chỉ 0/1, "đồng nhất" ⟺ tổng vùng = 0 (toàn 0) hoặc = area (toàn 1). Tính trước <strong>2D prefix sum</strong> một lần O(n²), mọi câu hỏi "tổng vùng rectangle" trả lời O(1) → mỗi lần kiểm đồng nhất từ O(size²) xuống O(1).</div>
+  </div>
+</section>
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đây là cách trực tiếp nhất xuất phát từ chính định nghĩa đề bài — "vùng nào đồng nhất thì làm leaf, không thì chia 4". Để biết vùng có đồng nhất hay không, không có cách nào "thông minh" hơn ngoài việc <em>nhìn từng ô</em>: quét hết mọi ô trong vùng, so với ô đầu tiên. Nếu tất cả bằng nhau → leaf; nếu gặp ô khác → node nội bộ, chia 4 phần tư và gọi đệ quy cho từng phần.</p>
+  <p><strong>Các bước:</strong> (1) nhận vùng (row0, col0, size); (2) quét mọi ô trong vùng, so với ô (row0, col0); (3) nếu toàn bộ bằng nhau → trả <code>Node(grid[row0][col0]==1, true)</code>; (4) nếu không → <code>half = size/2</code>, tạo node nội bộ với 4 con là đệ quy trên 4 phần tư; (5) đệ quy tự dừng khi size = 1 (một ô luôn đồng nhất).</p>
+  <pre class="pseudo"><code>BRUTE(grid, row0, col0, size):
+  // Quét mọi ô trong vùng — O(size^2)
+  if every cell in [row0, row0+size) x [col0, col0+size)
+       equals grid[row0][col0]:
+    return Node(val = grid[row0][col0] == 1, isLeaf = true)
+  half = size / 2
+  return Node(false, false,
+    BRUTE(grid, row0,        col0,        half),  // topLeft
+    BRUTE(grid, row0,        col0 + half, half),  // topRight
+    BRUTE(grid, row0 + half, col0,        half),  // bottomLeft
+    BRUTE(grid, row0 + half, col0 + half, half))  // bottomRight</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Node chuẩn LeetCode 427 (judge cung cấp sẵn; khai báo để compile cục bộ)
+class Node {
+    public boolean val;
+    public boolean isLeaf;
+    public Node topLeft;
+    public Node topRight;
+    public Node bottomLeft;
+    public Node bottomRight;
+
+    public Node() {
+        this.val = false;
+        this.isLeaf = false;
+    }
+
+    public Node(boolean val, boolean isLeaf) {
+        this.val = val;
+        this.isLeaf = isLeaf;
+    }
+
+    public Node(boolean val, boolean isLeaf, Node topLeft, Node topRight,
+                 Node bottomLeft, Node bottomRight) {
+        this.val = val;
+        this.isLeaf = isLeaf;
+        this.topLeft = topLeft;
+        this.topRight = topRight;
+        this.bottomLeft = bottomLeft;
+        this.bottomRight = bottomRight;
+    }
+}
+
+// Brute: mỗi vùng bị quét hết để kiểm đồng nhất — đúng nhưng tốn O(n^2 log n)
+class Solution {
+    public Node construct(int[][] grid) {
+        int n = grid.length;
+        return build(grid, 0, 0, n);
+    }
+
+    // Xây subtree cho ô vuông bắt đầu tại (row0, col0), cạnh = size
+    private Node build(int[][] grid, int row0, int col0, int size) {
+        // Quét toàn bộ vùng — O(size^2) mỗi lời gọi
+        if (isUniform(grid, row0, col0, size)) {
+            // Vùng đồng nhất → lá; val = giá trị chung (toàn 1 → true)
+            return new Node(grid[row0][col0] == 1, true);
+        }
+        // Hỗn hợp → node nội bộ, chia 4 phần tư rồi đệ quy
+        int half = size / 2;
+        return new Node(false, false,
+                build(grid, row0, col0, half),                 // topLeft
+                build(grid, row0, col0 + half, half),          // topRight
+                build(grid, row0 + half, col0, half),          // bottomLeft
+                build(grid, row0 + half, col0 + half, half));  // bottomRight
+    }
+
+    // Kiểm tra mọi ô trong vùng có bằng ô đầu tiên không
+    private boolean isUniform(int[][] grid, int row0, int col0, int size) {
+        int first = grid[row0][col0];
+        for (int r = row0; r &lt; row0 + size; r++) {
+            for (int c = col0; c &lt; col0 + size; c++) {
+                if (grid[r][c] != first) {
+                    return false; // gặp ô khác → dừng sớm
+                }
+            }
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> grid=[[0,1],[1,0]], n=2: gọi build(0,0,2) → quét 4 ô: 0 ≠ 1 → không đồng nhất → half=1 → 4 lời gọi con: build(0,0,1) quét 1 ô {0} → leaf(false,true); build(0,1,1) → leaf(true,true); build(1,0,1) → leaf(true,true); build(1,1,1) → leaf(false,true). Kết quả: root(false,false) với 4 con TL=0, TR=1, BL=1, BR=0 ✓.<br>
+  Dry run grid toàn 0 (4×4): build(0,0,4) quét 16 ô, toàn 0 → trả ngay 1 leaf(false,true) — không đệ quy gì thêm ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n² log n) — mỗi cấp đệ quy (cùng size) các vùng phân hoạch disjoint toàn bộ lưới nên tổng số ô quét mỗi cấp = n²; có log₂ n cấp (n → n/2 → … → 1); mỗi ô vì thế bị quét lại log n lần. <strong>Space:</strong> O(log n) cho stack đệ quy (độ sâu = log n) cộng phần output tree (bắt buộc, mọi lời giải đều có).</p>
+  <p><strong>Ưu điểm:</strong> gần như copy nguyên văn định nghĩa đề bài — dễ hiểu, dễ chứng minh đúng, không cần cấu trúc dữ liệu phụ. <strong>Nhược điểm:</strong> quét lại cùng các ô ở mỗi cấp tổ tiên — đây chính là điểm nghẽn; với n = 64 thì log n = 6, tức mỗi ô có thể bị đọc lại tới 6 lần trong toàn bộ quá trình đệ quy.</p>
+</section>
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> hàm <code>isUniform</code> quét O(size²) mỗi lời gọi <code>build</code>. Nhìn theo cấp: ở mỗi cấp đệ quy (các vùng cùng size), các vùng phân hoạch disjoint toàn bộ lưới → mỗi cấp tốn Θ(n²) phép so sánh; số cấp = log n → tổng O(n² log n). Nghĩa là mỗi ô của lưới bị "đọc lại" ở mỗi cấp mà nó nằm trong vùng cha — log n lần.</p>
+  <p><strong>Phép tính lặp lại:</strong> điều mình thực sự cần trả lời ở mỗi node là một câu hỏi duy nhất: <em>"tổng của vùng này có bằng 0 hoặc bằng area không?"</em>. Câu hỏi đó lặp lại cho mọi node trong cây (≤ ~4/3·n² node), trong khi câu trả lời chỉ phụ thuộc vào vùng — không phụ thuộc vào lúc nào hỏi.</p>
+  <p><strong>Cách lưu trung gian:</strong> vì grid[i][j] ∈ {0,1}, vùng đồng nhất ⟺ <strong>sum = 0</strong> (toàn 0) hoặc <strong>sum = area</strong> (toàn 1); nếu 0 &lt; sum &lt; area thì chắc chắn hỗn hợp. Vậy bài toán thuần hóa thành hàng loạt câu hỏi "tổng rectangle". Tổng mọi rectangle có thể trả lời O(1) sau khi tính trước <strong>2D prefix sum</strong> <code>P</code> (một lần, O(n²)) bằng công thức inclusion–exclusion: <code>P[r+1][c+1] = grid[r][c] + P[r][c+1] + P[r+1][c] − P[r][c]</code>, và <code>regionSum = P[r1][c1] − P[r0][c1] − P[r1][c0] + P[r0][c0]</code> với r1 = r0+size, c1 = col0+size (biên exclusive — chính là chỗ padding +1 phát huy tác dụng).</p>
+  <p><strong>Chuỗi suy luận liên tục (cấm nhảy cóc):</strong><br>
+  1. Brute quét O(size²) mỗi lần kiểm đồng nhất → mỗi cấp Θ(n²), log n cấp → O(n² log n).<br>
+  2. Điểm nghẽn không phải đệ quy (độ sâu chỉ log n) mà là <em>quét lại</em>: các tổ tiên cùng chứa các ô như nhau, mỗi ô bị đọc log n lần.<br>
+  3. Quét để làm gì? Chỉ để trả lời "đồng nhất hay không". Với giá trị binary, "đồng nhất" ⟺ tổng vùng ∈ {0, area} — kiểm đồng nhất hóa ra là một <em>region sum query</em>.<br>
+  4. Region sum query hàng loạt → chuẩn bị trước bằng 2D prefix sum: tốn O(n²) một lần, đổi lấy mọi query O(1). Đây là cách lưu trung gian: thay vì trả lời lại từ đầu mỗi lần, lưu sẵn "tổng tích lũy" và trừ trong O(1).<br>
+  5. Sau khi có O(1)/query: mỗi node trong cây xử lý O(1); số node của quad tree ≤ n² leaf (leaf phân hoạch lưới) + (n²−1)/3 node nội bộ = O(n²) → tổng O(n²) + O(n²) prefix = <strong>O(n²)</strong>, bỏ hẳn hệ số log n.<br>
+  6. <strong>Invariant:</strong> mảng <code>P</code> được tính một lần trước khi đệ quy và không bao giờ thay đổi — mọi <code>regionSum</code> ở mọi cấp đều đọc cùng một bảng, nên kết quả mỗi query luôn đúng bất kể cấp nào gọi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> vẫn đệ quy chia 4 như brute, nhưng thay hàm <code>isUniform</code> quét O(size²) bằng <code>regionSum</code> tra prefix sum O(1) — kiểm <code>sum == 0 || sum == area</code> là biết đồng nhất.</p>
+  <p><strong>Key Observation:</strong> grid nhị phân → vùng đồng nhất khi và chỉ khi tổng = 0 (toàn 0) hoặc tổng = area (toàn 1); phần còn lại (0 &lt; sum &lt; area) luôn là hỗn hợp. Observation này biến "so sánh từng cặp ô" thành "một phép trừ 4 số".</p>
+  <pre class="pseudo"><code>OPTIMIZED(grid):
+  P = buildPrefix(grid)              // O(n^2), tính MỘT LẦN
+  return BUILD(grid, P, 0, 0, n)
+
+BUILD(grid, P, row0, col0, size):
+  sum   = regionSum(P, row0, col0, size)   // O(1)
+  area  = size * size
+  if sum == 0 or sum == area:              // nhị phân → đồng nhất
+    return Node(grid[row0][col0] == 1, true)
+  half = size / 2
+  return Node(false, false,
+    BUILD(..., row0,        col0,        half),   // topLeft
+    BUILD(..., row0,        col0 + half, half),   // topRight
+    BUILD(..., row0 + half, col0,        half),   // bottomLeft
+    BUILD(..., row0 + half, col0 + half, half))   // bottomRight
+
+regionSum(P, row0, col0, size):
+  row1 = row0 + size; col1 = col0 + size    // exclusive
+  return P[row1][col1] - P[row0][col1] - P[row1][col0] + P[row0][col0]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Node chuẩn LeetCode 427 (giống block brute — unit tự chứa để compile độc lập)
+class Node {
+    public boolean val;
+    public boolean isLeaf;
+    public Node topLeft;
+    public Node topRight;
+    public Node bottomLeft;
+    public Node bottomRight;
+
+    public Node() {
+        this.val = false;
+        this.isLeaf = false;
+    }
+
+    public Node(boolean val, boolean isLeaf) {
+        this.val = val;
+        this.isLeaf = isLeaf;
+    }
+
+    public Node(boolean val, boolean isLeaf, Node topLeft, Node topRight,
+                 Node bottomLeft, Node bottomRight) {
+        this.val = val;
+        this.isLeaf = isLeaf;
+        this.topLeft = topLeft;
+        this.topRight = topRight;
+        this.bottomLeft = bottomLeft;
+        this.bottomRight = bottomRight;
+    }
+}
+
+// Optimized: 2D prefix sum → kiểm đồng nhất O(1) → tổng O(n^2)
+class Solution {
+    public Node construct(int[][] grid) {
+        int n = grid.length;
+        int[][] prefix = buildPrefix(grid); // tính một lần, O(n^2)
+        return build(grid, prefix, 0, 0, n);
+    }
+
+    // prefix[r+1][c+1] = tổng grid[0..r][0..c]; hàng/cột 0 là đệm 0
+    private int[][] buildPrefix(int[][] grid) {
+        int n = grid.length;
+        int[][] prefix = new int[n + 1][n + 1];
+        for (int r = 0; r &lt; n; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                // Inclusion–exclusion: ô hiện tại + trên + trái - góc chung
+                prefix[r + 1][c + 1] = grid[r][c]
+                        + prefix[r][c + 1] + prefix[r + 1][c] - prefix[r][c];
+            }
+        }
+        return prefix;
+    }
+
+    // Tổng vùng [row0, row0+size) x [col0, col0+size) — O(1)
+    private int regionSum(int[][] prefix, int row0, int col0, int size) {
+        int row1 = row0 + size; // biên SAU (exclusive) — đã có padding +1
+        int col1 = col0 + size;
+        return prefix[row1][col1] - prefix[row0][col1]
+                - prefix[row1][col0] + prefix[row0][col0];
+    }
+
+    private Node build(int[][] grid, int[][] prefix, int row0, int col0, int size) {
+        int sum = regionSum(prefix, row0, col0, size);
+        int area = size * size;
+        // Giá trị chỉ 0/1 → đồng nhất ⟺ sum = 0 (toàn 0) hoặc sum = area (toàn 1)
+        if (sum == 0 || sum == area) {
+            return new Node(grid[row0][col0] == 1, true);
+        }
+        int half = size / 2;
+        return new Node(false, false,
+                build(grid, prefix, row0, col0, half),                 // topLeft
+                build(grid, prefix, row0, col0 + half, half),          // topRight
+                build(grid, prefix, row0 + half, col0, half),          // bottomLeft
+                build(grid, prefix, row0 + half, col0 + half, half));  // bottomRight
+    }
+}</code></pre>
+  <p><strong>Dry run prefix</strong> grid=[[0,1],[1,0]] → P (3×3, đệm 0):</p>
+  <table class="dryrun-table">
+    <tr><th>P</th><th>c=0</th><th>c=1</th><th>c=2</th></tr>
+    <tr><td>r=0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>r=1</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>r=2</td><td>0</td><td>1</td><td>2</td></tr>
+  </table>
+  <p><strong>Dry run xây cây</strong> grid=[[0,1],[1,0]]: regionSum(0,0,2) = P[2][2]−P[0][2]−P[2][0]+P[0][0] = 2−0−0+0 = 2, area = 4 → 0 &lt; 2 &lt; 4 → hỗn hợp → chia 4. Mỗi ô đơn size=1: sum = chính ô đó, area = 1 → sum==0 hoặc sum==1 luôn đúng → leaf. Kết quả giống hệt brute, nhưng mỗi phép kiểm chỉ tốn 4 phép số học thay vì quét ô ✓.<br>
+  Dry run grid TL=1 còn lại 0 (4×4): regionSum(0,0,4) = 4, area = 16 → hỗn hợp; regionSum(0,0,2) = 4, area = 4 → sum==area → leaf(val=true); regionSum(0,2,2) = 0 → leaf(val=false) — và ba quadrant kia tương tự → root + 4 leaf ✓.</p>
+  <p><strong>Edge cases:</strong> n = 1 → prefix 2×2, regionSum(0,0,1) = grid[0][0], area = 1 → luôn leaf (sum==0 hoặc sum==1), không bao giờ chia half=0 → không có đệ quy vô hạn; toàn lưới đồng nhất → root đã là leaf, O(n²) prefix vẫn tính (chấp nhận được — vẫn nhanh hơn quét nhiều lần); checkerboard → mỗi ô một leaf, đúng O(n²) node, mỗi node O(1); n = 64 → prefix 65×65 ≈ 4K ô, không vấn đề gì.</p>
+</section>
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Ví dụ dưới đây: lưới 4×4 mà quadrant topLeft toàn 1, ba quadrant còn lại toàn 0. Mỗi quadrant đồng nhất → đúng một leaf; root hỗn hợp → node nội bộ. Màu viền quadrant bên trái khớp màu vòng của node con bên phải:</p>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Lưới 4×4 với TL toàn 1, còn lại 0, ứng với Quad Tree root và 4 leaf">
+    <rect x="0" y="0" width="760" height="400" fill="#0f172a" rx="8"/>
+    <text x="130" y="34" fill="#e2e8f0" font-size="15" font-family="sans-serif" text-anchor="middle" font-weight="bold">Grid 4×4</text>
+    <text x="570" y="34" fill="#e2e8f0" font-size="15" font-family="sans-serif" text-anchor="middle" font-weight="bold">Quad Tree</text>
+    <!-- 4x4 grid: origin (50,90), cell 40 -->
+    <!-- row 0: 1 1 0 0 -->
+    <rect x="50"  y="90" width="40" height="40" fill="#1d4ed8" stroke="#334155"/>
+    <rect x="90"  y="90" width="40" height="40" fill="#1d4ed8" stroke="#334155"/>
+    <rect x="130" y="90" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="170" y="90" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <!-- row 1: 1 1 0 0 -->
+    <rect x="50"  y="130" width="40" height="40" fill="#1d4ed8" stroke="#334155"/>
+    <rect x="90"  y="130" width="40" height="40" fill="#1d4ed8" stroke="#334155"/>
+    <rect x="130" y="130" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="170" y="130" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <!-- row 2: 0 0 0 0 -->
+    <rect x="50"  y="170" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="90"  y="170" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="130" y="170" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="170" y="170" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <!-- row 3: 0 0 0 0 -->
+    <rect x="50"  y="210" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="90"  y="210" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="130" y="210" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <rect x="170" y="210" width="40" height="40" fill="#1e293b" stroke="#334155"/>
+    <!-- cell values -->
+    <g font-size="15" font-family="sans-serif" text-anchor="middle">
+      <text x="70"  y="115" fill="#fff">1</text>
+      <text x="110" y="115" fill="#fff">1</text>
+      <text x="150" y="115" fill="#94a3b8">0</text>
+      <text x="190" y="115" fill="#94a3b8">0</text>
+      <text x="70"  y="155" fill="#fff">1</text>
+      <text x="110" y="155" fill="#fff">1</text>
+      <text x="150" y="155" fill="#94a3b8">0</text>
+      <text x="190" y="155" fill="#94a3b8">0</text>
+      <text x="70"  y="195" fill="#94a3b8">0</text>
+      <text x="110" y="195" fill="#94a3b8">0</text>
+      <text x="150" y="195" fill="#94a3b8">0</text>
+      <text x="190" y="195" fill="#94a3b8">0</text>
+      <text x="70"  y="235" fill="#94a3b8">0</text>
+      <text x="110" y="235" fill="#94a3b8">0</text>
+      <text x="150" y="235" fill="#94a3b8">0</text>
+      <text x="190" y="235" fill="#94a3b8">0</text>
+    </g>
+    <!-- quadrant dividers -->
+    <line x1="130" y1="90" x2="130" y2="250" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="50" y1="170" x2="210" y2="170" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4"/>
+    <!-- quadrant labels -->
+    <g font-size="13" font-family="sans-serif" text-anchor="middle" font-weight="bold">
+      <text x="90"  y="82"  fill="#38bdf8">TL</text>
+      <text x="170" y="82"  fill="#a78bfa">TR</text>
+      <text x="90"  y="268" fill="#34d399">BL</text>
+      <text x="170" y="268" fill="#fbbf24">BR</text>
+    </g>
+    <text x="130" y="300" fill="#94a3b8" font-size="12" font-family="sans-serif" text-anchor="middle">TL toàn 1 → leaf(1); TR/BL/BR toàn 0 → leaf(0)</text>
+    <!-- tree edges -->
+    <line x1="570" y1="150" x2="460" y2="274" stroke="#64748b" stroke-width="2"/>
+    <line x1="570" y1="150" x2="540" y2="274" stroke="#64748b" stroke-width="2"/>
+    <line x1="570" y1="150" x2="620" y2="274" stroke="#64748b" stroke-width="2"/>
+    <line x1="570" y1="150" x2="700" y2="274" stroke="#64748b" stroke-width="2"/>
+    <!-- root -->
+    <circle cx="570" cy="120" r="30" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="570" y="117" fill="#fff" font-size="13" text-anchor="middle" font-family="sans-serif" font-weight="bold">root</text>
+    <text x="570" y="133" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="sans-serif">internal</text>
+    <text x="570" y="185" fill="#f87171" font-size="12" text-anchor="middle" font-family="sans-serif">hỗn hợp → chia 4</text>
+    <!-- children -->
+    <circle cx="460" cy="300" r="26" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <text x="460" y="306" fill="#fff" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">1</text>
+    <text x="460" y="345" fill="#38bdf8" font-size="12" text-anchor="middle" font-family="sans-serif">TL leaf</text>
+    <circle cx="540" cy="300" r="26" fill="#1e293b" stroke="#a78bfa" stroke-width="3"/>
+    <text x="540" y="306" fill="#94a3b8" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">0</text>
+    <text x="540" y="345" fill="#a78bfa" font-size="12" text-anchor="middle" font-family="sans-serif">TR leaf</text>
+    <circle cx="620" cy="300" r="26" fill="#1e293b" stroke="#34d399" stroke-width="3"/>
+    <text x="620" y="306" fill="#94a3b8" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">0</text>
+    <text x="620" y="345" fill="#34d399" font-size="12" text-anchor="middle" font-family="sans-serif">BL leaf</text>
+    <circle cx="700" cy="300" r="26" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+    <text x="700" y="306" fill="#94a3b8" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">0</text>
+    <text x="700" y="345" fill="#fbbf24" font-size="12" text-anchor="middle" font-family="sans-serif">BR leaf</text>
+    <text x="570" y="385" fill="#64748b" font-size="12" text-anchor="middle" font-family="sans-serif">Quadrant đồng nhất → leaf mang giá trị chung; quadrant hỗn hợp sẽ chia tiếp (xem bảng bên dưới)</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — lưới 4×4 checkerboard [[0,1,0,1],[1,0,1,0],[0,1,0,1],[1,0,1,0]] (mỗi quadrant đều hỗn hợp → xuống tới từng ô):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Vùng (row0,col0,size)</th><th>Kiểm (prefix sum)</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>root (0,0,4)</td><td>sum=8, area=16 → 0&lt;8&lt;16</td><td>hỗn hợp → node nội bộ, chia 4</td></tr>
+    <tr><td>2</td><td>TL (0,0,2)</td><td>sum=2, area=4 → hỗn hợp</td><td>node nội bộ, chia 4 ô đơn</td></tr>
+    <tr><td>3</td><td>TR, BL, BR (size 2)</td><td>mỗi quadrant sum=2, area=4</td><td>tương tự → 3 node nội bộ nữa</td></tr>
+    <tr><td>4</td><td>16 ô đơn (size=1)</td><td>sum ∈ {0,1} = area → luôn đồng nhất</td><td>16 leaf, val theo ô</td></tr>
+    <tr><td>Tổng</td><td>—</td><td>—</td><td>1 + 4 + 16 = <strong>21 node</strong> (16 leaf)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n²) — buildPrefix tốn O(n²) một lần; mỗi node của quad tree gọi regionSum O(1); số node ≤ n² leaf (leaf phân hoạch disjoint toàn lưới) + (n²−1)/3 node nội bộ (4-ary tree: I = (L−1)/3) = O(n²) node → tổng O(n²). <em>Vì sao không còn log n:</em> log n xuất hiện trong brute vì mỗi cấp quét lại Θ(n²) ô — giờ mỗi cấp chỉ tốn O(1) trên mỗi node đang xét.</li>
+    <li><strong>Space (optimized):</strong> O(n²) auxiliary cho bảng prefix (n+1)×(n+1); cộng O(log n) stack đệ quy (độ sâu = log n) và output tree (bắt buộc).</li>
+    <li><strong>Brute:</strong> Time O(n² log n) — mỗi cấp Θ(n²) phép so sánh × log n cấp; Space O(log n) stack + output, không có bảng phụ.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều Θ(n²) — prefix luôn tính đủ, số node tùy grid nhưng ≤ O(n²); không phụ thuộc dữ liệu.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét isUniform)</th><th>Optimized (2D prefix sum)</th></tr>
+    <tr><td>Time</td><td>O(n² log n) — mỗi ô bị quét log n lần</td><td>O(n²) — mỗi node O(1), prefix O(n²)</td></tr>
+    <tr><td>Space</td><td>O(log n) stack + output</td><td>O(n²) bảng prefix + O(log n) stack + output</td></tr>
+    <tr><td>Mỗi lần kiểm đồng nhất</td><td>O(size²) — quét từng ô</td><td>O(1) — 4 phép số học</td></tr>
+    <tr><td>Preprocessing</td><td>0</td><td>O(n²) tính prefix một lần</td></tr>
+    <tr><td>Trade-off</td><td>nhỏ về bộ nhớ, chậm về time</td><td>đổi O(n²) RAM lấy bỏ hệ số log n</td></tr>
+  </table>
+  <p>Với n = 64: brute tốn ~64²×6 = 24 576 phép so sánh; optimized tốn ~4 096 (prefix) + ~1.3×4 096 node × O(1) ≈ 9 000 phép — nhanh hơn ~2–3 lần; chênh lệch lớn hơn với n lớn hơn (nhưng n max đã là 64, nên đây chủ yếu là bài học về <em>pattern prefix sum</em> cho các bài khó hơn).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> chứng minh bằng <strong>quy nạp cấu trúc</strong> (structural induction) trên kích thước vùng — phù hợp vì lời giải đệ quy tự gọi chính nó trên vùng con nhỏ hơn. Kèm một <strong>lemma về tổng</strong> cho grid nhị phân.</p>
+  <p><strong>Lemma (đồng nhất ⇔ tổng):</strong> với vùng có area ô mà mỗi ô ∈ {0,1}: vùng đồng nhất đúng khi sum = 0 (toàn 0) hoặc sum = area (toàn 1); ngược lại nếu vùng không đồng nhất thì 0 &lt; sum &lt; area.<br>
+  <em>Chứng minh:</em> sum là số ô bằng 1. Đồng nhất toàn 0 → sum = 0; đồng nhất toàn 1 → sum = area. Không đồng nhất → có ít nhất một 0 và ít nhất một 1 → số ô 1 nằm gọn giữa 0 và area → 0 &lt; sum &lt; area. ∎<br>
+  (Đây cũng chính là lý do <code>regionSum</code> từ prefix sum trả lời đúng — prefix sum tính đúng tổng mọi rectangle theo inclusion–exclusion, chuẩn hóa bởi hàng/cột đệm 0.)</p>
+  <p><strong>Chứng minh <code>build(grid, prefix, row0, col0, size)</code> trả về subtree đúng:</strong></p>
+  <ul>
+    <li><strong>Cơ sở (size = 1):</strong> vùng 1 ô luôn đồng nhất; sum = grid[row0][col0] ∈ {0,1} = area → điều kiện <code>sum==0 || sum==area</code> đúng → trả leaf với <code>val = grid[row0][col0]==1</code> — đúng định nghĩa leaf cho vùng 1 ô. Không gọi đệ quy → dừng.</li>
+    <li><strong>Giả thiết quy nạp:</strong> giả sử build trả về subtree đúng cho mọi vùng cạnh &lt; size (và mọi vùng size bằng nhau nhưng đã xử lý trước — quy nạp theo kích thước nên chỉ cần giả thiết cho size/2).</li>
+    <li><strong>Bước quy nạp (size ≥ 2):</strong> regionSum tính đúng tổng vùng (theo lemma prefix sum); theo Lemma, <code>sum==0 || sum==area</code> đúng khi và chỉ khi vùng đồng nhất.
+      <ul>
+        <li>Nếu đồng nhất: trả leaf(val = giá trị vùng, isLeaf=true), không có con — đúng định nghĩa (vùng đồng nhất không bao giờ được chia).</li>
+        <li>Nếu không đồng nhất: tạo node nội bộ với 4 con là build trên 4 quadrant. Mỗi quadrant có cạnh size/2 &lt; size → theo giả thiết quy nạp, mỗi con là subtree đúng cho quadrant của mình. 4 quadrant phân hoạch đúng vùng hiện tại (tọa độ: (r0,c0), (r0,c0+half), (r0+half,c0), (r0+half,c0+half), mỗi cái half×half, union = vùng, giao nhau rỗng) → node nội bộ với 4 con đúng.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> bằng quy nạp cấu trúc, build trả về Quad Tree đúng cho mọi vùng; gọi với (0,0,n) cho toàn lưới. □</li>
+  </ul>
+  <p><strong>Lưu ý tính đúng của việc dừng sớm:</strong> điều kiện <code>sum==0 || sum==area</code> được kiểm TRƯỚC khi tính <code>half</code> và đệ quy — nên vùng size=1 (luôn thỏa) trả leaf ngay, không bao giờ gọi build với half=0 → không có đệ quy vô hạn.</p>
+</section>
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đảo tọa độ quadrant:</strong> gán topRight = (row0+half, col0) thay vì (row0, col0+half) → trộn "phải" với "dưới". Nhớ: top/bottom đổi <code>row0</code>, left/right đổi <code>col0</code>. Lỗi này không crash — cây vẫn dựng được nhưng grid giải ngược ra sai (round-trip bắt được).</li>
+    <li><strong>Thiếu base case (hoặc để half=0 lọt vào đệ quy):</strong> nếu luôn chia 4 mà không kiểm đồng nhất trước, size=1 sinh half=0 → gọi build với size=0 → half vẫn 0 → đệ quy vô hạn (stack overflow). Thứ tự bắt buộc: <strong>kiểm đồng nhất → nếu đúng trả leaf → mới half=size/2 và gọi 4 con</strong> — size=1 luôn thỏa kiểm đồng nhất nên dừng ngay, không bao giờ chạm half=0.</li>
+    <li><strong>Quên <code>isLeaf</code> hoặc gán sai:</strong> tạo node nội bộ mà quên <code>isLeaf=false</code> (constructor 2-argument mặc định không set — trong Java nó là false, nhưng nếu dùng constructor đầy đủ mà truyền true thì sai), hoặc tạo leaf mà để 4 con trỏ vào object rỗng thay vì null. Leaf phải: <code>isLeaf=true</code> và cả 4 con đều null; internal phải: <code>isLeaf=false</code> và cả 4 con khác null.</li>
+    <li><strong>Sai thứ tự tham số constructor:</strong> <code>new Node(val, isLeaf, topLeft, topRight, bottomLeft, bottomRight)</code> — hoán đổi bottomLeft/bottomRight (hoặc top với bottom) làm tree đúng cấu trúc nhưng sai vị trí quadrant. Test với lưới có mỗi quadrant một giá trị khác nhau (như ví dụ TL=1, TR=0, BL=0, BR=0 hoặc checkerboard) sẽ bắt ngay.</li>
+    <li><strong>Off-by-one trong prefix sum:</strong> dùng <code>prefix[r][c]</code> thay vì <code>prefix[r+1][c+1]</code> khi build, hoặc khi query quên một trong hai phép trừ/cộng (công thức là +trên×trái −trên −trái +góc — đúng 4 thành phần), hoặc dùng <code>row1 = row0+size-1</code> (inclusive) trong khi công thức exclusive cần <code>row0+size</code>. Triệu chứng: tổng vùng bị lệch đúng bằng một hàng/cột biên.</li>
+    <li><strong>Quét lại dù đã có prefix sum:</strong> vẫn viết <code>isUniform</code> quét ô trong optimized — code chạy đúng (vẫn AC) nhưng complexity vẫn O(n² log n), mất hoàn toàn ý nghĩa optimization. Khi đã có <code>regionSum</code>, mọi kiểm đồng nhất phải đi qua nó.</li>
+    <li><strong>Áp dụng <code>sum==0 || sum==area</code> cho grid không nhị phân:</strong> điều kiện này chỉ đúng vì mọi ô ∈ {0,1}. Với giá trị chung chung, vùng 2 ô {0,2} có sum = 2 = area nhưng thật ra hỗn hợp (báo sai "đồng nhất"); ngược lại vùng 2 ô {2,2} có sum = 4 ≠ area = 2 dù đồng nhất (báo sai "hỗn hợp"). Nếu đề bài mở rộng giá trị, phải dùng cách khác (so từng ô, hoặc lưu thêm min–max của vùng).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[0,1],[1,0]]</td><td>root + 4 leaf (0,1,1,0), 5 node</td><td>ví dụ đề bài</td></tr>
+    <tr><td>Single element</td><td>[[1]]</td><td>1 leaf, val=true</td><td>n=2^0, không đệ quy</td></tr>
+    <tr><td>Uniform (duplicates/all same)</td><td>4×4 toàn 0</td><td>1 leaf, val=false</td><td>root đã là leaf</td></tr>
+    <tr><td>Quadrant pattern</td><td>TL 2×2 toàn 1, còn lại 0</td><td>root + 4 leaf (1,0,0,0)</td><td>mỗi quadrant đồng nhất</td></tr>
+    <tr><td>Nested split</td><td>4×4 checkerboard</td><td>21 node, 16 leaf</td><td>root + 4 internal + 16 leaf</td></tr>
+    <tr><td>Mixed levels</td><td>8×8 (TL/BL/BR đồng nhất, TR hỗn hợp)</td><td>9 node; decode = grid</td><td>trung gian các tầng</td></tr>
+    <tr><td>Boundary max</td><td>64×64 toàn 1</td><td>1 leaf, val=true</td><td>x=6, không timeout</td></tr>
+    <tr><td>Large structured</td><td>16×16 (TL 8×8=1, rows≥12=1, còn lại 0)</td><td>decode = grid; TL/TR leaf, BL/BR internal</td><td>đa tầng, stack depth 4</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Điền grid từ cây; kiểm cấu trúc: leaf không có con, internal đủ 4 con
+    static void decode(Node root, int[][] grid, int row0, int col0, int size) {
+        if (root.isLeaf) {
+            if (root.topLeft != null || root.topRight != null
+                    || root.bottomLeft != null || root.bottomRight != null) {
+                throw new AssertionError("leaf khong duoc co con");
+            }
+            int want = root.val ? 1 : 0;
+            for (int r = row0; r &lt; row0 + size; r++) {
+                for (int c = col0; c &lt; col0 + size; c++) {
+                    grid[r][c] = want;
+                }
+            }
+            return;
+        }
+        if (root.topLeft == null || root.topRight == null
+                || root.bottomLeft == null || root.bottomRight == null) {
+            throw new AssertionError("node noi bo thieu con");
+        }
+        int half = size / 2;
+        decode(root.topLeft, grid, row0, col0, half);
+        decode(root.topRight, grid, row0, col0 + half, half);
+        decode(root.bottomLeft, grid, row0 + half, col0, half);
+        decode(root.bottomRight, grid, row0 + half, col0 + half, half);
+    }
+
+    // Decode vào mảng -1 rồi đối chiếu từng ô với lưới gốc (round-trip)
+    static void roundTrip(Node root, int[][] original, String name) {
+        int n = original.length;
+        int[][] rebuilt = new int[n][n];
+        for (int[] row : rebuilt) {
+            java.util.Arrays.fill(row, -1);
+        }
+        decode(root, rebuilt, 0, 0, n);
+        for (int r = 0; r &lt; n; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (rebuilt[r][c] != original[r][c]) {
+                    throw new AssertionError(name + ": o " + r + "," + c
+                            + " want " + original[r][c] + " got " + rebuilt[r][c]);
+                }
+            }
+        }
+    }
+
+    static void check(boolean cond, String msg) {
+        if (!cond) {
+            throw new AssertionError(msg);
+        }
+    }
+
+    static int countNodes(Node node) {
+        if (node == null) return 0;
+        if (node.isLeaf) return 1;
+        return 1 + countNodes(node.topLeft) + countNodes(node.topRight)
+                + countNodes(node.bottomLeft) + countNodes(node.bottomRight);
+    }
+
+    static int countLeaves(Node node) {
+        if (node == null) return 0;
+        if (node.isLeaf) return 1;
+        return countLeaves(node.topLeft) + countLeaves(node.topRight)
+                + countLeaves(node.bottomLeft) + countLeaves(node.bottomRight);
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1. n = 1 — một ô luôn là lá
+        int[][] g1 = {{1}};
+        Node t1 = s.construct(g1);
+        check(t1.isLeaf &amp;&amp; t1.val, "n=1: leaf val=true");
+        roundTrip(t1, g1, "n=1");
+
+        // 2. n = 2 checkerboard — gốc nội bộ + 4 lá
+        int[][] g2 = {{0, 1}, {1, 0}};
+        Node t2 = s.construct(g2);
+        check(!t2.isLeaf, "checkerboard: root khong phai leaf");
+        check(t2.topLeft.isLeaf &amp;&amp; !t2.topLeft.val, "TL = 0");
+        check(t2.topRight.isLeaf &amp;&amp; t2.topRight.val, "TR = 1");
+        check(t2.bottomLeft.isLeaf &amp;&amp; t2.bottomLeft.val, "BL = 1");
+        check(t2.bottomRight.isLeaf &amp;&amp; !t2.bottomRight.val, "BR = 0");
+        check(countNodes(t2) == 5, "checkerboard: 5 node");
+        roundTrip(t2, g2, "checkerboard");
+
+        // 3. n = 4 toàn 0 — một lá duy nhất, không chia
+        int[][] g3 = new int[4][4];
+        Node t3 = s.construct(g3);
+        check(t3.isLeaf &amp;&amp; !t3.val, "all-0: leaf val=false");
+        check(countNodes(t3) == 1, "all-0: 1 node");
+        roundTrip(t3, g3, "all-0");
+
+        // 4. n = 4: quadrant TL toàn 1, ba quadrant còn lại toàn 0
+        int[][] g4 = {
+                {1, 1, 0, 0},
+                {1, 1, 0, 0},
+                {0, 0, 0, 0},
+                {0, 0, 0, 0}
+        };
+        Node t4 = s.construct(g4);
+        check(!t4.isLeaf, "quadrant: root noi bo");
+        check(t4.topLeft.isLeaf &amp;&amp; t4.topLeft.val, "TL leaf = 1");
+        check(t4.topRight.isLeaf &amp;&amp; !t4.topRight.val, "TR leaf = 0");
+        check(t4.bottomLeft.isLeaf &amp;&amp; !t4.bottomLeft.val, "BL leaf = 0");
+        check(t4.bottomRight.isLeaf &amp;&amp; !t4.bottomRight.val, "BR leaf = 0");
+        check(countNodes(t4) == 5, "quadrant: 5 node");
+        roundTrip(t4, g4, "quadrant");
+
+        // 5. n = 4 checkerboard — mỗi quadrant hỗn hợp → 1 + 4 + 16 = 21 node
+        int[][] g5 = {
+                {0, 1, 0, 1},
+                {1, 0, 1, 0},
+                {0, 1, 0, 1},
+                {1, 0, 1, 0}
+        };
+        Node t5 = s.construct(g5);
+        check(!t5.isLeaf &amp;&amp; !t5.topLeft.isLeaf, "4x4 checker: goc + quadrant noi bo");
+        check(countLeaves(t5) == 16, "4x4 checker: 16 la");
+        check(countNodes(t5) == 21, "4x4 checker: 21 node");
+        roundTrip(t5, g5, "4x4-checker");
+
+        // 6. n = 8 có quadrant đồng nhất và quadrant hỗn hợp
+        int[][] g6 = {
+                {1, 1, 1, 1, 0, 0, 0, 0},
+                {1, 1, 1, 1, 0, 0, 0, 0},
+                {1, 1, 1, 1, 1, 1, 1, 1},
+                {1, 1, 1, 1, 1, 1, 1, 1},
+                {1, 1, 1, 1, 0, 0, 0, 0},
+                {1, 1, 1, 1, 0, 0, 0, 0},
+                {1, 1, 1, 1, 0, 0, 0, 0},
+                {1, 1, 1, 1, 0, 0, 0, 0}
+        };
+        Node t6 = s.construct(g6);
+        check(t6.topLeft.isLeaf &amp;&amp; t6.topLeft.val, "n=8: TL4x4 toan 1 -&gt; leaf");
+        check(!t6.topRight.isLeaf, "n=8: TR4x4 hon hop -&gt; noi bo");
+        check(countNodes(t6) == 9, "n=8: 1 + 4 + 4 = 9 node");
+        roundTrip(t6, g6, "n=8");
+
+        // 7. Boundary n = 64 toàn 1 — một lá, không timeout
+        int[][] g7 = new int[64][64];
+        for (int[] row : g7) {
+            java.util.Arrays.fill(row, 1);
+        }
+        Node t7 = s.construct(g7);
+        check(t7.isLeaf &amp;&amp; t7.val, "n=64 all-1: leaf val=true");
+        roundTrip(t7, g7, "n=64");
+
+        // 8. n = 16 có cấu trúc hỗn hợp nhiều tầng
+        int[][] g8 = new int[16][16];
+        for (int r = 0; r &lt; 16; r++) {
+            for (int c = 0; c &lt; 16; c++) {
+                g8[r][c] = (r &lt; 8 &amp;&amp; c &lt; 8) ? 1 : (r &gt;= 12 ? 1 : 0);
+            }
+        }
+        Node t8 = s.construct(g8);
+        check(t8.topLeft.isLeaf &amp;&amp; t8.topLeft.val, "n=16: TL leaf = 1");
+        check(t8.topRight.isLeaf &amp;&amp; !t8.topRight.val, "n=16: TR leaf = 0");
+        check(!t8.bottomLeft.isLeaf, "n=16: BL hon hop");
+        check(!t8.bottomRight.isLeaf, "n=16: BR hon hop");
+        roundTrip(t8, g8, "n=16");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu grid nhận giá trị 0..9 (không còn nhị phân) thì nhận xét "sum==0 || sum==area" còn đúng không?</strong> — Hướng suy luận: vùng 2 ô chứa {0,2} có sum = 2 = area nhưng hỗn hợp — nhận xét "sum==0 || sum==area" sập. Bạn cần cách nào khác để kiểm đồng nhất — quét từng ô lại, hay lưu thêm đại lượng nào (tổng bình phương? min–max của vùng?) để vẫn trả lời O(1)?</li>
+    <li><strong>Nếu n không phải lũy thừa 2 (ví dụ n=6) thì chia 4 phần tư như thế nào cho "gần đều"?</strong> — Hướng: half = size/2 làm tròn xuống → các quadrant có size khác nhau (3 vs 3, 2 vs 3…); đệ quy vẫn dừng vì size giảm, nhưng chứng minh "phân hoạch đúng vùng" cần chỉnh lại — và quad tree "đẹp" (4 con bằng nhau) không còn tồn tại.</li>
+    <li><strong>Serialize Quad Tree thành chuỗi rồi deserialize lại (giống LC 297 với binary tree) — bạn chọn format gì?</strong> — Hướng: theo đề, level-order với mỗi node là [isLeaf, val] (1/0) và null cho đường đứt; hoặc preorder với marker. Điều kiện nào của node nội bộ (đủ 4 con? đúng thứ tự?) cần kiểm khi deserialize để không nhận cây sai?</li>
+    <li><strong>Cho hàng triệu truy vấn "vùng (r0,c0,size) có đồng nhất không?" trên một grid tĩnh — quad tree hay prefix sum cái nào phù hợp hơn?</strong> — Hướng: cân nhắc chi phí preprocessing, thời gian mỗi query, bộ nhớ; quad tree có lợi ích gì thêm (trả lời cả "giá trị chung của vùng" chỉ với một node), prefix sum có lợi gì (O(1) tuyệt đối, không cần cây)?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào một vùng trong Construct Quad Tree trở thành leaf?</div>
+    <div class="fc-back">Khi mọi ô trong vùng bằng nhau (toàn 0 hoặc toàn 1) — leaf mang giá trị chung: val = true nếu toàn 1, false nếu toàn 0; cả 4 con đều null, isLeaf = true.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Nhận xét nào biến O(size²) kiểm đồng nhất thành O(1)?</div>
+    <div class="fc-back">Grid nhị phân → đồng nhất ⟺ sum = 0 (toàn 0) hoặc sum = area (toàn 1). Sum mọi rectangle tra từ 2D prefix sum O(1) sau khi build O(n²).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tọa độ 4 quadrant của vùng (row0, col0, size) là gì?</div>
+    <div class="fc-back">half = size/2 → topLeft (row0, col0), topRight (row0, col0+half), bottomLeft (row0+half, col0), bottomRight (row0+half, col0+half); mỗi con cạnh half. Thứ tự trong constructor: topLeft, topRight, bottomLeft, bottomRight.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute vs optimized (prefix sum) của bài này?</div>
+    <div class="fc-back">Brute: O(n² log n) time (mỗi cấp Θ(n²) quét × log n cấp), O(log n) stack. Optimized: O(n²) time (prefix O(n²) + mỗi node O(1)), O(n²) space cho bảng prefix.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải kiểm đồng nhất TRƯỚC khi chia half?</div>
+    <div class="fc-back">Nếu bỏ qua kiểm đồng nhất mà luôn chia 4: size=1 sinh half=0 → build với size=0 → half vẫn 0 → đệ quy vô hạn (stack overflow). Thứ tự đúng: regionSum → nếu sum==0||sum==area → trả leaf → mới half=size/2 và gọi 4 con — size=1 luôn thỏa kiểm nên dừng trước khi chạm half=0.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với grid = [[0,1],[1,0]], cấu trúc Quad Tree đúng là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cây chỉ có 1 node — leaf val=false</button>
+    <button type="button" class="quiz-option" data-opt="B">Root nội bộ + đúng 4 leaf: TL=0, TR=1, BL=1, BR=0</button>
+    <button type="button" class="quiz-option" data-opt="C">Root nội bộ + 16 leaf (mỗi ô một leaf, cả 4 tầng)</button>
+    <button type="button" class="quiz-option" data-opt="D">Root nội bộ + 2 leaf: một leaf 0 và một leaf 1</button>
+    <div class="quiz-explain">Cả lưới hỗn hợp nên root là node nội bộ; mỗi quadrant chỉ 1 ô → luôn đồng nhất → đúng 4 leaf. Tổng 5 node. Không có tầng nào sâu hơn vì size=1 tự dừng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với prefix sum, điều kiện "vùng size×size đồng nhất" trên grid nhị phân là?</p>
+    <button type="button" class="quiz-option" data-opt="A">sum == size</button>
+    <button type="button" class="quiz-option" data-opt="B">sum chẵn</button>
+    <button type="button" class="quiz-option" data-opt="C">sum == 0 hoặc sum == size²</button>
+    <button type="button" class="quiz-option" data-opt="D">sum &gt; 0</button>
+    <div class="quiz-explain">Sum = số ô bằng 1. Toàn 0 → sum=0; toàn 1 → sum=area=size²; hỗn hợp → 0 &lt; sum &lt; area. Đó là lý do "sum==0 || sum==area" là điều kiện cần và đủ (chỉ đúng vì giá trị nhị phân).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Time và Space của optimized solution (n×n, prefix bảng (n+1)²)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n² log n), Space O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n²), Space O(n²) cho prefix</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n⁴), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(log n), Space O(n²)</button>
+    <div class="quiz-explain">Build prefix O(n²); mỗi node của cây (≤ O(n²) node) tra regionSum O(1) → tổng O(n²). Space dominated bởi bảng prefix O(n²), cộng O(log n) stack đệ quy.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. grid = [[0]] (n=1) — kết quả của construct là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">null — không có gì để dựng</button>
+    <button type="button" class="quiz-option" data-opt="B">Node nội bộ với 4 con đều null</button>
+    <button type="button" class="quiz-option" data-opt="C">Leaf val=true, isLeaf=true</button>
+    <button type="button" class="quiz-option" data-opt="D">Leaf val=false, isLeaf=true</button>
+    <div class="quiz-explain">Một ô luôn đồng nhất → leaf. val = (grid[0][0]==1) = false vì ô bằng 0. isLeaf=true, 4 con null. sum=0 thỏa sum==0 nên không bao giờ chia (tránh half=0).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,418 @@
+<article class="lesson" id="lesson-056"
+  data-global-index="56"
+  data-topic-slug="stack"
+  data-index-in-topic="12"
+  data-difficulty="Medium"
+  data-leetcode="394"
+  data-pattern="Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Stack; Recursion"
+  data-skills="Nested parsing; Stack-based evaluation; String building">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/decode-string/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">12. Decode String</h2>
+  <p class="lesson-summary">Giải mã chuỗi được mã hóa theo dạng k[encoded_string], trong đó nội dung trong ngoặc được lặp lại k lần. Xử lý các trường hợp lồng nhau bằng Stack.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Decode String</td></tr>
+    <tr><td>LeetCode</td><td>#394</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack / Nested parsing</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/decode-string/">leetcode.com/problems/decode-string</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Stack; Recursion</td></tr>
+    <tr><td>Skills learned</td><td>Nested parsing; Stack-based evaluation; String building</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String s (độ dài ≤ 200, chỉ chứa chữ thường, số, '[', ']'). <strong>Output:</strong> String đã giải mã.</p>
+    <p><strong>Quy tắc:</strong> k[encoded_string] → encoded_string lặp k lần. Có thể lồng nhau: 2[a3[b]] → "abbbabbb".</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public String decodeString(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"3[a]2[bc]"</td><td>"aaabcbc"</td></tr>
+      <tr><td>nested</td><td>"3[a2[c]]"</td><td>"accaccacc"</td></tr>
+      <tr><td>complex</td><td>"2[abc]3[cd]ef"</td><td>"abcabccdcdcdef"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu giải mã một chuỗi được mã hóa theo quy tắc: <code>k[encoded_string]</code> nghĩa là phần <code>encoded_string</code> bên trong ngoặc vuông được lặp lại đúng <code>k</code> lần. Chuỗi có thể chứa các phần lồng nhau nhiều tầng.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi s chỉ chứa chữ cái thường, chữ số, và ký tự '[', ']'. Số k luôn ≥ 1.</li>
+    <li><strong>Output:</strong> chuỗi đã giải mã hoàn toàn — không còn ngoặc vuông hay số lặp.</li>
+    <li><strong>Constraints:</strong> độ dài s ≤ 200, output ≤ 10^4 ký tự — đủ nhỏ để build trực tiếp.</li>
+    <li><strong>Edge cases:</strong> không có ngoặc (chuỗi nguyên thủy); lồng nhiều tầng 2[a3[b4[c]]]; số nhiều chữ số như 12[a].</li>
+    <li><strong>Điều khiến bài khó:</strong> phải nhớ context (số lặp và prefix) khi gặp ngoặc lồng — đúng lúc Stack phát huy tác dụng.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> s = "3[a2[c]]" → trong cùng: 2[c] = "cc" → ngoài: 3["cc" + "a"] = 3["acc"] = "accaccacc". Chú ý thứ tự: "a" đứng trước phần lồng.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Khi gặp '[', ta cần làm gì với thông tin đã đọc trước đó (số k và prefix)?</li>
+    <li>Khi gặp ']', ta cần lấy lại thông tin gì từ context bên ngoài?</li>
+    <li>Làm sao xử lý được trường hợp lồng nhiều tầng mà không mất dữ liệu?</li>
+    <li>Cấu trúc dữ liệu nào cho phép "lưu tạm — lấy ra sau" theo thứ tự LIFO?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có cấu trúc lồng nhau (nested brackets), cần lưu context khi đi sâu và khôi phục khi quay ra → Stack là lựa chọn tự nhiên. Mỗi khi gặp '[', đẩy context hiện tại vào stack; khi gặp ']', pop ra và kết hợp.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Khi quét từ trái sang, bạn cần duy trì hai biến: số lặp hiện tại (multiplier) và chuỗi đang xây dựng (currentString). Khi gặp '[', hãy nghĩ đến việc lưu tạm.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng hai stack: một stack lưu số (multiplier), một stack lưu chuỗi (StringBuilder). Khi gặp '[', đẩy multiplier và currentString vào stack rồi reset chúng về 0 và empty.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khi gặp ']', pop multiplier và prefix từ stack. Kết hợp: currentString = prefix + currentString.repeat(multiplier). Đây chính là lúc "quay ra" từ tầng lồng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng đệ quy — mỗi khi gặp '[', tìm vị trí ']' tương ứng (đếm depth), giải mã phần bên trong bằng lời gọi đệ quy, rồi lặp k lần. Đây là cách trực quan nhất, mô phỏng đúng cấu trúc ngữ pháp.</p>
+  <p><strong>Các bước:</strong> (1) duy trì con trỏ i; (2) nếu gặp chữ số, đọc hết số k; (3) nếu gặp '[', tìm ']' matching, gọi đệ quy giải mã substring bên trong, lặp k lần; (4) nếu gặp chữ thường, append vào kết quả.</p>
+  <pre class="pseudo"><code>BRUTE_DECODE(s, i):
+  result = ""
+  while i < s.length:
+    if s[i] is digit:
+      k = readNumber(s, i)
+      i++ // skip '['
+      start = i
+      depth = 1
+      while depth > 0:
+        if s[i] == '[': depth++
+        if s[i] == ']': depth--
+        i++
+      inner = decode(s[start..i-2]) // recursive
+      result += inner.repeat(k)
+    else if s[i] == ']':
+      return result
+    else:
+      result += s[i]
+      i++
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    int pos = 0; // con trỏ toàn cục cho đệ quy
+
+    public String decodeString(String s) {
+        pos = 0;
+        return decode(s);
+    }
+
+    private String decode(String s) {
+        StringBuilder result = new StringBuilder();
+        while (pos < s.length()) {
+            char c = s.charAt(pos);
+            if (Character.isDigit(c)) {
+                // Đọc số k
+                int k = 0;
+                while (pos < s.length() && Character.isDigit(s.charAt(pos))) {
+                    k = k * 10 + (s.charAt(pos) - '0');
+                    pos++;
+                }
+                pos++; // bỏ qua '['
+                String inner = decode(s); // đệ quy giải mã phần trong
+                pos++; // bỏ qua ']'
+                // Lặp k lần
+                for (int i = 0; i < k; i++) {
+                    result.append(inner);
+                }
+            } else if (c == ']') {
+                return result.toString();
+            } else {
+                result.append(c);
+                pos++;
+            }
+        }
+        return result.toString();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s="3[a2[c]]": pos=0, đọc k=3, pos=2 ('['), gọi decode → pos=3, 'a' append, pos=4, đọc k=2, pos=6, gọi decode → pos=7, 'c' append, pos=8 gặp ']' return "c", lặp 2 lần → "cc", pos=9 gặp ']' return "acc", lặp 3 lần → "accaccacc" ✓</p>
+  <p><strong>Time Complexity:</strong> O(n * K_max) với n là độ dài output — mỗi ký tự output được sinh ra một lần, nhưng string repeat có thể tốn O(length). <strong>Space:</strong> O(n) cho recursion stack và string building.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, mô phỏng đúng ngữ pháp. <strong>Nhược điểm:</strong> đệ quy sâu có thể stack overflow với input cực lớn; string concatenation trong vòng lặp có thể chậm nếu không dùng StringBuilder.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> đệ quy dùng call stack — với input lồng sâu (ví dụ 100 tầng), có nguy cơ StackOverflow. Ngoài ra, việc tìm ']' matching tốn thêm vòng lặp.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần đệ quy, ta phải đọc lại số k và tìm vị trí ']' — trong khi Stack có thể lưu sẵn các giá trị này.</p>
+  <p><strong>Chuỗi suy luận:</strong> nhận ra cấu trúc lồng nhau chính là LIFO (Last In First Out) — tầng trong cùng hoàn thành trước, rồi quay ra tầng ngoài. Stack lưu (multiplier, prefix) khi gặp '[', pop và kết hợp khi gặp ']'. Không cần đệ quy, không cần tìm matching bracket.</p>
+  <p><strong>Invariant:</strong> tại mọi thời điểm, currentString chứa kết quả của tầng hiện tại; stack chứa context của các tầng cha. Khi gặp ']', kết hợp đúng theo thứ tự LIFO.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng hai stack — một lưu số lặp (multiplier), một lưu chuỗi prefix. Quét tuyến tính từ trái sang, khi gặp '[', đẩy context vào stack và reset; khi gặp ']', pop và kết hợp.</p>
+  <p><strong>Key Observation:</strong> số k có thể nhiều chữ số (ví dụ 12[a]), cần đọc hết trước khi gặp '['. Chuỗi hiện tại (currentString) luôn là kết quả của tầng đang xử lý.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s):
+  stackNum = []
+  stackStr = []
+  currentStr = ""
+  currentNum = 0
+
+  for each char c in s:
+    if c is digit:
+      currentNum = currentNum * 10 + (c - '0')
+    else if c == '[':
+      stackNum.push(currentNum)
+      stackStr.push(currentStr)
+      currentNum = 0
+      currentStr = ""
+    else if c == ']':
+      num = stackNum.pop()
+      prevStr = stackStr.pop()
+      currentStr = prevStr + currentStr.repeat(num)
+    else: // letter
+      currentStr += c
+
+  return currentStr</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Stack;
+
+class Solution {
+    public String decodeString(String s) {
+        Stack<Integer> stackNum = new Stack<>();
+        Stack<StringBuilder> stackStr = new Stack<>();
+        StringBuilder currentStr = new StringBuilder();
+        int currentNum = 0;
+
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                // Xây dựng số (có thể nhiều chữ số)
+                currentNum = currentNum * 10 + (c - '0');
+            } else if (c == '[') {
+                // Đẩy context hiện tại vào stack
+                stackNum.push(currentNum);
+                stackStr.push(currentStr);
+                // Reset cho tầng mới
+                currentNum = 0;
+                currentStr = new StringBuilder();
+            } else if (c == ']') {
+                // Pop context và kết hợp
+                int num = stackNum.pop();
+                StringBuilder prevStr = stackStr.pop();
+                // Lặp currentStr num lần và append vào prevStr
+                StringBuilder repeated = new StringBuilder();
+                for (int i = 0; i < num; i++) {
+                    repeated.append(currentStr);
+                }
+                currentStr = prevStr.append(repeated);
+            } else {
+                // Chữ cái thường
+                currentStr.append(c);
+            }
+        }
+        return currentStr.toString();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s="3[a2[c]]": c='3' → num=3; c='[' → push(3, ""), reset; c='a' → str="a"; c='2' → num=2; c='[' → push(2, "a"), reset; c='c' → str="c"; c=']' → pop(2, "a"), str="a"+"c"*2="acc"; c=']' → pop(3, ""), str=""+"acc"*3="accaccacc" ✓</p>
+  <p><strong>Edge cases:</strong> số nhiều chữ số "12[a]" → đọc đúng 12; không có ngoặc "abc" → trả về nguyên; lồng sâu "2[a3[b4[c]]]" → stack xử lý đúng thứ tự LIFO; số k=1 "1[a]" → vẫn lặp 1 lần.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <div class="viz" data-viz="stack" data-values="3,a,2,c" data-caption="Stack khi gặp '[' thứ hai: tầng ngoài (3, 'a'), tầng trong (2, 'c')"></div>
+  <p><strong>Bảng mô phỏng từng bước với s = "3[a2[c]]":</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Ký tự</th><th>currentNum</th><th>currentStr</th><th>stackNum</th><th>stackStr</th><th>Hành động</th></tr>
+    <tr><td>'3'</td><td>3</td><td>""</td><td>[]</td><td>[]</td><td>Đọc số</td></tr>
+    <tr><td>'['</td><td>0</td><td>""</td><td>[3]</td><td>[""]</td><td>Push, reset</td></tr>
+    <tr><td>'a'</td><td>0</td><td>"a"</td><td>[3]</td><td>[""]</td><td>Append chữ</td></tr>
+    <tr><td>'2'</td><td>2</td><td>"a"</td><td>[3]</td><td>[""]</td><td>Đọc số</td></tr>
+    <tr><td>'['</td><td>0</td><td>""</td><td>[3,2]</td><td>["","a"]</td><td>Push, reset</td></tr>
+    <tr><td>'c'</td><td>0</td><td>"c"</td><td>[3,2]</td><td>["","a"]</td><td>Append chữ</td></tr>
+    <tr><td>']'</td><td>0</td><td>"acc"</td><td>[3]</td><td>[""]</td><td>Pop, repeat 2 lần</td></tr>
+    <tr><td>']'</td><td>0</td><td>"accaccacc"</td><td>[]</td><td>[]</td><td>Pop, repeat 3 lần</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n * K_max) với n là độ dài output cuối cùng — mỗi ký tự output được append đúng một lần vào StringBuilder. Vòng lặp chính chạy O(|s|) lần, nhưng string repeat có thể tạo ra nhiều ký tự.</li>
+    <li><strong>Space:</strong> O(n) cho stack và StringBuilder — stack lưu tối đa O(depth) tầng, mỗi tầng chứa chuỗi có độ dài tối thiểu 0. Tổng không gian tỉ lệ với output.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — không phụ thuộc cấu trúc input, chỉ phụ thuộc độ dài output.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (Đệ quy)</th><th>Optimized (Stack)</th></tr>
+    <tr><td>Time</td><td>O(n * K_max)</td><td>O(n * K_max)</td></tr>
+    <tr><td>Space</td><td>O(n) recursion</td><td>O(n) stack</td></tr>
+    <tr><td>Stack overflow risk</td><td>Có (lồng sâu)</td><td>Không</td></tr>
+    <tr><td>Tìm matching ']'</td><td>Cần (O(depth))</td><td>Không cần</td></tr>
+    <tr><td>Tính biểu đạt</td><td>Mô phỏng ngữ pháp</td><td>Iterative, rõ ràng</td></tr>
+  </table>
+  <p>Cả hai cùng độ phức tạp asymptotic, nhưng Stack tránh được recursion overhead và stack overflow risk — lựa chọn thực tế tốt hơn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Loop Invariant:</strong> tại mỗi bước của vòng lặp chính, currentStr chứa kết quả đúng của tầng hiện tại (tầng trong cùng chưa đóng), và stack chứa đúng context của các tầng cha theo thứ tự LIFO.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> currentStr = "", currentNum = 0, stack rỗng — đúng cho tầng ngoài cùng (chưa có gì).</li>
+    <li><strong>Bảo toàn:</strong>
+      <ul>
+        <li>Gặp chữ số: currentNum cập nhật đúng (đọc nhiều chữ số).</li>
+        <li>Gặp '[': đẩy (currentNum, currentStr) vào stack — lưu đúng context tầng cha; reset cho tầng con.</li>
+        <li>Gặp ']': pop (num, prevStr) — đúng context tầng cha vừa hoàn thành tầng con; kết hợp prevStr + currentStr.repeat(num) — đúng ngữ nghĩa k[encoded].</li>
+        <li>Gặp chữ cái: append vào currentStr — đúng.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau vòng lặp, currentStr chứa kết quả cuối cùng đã giải mã hoàn toàn. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên số nhiều chữ số:</strong> chỉ đọc 1 chữ số rồi gặp '[' → sai với "12[a]". Phải dùng vòng while đọc hết digit.</li>
+    <li><strong>Nhầm thứ tự khi kết hợp:</strong> <code>currentStr = currentStr + prevStr.repeat(num)</code> thay vì <code>prevStr + currentStr.repeat(num)</code> → sai thứ tự prefix.</li>
+    <li><strong>Quên reset sau khi push:</strong> không reset currentNum = 0 và currentStr = "" → tầng con bị nhiễm dữ liệu tầng cha.</li>
+    <li><strong>Dùng String thay vì StringBuilder:</strong> string concatenation trong vòng lặp lớn → O(n²) do immutable string. Phải dùng StringBuilder.</li>
+    <li><strong>Không xử lý chữ cái ngoài ngoặc:</strong> "2[a]ef" → "ef" đứng ngoài, phải append trực tiếp vào currentStr ở tầng ngoài cùng.</li>
+    <li><strong>Pop sai stack:</strong> dùng một stack cho cả số và chuỗi → nhầm lẫn khi pop. Phải dùng hai stack riêng biệt.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"3[a]2[bc]"</td><td>"aaabcbc"</td><td>đề bài cho</td></tr>
+    <tr><td>Nested</td><td>"3[a2[c]]"</td><td>"accaccacc"</td><td>lồng 2 tầng</td></tr>
+    <tr><td>Complex</td><td>"2[abc]3[cd]ef"</td><td>"abcabccdcdcdef"</td><td>có chữ ngoài ngoặc</td></tr>
+    <tr><td>Multi-digit</td><td>"12[a]"</td><td>"aaaaaaaaaaaa"</td><td>số nhiều chữ số</td></tr>
+    <tr><td>No bracket</td><td>"abc"</td><td>"abc"</td><td>không có mã hóa</td></tr>
+    <tr><td>Deep nested</td><td>"2[a3[b4[c]]]"</td><td>"abccc..."</td><td>lồng 3 tầng</td></tr>
+    <tr><td>Single repeat</td><td>"1[a]"</td><td>"a"</td><td>k=1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(String got, String want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got '" + got + "' want '" + want + "'");
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.decodeString("3[a]2[bc]"), "aaabcbc", "normal");
+        check(s.decodeString("3[a2[c]]"), "accaccacc", "nested");
+        check(s.decodeString("2[abc]3[cd]ef"), "abcabccdcdcdef", "complex");
+        check(s.decodeString("12[a]"), "aaaaaaaaaaaa", "multi-digit");
+        check(s.decodeString("abc"), "abc", "no-bracket");
+        check(s.decodeString("1[a]"), "a", "single-repeat");
+
+        // Deep nested: 2[a3[b4[c]]] = 2[a + 3*(b + 4*c)] = 2[a + 3*bcccc] = 2[abccccbccccbcccc]
+        String deep = s.decodeString("2[a3[b4[c]]]");
+        String expected = "abccccbccccbccccabccccbccccbcccc";
+        check(deep, expected, "deep-nested");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if input có cả chữ hoa và chữ thường?</strong> — Thuật toán hiện tại đã xử lý được, nhưng nếu thêm yêu cầu validate input thì sao?</li>
+    <li><strong>What if số k rất lớn (10^9)?</strong> — Không thể build output trực tiếp. Hướng: trả về stream hoặc lazy evaluation, chỉ tính độ dài hoặc ký tự tại vị trí cụ thể.</li>
+    <li><strong>Can you solve it without stack?</strong> — Hint: đệ quy cũng dùng call stack, nhưng có cách nào iterative khác không? Suy nghĩ về việc parse thành AST rồi evaluate.</li>
+    <li><strong>What if muốn encode ngược lại (compress)?</strong> — Bài toán trở thành tìm pattern lặp lại tối ưu — liên quan đến LZ compression algorithms.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "giải mã chuỗi lồng nhau" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề có cấu trúc k[encoded_string] với ngoặc vuông lồng nhau → Stack để lưu context (số lặp và prefix) khi đi sâu, pop và kết hợp khi quay ra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi gặp '[' và ']', ta làm gì với stack?</div>
+    <div class="fc-back">Gặp '[': push (currentNum, currentStr) vào stack, reset về 0 và empty. Gặp ']': pop (num, prevStr), kết hợp currentStr = prevStr + currentStr.repeat(num).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần hai stack riêng biệt?</div>
+    <div class="fc-back">Một stack lưu số lặp (Integer), một stack lưu chuỗi (StringBuilder). Dùng chung sẽ nhầm lẫn khi pop vì kiểu dữ liệu khác nhau.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Xử lý số nhiều chữ số như thế nào?</div>
+    <div class="fc-back">Dùng vòng while đọc hết các ký tự digit liên tiếp: currentNum = currentNum * 10 + (c - '0'). Không chỉ đọc 1 chữ số rồi dừng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n * K_max) với n là độ dài output, Space O(n) cho stack và StringBuilder. Không có stack overflow risk như đệ quy.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với s = "2[a3[b]]", kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">"abbbabbb"</button>
+    <button type="button" class="quiz-option" data-opt="B">"abbabb"</button>
+    <button type="button" class="quiz-option" data-opt="C">"aaabbb"</button>
+    <button type="button" class="quiz-option" data-opt="D">"ababab"</button>
+    <div class="quiz-explain">Trong cùng: 3[b] = "bbb" → ngoài: 2["a" + "bbb"] = 2["abbb"] = "abbbabbb". Đáp án A đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Khi gặp ký tự '[', ta cần làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ push currentNum vào stack</button>
+    <button type="button" class="quiz-option" data-opt="B">Reset currentNum và currentStr</button>
+    <button type="button" class="quiz-option" data-opt="C">Push cả currentNum và currentStr, rồi reset cả hai</button>
+    <button type="button" class="quiz-option" data-opt="D">Pop stack và kết hợp</button>
+    <div class="quiz-explain">Phải lưu context đầy đủ (số lặp + prefix) trước khi vào tầng con, rồi reset cho tầng mới.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Với s = "12[a]", currentNum sau khi đọc hết số là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">12</button>
+    <div class="quiz-explain">Đọc digit '1' → num=1, đọc digit '2' → num=1*10+2=12. Phải đọc hết tất cả digit liên tiếp.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Tại sao nên dùng StringBuilder thay vì String?</p>
+    <button type="button" class="quiz-option" data-opt="A">String immutable, concatenation tạo object mới → O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="B">StringBuilder nhanh hơn về mặt syntax</button>
+    <button type="button" class="quiz-option" data-opt="C">String không hỗ trợ append</button>
+    <button type="button" class="quiz-option" data-opt="D">StringBuilder dùng ít bộ nhớ hơn</button>
+    <div class="quiz-explain">String là immutable, mỗi lần + tạo object mới. Với vòng lặp lớn, tổng chi phí là O(n²). StringBuilder mutable, append in-place → O(n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

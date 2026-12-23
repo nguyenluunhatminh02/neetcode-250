@@ -1,0 +1,602 @@
+<article class="lesson" id="lesson-097"
+  data-global-index="97"
+  data-topic-slug="trees"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="701"
+  data-pattern="Tree DFS"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Binary Tree; BST invariant; Recursion"
+  data-skills="BST property; Root-to-leaf path walk; In-place tree mutation; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">97. Insert into a Binary Search Tree</h2>
+  <p class="lesson-summary">Chèn một giá trị duy nhất vào Binary Search Tree sao cho cây sau chèn vẫn là BST đúng — làm tại chỗ, chỉ đi đúng một đường từ gốc xuống lá, O(height) thay vì quét cả cây.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Insert into a Binary Search Tree</td></tr>
+    <tr><td>LeetCode</td><td>#701</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (BST search path)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/insert-into-a-binary-search-tree/">leetcode.com/problems/insert-into-a-binary-search-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Binary Tree; BST invariant; Recursion</td></tr>
+    <tr><td>Skills learned</td><td>BST property; Root-to-leaf path walk; In-place tree mutation; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho gốc của một Binary Search Tree và một giá trị <code>val</code> chưa có trong cây, chèn <code>val</code> vào cây (tại chỗ) sao cho cây kết quả vẫn là BST đúng và chứa đủ mọi giá trị cũ cộng <code>val</code>. Trả về gốc của cây sau chèn.</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (có thể là <code>null</code>), <code>int val</code> (không có trong cây, khác mọi node hiện có). <strong>Output:</strong> <code>TreeNode</code> — gốc cây sau khi chèn. <strong>Constraints:</strong> 0 ≤ số node ≤ 10⁴; -10⁸ ≤ Node.val ≤ 10⁸; mọi giá trị node duy nhất; -10⁸ ≤ val ≤ 10⁸; val duy nhất và chưa xuất hiện trong cây.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>root=[4,2,7,1,3], val=5</td><td>5 là con trái của 7 → [4,2,7,1,3,5]</td></tr>
+      <tr><td>empty</td><td>root=null, val=0</td><td>[0] (node duy nhất)</td></tr>
+      <tr><td>single</td><td>root=[1], val=2</td><td>2 là con phải của 1</td></tr>
+      <tr><td>lệch trái</td><td>root=[5,3,null,2], val=4</td><td>4 là con phải của 3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với một cây nhị phân đang là <strong>Binary Search Tree (BST)</strong> — mọi giá trị bên trái của một node đều nhỏ hơn node đó, mọi giá trị bên phải đều lớn hơn — và một giá trị <code>val</code> mới (đảm bảo chưa có trong cây), hãy <strong>đặt <code>val</code> vào một vị trí trong cây</strong> để cây kết quả vẫn thỏa đúng tính chất BST, chứa tất cả giá trị cũ cộng <code>val</code>, rồi trả về gốc cây.</p>
+  <ul>
+    <li><strong>Input:</strong> gốc <code>root</code> (có thể <code>null</code> — cây rỗng theo constraints) và số nguyên <code>val</code>.</li>
+    <li><strong>Output:</strong> gốc của cây <em>đã sửa tại chỗ</em> (trừ khi cây rỗng thì tạo node mới). Giá trị node đều duy nhất, <code>val</code> cũng duy nhất và chưa xuất hiện — nên không phải xử lý trùng.</li>
+    <li><strong>Constraints:</strong> ≤ 10⁴ node, giá trị node và <code>val</code> nằm trong [-10⁸, 10⁸] — vừa sức mọi lời giải O(n); số node bằng 0 nghĩa là <code>root</code> có thể là <code>null</code>.</li>
+    <li><strong>Edge cases:</strong> <code>root == null</code> (phải trả về đúng một node chứa <code>val</code>, không được trả <code>null</code>); cây chỉ có 1 node; cây lệch hoàn toàn (xệ trái/xệ phải — chiều cao = số node); chèn giá trị nhỏ hơn mọi node hiện có (đi hết nhánh trái); chèn lớn hơn mọi node (đi hết nhánh phải); giá trị biên ±10⁸.</li>
+    <li><strong>Điều khiến bài khó:</strong> đề ngắn nhưng bẫy ở chỗ "chèn vào đâu cho đúng BST?" — tìm vị trí đúng <em>không</em> bằng cách quét cả cây hay gắn vào ô trống đầu tiên gặp (BFS), mà bằng cách bám đúng tính chất BST để đi xuống một đường duy nhất. Sai một chỗ là cây mất tính BST âm thầm — mọi test sau đó đều sai mà không báo lỗi compile.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây <code>[4,2,7,1,3]</code> (4 là gốc; 2,7 là hai con; 1,3 là con của 2), chèn <code>val=5</code>. So sánh 5 với 4 → 5 &gt; 4 nên sang cây con phải (gốc 7). So sánh 5 với 7 → 5 &lt; 7 nên sang trái của 7 — ô trái đang trống → đặt 5 vào đó. Cây kết quả: 5 là con trái của 7, inorder vẫn tăng dần <code>[1,2,3,4,5,7]</code> ✓. Trái lại, nếu vội gắn 5 làm con trái của 4 (vì "trông còn trống") thì 5 &gt; 4 mà nằm bên trái → phá BST ngay.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>BST hứa hẹn điều gì với bạn khi đang đứng ở một node — so sánh với <code>val</code> cho biết chắc chắn điều gì, và loại trừ được điều gì?</strong></li>
+    <li><strong>Nếu <code>val</code> không nằm trong cây, thì vị trí cuối cùng nó có thể kết thúc là gì — một node nội bộ, hay luôn luôn là một ô con đang trống?</strong></li>
+    <li><strong>Bạn cần quét bao nhiêu node để tìm vị trí chèn: cả cây, hay chỉ một đường từ gốc xuống?</strong></li>
+    <li><strong><code>root</code> có thể là <code>null</code> — khi đó lời giải trả về gì, và vì sao <code>return root</code> suông sẽ sai?</strong></li>
+    <li><strong>Tại sao "đi BFS, thấy ô trống đầu tiên thì gắn" lại cho kết quả sai, dù cây sau đó vẫn là một cây nhị phân hợp lệ về hình dạng?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "insert into a BST" / "chèn vào cây tìm kiếm nhị phân" và hỏi giữ nguyên tính chất BST → đây là bài <em>BST search path</em> (một dạng Tree DFS): mọi thao tác trên BST (search/insert/delete/validate) đều đi theo đúng một đường so sánh từ gốc xuống. Nếu đề bài là "insert into a binary tree" (không có chữ Search) thì mới cần BFS/DFS tìm ô trống — chữ "Search" trong tên bài chính là chìa khóa.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nhớ lại điều BST đảm bảo: tại node hiện tại, giá trị nhỏ hơn thì <em>bắt buộc</em> nằm bên trái, lớn hơn thì <em>bắt buộc</em> bên phải — không có ngoại lệ, không có "chỗ trống ở phía kia".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Vì <code>val</code> chưa có trong cây, bạn sẽ luôn đi xuống cho tới khi gặp ô con <code>null</code> — đúng ô đó chính là vị trí chèn. Vậy bạn chỉ cần giữ một con trỏ <code>curr</code> và lặp: còn đi được thì đi, gặp <code>null</code> thì dừng và gắn node mới vào ô vừa chạm.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Viết invariant: "tại mọi thời điểm, <code>val</code> thuộc về cây con gốc tại <code>curr</code>" — tức là nếu không tìm thấy chỗ trống ở phía dưới <code>curr</code> thì cũng không thể nằm ở nơi khác trong cây. Vòng lặp bảo toàn invariant này tới khi con bên tương ứng là <code>null</code> → gắn vào đó và trả về gốc (gốc chỉ đổi khi cây ban đầu rỗng).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách an toàn nhất khi chưa tin vào "đi một đường" là: <em>đọc hết giá trị → chèn giá trị vào danh sách đúng thứ tự → dựng lại cả cây mới từ đầu</em>. Inorder của BST luôn là dãy tăng dần, nên ta gom được toàn bộ giá trị bằng inorder, chèn <code>val</code> vào đúng vị trí giữ thứ tự, rồi dựng lại một BST hợp lệ từ dãy đó (cách dựng cân bằng bằng điểm giữa giữa dãy — O(n)). Đây là cách xuất phát trực tiếp từ <em>định nghĩa</em> của BST mà không cần phát hiện nào thêm.</p>
+  <p><strong>Các bước:</strong> (1) inorder duyệt cây, gom giá trị vào <code>List</code> — O(n); (2) quét đầu danh sách tới khi gặp phần tử &gt; <code>val</code>, chèn <code>val</code> vào đó — O(n); (3) dựng lại cây bằng hàm <code>build(lo,hi)</code> chọn phần tử giữa làm gốc, nửa trái/phải dựng đệ quy — O(n); (4) trả gốc cây mới.</p>
+  <pre class="pseudo"><code>BRUTE(root, val):
+  sorted = empty list
+  INORDER(root, sorted)            // dãy tăng dần
+  pos = 0
+  while pos &lt; sorted.size AND sorted[pos] &lt; val:
+    pos = pos + 1
+  sorted.insert(pos, val)          // chèn giữ thứ tự
+  return BUILD(sorted, 0, size-1)  // dựng lại toàn bộ cây
+
+BUILD(a, lo, hi):
+  if lo &gt; hi: return null
+  mid = (lo + hi) / 2
+  node = new TreeNode(a[mid])
+  node.left  = BUILD(a, lo, mid-1)
+  node.right = BUILD(a, mid+1, hi)
+  return node</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo cục bộ để compile)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute: gom inorder → chèn val vào dãy tăng dần → dựng lại TOÀN BỘ cây mới.
+// Hiểu đúng "kết quả phải là gì" nhưng đụng tới mọi node dù chỉ thêm 1 giá trị.
+class Solution {
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+        // Bước 1: inorder quét hết cây — O(n) thời gian, O(n) bộ nhớ
+        java.util.List&lt;Integer&gt; sorted = new java.util.ArrayList&lt;&gt;();
+        inorderCollect(root, sorted);
+
+        // Bước 2: tìm vị trí giữ thứ tự tăng dần (val chưa có, mọi giá trị unique)
+        int pos = 0;
+        while (pos &lt; sorted.size() &amp;&amp; sorted.get(pos) &lt; val) {
+            pos++;
+        }
+        sorted.add(pos, val);
+
+        // Bước 3: dựng lại BST cân bằng từ dãy đã chèn — O(n), làm lại từ đầu
+        return buildBalanced(sorted, 0, sorted.size() - 1);
+    }
+
+    // Inorder trái → gốc → phải: BST luôn sinh dãy TĂNG DẦN
+    private void inorderCollect(TreeNode node, java.util.List&lt;Integer&gt; out) {
+        if (node == null) return;
+        inorderCollect(node.left, out);
+        out.add(node.val);
+        inorderCollect(node.right, out);
+    }
+
+    // Dựng cây CÂN BẰNG: phần tử giữa dãy làm gốc, hai nửa dựng đệ quy
+    private TreeNode buildBalanced(java.util.List&lt;Integer&gt; a, int lo, int hi) {
+        if (lo &gt; hi) return null;
+        int mid = lo + (hi - lo) / 2; // tránh tràn khi lo+hi lớn
+        TreeNode node = new TreeNode(a.get(mid));
+        node.left = buildBalanced(a, lo, mid - 1);
+        node.right = buildBalanced(a, mid + 1, hi);
+        return node;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[4,2,7,1,3]</code>, <code>val=5</code>:</p>
+  <ol>
+    <li>Inorder gốc → <code>[1,2,3,4,7]</code>.</li>
+    <li>Quét: 1,2,3,4 &lt; 5; gặp 7 &gt; 5 → chèn tại pos=4 → <code>[1,2,3,4,5,7]</code>.</li>
+    <li><code>buildBalanced(0,5)</code> với dãy <code>[1,2,3,4,5,7]</code>: mid = 0+(5-0)/2 = 2 → gốc mới = 3; trái <code>BUILD(0,1)</code> mid=0 → gốc 1, phải 2; phải <code>BUILD(3,5)</code> mid=4 → gốc 5, trái 4, phải 7. Cây kết quả BST đúng, inorder <code>[1,2,3,4,5,7]</code> ✓ — nhưng <em>hình dạng gốc đã mất</em> (4 không còn là gốc).</li>
+  </ol>
+  <p><strong>Time Complexity:</strong> O(n) — inorder O(n) + chèn vào list O(n) (dịch mảng) + build O(n). <strong>Space Complexity:</strong> O(n) — mảng <code>sorted</code> chứa mọi giá trị, cộng stack đệ quy O(log n) của build cân bằng (và O(h) của inorder).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ chứng minh BST (dãy tăng dựng lại chắc chắn là BST), xử lý mọi edge case tự nhiên. <strong>Nhược điểm:</strong> (1) đụng tới O(n) node dù chỉ thêm 1 giá trị; (2) dùng O(n) bộ nhớ phụ chỉ để "nhớ thứ tự" — trong khi chính cây đã lưu thứ tự đó rồi; (3) <em>phá hình dạng gốc</em> — không phải thao tác "chèn vào chỗ" mà đề bài và phỏng vấn đòi hỏi; nếu checker so khớp cấu trúc cây thì trượt.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute làm lại <em>cả cây</em> chỉ để thêm <em>một</em> node. Cụ thể: inorder quét n node, mảng <code>sorted</code> tốn O(n) bộ nhớ, build dựng lại n node — trong khi dữ liệu cần để quyết định vị trí chèn thực ra rất nhỏ: chỉ một chuỗi so sánh từ gốc xuống.</p>
+  <p><strong>Phép tính lặp lại / thông tin thừa:</strong> mảng tăng dần chỉ là <em>bản sao</em> thứ tự mà BST <em>đã lưu sẵn</em>. Khi quét inorder để tìm <code>pos</code>, ta đang "đọc lại" thông tin mà mỗi node trên đường đi đã tự trả lời bằng so sánh với <code>val</code>.</p>
+  <p><strong>Cách lưu trung gian:</strong> không cần mảng — chỉ cần một con trỏ <code>curr</code> đang đứng ở node hiện tại. Tại <code>curr</code>, BST property cho kết luận dứt khoát: nếu <code>val &lt; curr.val</code> thì mọi giá trị ≥ <code>curr.val</code> (toàn bộ nhánh phải) <em>loại trừ hoàn toàn</em>; chỉ có thể xuống trái. Ngược lại chỉ có thể xuống phải. Mỗi bước so sánh "cắt" một nửa subtree mà không cần nhìn vào.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute tìm <code>pos</code> trong dãy tăng dần = tìm vị trí theo thứ tự của <code>val</code>.</li>
+    <li>Nhưng "vị trí theo thứ tự" trong BST chính là <em>đường đi từ gốc</em> nơi mỗi bước một phép so sánh chọn đúng nhánh chứa <code>val</code> — vì mọi node bên trái &lt; curr ≤ mọi node bên phải, nên đứng ở <code>curr</code> biết ngay <code>val</code> nằm trong cây con nào, cây con kia không bao giờ chứa <code>val</code>.</li>
+    <li>Vậy bước (2) của brute (quét cả dãy) rút thành: đi xuống theo so sánh, mỗi lần "cắt" một subtree — tổng số bước = chiều cao cây h, không phải n.</li>
+    <li>Và vì ta đi đúng một đường và gán vào ô trống cuối đường, ta <em>không cần bước (3) dựng lại</em>: gốc không đổi (trừ cây rỗng), mọi node khác giữ nguyên tham chiếu — sửa tại chỗ, O(1) bộ nhớ phụ (bản iterative).</li>
+    <li>Điều kiện dừng: <code>curr</code> thành <code>null</code> nghĩa là vừa rời khỏi node cuối cùng trên đường — ô con tương ứng của node cha chính là vị trí chèn. Vì <code>val</code> chưa có trong cây, vòng đi <em>chắc chắn</em> kết thúc bằng một ô <code>null</code> (không bao giờ "đi mãi").</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm của vòng lặp, <code>val</code> thuộc về cây con gốc tại <code>curr</code> (val chưa xuất hiện trong cây). Khởi tạo <code>curr = root</code> đúng vì cây gốc chứa mọi giá trị cũ và <code>val</code> phải nằm trong đó (kể cả khi <code>val</code> sẽ thành node mới ở ngoài mọi node hiện có — nó vẫn "thuộc về" cây con này theo quan hệ so sánh). Bảo toàn: so sánh với <code>curr.val</code> chọn đúng nhánh duy nhất có thể chứa <code>val</code>. Kết thúc: nhánh đó trống → gắn vào.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mô phỏng chính phép tìm kiếm BST — đi từ gốc, mỗi node so sánh <code>val</code> với <code>node.val</code> rồi rẽ đúng nhánh duy nhất có thể chứa <code>val</code>; tới ô con <code>null</code> đầu tiên trên đường đi thì tạo node mới gán vào đó. Sửa tại chỗ, trả về gốc cây.</p>
+  <p><strong>Key Observation:</strong> vị trí chèn của <code>val</code> trong BST <em>chính là</em> nút lá ảo mà phép tìm kiếm chỉ ra — tức kết quả của đúng một chuỗi so sánh root-to-leaf, dài tối đa h. Không cần quét, không cần mảng, không cần dựng lại: BST property đã "mã hóa" thứ tự vào hình dạng cây.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root, val):
+  if root is null:               // cây rỗng: node mới chính là gốc
+    return new TreeNode(val)
+  curr = root
+  while true:
+    if val &lt; curr.val:
+      if curr.left is null:      // hết đường bên trái → gắn ở đây
+        curr.left = new TreeNode(val); break
+      curr = curr.left           // còn chỗ thì đi tiếp
+    else:
+      if curr.right is null:     // hết đường bên phải → gắn ở đây
+        curr.right = new TreeNode(val); break
+      curr = curr.right
+  return root                    // gốc chỉ đổi khi root ban đầu là null</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo cục bộ để compile)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized: đi đúng MỘT đường so sánh root→vị trí lá trống, gắn tại chỗ.
+// Time O(h), auxiliary space O(1) — không đụng node nào ngoài đường đi.
+class Solution {
+    public TreeNode insertIntoBST(TreeNode root, int val) {
+        // Cây rỗng: node mới chính là gốc — nếu bỏ nhánh này sẽ mất gốc
+        if (root == null) {
+            return new TreeNode(val);
+        }
+        TreeNode curr = root;
+        while (true) {
+            if (val &lt; curr.val) {
+                // val bắt buộc nằm bên trái (BST property) — phải trống mới gắn
+                if (curr.left == null) {
+                    curr.left = new TreeNode(val);
+                    break;
+                }
+                curr = curr.left;   // còn chỗ: tiếp tục đi xuống trái
+            } else {
+                // val &gt; curr.val (unique nên không thể bằng): bắt buộc bên phải
+                if (curr.right == null) {
+                    curr.right = new TreeNode(val);
+                    break;
+                }
+                curr = curr.right;  // còn chỗ: tiếp tục đi xuống phải
+            }
+        }
+        return root; // gốc không đổi — ta chỉ gán vào một ô con nào đó dưới gốc
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[4,2,7,1,3]</code>, <code>val=5</code> (<code>curr</code> bắt đầu ở 4):</p>
+  <ol>
+    <li><code>curr=4</code>: 5 &lt; 4? Không → sang phải. <code>4.right=7</code> không null → <code>curr=7</code>.</li>
+    <li><code>curr=7</code>: 5 &lt; 7? Có → trái. <code>7.left==null</code> → tạo node 5, gán <code>7.left=5</code>, thoát.</li>
+    <li>Trả <code>root</code> (vẫn là 4). Cây: 4 có con phải 7; 7 có con trái 5. Inorder: <code>[1,2,3,4,5,7]</code> tăng dần ✓; 5 &lt; 7 bên trái 7 ✓; 5 &gt; 4 nằm bên phải 4 ✓.</li>
+  </ol>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>root == null</code> → trả <code>new TreeNode(val)</code> ngay (constraints cho phép 0 node); nếu quên, trả về <code>null</code> là mất dữ liệu.</li>
+    <li>Cây 1 node: <code>curr=root</code>, một lần so sánh, gán vào lá trống — xong.</li>
+    <li>Chèn nhỏ hơn mọi giá trị / lớn hơn mọi giá trị → đi hết một nhánh tới cùng, O(h); với cây xệ h = n vẫn đúng.</li>
+    <li><code>val</code> = -10⁸ hoặc 10⁸: so sánh <code>int</code> an toàn (không cộng/trừ nên không overflow).</li>
+    <li>Đề đảm bảo <code>val</code> unique và chưa có trong cây — nên nhánh <code>else</code> dùng <code>&gt;=</code> hay <code>&gt;</code> đều được; viết <code>else</code> thuần như trên là đủ vì không thể bằng.</li>
+  </ul>
+  <p><strong>Phiên bản đệ quy (cùng invariant, khác kiểu giữ trạng thái):</strong> <code>if (root == null) return new TreeNode(val); if (val &lt; root.val) root.left = insertIntoBST(root.left, val); else root.right = insertIntoBST(root.right, val); return root;</code> — call stack ẩn giữ vai trò của <code>curr</code>, cùng O(h) thời gian nhưng O(h) bộ nhớ đệ quy (worst n có thể chạm stack overflow với cây xệ 10⁴ node — bản iterative an toàn hơn).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa cây <code>[4,2,7,1,3]</code> và đường đi so sánh khi chèn <code>val=5</code> — chỉ 2 bước, không đụng node 1, 2, 3:</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BST chèn 5: đường 4 sang phải tới 7, rồi gắn 5 làm con trái của 7" style="max-width:100%;height:auto;background:transparent">
+    <!-- edges -->
+    <line x1="340" y1="52" x2="220" y2="128" stroke="#888" stroke-width="2"/>
+    <line x1="340" y1="52" x2="470" y2="128" stroke="#e6a23c" stroke-width="3"/>
+    <line x1="220" y1="144" x2="160" y2="212" stroke="#888" stroke-width="2"/>
+    <line x1="220" y1="144" x2="280" y2="212" stroke="#888" stroke-width="2"/>
+    <line x1="470" y1="144" x2="400" y2="212" stroke="#67c23a" stroke-width="3" stroke-dasharray="6 4"/>
+    <!-- nodes -->
+    <circle cx="340" cy="36" r="22" fill="#303133" stroke="#e6a23c" stroke-width="3"/>
+    <text x="340" y="43" text-anchor="middle" fill="#fff" font-size="18" font-family="monospace">4</text>
+    <circle cx="220" cy="144" r="22" fill="#303133" stroke="#909399" stroke-width="2"/>
+    <text x="220" y="151" text-anchor="middle" fill="#fff" font-size="18" font-family="monospace">2</text>
+    <circle cx="470" cy="144" r="22" fill="#303133" stroke="#e6a23c" stroke-width="3"/>
+    <text x="470" y="151" text-anchor="middle" fill="#fff" font-size="18" font-family="monospace">7</text>
+    <circle cx="160" cy="228" r="20" fill="#303133" stroke="#909399" stroke-width="2"/>
+    <text x="160" y="235" text-anchor="middle" fill="#fff" font-size="16" font-family="monospace">1</text>
+    <circle cx="280" cy="228" r="20" fill="#303133" stroke="#909399" stroke-width="2"/>
+    <text x="280" y="235" text-anchor="middle" fill="#fff" font-size="16" font-family="monospace">3</text>
+    <!-- new node -->
+    <circle cx="400" cy="228" r="20" fill="#1d3557" stroke="#67c23a" stroke-width="3"/>
+    <text x="400" y="235" text-anchor="middle" fill="#9ef01a" font-size="16" font-family="monospace">5</text>
+    <!-- labels -->
+    <text x="415" y="90" fill="#e6a23c" font-size="13" font-family="sans-serif">5 &gt; 4 → phải</text>
+    <text x="505" y="120" fill="#67c23a" font-size="13" font-family="sans-serif">5 &lt; 7 → trái</text>
+    <text x="360" y="270" fill="#67c23a" font-size="13" font-family="sans-serif">trỏ left đang null → gắn node 5</text>
+    <text x="340" y="18" text-anchor="middle" fill="#a0a0a0" font-size="12" font-family="sans-serif">đường đi highlight cam/xanh lá — không đụng 1, 2, 3</text>
+  </svg>
+  <p>Bảng step-by-step tương ứng:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>curr</th><th>So sánh</th><th>Hành động</th><th>Trạng thái cây</th></tr>
+    <tr><td>0</td><td>4 (root)</td><td>—</td><td>khởi tạo curr = root</td><td>[4,2,7,1,3]</td></tr>
+    <tr><td>1</td><td>4</td><td>5 &gt; 4 → phải</td><td>right không null → curr = 7</td><td>chưa đổi</td></tr>
+    <tr><td>2</td><td>7</td><td>5 &lt; 7 → trái</td><td>left == null → tạo 5, gán 7.left = 5</td><td>[4,2,7,1,3,5] (5 dưới 7)</td></tr>
+    <tr><td>3</td><td>—</td><td>—</td><td>break, return root</td><td>gốc vẫn là 4 ✓</td></tr>
+  </table>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5,7" data-highlight="4" data-caption="Inorder của cây sau chèn: dãy tăng dần, 5 nằm đúng vị trí thứ tự giữa 4 và 7"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(h)</strong> — mỗi iteration của <code>while</code> xử lý đúng 1 node trên đường đi và tiến thêm 1 bước về phía lá; số bước tối đa = chiều cao h. Không node nào ngoài đường đi bị đọc. Best/average: h ≈ log n với cây cân bằng (10⁴ node → ~14 bước); worst: h = n với cây xệ (10⁴ node → 10⁴ bước) — vẫn chấp nhận được theo constraints.</li>
+    <li><strong>Space auxiliary (optimized): O(1)</strong> — chỉ vài biến <code>curr</code>/tham chiếu; iterative không dùng stack đệ quy. (Bản đệ quy là O(h) stack.) Không tính node mới tạo — đó là output bắt buộc.</li>
+    <li><strong>Time (brute): O(n)</strong> — inorder O(n) + chèn list O(n) + build O(n), với n = số node. Lý do: chạm mọi node dù chỉ thêm 1 giá trị.</li>
+    <li><strong>Space (brute): O(n)</strong> — mảng <code>sorted</code> chứa toàn bộ giá trị; cộng O(log n) stack build cân bằng.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (inorder + dựng lại)</th><th>Optimized (đi một đường, gắn tại chỗ)</th></tr>
+    <tr><td>Time</td><td>O(n) — chạm mọi node</td><td>O(h) — chỉ đường root→vị trí chèn</td></tr>
+    <tr><td>Space auxiliary</td><td>O(n) — mảng sorted</td><td>O(1) — vài con trỏ</td></tr>
+    <tr><td>Giữ hình dạng gốc</td><td>Không — dựng cây mới</td><td>Có — sửa tại chỗ</td></tr>
+    <tr><td>Số node bị ghi/đọc lại</td><td>~n node</td><td>≤ h node (đường đi)</td></tr>
+    <tr><td>Worst case</td><td>O(n) time, O(n) space</td><td>O(n) time (cây xệ) nhưng space vẫn O(1)</td></tr>
+  </table>
+  <p><strong>Vì sao không thể tốt hơn O(h)?</strong> Phải ít nhất đọc chuỗi so sánh từ gốc tới vị trí chèn — một cây có thể "giấu" vị trí chèn ở bất kỳ lá nào trong h bước; bỏ qua bất kỳ bước nào thì không biết rẽ trái hay phải. Trung bình Ω(log n) là lower bound theo lý thuyết thông tin cho BST (mỗi so sánh 1 bit).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant</strong> (phù hợp vì thuật toán là một vòng lặp <code>while</code> với trạng thái <code>curr</code>; không cần induction phức tạp vì mỗi bước chỉ đi một nhánh).</p>
+  <p><strong>Invariant I:</strong> tại đầu mỗi iteration, (a) mọi node trong cây vẫn thỏa BST property; (b) <code>val</code> chưa có trong cây; (c) <code>val</code> "thuộc về" cây con gốc tại <code>curr</code> — tức theo chuỗi so sánh từ <code>root</code> xuống <code>curr</code>, <code>val</code> vẫn phải đi tiếp ở dưới <code>curr</code> (kể cả khi vị trí cuối là ô trống sắp được tạo).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>curr = root</code>. Cây ban đầu là BST (giả thiết đề bài) và chưa có <code>val</code> (đề bài). Cây con gốc tại root = cả cây, chứa mọi giá trị cũ; theo định nghĩa BST-search, <code>val</code> phải được quyết định bằng so sánh bắt đầu từ root → (a)(b)(c) đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng tại <code>curr</code>. Trường hợp 1: <code>val &lt; curr.val</code>. BST property (a) nói mọi giá trị trong cây con phải của <code>curr</code> đều ≥ <code>curr.val</code> &gt; <code>val</code> — nên <code>val</code> không thể nằm ở đó; nếu <code>curr.left</code> khác null thì cây con trái là nơi duy nhất còn có thể chứa <code>val</code> → <code>curr = curr.left</code> giữ (c), (a) không đổi vì không ghi gì. Trường hợp <code>curr.left == null</code>: gắn <code>new TreeNode(val)</code> vào đúng ô trống đó. Chèn một node con vào ô trống theo đúng quan hệ so sánh với <code>curr</code> (val &lt; curr.val ở nhánh trái, &gt; ở nhánh phải) giữ nguyên BST property cho mọi node trên đường đi (subtree mới hoàn toàn &lt; hoặc &gt; curr như định nghĩa) → (a) đúng; node mới chứa <code>val</code> → (b) không còn áp dụng nhưng đó là trạng thái kết thúc mong muốn. Tương tự với <code>val &gt; curr.val</code>.</li>
+    <li><strong>Kết thúc:</strong> vòng lặp thoát đúng khi gán xong node mới. Kết quả: gốc giữ nguyên (trừ nhánh <code>root == null</code> trả node mới — BST rỗng + 1 node luôn đúng), cây là BST chứa mọi giá trị cũ + <code>val</code> một lần. □</li>
+  </ul>
+  <p><strong>Chứng minh bổ sung cho việc đi được tới chỗ trống:</strong> vì mọi giá trị node unique và <code>val</code> chưa có trong cây, tại mỗi node <code>curr</code> ta luôn chọn đúng một nhánh và không bao giờ "đứng im"; cây hữu hạn nên sau ≤ h bước chắc chắn gặp <code>null</code> (không lo infinite loop). Cây xệ chỉ làm h lớn, không làm mất tính đúng đắn.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên nhánh <code>root == null</code>:</strong> viết <code>if (root == null) return null;</code> hoặc bỏ luôn, rồi <code>return root</code> — với cây rỗng (0 node, hợp lệ theo constraints) sẽ trả về <code>null</code>, mất hoàn toàn <code>val</code>. Phải trả <code>new TreeNode(val)</code>.</li>
+    <li><strong>Gắn vào ô trống đầu tiên gặp bằng BFS:</strong> duyệt level-order, node nào có con <code>null</code> thì gắn — với <code>[4,2,7,1,3]</code> + 5 có thể gắn 5 làm con trái của 4 (ô trống!) → 5 &gt; 4 nằm bên trái → <em>phá BST âm thầm</em>. Hình dạng vẫn là cây nhị phân hợp lệ nên không crash, nhưng mọi property BST sai.</li>
+    <li><strong>Sai chiều so sánh / gán sai nhánh:</strong> <code>if (val &gt; curr.val) curr.left = ...</code> (lật trái phải) — kết quả cây không còn BST. Luôn nhớ: nhỏ hơn → trái, lớn hơn → phải, và <em>gắn vào đúng nhánh vừa so sánh</em>.</li>
+    <li><strong>Đệ quy không trả <code>root</code> hoặc gán nhầm:</strong> <code>insertIntoBST(root.left, val)</code> mà không gán lại <code>root.left = ...</code> → node mới bị "mất" (tham chiếu rỗng). Hoặc thiếu <code>return root</code> ở cuối nhánh đệ quy → trả <code>null</code> dù cây còn nguyên.</li>
+    <li><strong>Khẳng định sai Big-O:</strong> nói "insert BST luôn O(log n)" — sai với cây xệ (h = n). Đúng là O(h), trung bình O(log n) với dữ liệu ngẫu nhiên/cây cân bằng; worst O(n). Phỏng viên thường hỏi đúng câu này.</li>
+    <li><strong>Dùng vòng lặp <code>while (curr != null)</code> rồi gán sau vòng mà không xử lý đúng điểm dừng:</strong> khi thoát vòng thì <code>curr</code> đã là <code>null</code>, không còn biết <code>parent</code> để gán — phải gán <em>trong</em> lúc còn đang đứng ở node cha (như bản code: gán khi phát hiện ô trống rồi <code>break</code>), hoặc giữ thêm biến <code>parent</code>.</li>
+    <li><strong>Đè <code>val</code> đã có trong cây / xử lý trùng:</strong> đề đảm bảo unique nên không phải lo; nhưng nếu tự dựng test có trùng rồi gán vào nhánh <code>else</code> tùy ý có thể tạo node trùng giá trị làm mơ hồ khi validate. Hiểu rõ giả định của đề trước khi bỏ qua nhánh bằng.</li>
+    <li><strong>Brute "dựng lại" rồi tự hào là xong:</strong> kết quả vẫn BST đúng nhưng <em>mất hình dạng gốc</em> và tốn O(n) — trong phỏng vấn, yêu cầu thường là "insert in-place / giữ nguyên cấu trúc khác"; trả lời rebuild bị coi là chưa nắm BST.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>root=[4,2,7,1,3], val=5</td><td>5 là con trái của 7; inorder [1,2,3,4,5,7]</td><td>VD 1 của đề — đi 4→7, rẽ trái</td></tr>
+    <tr><td>Empty</td><td>root=null, val=100</td><td>cây 1 node [100]</td><td>constraints cho phép 0 node — bẫy return null</td></tr>
+    <tr><td>Single</td><td>root=[1], val=2</td><td>2 là con phải của 1</td><td>1 bước so sánh</td></tr>
+    <tr><td>Min value</td><td>root=[1], val=0</td><td>0 là con trái của 1</td><td>đi hết nhánh trái</td></tr>
+    <tr><td>Max value</td><td>root=[5,3,6,2,4,null,null,1], val=7</td><td>7 là con phải của 6</td><td>đi hết nhánh phải (5→6→7)</td></tr>
+    <tr><td>Lệch trái</td><td>root=[5,3,null,2], val=4</td><td>4 là con phải của 3</td><td>đường 5→3→(phải 3)</td></tr>
+    <tr><td>Boundary giá trị</td><td>root=[0], val=100000000</td><td>con phải của 0</td><td>val = 10⁸ max theo constraints</td></tr>
+    <tr><td>Boundary giá trị</td><td>root=[0], val=-100000000</td><td>con trái của 0</td><td>val = -10⁸ min — so sánh int không overflow</td></tr>
+    <tr><td>Large (cây xệ)</td><td>chèn 0..9999 lần lượt (xệ phải), rồi 10000</td><td>10001 node, inorder tăng dần, node cuối = 10000</td><td>h ≈ n — kiểm O(h) vẫn chạy đúng, không stack overflow (iterative)</td></tr>
+    <tr><td>Large (cây cân bằng)</td><td>dựng perfect BST 4095 node (0..4094), chèn 999999</td><td>4096 node, BST đúng, inorder tăng dần, chiều cao vẫn O(log n)</td><td>kiểm tra nhánh phải cuối cùng trên cây cân bằng</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây từ mảng level-order kiểu LeetCode: null = không có node
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    // Inorder ITERATIVE — cây xệ 10^4 node làm đệ quy stack overflow
+    static java.util.List&lt;Integer&gt; inorder(TreeNode n) {
+        java.util.List&lt;Integer&gt; out = new java.util.ArrayList&lt;&gt;();
+        java.util.Deque&lt;TreeNode&gt; stack = new java.util.ArrayDeque&lt;&gt;();
+        TreeNode curr = n;
+        while (curr != null || !stack.isEmpty()) {
+            while (curr != null) { stack.push(curr); curr = curr.left; }
+            curr = stack.pop();
+            out.add(curr.val);
+            curr = curr.right;
+        }
+        return out;
+    }
+
+    // Unique values ⇒ BST đúng ⇔ inorder TĂNG DẦN nghiêm ngặt (thay cho đệ quy isBst)
+    static boolean isStrictlyIncreasing(java.util.List&lt;Integer&gt; in) {
+        for (int i = 1; i &lt; in.size(); i++) {
+            if (in.get(i - 1) &gt;= in.get(i)) return false;
+        }
+        return true;
+    }
+
+    static void checkInorder(TreeNode got, int[] want, String name) {
+        java.util.List&lt;Integer&gt; in = inorder(got);
+        java.util.List&lt;Integer&gt; exp = new java.util.ArrayList&lt;&gt;();
+        for (int v : want) exp.add(v);
+        if (!in.equals(exp)) {
+            throw new AssertionError(name + ": inorder got " + in + " want " + exp);
+        }
+        if (!isStrictlyIncreasing(in)) {
+            throw new AssertionError(name + ": cây không còn là BST!");
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — VD 1 của đề: 5 phải thành con trái của 7
+        TreeNode t1 = s.insertIntoBST(build(new Integer[]{4, 2, 7, 1, 3}), 5);
+        checkInorder(t1, new int[]{1, 2, 3, 4, 5, 7}, "normal");
+        if (t1.right == null || t1.right.left == null || t1.right.left.val != 5) {
+            throw new AssertionError("normal: 5 phải là con trái của 7");
+        }
+        if (t1.val != 4) throw new AssertionError("normal: gốc phải giữ là 4");
+
+        // Empty — root null: trả về đúng 1 node
+        TreeNode t2 = s.insertIntoBST(null, 100);
+        if (t2 == null || t2.val != 100 || t2.left != null || t2.right != null) {
+            throw new AssertionError("empty: phải là node 100 đơn");
+        }
+        checkInorder(t2, new int[]{100}, "empty");
+
+        // Single, min, max-direction
+        TreeNode t3 = s.insertIntoBST(build(new Integer[]{1}), 2);
+        if (t3.right == null || t3.right.val != 2) throw new AssertionError("single: phải là con phải");
+        checkInorder(t3, new int[]{1, 2}, "single");
+
+        TreeNode t4 = s.insertIntoBST(build(new Integer[]{1}), 0);
+        if (t4.left == null || t4.left.val != 0) throw new AssertionError("min: phải là con trái");
+        checkInorder(t4, new int[]{0, 1}, "min");
+
+        // Đi hết nhánh phải: 5→6→7
+        TreeNode t5 = s.insertIntoBST(
+            build(new Integer[]{5, 3, 6, 2, 4, null, null, 1}), 7);
+        checkInorder(t5, new int[]{1, 2, 3, 4, 5, 6, 7}, "rightmost");
+        if (t5.right.right == null || t5.right.right.val != 7) {
+            throw new AssertionError("rightmost: 7 phải là con phải của 6");
+        }
+
+        // Lệch trái: 5→3→phải
+        TreeNode t6 = s.insertIntoBST(build(new Integer[]{5, 3, null, 2}), 4);
+        checkInorder(t6, new int[]{2, 3, 4, 5}, "left-skew");
+        if (t6.left.right == null || t6.left.right.val != 4) {
+            throw new AssertionError("left-skew: 4 phải là con phải của 3");
+        }
+
+        // Boundary giá trị ±10^8
+        TreeNode t7 = s.insertIntoBST(build(new Integer[]{0}), 100_000_000);
+        checkInorder(t7, new int[]{0, 100_000_000}, "val-max");
+        TreeNode t8 = s.insertIntoBST(build(new Integer[]{0}), -100_000_000);
+        checkInorder(t8, new int[]{-100_000_000, 0}, "val-min");
+
+        // Large cây xệ: chèn 0..9999 lần lượt → xệ phải, rồi chèn 10000
+        TreeNode big = null;
+        for (int v = 0; v &lt; 10000; v++) {
+            big = s.insertIntoBST(big, v);
+        }
+        big = s.insertIntoBST(big, 10000);
+        // Inorder iterative: vừa đếm node, vừa kiểm BST (unique ⇒ tăng dần nghiêm ngặt)
+        java.util.List&lt;Integer&gt; last = inorder(big);
+        if (last.size() != 10001) throw new AssertionError("large-skew count " + last.size());
+        if (last.get(last.size() - 1) != 10000) throw new AssertionError("large-skew last");
+        if (!isStrictlyIncreasing(last)) {
+            throw new AssertionError("large-skew mất BST / không tăng dần");
+        }
+
+        // Large cây cân bằng: perfect BST 4095 node (0..4094, 2^12-1), chèn 999999
+        TreeNode bal = buildPerfect(0, 4094);
+        bal = s.insertIntoBST(bal, 999999);
+        if (inorder(bal).size() != 4096) throw new AssertionError("large count " + inorder(bal).size());
+        checkInorder(bal, range(0, 4094, 999999), "large-insert");
+        // Cây ban đầu perfect (h=12); chèn 1 hằng số → h ≤ 14 — khẳng định O(log n) thực tế
+        if (height(bal) &gt; 14) throw new AssertionError("large-balanced height " + height(bal));
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Perfect BST: phần tử giữa dãy làm gốc → inorder tăng dần, BST đúng, h = log2(n+1)
+    static TreeNode buildPerfect(int lo, int hi) {
+        if (lo &gt; hi) return null;
+        int mid = lo + (hi - lo) / 2;
+        TreeNode n = new TreeNode(mid);
+        n.left = buildPerfect(lo, mid - 1);
+        n.right = buildPerfect(mid + 1, hi);
+        return n;
+    }
+
+    static int height(TreeNode n) {
+        if (n == null) return 0;
+        return 1 + Math.max(height(n.left), height(n.right));
+    }
+
+    // 0..4094 tăng dần rồi 999999 ở cuối
+    static int[] range(int from, int to, int tail) {
+        int[] a = new int[to - from + 2];
+        int k = 0;
+        for (int v = from; v &lt;= to; v++) a[k++] = v;
+        a[k] = tail;
+        return a;
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Xóa một node khỏi BST (LC 450) — hướng suy luận:</strong> bạn đã biết đi một đường theo so sánh để tìm node; khi tìm thấy, phân 3 trường hợp theo số con (lá / 1 con / 2 con). Với 2 con, nghĩ: giá trị thay thế nên lấy từ đâu để giữ BST — "hàng xóm" kế thừa theo thứ tự inorder (predecessor/successor) nằm ở đâu trong cây, và việc "nhấc" nó lên có phá quan hệ nào không?</li>
+    <li><strong>Nếu đề cho phép <code>val</code> trùng giá trị có sẵn — đi trái hay phải, và tại sao?</strong> Hướng: một nhánh vẫn giữ BST đúng, nhánh kia không; chọn nhánh nào tùy quy ước, nhưng phải nêu được vì sao "đều được" và hệ quả với balanced BST sau này.</li>
+    <li><strong>Kiểm tra một cây có phải BST không (LC 98) sau khi bạn đã chèn:</strong> quét inorder rồi so tăng dần — bạn đã chứng minh BST⇔ inorder tăng dần ở bước proof; hay truyền dải giá trị (min, max) hợp lệ xuống mỗi nhánh — hai cách đó liên hệ thế nào với invariant của insert?</li>
+    <li><strong>Insert vào AVL/Red-Black tree thay vì BST thường:</strong> câu trả lời insert vẫn đi một đường O(h) như trên — điểm khác nằm ở đâu, sau khi gắn node mới ta còn phải làm gì mà BST thường không cần? (Hướng: kiểm tra cân bằng, xoay — giữ invariant chiều cao.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao khi chèn vào BST chỉ cần đi MỘT đường từ gốc xuống mà không cần quét cả cây?</div>
+    <div class="fc-back">BST property: tại mỗi node, so sánh với val dứt khoát chọn đúng một nhánh có thể chứa val — nhánh kia bị loại trừ hoàn toàn. Vị trí chèn = kết quả chuỗi so sánh root→lá, dài tối đa h.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của vòng lặp insert là gì?</div>
+    <div class="fc-back">"val thuộc về cây con gốc tại curr" — curr luôn là node mà theo đường so sánh từ root, val phải đi tiếp ở dưới. Bảo toàn bằng cách rẽ đúng nhánh; kết thúc khi ô con trống → gắn vào đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space Complexity của insert vào BST — và vì sao?</div>
+    <div class="fc-back">Time O(h): mỗi bước tiến 1 node trên đường đi, tối đa h. Space O(1) auxiliary với iterative (chỉ curr); đệ quy thì O(h) stack. Worst case h=n với cây xệ; trung bình h≈log n.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">root == null thì xử lý thế nào, và lỗi kinh điển liên quan?</div>
+    <div class="fc-back">Trả về new TreeNode(val) — cây rỗng hợp lệ (0 node). Lỗi kinh điển: return null hoặc thiếu nhánh này → mất hoàn toàn val mà không crash.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao "BFS gắn vào ô trống đầu tiên" phá BST?</div>
+    <div class="fc-back">Ô trống đầu tiên theo level-order không đảm bảo quan hệ so sánh với node cha (vd gắn 5 làm con trái của 4 khi 5&gt;4). BST hỏng âm thầm — cây vẫn là cây nhị phân nên không báo lỗi.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Cây <code>[4,2,7,1,3]</code> (4 gốc; 2,7 hai con; 1,3 con của 2), chèn <code>val=5</code>. Node cha của 5 sau chèn là ai?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — làm con trái</button>
+    <button type="button" class="quiz-option" data-opt="B">2 — làm con phải</button>
+    <button type="button" class="quiz-option" data-opt="C">7 — làm con trái</button>
+    <button type="button" class="quiz-option" data-opt="D">3 — làm con phải</button>
+    <div class="quiz-explain">5 &gt; 4 → sang cây con phải (gốc 7); 5 &lt; 7 → trái của 7, ô đang trống → gắn vào đó. Inorder sau chèn [1,2,3,4,5,7] tăng dần — 5 nằm giữa 4 và 7, đúng vị trí giữa 7 (trái) và 4 (bên kia).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Lời giải optimized (đi một đường theo so sánh) có Time Complexity worst case là bao nhiêu với 10⁴ node?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1) — luôn gắn ngay ở gốc</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) — khi cây xệ, h = n</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²) — phải quét lại mỗi node</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log n) — không bao giờ xấu hơn</button>
+    <div class="quiz-explain">Đúng là O(h) với h = chiều cao. Cây xệ hoàn toàn (mỗi node chỉ có 1 con cùng chiều) → h = n = 10⁴ → O(n). O(log n) chỉ là trung bình với cây cân bằng; khẳng định "không bao giờ xấu hơn log n" là sai phổ biến khi phỏng vấn.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. <code>root = null</code>, <code>val = 100</code>. Lời giải đúng trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Một node mới có val=100 (chính là gốc)</button>
+    <button type="button" class="quiz-option" data-opt="B">null — không có gì để chèn</button>
+    <button type="button" class="quiz-option" data-opt="C">Exception NullPointerException</button>
+    <button type="button" class="quiz-option" data-opt="D">Một cây có node 0 ở gốc và 100 làm con</button>
+    <div class="quiz-explain">Constraints cho phép 0 node — cây rỗng là input hợp lệ. Node mới chính là gốc: return new TreeNode(val). Trả null là mất dữ liệu; NPE xảy ra nếu code lao vào so sánh curr.val mà không check root trước.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về so sánh brute (inorder + dựng lại) vs optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Brute nhanh hơn vì chỉ O(n), optimized có thể O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Cùng space O(n) vì đều tạo node mới</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute giữ nguyên hình dạng gốc, optimized phá cấu trúc</button>
+    <button type="button" class="quiz-option" data-opt="D">Optimized O(h) time &amp; O(1) auxiliary, giữ hình dạng; brute O(n) time &amp; O(n) space, dựng cây mới</button>
+    <div class="quiz-explain">Brute đụng mọi node, tốn mảng sorted, và trả về cây dựng lại (mất hình dạng gốc). Optimized chỉ đi đường root→vị trí chèn, gán tại chỗ: O(h) time, O(1) auxiliary (iterative), gốc và mọi node khác giữ nguyên tham chiếu. Node mới tạo là output bắt buộc ở cả hai — không tính vào auxiliary space.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

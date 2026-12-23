@@ -1,0 +1,528 @@
+<article class="lesson" id="lesson-015"
+  data-global-index="15"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="15"
+  data-difficulty="Medium"
+  data-leetcode="304"
+  data-pattern="2D Prefix Sum"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Ma trận 2 chiều; Loop lồng nhau; Ý tưởng prefix sum 1 chiều"
+  data-skills="2D Prefix Sum; Inclusion-Exclusion; Precomputation; Immutable data design">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">2D Prefix Sum</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/range-sum-query-2d-immutable/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">15. Range Sum Query 2D Immutable</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc trả lời tổng hình chữ nhật trên ma trận 2 chiều bất biến: precompute 2D prefix sum O(m·n) một lần, mỗi truy vấn sumRegion chỉ còn O(1) phép tính nhờ inclusion–exclusion.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Range Sum Query 2D Immutable</td></tr>
+    <tr><td>LeetCode</td><td>#304</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>2D Prefix Sum (Precomputation)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/range-sum-query-2d-immutable/">leetcode.com/problems/range-sum-query-2d-immutable</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Ma trận 2 chiều; Loop lồng nhau; Prefix sum 1 chiều</td></tr>
+    <tr><td>Skills learned</td><td>2D Prefix Sum; Inclusion-Exclusion; Precomputation</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> thiết kế class <code>NumMatrix</code> — constructor nhận một ma trận số nguyên 2 chiều <strong>không đổi (immutable)</strong>; phương thức <code>sumRegion(row1, col1, row2, col2)</code> trả về tổng các phần tử nằm trong hình chữ nhật có góc trên trái (row1, col1) và góc dưới phải (row2, col2), <strong>bao gồm cả hai góc</strong>.</p>
+    <p><strong>Input:</strong> int[][] matrix (1 ≤ m, n ≤ 200; -10⁴ ≤ matrix[i][j] ≤ 10⁴) và các truy vấn 0 ≤ row1 ≤ row2 &lt; m, 0 ≤ col1 ≤ col2 &lt; n (tối đa 10⁴ lần gọi sumRegion). <strong>Output:</strong> int — tổng của rectangle. <strong>Constraints:</strong> ma trận bất biến sau khi khởi tạo; tổng không tràn int (worst case 200×200×10⁴ = 4×10⁸ &lt; 2³¹−1).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class NumMatrix {
+    public NumMatrix(int[][] matrix) {
+
+    }
+
+    public int sumRegion(int row1, int col1, int row2, int col2) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (đề)</td><td>LC 5×5, sumRegion(2,1,4,3)</td><td>8</td></tr>
+      <tr><td>normal (đề)</td><td>LC 5×5, sumRegion(1,1,2,2)</td><td>11</td></tr>
+      <tr><td>toàn ma trận</td><td>3×3 [1..9], sumRegion(0,0,2,2)</td><td>45</td></tr>
+      <tr><td>single element</td><td>[[-5]], sumRegion(0,0,0,0)</td><td>-5</td></tr>
+      <tr><td>boundary</td><td>3×3 [1..9], sumRegion(0,0,2,0)</td><td>12</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu bạn <strong>thiết kế một cấu trúc dữ liệu</strong>, không phải một hàm giải một lần: sau khi khởi tạo bằng một ma trận 2 chiều, cấu trúc đó phải trả lời liên tục các câu hỏi "tổng các phần tử trong hình chữ nhật này là bao nhiêu?". Mỗi câu hỏi xác định một rectangle bằng hai điểm chéo: góc trên trái (row1, col1) và góc dưới phải (row2, col2) — <strong>đều bao gồm</strong>, nghĩa là ma con gồm các ô có chỉ số hàng từ row1 đến row2 và chỉ số cột từ col1 đến col2.</p>
+  <ul>
+    <li><strong>Input:</strong> ma trận m×n (1 ≤ m, n ≤ 200, giá trị mỗi ô từ -10⁴ đến 10⁴) truyền vào constructor; sau đó tối đa 10⁴ truy vấn sumRegion với row1 ≤ row2, col1 ≤ col2, và cả bốn chỉ số nằm trong biên ma trận.</li>
+    <li><strong>Output:</strong> mỗi sumRegion trả về một số nguyên — tổng của rectangle (có thể âm vì ô có thể âm).</li>
+    <li><strong>Constraints:</strong> <em>immutable</em> — ma trận không bao giờ thay đổi sau khi tạo; mỗi query có thể phải quét tới 4×10⁴ ô, nhân với 10⁴ query cho tổng cộng 4×10⁸ phép cộng — nên mỗi query phải cực rẻ (O(1)) nếu không sẽ TLE.</li>
+    <li><strong>Edge cases:</strong> rectangle chỉ 1 ô (row1 = row2, col1 = col2); rectangle = toàn bộ ma trận; rectangle chạm biên trên/trái (row1 = 0 hoặc col1 = 0 — công thức có bị chỉ số âm?); ma 1×1; giá trị âm khiến tổng âm; ma không vuông (m ≠ n); hai query trùng nhau hoàn toàn.</li>
+    <li><strong>Điều khiến bài khó:</strong> quét lại từng ô cho mỗi query là quá chậm (10⁴ × 40.000 = 4×10⁸ phép cộng). Cái khó là nhận ra tính <em>immutable</em> cho phép "mua" một lần chi phí tính trước, và biến rectangle sum thành <strong>4 phép tính trên các tổng tích lũy</strong> — kỹ thuật inclusion–exclusion hai chiều.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> ma trận 3×3 = [[1,2,3],[4,5,6],[7,8,9]], truy vấn sumRegion(1,1,2,2) → các ô (1,1)=5, (1,2)=6, (2,1)=8, (2,2)=9 → tổng = 28.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu viết hàm sumRegion quét tay từng ô, với 10⁴ query trên ma 200×200 thì tổng cộng có bao nhiêu phép cộng trong worst case? Con số đó có chạy được trong thời gian cho phép không?</strong></li>
+    <li><strong>Giả sử bạn có 2 query chồng lên nhau (cùng góc trên trái): những ô nào bị cộng đi cộng lại nhiều lần giữa hai query? "Sự lặp lại" đó gợi ý điều gì?</strong></li>
+    <li><strong>Nếu trước đó bạn đã biết "tổng các ô từ góc (0,0) đến ô (r,c)" cho mọi r, c — một query rectangle còn cần bao nhiêu phép tính? Bạn lấy các tổng đó từ đâu?</strong></li>
+    <li><strong>Bạn đã quen prefix sum 1 chiều: sum(l..r) = P[r] − P[l−1]. Vậy P ở đây nên được định nghĩa như thế nào cho ma trận 2 chiều, và làm sao tính P cho từng ô chỉ dùng các ô đã tính?</strong></li>
+    <li><strong>Từ khóa "immutable" trong tên bài có ý nghĩa gì với chiến lược giải? Nếu ma trận có thể thay đổi giữa các query thì bạn sẽ phải cân nhắc gì?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nhấn mạnh dữ liệu <em>bất biến</em> + <em>nhiều truy vấn</em> sum theo vùng (range/rectangle sum) → nghĩ đến <strong>precomputation</strong>: tính trước một mảng tổng tích lũy để mỗi query trả lời bằng tra cứu O(1). Chi tiết công thức nằm ở các hint bên dưới.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy viết ra 2 query chồng nhau trên ma 3×3 (ví dụ query A = [0..2]×[0..2] và query B = [1..2]×[1..2]) và liệt kê: ô nào bị cả hai query cộng vào? Với 10⁴ query mỗi query tối đa 40.000 ô, worst case là bao nhiêu phép cộng? Cái gì đó đang bị <em>tính lại</em> thừa thãi — hãy tìm nó trước, chưa cần vội nghĩ cách sửa.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Bước trung gian: nếu đã có sẵn "tổng từ góc trên trái (0,0) đến ô (r,c)" cho mọi ô, một rectangle [r1..r2]×[c1..c2] chỉ là vài phép +/- (thử vẽ hình chữ nhật lớn trừ hai dải thừa). Làm sao tính nhanh các tổng từ (0,0) đến từng ô? Nhớ lại prefix sum 1 chiều: P[i] = tổng nums[0..i], và sum(l..r) = P[r] − P[l−1] — hãy generalise ý tưởng "lưu tổng tích lũy" lên 2 chiều.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Gần đáp án: định nghĩa prefix[i+1][j+1] = tổng mọi ô matrix[0..i][0..j] (thêm 1 hàng + 1 cột đệm bằng 0). Tính từng ô bằng inclusion–exclusion: prefix[i+1][j+1] = matrix[i][j] + prefix[i][j+1] + prefix[i+1][j] − prefix[i][j]. Query trả lời bằng đúng 4 term: prefix[row2+1][col2+1] − prefix[row1][col2+1] − prefix[row2+1][col1] + prefix[row1][col1].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính định nghĩa — mỗi khi được hỏi tổng của rectangle, ngồi liệt kê từng ô trong rectangle rồi cộng dồn. Không nhớ gì cả, không tính trước gì cả. Đây là cách bạn luôn viết được đầu tiên trong phỏng vấn khi chưa nhìn ra pattern.</p>
+  <p><strong>Các bước:</strong> (1) nhận (row1, col1, row2, col2); (2) khởi tạo total = 0; (3) duyệt hàng r từ row1 đến row2, mỗi hàng duyệt cột c từ col1 đến col2; (4) total += matrix[r][c]; (5) trả về total.</p>
+  <pre class="pseudo"><code>BRUTE(matrix, row1, col1, row2, col2):
+  total = 0
+  for r = row1 .. row2:            // (row2 - row1 + 1) hàng
+    for c = col1 .. col2:          // (col2 - col1 + 1) cột
+      total = total + matrix[r][c]
+  return total</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Java 17 — Brute force: mỗi query duyệt lại toàn bộ ô trong rectangle.
+// LeetCode 304 dùng template class NumMatrix (constructor + sumRegion).
+class NumMatrix {
+    private final int[][] matrix; // ma immutable — chỉ lưu tham chiếu, không sửa
+
+    public NumMatrix(int[][] matrix) {
+        this.matrix = matrix;     // O(1): không làm gì với dữ liệu
+    }
+
+    public int sumRegion(int row1, int col1, int row2, int col2) {
+        int total = 0;
+        // Duyệt từng ô trong hình chữ nhật [row1..row2] × [col1..col2]
+        for (int r = row1; r &lt;= row2; r++) {
+            for (int c = col1; c &lt;= col2; c++) {
+                total += matrix[r][c];
+            }
+        }
+        return total;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ma 3×3 [1..9], query (1,1,2,2): r=1 → c=1: total=5; c=2: total=11; r=2 → c=1: total=19; c=2: total=28 → trả về 28 ✓. Số phép cộng = (2−1+1)×(2−1+1) = 4 = kích thước rectangle. Worst case query (0,0,199,199) trên ma 200×200 = 40.000 phép cộng <strong>mỗi lần gọi</strong>.</p>
+  <p><strong>Time Complexity:</strong> mỗi sumRegion = O((row2−row1+1)·(col2−col1+1)) = O(m·n) worst case — lý do: phải cộng đúng từng ô trong rectangle, không có phép tính nào "ngoài" vòng lặp. Với Q query: O(Q·m·n) ≈ 10⁴ · 4×10⁴ = 4×10⁸ phép cộng. <strong>Space:</strong> O(1) auxiliary — chỉ một biến total; không lưu gì thêm.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ hiểu, dễ chứng minh đúng (cộng đúng từng ô theo định nghĩa), không cần preprocessing. <strong>Nhược điểm:</strong> mỗi query đắt tiền như nhau dù cùng vùng được hỏi đi hỏi lại; 10⁴ query sẽ chết vì TLE. Quan trọng hơn: nó bỏ lỡ hoàn toàn thông tin "ma trận không đổi".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force quét lại toàn bộ rectangle cho MỖI query. Trên ma 200×200, worst case 40.000 phép cộng/query × 10⁴ query ≈ 4×10⁸ phép cộng — vượt ngưỡng thời gian cho phép. Nhưng nghịch lý là: 40.000 ô chỉ nhiều gấp đôi số ô của ma trận (4×10⁴), tức là dữ liệu đọc đi đọc lại rất nhiều lần trong khi mỗi ô chỉ mang một giá trị cố định.</p>
+  <p><strong>Phép tính lặp lại:</strong> các query thường <em>chồng lên nhau</em> — cùng góc trên trái, cùng dải hàng, hay một query bao query khác. Cùng một ô matrix[i][j] bị cộng lại hàng chục, hàng trăm lần ở những query khác nhau. Thậm chí với riêng một query, brute cũng đang "tái phát minh" tổng từ đầu thay vì dùng kết quả của những ô lân cận mà lẽ ra đã có thể biết.</p>
+  <p><strong>Câu hỏi then chốt:</strong> có phép tính nào mà MỌI query đều cần, và chỉ cần tính MỘT LẦN được không? Câu trả lời nằm ở từ khóa <em>immutable</em>: dữ liệu không đổi → ta được phép "mua trước" (precompute) một cấu trúc trả lời mỗi query bằng vài phép số học.</p>
+  <p><strong>Bước 1 — nhớ lại 1D:</strong> với mảng 1 chiều, ta đã làm thế này: P[i] = nums[0] + … + nums[i] (prefix sum), rồi sum(l..r) = P[r] − P[l−1]. Build O(n) một lần, mỗi query O(1). Bản chất: <strong>lưu trung gian các tổng tích lũy</strong> để biến "cộng nhiều phần tử" thành "trừ hai giá trị đã biết".</p>
+  <p><strong>Bước 2 — generalise lên 2D:</strong> định nghĩa S(r, c) = tổng mọi ô trong ma con [0..r]×[0..c] (từ góc trên trái đến ô (r,c)). Nếu có S cho mọi ô, thì rectangle [r1..r2]×[c1..c2] = S(r2,c2) − S(r1−1,c2) − S(r2,c1−1) + S(r1−1,c1−1) — inclusion–exclusion: lấy hình chữ nhật lớn, trừ dải trên thừa, trừ dải trái thừa, rồi cộng lại phần giao (vốn bị trừ 2 lần). Mỗi query giờ chỉ 4 phép tính O(1).</p>
+  <p><strong>Bước 3 — tính S nhanh:</strong> S(i,j) có thể suy ra từ các S đã tính: S(i,j) = S(i−1,j) + S(i,j−1) − S(i−1,j−1) + matrix[i][j] — đúng inclusion–exclusion một lần nữa: cộng hình chữ nhật phía trên, cộng hình bên trái, trừ phần giao bị đếm 2 lần, cộng ô (i,j). Duyệt row-major, mỗi ô tốn O(1) → toàn bộ build O(m·n).</p>
+  <p><strong>Bước 4 — đệm để khỏi viết if:</strong> nếu dùng mảng prefix có kích thước (m+1)×(n+1) với hàng/cột 0 toàn giá trị 0, thì khi row1 = 0 hay col1 = 0, các chỉ số row1−1 / col1−1 không bao giờ xuất hiện — mọi term trỏ thẳng vào ô đệm = 0. Công thức thống nhất cho mọi truy vấn, không nhánh rẽ.</p>
+  <p><strong>Invariant của build:</strong> sau khi xử lý xong ô (i,j) theo thứ tự row-major, mọi prefix[a][b] đã gán đều thỏa prefix[a][b] = tổng matrix[0..a−1][0..b−1]. Invariant này là thứ chứng minh optimized solution đúng (xem mục Proof).</p>
+  <p><strong>Chuỗi suy luận hoàn chỉnh:</strong> brute O(m·n)/query → nhận ra phép tính lặp do query chồng nhau → nhận ra immutable cho phép precompute → lift prefix sum 1D lên 2D bằng S(r,c) → tính S bằng inclusion–exclusion O(m·n) một lần → query = 4 phép tính O(1) → đệm chỉ số để công thức luôn hợp lệ. Không bước nào nhảy cóc: mỗi bước giải quyết đúng một điểm nghẽn của bước trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> precompute mảng <code>prefix</code> sao cho <code>prefix[i+1][j+1]</code> = tổng mọi ô <code>matrix[0..i][0..j]</code>. Build một lần O(m·n) trong constructor (được phép vì ma trận immutable), mỗi <code>sumRegion</code> trả lời bằng đúng 4 phép đọc mảng + 3 phép số học = O(1).</p>
+  <p><strong>Key Observation:</strong> hình chữ nhật bất kỳ [r1..r2]×[c1..c2] có thể cắt ghép từ 4 hình "góc (0,0)" bằng inclusion–exclusion: cộng 1 hình lớn nhất, trừ 2 dải thừa, cộng lại phần giao bị trừ 2 lần. Và 4 hình đó chính là 4 ô của prefix đã tính trước.</p>
+  <pre class="pseudo"><code>CONSTRUCTOR(matrix):                 // build prefix — chạy 1 lần
+  m = số hàng, n = số cột
+  prefix = int[m+1][n+1]             // mọi ô = 0 (chính là đệm)
+  for i = 0 .. m-1:
+    for j = 0 .. n-1:
+      prefix[i+1][j+1] = matrix[i][j]
+           + prefix[i][j+1]          // dải phía trên
+           + prefix[i+1][j]          // dải bên trái
+           - prefix[i][j]            // phần giao (bị đếm 2 lần)
+
+SUMREGION(row1, col1, row2, col2):   // O(1)
+  return prefix[row2+1][col2+1]      // tổng [0..row2][0..col2]
+       - prefix[row1][col2+1]        // trừ dải trên
+       - prefix[row2+1][col1]        // trừ dải trái
+       + prefix[row1][col1]          // cộng lại phần giao</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// Java 17 — Optimized: 2D Prefix Sum, đúng template LeetCode 304 (class NumMatrix).
+class NumMatrix {
+    // prefix[i+1][j+1] = tổng mọi ô matrix[0..i][0..j].
+    // Mảng có (m+1)×(n+1) ô: hàng 0 và cột 0 toàn 0 — dùng làm đệm,
+    // để khi row1=0 / col1=0 ta không bao giờ cần chỉ số -1 hay nhánh if.
+    private final int[][] prefix;
+
+    public NumMatrix(int[][] matrix) {
+        int m = matrix.length;           // số hàng
+        int n = matrix[0].length;        // số cột — ma KHÔNG bắt buộc vuông
+        prefix = new int[m + 1][n + 1];  // khởi tạo sẵn = 0, chính là đệm
+        // Duyệt row-major: mọi phụ thuộc (ô trên, ô trái, ô chéo) đã được tính
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                // Inclusion-Exclusion: ô (i,j) + vùng trên + vùng trái - vùng giao
+                prefix[i + 1][j + 1] = matrix[i][j]
+                        + prefix[i][j + 1]
+                        + prefix[i + 1][j]
+                        - prefix[i][j];
+            }
+        }
+    }
+
+    public int sumRegion(int row1, int col1, int row2, int col2) {
+        // Lấy tổng [0..row2][0..col2], trừ 2 dải thừa, cộng lại phần giao
+        // bị trừ 2 lần. Nhờ đệm: row1=0 hay col1=0 vẫn trỏ vào ô = 0.
+        return prefix[row2 + 1][col2 + 1]
+                - prefix[row1][col2 + 1]
+                - prefix[row2 + 1][col1]
+                + prefix[row1][col1];
+    }
+}
+
+// Wrapper tương thích: template gốc của LeetCode 304 là class NumMatrix.
+// class Solution bên dưới chỉ để harness của course chạy với template quen
+// thuộc — KẾ THỪA nguyên vẹn logic ở trên, không nhân bản code.
+class Solution extends NumMatrix {
+    public Solution(int[][] matrix) {
+        super(matrix);
+    }
+}</code></pre>
+  <p><strong>Dry run build</strong> ma 3×3 = [[1,2,3],[4,5,6],[7,8,9]] → prefix 4×4 (hàng/cột 0 là đệm):</p>
+  <table class="dryrun-table">
+    <tr><th></th><th>c0</th><th>c1</th><th>c2</th><th>c3</th></tr>
+    <tr><td>r0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>r1</td><td>0</td><td>1</td><td>3</td><td>6</td></tr>
+    <tr><td>r2</td><td>0</td><td>5</td><td>12</td><td>21</td></tr>
+    <tr><td>r3</td><td>0</td><td>12</td><td>27</td><td>45</td></tr>
+  </table>
+  <p>Kiểm tra 2 ô: prefix[1][1] = matrix[0][0] + 0 + 0 − 0 = 1 ✓. prefix[2][2] = matrix[1][1](5) + prefix[1][2](3) + prefix[2][1](5) − prefix[1][1](1) = 12 ✓ (tổng 4 ô đầu: 1+2+4+5 = 12). prefix[3][3] = 45 = tổng toàn ma (1+…+9) ✓.</p>
+  <p><strong>Dry run query</strong> sumRegion(1,1,2,2) = prefix[3][3] − prefix[1][3] − prefix[3][1] + prefix[1][1] = 45 − 6 − 12 + 1 = 28 ✓ (= 5+6+8+9). Query whole = sumRegion(0,0,2,2) = 45 − prefix[0][3](0) − prefix[3][0](0) + prefix[0][0](0) = 45 ✓ — nhờ đệm, hàng 0 không cần if. Query 1 ô sumRegion(2,2,2,2) = 45 − 21 − 27 + 12 = 9 ✓ (chính là matrix[2][2]).</p>
+  <p><strong>Edge cases:</strong> row1 = 0 hoặc col1 = 0 (đệm hấp thụ, không có chỉ số âm); rectangle = 1 ô (4 term gộp còn lại đúng ô đó); ma 1×1 (prefix 2×2 = [[0,0],[0,v]]); giá trị âm trong ma (prefix chứa số âm, phép trừ vẫn đúng); ma không vuông (dùng matrix[0].length riêng cho số cột); query trùng nhau (O(1) mỗi cái, không tính lại).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Ma trận 3×3 — rectangle query [1..2]×[1..2] được tô sáng, tổng = 5+6+8+9 = 28:</p>
+  <svg width="100%" height="250" viewBox="0 0 640 250" style="max-width:640px; margin:1rem 0;" role="img" aria-label="Ma trận 3x3 với rectangle query sumRegion(1,1,2,2) được tô sáng, tổng bằng 28">
+    <text x="10" y="20" font-size="14" font-weight="bold">Ma trận 3×3 — query sumRegion(1,1,2,2)</text>
+    <text x="170" y="48" font-size="12" text-anchor="middle">c0</text>
+    <text x="230" y="48" font-size="12" text-anchor="middle">c1</text>
+    <text x="290" y="48" font-size="12" text-anchor="middle">c2</text>
+    <text x="125" y="88" font-size="12" text-anchor="middle">r0</text>
+    <text x="125" y="143" font-size="12" text-anchor="middle">r1</text>
+    <text x="125" y="198" font-size="12" text-anchor="middle">r2</text>
+    <rect x="140" y="55" width="60" height="55" fill="#f5f5f5" stroke="#9e9e9e"/>
+    <rect x="200" y="55" width="60" height="55" fill="#f5f5f5" stroke="#9e9e9e"/>
+    <rect x="260" y="55" width="60" height="55" fill="#f5f5f5" stroke="#9e9e9e"/>
+    <rect x="140" y="110" width="60" height="55" fill="#f5f5f5" stroke="#9e9e9e"/>
+    <rect x="200" y="110" width="60" height="55" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="260" y="110" width="60" height="55" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="140" y="165" width="60" height="55" fill="#f5f5f5" stroke="#9e9e9e"/>
+    <rect x="200" y="165" width="60" height="55" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="260" y="165" width="60" height="55" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <text x="170" y="88" font-size="14" text-anchor="middle">1</text>
+    <text x="230" y="88" font-size="14" text-anchor="middle">2</text>
+    <text x="290" y="88" font-size="14" text-anchor="middle">3</text>
+    <text x="170" y="143" font-size="14" text-anchor="middle">4</text>
+    <text x="230" y="143" font-size="14" text-anchor="middle" font-weight="bold">5</text>
+    <text x="290" y="143" font-size="14" text-anchor="middle" font-weight="bold">6</text>
+    <text x="170" y="198" font-size="14" text-anchor="middle">7</text>
+    <text x="230" y="198" font-size="14" text-anchor="middle" font-weight="bold">8</text>
+    <text x="290" y="198" font-size="14" text-anchor="middle" font-weight="bold">9</text>
+    <text x="360" y="120" font-size="13">4 ô xanh:</text>
+    <text x="360" y="142" font-size="13">5 + 6 + 8 + 9 = 28</text>
+    <text x="360" y="175" font-size="12" fill="#555">Brute: cộng 4 ô này</text>
+    <text x="360" y="195" font-size="12" fill="#555">mỗi khi có query.</text>
+  </svg>
+  <p>Inclusion–exclusion: rectangle query (vàng) được cắt ra từ 4 hình "góc (0,0)" của mảng prefix — hình lớn trừ 2 dải đỏ, cộng lại phần giao xanh lá bị trừ 2 lần:</p>
+  <svg width="100%" height="300" viewBox="0 0 660 300" style="max-width:660px; margin:1rem 0;" role="img" aria-label="Sơ đồ inclusion-exclusion: hình chữ nhật lớn trừ dải trên, trừ dải trái, cộng lại phần giao để ra rectangle query">
+    <text x="10" y="20" font-size="14" font-weight="bold">4 term prefix tạo ra rectangle query (inclusion–exclusion)</text>
+    <rect x="70" y="40" width="380" height="200" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <rect x="70" y="40" width="380" height="90" fill="#ffcdd2" stroke="#c62828" stroke-dasharray="4 3"/>
+    <rect x="70" y="40" width="100" height="200" fill="#ffcdd2" stroke="#c62828" stroke-dasharray="4 3"/>
+    <rect x="70" y="40" width="100" height="90" fill="#c8e6c9" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="170" y="130" width="280" height="110" fill="#fff59d" stroke="#f57f17" stroke-width="2"/>
+    <text x="300" y="80" font-size="11" text-anchor="middle">trừ: S(r1-1, c2)</text>
+    <text x="120" y="70" font-size="10" text-anchor="middle">cộng lại</text>
+    <text x="120" y="84" font-size="10" text-anchor="middle">S(r1-1, c1-1)</text>
+    <text x="120" y="195" font-size="11" text-anchor="middle">trừ:</text>
+    <text x="120" y="209" font-size="11" text-anchor="middle">S(r2, c1-1)</text>
+    <text x="310" y="180" font-size="12" text-anchor="middle" font-weight="bold">cần tính:</text>
+    <text x="310" y="198" font-size="12" text-anchor="middle">[r1..r2] × [c1..c2]</text>
+    <text x="62" y="36" font-size="11" text-anchor="end">(0,0)</text>
+    <text x="64" y="134" font-size="11" text-anchor="end">r1</text>
+    <text x="455" y="248" font-size="11">c2</text>
+    <text x="455" y="264" font-size="11">r2</text>
+    <text x="170" y="258" font-size="11" text-anchor="middle">c1</text>
+    <text x="70" y="278" font-size="12" fill="#1565c0">S(r2,c2) = khung xanh dương lớn</text>
+    <text x="10" y="295" font-size="13" font-weight="bold">Query = S(r2,c2) − S(r1-1,c2) − S(r2,c1-1) + S(r1-1,c1-1)</text>
+  </svg>
+  <p>Bảng prefix của ma 3×3 ở trên (giá trị từng ô = tổng từ (0,0) đến ô ngay trước nó theo cả 2 chiều): mỗi ô prefix[a][b] là "hình chữ nhật lớn" tương ứng — chính là 4 ô được truy vấn trong công thức phía trên. Build row-major: mỗi ô chỉ cần ô <strong>trên</strong>, ô <strong>trái</strong> và ô <strong>chéo chéo trên-trái</strong> — cả ba đã được tính trước, nên mỗi ô O(1).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Build (constructor) Time: O(m·n)</strong> — duyệt đúng mỗi ô của ma trận một lần, mỗi ô thực hiện 4 phép số học O(1) trên các ô prefix đã tính sẵn. Không thể tốt hơn nếu cần trả lời rectangle bất kỳ: mỗi ô dữ liệu ít nhất phải được đọc một lần.</li>
+    <li><strong>Query (sumRegion) Time: O(1)</strong> — đúng 4 phép đọc mảng + 3 phép +/- , <strong>không phụ thuộc</strong> kích thước rectangle: query 1 ô và query toàn ma cùng tốn bằng nhau. Best/average/worst đều O(1).</li>
+    <li><strong>Space: O(m·n) auxiliary</strong> — mảng prefix (m+1)×(n+1) ≈ O(m·n), cộng thêm O(1) cho các biến trong query. Không tính ma trận input vì nó là dữ liệu đầu vào bắt buộc.</li>
+    <li><strong>Tổng cho Q query: O(m·n + Q)</strong> — build một lần + mỗi query O(1). So với brute O(Q·m·n): khi Q = 10⁴, m = n = 200 → brute ≈ 4×10⁸ phép tính, optimized ≈ 4×10⁴ + 10⁴ ≈ 5×10⁴ phép tính — chênh lệch khoảng <strong>8000 lần</strong>.</li>
+    <li><strong>Break-even:</strong> build tốn ~m·n phép tính và mỗi query tiết kiệm tối đa ~m·n → chỉ cần <strong>1–2 query</strong> là thu hồi vốn. Với Q lớn như đề bài (10⁴), precompute gần như luôn thắng.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét lại mỗi query)</th><th>Optimized (2D Prefix Sum)</th></tr>
+    <tr><td>Build / precompute</td><td>O(1)</td><td>O(m·n)</td></tr>
+    <tr><td>Mỗi sumRegion</td><td>O(m·n) — quét cả rectangle</td><td>O(1) — đúng 4 phép tính</td></tr>
+    <tr><td>Q query (tổng)</td><td>O(Q·m·n) ≈ 4×10⁸</td><td>O(m·n + Q) ≈ 5×10⁴</td></tr>
+    <tr><td>Auxiliary space</td><td>O(1)</td><td>O(m·n)</td></tr>
+    <tr><td>Phù hợp khi</td><td>Q rất nhỏ (0–1 query), ma cực lớn không muốn tốn RAM</td><td>Q lớn / nhiều query — trường hợp của đề bài</td></tr>
+    <tr><td>Điểm yếu</td><td>TLE với 10⁴ query</td><td>Tốn O(m·n) bộ nhớ; vô nghĩa nếu chỉ 1 query</td></tr>
+  </table>
+  <p>Bài này là ví dụ kinh điển của trade-off <strong>time ↔ space</strong>: đổi O(m·n) bộ nhớ (nhỏ — tối đa 4×10⁴ ô int ≈ 160KB) lấy O(1) mỗi query. Với dữ liệu immutable, đây gần như luôn là đổi đáng.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant cho bước build prefix, cộng thêm đẳng thức set (inclusion–exclusion) cho bước query — đây là hai mảnh ghép cần và đủ.</p>
+  <p><strong>Định nghĩa:</strong> P(a, b) = tổng mọi ô matrix[0..a−1][0..b−1] (hình chữ nhật góc trên trái, với hình rỗng khi a = 0 hoặc b = 0 có tổng 0). Cần chứng minh: (1) sau build, prefix[a][b] = P(a, b) ∀a, b; (2) sumRegion trả về đúng tổng rectangle.</p>
+  <p><strong>Khẳng định 1 — Loop Invariant của build (duyệt row-major, ô đích prefix[i+1][j+1]):</strong></p>
+  <ul>
+    <li><strong>Invariant:</strong> tại thời điểm sắp gán prefix[i+1][j+1], mọi ô prefix[a][b] <em>đã gán</em> đều thỏa prefix[a][b] = P(a, b).</li>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, chỉ hàng 0 và cột 0 được gán (giá trị 0 = tổng hình rỗng) → invariant đúng. Về mặt đệ quy, ô prefix[1][1] cần prefix[0][1], prefix[1][0], prefix[0][0] — đều là đệm đã đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại ô (i, j). Công thức gán:<br>
+      prefix[i+1][j+1] = matrix[i][j] + prefix[i][j+1] + prefix[i+1][j] − prefix[i][j]<br>
+      Phải đúng vì: vùng [0..i]×[0..j] = ô (i,j) ∪ [0..i−1]×[0..j] ∪ [0..i]×[0..j−1] − [0..i−1]×[0..j−1]. Ba hình chữ nhật lớn đều có tổng đã đúng theo invariant (các chỉ số nhỏ hơn, được gán trước theo row-major: hàng i tính hết trước hàng i+1; trong cùng hàng, cột j−1 trước cột j), và phần giao [0..i−1]×[0..j−1] bị đếm 2 lần nên phải trừ 1 lần. Vậy ô mới cũng đúng → invariant giữ. Các ô khác không đổi.</li>
+    <li><strong>Kết luận:</strong> sau khi hết vòng, mọi ô prefix[a][b] = P(a, b). □ (Khẳng định 1)</li>
+  </ul>
+  <p><strong>Khẳng định 2 — Query đúng (đẳng thức set):</strong> với r1 ≥ 0, c1 ≥ 0:<br>
+    [r1..r2]×[c1..c2] = [0..r2]×[0..c2] \ [0..r1−1]×[0..c2] \ [0..r2]×[0..c1−1] ∪ [0..r1−1]×[0..c1−1]<br>
+    Hai phần [0..r1−1]×[0..c2] và [0..r2]×[0..c1−1] chồng nhau đúng tại [0..r1−1]×[0..c1−1] — vùng này bị trừ 2 lần nên phải cộng bù 1 lần. Đó chính là 4 term trong sumRegion. Khi r1 = 0 (hoặc c1 = 0), các chỉ số row1 = 0 / col1 = 0 trỏ vào hàng/cột đệm có giá trị 0 — tức là "hình chữ nhật rỗng", đẳng thức vẫn đúng mà không cần nhánh riêng. Do Khẳng định 1, mỗi term prefix = đúng tổng vùng tương ứng → kết quả = đúng tổng rectangle. □ (Khẳng định 2)</p>
+  <p><strong>Tổng hợp:</strong> constructor đúng theo Khẳng định 1, sumRegion đúng theo Khẳng định 2 → cả cấu trúc trả lời đúng mọi truy vấn.□</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Off-by-one khi truy cập prefix:</strong> dùng <code>prefix[row2][col2]</code> thay vì <code>prefix[row2+1][col2+1]</code>. Nguyên nhân: trộn lẫn khái niệm "ô prefix" với "ô matrix" — prefix[a][b] đại diện cho hình đến ô (a−1, b−1), nên query rectangle đến (row2, col2) phải lấy chỉ số row2+1. Lỗi này khiến kết quả luôn thiếu đúng một dải hàng/cột.</li>
+    <li><strong>Quên đệm → chỉ số âm:</strong> nếu prefix có đúng kích thước m×n và viết <code>prefix[row1-1][col2]</code> với row1 = 0 → ArrayIndexOutOfBoundsException, hoặc phải rải <code>if (row1 &gt; 0)</code> khắp công thức — dễ sai ở một nhánh mà mắt thường khó thấy. Đệm hàng/cột 0 chính là để loại bỏ hẳn vấn đề này.</li>
+    <li><strong>Sai dấu inclusion–exclusion:</strong> viết <code>… − prefix[row1][col2+1] − prefix[row2+1][col1] − prefix[row1][col1]</code> (cộng thành trừ). Nguyên nhân: vùng giao [0..r1−1]×[0..c1−1] nằm trong CẢ hai dải bị trừ, nên bị loại 2 lần trong khi chỉ nên loại 1 lần — bắt buộc cộng bù đúng 1 lần. Dấu sai = kết quả sai đúng bằng tổng vùng giao.</li>
+    <li><strong>Đảo row/col trong tham số:</strong> truyền (row1, col2) vào chỗ (row1, col1) vì quen truy vấn theo (x, y). Đề bài dùng thứ tự sumRegion(row1, col1, row2, col2) — row đứng trước. Đảo nhầm sẽ tính ra hình chữ nhật "lệch góc chéo", và với ma không vuông còn có thể tràn chỉ số.</li>
+    <li><strong>Build lại prefix mỗi query:</strong> vì quen hàm thuần, đặt vòng build ngay trong sumRegion → mỗi query tốn O(m·n), mất hết ý nghĩa optimization (còn tệ hơn nếu quên rằng constructor đã build). Nguyên nhân: chưa phân biệt rõ ranh giới "phần immutable precompute" và "phần per-query".</li>
+    <li><strong>Giả ma trận vuông:</strong> dùng <code>matrix.length</code> cho cả hai chiều (hoặc <code>n = matrix.length</code> rồi duyệt đến n). Đề bài cho m và n độc lập (1 ≤ m, n ≤ 200) — với ma 3×5 sẽ ArrayIndexOutOfBoundsException hoặc tra sai dữ liệu. Đúng là <code>m = matrix.length</code>, <code>n = matrix[0].length</code>.</li>
+    <li><strong>Lo lắng thừa về tràn số (hoặc chủ quan bỏ qua):</strong> tổng lớn nhất có thể đạt 200×200×10⁴ = 4×10⁸ &lt; 2³¹−1 ≈ 2.1×10⁹ nên int an toàn — nhưng phải <em>tính</em> điều đó, không được đoán mò. Nếu constraints tăng lên (ví dụ ma 10⁵×10⁵) thì phải chuyển long. Đúng là biết "giới hạn ở đâu" thay vì vừa lo lắng vô cờ vừa chủ quan bỏ qua.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>LC 5×5, sumRegion(2,1,4,3)</td><td>8</td><td>ví dụ chính thức của đề</td></tr>
+    <tr><td>Normal</td><td>LC 5×5, sumRegion(1,1,2,2)</td><td>11</td><td>rectangle trong</td></tr>
+    <tr><td>Normal</td><td>LC 5×5, sumRegion(1,2,2,4)</td><td>12</td><td>chạm biên phải</td></tr>
+    <tr><td>Toàn ma trận</td><td>3×3 [1..9], sumRegion(0,0,2,2)</td><td>45</td><td>= prefix[3][3], mọi term đệm = 0</td></tr>
+    <tr><td>Inner rectangle</td><td>3×3 [1..9], sumRegion(1,1,2,2)</td><td>28</td><td>45−6−12+1: kiểm chứng đủ 4 term</td></tr>
+    <tr><td>Single element</td><td>[[-5]], sumRegion(0,0,0,0)</td><td>-5</td><td>ma 1×1 nhỏ nhất, giá trị âm</td></tr>
+    <tr><td>Boundary row1=0</td><td>LC 5×5, sumRegion(0,0,0,4)</td><td>10</td><td>3+0+1+4+2 — đệm hấp thụ chỉ số −1</td></tr>
+    <tr><td>Boundary col1=0</td><td>3×3 [1..9], sumRegion(0,0,2,0)</td><td>12</td><td>1+4+7 — cột đầu tiên</td></tr>
+    <tr><td>Single cell (r1=r2)</td><td>3×3 [1..9], sumRegion(2,2,2,2)</td><td>9</td><td>45−21−27+12 = 9 = matrix[2][2]</td></tr>
+    <tr><td>Duplicates / giá trị đều</td><td>ma 5×5 toàn 7, sumRegion(0,0,4,4)</td><td>175</td><td>25×7 — phát hiện nhầm ô bị tính 2 lần</td></tr>
+    <tr><td>Large input</td><td>ma 200×200 (max) + 10⁴ query (max)</td><td>đúng từng query, &lt; 2 giây</td><td>đúng giới hạn constraints của đề</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // 1) Ví dụ chính thức của đề — ma 5×5
+        int[][] lc = {
+            {3, 0, 1, 4, 2},
+            {5, 6, 3, 2, 1},
+            {1, 2, 0, 1, 5},
+            {4, 1, 0, 1, 7},
+            {1, 0, 3, 0, 5}
+        };
+        // Solution kế thừa NumMatrix — cùng thuật toán optimized
+        Solution s1 = new Solution(lc);
+        check(s1.sumRegion(2, 1, 4, 3), 8, "lc-example-1");
+        check(s1.sumRegion(1, 1, 2, 2), 11, "lc-example-2");
+        check(s1.sumRegion(1, 2, 2, 4), 12, "lc-example-3");
+        check(s1.sumRegion(0, 0, 0, 4), 10, "first-row");
+        check(s1.sumRegion(4, 0, 4, 4), 9, "last-row");
+
+        // 2) Ma 3×3 tăng dần — kiểm chứng inclusion-exclusion từng term
+        int[][] m2 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        NumMatrix s2 = new NumMatrix(m2); // dùng trực tiếp API LeetCode
+        check(s2.sumRegion(0, 0, 2, 2), 45, "whole-3x3"); // = prefix[3][3]
+        check(s2.sumRegion(1, 1, 2, 2), 28, "inner-2x2"); // 45 - 6 - 12 + 1
+        check(s2.sumRegion(2, 2, 2, 2), 9, "single-cell");
+        check(s2.sumRegion(0, 0, 0, 2), 6, "first-row-3x3");
+        check(s2.sumRegion(0, 0, 2, 0), 12, "first-col-3x3");
+
+        // 3) Ma 1×1 số âm — edge case nhỏ nhất theo constraints
+        NumMatrix s3 = new NumMatrix(new int[][]{{-5}});
+        check(s3.sumRegion(0, 0, 0, 0), -5, "1x1-negative");
+
+        // 4) Ma toàn 7 (duplicates) — 25 ô × 7 = 175
+        int[][] sevens = new int[5][5];
+        for (int i = 0; i &lt; 5; i++) {
+            for (int j = 0; j &lt; 5; j++) {
+                sevens[i][j] = 7;
+            }
+        }
+        check(new NumMatrix(sevens).sumRegion(0, 0, 4, 4), 175, "all-sevens");
+
+        // 5) Ma 200×200 (max theo constraints) — tổng toàn ma và 1 rectangle con
+        int[][] big = new int[200][200];
+        int sumAll = 0;
+        for (int i = 0; i &lt; 200; i++) {
+            for (int j = 0; j &lt; 200; j++) {
+                big[i][j] = (i + j) % 7 - 3; // hỗn hợp âm/dương
+                sumAll += big[i][j];
+            }
+        }
+        NumMatrix s4 = new NumMatrix(big);
+        check(s4.sumRegion(0, 0, 199, 199), sumAll, "large-whole");
+
+        // Đối chiếu với quét tay (brute) trên một rectangle bên trong
+        int expectSub = 0;
+        for (int i = 50; i &lt;= 60; i++) {
+            for (int j = 70; j &lt;= 90; j++) {
+                expectSub += big[i][j];
+            }
+        }
+        check(s4.sumRegion(50, 70, 60, 90), expectSub, "large-sub");
+
+        // 6) Stress đúng 10^4 query (giới hạn đề) — phải gần như tức thì
+        long t0 = System.nanoTime();
+        for (int q = 0; q &lt; 10000; q++) {
+            int r1 = q % 200;
+            int c1 = (q * 7) % 200;
+            int r2 = (q * 13) % 200;
+            int c2 = (q * 29) % 200;
+            if (r2 &lt; r1) { int t = r1; r1 = r2; r2 = t; }
+            if (c2 &lt; c1) { int t = c1; c1 = c2; c2 = t; }
+            s4.sumRegion(r1, c1, r2, c2); // không throw = không lỗi biên
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        if (ms &gt; 2000) {
+            throw new AssertionError("10^4 query quá chậm: " + ms + "ms");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu ma trận CÓ THỂ thay đổi (mutable): update một ô rồi hỏi sumRegion tiếp thì sao?</strong> — Hướng suy luận: mỗi lần update sẽ làm hỏng O(m·n) ô prefix liên quan → cần cấu trúc cho phép update/query nhanh hơn. Hãy tìm cấu trúc dữ liệu hỗ trợ "cập nhật một điểm, hỏi tổng hình chữ nhật" trong O(log m · log n).</li>
+    <li><strong>Nếu chỉ có 1 query duy nhất trên ma 200×200, build prefix còn đáng không?</strong> — Hướng suy luận: so sánh chi phí build O(m·n) với tiết kiệm tối đa mỗi query; tìm break-even. Rồi kéo xa hơn: nếu m·n = 10⁷ nhưng chỉ 2 query, bạn chọn gì và vì sao?</li>
+    <li><strong>Nếu truy vấn chỉ là "tổng của một DẢI HÀNG liên tiếp" (toàn bộ các cột, 1 range dòng) thì có cần 2D không?</strong> — Hướng suy luận: bài toán đã "thu hẹp" về 1 chiều — prefix sum theo cột/hàng nào là đủ? Vì sao số chiều của prefix sum đúng bằng số chiều của chỉ số truy vấn?</li>
+    <li><strong>Nếu thay hình chữ nhật bằng tam giác (dưới đường chéo) thì inclusion–exclusion có mở rộng được không?</strong> — Hướng suy luận: công thức 4 term sinh ra từ 2 "đường biên" dọc–ngang; hình mới có đường biên chéo — bạn cần định nghĩa S như thế nào để 2 cạnh cắt nhau vẫn tính được?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Đề "immutable matrix + nhiều query sum theo vùng rectangle" → nhận diện pattern nào?</div>
+    <div class="fc-back">2D Prefix Sum (precomputation). Dữ liệu bất biến nên được phép tính trước O(m·n) một lần; mỗi query trở thành 4 phép tính O(1). Dấu hiệu: từ khóa immutable/báo cáo, nhiều truy vấn range sum, số query ≫ số phép tính mỗi lần build.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức BUILD mảng prefix[i+1][j+1]?</div>
+    <div class="fc-back">prefix[i+1][j+1] = matrix[i][j] + prefix[i][j+1] + prefix[i+1][j] − prefix[i][j]. Nghĩa là: ô hiện tại + dải trên + dải trái − vùng giao (bị đếm 2 lần). Duyệt row-major để mọi phụ thuộc đã có sẵn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức trả lời query sumRegion(row1, col1, row2, col2)?</div>
+    <div class="fc-back">prefix[row2+1][col2+1] − prefix[row1][col2+1] − prefix[row2+1][col1] + prefix[row1][col1]. Lấy hình lớn, trừ dải trên, trừ dải trái, cộng bù phần giao. Nhớ +1 ở mọi chỉ số vì prefix bị lệch 1 ô so với matrix.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải đệm hàng/cột 0 cho mảng prefix?</div>
+    <div class="fc-back">Để khi row1 = 0 hoặc col1 = 0, chỉ số −1 không bao giờ xuất hiện: mọi term trỏ vào ô đệm = 0 (hình chữ nhật rỗng). Công thức thống nhất, không nhánh if, giảm lỗi off-by-one.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của 2D Prefix Sum (build vs query)?</div>
+    <div class="fc-back">Build O(m·n) time + O(m·n) space (một lần trong constructor); mỗi query O(1) time. Tổng Q query: O(m·n + Q) thay vì O(Q·m·n) của brute. Break-even sau 1–2 query.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với ma 3×3 = [[1,2,3],[4,5,6],[7,8,9]], sumRegion(1,1,2,2) trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">20</button>
+    <button type="button" class="quiz-option" data-opt="B">28</button>
+    <button type="button" class="quiz-option" data-opt="C">45</button>
+    <button type="button" class="quiz-option" data-opt="D">33</button>
+    <div class="quiz-explain">Rectangle [1..2]×[1..2] gồm 5,6,8,9 → 5+6+8+9 = 28. Bằng công thức prefix: 45 − prefix[1][3](6) − prefix[3][1](12) + prefix[1][1](1) = 28. Đáp án A (20) là cộng thiếu ô; C (45) là tổng toàn ma; D (33) là cộng nhầm 4+5+6+9+… không theo rectangle.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Sau khi constructor đã build prefix, mỗi lời gọi sumRegion tốn thời gian bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(m·n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(m + n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log(m·n))</button>
+    <div class="quiz-explain">sumRegion chỉ thực hiện 4 phép đọc mảng + 3 phép số học — không phụ thuộc kích thước rectangle hay ma trận. O(m·n) (A) là cost của brute hoặc của chính bước build; không có lý do nào buộc query phải đọc cả ma trận.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Với ma 3×3 = [[1,2,3],[4,5,6],[7,8,9]], giá trị prefix[3][3] bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">9</button>
+    <button type="button" class="quiz-option" data-opt="B">45</button>
+    <button type="button" class="quiz-option" data-opt="C">12</button>
+    <button type="button" class="quiz-option" data-opt="D">28</button>
+    <div class="quiz-explain">prefix[a][b] = tổng matrix[0..a−1][0..b−1]; với a = b = 3 đó là tổng CẢ ma trận: 1+2+…+9 = 45. Đáp án A (9) chỉ là ô matrix[2][2]; C (12) là prefix[2][2]; D (28) là sumRegion(1,1,2,2).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Công thức nào ĐÚNG cho sumRegion(row1, col1, row2, col2)?</p>
+    <button type="button" class="quiz-option" data-opt="A">S(r2,c2) − S(r1−1,c2) − S(r2,c1−1) + S(r1−1,c1−1)</button>
+    <button type="button" class="quiz-option" data-opt="B">S(r2,c2) − S(r1−1,c2) − S(r2,c1−1) − S(r1−1,c1−1)</button>
+    <button type="button" class="quiz-option" data-opt="C">S(r2,c2) + S(r1−1,c2) + S(r2,c1−1) + S(r1−1,c1−1)</button>
+    <button type="button" class="quiz-option" data-opt="D">S(r2,c2) − S(r1−1,c2) + S(r2,c1−1) − S(r1−1,c1−1)</button>
+    <div class="quiz-explain">Vùng giao [0..r1−1]×[0..c1−1] nằm trong cả hai dải bị trừ, nên bị loại 2 lần trong khi chỉ nên loại 1 lần → bắt buộc CỘNG BÙ 1 lần (dấu + ở term cuối). B trừ thêm lần nữa (sai 2 lần); C cộng cả hai dải (quên trừ); D đảo dấu một dải.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Hàng 0 và cột 0 toàn giá trị 0 trong mảng prefix (đệm) có vai trò gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giữ cho ma trận luôn vuông</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi row1=0 hoặc col1=0, các term chỉ số −1 trỏ vào ô đệm = 0, nên không cần if</button>
+    <button type="button" class="quiz-option" data-opt="C">Giảm bộ nhớ xuống O(m+n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Tăng tốc bước build từ O(m·n) xuống O(m+n)</button>
+    <div class="quiz-explain">Đệm biến "hình chữ nhật rỗng" (tổng 0) thành một ô có thật, để công thức 4 term luôn hợp lệ với mọi row1, col1 ≥ 0 — loại bỏ nhánh if và nguy cơ chỉ số −1. A sai vì đệm không liên quan hình dạng ma; C sai vì prefix vẫn (m+1)(n+1) = O(m·n); D sai vì build vẫn phải đọc từng ô.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="15">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="15">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

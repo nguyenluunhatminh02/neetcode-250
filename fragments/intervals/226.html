@@ -1,0 +1,485 @@
+<article class="lesson" id="lesson-226"
+data-global-index="226"
+data-topic-slug="intervals"
+data-index-in-topic="6"
+data-difficulty="Hard"
+data-leetcode="2402"
+data-pattern="Intervals"
+data-estimated-min="60"
+data-prerequisites="Java cơ bản; Array; Sorting; Heap (PriorityQueue); Loop"
+data-skills="Event simulation; Min-heap; Delayed scheduling; Tie-breaking rules">
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+<div class="lesson-badges">
+<span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+<span class="badge badge-pattern">Intervals</span>
+<span class="badge badge-time">~60 phút</span>
+<a class="badge badge-link" href="https://leetcode.com/problems/meeting-rooms-iii/" target="_blank" rel="noopener">LeetCode ↗</a>
+</div>
+<h2 class="lesson-title">226. Meeting Rooms III</h2>
+<p class="lesson-summary">Mô phỏng việc gán cuộc họp vào phòng theo quy tắc ưu tiên: phòng trống có số nhỏ nhất; khi hết phòng thì hoãn và kéo dài theo thời gian chờ — trả về phòng tổ chức nhiều cuộc họp nhất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+<h3 class="section-title">A. Problem Overview</h3>
+<table class="overview-table">
+<tr><td>Problem</td><td>Meeting Rooms III</td></tr>
+<tr><td>LeetCode</td><td>#2402</td></tr>
+<tr><td>Difficulty</td><td>Hard</td></tr>
+<tr><td>Topic</td><td>Intervals</td></tr>
+<tr><td>Algorithm pattern</td><td>Intervals — Event Simulation + Min-Heap</td></tr>
+<tr><td>Link</td><td><a href="https://leetcode.com/problems/meeting-rooms-iii/">leetcode.com/problems/meeting-rooms-iii</a></td></tr>
+<tr><td>Estimated time</td><td>~60 phút</td></tr>
+<tr><td>Prerequisites</td><td>Java cơ bản; Array; Sorting; Heap (PriorityQueue); Loop</td></tr>
+<tr><td>Skills learned</td><td>Event simulation; Min-heap; Delayed scheduling; Tie-breaking rules</td></tr>
+</table>
+<div class="practice-box">
+<h4>Coding Practice</h4>
+<p><strong>Đề tóm tắt:</strong> Có <code>n</code> phòng đánh số <code>0..n-1</code> và mảng <code>meetings</code> với <code>meetings[i] = [start_i, end_i]</code> (nửa mở: họp trong <code>[start, end)</code>). Duyệt các cuộc họp theo thứ tự <code>start</code> tăng dần. Mỗi cuộc họp được gán vào phòng trống có <strong>số nhỏ nhất</strong>. Nếu không phòng nào trống, cuộc họp bị <strong>hoãn</strong> cho tới khi có phòng trống sớm nhất; nếu nhiều phòng trống cùng lúc, chọn phòng có số nhỏ nhất; cuộc họp hoãn giữ nguyên <strong>độ dài</strong> (<code>end - start</code>) nên thời gian kết thúc mới = thời gian phòng trống + độ dài. Nếu nhiều cuộc họp cần hoãn cùng lúc, ưu tiên cuộc có <code>start</code> gốc nhỏ nhất. Trả về số phòng đã tổ chức nhiều cuộc họp nhất (hoà → phòng có số nhỏ nhất).</p>
+<p><strong>Input:</strong> <code>int n</code> (1 ≤ n ≤ 100), <code>int[][] meetings</code> (1 ≤ meetings.length ≤ 10⁵, 0 ≤ start &lt; end ≤ 5·10⁵). <strong>Output:</strong> <code>int</code> — chỉ số phòng có nhiều cuộc họp nhất.</p>
+<p><strong>Constraints:</strong> n nhỏ nhưng số cuộc họp lớn (10⁵) → mô phỏng từng bước theo thời gian (mỗi bước quét lại danh sách cuộc họp/phòng → O(maxTime·m)) sẽ TLE; phải dùng heap để nhảy cóc tới sự kiện tiếp theo. <strong>Tất cả start_i là duy nhất</strong> (không có hai cuộc họp cùng thời gian bắt đầu).</p>
+<textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+class Solution {
+    public int mostBooked(int n, int[][] meetings) {
+
+    }
+}</textarea>
+<table class="dryrun-table">
+<tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+<tr><td>normal</td><td>n=2, meetings=[[0,10],[1,5],[2,7]]</td><td>1 (phòng 1: họp 2 lần)</td></tr>
+<tr><td>delay</td><td>n=3, meetings=[[1,20],[2,10],[3,5],[4,9],[6,8]]</td><td>1</td></tr>
+<tr><td>single-room</td><td>n=1, meetings=[[1,3],[3,5],[5,7]]</td><td>0</td></tr>
+<tr><td>tie-3rooms</td><td>n=3, meetings=[[0,5],[1,5],[2,5]]</td><td>0</td></tr>
+</table>
+</div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+<h3 class="section-title">B. Understand the Problem</h3>
+<p>Đề bài là một bài <strong>mô phỏng có quy tắc ưu tiên</strong>. Ta có n phòng tài nguyên, và một dòng sự kiện (các cuộc họp) đến theo thời gian. Quy tắc gán rất cụ thể — phải tuân đúng thứ tự ưu tiên thì mới ra đáp án đúng:</p>
+<ul>
+<li><strong>Ưu tiên 1 — phòng trống số nhỏ nhất:</strong> tại thời điểm <code>start</code> của cuộc họp hiện tại, mọi phòng đã kết thúc cuộc họp cũ (end ≤ start) đều được coi là "trống". Chọn phòng có chỉ số nhỏ nhất trong tập trống.</li>
+<li><strong>Ưu tiên 2 — hoãn khi hết phòng:</strong> nếu không phòng nào trống, cuộc họp phải chờ phòng có <code>end</code> nhỏ nhất giải phóng. Cuộc họp dời nguyên <strong>độ dài</strong> (<code>end - start</code>) nên thời gian kết thúc thực tế = <code>end_sớm_nhất + (end - start)</code>. Phòng được gán là phòng vừa giải phóng đó — nếu nhiều phòng cùng giải phóng tại thời điểm đó, chọn phòng có số nhỏ nhất.</li>
+<li><strong>Ưu tiên 3 — thứ tự xử lý cuộc họp:</strong> các cuộc họp được xét theo <code>start</code> tăng dần; đề bài đảm bảo mọi <code>start</code> là duy nhất nên thứ tự xử lý hoàn toàn xác định. Đây là "hàng đợi cuộc họp cần hoãn".</li>
+<li><strong>Đầu ra:</strong> đếm số cuộc họp mỗi phòng đã tổ chức (kể cả cuộc bị hoãn vẫn tính là của phòng được gán), trả về phòng có count lớn nhất — hoà thì phòng có số nhỏ nhất.</li>
+</ul>
+<p><strong>Edge cases:</strong> (1) n = 1 — mọi cuộc họp xếp hàng, phòng 0 luôn là đáp án. (2) Cuộc họp hoãn nhiều lần — độ dài giữ nguyên, chỉ thời gian kết thúc dời đi. (3) Hai cuộc họp [a, b) và [b, c) — KHÔNG chồng lấn vì khoảng nửa mở; phòng được giải phóng đúng lúc start = b. (4) Lưu ý: LeetCode đảm bảo tất cả start_i là duy nhất, nên không có trường hợp hai cuộc họp cùng thời gian bắt đầu.</p>
+<p><strong>Ví dụ nhỏ:</strong> n = 2, meetings = [[0,10],[1,5],[2,7]]. Sort theo start giữ nguyên thứ tự. Cuộc [0,10): phòng trống = {0,1} → gán phòng 0, kết thúc lúc 10. Cuộc [1,5): phòng trống = {1} → gán phòng 1, kết thúc lúc 5. Cuộc [2,7): tại thời 2, phòng 1 vẫn bận (end=5) → không phòng trống → hoãn: phòng giải phóng sớm nhất là phòng 1 tại thời 5, độ dài = 7−2 = 5 → kết thúc mới = 5+5 = 10, gán phòng 1. Đếm: phòng 0 = 1, phòng 1 = 2 → đáp án 1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+<h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+<p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+<ul class="socratic">
+<li><strong>Tại sao không thể duyệt thời gian từng đơn vị (t = 0, 1, 2, …)?</strong> Thời gian có thể tới 5·10⁵, và mỗi bước ta vẫn phải kiểm tra cuộc họp nào đến — nhưng số cuộc họp chỉ 10⁵. Có cách nào "nhảy" thẳng tới thời điểm có sự kiện tiếp theo không?</li>
+<li><strong>Khi xử lý cuộc họp theo start tăng dần, thông tin nào ta cần "mang theo"?</strong> Ta cần biết (a) phòng nào đang trống, (b) phòng nào đang bận và khi nào chúng giải phóng. Cấu trúc dữ liệu nào cho phép lấy "phòng trống số nhỏ nhất" và "phòng bận giải phóng sớm nhất" nhanh?</li>
+<li><strong>Hai heap, mỗi heap có khóa gì?</strong> Một heap cho phòng trống — khóa là chỉ số phòng (để lấy số nhỏ nhất). Một heap cho phòng đang bận — khóa là thời gian kết thúc (để lấy phòng giải phóng sớm nhất); nếu cùng end thì khóa phụ là chỉ số phòng (để xử lý hòa đúng quy tắc).</li>
+<li><strong>Khi không có phòng trống, làm sao tính thời gian kết thúc mới của cuộc họp bị hoãn?</strong> Lấy đỉnh heap "bận" — đó là (endTime, roomId). Cuộc họp dời: newEnd = endTime + (end − start). Phòng roomId được tái sử dụng — nhưng phải pop nó ra khỏi heap "bận" và đẩy (newEnd, roomId) trở lại.</li>
+<li><strong>Cuộc họp hoãn có thể bị hoãn tiếp không?</strong> Có — nếu khi tới lượt nó, vẫn không có phòng trống. Nhưng vì ta xử lý theo thứ tự start tăng dần, và mỗi bước luôn giải phóng mọi phòng end ≤ start hiện tại trước khi gán, nên trạng thái heap luôn phản ánh đúng "thời điểm hiện tại".</li>
+<li><strong>Làm sao đếm và tìm phòng có nhiều cuộc họp nhất?</strong> Mảng <code>count[n]</code> tăng mỗi khi gán. Cuối cùng quét tìm max — nếu hòa, phòng có số nhỏ nhất thắng (duyệt từ 0 → n−1, giữ phòng đầu tiên đạt max).</li>
+</ul>
+<p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "gán tài nguyên theo thứ tự ưu tiên", "khi hết tài nguyên thì hoãn", "trả về tài nguyên bận nhất" — đây là khuôn mẫu <em>event simulation</em> với hai heap đối ngẫu: một heap quản lý tài nguyên trống (khóa = id), một heap quản lý tài nguyên đang bận (khóa = thời gian giải phóng). Pattern này xuất hiện ở nhiều bài scheduling khác (task scheduler, server allocation, CPU scheduling).</p>
+<div class="reveal-block" data-reveal-key="hint1">
+<button type="button" class="reveal-btn">Show Hint 1</button>
+<div class="reveal-body">Sort meetings theo start tăng dần (giữ chỉ số gốc để break tie). Duyệt từng cuộc họp; trước khi gán, hãy "giải phóng" mọi phòng trong heap-bận có end ≤ start hiện tại — chuyển chúng sang heap-trống.</div>
+</div>
+<div class="reveal-block" data-reveal-key="hint2">
+<button type="button" class="reveal-btn">Show Hint 2</button>
+<div class="reveal-body">Sau bước giải phóng, nếu heap-trống không rỗng: pop phòng có id nhỏ nhất, gán, đẩy (endTime mới, roomId) vào heap-bận. Nếu heap-trống rỗng: pop đỉnh heap-bận (endTime, roomId) — cuộc họp bị hoãn tới endTime, nên endTime mới = endTime + (end − start); đẩy (endTime mới, roomId) lại vào heap-bận. Tăng count[roomId] trong cả hai nhánh.</div>
+</div>
+<div class="reveal-block" data-reveal-key="hint3">
+<button type="button" class="reveal-btn">Show Hint 3</button>
+<div class="reveal-body">Khóa heap-bận phải là (endTime, roomId) để khi nhiều phòng cùng end, phòng có id nhỏ nhất được ưu tiên gán cho cuộc họp hoãn — đúng quy tắc đề bài. Heap-trống khóa là roomId. Đừng quên: khi cuộc họp hoãn, phòng được tái sử dụng ngay tại đỉnh heap-bận (pop rồi push lại với endTime mới) — không cần chuyển qua heap-trống.</div>
+</div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+<h3 class="section-title">D. Brute Force Solution</h3>
+<p><strong>Ý tưởng:</strong> mô phỏng đúng nghĩa đen — duy trì mảng <code>freeAt[n]</code> lưu thời điểm mỗi phòng trống; với mỗi cuộc họp (đã sort theo start), tìm phòng trống có chỉ số nhỏ nhất bằng cách quét toàn bộ n phòng. Nếu không phòng nào trống tại <code>start</code>, tìm phòng có <code>freeAt</code> nhỏ nhất (giải phóng sớm nhất) và dời cuộc họp tới thời điểm đó.</p>
+<p><strong>Tại sao nghĩ ra:</strong> đây là cách bám sát mô tả đề bài nhất — không cần cấu trúc dữ liệu phức tạp, chỉ cần mảng và vòng lặp.</p>
+<p><strong>Các bước:</strong> (1) sort meetings theo start; (2) khởi tạo freeAt[i] = 0 với mọi i; (3) với mỗi meeting [s, e): quét i = 0..n−1, tìm phòng có freeAt[i] ≤ s và i nhỏ nhất; nếu có → gán, freeAt[i] = e; nếu không → tìm i có freeAt[i] nhỏ nhất, duration = e − s, freeAt[i] += duration; (4) tăng count[i]; (5) cuối cùng trả về argmax count.</p>
+<pre class="pseudo"><code>BRUTE(n, meetings):
+  sort meetings by start
+  freeAt = new long[n]  // all 0
+  count = new int[n]
+  for each [s, e] in meetings:
+    // try find free room with smallest id
+    chosen = -1
+    for i = 0 .. n-1:
+      if freeAt[i] <= s:
+        chosen = i; break
+    if chosen == -1:
+      // delay: pick room freeing earliest (smallest freeAt, then smallest id)
+      chosen = 0
+      for i = 1 .. n-1:
+        if freeAt[i] < freeAt[chosen] or
+           (freeAt[i] == freeAt[chosen] and i < chosen):
+          chosen = i
+      freeAt[chosen] += (e - s)
+    else:
+      freeAt[chosen] = e
+    count[chosen]++
+  return argmax(count)  // tie: smallest id</code></pre>
+<pre class="code-block" data-lang="java"><code>class SolutionBrute {
+    // Brute force: quét tuyến tính n phòng cho mỗi cuộc họp.
+    // O(m * n) với m = meetings.length, n = số phòng.
+    // Với m = 10^5, n = 100 → 10^7 phép so sánh — vẫn chạy được,
+    // nhưng không tận dụng được cấu trúc heap cho bài tổng quát hơn.
+    public int mostBooked(int n, int[][] meetings) {
+        java.util.Arrays.sort(meetings, (a, b) -> {
+            if (a[0] != b[0]) return Integer.compare(a[0], b[0]);
+            return Integer.compare(a[1], b[1]);
+        });
+        long[] freeAt = new long[n];
+        int[] count = new int[n];
+        for (int[] m : meetings) {
+            int s = m[0], e = m[1];
+            int chosen = -1;
+            for (int i = 0; i < n; i++) {
+                if (freeAt[i] <= s) {
+                    chosen = i;
+                    break;
+                }
+            }
+            if (chosen == -1) {
+                // Không phòng trống → hoãn vào phòng giải phóng sớm nhất
+                chosen = 0;
+                for (int i = 1; i < n; i++) {
+                    if (freeAt[i] < freeAt[chosen]
+                            || (freeAt[i] == freeAt[chosen] && i < chosen)) {
+                        chosen = i;
+                    }
+                }
+                freeAt[chosen] += (long)(e - s);
+            } else {
+                freeAt[chosen] = e;
+            }
+            count[chosen]++;
+        }
+        int best = 0;
+        for (int i = 1; i < n; i++) {
+            if (count[i] > count[best]) best = i;
+        }
+        return best;
+    }
+}</code></pre>
+<p><strong>Dry run</strong> n=2, meetings=[[0,10],[1,5],[2,7]]: sort giữ nguyên. (a) [0,10): freeAt=[0,0], s=0 → phòng 0 trống (freeAt[0]≤0) → gán phòng 0, freeAt=[10,0]. (b) [1,5): s=1 → phòng 0 bận (10>1), phòng 1 trống (0≤1) → gán phòng 1, freeAt=[10,5]. (c) [2,7): s=2 → phòng 0 bận, phòng 1 bận (5>2) → không phòng trống → hoãn: min freeAt là phòng 1 tại 5, duration=5 → freeAt[1]=5+5=10, freeAt=[10,10]. count=[1,2] → đáp án 1 ✓.</p>
+<p><strong>Time Complexity:</strong> O(m log m + m·n) — sort O(m log m), mỗi cuộc họp quét O(n). <strong>Space:</strong> O(n) cho freeAt và count (không tính input).</p>
+<p><strong>Ưu điểm:</strong> dễ hiểu, dễ cài đặt, đúng quy tắc đề bài. <strong>Nhược điểm:</strong> không mở rộng được khi n lớn (ví dụ n = 10⁵) — khi đó m·n = 10¹⁰ sẽ TLE. Không tận dụng được tính chất "lấy min" của heap.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+<h3 class="section-title">E. Find the Optimization</h3>
+<p><strong>Điểm nghẽn brute force:</strong> với mỗi cuộc họp, ta quét <em>tuyến tính</em> n phòng để tìm (a) phòng trống có id nhỏ nhất, hoặc (b) phòng giải phóng sớm nhất. Hai phép "tìm min" này được lặp lại m lần — tổng cộng m·n phép so sánh.</p>
+<p><strong>Phép tính lặp lại:</strong> (1) "phòng trống có id nhỏ nhất" — nếu ta duy trì tập phòng trống dưới dạng cấu trúc cho phép lấy min theo id nhanh, thì mỗi lần chỉ O(log n) thay vì O(n). (2) "phòng giải phóng sớm nhất" — tương tự, nếu tập phòng bận được tổ chức theo end-time, ta lấy đỉnh heap trong O(log n).</p>
+<p><strong>Cách lưu trữ trung gian:</strong> hai <code>PriorityQueue</code> (min-heap):
+<ul>
+<li><strong>availableRooms</strong>: khóa = roomId (Integer). Cho phép lấy phòng trống có số nhỏ nhất trong O(log n).</li>
+<li><strong>ongoing</strong>: khóa = (endTime, roomId). Cho phép lấy phòng giải phóng sớm nhất trong O(log n); khi nhiều phòng cùng endTime, phòng có roomId nhỏ nhất được ưu tiên — đúng quy tắc đề bài.</li>
+</ul>
+</p>
+<p><strong>Chuỗi suy luận dẫn tới optimized:</strong>
+<ol>
+<li>Nhận ra brute force lặp lại hai phép "tìm min" → cần cấu trúc dữ liệu hỗ trợ lấy min nhanh → nghĩ tới heap.</li>
+<li>Xác định hai tập hợp cần quản lý: phòng đang trống (khóa = id) và phòng đang bận (khóa = thời gian giải phóng). Mỗi tập một heap.</li>
+<li>Trước mỗi cuộc họp, phải "đồng bộ" trạng thái: mọi phòng trong ongoing có endTime ≤ start hiện tại phải được chuyển sang available. Đây là bước <em>lazy release</em> — chỉ giải phóng khi cần, không phải liên tục.</li>
+<li>Sau bước đồng bộ, nếu available không rỗng → gán phòng đỉnh; nếu rỗng → cuộc họp bị hoãn, lấy đỉnh ongoing, dời endTime, đẩy lại vào ongoing.</li>
+<li>Trong cả hai nhánh, tăng count[roomId]. Cuối cùng quét count tìm argmax.</li>
+</ol>
+</p>
+<p><strong>Invariant:</strong> tại thời điểm bắt đầu xử lý cuộc họp thứ k (đã sort), (a) mọi phòng trong available đều thực sự trống tại thời điểm start_k, (b) mọi phòng trong ongoing đều có endTime > start_k, (c) count[i] đúng bằng số cuộc họp trong k−1 cuộc đầu đã được gán vào phòng i.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+<h3 class="section-title">F. Optimized Solution</h3>
+<p><strong>Core Idea:</strong> mô phỏng sự kiện bằng hai min-heap — một cho phòng trống (khóa = id), một cho phòng đang bận (khóa = endTime, roomId). Với mỗi cuộc họp, đồng bộ trạng thái (giải phóng phòng đã kết thúc), rồi gán theo quy tắc ưu tiên.</p>
+<p><strong>Key Observation:</strong> (1) vì meetings sort theo start tăng dần, thời điểm xử lý chỉ tiến về phía trước — mỗi cuộc họp chỉ cần O(1) thao tác heap ở trung bình (release các phòng kết thúc ≤ start, rồi gán 1 phòng), không phải quét lại toàn bộ n phòng; (2) cuộc họp hoãn không cần tạo sự kiện mới — chỉ cần cập nhật endTime của phòng đang bận và đẩy lại vào heap.</p>
+<pre class="pseudo"><code>OPTIMIZED(n, meetings):
+  sort meetings by start (tie: by end)
+  available = min-heap of roomIds {0, 1, ..., n-1}
+  ongoing = min-heap of (endTime, roomId)
+  count = new int[n]
+  for each [s, e] in meetings:
+    // Release rooms that have finished by time s
+    while ongoing is not empty and ongoing.peek().endTime <= s:
+      (endTime, roomId) = ongoing.poll()
+      available.add(roomId)
+    if available is not empty:
+      roomId = available.poll()
+      ongoing.add((e, roomId))
+    else:
+      // Delay: take earliest-finishing room
+      (endTime, roomId) = ongoing.poll()
+      duration = e - s
+      ongoing.add((endTime + duration, roomId))
+    count[roomId]++
+  return argmax(count)  // tie: smallest id</code></pre>
+<pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int mostBooked(int n, int[][] meetings) {
+        // Sort theo start tăng dần. LeetCode đảm bảo tất cả start_i là duy nhất
+        // nên không cần tie-breaker, nhưng thêm sort theo end để code tổng quát hơn.
+        java.util.Arrays.sort(meetings, (a, b) -> {
+            if (a[0] != b[0]) return Integer.compare(a[0], b[0]);
+            return Integer.compare(a[1], b[1]);
+        });
+
+        // Heap phòng trống: khóa = roomId (lấy phòng số nhỏ nhất)
+        java.util.PriorityQueue<Integer> available = new java.util.PriorityQueue<>();
+        for (int i = 0; i < n; i++) available.add(i);
+
+        // Heap phòng đang bận: khóa = (endTime, roomId)
+        // Khi cùng endTime, phòng có roomId nhỏ nhất được ưu tiên
+        java.util.PriorityQueue<long[]> ongoing = new java.util.PriorityQueue<>((x, y) -> {
+            if (x[0] != y[0]) return Long.compare(x[0], y[0]);
+            return Long.compare(x[1], y[1]);
+        });
+
+        int[] count = new int[n];
+
+        for (int[] m : meetings) {
+            int s = m[0];
+            int e = m[1];
+
+            // Giải phóng mọi phòng đã kết thúc trước hoặc tại thời điểm s
+            while (!ongoing.isEmpty() && ongoing.peek()[0] <= s) {
+                long[] finished = ongoing.poll();
+                available.add((int) finished[1]);
+            }
+
+            int roomId;
+            if (!available.isEmpty()) {
+                // Có phòng trống → gán phòng số nhỏ nhất
+                roomId = available.poll();
+                ongoing.add(new long[]{e, roomId});
+            } else {
+                // Không phòng trống → hoãn vào phòng giải phóng sớm nhất
+                long[] earliest = ongoing.poll();
+                long endTime = earliest[0];
+                roomId = (int) earliest[1];
+                long duration = (long) e - s;
+                ongoing.add(new long[]{endTime + duration, roomId});
+            }
+            count[roomId]++;
+        }
+
+        // Tìm phòng có nhiều cuộc họp nhất; hoà → phòng số nhỏ nhất
+        int best = 0;
+        for (int i = 1; i < n; i++) {
+            if (count[i] > count[best]) best = i;
+        }
+        return best;
+    }
+}</code></pre>
+<p><strong>Dry run</strong> n=2, meetings=[[0,10],[1,5],[2,7]]: available={0,1}, ongoing={}. (a) [0,10): không phòng nào end≤0 → available={0,1} → pop 0, ongoing={(10,0)}, count=[1,0]. (b) [1,5): ongoing.peek()=(10,0) có end=10>1 → không giải phóng; available={1} → pop 1, ongoing={(5,1),(10,0)}, count=[1,1]. (c) [2,7): ongoing.peek()=(5,1) có end=5>2 → không giải phóng; available rỗng → pop (5,1), duration=5, push (10,1), ongoing={(10,0),(10,1)}, count=[1,2]. Đáp án: argmax = 1 ✓.</p>
+<p><strong>Edge cases:</strong> (1) n=1: available luôn rỗng sau cuộc đầu → mọi cuộc sau đều hoãn, phòng 0 tổ chức tất cả → đáp án 0. (2) Cuộc họp hoãn nhiều lần: mỗi lần chỉ cập nhật endTime của phòng, không tạo sự kiện mới. (3) endtime vượt quá Integer.MAX_VALUE: dùng <code>long</code> cho endTime để tránh overflow khi duration lớn cộng dồn. (4) LeetCode đảm bảo tất cả start_i là duy nhất, nên thứ tự xử lý luôn xác định.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+<h3 class="section-title">G. Visual Explanation</h3>
+<p>Minh họa timeline cho ví dụ n=2, meetings=[[0,10],[1,5],[2,7]]:</p>
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline phòng họp">
+  <style>
+    .axis{stroke:#888;stroke-width:1}
+    .bar{stroke:#fff;stroke-width:1}
+    .txt{font:12px sans-serif;fill:#eee}
+    .lbl{font:11px sans-serif;fill:#bbb}
+  </style>
+  <rect width="600" height="220" fill="#1e1e2e"/>
+  <!-- Trục thời gian -->
+  <line class="axis" x1="40" y1="180" x2="560" y2="180"/>
+  <text class="lbl" x="40" y="200">0</text>
+  <text class="lbl" x="140" y="200">2</text>
+  <text class="lbl" x="290" y="200">5</text>
+  <text class="lbl" x="390" y="200">7</text>
+  <text class="lbl" x="540" y="200">10</text>
+  <!-- Phòng 0 -->
+  <text class="lbl" x="4" y="60">P0</text>
+  <rect class="bar" x="40" y="45" width="500" height="28" fill="#4c7af0" rx="4"/>
+  <text class="txt" x="50" y="64">[0,10) — họp A</text>
+  <!-- Phòng 1 -->
+  <text class="lbl" x="4" y="120">P1</text>
+  <rect class="bar" x="90" y="105" width="200" height="28" fill="#f04c7a" rx="4"/>
+  <text class="txt" x="100" y="124">[1,5) B</text>
+  <rect class="bar" x="290" y="105" width="250" height="28" fill="#f04c7a" rx="4"/>
+  <text class="txt" x="300" y="124">[5,10) C (hoãn từ [2,7))</text>
+  <!-- Mũi tên hoãn -->
+  <line x1="140" y1="140" x2="290" y2="140" stroke="#ffcc00" stroke-width="2" stroke-dasharray="4,3"/>
+  <text class="lbl" x="150" y="158" fill="#ffcc00">chờ 3 đơn vị</text>
+  <!-- Chú thích -->
+  <text class="lbl" x="40" y="20">Phòng 1 tổ chức 2 cuộc (B, C) → đáp án = 1</text>
+</svg>
+<p>Bảng trạng thái heap theo từng bước:</p>
+<table class="dryrun-table">
+<tr><th>Bước</th><th>Meeting</th><th>available (trước)</th><th>ongoing (trước)</th><th>Hành động</th><th>available (sau)</th><th>ongoing (sau)</th></tr>
+<tr><td>1</td><td>[0,10)</td><td>{0,1}</td><td>{}</td><td>gán P0</td><td>{1}</td><td>{(10,0)}</td></tr>
+<tr><td>2</td><td>[1,5)</td><td>{1}</td><td>{(10,0)}</td><td>gán P1</td><td>{}</td><td>{(5,1),(10,0)}</td></tr>
+<tr><td>3</td><td>[2,7)</td><td>{}</td><td>{(5,1),(10,0)}</td><td>hoãn → P1, end mới=10</td><td>{}</td><td>{(10,0),(10,1)}</td></tr>
+</table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+<h3 class="section-title">H. Complexity Analysis</h3>
+<ul>
+<li><strong>Time:</strong> O(m log m + m log n) — sort meetings O(m log m); với mỗi cuộc họp, tổng số thao tác heap là O(1) ở trung bình: vòng release chỉ chạy cho các cuộc họp vừa kết thúc (mỗi cuộc họp đẩy phòng vào ongoing đúng 1 lần nên tổng số lần release ≤ m), cộng 1–2 pop/push để gán/hoãn; mỗi thao tác heap O(log n) → O(m log n). Với m = 10⁵, n = 100 → khoảng 10⁵·17 + 10⁵·7 ≈ 2·10⁶ phép toán, trong khi brute force mất 10⁷.</li>
+<li><strong>Space:</strong> O(n + m) — available chứa tối đa n phần tử, ongoing chứa tối đa n phần tử (vì chỉ có n phòng), count[n], cộng với sort in-place hoặc O(m) tùy thuật toán sort. Chủ yếu là O(n) auxiliary.</li>
+<li><strong>Auxiliary:</strong> O(n) cho hai heap và mảng count (không tính input meetings).</li>
+<li><strong>Best/Average/Worst:</strong> đều cùng bậc O(m log m + m log n) — không phụ thuộc dữ liệu, chỉ phụ thuộc kích thước input.</li>
+</ul>
+<table class="comparison-table">
+<tr><th></th><th>Brute (quét tuyến tính)</th><th>Optimized (2 heap)</th></tr>
+<tr><td>Time</td><td>O(m log m + m·n)</td><td>O(m log m + m log n)</td></tr>
+<tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Cấu trúc dữ liệu</td><td>Array</td><td>2 PriorityQueue</td></tr>
+<tr><td>Mở rộng khi n lớn</td><td>TLE</td><td>OK</td></tr>
+<tr><td>Độ phức tạp cài đặt</td><td>thấp</td><td>trung bình (cần đúng comparator)</td></tr>
+</table>
+<p>Lý do tối ưu là tối ưu: thay vì tìm min trong O(n) mỗi lần, heap cho phép lấy min trong O(log n) — giảm một bậc độ phức tạp theo n. Sort trước là bắt buộc để xử lý sự kiện theo thứ tự thời gian.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+<h3 class="section-title">I. Correctness Proof</h3>
+<p><strong>Loop Invariant:</strong> trước mỗi bước lặp xử lý cuộc họp thứ k (trong dãy đã sort), (a) <code>available</code> chứa đúng tập phòng có <code>freeAt ≤ start_k</code>, (b) <code>ongoing</code> chứa đúng tập phòng có <code>freeAt > start_k</code> kèm thời gian giải phóng chính xác, (c) <code>count[i]</code> bằng số cuộc họp trong k−1 cuộc đầu đã gán vào phòng i.</p>
+<ul>
+<li><strong>Khởi tạo:</strong> trước cuộc đầu (k=0), available = {0..n-1}, ongoing = {}, count = 0 — đúng vì mọi phòng đều trống tại thời 0.</li>
+<li><strong>Bảo toàn:</strong> xét bước k với cuộc [s, e). Vòng while giải phóng mọi phòng có endTime ≤ s từ ongoing sang available — sau vòng này, (a) và (b) đúng theo định nghĩa. Nhánh 1 (có phòng trống): pop roomId nhỏ nhất từ available, đẩy (e, roomId) vào ongoing — đúng quy tắc "phòng trống số nhỏ nhất". Nhánh 2 (không phòng trống): pop (endTime, roomId) là đỉnh ongoing (endTime nhỏ nhất, tie: roomId nhỏ nhất) — đúng quy tắc "phòng giải phóng sớm nhất, tie: số nhỏ nhất"; duration = e−s giữ nguyên; đẩy (endTime+duration, roomId) vào ongoing — đúng quy tắc "hoãn giữ nguyên độ dài". Trong cả hai nhánh, count[roomId]++ — invariant (c) giữ.</li>
+<li><strong>Kết luận:</strong> sau m bước, count[i] đúng bằng số cuộc họp phòng i đã tổ chức. Argmax trả về phòng có count lớn nhất; tie-break bằng cách duyệt i từ 0 → n−1 giữ phòng đầu tiên đạt max → đúng quy tắc "hoà → số nhỏ nhất". □</li>
+</ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+<h3 class="section-title">J. Common Mistakes</h3>
+<ol>
+<li><strong>Quãng thời gian là nửa mở [start, end) nhưng xử lý như đóng:</strong> dùng <code>freeAt[i] &lt; s</code> thay vì <code>freeAt[i] &lt;= s</code> → phòng lẽ ra đã trống lại bị coi là bận, dẫn đến hoãn sai. Quy tắc: cuộc họp kết thúc tại end thì phòng trống đúng tại thời end, nên điều kiện giải phóng là <code>endTime &lt;= s</code>.</li>
+<li><strong>Dùng int cho endTime khi cộng duration:</strong> <code>endTime + duration</code> có thể vượt Integer.MAX_VALUE — ví dụ n=1 và 10⁵ cuộc họp, thời gian kết thúc tích lũy tới ~10⁵·5·10⁵ = 5·10¹⁰ ≫ 2·10⁹ — phải dùng <code>long</code> cho endTime trong heap ongoing.</li>
+<li><strong>Sai comparator heap ongoing:</strong> chỉ so sánh theo endTime mà quên roomId → khi hai phòng cùng giải phóng, phòng có id lớn hơn có thể được chọn trước, sai quy tắc đề bài. Comparator phải là <code>(end, roomId)</code> — so sánh end trước, tie thì so roomId.</li>
+<li><strong>Sort meetings theo end thay vì start:</strong> đề bài yêu cầu xử lý theo thứ tự start tăng dần; sort theo end sẽ xử lý sai thứ tự cuộc họp, dẫn đến gán sai phòng.</li>
+<li><strong>Quên tăng count khi hoãn:</strong> cuộc họp hoãn vẫn được tính là của phòng được gán — phải tăng count trong cả hai nhánh (có phòng trống và hoãn).</li>
+<li><strong>Dùng <code>Poll</code> rồi <code>Add</code> lại cùng một phòng trong nhánh hoãn nhưng quên pop trước push:</strong> dẫn đến phòng xuất hiện hai lần trong heap, count sai. Phải pop đỉnh ongoing trước khi push lại với endTime mới.</li>
+<li><strong>Argmax không xử lý hòa:</strong> dùng <code>count[i] >= count[best]</code> thay vì <code>&gt;</code> → trả về phòng có id lớn nhất khi hòa, sai quy tắc. Phải duyệt 0 → n−1 và chỉ cập nhật best khi <code>count[i] &gt; count[best]</code> (strict).</li>
+</ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+<h3 class="section-title">K. Testing</h3>
+<table class="dryrun-table">
+<tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+<tr><td>Normal (có hoãn)</td><td>n=2, [[0,10],[1,5],[2,7]]</td><td>1</td><td>phòng 1 tổ chức 2 cuộc</td></tr>
+<tr><td>Single room</td><td>n=1, [[1,3],[3,5],[5,7]]</td><td>0</td><td>mọi cuộc xếp hàng vào phòng 0</td></tr>
+<tr><td>Tie 3 rooms</td><td>n=3, [[0,5],[1,5],[2,5]]</td><td>0</td><td>3 cuộc liên tiếp gán P0, P1, P2 → mỗi phòng 1 cuộc, hoà → phòng 0</td></tr>
+<tr><td>No overlap</td><td>n=2, [[0,1],[1,2],[2,3],[3,4]]</td><td>0</td><td>P0 luôn trống đúng lúc start kế tiếp (kết thúc = start) → P0 tổ chức cả 4 cuộc, P1 không được dùng → 0 (kiểm tra điều kiện giải phóng &le;)</td></tr>
+<tr><td>Heavy delay</td><td>n=2, [[0,10],[1,2],[2,3],[3,4]]</td><td>1</td><td>phòng 0 bận suốt; phòng 1 xử lý 3 cuộc ngắn (count=[1,3]) → đáp án 1</td></tr>
+<tr><td>Large duration</td><td>n=2, [[0,500000],[1,2]]</td><td>0</td><td>duration lớn, kiểm tra không overflow long</td></tr>
+<tr><td>Single meeting</td><td>n=5, [[10,20]]</td><td>0</td><td>chỉ 1 cuộc → phòng 0</td></tr>
+</table>
+<pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.mostBooked(2, new int[][]{{0,10},{1,5},{2,7}}), 1, "normal-delay");
+        check(s.mostBooked(1, new int[][]{{1,3},{3,5},{5,7}}), 0, "single-room");
+        check(s.mostBooked(3, new int[][]{{0,5},{1,5},{2,5}}), 0, "tie-3rooms");
+        check(s.mostBooked(2, new int[][]{{0,1},{1,2},{2,3},{3,4}}), 0, "no-overlap");
+        check(s.mostBooked(2, new int[][]{{0,10},{1,2},{2,3},{3,4}}), 1, "heavy-delay");
+        check(s.mostBooked(2, new int[][]{{0,500000},{1,2}}), 0, "large-duration");
+        check(s.mostBooked(5, new int[][]{{10,20}}), 0, "single-meeting");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+<h3 class="section-title">L. Interview Follow-up</h3>
+<ol>
+<li><strong>Nếu đề bài thay đổi quy tắc hoãn: thay vì giữ nguyên độ dài, cuộc họp hoãn có độ dài rút gọn còn một nửa — bạn sẽ sửa gì?</strong> — Hint: chỉ cần đổi một dòng tính duration; cấu trúc heap không thay đổi.</li>
+<li><strong>Nếu muốn trả về danh sách phòng theo thứ tự giảm dần số cuộc họp (thay vì chỉ 1 phòng) — bạn làm gì?</strong> — Hint: sort mảng count theo (count giảm, id tăng).</li>
+<li><strong>Nếu số phòng n rất lớn (10⁹) nhưng số cuộc họp chỉ 10⁵ — bạn có cần khởi tạo available với 10⁹ phần tử không?</strong> — Hướng: dùng lazy initialization, chỉ tạo phòng khi cần; hoặc dùng heap-trống sinh động (on-demand).</li>
+<li><strong>Nếu cuộc họp có priority (ưu tiên) khác nhau — cuộc priority cao được gán trước dù đến sau — bạn thiết kế lại thế nào?</strong> — Hướng: thay vì sort theo start, dùng priority queue cho hàng đợi cuộc họp chưa được gán; khóa là (priority, start).</li>
+</ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+<h3 class="section-title">M. Flashcards</h3>
+<div class="flashcard" tabindex="0">
+<div class="fc-front">Dấu hiệu nhận biết bài "scheduling với hoãn"?</div>
+<div class="fc-back">Đề nói "gán tài nguyên theo thứ tự ưu tiên", "khi hết tài nguyên thì hoãn giữ nguyên độ dài", "trả về tài nguyên bận nhất" → event simulation + 2 heap đối ngẫu.</div>
+</div>
+<div class="flashcard" tabindex="0">
+<div class="fc-front">Hai heap trong bài này có khóa gì?</div>
+<div class="fc-back">available: khóa = roomId (lấy phòng trống số nhỏ nhất). ongoing: khóa = (endTime, roomId) (lấy phòng giải phóng sớm nhất, tie: số nhỏ nhất).</div>
+</div>
+<div class="flashcard" tabindex="0">
+<div class="fc-front">Khi cuộc họp bị hoãn, endTime mới tính thế nào?</div>
+<div class="fc-back">newEnd = endTime_của_phòng_sớm_nhất + (end − start) — giữ nguyên duration, dời thời điểm bắt đầu.</div>
+</div>
+<div class="flashcard" tabindex="0">
+<div class="fc-front">Tại sao phải dùng long cho endTime trong heap ongoing?</div>
+<div class="fc-back">Vì duration có thể cộng dồn nhiều lần hoãn, tổng có thể vượt Integer.MAX_VALUE (2·10⁹). Dùng long tránh overflow.</div>
+</div>
+<div class="flashcard" tabindex="0">
+<div class="fc-front">Complexity của optimized solution?</div>
+<div class="fc-back">Time O(m log m + m log n) — sort + m thao tác heap. Space O(n) auxiliary cho 2 heap và count.</div>
+</div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+<h3 class="section-title">Quiz</h3>
+<div class="quiz-question" data-answer="B">
+<p class="quiz-q">1. Với n=2, meetings=[[0,10],[1,5],[2,7]], cuộc họp [2,7) kết thúc tại thời điểm nào?</p>
+<button type="button" class="quiz-option" data-opt="A">7</button>
+<button type="button" class="quiz-option" data-opt="B">10</button>
+<button type="button" class="quiz-option" data-opt="C">12</button>
+<button type="button" class="quiz-option" data-opt="D">5</button>
+<div class="quiz-explain">Tại thời 2, cả 2 phòng đều bận. Phòng giải phóng sớm nhất là P1 tại thời 5. Duration = 7−2 = 5. EndTime mới = 5 + 5 = 10.</div>
+</div>
+<div class="quiz-question" data-answer="C">
+<p class="quiz-q">2. Khóa của heap ongoing nên là gì để đúng quy tắc tie-break?</p>
+<button type="button" class="quiz-option" data-opt="A">roomId</button>
+<button type="button" class="quiz-option" data-opt="B">endTime</button>
+<button type="button" class="quiz-option" data-opt="C">(endTime, roomId)</button>
+<button type="button" class="quiz-option" data-opt="D">(roomId, endTime)</button>
+<div class="quiz-explain">Ưu tiên 1: phòng giải phóng sớm nhất (endTime nhỏ nhất). Ưu tiên 2 (khi cùng endTime): phòng có roomId nhỏ nhất. Vậy khóa là (endTime, roomId).</div>
+</div>
+<div class="quiz-question" data-answer="A">
+<p class="quiz-q">3. Điều kiện giải phóng phòng từ ongoing sang available là gì?</p>
+<button type="button" class="quiz-option" data-opt="A">endTime &lt;= start của cuộc họp hiện tại</button>
+<button type="button" class="quiz-option" data-opt="B">endTime &lt; start của cuộc họp hiện tại</button>
+<button type="button" class="quiz-option" data-opt="C">endTime == start của cuộc họp hiện tại</button>
+<button type="button" class="quiz-option" data-opt="D">endTime &gt; start của cuộc họp hiện tại</button>
+<div class="quiz-explain">Interval là nửa mở [start, end): phòng kết thúc tại end thì trống đúng tại thời end. Nên điều kiện là endTime &lt;= start (bao gồm cả trường hợp phòng vừa giải phóng đúng lúc cuộc họp mới bắt đầu).</div>
+</div>
+<div class="quiz-question" data-answer="D">
+<p class="quiz-q">4. Câu nào ĐÚNG về optimized solution?</p>
+<button type="button" class="quiz-option" data-opt="A">Time O(m·n) vì phải duyệt n phòng mỗi cuộc họp</button>
+<button type="button" class="quiz-option" data-opt="B">Space O(m) vì heap ongoing chứa mọi cuộc họp</button>
+<button type="button" class="quiz-option" data-opt="C">Không cần sort meetings trước</button>
+<button type="button" class="quiz-option" data-opt="D">Time O(m log m + m log n), Space O(n)</button>
+<div class="quiz-explain">Sort O(m log m); mỗi cuộc họp pop/push heap O(log n); heap ongoing chứa tối đa n phần tử (số phòng) chứ không phải m. Space chủ yếu O(n).</div>
+</div>
+<div class="quiz-question" data-answer="B">
+<p class="quiz-q">5. Với n=2, meetings=[[0,5],[1,3],[4,6]], đáp án là?</p>
+<button type="button" class="quiz-option" data-opt="A">0</button>
+<button type="button" class="quiz-option" data-opt="B">1</button>
+<button type="button" class="quiz-option" data-opt="C">2</button>
+<button type="button" class="quiz-option" data-opt="D">-1</button>
+<div class="quiz-explain">[0,5) → P0; [1,3) → P1; [4,6): tại thời 4, P1 đã trống (end=3≤4) → gán P1. Count: P0=1, P1=2 → đáp án 1.</div>
+</div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+<button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+<button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+<button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+<button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+<button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+<button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+<button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+<button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

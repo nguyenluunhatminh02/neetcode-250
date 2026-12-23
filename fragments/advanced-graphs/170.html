@@ -1,0 +1,518 @@
+<article class="lesson" id="lesson-170"
+  data-global-index="170"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="787"
+  data-pattern="Bellman-Ford (K-Limited Shortest Path)"
+  data-estimated-min="60"
+  data-prerequisites="Graph basics; Dijkstra/BFS shortest path; Array; ArrayList"
+  data-skills="Bellman-Ford; Layered edge relaxation; Hop-constrained shortest path">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Bellman-Ford (K-Limited Shortest Path)</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">170. Cheapest Flights Within K Stops</h2>
+  <p class="lesson-summary">Cho n thành phố và danh sách chuyến bay có giá vé, tìm tổng giá vé rẻ nhất để đi từ src tới dst với tối đa k điểm dừng (tức ≤ k+1 chặng bay); không có đường hợp lệ thì trả về −1.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Cheapest Flights Within K Stops</td></tr>
+    <tr><td>LeetCode</td><td>#787</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Bellman-Ford / hop-limited shortest path (DP theo số chặng)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/cheapest-flights-within-k-stops/">leetcode.com/problems/cheapest-flights-within-k-stops</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Graph basics; Dijkstra/BFS shortest path; Array; ArrayList</td></tr>
+    <tr><td>Skills learned</td><td>Bellman-Ford; Layered edge relaxation; Hop-constrained shortest path</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Đồ thị có hướng có trọng số n thành phố (0..n−1), mỗi cạnh là một chuyến bay <code>[from, to, price]</code>. Tìm tổng giá vé nhỏ nhất đi từ <code>src</code> tới <code>dst</code> sao cho đường đi dùng <strong>tối đa k điểm dừng</strong> (mỗi trung gian là một stop; tổng số chặng bay tối đa = k+1). Không có đường thỏa mãn thì trả về <code>−1</code>.</p>
+    <p><strong>Input:</strong> <code>int n</code>, <code>int[][] flights</code> (mỗi dòng [from, to, price]), <code>int src, dst, k</code>.
+      <strong>Output:</strong> <code>int</code> — giá rẻ nhất hoặc −1.</p>
+    <p><strong>Constraints:</strong> 1 ≤ n ≤ 100; 0 ≤ flights.length ≤ n(n−1)/2; 1 ≤ price ≤ 10<sup>4</sup>; 0 ≤ k ≤ n−1; src ≠ dst; giá vé luôn dương.</p>
+    <textarea class="code-editor" spellcheck="false" rows="9">// Viết lời giải của bạn tại đây
+class Solution {
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>n=4, flights=[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src=0, dst=3, k=1</td><td>700</td></tr>
+      <tr><td>example 2</td><td>n=3, flights=[[0,1,100],[1,2,100],[0,2,500]], src=0, dst=2, k=1</td><td>200</td></tr>
+      <tr><td>example 3 (k=0)</td><td>n=3, flights=[[0,1,100],[1,2,100],[0,2,500]], src=0, dst=2, k=0</td><td>500</td></tr>
+      <tr><td>no path</td><td>n=3, flights=[[0,1,100]], src=0, dst=2, k=5</td><td>−1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài bằng lời mình:</strong> Bạn có bản đồ bay giữa n thành phố — mỗi chuyến bay đi từ một thành phố tới thành phố khác với một giá vé nhất định, chỉ bay được theo chiều đã cho. Bạn muốn đi từ <code>src</code> sang <code>dst</code>, nhưng trên đường đi <strong>không được dừng lại quá k lần</strong> ở các thành phố trung gian (tức là bay nhiều nhất k+1 chặng). Trả về tổng giá vé của đường đi rẻ nhất thỏa mãn giới hạn đó; nếu không tồn tại đường nào tới được dst trong hạn mức stop thì trả về <code>−1</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> số thành phố <code>n</code>; mảng <code>flights</code> mỗi phần tử <code>[from, to, price]</code>; hai đỉnh <code>src</code>, <code>dst</code>; số stop tối đa <code>k</code>.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng giá vé nhỏ nhất, hoặc −1 nếu không có đường hợp lệ.</li>
+    <li><strong>Constraints:</strong> n ≤ 100 nên số đỉnh rất nhỏ; số cạnh ≤ n(n−1)/2 ≤ 4950; giá vé 1..10<sup>4</sup> (luôn dương — không có vé âm, không có chu trình âm); k ≤ n−1.</li>
+    <li><strong>Edge cases:</strong> k = 0 (chỉ được bay thẳng, không dừng ở đâu cả); không có đường nào nối src với dst trong hạn mức → −1; đồ thị có chu trình (vd 0→1→2→0) — chu trình chỉ làm đắt hơn vì mọi giá đều dương; đường rẻ nhất có thể cần ĐÚNG k stops (không phải càng ít stop càng rẻ); n = 2 với đúng một chuyến bay.</li>
+    <li><strong>Điều khiến bài khó:</strong> đây không phải shortest path cổ điển. Dijkstra/BFS thuần tìm đường rẻ nhất mà <em>không nhớ số chặng đã bay</em> — đường rẻ nhất toàn cục có thể dùng nhiều stop hơn k, trong khi đường rẻ nhất <em>trong hạn mức k</em> lại là đường khác. Ngược lại, cách nghĩ "liệt kê mọi đường" thì số đường đi là hàm mũ với n=100, k=99. Bài nằm ở khoảng giữa: ràng buộc <em>số chặng</em> phải được mang theo trong trạng thái.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (example 2):</strong> n=3, flights = [0→1: 100, 1→2: 100, 0→2: 500], src=0, dst=2.</p>
+  <pre class="pseudo"><code>k = 1: 0→1→2 = 100+100 = 200  (1 stop, hợp lệ)  ← rẻ nhất
+       0→2   = 500           (0 stop, hợp lệ)
+k = 0: chỉ được bay thẳng → 500</code></pre>
+  <p>Cùng một đồ thị, đổi k là đổi đáp án — minh họa rõ ràng rằng <strong>hạn mức stop là một phần của hàm mục tiêu</strong>, không phải chi tiết phụ.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"k điểm dừng" tương ứng với bao nhiêu cạnh (chặng bay)?</strong> Một đường đi có 1 trung gian thì bay mấy chặng? Bạn sẽ dùng con số nào làm hạn mức trong code — k hay k+1?</li>
+    <li><strong>Nếu đã biết giá rẻ nhất để tới mọi thành phố bằng đúng t−1 chặng, bạn tính giá rẻ nhất bằng t chặng từ thông tin đó như thế nào?</strong> Cạnh cuối cùng của đường đi tới v là gì, và nó nối v với thành phố nào?</li>
+    <li><strong>Brute force liệt kê mọi đường — nhưng nhiều đường khác nhau lại cùng "ghé thăm" một thành phố u.</strong> Khi hai đường cùng tới u, đường nào đáng để tiếp tục? (Gợi ý: so sánh cả giá VÀ số chặng đã dùng.)</li>
+    <li><strong>Tại sao không thể dùng Dijkstra cổ điển "visited một lần" cho bài này?</strong> Lần đầu tới dst có thể dùng bao nhiêu stop, và lần đó có chắc là đường rẻ nhất trong hạn mức chưa?</li>
+    <li><strong>Trong bài, giá vé có âm không — điều đó ảnh hưởng tới việc có cần quay lại thành phố đã đi qua trên cùng một đường không?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "chi phí nhỏ nhất" trên đồ thị có trọng số <strong>CÓ giới hạn số bước/chặng/stop</strong> (k stops, at most k edges, exactly k moves…), trọng số luôn dương → đây là <em>shortest path có tham số hop</em>. Không còn là Dijkstra thuần; nghi ngờ Bellman-Ford chạy đúng k+1 vòng, hoặc BFS theo lớp (nếu trọng số bằng 1), hoặc DP theo số cạnh. Nếu bỏ hoàn toàn ràng buộc k thì mới quay về Dijkstra cổ điển.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy đổi đơn vị trước: "tối đa k điểm dừng" nghĩa là "tối đa k+1 chặng bay (cạnh)". Bài không hỏi giá theo đường đi tùy ý mà theo hạn mức SỐ CẠNH — vậy bạn nên duyệt theo chiều nào: từng đường đi, hay từng "số chặng đã dùng"?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Brute force vứt mất mọi thông tin giữa các đường đi. Giả sử bạn lưu lại điều tốt nhất đã biết: <code>dist[v]</code> = giá rẻ nhất để tới v <em>bằng số chặng nào đó trong hạn mức</em>. Khi relax một cạnh u→v với giá p, giá ứng viên mới là gì, và ứng viên đó dùng mấy chặng so với giá trị đang có trong dist[v]?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chia bài thành k+1 "vòng": vòng t chỉ cần kết quả của vòng t−1 — <code>dist_t[v] = min(dist_{t−1}[v], min với mọi cạnh u→v của dist_{t−1}[u] + price)</code>. Đây chính là Bellman-Ford dừng sau đúng k+1 vòng, và mỗi vòng PHẢI đọc từ bản sao (prev) của vòng trước, không đọc mảng vừa cập nhật.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> trung thành tuyệt đối với định nghĩa — "giá rẻ nhất trong mọi đường đi thỏa ≤ k+1 chặng". Vậy thì liệt kê MỌI đường đi từ src (không lặp thành phố trên cùng một đường, vì giá luôn dương nên chu trình chỉ làm đắt thêm), đếm chặng, cắt cành khi vượt hạn mức hoặc khi đã không còn hy vọng vượt đáp án tốt nhất.</p>
+  <p><strong>Các bước:</strong> (1) xây adjacency list từ mảng flights; (2) DFS từ src với <code>edgesLeft = k+1</code>, <code>cost = 0</code>, mảng <code>onPath</code> đánh dấu thành phố đang nằm trên đường hiện tại; (3) tới dst thì cập nhật <code>best</code>; (4) hết chặng thì dừng nhánh; (5) với mỗi cạnh u→v: bỏ qua nếu v đã trên đường (chặn chu trình), bỏ qua nếu <code>cost + price ≥ best</code> (cắt cành — giá tăng nên không thể tốt hơn); (6) backtracking.</p>
+  <pre class="pseudo"><code>BRUTE(n, flights, src, dst, k):
+  graph = adjacency list từ flights
+  best = ∞
+  onPath[src] = true
+  dfs(src, edgesLeft = k+1, cost = 0)
+  return best == ∞ ? −1 : best
+
+dfs(u, edgesLeft, cost):
+  if u == dst: best = min(best, cost); return
+  if edgesLeft == 0: return
+  for each cạnh (u → v, price) trong graph[u]:
+    if v đang ở trên onPath: continue      // chu trình → chỉ làm đắt thêm
+    if cost + price &gt;= best: continue       // cắt cành
+    onPath[v] = true
+    dfs(v, edgesLeft − 1, cost + price)
+    onPath[v] = false                      // backtracking</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    private int best;
+
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        // graph[u] = danh sách các chuyến bay xuất phát từ u: mỗi phần tử [v, price]
+        java.util.List&lt;int[]&gt;[] graph = new java.util.ArrayList[n];
+        for (int i = 0; i &lt; n; i++) graph[i] = new java.util.ArrayList&lt;&gt;();
+        for (int[] f : flights) graph[f[0]].add(new int[]{f[1], f[2]});
+
+        best = Integer.MAX_VALUE;
+        boolean[] onPath = new boolean[n]; // thành phố đang nằm trên đường đi hiện tại
+        onPath[src] = true;
+        // k điểm dừng = tối đa k+1 chặng bay
+        dfs(graph, src, dst, k + 1, 0, onPath);
+        return best == Integer.MAX_VALUE ? -1 : best;
+    }
+
+    // edgesLeft = số chặng còn được phép dùng; cost = tổng giá đã tích lũy
+    private void dfs(java.util.List&lt;int[]&gt;[] graph, int u, int dst,
+                     int edgesLeft, int cost, boolean[] onPath) {
+        if (u == dst) { // đã tới đích — ghi nhận rồi dừng nhánh này
+            best = Math.min(best, cost);
+            return;
+        }
+        if (edgesLeft == 0) return; // hết hạn mức chặng, không bay thêm được nữa
+        for (int[] e : graph[u]) {
+            int v = e[0], price = e[1];
+            if (onPath[v]) continue; // giá vé &gt; 0: quay vòng chỉ làm đắt thêm
+            if (cost + price &gt;= best) continue; // cắt cành: không thể tốt hơn best
+            onPath[v] = true;
+            dfs(graph, v, dst, edgesLeft - 1, cost + price, onPath);
+            onPath[v] = false; // backtracking — mở đường cho nhánh khác
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> example 1 (n=4, flights=[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src=0, dst=3, k=1 → edgesLeft=2):</p>
+  <ol>
+    <li>dfs(0, left=2, cost=0): onPath={0}. Cạnh duy nhất 0→1 (100): v=1 chưa trên đường, 0+100 &lt; ∞ → dfs(1, left=1, cost=100), onPath={0,1}.</li>
+    <li>dfs(1, left=1, cost=100): cạnh 1→2 (100): dfs(2, left=0, cost=200) → left=0 mà 2 ≠ dst → dừng nhánh. Cạnh 1→3 (600): dfs(3, left=0, cost=700) → u==dst → best = 700. Quay về.</li>
+    <li>Quay về dfs(0): hết cạnh → best = 700. Không nhánh nào vượt được → trả 700 ✓.</li>
+  </ol>
+  <p>Lưu ý: nhánh 0→1→2 bị cắt sớm ở left=0 dù 2 có cạnh 2→3 (200) — vì đi tiếp sẽ là chặng thứ 3 (2 stops) vượt k=1. Đúng hạn mức.</p>
+  <p><strong>Time Complexity:</strong> O(n<sup>k+1</sup>) — cụ thể: lời gọi dfs có <code>edgesLeft = 0</code> hoặc đã tới dst đều trả về ngay, nên chỉ lời gọi ứng với đường đi đơn giản có ≤ k chặng mới quét cạnh: số lời gọi quét ≤ 1 + n + n² + … + n<sup>k</sup> = O(n<sup>k</sup>), mỗi lần quét O(deg) ≤ O(n) cạnh → tổng O(n<sup>k+1</sup>) trước khi cắt cành — hàm mũ (với n = 100, k = 99 đây là tổng số hoán vị con của 99 thành phố, không tưởng). <strong>Space:</strong> O(n) cho <code>onPath</code> + O(k+1) ≤ O(n) cho stack đệ quy (độ sâu tối đa = số chặng) + O(n + E) cho adjacency list.</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, đúng ngay, dễ hiểu; cắt cành + cấm chu trình giúp chạy được trên đồ thị nhỏ. <strong>Nhược điểm:</strong> với n=100, k=99 là không tưởng — số đường đi đơn giản tăng theo cấp mũ; tệ hơn, brute không "học" được gì: hai đường khác nhau cùng tới thành phố u với cùng số chặng và cùng giá bị duyệt y hệt nhau từ đầu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải recursion depth (đã bị chặn bởi edgesLeft ≤ k+1), mà là <em>phân kỳ của không gian đường đi</em> — mỗi thành phố có thể được đạt tới bằng vô số đường khác nhau, và brute duyệt lại từ đầu mỗi lần. Đồng thời brute chỉ nắm thông tin về MỘT đường tại một thời điểm (mảng <code>onPath</code> + <code>cost</code> hiện tại), không hề ghi lại "điều tốt nhất đã biết tới từng thành phố". Hàng tỷ đường đi chia sẻ các tiền tố giống nhau bị tính lặp lại vô ích.</p>
+  <p><strong>Phép tính lặp lại:</strong> relax cạnh u→v với giá p lặp lại cho mọi đường đi nào đi qua cạnh đó — nhưng kết quả ta cần cho v chỉ là con số <em>nhỏ nhất</em>, và chỉ trong nhóm "dùng tối đa t chặng". Câu hỏi then chốt: cùng tới u, hai đường nào đáng để tiếp tục mở rộng?</p>
+  <p><strong>Chuỗi suy luận từng bước (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Đổi hạn mức:</strong> k điểm dừng ↔ k+1 chặng bay. Mọi suy luận sau làm việc với số CHẶN — đơn vị tự nhiên của đồ thị.</li>
+    <li><strong>Loại bỏ bằng domination:</strong> giá vé luôn dương. Giả sử đường A tới u với giá c<sub>A</sub> ≤ c<sub>B</sub> của đường B, và A dùng ≤ số chặng của B. Bất kỳ mở rộng nào của B (cùng số chặng tiếp theo) đều đắt hơn mở rộng tương ứng của A và vẫn trong hạn mức (A còn nhiều chặng dư hơn). Vậy B không bao giờ sinh ra đường thắng được A → bỏ B. Đây là lý do <em>chỉ cần giữ điều tốt nhất theo (số chặng, giá)</em>, không cần giữ từng đường.</li>
+    <li><strong>Từ domination đến trạng thái:</strong> đại diện tự nhiên cho "điều tốt nhất đã biết tới v" là <code>dist[t][v]</code> = giá rẻ nhất để tới v <em>bằng tối đa t chặng</em> (min hấp thụ cả đường dùng ít chặng hơn). Đây là DP theo số chặng — đúng cấu trúc "optimal substructure": đường rẻ nhất tới v bằng tối đa t chặng phải kết thúc bằng một cạnh (u→v), và tiền tố của nó là đường rẻ nhất tới u bằng tối đa t−1 chặng (riêng src có sẵn đường 0 chặng); lấy min qua mọi cạnh vào v là đủ.</li>
+    <li><strong>Công thức truy hồi:</strong> <code>dist_t[v] = min( dist_{t−1}[v] , min_{cạnh (u→v,p)} ( dist_{t−1}[u] + p ) )</code>. Phần tử đầu = "ít chặng hơn thì dùng lại" (đường tối ưu ≤ t−1 chặng cũng là ứng viên ≤ t chặng); phần tử sau = "thêm đúng một chặng".</li>
+    <li><strong>Rút gọn bộ nhớ:</strong> vòng t chỉ phụ thuộc vòng t−1 → không cần bảng 2D, chỉ cần mảng 1D + <strong>bản sao (prev)</strong> của vòng trước. <em>Điểm kỹ thuật then chốt:</em> nếu trong vòng t ta đọc giá trị <code>dist[u]</code> vừa được cập nhật CÙNG vòng, một chuỗi relax liên tiếp (u→w rồi w→x) sẽ vô tình dùng t+1 chặng — vượt hạn mức và có thể trả giá "quá rẻ" sai. Đọc từ <code>prev</code> đảm bảo mọi giá trị trong vòng t đều là của ≤ t−1 chặng.</li>
+    <li><strong>Thuật toán thu được:</strong> Bellman-Ford chạy đúng k+1 vòng (mỗi vòng quét toàn bộ E cạnh, O(E)). Không cần heap, không cần thứ tự topological — đơn giản từng bước một. Đây chính là điểm tới của chuỗi suy luận: brute ghi nhận từng đường → ghi lại điều tốt nhất theo số chặng → truy hồi từng vòng → Bellman-Ford giới hạn vòng.</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau khi hoàn thành vòng t, <code>dist[v]</code> = giá nhỏ nhất để tới v bằng tối đa t chặng; mọi giá trị từng ghi vào dist đều là giá của ÍT NHẤT MỘT đường đi thật với số chặng ≤ t (không bao giờ "bịa" giá). Invariant này là trung tâm của mục Proof.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Bellman-Ford giới hạn số vòng — chạy đúng k+1 vòng relax, mỗi vòng "thêm tối đa 1 chặng" vào đường đi tốt nhất đã biết; mỗi vòng đọc từ bản sao <code>prev</code> của vòng trước để không vô tình dùng thừa chặng.</p>
+  <p><strong>Key Observation:</strong> bài cần giá nhỏ nhất theo tham số <em>số chặng</em>, không phải theo tham số <em>giá</em> (như Dijkstra). Vì giá dương và tối ưu có cấu trúc con theo số chặng, kết quả vòng t−1 đủ để tính vòng t — nên O(k+1) vòng × O(E) là đủ, không cần liệt kê đường đi.</p>
+  <pre class="pseudo"><code>OPTIMIZED(n, flights, src, dst, k):
+  INF = MAX_VALUE / 2
+  dist[0..n−1] = INF;  dist[src] = 0        // 0 chặng: chỉ src, giá 0
+  for round = 1 .. k+1:                     // mỗi vòng: thêm tối đa 1 chặng
+    prev = copy(dist)                       // bản sao vòng trước — BẮT BUỘC
+    for each chuyến bay (from, to, price):
+      if prev[from] == INF: continue        // chưa tới from bằng ≤ round−1 chặng
+      // ứng viên: đường tối ưu tới from (≤ round−1 chặng) + 1 chặng nữa
+      dist[to] = min(dist[to], prev[from] + price)
+  return dist[dst] == INF ? −1 : dist[dst]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        // INF đủ lớn nhưng cộng price (≤ 10^4) không tràn int
+        final int INF = Integer.MAX_VALUE / 2;
+        int[] dist = new int[n];
+        java.util.Arrays.fill(dist, INF);
+        dist[src] = 0; // đường 0 chặng, giá 0
+
+        // k điểm dừng = tối đa k+1 chặng; vòng round tính giá rẻ nhất với ≤ round chặng
+        for (int round = 1; round &lt;= k + 1; round++) {
+            // BẮT BUỘC chép vòng trước: đọc dist vừa cập nhật trong cùng vòng
+            // sẽ vô tình dùng round+1 chặng → vượt hạn mức k stops, đáp án "quá rẻ"
+            int[] prev = dist.clone();
+            for (int[] f : flights) {
+                int from = f[0], to = f[1], price = f[2];
+                if (prev[from] == INF) continue; // chưa tới from trong round−1 chặng
+                // đường tới to qua from: giá prev[from] + price (dùng ≤ round chặng)
+                int candidate = prev[from] + price;
+                if (candidate &lt; dist[to]) {
+                    dist[to] = candidate;
+                }
+            }
+        }
+        return dist[dst] == INF ? -1 : dist[dst];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> example 1 — n=4, flights=[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src=0, dst=3, k=1 (chạy 2 vòng):</p>
+  <ol>
+    <li><strong>Khởi tạo:</strong> dist = [0, ∞, ∞, ∞].</li>
+    <li><strong>Vòng 1</strong> (prev = [0, ∞, ∞, ∞]): 0→1 cho 0+100=100 → dist[1]=100. Mọi cạnh xuất phát từ 1 hoặc 2 bị bỏ (prev = ∞). → dist = [0, 100, ∞, ∞].</li>
+    <li><strong>Vòng 2</strong> (prev = [0, 100, ∞, ∞]): 0→1 giữ 100; 1→2 cho 100+100=200 → dist[2]=200; 1→3 cho 100+600=700 → dist[3]=700; 2→0 và 2→3 bị bỏ (prev[2]=∞). → dist = [0, 100, 200, 700].</li>
+    <li>Hết k+1=2 vòng → trả dist[3] = <strong>700</strong> ✓. Chú ý: nếu chạy vòng 3 (k=2), 2→3 sẽ hạ dist[3] xuống 200+200=400 (đường 0→1→2→3, đúng 2 stops) — minh họa rằng thêm stop có thể rẻ hơn, đúng tinh thần ràng buộc.</li>
+  </ol>
+  <p><strong>Edge cases:</strong> k=0 → chỉ 1 vòng, mỗi to chỉ nhận min giá từ direct flight (đúng "chỉ bay thẳng"); không có đường tới dst → dist[dst] vẫn INF → trả −1; src là "đỉnh nguồn" nên dist[src] = 0 không bao giờ bị thay đổi (mọi candidate = prev[from] + price đều &gt; 0 nên không thể nhỏ hơn 0); đồ thị có chu trình (0→1→2→0) — vô hại vì mỗi vòng chỉ tiến thêm 1 chặng và ta không bao giờ đọc giá trị "quá mới"; n=100, k=99, E=4950 → 100 vòng × 4950 ≈ 5·10<sup>5</sup> phép — chạy trong milliseconds.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa example 1: đồ thị 4 thành phố, các cạnh gắn giá vé; đường xanh là đáp án với k=1 (0→1→3 = 700). Đường 0→1→2→3 (giá 400) bị loại vì cần 2 stops.</p>
+  <svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị 4 thành phố với đường tối ưu 0-1-3 giá 700">
+    <defs>
+      <marker id="arrG" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 z" fill="#5eead4"/>
+      </marker>
+      <marker id="arrN" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L8,4.5 L0,9 z" fill="#8b9bb4"/>
+      </marker>
+    </defs>
+    <!-- edges -->
+    <g stroke-width="2.5" fill="none">
+      <line x1="96" y1="152" x2="224" y2="88" stroke="#5eead4" marker-end="url(#arrG)"/>
+      <line x1="250" y1="96" x2="250" y2="244" stroke="#8b9bb4" marker-end="url(#arrN)"/>
+      <path d="M228,268 Q150,260 98,192" stroke="#8b9bb4" marker-end="url(#arrN)"/>
+      <line x1="274" y1="82" x2="444" y2="150" stroke="#5eead4" marker-end="url(#arrG)"/>
+      <line x1="274" y1="258" x2="444" y2="190" stroke="#8b9bb4" marker-end="url(#arrN)"/>
+    </g>
+    <!-- edge labels -->
+    <g font-family="monospace" font-size="14" text-anchor="middle">
+      <text x="150" y="108" fill="#5eead4">100</text>
+      <text x="278" y="176" fill="#8b9bb4">100</text>
+      <text x="148" y="248" fill="#8b9bb4">100</text>
+      <text x="352" y="100" fill="#5eead4">600</text>
+      <text x="352" y="252" fill="#8b9bb4">200</text>
+    </g>
+    <!-- nodes -->
+    <g font-family="monospace" font-size="20" text-anchor="middle">
+      <circle cx="70" cy="170" r="26" fill="#1f6f43" stroke="#9be7c4" stroke-width="2.5"/>
+      <text x="70" y="177" fill="#ffffff">0</text>
+      <circle cx="250" cy="70" r="26" fill="#1f6f43" stroke="#9be7c4" stroke-width="2.5"/>
+      <text x="250" y="77" fill="#ffffff">1</text>
+      <circle cx="250" cy="270" r="26" fill="#22303f" stroke="#5c7a99" stroke-width="1.5"/>
+      <text x="250" y="277" fill="#e6edf3">2</text>
+      <circle cx="470" cy="170" r="26" fill="#2b6cb0" stroke="#7dd3fc" stroke-width="3"/>
+      <text x="470" y="177" fill="#ffffff">3</text>
+    </g>
+    <g font-family="sans-serif" font-size="13">
+      <text x="70" y="130" fill="#9be7c4" text-anchor="middle">SRC</text>
+      <text x="470" y="130" fill="#7dd3fc" text-anchor="middle">DST</text>
+      <text x="250" y="320" fill="#8b9bb4" text-anchor="middle">chu trình 0→1→2→0 vô hại (giá &gt; 0)</text>
+      <text x="545" y="70" fill="#5eead4">k=1: 0→1→3</text>
+      <text x="545" y="92" fill="#5eead4">= 100+600 = 700</text>
+      <text x="545" y="130" fill="#8b9bb4">k=2: 0→1→2→3</text>
+      <text x="545" y="152" fill="#8b9bb4">= 400 (2 stops)</text>
+      <text x="545" y="180" fill="#c9a227">hạn mức k quyết định</text>
+      <text x="545" y="200" fill="#c9a227">đường nào được phép!</text>
+    </g>
+  </svg>
+  <p><strong>Bảng các vòng Bellman-Ford</strong> (mỗi vòng = thêm tối đa 1 chặng; ∞ nghĩa là chưa tới):</p>
+  <table class="dryrun-table">
+    <tr><th>Vòng (≤ chặng)</th><th>dist[0]</th><th>dist[1]</th><th>dist[2]</th><th>dist[3]</th><th>Ghi chú</th></tr>
+    <tr><td>0 (chưa bay)</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>chỉ src, giá 0</td></tr>
+    <tr><td>1</td><td>0</td><td>100</td><td>∞</td><td>∞</td><td>chỉ 0→1 được kích hoạt</td></tr>
+    <tr><td>2 (= k+1, dừng)</td><td>0</td><td>100</td><td>200</td><td><strong>700</strong></td><td>1→2 và 1→3 relax từ prev</td></tr>
+    <tr><td>3 (nếu k=2)</td><td>0</td><td>100</td><td>200</td><td><strong>400</strong></td><td>2→3 hạ từ 700 xuống 400</td></tr>
+  </table>
+  <p>Ý nghĩa trực quan: mỗi vòng "tràn" giá ra thêm một lớp kề — giống sóng lan từ src, nhưng mỗi lớp chỉ được dùng thông tin của lớp trước. Đúng k+1 lớp thì mọi đường ≤ k+1 chặng đã được xét, và không đường nào nhiều chặng hơn lọt vào.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Brute — Time:</strong> O(n<sup>k+1</sup>) — mỗi lời gọi dfs quét O(deg) ≤ O(n) cạnh; chỉ lời gọi ứng với đường đi đơn giản có ≤ k chặng mới quét (edgesLeft = 0 hoặc đã tới dst thì trả về ngay) → số lời gọi quét ≤ 1 + n + … + n<sup>k</sup> = O(n<sup>k</sup>), nhân với O(n) mỗi lần quét → O(n<sup>k+1</sup>) trước khi cắt cành. Lý do: brute không nhớ gì giữa các nhánh nên phân kỳ toàn bộ.</li>
+    <li><strong>Brute — Space:</strong> O(n + E) cho adjacency list + O(n) cho <code>onPath</code> + O(k+1) stack đệ quy ≤ O(n).</li>
+    <li><strong>Optimized — Time:</strong> O((k+1) · E) — mỗi vòng quét đúng E cạnh, mỗi cạnh xử lý O(1) (so sánh + gán, không heap); tổng k+1 vòng. Với constraints: (k+1) ≤ n ≤ 100, E ≤ 4950 → ≤ ~5·10<sup>5</sup> thao tác. Có thể early-stop nếu một vòng không đổi gì (đã hội tụ) nhưng worst case vẫn O((k+1)E).</li>
+    <li><strong>Optimized — Space:</strong> O(n) auxiliary cho <code>dist</code> + O(n) cho <code>prev</code> = O(n); không tính input flights (O(E)).</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O((k+1)E) — Bellman-Ford quét hết mọi vòng bất kể dữ liệu (early-stop chỉ là optional); không phụ thuộc cấu trúc đồ thị.</li>
+    <li><strong>Tại sao không thể tốt hơn tham số (k+1)·E kiểu này:</strong> phải đọc toàn bộ danh sách cạnh ít nhất mỗi vòng để chắc chắn không bỏ lỡ ứng viên —Ω(E) mỗi lớp hạn mức; phần k+1 đến từ chính ràng buộc đề bài.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS mọi đường)</th><th>Optimized (Bellman-Ford k+1 vòng)</th></tr>
+    <tr><td>Time</td><td>O(n<sup>k+1</sup>) — hàm mũ</td><td>O((k+1)·E) — đa thức</td></tr>
+    <tr><td>Space</td><td>O(n+E) graph + O(n) stack</td><td>O(n) cho dist + prev</td></tr>
+    <tr><td>Nhớ gì giữa các đường</td><td>không — chỉ đường hiện tại</td><td>giá tốt nhất mỗi thành phố theo số chặng</td></tr>
+    <tr><td>Với n=100, k=99, E=4950</td><td>không khả thi</td><td>~5·10<sup>5</sup> phép, chạy &lt; 1ms</td></tr>
+    <tr><td>Khái niệm</td><td>thử mọi đường</td><td>DP / relax theo lớp số chặng</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Induction trên số vòng (số chặng tối đa) — dựa trên optimal substructure của shortest path theo hop: đường rẻ nhất tới v bằng ≤ t chặng phải có cạnh cuối cùng (u→v), và tiền tố của nó là đường rẻ nhất tới u bằng ≤ t−1 chặng — nếu tiền tố không tối ưu, thay bằng tiền tố rẻ hơn sẽ cho đường tới v rẻ hơn, mâu thuẫn với giả định đường xét là rẻ nhất.</p>
+  <p><strong>Chứng minh:</strong> Gọi <code>dist_t[v]</code> là giá trị dist[v] sau vòng t (với dist_0[src]=0, dist_0[v]=∞ v≠src).</p>
+  <ul>
+    <li><strong>Cơ sở (t=0):</strong> trước vòng lặp, dist[src]=0 (đường 0 chặng — đúng), mọi v≠src = ∞ (chưa có đường 0 chặng nào — đúng). Invariant giữ.</li>
+    <li><strong>Giả thiết:</strong> sau vòng t−1, dist_{t−1}[v] = giá nhỏ nhất để tới v bằng tối đa t−1 chặng (∞ nếu không tồn tại), và mọi giá trị ghi vào đều là giá của một đường đi thật.</li>
+    <li><strong>Bảo toàn (vòng t):</strong> candidate = dist_{t−1}[u] + p(u→v) chính là giá của đường tới v bằng ≤ (t−1)+1 = t chặng (tiền tố tối ưu tới u + 1 cạnh cuối). Min với dist_{t−1}[v] (đường ≤ t−1 chặng cũng là ứng viên ≤ t chặng) nên mọi giá trị ghi vào vòng t là giá đường thật với ≤ t chặng. <em>Đủ:</em> xét đường P rẻ nhất tới v bằng ≤ t chặng; nếu P dùng ≤ t−1 chặng thì P cũng là đường rẻ nhất trong mọi đường ≤ t−1 chặng tới v (nếu có đường ≤ t−1 chặng rẻ hơn thì nó cũng là ứng viên ≤ t chặng, mâu thuẫn) — suy ra dist_{t−1}[v] = giá(P), và dist_t[v] ≤ dist_{t−1}[v] = giá(P) qua nhánh min đầu. Nếu P dùng đúng t chặng, viết P = P′ + (u→v) với P′ ≤ t−1 chặng tới u; vì dist_{t−1}[u] là nhỏ nhất mọi đường ≤ t−1 chặng nên giá(P′) ≥ dist_{t−1}[u], suy ra giá(P) ≥ dist_{t−1}[u] + p ≥ giá trị mà vòng t ghi cho v (qua nhánh min thứ hai, vì vòng t xét cạnh (u→v)). Kết hợp với phần "mọi giá trị ghi vào là giá đường thật với ≤ t chặng" ở trên: dist_t[v] = giá(P). Invariant giữ cho t.</li>
+    <li><strong>Vì sao đọc prev là bắt buộc (tính đúng đắn của cách code):</strong> nếu vòng t đọc dist đã cập nhật trong cùng vòng, một chuỗi relax liên tiếp có thể dùng t+1 chặng → giá trị ghi vào không còn là "≤ t chặng" → invariant hỏng → có thể trả đường rẻ hơn thực tế cho phép (vượt k stops). Bản sao prev giữ nguyên nghĩa "mọi giá trị đọc được trong vòng t đều ≤ t−1 chặng".</li>
+    <li><strong>Kết luận:</strong> sau k+1 vòng, dist[dst] = giá nhỏ nhất tới dst bằng tối đa k+1 chặng = tối đa k điểm dừng — đúng yêu cầu. Nếu dist[dst] = ∞ thì không tồn tại đường ≤ k+1 chặng nào → trả −1 đúng.□</li>
+  </ul>
+  <p><em>Ghi chú về chu trình:</em> chứng minh trên không cần giả định "không lặp thành phố" — Bellman-Ford xử lý chu trình tự nhiên vì mỗi vòng chỉ tiến thêm 1 chặng và giá trị chỉ giảm về min đường thật. (Trong brute, cấm onPath là an toàn vì giá dương: bỏ chu trình cho đường rẻ hơn với ít chặng hơn — nhưng đó là tối ưu cho brute, không phải tiền đề của proof này.)</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Nhầm k stops với k chặng (off-by-one hạn mức):</strong> chạy đúng k vòng Bellman-Ford thay vì k+1, hoặc trong brute đặt <code>edgesLeft = k</code>. Với example 1 (k=1) ta cần 2 chặng 0→1→3 = 700 — nếu code chỉ cho 1 chặng (1 vòng Bellman-Ford / edgesLeft = 1) thì 3 không bao giờ được relax → trả −1 thay vì 700. Công thức nhớ: <em>1 trung gian = 1 stop = 2 chặng</em> → luôn k+1 vòng.</li>
+    <li><strong>Không tạo bản sao prev (relax in-place):</strong> trong vòng t, đọc <code>dist[from]</code> vừa bị cập nhật ở chính vòng t → một chuỗi relax liên tiếp (u→w rồi w→x trong cùng vòng) sẽ dùng t+1 chặng, vượt hạn mức. Triệu chứng kinh điển: với test "k=0 bắt buộc đi thẳng" mà code vẫn chọn đường 2 chặng rẻ hơn → đáp án quá rẻ, sai. Fix: <code>int[] prev = dist.clone()</code> mỗi vòng và chỉ đọc prev.</li>
+    <li><strong>Tràn int khi dùng Integer.MAX_VALUE làm ∞:</strong> <code>prev[from] + price</code> với prev[from]=MAX_VALUE sẽ tràn sang số âm, so sánh âm &lt; dist[to] luôn đúng → ghi giá âm vào dist, mọi thứ sụp đổ. Fix: dùng <code>Integer.MAX_VALUE / 2</code> (cộng price ≤ 10<sup>4</sup> vẫn không tràn) hoặc kiểm tra INF trước khi cộng.</li>
+    <li><strong>Quên trả −1 khi không có đường:</strong> để <code>dist[dst]</code> = ∞ rồi trả thẳng ra ngoài → kết quả là 2147483647 (hoặc giá trị INF tùy cách viết) thay vì −1. Luôn kết thúc bằng <code>dist[dst] == INF ? -1 : dist[dst]</code>.</li>
+    <li><strong>Dijkstra/BFS thuần với visited boolean:</strong> đánh dấu visited khi lần đầu tới thành phố rồi không bao giờ xét lại. Lần đầu đó có thể (a) dùng quá k stops (đường rẻ nhưng dài), hoặc (b) chưa phải rẻ nhất <em>trong hạn mức</em> (đường đắt hơn nhưng ngắn hơn có thể thắng khi k nhỏ). Ràng buộc số chặng phá vỡ kết luận "lần đầu đã tối ưu" của BFS/Dijkstra cổ điển.</li>
+    <li><strong>Trong brute: không đánh dấu onPath → đệ quy vô hạn</strong> khi đồ thị có chu trình (example 1 có 0→1→2→0). Ngược lại, đánh dấu visited <em>toàn cục</em> (không backtracking) lại SAI theo hướng khác: loại bỏ các đường đi hợp lệ khác phải đi qua cùng thành phố. Đúng: onPath gắn với đường hiện tại, bật khi vào và tắt khi backtracking.</li>
+    <li><strong>Quên đặt dist[src] = 0:</strong> nếu src vẫn là ∞ thì mọi relax xuất phát từ src bị <code>if (prev[from] == INF) continue</code> bỏ qua → không relax gì cả → luôn trả −1 dù đồ thị liên thông. Dòng khởi tạo này là "cơ sở" của cả invariant.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (example 1)</td><td>n=4, [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], 0→3, k=1</td><td>700</td><td>đường có chu trình, đúng 1 stop</td></tr>
+    <tr><td>Normal (example 2)</td><td>n=3, [[0,1,100],[1,2,100],[0,2,500]], 0→2, k=1</td><td>200</td><td>2 chặng rẻ hơn thẳng</td></tr>
+    <tr><td>Boundary k=0</td><td>như example 2, k=0</td><td>500</td><td>chỉ được bay thẳng</td></tr>
+    <tr><td>Boundary k=0 cấm 2 chặng</td><td>n=4, [[0,1,1],[1,3,1],[0,3,10]], 0→3, k=0</td><td>10</td><td>đường 2 chặng giá 2 bị cấm → phải chọn 10</td></tr>
+    <tr><td>k lớn hơn cần</td><td>example 1, k=2</td><td>400</td><td>0→1→2→3, đúng 2 stops</td></tr>
+    <tr><td>No path</td><td>n=3, [[0,1,100]], 0→2, k=5</td><td>−1</td><td>dst không liên thông</td></tr>
+    <tr><td>No flights</td><td>n=2, [], 0→1, k=3</td><td>−1</td><td>mảng cạnh rỗng</td></tr>
+    <tr><td>Cycle</td><td>n=4, [[0,1,1],[1,2,1],[2,0,1],[1,3,10]], 0→3, k=1</td><td>11</td><td>chu trình giá dương, không cần quay vòng</td></tr>
+    <tr><td>Single edge</td><td>n=2, [[0,1,42]], 0→1, k=0</td><td>42</td><td>đồ thị nhỏ nhất, 1 cạnh</td></tr>
+    <tr><td>Duplicates / equal prices</td><td>n=3, [[0,1,5],[1,2,5],[0,2,5]], 0→2, k=1</td><td>5</td><td>đi thẳng 5 thắng 5+5</td></tr>
+    <tr><td>Large chain</td><td>n=100, 99 cạnh giá 1 liên tiếp, 0→99, k=98</td><td>99</td><td>chuỗi dài nhất hợp lệ</td></tr>
+    <tr><td>Large chain boundary</td><td>cùng chuỗi, k=97</td><td>−1</td><td>thiếu đúng 1 chặng → −1</td></tr>
+    <tr><td>Large dense</td><td>n=100, 4950 cạnh (i→j, i&lt;j, giá 1000), 0→99, k=0</td><td>1000</td><td>đồ thị đầy đủ theo bound, direct tồn tại</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Ví dụ 1: 0→1→3 = 100+600 = 700 với đúng 1 stop (có chu trình 0→1→2→0)
+        check(s.findCheapestPrice(4,
+            new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},
+            0, 3, 1), 700, "example1");
+
+        // Ví dụ 2: 0→1→2 = 200 rẻ hơn đường thẳng 500
+        check(s.findCheapestPrice(3,
+            new int[][]{{0,1,100},{1,2,100},{0,2,500}}, 0, 2, 1), 200, "example2");
+
+        // Ví dụ 3: k=0 → chỉ được đi thẳng, mất đường 2 chặng giá 200
+        check(s.findCheapestPrice(3,
+            new int[][]{{0,1,100},{1,2,100},{0,2,500}}, 0, 2, 0), 500, "example3-k0");
+
+        // k=2 với ví dụ 1: 0→1→2→3 = 100+100+200 = 400 (2 stops, hợp lệ)
+        check(s.findCheapestPrice(4,
+            new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},
+            0, 3, 2), 400, "example1-k2");
+
+        // k=0 bắt buộc đi thẳng: 0→1→3 = 2 nhưng 1 stop &gt; 0 → phải chọn 10
+        check(s.findCheapestPrice(4,
+            new int[][]{{0,1,1},{1,3,1},{0,3,10}}, 0, 3, 0), 10, "k0-forces-direct");
+
+        // Không có đường tới dst
+        check(s.findCheapestPrice(3, new int[][]{{0,1,100}}, 0, 2, 5), -1, "disconnected");
+        check(s.findCheapestPrice(2, new int[0][0], 0, 1, 3), -1, "no-flights");
+
+        // Chu trình giá dương 0→1→2→0: đường rẻ nhất vẫn đơn giản
+        check(s.findCheapestPrice(4,
+            new int[][]{{0,1,1},{1,2,1},{2,0,1},{1,3,10}}, 0, 3, 1), 11, "cycle");
+
+        // Đồ thị 1 cạnh duy nhất
+        check(s.findCheapestPrice(2, new int[][]{{0,1,42}}, 0, 1, 0), 42, "single-edge");
+
+        // Giá bằng nhau: đi thẳng 5 thắng 5+5
+        check(s.findCheapestPrice(3,
+            new int[][]{{0,1,5},{1,2,5},{0,2,5}}, 0, 2, 1), 5, "equal-prices");
+
+        // Large: chuỗi 100 thành phố, mỗi chặng giá 1
+        int[][] chain = new int[99][3];
+        for (int i = 0; i &lt; 99; i++) {
+            chain[i][0] = i;
+            chain[i][1] = i + 1;
+            chain[i][2] = 1;
+        }
+        check(s.findCheapestPrice(100, chain, 0, 99, 98), 99, "chain-k98");
+        check(s.findCheapestPrice(100, chain, 0, 99, 97), -1, "chain-k97");
+
+        // Large dense: 4950 chuyến bay (đúng bound n(n-1)/2), mọi giá 1000
+        int[][] dense = new int[4950][3];
+        int idx = 0;
+        for (int i = 0; i &lt; 100; i++) {
+            for (int j = i + 1; j &lt; 100; j++) {
+                dense[idx][0] = i;
+                dense[idx][1] = j;
+                dense[idx][2] = 1000;
+                idx++;
+            }
+        }
+        check(s.findCheapestPrice(100, dense, 0, 99, 0), 1000, "dense-direct");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu giá vé có thể ÂM (nhưng không có chu trình âm) thì sao?</strong> — Hướng suy nghĩ: kết luận "chu trình chỉ làm đắt thêm" (dùng để cấm onPath trong brute) còn đúng không? Bellman-Ford k+1 vòng vẫn tính đúng giá tối ưu theo số chặng chứ — nhưng early-stop "vòng không đổi thì dừng" có còn an toàn? Còn Dijkstra thì sao (tham số giá không còn đơn điệu)?</li>
+    <li><strong>Nếu đề bài hỏi đường có ĐÚNG k stops (không ít hơn)?</strong> — Hint: <code>dist</code> hiện lưu "tối đa t chặng" (min hấp thụ cả đường ngắn hơn). Để ép đúng số chặng, bạn cần tách thông tin nào — lưu theo đúng số chặng thay vì tối đa? Công thức truy hồi thay đổi thế nào?</li>
+    <li><strong>Nếu mọi giá vé đều bằng 1 (unweighted)?</strong> — Hướng: BFS theo lớp từ src, mỗi tầng thêm 1 chặng, dừng sau k+1 tầng — complexity còn O((k+1)E) không, hay O(V+E)? Vì sao weight=1 cho phép dùng hàng đợi thường thay vì relax min?</li>
+    <li><strong>Nếu n lớn (10<sup>5</sup>) nhưng k nhỏ (≤ 10)?</strong> — Hint: Bellman-Ford vẫn là O((k+1)E); với k nhỏ hệ số nhỏ. Nhưng bạn có thể làm tốt hơn nữa theo chiều E không — duyệt theo lớp kề từng tầng, hay Dijkstra với trạng thái (thành phố, số stops đã dùng)? Khi nào một state "đè" được state khác?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "shortest path có tham số số bước/stop"?</div>
+    <div class="fc-back">Đề hỏi chi phí nhỏ nhất TRÊN đồ thị trọng số NHƯNG kèm giới hạn số bước (k stops, ≤ k edges…); trọng số thường dương. Không phải Dijkstra thuần (lần đầu tới đỉnh chưa chắc đúng hạn mức) → nghi ngờ Bellman-Ford k+1 vòng / BFS theo lớp / DP theo số chặng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức truy hồi cho vòng t trong Bellman-Ford giới hạn chặng?</div>
+    <div class="fc-back">dist_t[v] = min( dist_{t−1}[v] , min với mọi cạnh (u→v, price) của dist_{t−1}[u] + price ). Phần đầu giữ đường ngắn hơn, phần sau thêm đúng 1 chặng. t chạy 1..k+1, đọc toàn bộ từ bản sao prev.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao mỗi vòng BẮT BUỘC dist.clone() thành prev?</div>
+    <div class="fc-back">Nếu đọc dist vừa cập nhật trong cùng vòng, chuỗi relax liên tiếp sẽ dùng t+1 chặng → vượt hạn mức k stops, có thể trả giá "quá rẻ" sai. Bản sao prev đảm bảo mọi giá trị đọc trong vòng t đều là của ≤ t−1 chặng — invariant của proof.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity Bellman-Ford k+1 vòng so với brute DFS?</div>
+    <div class="fc-back">Optimized: Time O((k+1)·E) (mỗi vòng quét E cạnh, O(1)/cạnh), Space O(n) cho dist+prev. Brute: Time O(n<sup>k+1</sup>) hàm mũ (số lời gọi quét ≤ O(n<sup>k</sup>) đường đi × O(n) quét cạnh mỗi lời gọi), Space O(n+E) graph + O(n) stack. Với n≤100, k≤99, E≤4950 → optimized ~5·10<sup>5</sup> phép.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong brute DFS, tại sao cấm quay lại thành phố đã đi (onPath)?</div>
+    <div class="fc-back">Mọi giá vé đều dương → mọi chu trình chỉ làm đắt thêm và tốn chặng; mọi đường rẻ nhất đều đơn giản (không lặp thành phố). Không đánh dấu sẽ đệ quy vô hạn trên đồ thị có chu trình; backtracking bật/tắt onPath, không phải visited toàn cục.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">1. "Tối đa k điểm dừng" tương ứng với bao nhiêu chặng bay (cạnh) tối đa?</p>
+    <button type="button" class="quiz-option" data-opt="A">k chặng</button>
+    <button type="button" class="quiz-option" data-opt="B">k − 1 chặng</button>
+    <button type="button" class="quiz-option" data-opt="C">2k chặng</button>
+    <button type="button" class="quiz-option" data-opt="D">k + 1 chặng</button>
+    <div class="quiz-explain">Mỗi điểm dừng là một thành phố trung gian: đường src → A → dst có 1 stop nhưng 2 chặng. Nói chung t trung gian → t+1 chặng → tối đa k+1. Đây là lý do code chạy k+1 vòng / edgesLeft = k+1 — sai ở đây là lỗi off-by-one cổ điển của bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong optimized, vì sao mỗi vòng phải làm <code>prev = dist.clone()</code> thay vì cập nhật trực tiếp trên dist?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tiết kiệm thời gian chạy</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì Java không cho ghi vào mảng đang duyệt</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đọc giá trị vừa cập nhật trong cùng vòng sẽ vô tình dùng t+1 chặng, vượt hạn mức k stops và có thể trả giá quá rẻ</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì mảng flights cần được giữ nguyên thứ tự</button>
+    <div class="quiz-explain">Trong một vòng, nếu relax u→w rồi ngay sau đó đọc dist[w] (vừa ghi) để relax w→x, ta đã dùng 2 chặng trong 1 vòng — tức t+1 so với ý nghĩa vòng t. Prev đảm bảo mọi ứng viên vòng t đều là "đường ≤ t−1 chặng + 1 cạnh". A/B/D sai: clone tốn O(n) không đáng kể, ghi mảng hợp pháp, thứ tự flights không liên quan.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Ví dụ 1 (flights=[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], 0→3) với k=2 trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">700</button>
+    <button type="button" class="quiz-option" data-opt="B">400</button>
+    <button type="button" class="quiz-option" data-opt="C">500</button>
+    <button type="button" class="quiz-option" data-opt="D">−1</button>
+    <div class="quiz-explain">k=2 cho phép 3 chặng: 0→1→2→3 = 100+100+200 = 400, rẻ hơn 0→1→3 = 700 (chỉ 1 stop). 700 (A) là đáp án của k=1; không có đường nào tới 500; dst liên thông nên không phải −1. Đây là minh họa: thêm stop có thể giảm giá — hạn mức k là ràng buộc thật sự.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Time/Space complexity của optimized solution (E = số chuyến bay, n = số thành phố)?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n<sup>k+1</sup>) time, O(n+E) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O((k+1)·E) time, O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(E log V) time, O(E) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(E·V) time, O(V·E) space</button>
+    <div class="quiz-explain">k+1 vòng, mỗi vòng quét E cạnh với thao tác O(1) → O((k+1)·E); auxiliary chỉ dist + prev → O(n). A là brute DFS (hàm mũ, auxiliary còn O(n+E) cho adjacency list); C là Dijkstra cổ điển (không phù hợp vì cần cả tham số chặng); D là Bellman-Ford đầy đủ |V|−1 vòng — time O(EV) chỉ cùng thứ tự khi k+1 ≈ V (k nhỏ thì (k+1)E ≪ EV), mà space O(V·E) lại sai (BF đầy đủ cũng chỉ O(V)) — B đúng nhất vì đúng k+1 vòng × E cạnh và auxiliary O(n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

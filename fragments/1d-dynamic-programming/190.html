@@ -1,0 +1,483 @@
+<article class="lesson" id="lesson-190"
+  data-global-index="190"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="17"
+  data-difficulty="Hard"
+  data-leetcode="1406"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Array; Đệ quy &amp; Memoization; Tư duy hai người chơi tối ưu"
+  data-skills="Difference DP; Optimal Substructure; Bottom-up iteration; Space optimization O(1)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/stone-game-iii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">190. Stone Game III</h2>
+  <p class="lesson-summary">Hai người chơi lần lượt lấy 1, 2 hoặc 3 viên đá từ đầu dãy, cả hai đều chơi tối ưu — dùng Difference DP để tính chênh lệch điểm từ mỗi vị trí và phán định Alice thắng, Bob thắng hay Hòa.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Stone Game III</td></tr>
+    <tr><td>LeetCode</td><td>#1406</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming / Minimax với Difference Score</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/stone-game-iii/">leetcode.com/problems/stone-game-iii</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Đệ quy &amp; Memoization; Tư duy hai người chơi tối ưu</td></tr>
+    <tr><td>Skills learned</td><td>Difference DP; Optimal Substructure; Bottom-up iteration; Space optimization O(1)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> dãy <code>stoneValue</code> gồm n viên đá, điểm mỗi viên bằng giá trị của nó. Alice đi trước, mỗi lượt một người lấy 1, 2 hoặc 3 viên <em>từ đầu</em> dãy (giữ nguyên thứ tự). Điểm của người chơi = tổng giá trị các viên họ lấy. Cả hai đều chơi hoàn hảo. Trả về <code>"Alice"</code> nếu Alice thắng, <code>"Bob"</code> nếu Bob thắng, <code>"Tie"</code> nếu hòa.</p>
+    <p><strong>Input:</strong> <code>int[] stoneValue</code> (1 ≤ n ≤ 10⁵, −10⁴ ≤ stoneValue[i] ≤ 10⁴). <strong>Output:</strong> <code>String</code> — một trong ba chuỗi <code>"Alice"</code> | <code>"Bob"</code> | <code>"Tie"</code>.</p>
+    <p><strong>Constraints:</strong> n tới 10⁵ → O(n) hoặc O(n log n) là bắt buộc; đệ quy trần 3ⁿ chỉ qua được n ≤ ~15. Giá trị có thể âm — viên âm có thể "tặng" cho đối thủ nên greedy lấy nhiều nhất chưa chắc đúng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public String stoneGameIII(int[] stoneValue) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3,7]</td><td>"Bob"</td></tr>
+      <tr><td>normal</td><td>[1,2,3,-9]</td><td>"Alice"</td></tr>
+      <tr><td>normal (hòa)</td><td>[1,2,3,6]</td><td>"Tie"</td></tr>
+      <tr><td>single</td><td>[10]</td><td>"Alice"</td></tr>
+      <tr><td>boundary (âm)</td><td>[-5]</td><td>"Bob"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: mô phỏng trận chiến lấy đá giữa Alice (đi trước) và Bob trên một dãy n viên đá. Mỗi lượt, người đang chơi phải lấy <strong>liên tiếp 1, 2 hoặc 3 viên ở đầu dãy</strong> (không được nhảy cóc, không được lấy từ giữa hay cuối). Giá trị mỗi viên có thể âm, trung bình; điểm của một người là tổng giá trị những viên họ đã lấy. Cả hai đều <em>chơi hoàn hảo</em> — tức mỗi người luôn chọn nước đi tối ưu cho mình, biết đối thủ cũng sẽ tối ưu hóa. Cứ thế cho tới khi hết đá, so điểm: lớn hơn thì thắng, bằng thì hòa.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nguyên <code>stoneValue</code>, độ dài n ≥ 1, mỗi phần tử trong [−10⁴, 10⁴].</li>
+    <li><strong>Output:</strong> chuỗi <code>"Alice"</code>, <code>"Bob"</code> hoặc <code>"Tie"</code> — không cần trả về điểm số, chỉ cần ai thắng/hòa.</li>
+    <li><strong>Constraints:</strong> n ≤ 10⁵ → mọi lời giải phải O(n) (hoặc O(n log n)); O(3ⁿ) hay O(2ⁿ) chắc chắn TLE. Tổng điểm tuyệt đối tối đa ≈ 10⁵ × 10⁴ = 10⁹, vừa <code>int</code> (2³¹ − 1 ≈ 2.1 × 10⁹) nhưng phải cẩn thận với sentinel giá trị.</li>
+    <li><strong>Edge cases:</strong> n = 1 (Alice lấy luôn viên duy nhất); toàn giá trị âm (ai lấy cũng bị trừ điểm — "ít nhất" vẫn là chiến lược đúng); toàn 0 (luôn Tie); dãy kết thúc bằng 1–2 viên (không đủ 3 để lấy).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải mô phỏng — mà là <em>cả hai đều chơi tối ưu</em>. Bạn không thể chỉ tối đa hóa điểm của Alice theo kiểu greedy; mỗi nước đi của Alice thay đổi trạng thái Bob sẽ đối mặt, và Bob cũng sẽ tối đa hóa điểm mình (đồng thời tối thiểu hóa điểm Alice) tương ứng. Cái khó là mô hình hóa "điều tôi thắng được phụ thuộc vào điều đối thủ sẽ thắng được ở trạng thái kế tiếp".</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>stoneValue = [1,2,3,7]</code> — nếu Alice lấy 1 viên (1), Bob đối mặt [2,3,7] và sẽ lấy cả 3 viên (12) → Alice 1, Bob 12 → Alice thua. Thử mọi cách Alice đều không thắng được → đáp án <strong>"Bob"</strong>.<br>
+  <code>stoneValue = [1,2,3,-9]</code> — Alice lấy 3 viên đầu (1+2+3 = 6), để lại −9 cho Bob → Alice 6, Bob −9 → <strong>"Alice"</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Bài yêu cầu "cả hai chơi tối ưu" — nếu bạn chỉ tối đa hóa điểm của Alice mà không mô hình hóa Bob, điều gì sẽ sai? Cho ví dụ một nước greedy "lấy 3 viên nhiều điểm nhất" dẫn tới kết quả sai.</strong></li>
+    <li><strong>Trạng thái của trò chơi được xác định bởi điều gì duy nhất? (Gợi ý: vị trí bắt đầu trong dãy — phần còn lại của dãy. Bạn có cần biết lịch sử ai lấy gì trước đó không?)</strong></li>
+    <li><strong>Từ vị trí i, người đi trước có tối đa 3 lựa chọn. Nếu biết kết quả "tối ưu từ i+1, i+2, i+3" thì kết quả từ i tính ra bằng cách nào? Và tại sao khi sang lượt đối thủ, mình phải ĐẢO DẤU kết quả của họ?</strong></li>
+    <li><strong>Bạn sẽ lưu "điểm tuyệt đối của tôi" hay "chênh lệch (tôi − đối thủ)"? Biến nào có optimal substructure gọn hơn khi trạng thái chỉ là chỉ số i?</strong></li>
+    <li><strong>Đệ quy từ i gọi i+1, i+2, i+3 — bao nhiêu trạng thái khác nhau có thể xảy ra? Với n = 10⁵ thì số lời gọi đệ quy trần là bao nhiêu, và cái gì khiến nó phình to?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (a) thứ tự lựa chọn giới hạn (lấy 1–3 viên), (b) trạng thái được xác định bởi chỉ số vị trí trong dãy, (c) "hai bên tối ưu hóa đối lập" → đây là bài DP một chiều dạng <em>minimax / game DP</em>, gần anh em với "Predict the Winner" (LC 486) và cả họ Stone Game I–IV. Khi thấy "mỗi bước chọn 1..k phần tử đầu dãy và trạng thái chỉ còn phụ thuộc vào chỉ số" → nghĩ ngay: <code>dp[i]</code> = giá trị tối ưu khi chơi từ i trở đi, tính ngược từ cuối về đầu.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa trạng thái bằng CHỈ chỉ số i: "ai đó đang phải đi từ viên i". Bạn cần trả lời câu hỏi nào cho mỗi i — điểm tuyệt đối, hay chênh lệch giữa người đi trước và người đi sau tại đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giả sử <code>dp[i]</code> = (điểm người đi tại i) − (điểm đối thủ) khi cả hai chơi tối ưu từ i. Nếu tôi lấy k viên đầu với tổng <code>sum</code>, đối thủ sẽ đi tiếp từ <code>i+k</code> và đạt chênh lệch <code>dp[i+k]</code> <em>theo quan điểm của đối thủ</code> — vậy theo quan điểm của tôi, phần đó là bao nhiêu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Recurrence: <code>dp[i] = max over k∈{1,2,3} (sum(i..i+k−1) − dp[i+k])</code>, với <code>dp[n] = 0</code> (hết đá → chênh lệch 0). Tính i từ n−1 xuống 0; đáp án là dp[0] &gt; 0 → Alice, &lt; 0 → Bob, = 0 → Tie. Mỗi dp[i] chỉ cần dp[i+1..i+3] → có thể cuộn 3 biến.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trung thực nhất từ định nghĩa — mô phỏng mọi khả năng. Tại mỗi trạng thái (chỉ số <code>i</code> bắt đầu), người đi trước thử cả 3 nước: lấy 1, lấy 2, hoặc lấy 3 viên đầu. Với mỗi nước, cộng điểm lấy được vào và gọi đệ quy để <em>đối thủ</em> chơi phần còn lại theo cách tốt nhất của đối thủ. Chọn nước cho mình MAX (điểm mình − điểm đối thủ). Đây là đệ quy minimax trần — luôn đúng, không cần sáng tạo.</p>
+  <p><strong>Các bước:</strong> (1) nếu <code>i ≥ n</code> thì hết đá, chênh lệch = 0; (2) thử k = 1, 2, 3 (chừng nào còn đủ đá); (3) với mỗi k: <code>take = stoneValue[i] + … + stoneValue[i+k−1]</code>, sau đó đối thủ đạt chênh lệch <code>bestDiff(i+k)</code> từ góc nhìn của đối thủ, nên phần của mình là <code>take − bestDiff(i+k)</code>; (4) trả về max các lựa chọn.</p>
+  <pre class="pseudo"><code>BRUTE(stoneValue):
+  return bestDiff(stoneValue, 0)
+
+bestDiff(s, i):              // điểm người đi tại i − điểm đối thủ
+  if i &gt;= n: return 0
+  best = −∞
+  sum = 0
+  for k = 1 .. 3:
+    if i+k-1 &gt;= n: break     // không đủ đá
+    sum += s[i+k-1]
+    best = max(best, sum − bestDiff(s, i+k))
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: đệ quy minimax trần, mỗi nước thử lấy 1, 2 hoặc 3 viên.
+    // bestDiff(i) = (điểm người đi tại i) − (điểm đối thủ) khi cả hai chơi tối ưu từ i.
+    // Không memo → mỗi tầng chia 3 nhánh → O(3^n). Chỉ qua được n nhỏ (~15).
+    public String stoneGameIII(int[] stoneValue) {
+        int diff = bestDiff(stoneValue, 0);
+        if (diff &gt; 0) return "Alice";
+        if (diff &lt; 0) return "Bob";
+        return "Tie";
+    }
+
+    private int bestDiff(int[] s, int i) {
+        int n = s.length;
+        if (i &gt;= n) {
+            return 0; // hết đá: chênh lệch 0
+        }
+        int best = Integer.MIN_VALUE;
+        int running = 0; // tổng tích lũy s[i..i+k-1] khi k tăng
+        for (int k = 1; k &lt;= 3; k++) {
+            if (i + k - 1 &gt;= n) break; // không đủ đá để lấy k viên
+            running += s[i + k - 1];
+            // Đối thủ đạt bestDiff(i+k) theo góc nhìn của đối thủ,
+            // nên theo góc nhìn của mình: running − bestDiff(i+k)
+            best = Math.max(best, running - bestDiff(s, i + k));
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[1,2,3,7]</code> (n = 4):<br>
+  <code>bestDiff(3)</code>: chỉ lấy được 1 viên → 7 − bestDiff(4)=7−0=7.<br>
+  <code>bestDiff(2)</code>: lấy "3" → 3−7=−4; lấy "3,7" → 10−0=10 → max = 10.<br>
+  <code>bestDiff(1)</code>: lấy "2" → 2−10=−8; "2,3" → 5−7=−2; "2,3,7" → 12−0=12 → max = 12.<br>
+  <code>bestDiff(0)</code>: lấy "1" → 1−12=−11; "1,2" → 3−10=−7; "1,2,3" → 6−7=−1 → max = −1 &lt; 0 → <strong>"Bob"</strong> ✓</p>
+  <p><strong>Time Complexity:</strong> O(3ⁿ) — tại mỗi trạng thái 3 lựa chọn, và cây đệ quy có tới 3ⁿ lá; Không có trạng thái nào được ghi nhớ (memoization) nên các hậu tố bị tính đi tính lại hàng tỷ lần với n lớn. <strong>Space Complexity:</strong> O(n) cho chiều sâu stack đệ quy (không tính input).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, dễ kiểm chứng với n nhỏ. <strong>Nhược điểm:</strong> hoàn toàn không qua được n = 10⁵; chính cấu trúc "nhiều nhánh cùng gọi lại một hậu tố" là mỏ vàng cho tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> không phải phép toán trong mỗi lời gọi (mỗi lời gọi chỉ O(1)–O(3)), mà là <em>số lời gọi</em>. Cây đệ quy sinh ra từ trạng thái i là cây 3 nhánh chiều sâu ~n, tức O(3ⁿ) lời gọi — với n = 10⁵ là con số không tưởng (3¹⁰⁰⁰⁵).</p>
+  <p><strong>Phép tính lặp lại (overlapping subproblems):</strong> hãy nhìn kỹ — từ trạng thái 0, cả ba nhánh (lấy 1, lấy 2, lấy 3 viên) rồi lại đều đi tới việc gọi <code>bestDiff</code> trên các hậu tố <code>bestDiff(1), bestDiff(2), bestDiff(3)</code>; từ đó mỗi nhánh lại gọi tiếp các hậu tố nhỏ hơn. Số <em>hậu tố</em> khác nhau chỉ có n + 1 cái (i = 0..n), nhưng chúng bị hàng triệu đường đi khác nhau gọi lại. Cụ thể với n = 4: bestDiff(2) được gọi từ bestDiff(0)-nhánh-2 và từ bestDiff(1)-nhánh-1; bestDiff(3) được gọi từ ba đường khác nhau. Với n lớn, mỗi hậu tố bị gọi số lần tỉ lệ 3ⁿ/n.</p>
+  <p><strong>Cách lưu trung gian (memoization):</strong> vì <code>bestDiff(i)</code> <em>luôn trả cùng một giá trị</em> (chỉ phụ thuộc vào hậu tố i, không phụ thuộc vào đường đi đã tới i), ta có thể lưu kết quả vào mảng <code>memo[i]</code> ngay lần tính đầu tiên. Khi đó mỗi i chỉ được tính đúng 1 lần → O(n) trạng thái × O(3) chuyển = O(n).</p>
+  <p><strong>Chuỗi suy luận liên tục → bottom-up:</strong> memoization vẫn tốn O(n) stack (đệ quy sâu n có thể stack overflow với n = 10⁵ trên một số môi trường) và mang chi phí gọi hàm. Đảo chiều: vì <code>bestDiff(i)</code> chỉ phụ thuộc <code>bestDiff(i+1), bestDiff(i+2), bestDiff(i+3)</code> — tức <em>chỉ phụ thuộc các chỉ số lớn hơn</em> — ta có thể tính từ cuối về đầu: <code>dp[n] = 0</code>, rồi <code>dp[n−1]</code>, …, <code>dp[0]</code>. Không đệ quy, không stack, cùng O(n).</p>
+  <p><strong>Invariant của chuỗi tính:</strong> tại mọi thời điểm khi đang tính dp[i], mọi dp[j] với j &gt; i đã là giá trị tối ưu đúng của hậu tố j. Cơ sở: dp[n] = dp[n+1] = dp[n+2] = 0 (hết đá). Bước lặp duy trì invariant vì dp[i] chỉ đọc các dp[i+1..i+3] đã đúng.</p>
+  <p><strong>Lưu ý formulation (điểm tuyệt đối vs chênh lệch):</strong> nếu lưu "điểm tối đa tôi đạt được từ i", bạn phải cộng cả điểm đối thủ để so sánh cuối — công thức rườm rà và phải biết điểm đối thủ. Lưu <em>chênh lệch</em> "người đi trước − người đi sau" khiến lượt đi chỉ là phép trừ <code>sum − dp[i+k]</code> (vì dp[i+k] vốn đã là "đối thủ − tôi" theo góc nhìn mới, đảo dấu tự nhiên bằng cách trừ). Đây là kỹ thuật Difference DP chuẩn của lý thuyết trò chơi (game theory).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP một chiều tính ngược — <code>dp[i]</code> = chênh lệch điểm tối ưu (người đi tại i − đối thủ) khi chơi từ viên i tới hết.</p>
+  <p><strong>Key Observation:</strong> mỗi trạng thái chỉ phụ thuộc 3 trạng thái kế tiếp; chênh lệch tự động xử lý "lượt của đối thủ" bằng cách <code>−dp[i+k]</code> thay vì viết hàm minimax riêng cho từng bên.</p>
+  <pre class="pseudo"><code>OPTIMIZED(stoneValue):
+  n = stoneValue.length
+  dp = new int[n+3]                 // dp[n..n+2] = 0 sẵn (mảng Java khởi tạo 0)
+  for i = n-1 down to 0:
+    best = stoneValue[i] - dp[i+1]   // lấy 1 viên
+    if i+1 &lt; n:
+      best = max(best, s[i]+s[i+1] - dp[i+2])
+    if i+2 &lt; n:
+      best = max(best, s[i]+s[i+1]+s[i+2] - dp[i+3])
+    dp[i] = best
+  if dp[0] &gt; 0: return "Alice"
+  if dp[0] &lt; 0: return "Bob"
+  return "Tie"</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Difference DP bottom-up: dp[i] = (điểm người đi tại i) − (điểm đối thủ)
+    // khi cả hai chơi hoàn hảo từ chỉ số i. dp[n] = dp[n+1] = dp[n+2] = 0 (hết đá).
+    // Thời gian O(n), bộ nhớ O(n) — có thể cuộn còn O(1) vì chỉ cần i+1..i+3.
+    public String stoneGameIII(int[] stoneValue) {
+        int n = stoneValue.length;
+        // Cấp phát n+3 để dp[i+3] khi i = n-1 luôn truy cập được (dp[n+2] = 0)
+        int[] dp = new int[n + 3];
+
+        // Tính từ cuối về đầu: dp[i] chỉ phụ thuộc dp[i+1], dp[i+2], dp[i+3]
+        for (int i = n - 1; i &gt;= 0; i--) {
+            // Nước 1: lấy đúng viên i
+            int best = stoneValue[i] - dp[i + 1];
+
+            // Nước 2: lấy viên i và i+1 (nếu còn đủ đá)
+            if (i + 1 &lt; n) {
+                int take2 = stoneValue[i] + stoneValue[i + 1] - dp[i + 2];
+                if (take2 &gt; best) best = take2;
+            }
+
+            // Nước 3: lấy 3 viên i..i+2 (nếu còn đủ đá)
+            if (i + 2 &lt; n) {
+                int take3 = stoneValue[i] + stoneValue[i + 1] + stoneValue[i + 2] - dp[i + 3];
+                if (take3 &gt; best) best = take3;
+            }
+
+            dp[i] = best;
+        }
+
+        // dp[0] &gt; 0 → người đi trước (Alice) ăn điểm nhiều hơn
+        if (dp[0] &gt; 0) return "Alice";
+        if (dp[0] &lt; 0) return "Bob";
+        return "Tie";
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[1,2,3,7]</code> (n = 4, dp[4..6] = 0):<br>
+  i = 3: lấy1 → 7−0=7; không đủ 2,3 viên → <strong>dp[3] = 7</strong>.<br>
+  i = 2: lấy1 → 3−7=−4; lấy2 → (3+7)−0=10 → <strong>dp[2] = 10</strong>.<br>
+  i = 1: lấy1 → 2−10=−8; lấy2 → (2+3)−7=−2; lấy3 → (2+3+7)−0=12 → <strong>dp[1] = 12</strong>.<br>
+  i = 0: lấy1 → 1−12=−11; lấy2 → (1+2)−10=−7; lấy3 → (1+2+3)−7=−1 → <strong>dp[0] = −1</strong> &lt; 0 → <strong>"Bob"</strong> ✓<br>
+  Giải thích chiến lược ẩn sau dp: Alice tốt nhất lấy 1 viên (1), Bob lấy "2,3,7" (12); Alice 1 &lt; Bob 12.</p>
+  <p><strong>Edge cases:</strong> n = 1 → dp[0] = stoneValue[0]; âm → Bob, dương → Alice, 0 → Tie. Toàn 0 → mọi dp = 0 → Tie. Dãy âm toàn bộ: ví dụ [−1,−2,−3] → dp[2] = −3; dp[1] = max(−2−(−3), (−2−3)−0) = max(1, −5) = 1; dp[0] = max(−1−1, (−1−2)−(−3), −6−0) = max(−2, 0, −6) = 0 → <strong>"Tie"</strong> (Alice lấy 2 viên −3, Bob lấy −3). Gần cuối dãy khi thiếu đá, các nhánh if chặn out-of-bounds.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hàng trên: các viên đá với giá trị. Hàng dưới: bảng dp tính từ phải sang trái — mỗi ô dp[i] là max của 3 phương án "tổng lấy − dp[i+k]". Mũi tên thể hiện dp[i] phụ thuộc vào dp[i+1], dp[i+2], dp[i+3].</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bảng dp cho Stone Game III với [1,2,3,7]">
+    <rect x="0" y="0" width="640" height="300" fill="transparent"/>
+    <!-- stones -->
+    <text x="20" y="30" font-size="14" fill="#888">Stones:</text>
+    <rect x="80" y="12" width="70" height="36" rx="6" fill="#2d6cdf"/>
+    <text x="115" y="36" text-anchor="middle" font-size="16" fill="#fff">1</text>
+    <rect x="160" y="12" width="70" height="36" rx="6" fill="#2d6cdf"/>
+    <text x="195" y="36" text-anchor="middle" font-size="16" fill="#fff">2</text>
+    <rect x="240" y="12" width="70" height="36" rx="6" fill="#2d6cdf"/>
+    <text x="275" y="36" text-anchor="middle" font-size="16" fill="#fff">3</text>
+    <rect x="320" y="12" width="70" height="36" rx="6" fill="#2d6cdf"/>
+    <text x="355" y="36" text-anchor="middle" font-size="16" fill="#fff">7</text>
+    <text x="420" y="36" font-size="13" fill="#888">i = 0..3</text>
+
+    <!-- dp row -->
+    <text x="20" y="110" font-size="14" fill="#888">dp[i]:</text>
+    <rect x="80" y="88" width="70" height="40" rx="6" fill="#c0392b"/>
+    <text x="115" y="114" text-anchor="middle" font-size="15" fill="#fff">-1</text>
+    <rect x="160" y="88" width="70" height="40" rx="6" fill="#27ae60"/>
+    <text x="195" y="114" text-anchor="middle" font-size="15" fill="#fff">12</text>
+    <rect x="240" y="88" width="70" height="40" rx="6" fill="#27ae60"/>
+    <text x="275" y="114" text-anchor="middle" font-size="15" fill="#fff">10</text>
+    <rect x="320" y="88" width="70" height="40" rx="6" fill="#27ae60"/>
+    <text x="355" y="114" text-anchor="middle" font-size="15" fill="#fff">7</text>
+    <rect x="400" y="88" width="70" height="40" rx="6" fill="#555"/>
+    <text x="435" y="114" text-anchor="middle" font-size="15" fill="#fff">0</text>
+    <rect x="480" y="88" width="70" height="40" rx="6" fill="#555"/>
+    <text x="515" y="114" text-anchor="middle" font-size="15" fill="#fff">0</text>
+    <text x="420" y="148" font-size="12" fill="#888">dp[4], dp[5] = 0 (base)</text>
+
+    <!-- arrows dp[i] -> dp[i+k] -->
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e67e22"/>
+      </marker>
+    </defs>
+    <line x1="150" y1="108" x2="158" y2="108" stroke="#e67e22" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M150,118 C190,160 230,160 268,132" fill="none" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arr)"/>
+    <path d="M150,122 C230,190 310,190 348,132" fill="none" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="230" y="200" font-size="12" fill="#e67e22">dp[0] phụ thuộc dp[1], dp[2], dp[3]</text>
+
+    <!-- options for i=0 -->
+    <text x="20" y="235" font-size="13" fill="#ccc">i=0: take1 = 1 − dp[1] = −11 · take2 = 3 − dp[2] = −7 · take3 = 6 − dp[3] = −1 → max = −1 → Bob</text>
+    <text x="20" y="262" font-size="13" fill="#888">dp[0] &lt; 0 → người đi trước (Alice) bị âm chênh lệch → "Bob" thắng.</text>
+    <text x="20" y="285" font-size="12" fill="#666">Màu xanh: dp &gt; 0 (lợi thế người đi trước tại đó) · đỏ: dp &lt; 0 · xám: base case</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="1,2,3,7" data-cursors="i:0" data-highlight="0" data-caption="Alice (i=0) đứng trước 4 viên đá — cô chỉ thấy được 3 lựa chọn lấy 1/2/3 viên đầu"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước tính (bottom-up)</th><th>i</th><th>take1</th><th>take2</th><th>take3</th><th>dp[i]</th></tr>
+    <tr><td>1</td><td>3</td><td>7−0=7</td><td>— (không đủ đá)</td><td>—</td><td><strong>7</strong></td></tr>
+    <tr><td>2</td><td>2</td><td>3−7=−4</td><td>10−0=10</td><td>—</td><td><strong>10</strong></td></tr>
+    <tr><td>3</td><td>1</td><td>2−10=−8</td><td>5−7=−2</td><td>12−0=12</td><td><strong>12</strong></td></tr>
+    <tr><td>4</td><td>0</td><td>1−12=−11</td><td>3−10=−7</td><td>6−7=−1</td><td><strong>−1</strong> → Bob</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized:</strong> O(n). Vòng lặp ngoài chạy đúng n lần (i từ n−1 xuống 0); mỗi lần thực hiện tối đa 3 phép so sánh/cộng/trừ cố định → O(1) mỗi trạng thái. Không thể tốt hơn Ω(n) vì phải đọc toàn bộ n phần tử để biết giá trị viên đá.</li>
+    <li><strong>Space — Optimized:</strong> O(n) cho mảng dp. Mỗi dp[i] chỉ đọc dp[i+1..i+3] → có thể cuộn bằng 3 biến int → O(1) auxiliary (xem follow-up). Mảng dp kích thước n+3 vẫn O(n).</li>
+    <li><strong>Time — Brute:</strong> O(3ⁿ) — cây 3 nhánh chiều sâu n, mỗi trạng thái sinh 3 lời gọi mà không nhớ kết quả. Với n = 10⁵ là ~3¹⁰⁰⁰⁵ lời gọi: bất khả thi.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n) — thuật toán quét hết mảng bất kể giá trị âm/dương, không có trường hợp dữ liệu nào làm nó chạy nhanh hơn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy minimax)</th><th>Optimized (Difference DP bottom-up)</th></tr>
+    <tr><td>Time</td><td>O(3ⁿ) — exponential</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(n) stack đệ quy</td><td>O(n) mảng dp (→ O(1) cuộn)</td></tr>
+    <tr><td>Trạng thái nhớ</td><td>không — tính lại hậu tố vô số lần</td><td>mỗi i đúng 1 lần</td></tr>
+    <tr><td>Vượt qua n = 10⁵?</td><td>không (TLE chắc chắn)</td><td>có — thoải mái</td></tr>
+    <tr><td>Độ khó chứng minh</td><td>dễ (đúng định nghĩa)</td><td>cần invariant / induction</td></tr>
+  </table>
+  <p><strong>Tại sao O(n) là tối ưu asymptotic:</strong> hàm trả về phụ thuộc vào mọi giá trị stoneValue[i] (thay đổi một viên có thể đổi kết quả) nên phải đọc hết input → Ω(n); DP đạt đúng cận này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (cho vòng lặp bottom-up), kết hợp định nghĩa đệ quy của Difference DP. Chứng minh rằng <code>dp[i]</code> sau khi tính = chênh lệch tối ưu thật sự của người đi trước tại hậu tố i.</p>
+  <p><strong>Định nghĩa chính xác:</strong> Gọi <code>opt(i)</code> là giá trị <code>(điểm người đi tại i) − (điểm người đi sau tại i)</code> khi cả hai chơi hoàn hảo trên stoneValue[i..n−1]. Cần chứng minh <code>dp[i] = opt(i)</code> cho mọi i ∈ [0, n].</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, i = n. Ta có dp[n] = dp[n+1] = dp[n+2] = 0. Thật: hậu tố rỗng không có điểm nào → chênh lệch 0 = opt(n). Invariant "mọi dp[j] với j &gt; i đúng" đúng nghiệm (chưa có j nào thỏa j &gt; n trong phạm vi opt).</li>
+    <li><strong>Bảo toàn:</strong> giả sử trước bước xử lý i, mọi dp[j] với j ∈ (i, n+3) đã đúng (tức dp[i+1], dp[i+2], dp[i+3] = opt(i+1), opt(i+2), opt(i+3)). Người đi tại i có đúng 3 loại nước hợp lệ: lấy k viên với k ∈ {1,2,3} sao cho i+k ≤ n.
+      <ul>
+        <li>Nếu lấy k viên đầu với tổng S = stoneValue[i]+…+stoneValue[i+k−1], điểm của người này sau nước đi = S + (phần họ đạt được từ lượt đối thủ trở đi). Từ i+k, đối thủ đi trước và đạt opt(i+k) = (đối thủ) − (người này) trên phần còn lại, nên phần người này đạt trên phần còn lại = −opt(i+k). Tổng chênh lệch = S − opt(i+k).</li>
+        <li>Cả hai bên đều chơi tối ưu → người đi tại i chọn k làm cho biểu thức đó lớn nhất → <code>opt(i) = max_{k} (S_k − opt(i+k))</code>.</li>
+        <li>Code tính đúng max này (các nhánh if loại k vượt quá n — đúng vì nước đó không hợp lệ), và dp[i+k] đã đúng theo giả định → dp[i] = opt(i).</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau vòng lặp, i = −1, invariant suy ra dp[0] = opt(0) = chênh lệch tối ưu của Alice (người đi trước). dp[0] &gt; 0 → Alice nhiều điểm hơn → trả "Alice"; &lt; 0 → "Bob"; = 0 → "Tie". Đó chính là yêu cầu đề bài. □</li>
+  </ul>
+  <p><strong>Elision hợp lệ (tại sao không cần state ai đang đi):</strong> trạng thái chỉ cần chỉ số i vì quy ước "người vừa gọi hàm là người đi tại i" — lượt đi luôn đổi chủ sau mỗi nước, và định nghĩa opt(i) đã gắn với "người đi tại i". Không cần lưu ai là Alice/Bob trong dp; ở đầu gọi dp[0], người đi tại 0 chính là Alice.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên đảo dấu khi sang lượt đối thủ:</strong> viết <code>best = max(best, sum + dp[i+k])</code> thay vì <code>sum − dp[i+k]</code>. dp[i+k] đã là "người đi trước tại i+k − người sau", mà người đi trước tại i+k lại là <em>đối thủ</em> của mình → phải trừ để đổi góc nhìn. Sai này cho kết quả sai hầu hết test có số âm lẫn số dương.</li>
+    <li><strong>Greedy "luôn lấy 3 viên" (chỉ thấy tổng mình lấy trước mắt, không tính điểm đối thủ giành ở nước sau):</strong> với <code>[10,−2,−4,6]</code>, nước "luôn lấy 3 viên" được 10−2−4 = 4 để lại <code>[6]</code> cho Bob → Alice 4, Bob 6 → <strong>thua</strong>. Trong khi đó Alice lấy đúng 1 viên (10), Bob đối mặt <code>[−2,−4,6]</code> và chơi tối ưu cũng chỉ đạt 0 → Alice 10, Bob 0 → <strong>Alice thắng</strong>. Lưu ý phạm vi: ví dụ này phản bác chính sách "luôn lấy 3"; biến thể "chọn k theo tổng lớn nhất ngay lập tức" lại trúng take1 = 10 ở đây và thắng — nhưng vẫn chưa tính "đối thủ được bao nhiêu ở nước sau", nên chưa đủ tin cậy nói chung. Trong trò chơi tối ưu, phải xét cả phản ứng của đối thủ, không tối ưu hóa một phía theo tổng điểm trước mắt.</li>
+    <li><strong>Lưu điểm tuyệt đối thay vì chênh lệch:</strong> <code>dp[i] = max điểm tôi đạt từ i</code> không đủ thông tin để so sánh vì còn phụ thuộc điểm đối thủ ở trạng thái tương ứng — công thức phải mang theo cả hai số, dễ sai. Difference DP gộp thành một số duy nhất.</li>
+    <li><strong>Mảng dp quá ngắn / off-by-one:</strong> khai báo <code>int[] dp = new int[n]</code> rồi truy cập <code>dp[i+3]</code> khi i = n−1 → ArrayIndexOutOfBoundsException. An toàn: kích thước n+3 như code trên (các ô dp[j] với j ≥ n tự bằng 0 — đúng base case); code cũng kèm guard <code>i+1 &lt; n</code>/<code>i+2 &lt; n</code> để khỏi truy cập stoneValue vượt biên. Nếu cố dùng mảng đúng n phần tử thì khi <code>i+k = n</code> phải thay dp[i+k] bằng 0 chứ không bỏ nhánh đi — bỏ nhánh sẽ mất nước lấy hết đá còn lại (ví dụ [10]: nhánh take1 có i+k = 1 = n).</li>
+    <li><strong>Chỉ thử nhánh take2/take3 mà quên take1, hoặc break sai khi thiếu đá:</strong> khi i = n−1 chỉ còn 1 viên — nếu vẫn cố truy cập stoneValue[i+1] → lỗi ArrayIndexOutOfBoundsException. Điều kiện <code>i+1 &lt; n</code> / <code>i+2 &lt; n</code> phải đúng.</li>
+    <li><strong>Dùng đệ quy trần rồi thêm memoization muộn / stack overflow:</strong> kể cả sau khi thêm memo, đệ quy depth n = 10⁵ có thể vượt stack mặc định. Bottom-up loại bỏ hoàn toàn rủi ro này.</li>
+    <li><strong>So sánh nhầm chuỗi kết quả:</strong> trả về <code>"Alice"</code> khi dp[0] &lt; 0 (đảo ngược điều kiện) — luôn kiểm tra lại bằng ví dụ mẫu [1,2,3,7] → "Bob" (dp[0] = −1).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC #1)</td><td>[1,2,3,7]</td><td>"Bob"</td><td>dp[0] = −1</td></tr>
+    <tr><td>Normal (LC #2)</td><td>[1,2,3,-9]</td><td>"Alice"</td><td>Alice lấy cả 3 đầu = 6, Bob nhận −9</td></tr>
+    <tr><td>Normal hòa (LC #3)</td><td>[1,2,3,6]</td><td>"Tie"</td><td>dp[0] = 0</td></tr>
+    <tr><td>Single element</td><td>[10]</td><td>"Alice"</td><td>Alice lấy luôn viên duy nhất</td></tr>
+    <tr><td>Single âm</td><td>[-5]</td><td>"Bob"</td><td>Alice buộc lấy −5</td></tr>
+    <tr><td>Toàn 0</td><td>[0,0,0,0]</td><td>"Tie"</td><td>mọi dp = 0</td></tr>
+    <tr><td>Toàn âm</td><td>[-1,-2,-3]</td><td>"Tie"</td><td>Alice lấy 2 viên (−3), Bob lấy −3</td></tr>
+    <tr><td>Boundary n=3</td><td>[5,-2,3]</td><td>"Alice"</td><td>Alice có quyền lấy hết 3 viên (dp[0] = 6)</td></tr>
+    <tr><td>Large input</td><td>100000 phần tử xen kẽ 1/-1</td><td>có trong {Alice,Bob,Tie}</td><td>kiểm tra không TLE/lỗi runtime, O(n)</td></tr>
+    <tr><td>Max values</td><td>10⁵ phần tử = 10000</td><td>có trong {Alice,Bob,Tie}</td><td>điểm ~10⁹ vẫn vừa int</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(String got, String want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Các ví dụ chính thức của LeetCode 1406
+        check(s.stoneGameIII(new int[]{1, 2, 3, 7}), "Bob", "lc1");
+        check(s.stoneGameIII(new int[]{1, 2, 3, -9}), "Alice", "lc2");
+        check(s.stoneGameIII(new int[]{1, 2, 3, 6}), "Tie", "lc3");
+
+        // Edge cases
+        check(s.stoneGameIII(new int[]{10}), "Alice", "single-pos");
+        check(s.stoneGameIII(new int[]{-5}), "Bob", "single-neg");
+        check(s.stoneGameIII(new int[]{0, 0, 0, 0}), "Tie", "all-zero");
+        check(s.stoneGameIII(new int[]{-1, -2, -3}), "Tie", "all-neg");
+        // n=3, tính tay: dp[2]=3; dp[1]=max(-2-3, -2+3-0)=max(-5,1)=1;
+        // dp[0]=max(5-1, 3-3, 6-0)=max(4,0,6)=6 > 0 → Alice (lấy hết 3 viên)
+        check(s.stoneGameIII(new int[]{5, -2, 3}), "Alice", "n3");
+
+        // Boundary lớn: 100k phần tử, không TLE, kết quả hợp lệ
+        int[] big = new int[100_000];
+        for (int i = 0; i &lt; big.length; i++) {
+            big[i] = (i % 2 == 0) ? 1 : -1;
+        }
+        String r1 = s.stoneGameIII(big);
+        if (!(r1.equals("Alice") || r1.equals("Bob") || r1.equals("Tie"))) {
+            throw new AssertionError("large: invalid result " + r1);
+        }
+
+        int[] maxVals = new int[100_000];
+        java.util.Arrays.fill(maxVals, 10_000);
+        String r2 = s.stoneGameIII(maxVals);
+        if (!(r2.equals("Alice") || r2.equals("Bob") || r2.equals("Tie"))) {
+            throw new AssertionError("max-values: invalid result " + r2);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Cuộn mảng dp xuống O(1) bộ nhớ?</strong> — Hướng suy luận: dp[i] chỉ đọc dp[i+1], dp[i+2], dp[i+3] → giữ 3 biến và dịch vòng. Bạn cần xoay vòng theo i % 3 như thế nào? Base case còn lại biểu diễn ra sao?</li>
+    <li><strong>Thay vì lấy 1–3, mỗi lượt lấy được 1..k viên (k cho trước)?</strong> — Hướng: recurrence đổi thành max over k nước; độ phức tạp thời gian thành O(n·k). Với k cố định vẫn O(n); k = n thì sao?</li>
+    <li><strong>Trả về TỔNG ĐIỂM của Alice (không chỉ thắng/thua), và cả dãy nước đi tối ưu?</strong> — Hướng: biết tổng S và chênh lệch d = Alice − Bob thì Alice = (S+d)/2. Truy vết: nước nào tạo dp[i] — lưu lựa chọn argmax.</li>
+    <li><strong>Đá lấy từ CẢ HAI ĐẦU (giống Stone Game I — lấy ở đầu trái hoặc đầu phải của dãy) thay vì chỉ đầu?</strong> — Hướng: trạng thái cần thêm biên phải (i..j) → DP hai chỉ số O(n²); với n = 10⁵ phải tìm cách khác (greedy có đúng không?). Tại sao "chỉ đầu dãy" lại khiến DP một chiều?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa trạng thái DP cho Stone Game III là gì?</div>
+    <div class="fc-back">dp[i] = chênh lệch điểm tối ưu (người đi tại i − đối thủ) khi chơi trên hậu tố stoneValue[i..n−1]. Trạng thái chỉ cần chỉ số i vì luôn quy ước người gọi hàm là người đi trước tại i.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Recurrence của dp[i] và tại sao lại có dấu trừ?</div>
+    <div class="fc-back">dp[i] = max_{k∈{1,2,3}} (sum(i..i+k−1) − dp[i+k]). Dấu trừ vì dp[i+k] là "đối thủ − tôi" theo góc nhìn mới — trừ đi để đổi về "tôi − đối thủ" (đảo dấu lượt đi).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Từ dp[0] suy ra kết quả "Alice"/"Bob"/"Tie" thế nào?</div>
+    <div class="fc-back">dp[0] &gt; 0 → Alice (người đi trước) hơn điểm → "Alice"; dp[0] &lt; 0 → "Bob"; dp[0] = 0 → "Tie".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized và cách hạ auxiliary space?</div>
+    <div class="fc-back">Time O(n) (n trạng thái × O(1) mỗi trạng thái), Space O(n) mảng dp — hạ còn O(1) bằng cách chỉ giữ dp[i+1], dp[i+2], dp[i+3] (cuộn 3 biến vì dependency depth = 3).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài game DP 1-D này?</div>
+    <div class="fc-back">Lấy 1..k phần tử đầu dãy mỗi lượt + trạng thái = chỉ số vị trí + cả hai bên tối ưu đối lập → dp[i] theo Difference DP, tính bottom-up từ cuối. Anh em: Predict the Winner, Stone Game series.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với stoneValue = [1,2,3,7], dp[0] = −1. Kết quả trả về là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">"Alice"</button>
+    <button type="button" class="quiz-option" data-opt="B">"Tie"</button>
+    <button type="button" class="quiz-option" data-opt="C">"Bob"</button>
+    <button type="button" class="quiz-option" data-opt="D">"Alice thắng với 6 điểm"</button>
+    <div class="quiz-explain">dp[0] &lt; 0 nghĩa là người đi trước (Alice) bị âm chênh lệch so với đối thủ → Bob thắng. (D sai vì đề bài chỉ trả chuỗi kết quả, không trả điểm.)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong recurrence dp[i] = sum − dp[i+k], tại sao phải TRỪ dp[i+k] chứ không cộng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì cộng sẽ gây tràn số int</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì dp[i+k] đang đo theo góc nhìn của ĐỐI THỦ (người đi tại i+k) — trừ đi để đổi về góc nhìn của mình</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì quy ước bài luôn dùng trừ trong game DP</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì dp[i+k] luôn âm</button>
+    <div class="quiz-explain">opt(i+k) = (đối thủ − tôi) trên hậu tố sau. Từ góc nhìn của tôi: phần trên hậu tố = −opt(i+k). Tổng = sum − dp[i+k]. B không phải vì dp[i+k] luôn âm (ví dụ dp[3]=7&gt;0) hay quy ước máy móc.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Độ phức tạp Time/Space của lời giải bottom-up optimal?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(n) — cuộn được còn O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(1) ngay từ đầu</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(3ⁿ), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n²), Space O(n²)</button>
+    <div class="quiz-explain">Vòng lặp duy nhất n bước, mỗi bước O(1) → O(n). Mảng dp kích thước n+3 → O(n); vì chỉ cần 3 ô kế tiếp nên cuộn còn 3 biến → O(1) auxiliary. B sai vì bản code chuẩn còn khai mảng dp.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đoạn nào mô tả đúng "greedy lấy 3 viên nhiều điểm nhất" là SAI?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sai vì lấy 3 viên luôn vượt quá số viên còn lại</button>
+    <button type="button" class="quiz-option" data-opt="B">Sai vì bài cấm lấy 3 viên</button>
+    <button type="button" class="quiz-option" data-opt="C">Sai vì giá trị đá luôn âm</button>
+    <button type="button" class="quiz-option" data-opt="D">Sai vì không tính phản ứng tối ưu của đối thủ ở trạng thái kế tiếp — với [10,−2,−4,6], greedy lấy 3 viên được 4 điểm nhưng Bob nhận 6 → Alice thua; trong khi Alice lấy 1 viên (10) thì thắng tuyệt đối</button>
+    <div class="quiz-explain">Điểm mấu chốt của game DP: mỗi nước đi tạo trạng thái mà đối thủ sẽ tối ưu hóa từ đó. Greedy một phía bỏ qua yếu tố này. A/B/C đều sai theo constraints (n ≥ 3 là hợp lệ, đá có thể dương).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với stoneValue = [1,2,3,-9], vì sao Alice thắng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Alice lấy 1 viên, Bob buộc lấy phần âm</button>
+    <button type="button" class="quiz-option" data-opt="B">Alice lấy 3 viên đầu (1+2+3 = 6), để lại đúng −9 cho Bob → Alice 6, Bob −9</button>
+    <button type="button" class="quiz-option" data-opt="C">Alice không lấy viên nào, điểm Alice = 0 &gt; Bob</button>
+    <button type="button" class="quiz-option" data-opt="D">Bob đi trước nên phải nhận −9</button>
+    <div class="quiz-explain">Alice đi trước và có quyền lấy 1–3 viên đầu. Lấy cả ba (6 điểm) là nước thắng: Bob nhận mỗi −9. C sai vì bắt buộc phải lấy ít nhất 1; D sai vì Alice đi trước; A không phải nước tối ưu.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

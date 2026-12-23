@@ -1,0 +1,485 @@
+<article class="lesson" id="lesson-198"
+  data-global-index="198"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="494"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; Đệ quy (recursion) cơ bản; Hiểu memoization"
+  data-skills="2D DP table; State transition; Subset-sum transform; Loop invariant; Space optimization">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/target-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">198. Target Sum</h2>
+  <p class="lesson-summary">Trước mỗi số trong mảng đặt dấu + hoặc −, đếm có bao nhiêu cách ghép dấu để tổng bằng target.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Target Sum</td></tr>
+    <tr><td>LeetCode</td><td>#494</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (đếm trên bảng trạng thái 2 chiều)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/target-sum/">leetcode.com/problems/target-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Đệ quy cơ bản; memoization</td></tr>
+    <tr><td>Skills learned</td><td>Thiết kế DP state 2 chiều; chuyển tiếp trạng thái; nhận diện overlapping subproblems; loop invariant cho bảng DP; tối ưu không gian xuống 1D</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> cho mảng nguyên <code>nums</code> và số nguyên <code>target</code>, trước mỗi <code>nums[i]</code> đặt một trong hai dấu <code>+</code> hoặc <code>−</code>, rồi tính tổng biểu thức. Trả về <em>số cách</em> đặt dấu sao cho tổng bằng đúng <code>target</code>.</p>
+    <p><strong>Input:</strong> int[] nums, int target. <strong>Output:</strong> int — số cách tạo biểu thức đúng target.</p>
+    <p><strong>Constraints:</strong> 1 ≤ nums.length ≤ 20; 0 ≤ nums[i] ≤ 1000; 0 ≤ sum(nums) ≤ 1000; −1000 ≤ target ≤ 1000.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int findTargetSumWays(int[] nums, int target) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>nums=[1,1,1,1,1], target=3</td><td>5</td></tr>
+      <tr><td>single hit</td><td>nums=[1], target=1</td><td>1</td></tr>
+      <tr><td>single miss</td><td>nums=[1], target=2</td><td>0</td></tr>
+      <tr><td>all zeros</td><td>nums=[0,0,0,0,0], target=0</td><td>32</td></tr>
+      <tr><td>zero mixed</td><td>nums=[1,0], target=1</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một mảng nguyên <code>nums</code> và một số nguyên <code>target</code>. Trước <em>mỗi</em> phần tử của mảng, bạn phải chọn đúng một trong hai ký hiệu <code>+</code> hoặc <code>−</code>, rồi ghép tất cả lại thành một biểu thức số học. Ví dụ với <code>nums = [1,1,2]</code> và <code>target = 2</code>, ta có thể viết <code>+1 −1 +2 = 2</code> — đó là một cách hợp lệ. Nhiệm vụ là đếm <strong>tất cả</strong> các cách đặt dấu (không phải tìm một cách nào) sao cho giá trị biểu thức bằng đúng <code>target</code>. Trả về số cách đó — có thể bằng 0 nếu không cách nào đạt được.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>nums</code> (không rỗng, length từ 1 đến 20) và số <code>target</code> (âm, dương hoặc 0). Lưu ý <code>nums[i]</code> có thể bằng 0.</li>
+    <li><strong>Output:</strong> một số nguyên đếm — không trả về biểu thức cụ thể, chỉ đếm số cách.</li>
+    <li><strong>Constraints:</strong> sum(nums) ≤ 1000, target trong [−1000, 1000], length ≤ 20. Ràng buộc length nhỏ (≤ 20) là tín hiệu cho thấy lời giải đệ quy O(2<sup>n</sup>) có thể qua được test nhỏ, nhưng không đủ chắc chắn — và đó chính là điểm xuất phát để tối ưu.</li>
+    <li><strong>Edge cases:</strong> (1) <code>target</code> lớn hơn tổng tuyệt đối của toàn bộ mảng → không cách nào, trả 0; (2) tất cả phần tử bằng 0 và target = 0 → mỗi vị trí vẫn có 2 lựa chọn +/− nhưng cùng cho tổng 0, nên số cách = 2<sup>n</sup>; (3) <code>nums = [1]</code>, target = 1 → đúng 1 cách; target = 2 → 0 cách; (4) có phần tử 0 xen kẽ — nhớ rằng +0 và −0 "khác nhau về lựa chọn" dù cùng giá trị.</li>
+    <li><strong>Điều khiến bài khó:</strong> đề bài nghe như bài liệt kê tổ hợp 2<sup>n</sup> cách đặt dấu — nhưng "đếm" không yêu cầu bạn phải sinh từng cách một. Cái khó là nhận ra: nhiều nhánh đệ quy đi đến <em>cùng một trạng thái</em> (cùng vị trí, cùng tổng còn lại) và bị tính đi tính lại — đó là overlapping subproblems, cửa ngõ vào Dynamic Programming.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>nums = [1,1,1,1,1]</code>, <code>target = 3</code>. Có 5 số 1, mỗi số mang dấu ±. Gọi p = số lượng dấu +, m = số lượng dấu −. Khi đó p + m = 5 và p − m = 3 → p = 4, m = 1. Chọn 1 vị trí trong 5 để mang dấu −: có C(5,1) = 5 cách. Vậy kết quả là 5.</p>
+  <p><strong>Ví dụ thứ hai:</strong> <code>nums = [1,0]</code>, <code>target = 1</code>. Các cách: (+1)(+0) → 1; (+1)(−0) → 1; (−1)(+0) → −1; (−1)(−0) → −1. Vậy có 2 cách đạt target = 1. Lưu ý +0 và −0 là hai lựa chọn khác nhau dù cùng giá trị — đây chính là "bẫy" với phần tử 0.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Mỗi vị trí i trong mảng có bao nhiêu lựa chọn, và lựa chọn đó ảnh hưởng thế nào đến kết quả cuối?</strong> — Mỗi <code>nums[i]</code> có đúng 2 lựa chọn: mang dấu + hoặc −. Lựa chọn ở vị trí sớm "kéo" tổng đang có theo một hướng, và các lựa chọn sau phải bù trừ sao cho cuối cùng chạm đúng target. Bạn có đang thấy đây là cây nhị phân 2 nhánh mỗi tầng không?</li>
+    <li><strong>Nếu viết đệ quy "try cả 2 nhánh ở mỗi vị trí", độ phức tạp là bao nhiêu và có tính trùng lặp không?</strong> — Cây có n tầng, mỗi tầng 2 nhánh → 2<sup>n</sup> lá. Nhưng hãy nghĩ kỹ hơn: hai nhánh khác nhau hoàn toàn từ đầu có thể <em>gặp nhau</em> ở cùng một vị trí i với cùng một "tổng còn lại cần đạt" không? Nếu có, việc tính lại chính là điểm nghẽn.</li>
+    <li><strong>Trạng thái nào mô tả đầy đủ "tôi đang ở đâu" trong quá trình đặt dấu?</strong> — Để quyết định phần còn lại, bạn cần biết: (a) đã xử lý đến vị trí nào trong mảng, và (b) hiện tại tổng đang là bao nhiêu (hoặc tương đương: tổng còn lại cần đạt là bao nhiêu). Hai con số này có đủ để quyết định mọi bước tiếp theo không — có cần biết cách đã chọn trước đó không?</li>
+    <li><strong>Cùng một "vị trí + tổng" xuất hiện ở nhiều nhánh — bạn lưu kết quả trung gian ở đâu?</strong> — Nếu hai đường đi khác nhau cùng đến trạng thái (i, tổng_đang_có), thì từ trạng thái đó trở đi số cách hoàn thành là như nhau. Bạn sẽ dùng HashMap/mảng 2 chiều để ghi nhớ, hay tính lại từ đầu mỗi lần? Điều này dẫn bạn tới kỹ thuật nào?</li>
+    <li><strong>Tổng có thể âm — bảng DP sẽ "lệch" sang chỉ số âm như thế nào trong Java?</strong> — Mảng Java không nhận chỉ số âm. Nếu tổng chạy trong khoảng [−S, +S] với S = sum(nums), bạn cần một phép dịch (offset) để map mọi tổng về vùng chỉ số ≥ 0. Offset nên chọn bao nhiêu để mọi trạng thái đều vừa?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu <em>đếm</em> số cách đạt một điều kiện tổng, với lựa chọn nhị phân ở từng phần tử, và độ dài input nhỏ (≤ 20) gợi ý đệ quy 2<sup>n</sup> — nhưng sum(nums) ≤ 1000 cho thấy không gian tổng có thể biểu diễn bằng mảng. Kết hợp hai tín hiệu này: <strong>đệ quy + memo / DP trên (vị trí, tổng)</strong> — chính là bài toán đếm trên bảng trạng thái 2 chiều. Đây là biến thể quen thuộc của "0/1 Knapsack đếm cách" và liên hệ chặt với Coin Change II (bài 197 ngay trước bài này).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về một hàm đệ quy <code>f(i, currentSum)</code>: "số cách đặt dấu cho các vị trí từ i đến n−1 sao cho tổng tích lũy đạt target". Mỗi lời gọi chỉ rẽ 2 nhánh: cộng thêm <code>nums[i]</code> hoặc trừ <code>nums[i]</code>. Đây là cách trực tiếp nhất, chưa cần tối ưu — hãy viết nó ra trước.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với n = 20, cây đệ quy trên có tới 2<sup>20</sup> ≈ 10<sup>6</sup> lời gọi — có thể qua được, nhưng hãy đếm: bao nhiêu lời gọi trong số đó có <em>cùng cặp (i, currentSum)</em>? Nếu câu trả lời "rất nhiều", bạn đang tính trùng. Hãy thêm một bảng ghi nhớ theo đúng cặp trạng thái đó — memoization biến 2<sup>n</sup> thành O(n × phạm vi_tổng).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Ghi nhớ (top-down) hoạt động, nhưng bạn có thể lật ngược thành bảng DP bottom-up: <code>dp[i][s]</code> = số cách dùng i phần tử đầu để đạt tổng s (s cần offset vì có thể âm). Từ <code>dp[i−1][*]</code>, mỗi trạng thái bắn sang 2 ô con: <code>s + nums[i−1]</code> và <code>s − nums[i−1]</code>. Đây chính là bảng 2 chiều mà topic này hướng tới — và chỉ cần 2 hàng (rolling) để tối ưu không gian.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính mô tả đề bài — tại mỗi vị trí i, thử cả hai khả năng: đặt <code>+</code> trước <code>nums[i]</code> hoặc đặt <code>−</code> trước <code>nums[i]</code>. Đi hết mảng (đã quyết định đủ n dấu) thì kiểm tra tổng cuối cùng có bằng target không. Nếu đúng, tăng biến đếm. Đây là "liệt kê toàn bộ không gian lời giải" — 2<sup>n</sup> cách đặt dấu, mỗi cách O(n) để tính tổng (hoặc O(1) nếu tích lũy khi đi xuống).</p>
+  <p><strong>Các bước:</strong> (1) gọi đệ quy <code>dfs(i, acc)</code> với i = 0, acc = 0; (2) nếu i = n: trả 1 nếu acc == target, ngược lại trả 0; (3) nếu chưa hết: trả <code>dfs(i+1, acc + nums[i]) + dfs(i+1, acc − nums[i])</code>.</p>
+  <pre class="pseudo"><code>BRUTE(nums, target):
+  n = nums.length
+  // dfs(i, acc) = số cách đặt dấu cho nums[i..n-1]
+  //               sao cho acc + (tổng các phần tử đã chọn) == target
+  function dfs(i, acc):
+    if i == n:
+      return 1 if acc == target else 0
+    return dfs(i+1, acc + nums[i])    // chọn dấu +
+         + dfs(i+1, acc - nums[i])    // chọn dấu −
+  return dfs(0, 0)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int findTargetSumWays(int[] nums, int target) {
+        return dfs(nums, 0, 0, target);
+    }
+
+    // Trạng thái: đang xét vị trí i, tổng tích lũy hiện tại là acc.
+    // Trả về số cách đặt dấu cho phần còn lại (i..n-1) để tổng cuối == target.
+    private int dfs(int[] nums, int i, int acc, int target) {
+        if (i == nums.length) {
+            // Hết phần tử: cách này "thành công" đúng khi tổng vừa chạm target
+            return acc == target ? 1 : 0;
+        }
+        // Rẽ hai nhánh: trước nums[i] đặt + hoặc đặt −
+        int takePlus  = dfs(nums, i + 1, acc + nums[i], target);
+        int takeMinus = dfs(nums, i + 1, acc - nums[i], target);
+        return takePlus + takeMinus;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,1], target=2: dfs(0,0) → dfs(1,1)+dfs(1,−1). dfs(1,1) → dfs(2,2)+dfs(2,0) → 1+0=1. dfs(1,−1) → dfs(2,0)+dfs(2,−2) → 0+0=0. Tổng = 1 ✓ (chỉ có +1+1).</p>
+  <p><strong>Dry run</strong> nums=[1,1,1,1,1], target=3: cây 2<sup>5</sup> = 32 lá, trong đó đúng 5 lá có acc=3 → trả 5 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2<sup>n</sup> × n) nếu tính tổng lại ở mỗi lá, hoặc O(2<sup>n</sup>) nếu tích lũy acc khi đi xuống (như code trên — mỗi lời gọi O(1), số lời gọi = 2<sup>n+1</sup> − 1). Lý do: mỗi vị trí có đúng 2 lựa chọn độc lập, cây nhị phân đầy đủ n tầng.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho chiều sâu stack đệ quy (n tầng, mỗi tầng một khung hàm). Không dùng mảng phụ.</p>
+  <p><strong>Ưu điểm:</strong> gần như copy nguyên văn định nghĩa đề bài — dễ hiểu, dễ viết đúng ngay lần đầu, dễ chứng minh "đúng theo nghĩa đen".</p>
+  <p><strong>Nhược điểm:</strong> với n = 20, 2<sup>20</sup> ≈ 10<sup>6</sup> lời gọi — có thể còn chạy được, nhưng nếu constraints nới lên 30–40 là sập ngay. Hơn nữa, <em>nhiều nhánh đi đến cùng trạng thái (i, acc)</em> — ta đang tính lại kết quả con đã biết. Đây chính là điểm nghẽn phải xử lý.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> không phải mỗi phép cộng/trừ (chúng O(1)), mà là <em>số lời gọi đệ quy phình theo cấp số mũ</em> — 2<sup>n</sup> — trong khi phần lớn các lời gọi đó <strong>trùng trạng thái</strong>. Cụ thể: hai đường đi khác nhau (ví dụ +1−1+2 và −1+1+2) có thể cùng đến vị trí i = 2 với cùng tích lũy acc = 0. Từ đó trở đi, số cách hoàn thành là <em>giống hệt nhau</em> — vậy tính một lần là đủ.</p>
+  <p><strong>Phép tính lặp lại:</strong> hàm <code>dfs(i, acc)</code> với cặp (i, acc) giống nhau được gọi nhiều lần từ các nhánh khác nhau. Số cặp trạng thái khác nhau hữu hạn: i ∈ [0, n], acc ∈ [−S, S] với S = sum(nums) ≤ 1000. Tức tối đa (n+1) × (2S+1) ≈ 21 × 2001 ≈ 42 000 trạng thái — <em>nhỏ hơn rất nhiều</em> so với 2<sup>20</sup> ≈ 10<sup>6</sup>.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — memoization):</strong> thêm bảng <code>memo[i][acc+offset]</code> (hoặc HashMap). Trước khi tính <code>dfs(i, acc)</code>, kiểm tra đã lưu chưa; nếu rồi thì trả ngay. Mỗi trạng thái tính đúng 1 lần → O(n × S) lời gọi thực sự.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ul>
+    <li><strong>Từ đệ quy thuần:</strong> nhận ra trùng trạng thái → <em>thêm memo</em> (top-down). Độ phức tạp giảm từ 2<sup>n</sup> xuống O(n × phạm_vi_tổng). Đây là bước "cứu sống" đầu tiên, giữ nguyên cấu trúc đệ quy.</li>
+    <li><strong>Từ memo → bảng bottom-up:</strong> memo vẫn tốn stack đệ quy và truy cập ngẫu nhiên; ta có thể <em>lật chiều</em>: xử lý từ i = 0 lên i = n, mỗi hàng <code>dp[i][*]</code> chỉ phụ thuộc hàng <code>dp[i−1][*]</code> (vì trạng thái chỉ "bắn sang" từ i−1 sang i). Đây là chuyển tiếp trạng thái kinh điển của DP 2 chiều.</li>
+    <li><strong>Thiết kế bảng rõ ràng:</strong> <code>dp[i][s]</code> = số cách đặt dấu cho <code>nums[0..i−1]</code> (i phần tử đầu) để tổng tích lũy bằng s. Vì s có thể âm, dùng offset: cột thực tế = s + S với S = sum(nums).</li>
+    <li><strong>Chuyển tiếp (transition):</strong> để có tổng s sau i phần tử, phần tử thứ i (= nums[i−1]) hoặc là +nums[i−1] đến từ s − nums[i−1], hoặc là −nums[i−1] đến từ s + nums[i−1]:
+      <code>dp[i][s] = dp[i−1][s − nums[i−1]] + dp[i−1][s + nums[i−1]]</code> (các hạng ngoài phạm vi coi là 0).</li>
+    <li><strong>Invariant của bảng:</strong> sau khi điền xong hàng i, với mọi s: <code>dp[i][s]</code> đúng bằng số cách đặt dấu cho i phần tử đầu đạt tổng s. Hàng 0 là điều kiện biên: <code>dp[0][0] = 1</code> (chưa lấy phần tử nào, tổng 0 có đúng 1 cách — cách "không làm gì"), mọi ô khác 0.</li>
+    <li><strong>Tối ưu không gian (tuỳ chọn):</strong> hàng i chỉ đọc hàng i−1 → chỉ cần 2 mảng 1D (hoặc 1 mảng quét đúng hướng) thay vì bảng n×(2S+1). Đây là "rolling array" — quen thuộc từ Unique Paths (bài 191).</li>
+  </ul>
+  <p><strong>Invariant tổng thể:</strong> tại mọi thời điểm khi duyệt bảng, mỗi ô đã điền đều đếm đúng số cách cho đúng số phần tử đã xét — không hơn (không đếm nhánh trùng), không kém (không bỏ nhánh nào), vì mỗi nhánh ± được cộng đúng một lần từ đúng ô nguồn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> thay vì đi lại cây 2<sup>n</sup>, xây bảng DP 2 chiều <code>dp[i][s]</code> — "số cách dùng i phần tử đầu để đạt tổng s" — và điền từng hàng theo chuyển tiếp ±. Mỗi trạng thái được tính đúng một lần.</p>
+  <p><strong>Key Observation:</strong> trạng thái được xác định hoàn toàn bởi <em>(số phần tử đã xử lý, tổng tích lũy hiện tại)</em> — không phụ thuộc vào <em>cách</em> đạt tổng đó. Vì vậy các nhánh trùng lặp gộp lại bằng cách cộng dồn vào cùng một ô bảng. Và vì sum(nums) ≤ 1000, vùng tổng [−1000, +1000] vừa một mảng 2001 ô — map được sang chỉ số không âm bằng offset.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums, target):
+  S = sum(nums)
+  if |target| > S: return 0            // vượt tổng tuyệt đối thì bất khả
+  width = 2*S + 1
+  offset = S
+  dp[0][offset] = 1                    // 0 phần tử → tổng 0 có 1 cách
+  for i = 1 .. n:
+    x = nums[i-1]
+    for s = 0 .. width-1:
+      if dp[i-1][s] == 0: continue     // không có cách nào tới ô nguồn
+      // chọn +x  → tổng mới = (s - offset) + x  → cột s + x
+      if s + x &lt; width:  dp[i][s+x] += dp[i-1][s]
+      // chọn −x  → tổng mới = (s - offset) - x  → cột s - x
+      if s - x &gt;= 0:     dp[i][s-x] += dp[i-1][s]
+  return dp[n][offset + target]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int findTargetSumWays(int[] nums, int target) {
+        int total = 0;
+        for (int x : nums) {
+            total += x; // sum(nums) theo constraints ≤ 1000
+        }
+        // Tổng tuyệt đối vượt total thì không cách nào — cắt sớm
+        if (Math.abs(target) > total) {
+            return 0;
+        }
+
+        int n = nums.length;
+        int offset = total;                 // map tổng ∈ [-total, total] → [0, 2*total]
+        int width = 2 * total + 1;
+
+        // dp[i][s]: số cách đặt dấu cho i phần tử đầu để tổng tích lũy = s - offset
+        int[][] dp = new int[n + 1][width];
+        dp[0][offset] = 1;                  // điều kiện biên: 0 phần tử, tổng 0 → đúng 1 cách
+
+        for (int i = 1; i <= n; i++) {
+            int x = nums[i - 1];            // phần tử thứ i (1-based) = nums[i-1] (0-based)
+            for (int s = 0; s < width; s++) {
+                int ways = dp[i - 1][s];
+                if (ways == 0) continue;    // ô nguồn rỗng thì không bắn đi đâu
+                // Lựa chọn +x: tổng mới = (s - offset) + x → cột s + x
+                if (s + x < width) {
+                    dp[i][s + x] += ways;
+                }
+                // Lựa chọn −x: tổng mới = (s - offset) - x → cột s - x
+                if (s - x >= 0) {
+                    dp[i][s - x] += ways;
+                }
+            }
+        }
+        return dp[n][offset + target];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,1], target=2, total=2, offset=2, width=5 (cột biểu diễn tổng −2..+2):</p>
+  <ul>
+    <li>Hàng 0: <code>[0,0,1,0,0]</code> (ô offset=2 ứng tổng 0).</li>
+    <li>Hàng 1 (x=1): từ ô tổng 0 bắn sang tổng +1 và −1 → <code>[0,1,0,1,0]</code>.</li>
+    <li>Hàng 2 (x=1): từ tổng +1 → +2 và 0; từ tổng −1 → 0 và −2 → <code>[1,0,1,0,1]</code>.</li>
+    <li>Trả <code>dp[2][offset+2] = dp[2][4] = 1</code> ✓ (chỉ +1+1).</li>
+  </ul>
+  <p><strong>Dry run</strong> nums=[1,1,1,1,1], target=3: total=5, offset=5. Sau 5 hàng, ô tổng=3 (cột 8) nhận đúng 5 cách (chọn 1 trong 5 vị trí mang dấu −) → trả 5 ✓.</p>
+  <p><strong>Edge cases:</strong> (1) |target| > total → return 0 ngay (tránh bảng 0 cột vô nghĩa khi total=0? — nếu total=0 thì width=1, target phải 0 mới qua kiểm tra |target|&gt;0); (2) tất cả 0, target=0: mỗi hàng x=0 bắn 2 lần vào cùng ô (s+0 và s−0 trùng) → dp[i][s] = 2·dp[i−1][s] → sau n hàng = 2<sup>n</sup> ✓; (3) nums=[1], target=1 → dp[1][offset+1] = 1 ✓; (4) nums=[1], target=2 → 0 ✓; (5) phần tử 0 xen kẽ với số khác: ±0 vẫn là 2 lựa chọn riêng biệt, được bắn 2 lần vào 2 ô (hoặc cùng ô khi s±0 trùng) — đếm đúng.</p>
+  <p><strong>Signature LeetCode:</strong> <code>public int findTargetSumWays(int[] nums, int target)</code> — đúng chuẩn, chạy được trên LeetCode.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa <strong>cây đệ quy brute force</strong> với nums=[1,1] — mỗi tầng một lựa chọn ±, nút lá kiểm tra tổng. Chú ý: nhiều đường có thể "hội tụ" về cùng (vị trí, tổng) — chính là trùng trạng thái.</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây đệ quy 2 nhánh cho nums bằng 1,1">
+    <rect width="640" height="300" fill="#0f172a"/>
+    <text x="320" y="24" text-anchor="middle" fill="#e2e8f0" font-size="14" font-family="sans-serif">Cây brute force — nums=[1,1], mỗi tầng 2 lựa chọn ±</text>
+    <!-- root -->
+    <circle cx="320" cy="60" r="22" fill="#1d4ed8" stroke="#93c5fd"/>
+    <text x="320" y="65" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace">i=0,0</text>
+    <!-- level 1 -->
+    <line x1="300" y1="78" x2="200" y2="130" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="340" y1="78" x2="440" y2="130" stroke="#64748b" stroke-width="1.5"/>
+    <circle cx="200" cy="150" r="22" fill="#15803d" stroke="#86efac"/>
+    <text x="200" y="155" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace">i=1,1</text>
+    <circle cx="440" cy="150" r="22" fill="#b91c1c" stroke="#fca5a5"/>
+    <text x="440" y="155" text-anchor="middle" fill="#fff" font-size="12" font-family="monospace">i=1,-1</text>
+    <text x="175" y="110" fill="#86efac" font-size="11" font-family="sans-serif">+1</text>
+    <text x="455" y="110" fill="#fca5a5" font-size="11" font-family="sans-serif">−1</text>
+    <!-- level 2 leaves -->
+    <line x1="185" y1="168" x2="110" y2="230" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="215" y1="168" x2="270" y2="230" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="425" y1="168" x2="370" y2="230" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="455" y1="168" x2="530" y2="230" stroke="#64748b" stroke-width="1.5"/>
+    <circle cx="110" cy="250" r="20" fill="#1e293b" stroke="#94a3b8"/>
+    <text x="110" y="255" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace">=2</text>
+    <circle cx="270" cy="250" r="20" fill="#1e293b" stroke="#94a3b8"/>
+    <text x="270" y="255" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace">=0</text>
+    <circle cx="370" cy="250" r="20" fill="#1e293b" stroke="#94a3b8"/>
+    <text x="370" y="255" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace">=0</text>
+    <circle cx="530" cy="250" r="20" fill="#1e293b" stroke="#94a3b8"/>
+    <text x="530" y="255" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace">=−2</text>
+    <text x="110" y="285" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="sans-serif">target=2 ✓</text>
+    <text x="270" y="285" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">0</text>
+    <text x="370" y="285" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">0 (trùng!)</text>
+    <text x="530" y="285" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">0</text>
+  </svg>
+  <p>Hình thứ hai: <strong>bảng DP 2 chiều</strong> cho cùng input — mỗi hàng "kế thừa" hàng trước bằng cách bắn 2 nhánh ±. Ô ghi <code>s</code> là tổng (đã offset để không âm).</p>
+  <div class="viz" data-viz="array" data-values="0,1,0,1,0" data-highlight="1,3" data-caption="dp[1]: sau 1 phần tử, tổng ±1 mỗi cách 1 — cột ứng tổng -2..+2 (offset=2)"></div>
+  <div class="viz" data-viz="array" data-values="1,0,1,0,1" data-highlight="0,2,4" data-caption="dp[2]: sau 2 phần tử — tổng -2, 0, +2; ô cột 4 (tổng +2) = 1 cách"></div>
+  <p><strong>Bảng step-by-step</strong> chi tiết (nums=[1,1], target=2, offset=2, cột 0..4 ứng tổng −2..+2):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Hành động</th><th>dp[i] (tổng −2,−1,0,+1,+2)</th><th>Ghi chú</th></tr>
+    <tr><td>i=0 (biên)</td><td>dp[0][offset]=1</td><td>[0, 0, 1, 0, 0]</td><td>0 phần tử → tổng 0 đúng 1 cách</td></tr>
+    <tr><td>i=1, x=1</td><td>từ tổng 0 bắn +1 và −1</td><td>[0, 1, 0, 1, 0]</td><td>mỗi cách 1 nhánh</td></tr>
+    <tr><td>i=2, x=1</td><td>từ −1 → −2,0 ; từ +1 → 0,+2</td><td>[1, 0, 1, 0, 1]</td><td>ô tổng 0 nhận 2 nguồn (−1+1 và +1−1)</td></tr>
+    <tr><td>Trả về</td><td>dp[2][offset+2]=dp[2][4]</td><td>1</td><td>chỉ (+1)(+1) đạt target=2</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n × S) với S = sum(nums) — bảng có (n+1) hàng × (2S+1) cột, mỗi ô xử lý O(1) (kiểm tra ways==0 và tối đa 2 phép cộng). Với constraints n ≤ 20, S ≤ 1000: tối đa ~21 × 2001 ≈ 42 000 phép tính — cực nhanh. <em>Lý do không thể tốt hơn theo cách này:</em> mỗi cặp (i, tổng) đều có thể là trạng thái thật sự phải phân biệt khi đếm (không có công thức kín O(1) cho tổng quát).</li>
+    <li><strong>Space (optimized):</strong> O(n × S) cho bảng dp (mảng n+1 × 2S+1). Có thể giảm còn O(S) bằng rolling array (2 hàng hoặc 1 hàng quét đúng hướng) vì hàng i chỉ phụ thuộc hàng i−1 — phần này để lại cho follow-up.</li>
+    <li><strong>Time (brute):</strong> O(2<sup>n</sup>) lời gọi đệ quy, mỗi lời gọi O(1) — lý do: cây nhị phân đầy đủ n tầng, mỗi tầng nhân 2. Với n=20 ≈ 10<sup>6</sup> (vừa chạy được); n=40 là 10<sup>12</sup> (sập).</li>
+    <li><strong>Space (brute):</strong> O(n) stack đệ quy — lý do: độ sâu cây = n.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n × S) — bảng điền cố định số ô, không phụ thuộc dữ liệu (có early-exit |target|&gt;S nhưng đó là trường hợp cắt cụt, không đổi tính xấu nhất khi target hợp lệ).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy 2<sup>n</sup>)</th><th>Optimized (DP 2D)</th></tr>
+    <tr><td>Time</td><td>O(2<sup>n</sup>) — phình theo cấp số mũ</td><td>O(n × S) — tuyến tính theo n, nhân phạm vi tổng</td></tr>
+    <tr><td>Space</td><td>O(n) stack</td><td>O(n × S) bảng (giảm được xuống O(S))</td></tr>
+    <tr><td>Trùng trạng thái</td><td>ính lại nhiều lần, không nhớ</td><td>mỗi (i, s) tính đúng 1 lần</td></tr>
+    <tr><td>n=20, S=1000</td><td>≈ 10<sup>6</sup> lời gọi (may còn qua)</td><td>≈ 4×10<sup>4</sup> ô bảng (nhẹ)</td></tr>
+    <tr><td>n=40 (giả định)</td><td>≈ 10<sup>12</sup> — không khả thi</td><td>≈ 8×10<sup>4</sup> — vẫn ổn</td></tr>
+    <tr><td>Dễ chứng minh đúng</td><td>rất dễ (theo nghĩa đen)</td><td>cần loop invariant cho bảng</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp: Loop Invariant</strong> — phù hợp vì thuật toán điền bảng theo thứ tự hàng (i tăng dần), mỗi ô chỉ phụ thuộc các ô đã điền ở hàng trước. Ta chứng minh invariant dưới đây đúng trước và sau mỗi bước lặp của vòng ngoài.</p>
+  <p><strong>Định nghĩa:</strong> <code>dp[i][s]</code> (s là chỉ số cột, tổng ứng nghiệm = s − offset) = số cách đặt dấu cho <code>nums[0..i−1]</code> (i phần tử đầu) để tổng tích lũy đúng bằng s − offset.</p>
+  <p><strong>Loop Invariant:</strong> <em>trước khi xử lý hàng i (vòng ngoài ở i), mọi ô trong hàng i−1 đã điền đúng theo định nghĩa ở trên.</em></p>
+  <ul>
+    <li><strong>Khởi tạo (i=1):</strong> trước hàng 1, ta đã đặt <code>dp[0][offset] = 1</code> và mọi ô khác trong hàng 0 = 0. Với 0 phần tử, đúng 1 cách đạt tổng 0 (cách không làm gì), 0 cách đạt tổng khác 0 — đúng định nghĩa. Invariant giữ cho i=1.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng trước hàng i (hàng i−1 đã đúng). Khi điền hàng i, mỗi ô <code>dp[i][c]</code> nhận <code>ways = dp[i−1][c]</code>?? — không, nhận đóng góp từ các ô nguồn qua hai nhánh: nếu chọn <code>+x</code> (x = nums[i−1]) thì trạng thái (i−1, c−x) (cột) chuyển sang c = (c−x)+x; nếu chọn <code>−x</code> thì trạng thái (i−1, c+x) chuyển sang c = (c+x)−x. Code ghi: từ ô nguồn c_src, cộng ways vào c_src+x và c_src−x — tương đương. Mọi cách đặt dấu cho i phần tử phân biệt đúng theo dấu ở phần tử thứ i (lần cuối): nếu dấu là + thì phần tử trước đó tạo tổng (tổng_cụ_thể − x) — v.v. Vậy mỗi cách đúng đếm đúng 1 lần vào đúng ô, không trùng (phân hoạch theo dấu cuối), không sót (mọi dấu đều được thử). Các ô không có nguồn ways=0 giữ nguyên (đúng: không cách nào tới). Invariant giữ cho hàng i.</li>
+    <li><strong>Kết luận:</strong> sau vòng ngoài (i = n), hàng n thỏa invariant: <code>dp[n][offset+target]</code> đúng bằng số cách đặt dấu cho toàn bộ n phần tử đạt tổng = target. Thuật toán trả đúng chính giá trị đó. □</li>
+  </ul>
+  <p><strong>Ghi chú edge case trong proof:</strong> với x = 0, hai nhánh c_src+0 và c_src−0 trỏ cùng ô — ways được cộng 2 lần, tương ứng 2 lựa chọn +0/−0 khác nhau nhưng cùng tổng. Invariant vẫn đúng vì mỗi "cách chọn dấu" (kể cả khi giá trị trùng) vẫn là một cách phân biệt theo định nghĩa đề bài.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên offset / dùng chỉ số âm:</strong> <code>dp[i][s]</code> với s âm sẽ ném ArrayIndexOutOfBoundsException. Phải map tổng ∈ [−S, S] sang [0, 2S] bằng <code>s + offset</code>. Tại sao hay mắc: suy nghĩ theo "tổng" tự nhiên nên quên mảng Java 0-based.</li>
+    <li><strong>Điều kiện biên sai — dp[0][0] không bằng 1:</strong> nếu để hàng 0 toàn 0 thì không có "hạt giống" nào lan ra → kết quả luôn 0. Hoặc ngược lại đặt <code>dp[0][offset]=1</code> nhưng quên <code>return dp[n][offset+target]</code> mà trả <code>dp[n][offset]</code> (tổng 0) — sai target bất kỳ ≠ 0.</li>
+    <li><strong>Chuyển tiếp cộng sai chiều:</strong> viết <code>dp[i][s] = dp[i-1][s + x] + dp[i-1][s - x]</code> nhưng với offset thì chỉ số cột đã "dịch", dễ nhầm ±. Cách an toàn: nghĩ theo "từ ô nguồn bắn đi" (như code) thay vì "từ ô đích kéo về" — hoặc vẽ 2 ô trên giấy với số cụ thể.</li>
+    <li><strong>Xử lý phần tử 0 sai:</strong> tưởng "0 thì bỏ qua" hoặc chỉ bắn 1 lần. Thực tế +0 và −0 là 2 lựa chọn khác nhau → phải cộng 2 lần vào cùng ô (code bắn cả s+x và s−x, khi x=0 chúng trùng nhau — tự đúng). Tại sao hay mắc: logic "0 không làm gì" nghe hợp lý nhưng sai với bài đếm cách.</li>
+    <li><strong>Quên cắt |target| &gt; total:</strong> nếu target vượt tổng tuyệt đối, không cách nào — code vẫn chạy bảng rồi trả 0 (đúng), nhưng nếu total=0 và target≠0 thì <code>offset+target</code> có thể vượt width → crash. Early-return <code>if (Math.abs(target) > total) return 0;</code> vừa nhanh vừa an toàn.</li>
+    <li><strong>Dùng HashSet/HashMap đếm cách thay vì cộng dồn số:</strong> HashMap&lt;Integer,Boolean&gt; "đã thấy tổng này" chỉ đếm <em>tồn tại</em> hay không, không đếm <em>số cách</em>. Phải dùng HashMap&lt;Integer,Integer&gt; hoặc mảng int cộng dồn. Sai này khiến test có 2 cách cùng tổng bị trả 1.</li>
+    <li><strong>Brute force quên nhân hai nhánh:</strong> viết <code>return dfs(..., acc + nums[i])</code> mà quên nhánh <code>−nums[i]</code> → chỉ đếm toàn cách "cộng hết" — kết quả bằng 0 hoặc 1 tùy target, sai trầm trọng với target âm.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>nums=[1,1,1,1,1], target=3</td><td>5</td><td>đề bài kinh điển — C(5,1)</td></tr>
+    <tr><td>Normal</td><td>nums=[1,1,1,1,1,1,1,1,1,1], target=0</td><td>252</td><td>C(10,5)=252 — đếm cân bằng ±</td></tr>
+    <tr><td>Single element hit</td><td>nums=[1], target=1</td><td>1</td><td>n nhỏ nhất, đạt</td></tr>
+    <tr><td>Single element miss</td><td>nums=[1], target=2</td><td>0</td><td>quá tổng → 0</td></tr>
+    <tr><td>Impossible (|t|&gt;sum)</td><td>nums=[1,2], target=10</td><td>0</td><td>max |expr| = 3</td></tr>
+    <tr><td>All zeros</td><td>nums=[0,0,0,0,0], target=0</td><td>32</td><td>2<sup>5</sup> — ±0 vẫn 2 cách/vị trí</td></tr>
+    <tr><td>Zero mixed</td><td>nums=[1,0], target=1</td><td>2</td><td>+1+0 và +1−0</td></tr>
+    <tr><td>Duplicates</td><td>nums=[1,1], target=0</td><td>2</td><td>+1−1 và −1+1 — 2 cách khác nhau</td></tr>
+    <tr><td>Boundary target</td><td>nums=[1000], target=−1000</td><td>1</td><td>target âm, số max</td></tr>
+    <tr><td>Large input</td><td>nums = [50,50,…,50] (20 phần tử, tổng 1000), target = 0</td><td>184756</td><td>C(20,10) — n đúng bằng 20, S = 1000; đối chiếu được cả với brute (2<sup>20</sup> ≈ 10<sup>6</sup> vẫn chạy được), kiểm không timeout, không tràn int</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    // Brute độc lập để đối chiếu (chỉ dùng trong test, không phải lời giải nộp)
+    static int brute(int[] nums, int target) {
+        return br(nums, 0, 0, target);
+    }
+    static int br(int[] nums, int i, int acc, int target) {
+        if (i == nums.length) return acc == target ? 1 : 0;
+        return br(nums, i + 1, acc + nums[i], target)
+             + br(nums, i + 1, acc - nums[i], target);
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        check(s.findTargetSumWays(new int[]{1, 1, 1, 1, 1}, 3), 5, "classic");
+        check(s.findTargetSumWays(
+            new int[]{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, 0), 252, "ten-ones-zero");
+        check(s.findTargetSumWays(new int[]{1}, 1), 1, "single-hit");
+        check(s.findTargetSumWays(new int[]{1}, 2), 0, "single-miss");
+        check(s.findTargetSumWays(new int[]{1, 2}, 10), 0, "impossible");
+        check(s.findTargetSumWays(new int[]{0, 0, 0, 0, 0}, 0), 32, "all-zeros");
+        check(s.findTargetSumWays(new int[]{1, 0}, 1), 2, "zero-mixed");
+        check(s.findTargetSumWays(new int[]{1, 1}, 0), 2, "dup-balanced");
+        check(s.findTargetSumWays(new int[]{1000}, -1000), 1, "boundary-neg");
+
+        // Large input đúng theo constraints: n = 20, sum = 1000, target = 0
+        // → cần 10 dấu + và 10 dấu −: C(20,10) = 184756
+        int[] big = new int[20];
+        java.util.Arrays.fill(big, 50);
+        check(s.findTargetSumWays(big, 0), 184756, "large-n20");
+        check(brute(big, 0), 184756, "large-n20-brute");
+
+        // Cross-check với brute trên random input nhỏ
+        java.util.Random rnd = new java.util.Random(42);
+        for (int t = 0; t < 200; t++) {
+            int n = 1 + rnd.nextInt(10);
+            int[] a = new int[n];
+            for (int i = 0; i < n; i++) a[i] = rnd.nextInt(11);
+            int sum = 0;
+            for (int x : a) sum += x;
+            int target = -sum + rnd.nextInt(2 * sum + 1);
+            int got = s.findTargetSumWays(a, target);
+            int want = brute(a, target);
+            if (got != want) {
+                throw new AssertionError("random t=" + t
+                    + " nums=" + java.util.Arrays.toString(a)
+                    + " target=" + target + " got=" + got + " want=" + want);
+            }
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu constraints nới lên nums.length ≤ 1000 (vẫn sum ≤ 1000)?</strong> — Bảng DP hiện tại vẫn O(n×S), nhưng đệ quy 2<sup>n</sup> đã chết hoàn toàn. Bạn có thể gộp hàng thành rolling array O(S) được không? — Hướng suy luận: hàng i chỉ đọc hàng i−1; với x ≥ 0, cột s+x đọc cột "trước" (bên trái) còn s−x đọc "sau" — cẩn thận thứ tự quét để không ghi đè khi dùng 1 mảng duy nhất.</li>
+    <li><strong>Bài này liên hệ thế nào với "Subset Sum" / Coin Change II (bài 197)?</strong> — Có phép biến đổi: đặt P = tổng các số mang dấu +, N = tổng mang dấu −. Khi đó P − N = target và P + N = total → P = (total + target)/2. Đếm cách chia mảng thành 2 tập có tổng P = đếm <em>subset</em> có tổng P — bài 0/1 knapsack đếm cách kinh điển. Bạn chứng minh được khi nào phép biến đổi này hợp lệ (total + target chẵn? |target| ≤ total?) không? — Hướng: parity và bất đẳng thức.</li>
+    <li><strong>Thay vì đếm, hãy in ra một biểu thức duy nhất (nếu có)?</strong> — DP bảng chỉ lưu số cách, không lưu "hành trình". Bạn cần làm gì để truy vết? — Hướng: song song một bảng "chọn cha" (parent choice) hoặc chạy đệ quy có memo và ghi lại nhánh khi tổng về 0.</li>
+    <li><strong>Nếu mỗi số có trọng số chi phí khi mang dấu − (vd phạt phí), tối ưu tổng chi phí thay vì đếm cách?</strong> — Đếm → tối ưu (min/max). Trạng thái DP cần giữ gì thêm? — Hướng: dp[i][s] từ "số cách" chuyển thành "chi phí nhỏ nhất", transition chọn min thay vì cộng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "đếm số cách đặt dấu ± để tổng = target" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu ĐẾM cách (không tìm cách), mỗi phần tử có 2 lựa chọn ±, có ràng buộc trên tổng — nghĩ DP trên (vị trí, tổng) hoặc đệ quy + memo; liên hệ Subset Sum / 0-1 Knapsack đếm cách.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">State và transition của DP cho Target Sum?</div>
+    <div class="fc-back">dp[i][s] = số cách dùng i phần tử đầu đạt tổng s (s qua offset nếu âm). Transition: dp[i][s] nhận đóng góp từ dp[i−1][s−x] (chọn +x) và dp[i−1][s+x] (chọn −x), với x = nums[i−1]. Biên: dp[0][offset] = 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao cần offset trong bảng DP của bài này?</div>
+    <div class="fc-back">Tổng tích lũy có thể âm (do dấu −), mà mảng Java không có chỉ số âm. Offset = sum(nums) map [−S, S] → [0, 2S], width = 2S+1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity DP 2D vs brute 2<sup>n</sup>?</div>
+    <div class="fc-back">DP: O(n × S) time, O(n × S) space (S = sum(nums); giảm được O(S) bằng rolling). Brute: O(2<sup>n</sup>) time, O(n) stack. Với n=20, S=1000: ~4×10<sup>4</sup> vs ~10<sup>6</sup>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Xử lý phần tử bằng 0 trong bài đếm cách đặt dấu?</div>
+    <div class="fc-back">+0 và −0 là hai lựa chọn ký hiệu khác nhau dù cùng giá trị — phải đếm 2 lần (bắn cả s+x và s−x, khi x=0 chúng trùng ô và cộng 2 lần). Với toàn 0 và target=0, kết quả = 2<sup>n</sup>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,1,1,1,1] và target = 3, kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">10</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">15</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Cần 4 dấu + và 1 dấu − (4−1=3). Chọn 1 trong 5 vị trí mang dấu −: C(5,1) = 5. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. nums = [0,0,0,0,0], target = 0 — tại sao kết quả là 32 chứ không phải 1?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì tổng 0 luôn đạt được bằng 1 cách duy nhất</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì thuật toán bị lỗi đếm trùng</button>
+    <button type="button" class="quiz-option" data-opt="C">Mỗi vị trí có 2 lựa chọn ký hiệu +0 và −0, và 2<sup>5</sup> = 32 tổ hợp lựa chọn</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì target = 0 luôn trả về 2<sup>n</sup></button>
+    <div class="quiz-explain">Đề bài đếm CÁCH ĐẶT DẤU, không đếm giá trị biểu thức. Với phần tử 0, +0 và −0 vẫn là hai lựa chọn khác nhau tại mỗi vị trí → 2<sup>5</sup> = 32. Đáp án C (A sai vì bỏ qua cách đặt dấu; B không phải lỗi; D sai — target=0 với mảng không phải 0 thì không phải 2<sup>n</sup>).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong bảng DP dp[i][s] (s đã qua offset), chuyển tiếp đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">dp[i][s] nhận đóng góp từ dp[i−1][s−x] và dp[i−1][s+x], với x = nums[i−1]</button>
+    <button type="button" class="quiz-option" data-opt="B">dp[i][s] = dp[i−1][s] + x</button>
+    <button type="button" class="quiz-option" data-opt="C">dp[i][s] = dp[i][s−x] + dp[i][s+x] (cùng hàng)</button>
+    <button type="button" class="quiz-option" data-opt="D">dp[i][s] = dp[i−1][s] nếu s ≠ target, ngược lại 1</button>
+    <div class="quiz-explain">Phần tử thứ i (giá trị x) hoặc được mang dấu + (tổng tăng x → đến từ cột nhỏ hơn x) hoặc mang dấu − (tổng giảm x → đến từ cột lớn hơn x). Đúng là A. C sai vì dùng cùng hàng i (chưa điền xong / lẫn thứ tự). B, D không phải công thức đếm cách. Đáp án A.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đâu là ĐÚNG về so sánh brute O(2<sup>n</sup>) và DP O(n×S)?</p>
+    <button type="button" class="quiz-option" data-opt="A">DP luôn chậm hơn brute vì phải cấp phát mảng 2 chiều</button>
+    <button type="button" class="quiz-option" data-opt="B">Brute tốt hơn DP với mọi n khi sum(nums) rất lớn</button>
+    <button type="button" class="quiz-option" data-opt="C">Cả hai đều O(2<sup>n</sup>) trong mọi trường hợp</button>
+    <button type="button" class="quiz-option" data-opt="D">DP hiệu quả nhờ mỗi trạng thái (i, tổng) tính đúng 1 lần; brute lặp lại trạng thái trùng</button>
+    <div class="quiz-explain">Điểm mấu chốt của DP là loại bỏ trùng lặp: số trạng thái hữu hạn O(n×S) thay vì duyệt cây 2<sup>n</sup>. A sai vì với n=20,S=1000 thì DP ~4×10<sup>4</sup> nhẹ hơn 10<sup>6</sup>. B sai vì "với mọi n" không đứng: với n = 20 và S = 1000, 2<sup>20</sup> ≈ 10<sup>6</sup> lời gọi vẫn nặng hơn DP ~4×10<sup>4</sup> ô — S lớn chỉ làm DP nặng thêm tuyến tính, còn brute luôn phình theo 2<sup>n</sup>. C sai rõ ràng. Đáp án D.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. nums = [1,2], target = 10 — kết quả và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — vì luôn có cách với mọi target</button>
+    <button type="button" class="quiz-option" data-opt="B">0 — vì |target| vượt tổng tuyệt đối của mảng (max |expr| = 3)</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Giá trị biểu thức lớn nhất là +1+2 = 3, nhỏ nhất là −1−2 = −3. Target = 10 nằm ngoài [−3, 3] → không cách nào → 0. Early-return |target| &gt; total chính là kiểm tra này. Đáp án B.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

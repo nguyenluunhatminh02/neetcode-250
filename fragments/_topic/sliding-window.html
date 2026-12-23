@@ -1,0 +1,298 @@
+<div class="topic-page" data-topic-slug="sliding-window">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Sliding Window</h1>
+    <p class="topic-lead">Sliding Window là kỹ thuật duy trì một "cửa sổ" (window) trượt dọc theo mảng hoặc chuỗi để xử lý các phần tử liên tiếp mà không cần duyệt lại từ đầu. Thay vì tính toán lại toàn bộ khi cửa sổ di chuyển, ta cập nhật incremental — chỉ thêm phần tử mới vào và loại bỏ phần tử cũ ra. Kỹ thuật này biến bài toán O(n²) thành O(n) trong hầu hết trường hợp.</p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2 class="section-title">1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>Sliding Window giải quyết các bài toán yêu cầu tìm <strong>subarray</strong> hoặc <strong>substring</strong> liên tiếp thỏa mãn điều kiện nào đó. Cụ thể, 5 dạng bài chính trong topic này:</p>
+    <ul>
+      <li><strong>Kiểm tra điều kiện trong cửa sổ cố định:</strong> <em>Contains Duplicate II</em> (LC 219) — tìm 2 phần tử giống nhau trong khoảng cách ≤ k. Cửa sổ có kích thước cố định k+1, trượt từ trái sang phải, dùng HashSet để kiểm tra trùng.</li>
+      <li><strong>Tìm giá trị tối ưu với cửa sổ biến thiên:</strong> <em>Best Time to Buy and Sell Stock</em> (LC 121) — mua thấp bán cao nhất. Cửa sổ [left..right] trượt, left chỉ vị trí mua thấp nhất gặp được, right duyệt từng ngày.</li>
+      <li><strong>Tìm độ dài lớn nhất thỏa ràng buộc:</strong> <em>Longest Substring Without Repeating Characters</em> (LC 3) — tìm substring dài nhất không có ký tự lặp. Dùng HashMap lưu vị trí cuối của mỗi ký tự, khi gặp trùng thì nhảy left đến sau vị trí cũ.</li>
+      <li><strong>Thay thế ký tự để tối ưu:</strong> <em>Longest Repeating Character Replacement</em> (LC 424) — được đổi tối đa k ký tự, tìm substring dài nhất có toàn ký tự giống nhau. Cửa sổ mở rộng khi (window_size - max_freq) ≤ k, ngược lại thu hẹp.</li>
+      <li><strong>Tìm cửa sổ nhỏ nhất thỏa tổng/điều kiện:</strong> <em>Minimum Size Subarray Sum</em> (LC 209) — tìm subarray ngắn nhất có tổng ≥ target. Mở rộng right đến khi đủ, sau đó thu hẹp left để tìm minimum.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2 class="section-title">2. Tại sao cần học topic này?</h2>
+    <p><strong>Ứng dụng thực tế:</strong> Sliding Window xuất hiện khắp nơi trong xử lý dữ liệu thời gian thực — tính trung bình trượt (moving average) trong tài chính, phát hiện anomaly trong log hệ thống, tìm pattern trong chuỗi DNA, xử lý stream data. Bất cứ khi nào bạn cần "nhìn" một đoạn liên tiếp của dữ liệu và cập nhật khi dữ liệu mới đến, đó là sliding window.</p>
+    <p><strong>Tư duy giải thuật:</strong> Topic này dạy bạn cách <strong>chuyển từ brute force O(n²) sang optimized O(n)</strong> bằng cách nhận ra: khi cửa sổ trượt, ta không cần tính lại từ đầu — chỉ cần cập nhật phần tử vào/ra. Đây là nền tảng cho Dynamic Programming (cũng dựa trên việc tái sử dụng kết quả trung gian) và là pattern xuất hiện nhiều nhất trong phỏng vấn sau Arrays & Hashing.</p>
+    <p><strong>Phỏng vấn:</strong> 9 bài trong topic này phủ từ Easy đến Hard, với các biến thể kinh điển như Minimum Window Substring (LC 76) — bài Hard kinh điển bắt buộc phải biết nếu muốn pass vòng technical interview ở các công ty lớn.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2 class="section-title">3. Kiến thức nền tảng cần biết</h2>
+    <p>Trước khi học Sliding Window, bạn cần nắm vững:</p>
+    <ul>
+      <li><strong>Arrays & Hashing (Topic 1):</strong> Array traversal, HashMap/HashSet operations (O(1) lookup), prefix sum. Đặc biệt, bài <em>Subarray Sum Equals K</em> (LC 560) trong Topic 1 là bước đệm quan trọng — nó dùng prefix sum + HashMap, nhưng sliding window sẽ giải quyết dạng bài tương tự hiệu quả hơn khi mảng toàn số dương.</li>
+      <li><strong>Two Pointers (Topic 2):</strong> Hiểu cách 2 con trỏ di chuyển, đặc biệt là mô hình left-right pointer. Sliding window thực chất là 2 pointers mà left và right cùng tiến về phía trước (không bao giờ lùi), nhưng với logic khác: right mở rộng cửa sổ, left thu hẹp khi điều kiện vi phạm.</li>
+      <li><strong>Java Collections:</strong> HashMap, HashSet, PriorityQueue (cho bài Sliding Window Maximum), deque operations.</li>
+    </ul>
+    <p>Nếu chưa vững Topic 1 và 2, hãy quay lại ôn trước. Sliding window mà không nắm vững HashMap sẽ rất khó debug khi gặp bài có điều kiện phức tạp.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2 class="section-title">4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>HashMap:</strong> Lưu tần suất ký tự hoặc vị trí cuối của mỗi ký tự. Ví dụ: <em>Longest Substring Without Repeating Characters</em> dùng HashMap<Character, Integer> để biết ngay vị trí cần nhảy left tới khi gặp ký tự trùng. Lookup O(1) là chìa khóa để đạt O(n).</li>
+      <li><strong>HashSet:</strong> Kiểm tra phần tử có tồn tại trong cửa sổ hiện tại không. <em>Contains Duplicate II</em> dùng HashSet để duy trì tập hợp các phần tử trong window, thêm khi right tiến, xóa khi left tiến.</li>
+      <li><strong>Array frequency counter:</strong> Mảng int[26] hoặc int[128] đếm tần suất ký tự. Nhanh hơn HashMap khi alphabet nhỏ (chữ cái tiếng Anh). <em>Permutation in String</em> (LC 567) và <em>Longest Repeating Character Replacement</em> (LC 424) dùng cách này.</li>
+      <li><strong>Deque (Double-ended Queue):</strong> Cho bài <em>Sliding Window Maximum</em> (LC 239). Deque lưu index của các phần tử theo thứ tự giảm dần của giá trị. Khi cửa sổ trượt, loại bỏ phần tử ngoài cửa sổ ở đầu deque, thêm phần tử mới ở cuối (loại bỏ các phần tử nhỏ hơn vì chúng không bao giờ là max nữa). Đây là monotonic deque pattern.</li>
+      <li><strong>PriorityQueue (Heap):</strong> Có thể dùng cho Sliding Window Maximum nhưng O(n log k) thay vì O(n) với deque. Deque là optimal choice.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2 class="section-title">5. Các algorithm patterns trong topic</h2>
+    <div class="pattern-block">
+      <h4>Fixed-Size Window</h4>
+      <p><strong>Dấu hiệu:</strong> Đề bài cho kích thước cửa sổ cố định (k), yêu cầu tìm max/min/sum trong mọi window size k.</p>
+      <p><strong>Cách làm:</strong> Tính giá trị cho window đầu tiên [0..k-1], sau đó trượt: trừ phần tử rời đi (left), cộng phần tử mới vào (right). Ví dụ: <em>Contains Duplicate II</em> — window size k+1, duy trì HashSet.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Variable-Size Window — Tìm độ dài lớn nhất</h4>
+      <p><strong>Dấu hiệu:</strong> "Tìm substring/subarray <strong>dài nhất</strong> thỏa điều kiện X". Điều kiện X thường là: không có ký tự trùng, tổng ≤ threshold, số lần thay thế ≤ k.</p>
+      <p><strong>Cách làm:</strong> Mở rộng right từng bước. Khi điều kiện vi phạm, thu hẹp left đến khi thỏa lại. Cập nhật max length sau mỗi bước. Ví dụ: <em>Longest Substring Without Repeating Characters</em> — khi gặp ký tự trùng, nhảy left đến max(left, old_pos + 1).</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Variable-Size Window — Tìm độ dài nhỏ nhất</h4>
+      <p><strong>Dấu hiệu:</strong> "Tìm substring/subarray <strong>ngắn nhất</strong> thỏa điều kiện X". Điều kiện X thường là: tổng ≥ target, chứa đủ các ký tự yêu cầu.</p>
+      <p><strong>Cách làm:</strong> Mở rộng right đến khi thỏa điều kiện, sau đó thu hẹp left để tìm minimum. Cập nhật min length mỗi khi thỏa. Ví dụ: <em>Minimum Size Subarray Sum</em> — trong khi sum ≥ target, cập nhật min và trừ nums[left++] ra.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Sliding Window với Frequency Map</h4>
+      <p><strong>Dấu hiệu:</strong> So sánh tần suất ký tự giữa 2 chuỗi, hoặc tìm window có đủ ký tự với số lượng yêu cầu.</p>
+      <p><strong>Cách làm:</strong> Duy trì 2 frequency map (hoặc 1 map + counter), cập nhật khi right tiến và left tiến. Dùng biến <code>formed</code> đếm bao nhiêu ký tự đã đạt yêu cầu. Ví dụ: <em>Permutation in String</em>, <em>Minimum Window Substring</em>.</p>
+    </div>
+    <div class="pattern-block">
+      <h4>Monotonic Deque</h4>
+      <p><strong>Dấu hiệu:</strong> Tìm max/min trong mọi window size k, với k lớn hoặc n lớn (cần O(n)).</p>
+      <p><strong>Cách làm:</strong> Deque lưu index theo thứ tự giảm dần (cho max) hoặc tăng dần (cho min). Khi right tiến, loại bỏ từ cuối deque các phần tử ≤ nums[right] (vì chúng không bao giờ là max nữa). Khi left tiến, loại bỏ đầu deque nếu index ngoài window. Đầu deque luôn là max/min hiện tại. Ví dụ: <em>Sliding Window Maximum</em>.</p>
+    </div>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2 class="section-title">6. Dấu hiệu nhận diện dạng bài</h2>
+    <table class="signals-table">
+      <thead>
+        <tr>
+          <th>Câu chữ trong đề</th>
+          <th>Nghĩ đến</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"Tìm subarray <strong>dài nhất</strong> / <strong>ngắn nhất</strong>..."</td>
+          <td>Variable-size sliding window. "Dài nhất" → thu hẹp khi vi phạm, cập nhật max. "Ngắn nhất" → mở rộng đến khi thỏa, thu hẹp để tìm min.</td>
+        </tr>
+        <tr>
+          <td>"Tìm substring không có ký tự lặp" / "tất cả ký tự phân biệt"</td>
+          <td>Sliding window + HashSet/HashMap. Khi gặp trùng, nhảy left đến sau vị trí cũ của ký tự đó.</td>
+        </tr>
+        <tr>
+          <td>"Trong khoảng cách ≤ k" / "window size k"</td>
+          <td>Fixed-size window. Duy trì cấu trúc dữ liệu (HashSet, sum, frequency) cho window hiện tại, cập nhật incremental.</td>
+        </tr>
+        <tr>
+          <td>"Tổng ≥ target" / "tích ≤ threshold"</td>
+          <td>Variable-size window, tìm min length. Mở rộng right đến khi thỏa, thu hẹp left để tìm minimum. <strong>Chú ý:</strong> chỉ áp dụng được khi mảng toàn số dương (tổng đơn điệu tăng khi thêm phần tử).</td>
+        </tr>
+        <tr>
+          <td>"Được thay đổi tối đa k ký tự" / "có thể đổi k phần tử"</td>
+          <td>Variable-size window với điều kiện (window_size - max_freq ≤ k). Mở rộng right, nếu vi phạm thì thu hẹp left.</td>
+        </tr>
+        <tr>
+          <td>"Tìm max/min trong mọi window size k"</td>
+          <td>Monotonic deque. O(n) thay vì O(nk) với brute force.</td>
+        </tr>
+        <tr>
+          <td>"Chứa đủ các ký tự của string2" / "permutation của"</td>
+          <td>Sliding window + frequency map. Đếm bao nhiêu ký tự đã đạt yêu cầu (formed == required thì thỏa).</td>
+        </tr>
+        <tr>
+          <td>"Subarray liên tiếp" / "contiguous"</td>
+          <td>Gợi ý sliding window hoặc prefix sum. Nếu điều kiện là "tổng = k" và có số âm → prefix sum + HashMap. Nếu "tổng ≥ k" và toàn số dương → sliding window.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2 class="section-title">7. Những lỗi thường gặp</h2>
+    <ol class="mistakes-list">
+      <li>
+        <strong>Quên cập nhật cấu trúc dữ liệu khi left tiến:</strong> Khi thu hẹp cửa sổ, phải xóa phần tử nums[left] khỏi HashSet/HashMap/frequency map trước khi left++. Nếu quên, cửa sổ logic và cấu trúc dữ liệu không khớp → sai kết quả. Ví dụ: <em>Contains Duplicate II</em> — khi left tiến, phải remove nums[left] khỏi HashSet.
+      </li>
+      <li>
+        <strong>Off-by-one khi nhảy left:</strong> Trong <em>Longest Substring Without Repeating Characters</em>, khi gặp ký tự trùng ở vị trí right, left phải nhảy đến <code>Math.max(left, map.get(c) + 1)</code>. Nếu chỉ gán <code>left = map.get(c) + 1</code> mà không dùng Math.max, left có thể lùi về trước → windowinvalid. Luôn dùng Math.max để đảm bảo left không bao giờ lùi.
+      </li>
+      <li>
+        <strong>Áp dụng sliding window cho mảng có số âm:</strong> Bài <em>Minimum Size Subarray Sum</em> (LC 209) chỉ áp dụng được khi mảng toàn số dương, vì tổng phải đơn điệu tăng khi thêm phần tử. Nếu có số âm, tổng không còn đơn điệu → không thể thu hẹp left một cách an toàn. Khi đó phải dùng prefix sum + binary search hoặc HashMap.
+      </li>
+      <li>
+        <strong>Nhầm lẫn giữa "tìm max" và "tìm min":</strong> Với "tìm max length", ta mở rộng right và chỉ thu hẹp left khi vi phạm, cập nhật max <strong>sau khi</strong> đã thu hẹp (hoặc trước khi thu hẹp, tùy logic). Với "tìm min length", ta mở rộng right đến khi thỏa, rồi thu hẹp left <strong>trong khi</strong> vẫn thỏa, cập nhật min <strong>trong vòng while</strong>. Nhầm lẫn thứ tự cập nhật → sai kết quả.
+      </li>
+      <li>
+        <strong>Không khởi tạo đúng frequency map:</strong> Trong <em>Minimum Window Substring</em> (LC 76), phải đếm tần suất ký tự của t trước, sau đó duy trì counter cho window. Khi frequency của ký tự c trong window ≥ frequency trong t, tăng biến <code>formed</code>. Khi <code>formed == required</code> thì window thỏa. Nếu không phân biệt rõ 2 frequency map, sẽ đếm sai.
+      </li>
+      <li>
+        <strong>Monotonic deque — quên loại bỏ phần tử ngoài window:</strong> Trong <em>Sliding Window Maximum</em>, khi right tiến, phải kiểm tra đầu deque: nếu deque.peekFirst() < right - k + 1 (index ngoài window), phải pollFirst(). Nếu quên, max sẽ là phần tử đã ra khỏi window → sai.
+      </li>
+      <li>
+        <strong>Dùng HashMap thay vì array frequency khi alphabet nhỏ:</strong> Với chuỗi chỉ có chữ cái tiếng Anh (26 ký tự) hoặc ASCII (128 ký tự), dùng int[26] hoặc int[128] nhanh hơn HashMap rất nhiều (constant factor nhỏ hơn, không có boxing/unboxing). <em>Permutation in String</em> và <em>Longest Repeating Character Replacement</em> nên dùng array.
+      </li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2 class="section-title">8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước — Two Pointers (Topic 2):</strong> Sliding window là mở rộng của two pointers. Nếu two pointers là 2 con trỏ di chuyển độc lập (left từ đầu, right từ cuối, hoặc cùng tiến), thì sliding window là 2 con trỏ cùng tiến về phía trước, duy trì một "cửa sổ" liên tiếp. Kỹ năng di chuyển pointer từ Topic 2 là nền tảng.</li>
+      <li><strong>Sau — Stack (Topic 4):</strong> Stack và sliding window ít liên hệ trực tiếp, nhưng cả hai đều là kỹ thuật "duy trì trạng thái trung gian". Monotonic stack (Topic 4) và monotonic deque (trong Sliding Window Maximum) có cùng tư duy: loại bỏ các phần tử không còn hữu ích.</li>
+      <li><strong>Sau — Binary Search (Topic 5):</strong> Một số bài sliding window có thể giải bằng binary search + prefix sum (ví dụ: <em>Minimum Size Subarray Sum</em> với mảng toàn số dương). Binary search trên đáp án cũng là một hướng tiếp cận khi sliding window không áp dụng được.</li>
+      <li><strong>Liên hệ xa — Dynamic Programming (Topic 13, 14):</strong> Sliding window và DP đều dựa trên việc tái sử dụng kết quả trung gian. Trong DP 1D, nhiều bài thực chất là sliding window với bộ nhớ chỉ cần giữ k trạng thái trước (ví dụ: Fibonacci, House Robber). Hiểu sliding window giúp tối ưu space complexity trong DP.</li>
+      <li><strong>Liên hệ xa — Heap (Topic 10):</strong> <em>Sliding Window Maximum</em> có thể giải bằng heap (PriorityQueue) nhưng O(n log k). Deque là optimal O(n). Tuy nhiên, heap linh hoạt hơn khi điều kiện phức tạp hơn "tìm max trong window".</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2 class="section-title">9. Danh sách bài học</h2>
+    <p>Topic Sliding Window có 9 bài, từ Easy đến Hard. Danh sách dưới đây được điền tự động bởi app.js từ dữ liệu problems.json. Click vào tiêu đề bài để mở lesson tương ứng.</p>
+    <ul class="lesson-list" data-lesson-list="sliding-window"></ul>
+    <p><strong>Hướng dẫn đọc:</strong> Mỗi bài có estimated time (thời gian dự kiến), difficulty (độ khó), và pattern (kỹ thuật chính). Nên làm theo thứ tự từ trên xuống dưới — bài trước là nền tảng cho bài sau. Bài Easy (~30-45 phút) giúp làm quen pattern, Medium (~45-60 phút) áp dụng vào tình huống phức tạp hơn, Hard (~60-90 phút) yêu cầu kết hợp nhiều kỹ thuật.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2 class="section-title">10. Learning Roadmap</h2>
+    <p>Chia thành 3 mức dựa trên độ khó LeetCode và mức độ phức tạp của pattern. Mỗi mức xây dựng trên mức trước — không nên nhảy cóc.</p>
+
+    <div class="roadmap-level">
+      <h3>Beginner — Easy (indexInTopic 1-2)</h3>
+      <p><strong>Mục tiêu:</strong> Làm quen với tư duy sliding window cơ bản. Hiểu cách duy trì cửa sổ và cập nhật incremental.</p>
+      <ul>
+        <li><strong>Bài 1 — Contains Duplicate II (LC 219):</strong> Fixed-size window. Duy trì HashSet cho window size k+1. Học cách thêm/xóa phần tử khi cửa sổ trượt.</li>
+        <li><strong>Bài 2 — Best Time to Buy and Sell Stock (LC 121):</strong> Variable-size window đơn giản nhất. left = vị trí mua thấp nhất, right = ngày hiện tại. Cập nhật max profit = nums[right] - nums[left].</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn hiểu được window là gì, left/right di chuyển thế nào, và tại sao sliding window nhanh hơn brute force.</p>
+    </div>
+
+    <div class="roadmap-level">
+      <h3>Intermediate — Medium (indexInTopic 3-7)</h3>
+      <p><strong>Mục tiêu:</strong> Áp dụng sliding window vào các tình huống phức tạp hơn: điều kiện ràng buộc, frequency map, so sánh 2 chuỗi.</p>
+      <ul>
+        <li><strong>Bài 3 — Longest Substring Without Repeating Characters (LC 3):</strong> Variable-size window + HashMap. Khi gặp trùng, nhảy left đến vị trí an toàn. Bài kinh điển, phải nắm vững.</li>
+        <li><strong>Bài 4 — Longest Repeating Character Replacement (LC 424):</strong> Variable-size window với điều kiện (window_size - max_freq ≤ k). Học cách duy trì max_freq khi cửa sổ thay đổi.</li>
+        <li><strong>Bài 5 — Permutation in String (LC 567):</strong> Fixed-size window + frequency comparison. So sánh frequency map của window với frequency map của pattern. Học cách cập nhật frequency map incremental.</li>
+        <li><strong>Bài 6 — Minimum Size Subarray Sum (LC 209):</strong> Variable-size window, tìm min length. Mở rộng đến khi thỏa, thu hẹp để tìm minimum. Chú ý: chỉ áp dụng được khi mảng toàn số dương.</li>
+        <li><strong>Bài 7 — Find K Closest Elements (LC 658):</strong> Sliding window trên sorted array. So sánh khoảng cách của 2 đầu window để quyết định hướng trượt. Biến thể thú vị của pattern.</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn có thể giải hầu hết các bài sliding window trong phỏng vấn. Hiểu được khi nào dùng HashMap vs array frequency, khi nào tìm max vs min length.</p>
+    </div>
+
+    <div class="roadmap-level">
+      <h3>Advanced — Hard (indexInTopic 8-9)</h3>
+      <p><strong>Mục tiêu:</strong> Kết hợp sliding window với các kỹ thuật nâng cao: 2 frequency map, monotonic deque.</p>
+      <ul>
+        <li><strong>Bài 8 — Minimum Window Substring (LC 76):</strong> Variable-size window + 2 frequency map. Tìm window nhỏ nhất trong s chứa đủ các ký tự của t (với số lượng yêu cầu). Bài Hard kinh điển, yêu cầu quản lý 2 frequency map và biến <code>formed</code> đếm bao nhiêu ký tự đã đạt yêu cầu.</li>
+        <li><strong>Bài 9 — Sliding Window Maximum (LC 239):</strong> Monotonic deque. Tìm max trong mọi window size k với O(n). Deque lưu index theo thứ tự giảm dần của giá trị. Kỹ thuật monotonic deque xuất hiện lại trong Topic 4 (Stack) với bài Largest Rectangle in Histogram.</li>
+      </ul>
+      <p><strong>Sau khi hoàn thành:</strong> Bạn đã nắm vững sliding window ở mức interview-ready. Có thể giải các bài Hard và hiểu được tại sao deque là optimal cho bài max/min trong window.</p>
+    </div>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ liên kết tri thức Sliding Window">
+      <style>
+        .node { fill: #2563eb; stroke: #1e40af; stroke-width: 2; }
+        .node-prereq { fill: #10b981; stroke: #059669; stroke-width: 2; }
+        .node-problem { fill: #f59e0b; stroke: #d97706; stroke-width: 2; }
+        .node-next { fill: #8b5cf6; stroke: #7c3aed; stroke-width: 2; }
+        .edge { stroke: #64748b; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+        .label { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; fill: #1e293b; }
+        .label-small { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; fill: #475569; }
+      </style>
+      <defs>
+        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <!-- Prerequisites -->
+      <rect class="node-prereq" x="50" y="50" width="140" height="50" rx="8" />
+      <text class="label" x="120" y="80" text-anchor="middle">Arrays & Hashing</text>
+
+      <rect class="node-prereq" x="50" y="130" width="140" height="50" rx="8" />
+      <text class="label" x="120" y="160" text-anchor="middle">Two Pointers</text>
+
+      <!-- Core patterns -->
+      <rect class="node" x="280" y="90" width="160" height="50" rx="8" />
+      <text class="label" x="360" y="120" text-anchor="middle">Fixed-Size Window</text>
+
+      <rect class="node" x="280" y="170" width="160" height="50" rx="8" />
+      <text class="label" x="360" y="200" text-anchor="middle">Variable-Size Window</text>
+
+      <rect class="node" x="280" y="250" width="160" height="50" rx="8" />
+      <text class="label" x="360" y="280" text-anchor="middle">Frequency Map</text>
+
+      <rect class="node" x="280" y="330" width="160" height="50" rx="8" />
+      <text class="label" x="360" y="360" text-anchor="middle">Monotonic Deque</text>
+
+      <!-- Problems -->
+      <rect class="node-problem" x="520" y="50" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="75" text-anchor="middle">LC 219 (Easy)</text>
+
+      <rect class="node-problem" x="520" y="110" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="135" text-anchor="middle">LC 121 (Easy)</text>
+
+      <rect class="node-problem" x="520" y="170" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="195" text-anchor="middle">LC 3 (Med)</text>
+
+      <rect class="node-problem" x="520" y="230" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="255" text-anchor="middle">LC 424 (Med)</text>
+
+      <rect class="node-problem" x="520" y="290" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="315" text-anchor="middle">LC 567 (Med)</text>
+
+      <rect class="node-problem" x="520" y="350" width="120" height="40" rx="6" />
+      <text class="label-small" x="580" y="375" text-anchor="middle">LC 209 (Med)</text>
+
+      <rect class="node-problem" x="660" y="170" width="120" height="40" rx="6" />
+      <text class="label-small" x="720" y="195" text-anchor="middle">LC 76 (Hard)</text>
+
+      <rect class="node-problem" x="660" y="350" width="120" height="40" rx="6" />
+      <text class="label-small" x="720" y="375" text-anchor="middle">LC 239 (Hard)</text>
+
+      <!-- Next topics -->
+      <rect class="node-next" x="50" y="450" width="140" height="50" rx="8" />
+      <text class="label" x="120" y="480" text-anchor="middle">Stack</text>
+
+      <rect class="node-next" x="220" y="450" width="140" height="50" rx="8" />
+      <text class="label" x="290" y="480" text-anchor="middle">Binary Search</text>
+
+      <rect class="node-next" x="390" y="450" width="140" height="50" rx="8" />
+      <text class="label" x="460" y="480" text-anchor="middle">Dynamic Programming</text>
+
+      <!-- Edges -->
+      <line class="edge" x1="190" y1="75" x2="280" y2="115" />
+      <line class="edge" x1="190" y1="155" x2="280" y2="195" />
+      <line class="edge" x1="190" y1="155" x2="280" y2="275" />
+
+      <line class="edge" x1="440" y1="115" x2="520" y2="70" />
+      <line class="edge" x1="440" y1="115" x2="520" y2="130" />
+      <line class="edge" x1="440" y1="195" x2="520" y2="190" />
+      <line class="edge" x1="440" y1="195" x2="520" y2="250" />
+      <line class="edge" x1="440" y1="195" x2="520" y2="370" />
+      <line class="edge" x1="440" y1="275" x2="520" y2="310" />
+      <line class="edge" x1="440" y1="275" x2="660" y2="190" />
+      <line class="edge" x1="440" y1="355" x2="660" y2="370" />
+
+      <line class="edge" x1="360" y1="380" x2="120" y2="450" />
+      <line class="edge" x1="360" y1="380" x2="290" y2="450" />
+      <line class="edge" x1="360" y1="380" x2="460" y2="450" />
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức: Kiến thức nền (xanh lá) → Patterns (xanh dương) → Bài tập (vàng, Easy/Med/Hard) → Topic tiếp theo (tím). Sliding Window kế thừa Two Pointers và mở đường cho Stack, Binary Search, Dynamic Programming.</figcaption>
+  </figure>
+</div>

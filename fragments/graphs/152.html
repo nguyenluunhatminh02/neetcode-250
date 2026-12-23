@@ -1,0 +1,655 @@
+<article class="lesson" id="lesson-152"
+  data-global-index="152"
+  data-topic-slug="graphs"
+  data-index-in-topic="10"
+  data-difficulty="Medium"
+  data-leetcode="130"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; 2D Array; DFS/BFS trên lưới"
+  data-skills="Boundary-first flood-fill; In-place marking; Grid reachability">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/surrounded-regions/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">152. Surrounded Regions</h2>
+  <p class="lesson-summary">Cho lưới ô 'X' và 'O': tô mọi vùng 'O' bị bao vây hoàn toàn thành 'X', giữ nguyên các vùng 'O' nối với mép lưới.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Surrounded Regions</td></tr>
+    <tr><td>LeetCode</td><td>#130</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS — boundary-first flood-fill</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/surrounded-regions/">leetcode.com/problems/surrounded-regions</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; 2D Array; DFS/BFS trên lưới</td></tr>
+    <tr><td>Skills learned</td><td>Boundary-first flood-fill; In-place marking; Grid reachability</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>char[][] board</code> kích thước m × n (1 ≤ m, n ≤ 200), mỗi ô là <code>'X'</code> hoặc <code>'O'</code>.</p>
+    <p><strong>Output:</strong> <code>void</code> — sửa <em>in-place</em>: mọi vùng 'O' không nối với mép lưới bị đổi thành 'X'; các 'O' còn lại giữ nguyên.</p>
+    <p><strong>Constraints:</strong> m = board.length, n = board[i].length, 1 ≤ m, n ≤ 200; board[i][j] ∈ {'X','O'}. Một "vùng" là tập các ô 'O' nối nhau theo 4 hướng (lên/xuống/trái/phải).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public void solve(char[][] board) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (rút gọn)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[["X","X","X","X"],["X","O","O","X"],["X","X","O","X"],["X","O","X","X"]]</td><td>[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]]</td></tr>
+      <tr><td>all-safe</td><td>[["O","O"],["O","O"]]</td><td>giữ nguyên toàn bộ 'O'</td></tr>
+      <tr><td>center</td><td>[["X","X","X"],["X","O","X"],["X","X","X"]]</td><td>[["X","X","X"],["X","X","X"],["X","X","X"]]</td></tr>
+      <tr><td>single</td><td>[["O"]]</td><td>[["O"]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một lưới ô chữ nhật gồm hai loại ô: <code>'X'</code> (tường) và <code>'O'</code> (dễ bị bao vây). Các ô 'O' nối với nhau theo 4 hướng tạo thành <strong>vùng</strong>. Yêu cầu: với mỗi vùng 'O', nếu vùng đó <em>không</em> chạm mép lưới theo bất kỳ đường nối 4 hướng nào — tức bị bao vây hoàn toàn bởi 'X' hoặc mép — thì đổi toàn bộ ô trong vùng đó thành 'X'. Các vùng 'O' có đường nối ra mép (kể cả chạm mép trực tiếp) thì <strong>giữ nguyên</strong>.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>char[][] board</code>, m × n với 1 ≤ m, n ≤ 200 (KHÔNG phải vuông — tách m và n).</li>
+    <li><strong>Output:</strong> sửa lưới <em>in-place</em> (void) — không trả mảng mới, không cần khôi phục tham chiếu.</li>
+    <li><strong>Constraints:</strong> mỗi ô chỉ 'X' hoặc 'O'; m, n có thể bằng 1 (lưới 1×1).</li>
+    <li><strong>Edge cases:</strong> lưới 1×1 ([["O"]] giữ nguyên, [["X"]] giữ nguyên); toàn bộ là 'O' (mọi ô chạm mép → giữ nguyên); vùng 'O' trong tâm hoàn toàn bị bao (flip hết); chuỗi 'O' chạy dọc mép rồi vào trong (chỉ phần chạm mép được giữ).</li>
+    <li><strong>Điều khiến bài khó:</strong> câu hỏi "vùng này có bị bao vây không?" trông như cần kiểm tra từng vùng — nhưng cách tiếp cận "DFS từ mỗi ô O hỏi có chạm mép không" lặp lại vô số lần. Cái khó là <em>đảo ngược hướng suy nghĩ</em>: thay vì hỏi từng O, bắt đầu từ mép và "nhận diện" những O an toàn.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (4×4 của đề bài):</strong></p>
+  <pre class="pseudo"><code>X X X X
+X O O X
+X X O X
+X O X X</code></pre>
+  <p>Ô (3,1) nằm ở hàng cuối (mép) → giữ 'O'. Ba ô 'O' còn lại (1,1),(1,2),(2,2) nối với nhau nhưng <em>không</em> có đường nào ra mép → tất cả đổi thành 'X'. Kết quả: chỉ (3,1) còn là 'O'.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Thế nào là "vùng bị bao vây"? Bạn định nghĩa lại nó bằng ngôn ngữ đồ thị (node, cạnh, đường đi) như thế nào?</strong></li>
+    <li><strong>Nếu bắt đầu DFS từ một ô 'O' ở giữa lưới, bạn cần trả lời câu gì để biết vùng đó bị flip hay giữ?</strong></li>
+    <li><strong>Cùng một vùng 'O' có thể chứa hàng trăm ô — bạn có cần hỏi "có chạm mép không" từ MỖI ô trong vùng, hay chỉ một lần cho cả vùng?</strong></li>
+    <li><strong>Đề bài cho giới hạn m, n ≤ 200 — tổng ô ≤ 40.000. Bài toán nào trong các cách bạn nghĩ ra sẽ vượt quá O(m·n), và vì sao?</strong></li>
+    <li><strong>Nếu lật ngược vấn đề: thay vì đi từ từng 'O' ra mép, bắt đầu từ các ô 'O' ở mép rồi "lan" vào trong — vùng được lan tới có ý nghĩa gì?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> lưới 0/1 (hoặc X/O) + câu hỏi về vùng được kết nối theo 4 hướng + ranh giới (mép lưới) đóng vai trò "điều kiện an toàn" → đây là bài <em>grid graph</em> với <strong>reachability từ boundary</strong>. Pattern kinh điển: thay vì kiểm tra từng node có đi tới boundary được không (có thể lặp O(N²)), flood-fill <em>từ boundary</em> đánh dấu tập node an toàn trong O(N). Cùng họ với Number of Islands, Max Area of Island, Walls and Gates.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa lại: một ô 'O' bị giữ lại <em>đúng khi</em> tồn tại đường đi 4 hướng (chỉ qua các ô 'O') nối ô đó với một ô nằm ở mép lưới. Vậy "an toàn" = "có đường tới mép".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách trực tiếp: với mỗi ô 'O', DFS/BFS xem component của nó có chạm mép không — nhưng mỗi vùng sẽ bị khám lại nhiều lần (tệ nhất O((m·n)²)). Bạn có thể ghi nhớ "vùng này đã xét" không? Còn cách nào <em>không cần</em> duyệt từng ô 'O' làm điểm xuất phát?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đảo ngược: quét 4 cạnh của lưới; mỗi khi gặp 'O' ở mép, DFS/BFS từ đó và đánh dấu tạm (vd '#') toàn bộ vùng — đây chính là tập 'O' CÓ đường ra mép. Sau đó: 'O' chưa đánh dấu → bị bao vây → đổi 'X'; '#' → khôi phục 'O'. Mỗi ô chỉ xử lý O(1) lần → O(m·n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát từ chính định nghĩa đề bài — với <em>mỗi</em> ô 'O', chạy DFS từ ô đó để tìm toàn bộ vùng liên thông, rồi kiểm tra vùng đó có chạm mép lưới không. Nếu không chạm → vùng bị bao vây, đánh dấu để flip. Đây là cách mô phỏng trung thực nhất của định nghĩa, không cần sáng kiến nào.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề bài nói "vùng bị bao vây hoàn toàn" → tự nhiên nhất là "hỏi từng vùng: an toàn hay không?" và cách kiểm tra "an toàn" cổ điển là "có đi tới mép được không".</p>
+  <p><strong>Các bước:</strong> (1) với mỗi ô (r,c) là 'O' và chưa thuộc vùng nào đã xét; (2) DFS từ (r,c) thu thập vùng và ghi cờ <code>touchesBorder</code> nếu gặp ô ở hàng 0/m−1 hoặc cột 0/n−1; (3) nếu cờ bật → toàn vùng an toàn, đánh dấu <code>safe</code>; (4) nếu không → vùng sẽ bị flip; (5) quét cuối: 'O' không safe → 'X'.</p>
+  <pre class="pseudo"><code>BRUTE(board):
+  m, n = kích thước lưới
+  safe = mảng boolean m×n, mọi ô false
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if board[r][c] == 'O' and not safe[r][c]:
+        visited = mảng boolean mới
+        touches = false
+        // DFS từ (r,c): đi qua mọi 'O' trong vùng, bật touches nếu gặp mép
+        explore(r, c, visited, touches)
+        if touches:
+          // Vùng chạm mép → đánh dấu toàn bộ là an toàn
+          markSafe(r, c)
+  // Quét cuối: 'O' không nằm vùng an toàn → flip
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if board[r][c] == 'O' and not safe[r][c]:
+        board[r][c] = 'X'</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // BRUTE: với mỗi ô 'O', DFS từ ô đó để xem vùng liên thông có chạm mép không.
+    // Một vùng lớn bị khám lại từ mọi ô trong vùng → O((m·n)²) trong trường hợp xấu.
+    private int m, n;
+    private char[][] g;
+    private boolean[][] safe;
+
+    public void solve(char[][] board) {
+        this.g = board;
+        this.m = board.length;
+        if (m == 0) return;
+        this.n = board[0].length;
+        this.safe = new boolean[m][n];
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (g[r][c] == 'O' &amp;&amp; !safe[r][c]) {
+                    // Vùng chứa (r,c) chưa được xác nhận an toàn
+                    boolean[][] visited = new boolean[m][n];
+                    boolean[] touches = new boolean[1]; // mảng 1 phần tử để truyền qua DFS
+                    explore(r, c, visited, touches);
+                    if (touches[0]) {
+                        // Vùng có đường ra mép → đánh dấu an toàn toàn bộ
+                        markSafe(r, c);
+                    }
+                    // Nếu không chạm mép: giữ safe=false → sẽ bị flip ở bước cuối
+                }
+            }
+        }
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (g[r][c] == 'O' &amp;&amp; !safe[r][c]) {
+                    g[r][c] = 'X'; // vùng bị bao vây
+                }
+            }
+        }
+    }
+
+    // DFS một lần từ (r,c): ghi visited cho mọi ô 'O' trong vùng,
+    // bật touches[0] nếu bất kỳ ô nào nằm trên mép lưới.
+    private void explore(int r, int c, boolean[][] visited, boolean[] touches) {
+        if (r &lt; 0 || r &gt;= m || c &lt; 0 || c &gt;= n) return;
+        if (g[r][c] != 'O' || visited[r][c]) return;
+        visited[r][c] = true;
+        if (r == 0 || r == m - 1 || c == 0 || c == n - 1) touches[0] = true;
+        explore(r - 1, c, visited, touches);
+        explore(r + 1, c, visited, touches);
+        explore(r, c - 1, visited, touches);
+        explore(r, c + 1, visited, touches);
+    }
+
+    // DFS thứ hai (chỉ chạy khi vùng đã biết là chạm mép): đánh dấu safe=true.
+    private void markSafe(int r, int c) {
+        if (r &lt; 0 || r &gt;= m || c &lt; 0 || c &gt;= n) return;
+        if (g[r][c] != 'O' || safe[r][c]) return;
+        safe[r][c] = true;
+        markSafe(r - 1, c);
+        markSafe(r + 1, c);
+        markSafe(r, c - 1);
+        markSafe(r, c + 1);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 3×3 (O ở giữa, X bao quanh):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Trạng thái</th></tr>
+    <tr><td>1</td><td>Duyệt (0,0)='X' → bỏ</td><td>safe all false</td></tr>
+    <tr><td>2</td><td>(1,1)='O', !safe → explore</td><td>visited={(1,1)}, touches=false (không chạm mép)</td></tr>
+    <tr><td>3</td><td>touches=false → không markSafe</td><td>safe[1][1] vẫn false</td></tr>
+    <tr><td>4</td><td>Quét cuối: (1,1)='O' &amp;&amp; !safe → flip</td><td>board[1][1]='X'</td></tr>
+    <tr><td>Kết quả</td><td>toàn 'X'</td><td>đúng: O ở giữa bị bao vây</td></tr>
+  </table>
+  <p><strong>Time Complexity:</strong> O((m·n)²) — mỗi ô 'O' chưa an toàn có thể khởi tạo một DFS thăm cả vùng (tệ nhất vùng lớn ~m·n ô, và mỗi ô trong vùng khởi DFS riêng nếu vùng không chạm mép). Với m=n=200 → 40.000 ô, có thể ~10⁹ phép — quá chậm.</p>
+  <p><strong>Space Complexity:</strong> O(m·n) — mảng <code>safe</code>, mảng <code>visited</code> tạm mỗi lần DFS, và stack đệ quy tối sâu O(m·n).</p>
+  <p><strong>Ưu điểm:</strong> bám sát định nghĩa, dễ giải thích cho người mới. <strong>Nhược điểm:</strong> lặp lại việc khám cùng một vùng — chính là "phép tính lặp" kinh điển; và đệm đệ quy sâu có thể stack-overflow với lưới dài.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải việc phải đọc hết lưới (bắt buộc O(m·n)), mà là <em>câu hỏi được lặp lại sai hướng</em>: "ô này có đi tới mép không?" được hỏi từ mỗi ô 'O', dù cùng một vùng 'O' chỉ có MỘT câu trả lời chung cho cả vùng (an toàn hay bị bao vây). DFS từ ô đầu tiên của vùng đã biết đáp án; các DFS tiếp theo từ ô cùng vùng chỉ là công việc thừa.</p>
+  <p><strong>Phép tính lặp lại:</strong> giả sử vùng R có k ô, R không chạm mép. Brute sẽ chạy explore k lần, mỗi lần thăm ~k ô → Θ(k²) chỉ cho vùng R. Cộng dồn mọi vùng → O((m·n)²). Trong khi đó, <em>một</em> DFS/visit đúng là đủ để phân loại cả vùng R.</p>
+  <p><strong>Cách lưu trung gian:</strong> brute đã có ý tưởng ghi nhớ (<code>safe[][]</code>) — nhưng lại không ghi nhớ trạng thái "đã biết không an toàn", nên vẫn re-DFS. Và quan trọng hơn: brute chọn <em>mọi ô 'O'</em> làm điểm xuất phát. Hãy thu hẹp tập điểm xuất phát xuống <strong>chỉ những ô 'O' nằm trên 4 mép lưới</strong> — vì đây chính là tập các ô mà câu trả lời "an toàn" là <em>tự hiển nhiên</em> (ô trên mép chạm mép theo định nghĩa). Từ đó flood-fill vào trong để "kéo theo" mọi ô 'O' cùng vùng với chúng.</p>
+  <p><strong>Chuỗi suy luận (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Định nghĩa lại: ô 'O' an toàn ⇔ tồn tại đường đi chỉ qua 'O' nối nó tới một ô ở mép lưới. (Bước này chỉ là viết lại định nghĩa — chưa đổi thuật toán.)</li>
+    <li>Tính chất liên thông: mọi ô trong cùng một vùng 'O' có cùng đáp án — nếu một ô chạm mép thì cả vùng chạm mép (đường đi đối xứng); nếu một ô không chạm thì cả vùng không chạm. → chỉ cần phân loại <em>đúng một lần mỗi vùng</em>.</li>
+    <li>Brute đang phân loại bằng cách hỏi từ từng ô (lặp k lần/vùng). Thay bằng: chỉ khởi tạo flood-fill từ các ô 'O' <em>đã chắc chắn an toàn</em> — tức ô nằm trên mép. Tập này có ≤ 2(m+n) ô, quét được bằng 2 vòng.</li>
+    <li>Flood-fill từ mép và đánh dấu tạm ('#') mọi ô 'O' visit được. Theo (2), đánh dấu được đúng tập 'O' an toàn; 'O' còn lại không nằm tập nào chạm mép → bị bao vây → flip 'X'; khôi phục '#' → 'O'.</li>
+    <li>Mỗi ô được visit tối đa 1 lần trong flood-fill + 1 lần quét cuối → O(m·n), không còn bình phương.</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau khi xử lý xong tất cả ô mép và flood-fill từ chúng, với mọi ô (r,c): <code>board[r][c]='#'</code> ⇔ (r,c) là 'O' và có đường đi qua 'O' tới mép; các ô 'O' còn lại (chưa đổi ký tự) là chính xác những 'O' bị bao vây. Quét cuối bảo toàn ký tự đúng tập hợp này.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> đảo hướng reachability — thay vì DFS từ từng 'O' ra mép, bắt đầu từ các 'O' <em>ở mép</em> và BFS flood-fill đánh dấu tập an toàn; mọi 'O' không được đánh dấu là bị bao vây.</p>
+  <p><strong>Key Observation:</strong> tập 'O' chạm mép chính xác là tập các 'O' visit được khi BFS seed từ toàn bộ ô 'O' trên 4 biên. Ký tự tạm <code>'#'</code> cho phép phân biệt "đã chứng minh an toàn" vs "chưa ai chứng minh" vs "X" trong cùng một mảng, không cần cấu trúc phụ. Dùng BFS iterative (không đệ quy) để không stack-overflow với lưới 200×200.</p>
+  <pre class="pseudo"><code>OPTIMIZED(board):
+  m, n = kích thước
+  q = hàng đợi rỗng
+  // Bước 1 — seed từ mép: mọi 'O' trên 4 biên → gắn '#' và đẩy vào q
+  for r = 0 .. m-1:
+    if board[r][0]   == 'O': board[r][0]   = '#'; q.push(r, 0)
+    if board[r][n-1] == 'O': board[r][n-1] = '#'; q.push(r, n-1)
+  for c = 0 .. n-1:
+    if board[0][c]   == 'O': board[0][c]   = '#'; q.push(0, c)
+    if board[m-1][c] == 'O': board[m-1][c] = '#'; q.push(m-1, c)
+  // BFS lan 4 hướng — mỗi ô 'O' mới → '#' và vào q
+  while q không rỗng:
+    (r, c) = q.pop()
+    for (nr, nc) in 4 hướng láng giềng của (r,c):
+      nếu (nr,nc) trong lưới và board[nr][nc] == 'O':
+        board[nr][nc] = '#'; q.push(nr, nc)
+  // Bước 2 — quét cuối: O→X (bị bao), #→O (khôi phục an toàn)
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if board[r][c] == 'O': board[r][c] = 'X'
+      else if board[r][c] == '#': board[r][c] = 'O'</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // OPTIMIZED: flood-fill TỪ mép lưới (BFS iterative) để đánh dấu mọi 'O' an toàn ('#'),
+    // rồi quét lại: 'O' còn lại bị bao vây → 'X'; '#' khôi phục thành 'O'.
+    // Time O(m·n); Space O(m+n) hàng đợi BFS — tránh stack-overflow của đệ quy.
+    public void solve(char[][] board) {
+        int m = board.length;
+        if (m == 0) return;
+        int n = board[0].length;
+
+        // Hàng đợi BFS: mỗi phần tử là 1 ô (r,c). Dùng int{r,c} hoặc 2 hàng đợi song song.
+        java.util.ArrayDeque&lt;int[]&gt; q = new java.util.ArrayDeque&lt;&gt;();
+
+        // Bước 1: seed từ 4 mép — mỗi ô 'O' trên mép là điểm xuất phát an toàn
+        for (int r = 0; r &lt; m; r++) {
+            if (board[r][0] == 'O') { board[r][0] = '#'; q.add(new int[]{r, 0}); }
+            if (board[r][n - 1] == 'O') { board[r][n - 1] = '#'; q.add(new int[]{r, n - 1}); }
+        }
+        for (int c = 0; c &lt; n; c++) {
+            if (board[0][c] == 'O') { board[0][c] = '#'; q.add(new int[]{0, c}); }
+            if (board[m - 1][c] == 'O') { board[m - 1][c] = '#'; q.add(new int[]{m - 1, c}); }
+        }
+
+        // BFS lan 4 hướng: ô 'O' đầu tiên gặp → gắn '#' và đẩy vào hàng đợi
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int r = cur[0], c = cur[1];
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr &lt; 0 || nr &gt;= m || nc &lt; 0 || nc &gt;= n) continue;
+                if (board[nr][nc] != 'O') continue; // '#' đã visit, 'X' là tường
+                board[nr][nc] = '#';
+                q.add(new int[]{nr, nc});
+            }
+        }
+
+        // Bước 2: quét toàn bộ — phân loại theo ký tự còn lại
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (board[r][c] == 'O') {
+                    board[r][c] = 'X';   // chưa từng bị đánh dấu → bị bao vây
+                } else if (board[r][c] == '#') {
+                    board[r][c] = 'O';   // đã chứng minh nối mép → giữ nguyên
+                }
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 4×4 của đề bài:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Board (rút gọn)</th></tr>
+    <tr><td>Seed cột 0 và n−1 (vòng 1)</td><td>cột 0 và 3 toàn 'X' → không enqueue</td><td>không đổi</td></tr>
+    <tr><td>Seed hàng 0 và m−1 (vòng 2)</td><td>hàng 0 toàn 'X'; (3,1)='O' → enqueue rồi BFS(3,1)</td><td>(3,1)→'#'; 4 hướng: (2,1)='X',(4,1)out,(3,0)='X',(3,2)='X' → hàng đợi rỗng</td></tr>
+    <tr><td>Quét cuối</td><td>(1,1),(1,2),(2,2)='O' → 'X'; (3,1)='#' → 'O'</td><td>hàng 1,2 toàn X; (3,1) giữ O</td></tr>
+    <tr><td>Kết quả</td><td colspan="2">[["X","X","X","X"],["X","X","X","X"],["X","X","X","X"],["X","O","X","X"]] ✓</td></tr>
+  </table>
+  <p><strong>Edge cases:</strong> lưới 1×1 [["O"]] → seed (0,0) DFS → '#' → khôi phục 'O' ✓; [["X"]] → không seed, quét giữ 'X' ✓; toàn 'O' → mọi ô trên mép seed, flood-fill phủ hết → giữ nguyên ✓; vùng trong tâm hoàn toàn bị X bao → không seed nào lan tới → flip hết ✓; chuỗi 'O' dính mép rồi chạy vào trong → flood-fill từ mép theo chuỗi → giữ toàn chuỗi ✓. Khi m=1 hoặc n=1, mọi ô nằm trên mép → mọi 'O' đều an toàn (đúng: không thể bao vây trên lưới 1 hàng/1 cột).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: lưới 4×4 của đề bài. Bước seed từ mép dưới gặp 'O' ở (3,1) → flood-fill gắn nhãn '#'. Ba 'O' bên trong không nhận được nhãn → bị flip 'X'.</p>
+  <svg viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lưới 4x4: seed từ mép, vùng an toàn đánh dấu, vùng bao vây bị flip">
+    <rect x="0" y="0" width="460" height="320" fill="transparent"/>
+    <!-- Lưới 4x4: ô 56x56, offset x=30,y=40, gap 4 → step 60 -->
+    <!-- Hàng 0: X X X X -->
+    <rect x="30" y="40" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="90" y="40" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="150" y="40" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="210" y="40" width="56" height="56" fill="#374151" rx="4"/>
+    <!-- Hàng 1: X O O X  — interior O sẽ flip -->
+    <rect x="30" y="100" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="90" y="100" width="56" height="56" fill="#ef4444" rx="4"/>
+    <rect x="150" y="100" width="56" height="56" fill="#ef4444" rx="4"/>
+    <rect x="210" y="100" width="56" height="56" fill="#374151" rx="4"/>
+    <!-- Hàng 2: X X O X -->
+    <rect x="30" y="160" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="90" y="160" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="150" y="160" width="56" height="56" fill="#ef4444" rx="4"/>
+    <rect x="210" y="160" width="56" height="56" fill="#374151" rx="4"/>
+    <!-- Hàng 3: X O X X  — O trên mép → an toàn -->
+    <rect x="30" y="220" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="90" y="220" width="56" height="56" fill="#22c55e" rx="4"/>
+    <rect x="150" y="220" width="56" height="56" fill="#374151" rx="4"/>
+    <rect x="210" y="220" width="56" height="56" fill="#374151" rx="4"/>
+    <!-- Nhãn ký tự -->
+    <g fill="#fff" font-size="20" font-family="monospace" text-anchor="middle">
+      <text x="58" y="73">X</text><text x="118" y="73">X</text><text x="178" y="73">X</text><text x="238" y="73">X</text>
+      <text x="58" y="133">X</text><text x="118" y="133">O</text><text x="178" y="133">O</text><text x="238" y="133">X</text>
+      <text x="58" y="193">X</text><text x="118" y="193">X</text><text x="178" y="193">O</text><text x="238" y="193">X</text>
+      <text x="58" y="253">X</text><text x="118" y="253">O</text><text x="178" y="253">X</text><text x="238" y="253">X</text>
+    </g>
+    <!-- Mũi seed từ mép dưới -->
+    <path d="M118 300 L118 282" stroke="#22c55e" stroke-width="3" marker-end="url(#arr)"/>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#22c55e"/>
+      </marker>
+    </defs>
+    <text x="128" y="300" fill="#22c55e" font-size="12">seed BFS từ mép dưới</text>
+    <!-- Chú thích -->
+    <g font-size="13" fill="currentColor">
+      <rect x="300" y="50" width="16" height="16" fill="#374151" rx="3"/>
+      <text x="324" y="63">X — tường</text>
+      <rect x="300" y="80" width="16" height="16" fill="#22c55e" rx="3"/>
+      <text x="324" y="93">O — chạm mép, giữ</text>
+      <rect x="300" y="110" width="16" height="16" fill="#ef4444" rx="3"/>
+      <text x="324" y="123">O — bao vây → X</text>
+      <text x="300" y="160">Seed chỉ từ 4 mép.</text>
+      <text x="300" y="180">Flood-fill lan qua</text>
+      <text x="300" y="200">'O' 4 hướng, gắn '#'</text>
+      <text x="300" y="220">vùng an toàn.</text>
+      <text x="300" y="250">'O' chưa có '#'</text>
+      <text x="300" y="270">→ flip thành 'X'.</text>
+    </g>
+    <text x="30" y="300" fill="currentColor" font-size="12">Quét cuối: đỏ → 'X', xanh lá ('#') → khôi phục 'O'</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cùng lưới:</p>
+  <table class="dryrun-table">
+    <tr><th>Phase</th><th>Điều xảy ra</th><th>board[r][c] đặc biệt</th></tr>
+    <tr><td>1. Seed cột 0 và n−1</td><td>cột 0 và 3 toàn 'X' — không enqueue</td><td>—</td></tr>
+    <tr><td>2. Seed hàng 0</td><td>(0,0..3) toàn 'X' — không enqueue</td><td>—</td></tr>
+    <tr><td>3. Seed hàng m−1</td><td>(3,1)='O' → enqueue, BFS lan: 4 láng giềng đều X/out</td><td>(3,1)='#'</td></tr>
+    <tr><td>4. BFS lan nội tâm</td><td>hàng đợi rỗng sau (3,1), không lan thêm</td><td>chỉ (3,1)='#'</td></tr>
+    <tr><td>5. Quét cuối</td><td>(1,1),(1,2),(2,2)='O'→'X'; (3,1)='#'→'O'</td><td>kết quả cuối</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(m·n) — hai vòng seed trên mép (≤ 2(m+n) phép kiểm tra ô biên, mỗi ô 'O' trên mép chỉ enqueue 1 lần) + BFS thăm mỗi ô 'O' tối đa 1 lần (điều kiện <code>board[r][c] != 'O'</code> chặn revisit khi đã gắn '#') + một vòng quét cuối m·n ô, mỗi ô O(1). Tổng không vượt 2·m·n.</li>
+    <li><strong>Space (optimized):</strong> O(m+n) auxiliary — hàng đợi BFS chứa tối đa các ô trên "đường biên" của vùng đang lan; seed đã enqueue ≤ 2(m+n)−4 ô mép, và BFS FIFO xử lý hết seed trước khi ô nội tâm vào hàng đợi → tổng ≤ O(m+n). Mảng kết quả là in-place, không tính output. So với đệ quy DFS (O(m·n) stack trong trường hợp xấu — chuỗi O dài ziczac), BFS an toàn hơn với lưới 200×200.</li>
+    <li><strong>Best/Average/Worst:</strong> thời gian đều Θ(m·n) vì quét cuối luôn chạm mọi ô; hằng số nhỏ. Space: BFS queue xấu nhất Θ(m+n) (lưới toàn 'O' → seed hết mép); lưới toàn 'X' thì không seed, queue rỗng O(1), vẫn quét m·n.</li>
+    <li><strong>So với brute:</strong> brute O((m·n)²) thời gian do re-DFS cùng vùng; optimized gộp mỗi vùng đúng một lần reachability từ seed mép.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS từ mỗi O)</th><th>Optimized (seed từ mép)</th></tr>
+    <tr><td>Time</td><td>O((m·n)²) — một vùng k ô bị khám Θ(k) lần</td><td>O(m·n) — mỗi ô visit ≤ 1 lần + quét cuối</td></tr>
+    <tr><td>Space</td><td>O(m·n) — safe[][] + visited tạm + stack đệ quy</td><td>O(m+n) hàng đợi BFS; không mảng phụ riêng (in-place)</td></tr>
+    <tr><td>Số điểm xuất phát DFS</td><td>mọi ô 'O' (tới m·n)</td><td>chỉ ô 'O' trên mép (≤ 2(m+n))</td></tr>
+    <tr><td>Ghi nhớ</td><td>safe[][] nhưng không chặn re-explore khi chưa an toàn</td><td>đánh dấu '#' ngay tại chỗ — visit một lần là đủ</td></tr>
+    <tr><td>Đảo ngược reachability</td><td>không — đi O → mép</td><td>có — đi mép → O (tập an toàn)</td></tr>
+  </table>
+  <p>Bài này là ví dụ kinh điển của việc <em>đổi phía bắt đầu flood-fill</em> để phá bỏ quadratic blow-up: cùng một tập kết quả, nhưng seed đúng tập điểm có đáp án cố định (ô mép) thay vì seed từ mọi ứng viên.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Reachability equivalence + Loop Invariant (cho bước quét cuối). Không dùng greedy hay optimal substructure — đây là bài phân loại đồng lớp liên thông.</p>
+  <p><strong>Định nghĩa:</strong> G là đồ thị các ô 'O' ban đầu, cạnh nối 4 hướng. Mép M = các ô có r=0 ∨ r=m−1 ∨ c=0 ∨ c=n−1. Tập an toàn S = {ô 'O' tồn tại đường đi trong G từ ô đó tới một ô ∈ M}. Đề bài yêu cầu: giữ 'O' đúng trên S, đổi 'X' trên G∖S.</p>
+  <p><strong>Claim 1 — Seed phủ đúng S:</strong> thuật toán BFS từ mọi ô 'O' ∈ M. Trong G, BFS từ một seed visit đúng thành phần liên thông của seed. Vì S được định nghĩa là mọi 'O' có đường tới M, mỗi ô ∈ S nằm trong thành phần chứa ít nhất một seed ∈ M (đường từ ô đó tới seed, đối xứng). Thành phần của seed ⊆ S (mọi ô trong thành phần có đường tới seed rồi tới mép). Suy ra: tập ô được gắn '#' = S.</p>
+  <p><strong>Claim 2 — Quét cuối phân loại đúng:</strong></p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước quét, với mọi ô: là 'X' gốc, hoặc '#' (chứng minh ∈ S bởi Claim 1), hoặc 'O' ∉ S (vì nếu ∈ S thì đã bị gắn '#').</li>
+    <li><strong>Bảo toàn từng ô:</strong> khi xử lý (r,c): nếu '#' → gán 'O' (thuộc S, đúng giữ); nếu 'O' → gán 'X' (không thuộc S, đúng flip); nếu 'X' → giữ. Các ô khác không đổi → tập phân loại của phần còn lại vẫn đúng.</li>
+    <li><strong>Kết luận:</strong> sau m·n bước, mọi ô ∈ S là 'O', mọi ô ∉ S∩(O∪X) là 'X' — đúng yêu cầu. □</li>
+  </ul>
+  <p><strong>Loop invariant (bước BFS seed):</strong> mọi ô đã gắn '#' là 'O' ban đầu và có đường tới mép; '#' không bị ghi đè (BFS chỉ enqueue ô còn là 'O'). Khởi tạo: seed từ mép gắn '#' cho ô 'O' ∈ M — mỗi ô này tự có đường tới mép (chính nó). Bảo toàn: khi dequeue (r,c) và xét láng giềng (nr,nc) còn là 'O', (nr,nc) có đường đi qua (r,c) rồi tới seed — nên vẫn ∈ S. Kết thúc: hàng đợi rỗng ⇒ tập '#' = S (Claim 1).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>DFS từ mỗi ô 'O' rồi re-explore cả vùng:</strong> viết "for mọi O: if !visited: check border" nhưng không ghi nhớ vùng <em>đã biết không an toàn</em> → O((m·n)²). Fix: seed chỉ từ mép, hoặc đánh dấu visited theo thành phần ngay lần đầu.</li>
+    <li><strong>Quên ô trên mép là an toàn:</strong> chỉ flood-fill từ 'O' bên trong rồi flip cả ô mép → sai ví dụ (3,1). Mọi 'O' có r=0/m−1 hoặc c=0/n−1 tự động thuộc S — phải seed từ chúng (hoặc skip khi flip).</li>
+    <li><strong>Đánh dấu an toàn quá muộn / ghi đè nhầm ký tự:</strong> nếu dùng 'S' làm cờ mà lưới đã có ký tự đó, hoặc flip 'O'→'X' ngay khi visit rồi không phân biệt được "đã visit" vs "bị flip" → mất dữ liệu. Fix: cờ tạm phải là ký tự không xuất hiện trong input ('#'), và quét cuối phân xử cả ba giá trị.</li>
+    <li><strong>Off-by-one khi quét mép:</strong> vòng seed chạy <code>r &lt;= m</code> hoặc bỏ sót cột n−1 / hàng m−1 → vùng dính mép bị flip sai. Nhớ: hàng 0 và m−1, cột 0 và n−1 — dùng <code>&lt; m</code> / <code>n-1</code>.</li>
+    <li><strong>Stack overflow với DFS đệ quy:</strong> m=n=200, vùng 'O' liên thông lớn → stack đệ quy sâu hàng chục nghìn → RuntimeException. Fix: BFS bằng ArrayDeque (đã dùng trong optimized) hoặc iterative stack explicit — đây chính là lý do optimized không viết đệ quy.</li>
+    <li><strong>Sửa sai ngoài phạm vi / quên in-place:</strong> trả về mảng mới trong khi signature là <code>void</code> — LeetCode không nhận kết quả; hoặc chỉ in ra console mà không ghi đè <code>board</code>.</li>
+    <li><strong>Giả sử lưới vuông:</strong> dùng <code>grid.length</code> cho cả hai chiều khi n ≠ m → IndexOutOfBounds ở cột. Luôn tách <code>m = board.length</code>, <code>n = board[0].length</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>4×4 có O nội tâm + O mép dưới</td><td>chỉ (3,1) còn O</td><td>classic LeetCode</td></tr>
+    <tr><td>All safe</td><td>[["O","O"],["O","O"]]</td><td>giữ nguyên</td><td>mọi O nối mép</td></tr>
+    <tr><td>Single element</td><td>[["O"]]</td><td>[["O"]]</td><td>1×1, ô nằm trên mép</td></tr>
+    <tr><td>Single element</td><td>[["X"]]</td><td>[["X"]]</td><td>không có O</td></tr>
+    <tr><td>Interior flip</td><td>3×3, O tâm, X bao</td><td>toàn X</td><td>O duy nhất bị bao</td></tr>
+    <tr><td>Border chain</td><td>O nối từ trong ra mép dưới</td><td>giữ nguyên chuỗi</td><td>reachability theo chuỗi</td></tr>
+    <tr><td>Duplicates / many</td><td>5×5, 3 ô O nội tâm lẻ</td><td>cả 3 ô → X</td><td>3 component đơn lẻ tách biệt</td></tr>
+    <tr><td>Boundary (n=1)</td><td>một cột ["O","O","X"]</td><td>giữ O,O,X</td><td>mọi ô nằm trên mép cột</td></tr>
+    <tr><td>Large input</td><td>200×200 toàn 'O'</td><td>giữ nguyên toàn bộ</td><td>seed phủ hết, không timeout</td></tr>
+    <tr><td>Large input</td><td>200×200, O nội tâm lớn</td><td>flip vùng nội tâm</td><td>kiểm tra stack/đúng vùng</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(char[][] got, char[][] want, String name) {
+        if (got.length != want.length) {
+            throw new AssertionError(name + ": rows " + got.length + " != " + want.length);
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (!java.util.Arrays.equals(got[i], want[i])) {
+                throw new AssertionError(name + ": row " + i
+                    + " got " + new String(got[i])
+                    + " want " + new String(want[i]));
+            }
+        }
+    }
+
+    static char[][] copy(char[][] b) {
+        char[][] c = new char[b.length][];
+        for (int i = 0; i &lt; b.length; i++) c[i] = b[i].clone();
+        return c;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Classic example from LeetCode
+        char[][] b1 = {
+            {'X','X','X','X'},
+            {'X','O','O','X'},
+            {'X','X','O','X'},
+            {'X','O','X','X'}
+        };
+        s.solve(b1);
+        check(b1, new char[][]{
+            {'X','X','X','X'},
+            {'X','X','X','X'},
+            {'X','X','X','X'},
+            {'X','O','X','X'}
+        }, "classic");
+
+        // 2) All O connected to border → unchanged
+        char[][] b2 = {{'O','O'},{'O','O'}};
+        s.solve(b2);
+        check(b2, new char[][]{{'O','O'},{'O','O'}}, "all-safe");
+
+        // 3) Single X
+        char[][] b3 = {{'X'}};
+        s.solve(b3);
+        check(b3, new char[][]{{'X'}}, "single-x");
+
+        // 4) Single O (on every border of 1x1)
+        char[][] b4 = {{'O'}};
+        s.solve(b4);
+        check(b4, new char[][]{{'O'}}, "single-o");
+
+        // 5) Center O fully surrounded
+        char[][] b5 = {
+            {'X','X','X'},
+            {'X','O','X'},
+            {'X','X','X'}
+        };
+        s.solve(b5);
+        check(b5, new char[][]{
+            {'X','X','X'},
+            {'X','X','X'},
+            {'X','X','X'}
+        }, "center-flip");
+
+        // 6) Chain of O from interior down to bottom border → whole chain safe
+        char[][] b6 = {
+            {'X','X','X','X'},
+            {'X','O','O','X'},
+            {'X','O','X','X'},
+            {'X','O','X','X'}
+        };
+        s.solve(b6);
+        check(b6, new char[][]{
+            {'X','X','X','X'},
+            {'X','O','O','X'},
+            {'X','O','X','X'},
+            {'X','O','X','X'}
+        }, "border-chain");
+
+        // 7) Three isolated interior O cells, all flipped
+        char[][] b7 = {
+            {'X','X','X','X','X'},
+            {'X','O','X','O','X'},
+            {'X','X','X','X','X'},
+            {'X','O','X','X','X'},
+            {'X','X','X','X','X'}
+        };
+        s.solve(b7);
+        check(b7, new char[][]{
+            {'X','X','X','X','X'},
+            {'X','X','X','X','X'},
+            {'X','X','X','X','X'},
+            {'X','X','X','X','X'},
+            {'X','X','X','X','X'}
+        }, "two-interior");
+
+        // 8) Single column: all cells are on border → O kept
+        char[][] b8 = {{'O'},{'O'},{'X'}};
+        s.solve(b8);
+        check(b8, new char[][]{{'O'},{'O'},{'X'}}, "single-column");
+
+        // 9) Large 200x200 all O → unchanged (every cell on border reachable)
+        int N = 200;
+        char[][] big = new char[N][N];
+        for (int i = 0; i &lt; N; i++) {
+            java.util.Arrays.fill(big[i], 'O');
+        }
+        s.solve(big);
+        for (int i = 0; i &lt; N; i++) {
+            for (int j = 0; j &lt; N; j++) {
+                if (big[i][j] != 'O') {
+                    throw new AssertionError("large-all-o at " + i + "," + j);
+                }
+            }
+        }
+
+        // 10) Large with interior X-block of O that must flip
+        char[][] big2 = new char[N][N];
+        for (int i = 0; i &lt; N; i++) java.util.Arrays.fill(big2[i], 'X');
+        // island of O in the middle, not touching border
+        for (int i = 50; i &lt; 150; i++) {
+            for (int j = 50; j &lt; 150; j++) big2[i][j] = 'O';
+        }
+        s.solve(big2);
+        // after solve, that region must be X; border X stays X
+        if (big2[100][100] != 'X') throw new AssertionError("large-interior center");
+        if (big2[0][0] != 'X') throw new AssertionError("large-interior corner");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài yêu cầu trả về danh sách tọa độ các vùng bị flip (thay vì sửa in-place)?</strong> — Hướng suy nghĩ: sau khi phân loại, bạn đã có tập S (an toàn); làm sao liệt kê các thành phần của G∖S mà vẫn O(m·n)? Có cần Union-Find không, hay vẫn DFS thêm một lần?</li>
+    <li><strong>Nếu "mép" được thay bằng một tập ô tùy ý cho trước (vd các ô đánh dấu là "cửa thoát")?</strong> — Hint: seed từ đâu thay vì quét 4 vòng mép? Thuật toán có đổi nhiều không, hay chỉ đổi tập điểm xuất phát?</li>
+    <li><strong>Đệ quy DFS có thể stack-overflow — bạn viết lại bằng BFS iterative hoặc Union-Find như thế nào?</strong> — Suy nghĩ: Union-Find xử lý các thao tác nào tốt hơn flood-fill, thao tác nào kém hơn? Với online queries ("ô này có an toàn không?" nhiều lần) bạn chọn gì?</li>
+    <li><strong>Nếu mỗi ô có trọng số và bạn cần vùng an toàn "rẻ nhất" để thoát ra mép?</strong> — Hướng: đây đã là bài shortest-path trên lưới (0-1 BFS / Dijkstra) — pattern nào của NeetCode 250 áp dụng?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa lại "O an toàn" bằng ngôn ngữ đồ thị là gì?</div>
+    <div class="fc-back">Tồn tại đường đi 4 hướng chỉ qua các ô 'O' nối ô đó tới một ô nằm trên mép lưới (hàng 0/m−1 hoặc cột 0/n−1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao DFS từ MỖI ô 'O' để hỏi "chạm mép?" lại chậm O((m·n)²)?</div>
+    <div class="fc-back">Cùng một vùng chỉ có một đáp án chung, nhưng bị khám lại từ mỗi ô trong vùng — tệ nhất vùng ~m·n ô, mỗi lần thăm ~m·n → bình phương.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Đảo ngược reachability trong bài này thực hiện cụ thể thế nào?</div>
+    <div class="fc-back">Seed BFS flood-fill từ tập ô 'O' đã chắc chắn an toàn (ô trên mép), lan vào trong và đánh dấu tạm '#'; 'O' không bị đánh dấu = bị bao vây → flip 'X'; '#' khôi phục 'O'.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution và tại sao không còn bình phương?</div>
+    <div class="fc-back">Time O(m·n): mỗi ô visit tối đa 1 lần (đánh '#' chặn revisit) + quét cuối 1 lần. Space O(m+n) cho hàng đợi BFS (đệ quy DFS có thể lên O(m·n) stack).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào lưới 1 hàng / 1 cột không có O nào bị flip?</div>
+    <div class="fc-back">Luôn: mọi ô trên lưới đó nằm trên mép (hàng 0=m−1 hoặc cột 0=n−1) nên mọi 'O' tự động an toàn — không thể bao vây.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với lưới 4×4 của đề bài, sau khi solve, có bao nhiêu ô còn là 'O'?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Chỉ ô (3,1) nằm ở hàng cuối (mép) nên giữ 'O'. Ba 'O' nội tâm (1,1),(1,2),(2,2) không có đường ra mép → đổi 'X'. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điểm khác biệt cốt lõi giữa brute và optimized là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Optimized dùng Union-Find thay cho DFS</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized duyệt chéo thay vì 4 hướng</button>
+    <button type="button" class="quiz-option" data-opt="C">Optimized seed từ ô 'O' trên mép và flood-fill vào trong, thay vì hỏi từ từng 'O' ra mép</button>
+    <button type="button" class="quiz-option" data-opt="D">Optimized không sửa board in-place</button>
+    <div class="quiz-explain">Brute hỏi reachability O→mép từ mọi O (lặp). Optimized đảo hướng: seed tập O đã chắc chắn an toàn (ô mép), lan một lần mỗi ô → O(m·n). Vẫn in-place, vẫn DFS 4 hướng. Đáp án C.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Time complexity của optimized solution và lý do chính?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(m·n) — mỗi ô visit tối đa 1 lần khi đánh dấu '#' + quét cuối 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="B">O(m·n) nhưng phải nhân với chiều cao stack</button>
+    <button type="button" class="quiz-option" data-opt="C">O((m·n)²) vì vẫn DFS từ mọi ô</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m+n) vì chỉ quét 4 mép</button>
+    <div class="quiz-explain">Điều kiện board[r][c]!='O' chặn revisit sau khi gắn '#'; tổng visit ≤ m·n; quét cuối cũng m·n. Seed chỉ O(m+n) lời gọi nhưng tổng việc làm vẫn Θ(m·n). Đáp án A.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Lưới 1×3 dạng ["O","O","X"] — kết quả sau solve?</p>
+    <button type="button" class="quiz-option" data-opt="A">["O","X","X"] — chỉ giữ O đầu tiên</button>
+    <button type="button" class="quiz-option" data-opt="B">["X","X","X"]</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ ô giữa bị flip</button>
+    <button type="button" class="quiz-option" data-opt="D">Giữ nguyên ["O","O","X"]</button>
+    <div class="quiz-explain">Lưới 1 hàng: mọi ô nằm trên hàng 0 = mép trên, nên mọi 'O' tự động thuộc tập an toàn — không có vùng nào bị bao vây. Đáp án D (giữ nguyên).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Vì sao cần ký tự tạm '#' thay vì ghi 'X' ngay khi visit trong optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">'#' nhanh hơn 'X' khi so sánh</button>
+    <button type="button" class="quiz-option" data-opt="B">Cần phân biệt 'O' an toàn (chứng minh xong) với 'O' bị bao vây và 'X' gốc ở bước quét cuối</button>
+    <button type="button" class="quiz-option" data-opt="C">LeetCode bắt buộc dùng '#'</button>
+    <button type="button" class="quiz-option" data-opt="D">Để tránh đệ quy quá sâu</button>
+    <div class="quiz-explain">Nếu visit mà đổi ngay sang 'X', ta mất thông tin "ô này từng là O và đã được chứng minh an toàn"; quét cuối không còn cách nào khôi phục đúng. '#' là cờ trung gian. Đáp án B.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

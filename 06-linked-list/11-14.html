@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linked List · Bài 11–14 · NeetCode 250</title>
+  <meta name="description" content="NeetCode 250 – Interactive Algorithm Learning Platform: 250 bài học thuật toán có tư duy giải chi tiết, Java 17.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="lesson" data-topic="linked-list">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">NeetCode <strong>250</strong></a>
+      <nav class="site-nav">
+        <a href="../index.html">Trang chủ</a>
+        <a href="../pattern-cheatsheet.html">Pattern Cheatsheet</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện sáng/tối"></button>
+      </nav>
+      <div class="site-progress" title="Tiến độ tổng">
+        <div class="site-progress-track"><div class="site-progress-bar" data-site-progress-bar></div></div>
+        <span class="site-progress-text" data-site-progress-text>0%</span>
+      </div>
+    </div>
+    <div class="reading-progress" data-reading-progress></div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="../index.html">Trang chủ</a> <span class="crumb-sep">/</span> <a href="index.html">Linked List</a> <span class="crumb-sep">/</span> <span class="crumb-current">Bài 11–14</span></nav>
+
+  <main class="main" id="main">
+<article class="lesson" id="lesson-083"
+  data-global-index="83"
+  data-topic-slug="linked-list"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="146"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="60"
+  data-prerequisites="Doubly Linked List; HashMap; O(1) lookup &amp; update"
+  data-skills="Sentinel nodes; LRU eviction policy; Hash + DLL combo">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/lru-cache/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">83. LRU Cache</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu hỗ trợ get/put với chính sách loại bỏ phần tử ít dùng gần nhất (LRU), cả hai thao tác đều O(1).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>LRU Cache</td></tr>
+    <tr><td>LeetCode</td><td>#146</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Hash + Doubly Linked List</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/lru-cache/">leetcode.com/problems/lru-cache</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Doubly Linked List; HashMap; O(1) lookup &amp; update</td></tr>
+    <tr><td>Skills learned</td><td>Sentinel nodes; LRU eviction policy; Hash + DLL combo</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> capacity (số nguyên dương), các lệnh get(key) và put(key, value). <strong>Output:</strong> giá trị trả về của mỗi get (–1 nếu không tìm thấy). <strong>Constraints:</strong> 1 ≤ capacity ≤ 3000, 0 ≤ key ≤ 10⁴, 0 ≤ value ≤ 10⁵, tổng số lời gọi ≤ 2·10⁵.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class LRUCache {
+    public LRUCache(int capacity) { }
+    public int get(int key) { }
+    public void put(int key, int value) { }
+}
+
+class Solution {
+    // adapter để harness chạy
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Lệnh</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>get(1) sau khi put(1,1)</td><td>1</td></tr>
+      <tr><td>evict</td><td>put vượt capacity → loại key ít dùng nhất</td><td>–1 cho key bị loại</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu xây dựng một bộ nhớ đệm (cache) có giới hạn số lượng phần tử. Khi cache đầy và cần chèn thêm, ta phải loại bỏ phần tử <em>ít được truy cập gần nhất</em> (Least Recently Used — LRU).</p>
+  <ul>
+    <li><strong>get(key):</strong> nếu key tồn tại trong cache, trả về value và đánh dấu key này vừa được dùng (move to front); ngược lại trả –1.</li>
+    <li><strong>put(key, value):</strong> nếu key đã có, cập nhật value và đánh dấu vừa dùng; nếu key mới và cache chưa đầy, chèn vào; nếu cache đầy, loại phần tử LRU rồi chèn.</li>
+    <li><strong>Edge cases:</strong> capacity = 1 (chỉ chứa 1 phần tử); put cùng key nhiều lần (không tạo node mới); get/put liên tục trên cùng key.</li>
+    <li><strong>Điều khiến bài khó:</strong> yêu cầu cả get và put đều O(1) trung bình — không thể duyệt danh sách để tìm hoặc loại bỏ.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> capacity = 2<br>
+  put(1,1) → cache: {1=1}<br>
+  put(2,2) → cache: {1=1, 2=2}<br>
+  get(1)   → trả 1, cache: {2=2, 1=1} (1 trở nên "mới nhất")<br>
+  put(3,3) → loại 2 (LRU), cache: {1=1, 3=3}<br>
+  get(2)   → –1 (bị loại)</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Cấu trúc dữ liệu nào cho phép tra cứu key → value trong O(1)?</li>
+    <li>Khi một phần tử được truy cập, làm sao di chuyển nó lên vị trí "mới nhất" mà không duyệt toàn bộ?</li>
+    <li>Phần tử LRU luôn nằm ở đâu nếu ta giữ thứ tự theo thời gian truy cập?</li>
+    <li>Làm sao xóa một node bất kỳ khỏi danh sách liên kết trong O(1) nếu ta có con trỏ tới node đó?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "loại bỏ phần tử ít dùng gần nhất" + yêu cầu O(1) → nghĩ đến kết hợp HashMap (tra cứu nhanh) + Doubly Linked List (thêm/xóa ở hai đầu O(1)).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">HashMap giúp get/put O(1) cho việc tra cứu. Nhưng cần thêm cấu trúc để theo dõi thứ tự "độ cũ/mới" của các key.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Doubly Linked List với hai sentinel (dummy head và dummy tail) cho phép thêm node vào đầu và xóa node ở cuối trong O(1) nếu ta biết con trỏ tới node.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi node trong DLL lưu (key, value). HashMap map từ key → Node. Khi get/put một key, ta move node tương ứng lên đầu DSL. Khi cần evict, ta xóa node ở cuối (phần tử cũ nhất) và xóa key khỏi HashMap.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng một danh sách đơn giản (ArrayList hoặc LinkedList) lưu các cặp (key, value) theo thứ tự truy cập. Khi cần tìm key, duyệt tuyến tính. Khi cần loại bỏ LRU, lấy phần tử đầu tiên (cũ nhất).</p>
+  <p><strong>Các bước:</strong> (1) get: duyệt danh sách tìm key → O(n); nếu tìm thấy, di chuyển phần tử lên cuối danh sách. (2) put: nếu key tồn tại, cập nhật value; nếu key mới và danh sách đầy, xóa phần tử đầu tiên; chèn phần tử mới vào cuối.</p>
+  <pre class="pseudo"><code>BRUTE-FORCE LRU:
+  storage = ArrayList of (key, value)
+
+  get(key):
+    for each entry in storage:
+      if entry.key == key:
+        move entry to end of list
+        return entry.value
+    return -1
+
+  put(key, value):
+    if key exists in storage:
+      update value, move to end
+    else:
+      if storage.size == capacity:
+        remove first element  // LRU
+      add (key, value) to end</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: dùng ArrayList, duyệt tuyến tính
+class LRUCacheBrute {
+    private final int capacity;
+    private final java.util.ArrayList&lt;int[]&gt; list; // mỗi phần tử là [key, value]
+
+    public LRUCacheBrute(int capacity) {
+        this.capacity = capacity;
+        this.list = new java.util.ArrayList&lt;&gt;();
+    }
+
+    public int get(int key) {
+        for (int i = 0; i &lt; list.size(); i++) {
+            int[] entry = list.get(i);
+            if (entry[0] == key) {
+                // Di chuyển lên cuối (mới nhất)
+                list.remove(i);
+                list.add(entry);
+                return entry[1];
+            }
+        }
+        return -1;
+    }
+
+    public void put(int key, int value) {
+        // Kiểm tra xem key đã tồn tại chưa
+        for (int i = 0; i &lt; list.size(); i++) {
+            int[] entry = list.get(i);
+            if (entry[0] == key) {
+                list.remove(i);
+                list.add(new int[]{key, value});
+                return;
+            }
+        }
+        // Key mới
+        if (list.size() == capacity) {
+            list.remove(0); // loại bỏ phần tử cũ nhất (đầu danh sách)
+        }
+        list.add(new int[]{key, value});
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2: put(1,1)→[(1,1)]; put(2,2)→[(1,1),(2,2)]; get(1)→tìm thấy ở index 0, move lên cuối→[(2,2),(1,1)], trả 1; put(3,3)→xóa đầu (2,2)→[(1,1)], thêm (3,3)→[(1,1),(3,3)]. ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) cho cả get và put vì phải duyệt danh sách tuyến tính. <strong>Space:</strong> O(capacity) để lưu các phần tử.</p>
+  <p><strong>Ưu điểm:</strong> dễ cài đặt. <strong>Nhược điểm:</strong> không đạt yêu cầu O(1) của đề bài.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> việc tìm kiếm key trong danh sách mất O(n). Việc di chuyển phần tử cũng mất O(n) vì phải tìm trước.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần get/put đều phải duyệt toàn bộ danh sách để tìm key — đây là bottleneck chính.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> dùng HashMap để map từ key → Node trong Doubly Linked List. Như vậy ta có thể truy cập node bất kỳ trong O(1).</p>
+  <p><strong>Invariant:</strong> Trong Doubly Linked List, các node được sắp xếp theo thứ tự "độ mới": node ở ngay sau head là mới nhất, node ở ngay trước tail là cũ nhất (LRU). HashMap luôn chứa đúng tất cả các key hiện có trong DLL.</p>
+  <p><strong>Chuỗi suy luận:</strong> Nếu ta có thể truy cập node bất kỳ trong O(1) nhờ HashMap, và có thể di chuyển node lên đầu/xóa node ở cuối DLL trong O(1) nhờ con trỏ prev/next, thì cả get và put đều đạt O(1). Đây là pattern kinh điển "Hash + Doubly Linked List" cho các bài toán cache với chính sách evict dựa trên thứ tự truy cập.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Kết hợp HashMap&lt;Integer, Node&gt; cho tra cứu O(1) và Doubly Linked List với hai sentinel nodes (head và tail) để quản lý thứ tự truy cập.</p>
+  <p><strong>Key Observation:</strong> Với DLL có sentinel, ta có thể:</p>
+  <ul>
+    <li>Thêm node vào đầu (sau head): O(1) — node trở thành "mới nhất".</li>
+    <li>Xóa node bất kỳ: O(1) nếu có con trỏ tới node (nhờ HashMap).</li>
+    <li>Lấy node cũ nhất: node ngay trước tail — O(1).</li>
+  </ul>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Khởi tạo: head và tail sentinel, HashMap rỗng, size = 0.</li>
+    <li>get(key): nếu key có trong map, lấy node, move node lên đầu DLL, trả value. Ngược lại trả –1.</li>
+    <li>put(key, value): nếu key đã có, cập nhật value và move lên đầu. Nếu key mới: nếu đầy, xóa node ở cuối (trước tail) và xóa khỏi map; tạo node mới, thêm vào đầu DLL và thêm vào map.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED LRU:
+  Node = (key, value, prev, next)
+  head --&gt; [newest] ... [oldest] --&gt; tail
+  map: key -&gt; Node
+
+  get(key):
+    if key not in map: return -1
+    node = map[key]
+    moveToHead(node)  // remove + add after head
+    return node.value
+
+  put(key, value):
+    if key in map:
+      node = map[key]
+      node.value = value
+      moveToHead(node)
+    else:
+      if size == capacity:
+        lru = tail.prev
+        removeNode(lru)
+        map.remove(lru.key)
+        size--
+      newNode = Node(key, value)
+      addAfterHead(newNode)
+      map[key] = newNode
+      size++</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 146 yêu cầu thiết kế class LRUCache (đúng signature của bài).
+class LRUCache {
+    private final int capacity;
+    private final java.util.HashMap&lt;Integer, Node&gt; map;
+    private final Node head;  // sentinel head
+    private final Node tail;  // sentinel tail
+    private int size;
+
+    // Node của Doubly Linked List
+    private static class Node {
+        int key, value;
+        Node prev, next;
+        Node(int k, int v) { key = k; value = v; }
+    }
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.map = new java.util.HashMap&lt;&gt;();
+        this.head = new Node(0, 0);
+        this.tail = new Node(0, 0);
+        head.next = tail;
+        tail.prev = head;
+        this.size = 0;
+    }
+
+    public int get(int key) {
+        if (!map.containsKey(key)) {
+            return -1;
+        }
+        Node node = map.get(key);
+        moveToHead(node);  // đánh dấu vừa được dùng
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
+            Node node = map.get(key);
+            node.value = value;
+            moveToHead(node);
+        } else {
+            if (size == capacity) {
+                // Loại bỏ phần tử LRU (node ngay trước tail)
+                Node lru = tail.prev;
+                removeNode(lru);
+                map.remove(lru.key);
+                size--;
+            }
+            Node newNode = new Node(key, value);
+            addAfterHead(newNode);
+            map.put(key, newNode);
+            size++;
+        }
+    }
+
+    // Di chuyển node lên ngay sau head (mới nhất)
+    private void moveToHead(Node node) {
+        removeNode(node);
+        addAfterHead(node);
+    }
+
+    // Xóa node khỏi DLL
+    private void removeNode(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    // Thêm node vào ngay sau head
+    private void addAfterHead(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+}
+
+// class Solution dưới đây chỉ là adapter mỏng để harness/tooling dùng chung interface;
+// bài thật trên LeetCode chỉ cần class LRUCache ở trên.
+class Solution {
+    // Adapter để tooling extract_java.py hoạt động
+    public static void main(String[] args) {
+        LRUCache cache = new LRUCache(2);
+        cache.put(1, 1);
+        cache.put(2, 2);
+        System.out.println(cache.get(1)); // 1
+        cache.put(3, 3); // loại key 2
+        System.out.println(cache.get(2)); // -1
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2:<br>
+  put(1,1): map={1→N1}, DLL: head↔N1↔tail<br>
+  put(2,2): map={1→N1, 2→N2}, DLL: head↔N2↔N1↔tail<br>
+  get(1): tìm thấy N1, move lên đầu → DLL: head↔N1↔N2↔tail, trả 1<br>
+  put(3,3): đầy, loại N2 (LRU) → map={1→N1}, DLL: head↔N1↔tail; thêm N3 → map={1→N1, 3→N3}, DLL: head↔N3↔N1↔tail<br>
+  get(2): không tìm thấy → –1 ✓</p>
+  <p><strong>Edge cases:</strong> capacity=1 → chỉ chứa 1 phần tử, mỗi put mới sẽ loại phần tử cũ; put cùng key nhiều lần → chỉ cập nhật value, không tăng size.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+    <style>
+      text { font-family: monospace; font-size: 14px; }
+      .node { fill: #e3f2fd; stroke: #1976d2; stroke-width: 2; }
+      .sentinel { fill: #fff3e0; stroke: #f57c00; stroke-width: 2; }
+      .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .label { fill: #333; }
+    </style>
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+      </marker>
+    </defs>
+    <!-- Sentinel Head -->
+    <rect x="20" y="80" width="60" height="40" class="sentinel" rx="5"/>
+    <text x="50" y="105" text-anchor="middle" class="label">HEAD</text>
+    <!-- Node 1 -->
+    <rect x="120" y="80" width="80" height="40" class="node" rx="5"/>
+    <text x="160" y="100" text-anchor="middle" class="label">key=1</text>
+    <text x="160" y="115" text-anchor="middle" class="label">val=1</text>
+    <!-- Node 2 -->
+    <rect x="240" y="80" width="80" height="40" class="node" rx="5"/>
+    <text x="280" y="100" text-anchor="middle" class="label">key=2</text>
+    <text x="280" y="115" text-anchor="middle" class="label">val=2</text>
+    <!-- Sentinel Tail -->
+    <rect x="360" y="80" width="60" height="40" class="sentinel" rx="5"/>
+    <text x="390" y="105" text-anchor="middle" class="label">TAIL</text>
+    <!-- Arrows -->
+    <path d="M 80 100 H 120" class="arrow"/>
+    <path d="M 200 100 H 240" class="arrow"/>
+    <path d="M 320 100 H 360" class="arrow"/>
+    <!-- Reverse arrows below -->
+    <path d="M 120 110 H 80" class="arrow"/>
+    <path d="M 240 110 H 200" class="arrow"/>
+    <path d="M 360 110 H 320" class="arrow"/>
+    <!-- HashMap -->
+    <rect x="20" y="10" width="100" height="50" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="5"/>
+    <text x="70" y="30" text-anchor="middle" class="label">HashMap</text>
+    <text x="70" y="48" text-anchor="middle" class="label">1→Node1</text>
+    <rect x="140" y="10" width="100" height="50" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2" rx="5"/>
+    <text x="190" y="30" text-anchor="middle" class="label">HashMap</text>
+    <text x="190" y="48" text-anchor="middle" class="label">2→Node2</text>
+  </svg>
+  <p class="viz-caption">Hình: Cấu trúc Hash + DLL. HashMap trỏ tới các node trong DLL. HEAD luôn trỏ tới phần tử mới nhất, TAIL luôn trỏ tới phần tử cũ nhất (LRU).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> get O(1), put O(1) trung bình — nhờ HashMap tra cứu O(1) và DLL thao tác O(1) ở hai đầu.</li>
+    <li><strong>Space:</strong> O(capacity) — lưu tối đa capacity node trong DLL và capacity entry trong HashMap.</li>
+    <li><strong>Best/Average:</strong> O(1) cho mỗi thao tác. <strong>Worst:</strong> các thao tác DLL luôn O(1); HashMap có thể xuống O(n) nếu bị collision tập trung (rất hiếm với key số nguyên) — nên nói đúng là <em>amortized O(1)</em>, không phụ thuộc vào thứ tự truy cập.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (ArrayList)</th><th>Optimized (Hash + DLL)</th></tr>
+    <tr><td>get Time</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>put Time</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Cài đặt</td><td>Đơn giản</td><td>Phức tạp hơn (quản lý con trỏ)</td></tr>
+  </table>
+  <p>Điểm cải tiến chính: từ O(n) xuống O(1) cho mỗi thao tác — chấp nhận độ phức tạp cài đặt cao hơn để đạt hiệu suất tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Loop Invariant / Structural Invariant:</strong> Tại mọi thời điểm:</p>
+  <ol>
+    <li>HashMap chứa đúng tất cả các key hiện có trong DLL, và mỗi entry map tới đúng node chứa key đó.</li>
+    <li>Trong DLL, thứ tự các node phản ánh đúng thứ tự truy cập: node càng gần HEAD thì càng "mới", node càng gần TAIL thì càng "cũ".</li>
+    <li>Số lượng node trong DLL bằng đúng số lượng entry trong HashMap và ≤ capacity.</li>
+  </ol>
+  <p><strong>Cơ sở (initialization):</strong> sau constructor, DLL chỉ có head ↔ tail (0 node thật), map rỗng → invariant 1 (0 = 0), invariant 2 (danh sách rỗng, đúng theo định nghĩa), invariant 3 (0 = 0 ≤ capacity) đều đúng.</p>
+  <p><strong>Chứng minh get(key):</strong></p>
+  <ul>
+    <li>Nếu key không có trong map → trả –1 ✓ (đúng vì key không tồn tại).</li>
+    <li>Nếu key có trong map → lấy node, gọi moveToHead(node). Hàm này xóa node khỏi vị trí hiện tại và thêm vào sau HEAD. Sau thao tác, invariant 2 vẫn đúng (node trở thành mới nhất), invariant 1 vẫn đúng (con trỏ node không đổi). Trả về value ✓.</li>
+  </ul>
+  <p><strong>Chứng minh put(key, value):</strong></p>
+  <ul>
+    <li>Trường hợp key đã có: cập nhật value, moveToHead → giống get, invariant giữ nguyên ✓.</li>
+    <li>Trường hợp key mới:<ul>
+      <li>Nếu đầy: lấy node ngay trước TAIL (LRU), xóa khỏi DLL và map. Sau khi xóa, invariant 1 và 2 vẫn đúng (node cũ nhất bị loại). size giảm 1.</li>
+      <li>Tạo node mới, thêm vào sau HEAD, thêm vào map. Sau khi thêm, invariant 1, 2, 3 đều đúng ✓.</li>
+    </ul></li>
+  </ul>
+  <p><strong>Kết luận:</strong> Mọi thao tác đều bảo toàn invariant, nên cấu trúc luôn ở trạng thái đúng. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cập nhật cả hai chiều của DLL:</strong> khi thêm/xóa node, chỉ cập nhật next mà quên prev (hoặc ngược lại) → con trỏ bị sai, gây NullPointerException hoặc vòng lặp vô hạn.</li>
+    <li><strong>Quên đồng bộ HashMap và DLL:</strong> khi evict node khỏi DLL nhưng quên xóa khỏi map → map vẫn trỏ tới node đã bị xóa, gây lỗi nghiêm trọng.</li>
+    <li><strong>Sai thứ tự evict:</strong> xóa node ở đầu (gần HEAD) thay vì ở cuối (gần TAIL) → loại nhầm phần tử mới nhất thay vì LRU.</li>
+    <li><strong>Không xử lý case capacity=1:</strong> khi capacity=1, mỗi put mới phải loại phần tử duy nhất hiện có — nếu quên kiểm tra size == capacity trước khi thêm, sẽ vượt quá dung lượng.</li>
+    <li><strong>Quên move node lên đầu khi get:</strong> get chỉ trả value mà không đánh dấu node vừa được dùng → thứ tự LRU bị sai, dẫn đến evict nhầm.</li>
+    <li><strong>Dùng Singly Linked List thay vì Doubly:</strong> với singly list, không thể xóa node bất kỳ trong O(1) nếu không có con trỏ prev → phải duyệt lại từ đầu, mất O(n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Thao tác</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>put(1,1); get(1)</td><td>1</td><td>Cơ bản</td></tr>
+    <tr><td>Normal</td><td>put(1,1); put(2,2); get(1); get(2)</td><td>1, 2</td><td>Nhiều phần tử</td></tr>
+    <tr><td>Evict</td><td>capacity=2; put(1,1); put(2,2); put(3,3); get(1); get(2)</td><td>-1, 2</td><td>Key 1 bị loại vì LRU</td></tr>
+    <tr><td>Update</td><td>put(1,1); put(1,2); get(1)</td><td>2</td><td>Cập nhật value</td></tr>
+    <tr><td>Single capacity</td><td>capacity=1; put(1,1); put(2,2); get(1); get(2)</td><td>-1, 2</td><td>Chỉ chứa 1 phần tử</td></tr>
+    <tr><td>Large input</td><td>2·10⁵ calls</td><td>Không timeout</td><td>Kiểm tra hiệu năng O(1)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        // Test 1: Basic get/put
+        LRUCache c1 = new LRUCache(2);
+        c1.put(1, 1);
+        c1.put(2, 2);
+        check(c1.get(1), 1, "t1-get1");
+        c1.put(3, 3); // evicts key 2
+        check(c1.get(2), -1, "t1-get2");
+        check(c1.get(3), 3, "t1-get3");
+
+        // Test 2: Update existing key
+        LRUCache c2 = new LRUCache(2);
+        c2.put(1, 1);
+        c2.put(1, 2);
+        check(c2.get(1), 2, "t2-update");
+
+        // Test 3: Capacity 1
+        LRUCache c3 = new LRUCache(1);
+        c3.put(1, 1);
+        c3.put(2, 2);
+        check(c3.get(1), -1, "t3-evict");
+        check(c3.get(2), 2, "t3-get2");
+
+        // Test 4: Multiple operations
+        LRUCache c4 = new LRUCache(2);
+        c4.put(2, 1);
+        c4.put(1, 1);
+        c4.put(2, 3);
+        c4.put(4, 1);
+        check(c4.get(1), -1, "t4-evict1");
+        check(c4.get(2), 3, "t4-get2");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thay LRU bằng LFU (Least Frequently Used) thì sao?</strong> — Hướng: cần thêm counter cho mỗi key để đếm tần suất truy cập, dùng Min-Heap hoặc cấu trúc phức tạp hơn.</li>
+    <li><strong>Có thể cài đặt chỉ dùng HashMap mà không cần linked list rõ ràng không?</strong> — Suy nghĩ: Java's LinkedHashMap có sẵn ordering, nhưng interview thường yêu cầu tự cài đặt từ đầu.</li>
+    <li><strong>Nếu cache cần thread-safe thì sao?</strong> — Hướng: dùng ReentrantReadWriteLock hoặc ConcurrentHashMap, cẩn thận race condition khi move node.</li>
+    <li><strong>Xử lý distributed caching across multiple servers thế nào?</strong> — Hướng: Consistent Hashing, Redis Cluster, cache invalidation protocol.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu nào đạt O(1) cho cả get và put trong LRU Cache?</div>
+    <div class="fc-back">HashMap + Doubly Linked List với hai sentinel nodes (head và tail).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần Doubly Linked List thay vì Singly Linked List?</div>
+    <div class="fc-back">Vì cần xóa node bất kỳ trong O(1) khi có con trỏ tới node — với singly list cần con trỏ prev, phải duyệt lại từ đầu mất O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào thì cần evict trong LRU Cache?</div>
+    <div class="fc-back">Khi cache đầy (size == capacity) và có request put với key mới chưa tồn tại trong cache.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Phần tử nào bị loại khi evict?</div>
+    <div class="fc-back">Phần tử ở ngay trước tail sentinel — đây là phần tử ít được truy cập gần nhất (LRU).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(1) cho cả get và put, Space O(capacity) cho HashMap và DLL.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong LRU Cache với capacity=3, sau các thao tác: put(1,1), put(2,2), put(3,3), get(1), put(4,4). Key nào bị loại?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Sau get(1), thứ tự mới nhất: 1,3,2. Khi put(4,4), cache đầy, key 2 là LRU (cũ nhất) nên bị loại.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Tại sao cần HashMap trong LRU Cache optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để lưu trữ value</button>
+    <button type="button" class="quiz-option" data-opt="B">Để đếm tần suất truy cập</button>
+    <button type="button" class="quiz-option" data-opt="C">Để tra cứu node trong DLL trong O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Để sắp xếp các key theo thứ tự</button>
+    <div class="quiz-explain">HashMap cho phép truy cập trực tiếp tới node trong DLL mà không cần duyệt, đảm bảo O(1) cho get/put.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Operation nào sau đây KHÔNG làm thay đổi thứ tự LRU?</p>
+    <button type="button" class="quiz-option" data-opt="A">put(key_moi, value) khi cache chưa đầy</button>
+    <button type="button" class="quiz-option" data-opt="B">get(key_ton_tai)</button>
+    <button type="button" class="quiz-option" data-opt="C">put(key_cu, value_moi)</button>
+    <button type="button" class="quiz-option" data-opt="D">put(key_moi, value) khi cache đầy</button>
+    <div class="quiz-explain">Put key mới khi cache chưa đầy chỉ thêm vào đầu DLL, không ảnh hưởng thứ tự các phần tử hiện có. Các operation còn lại đều move node hoặc evict.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Nếu dùng Singly Linked List thay vì Doubly, complexity của put sẽ là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) chỉ khi evict</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) vì cần tìm prev node để xóa</button>
+    <div class="quiz-explain">Với singly list, để xóa node ở cuối (LRU), cần tìm node prev của nó — phải duyệt từ head, mất O(n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="83">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="83">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
+<article class="lesson" id="lesson-084"
+  data-global-index="84"
+  data-topic-slug="linked-list"
+  data-index-in-topic="12"
+  data-difficulty="Hard"
+  data-leetcode="460"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; HashMap; Doubly Linked List; OOP inner class"
+  data-skills="HashMap; Doubly Linked List; Frequency Grouping; O(1) Eviction">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/lfu-cache/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">84. LFU Cache</h2>
+  <p class="lesson-summary">Thiết kế cache theo chính sách Least Frequently Used: mọi thao tác get/put phải O(1), đạt được bằng HashMap kết hợp doubly linked list nhóm theo tần suất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>LFU Cache</td></tr>
+    <tr><td>LeetCode</td><td>#460</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (doubly linked list nhóm theo frequency)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/lfu-cache/">leetcode.com/problems/lfu-cache</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; Doubly Linked List; OOP inner class</td></tr>
+    <tr><td>Skills learned</td><td>HashMap; Doubly Linked List; Frequency Grouping; O(1) Eviction</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> thiết kế <code>LFUCache</code> với 2 thao tác: <code>get(key)</code> trả value (hoặc -1 nếu key không có) và <code>put(key, value)</code> thêm/cập nhật. Khi cache đầy, loại bỏ key bị dùng <em>ít frequency nhất</em>; nếu hòa, loại key được truy cập <em>lâu nhất</em> (LRU trong nhóm). Mọi thao tác phải O(1).</p>
+    <p><strong>Input:</strong> capacity (1 ≤ capacity ≤ 10<sup>4</sup>), các lời gọi <code>get(key)</code> với 0 ≤ key ≤ 10<sup>5</sup>, <code>put(key, value)</code> với 0 ≤ value ≤ 10<sup>9</sup>; tối đa 2×10<sup>5</sup> lời gọi.</p>
+    <p><strong>Output:</strong> <code>get</code> trả int (value hoặc -1); <code>put</code> không trả gì.</p>
+    <p><strong>Ràng buộc then chốt:</strong> cả get và put phải O(1) — đây là ràng buộc biến bài từ "dễ" thành Hard.</p>
+    <textarea class="code-editor" spellcheck="false" rows="14">// Viết lời giải của bạn tại đây
+class LFUCache {
+
+    public LFUCache(int capacity) {
+
+    }
+
+    public int get(int key) {
+
+    }
+
+    public void put(int key, int value) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected (get)</th></tr>
+      <tr><td>normal</td><td>cap=2; put(1,1), put(2,2), get(1), put(3,3), get(2), get(3)</td><td>[1, -1, 3]</td></tr>
+      <tr><td>single</td><td>cap=1; put(1,10), get(1), put(2,20), get(1), get(2)</td><td>[10, -1, 20]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một <strong>cache có dung lượng cố định</strong> với chính sách loại bỏ <strong>LFU (Least Frequently Used)</strong>: mỗi key trong cache gắn một bộ đếm <em>frequency</em> (số lần key được get hoặc put/update), và khi phải nhả bộ nhớ thì key có frequency nhỏ nhất bị loại. Nếu nhiều key cùng frequency nhỏ nhất, loại key nào được truy cập <strong>lâu nhất</strong> (LRU — Least Recently Used) trong nhóm đó.</p>
+  <ul>
+    <li><strong>Input:</strong> constructor nhận <code>capacity</code>; các lời gọi <code>get(key)</code>, <code>put(key, value)</code>.</li>
+    <li><strong>Output:</strong> <code>get</code> trả value của key nếu có, ngược lại -1; <code>put</code> không trả gì (void).</li>
+    <li><strong>Constraints:</strong> 1 ≤ capacity ≤ 10<sup>4</sup>; 0 ≤ key ≤ 10<sup>5</sup>; 0 ≤ value ≤ 10<sup>9</sup>; ≤ 2×10<sup>5</sup> lời gọi get/put — nghĩa là mỗi thao tác phải gần như không tốn thời gian, <strong>cấm quét cache</strong>.</li>
+    <li><strong>Edge cases:</strong> put key đã tồn tại (phải update value VÀ tăng frequency, không tăng size); get key không tồn tại (trả -1, không đổi trạng thái); đúng lúc cache đầy (phải loại đúng 1 key); nhiều key cùng frequency (phải phá tie bằng LRU); key mới luôn bắt đầu với frequency = 1.</li>
+    <li><strong>Điều khiến bài khó:</strong> "tìm key yếu nhất" nghe như một phép tìm min — mà tìm min thì quét O(n). Làm sao để mọi thao tác — bao gồm cả việc <em>chọn key để loại</em> — đều O(1)? Đồng thời khi một key được truy cập, nó "thăng frequency" và phải chuyển nhóm: gỡ khỏi nhóm cũ (ở giữa danh sách!) rồi chèn vào nhóm mới.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> capacity = 2. <code>put(1,1)</code>, <code>put(2,2)</code> → cả hai freq = 1. <code>get(1)</code> → trả 1, freq(1) = 2. <code>put(3,3)</code> → cache đầy; nhóm freq nhỏ nhất = {key 2} → loại key 2. Giờ cache = {1 (freq 2), 3 (freq 1)}.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đề yêu cầu O(1) cho mọi thao tác — vậy ở đâu trong get/put có khả năng biến thành O(n)?</strong> (Gợi ý: đâu đó liên quan đến việc "quyết định ai bị loại"?)</li>
+    <li><strong>Frequency của một key chỉ thay đổi theo hướng nào?</strong> Có bao giờ một key bị giảm frequency không — và điều đó có nghĩa gì về cách tổ chức dữ liệu?</li>
+    <li><strong>Khi key A "thăng" từ frequency f lên f+1, bạn cần thao tác gì với dữ liệu trung gian?</strong> Gỡ A khỏi đâu, chèn A vào đâu, và mỗi thao tác đó tốn bao nhiêu?</li>
+    <li><strong>Nếu phải chọn key bị loại trong O(1), "key yếu nhất" cần được đặt ở một vị trí nào đó luôn sẵn sàng truy cập — vị trí nào?</strong></li>
+    <li><strong>Khi nhiều key cùng frequency, làm sao nhớ được key nào "cũ" hơn mà không phải soi từng cái?</strong> Thứ tự nào sẽ giữ đúng nghĩa "cũ nhất nằm ở một đầu cố định"?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là <em>design data structure</em> + <em>chính sách eviction theo thứ bậc</em> (freq, rồi LRU) + <em>ràng buộc O(1)</em> → đây là pattern <strong>"nhóm phần tử theo khóa truy cập + duy trì thứ tự trong nhóm"</strong>, cốt lõi là <strong>doubly linked list di chuyển/gỡ O(1)</strong> kết hợp <strong>HashMap tra cứu O(1)</strong>. Cùng họ với LRU Cache (bài 83) — nhưng khóa nhóm đổi từ "thời gian" sang "frequency".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ "tìm min frequency bằng cách quét". Hãy tự hỏi: frequency chỉ tăng theo +1, nghĩa là một key chỉ di chuyển giữa hai nhóm lân cận. Nếu ta "xếp sẵn" key vào các nhóm theo frequency, thì việc tìm nhóm yếu nhất còn cần quét không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cần 2 thứ tra cứu song song: (1) theo key → để get/put biết key nằm ở đâu ngay (HashMap); (2) theo frequency → để biết nhóm nào đang yếu nhất. Mỗi nhóm phải giữ thứ tự LRU→MRU và cho phép gỡ một phần tử ở giữa O(1): doubly linked list chính là cấu trúc đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chi tiết còn thiếu: làm sao không phải dò "nhóm frequency nhỏ nhất còn tồn tại"? Giữ một biến <code>minFreq</code> luôn trỏ tới nhóm đang yếu nhất — nó chỉ đổi khi: (a) nhóm yếu nhất vừa trống (sau khi key bị "thăng" đi), (b) key mới freq=1 được thêm vào. Khi evict: lấy node LRU (đuôi list) của <code>groups[minFreq]</code>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> lưu mọi thứ vào HashMap thuần: <code>key → value</code>, <code>key → frequency</code>, <code>key → thời điểm truy cập gần nhất</code>. Khi cần loại bỏ, <strong>quét toàn bộ cache</strong> để tìm key có frequency nhỏ nhất, hòa thì lấy cái nào được đụng đến lâu nhất.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách trực tiếp nhất — mô hình hóa đúng định nghĩa đề bài từng chữ ("nhỏ nhất", "lâu nhất"), chưa nghĩ tới tối ưu. Dùng một biến đếm <code>tick</code> tăng dần để ghi "lần cuối chạm vào key" — so sánh tick nhỏ hơn nghĩa là truy cập lâu hơn.</p>
+  <p><strong>Các bước:</strong> (1) get: nếu key có → tăng freq, cập nhật tick, trả value; (2) put key mới: nếu đầy → quét tìm victim rồi xóa; chèn key với freq=1; (3) put key cũ: update value + tăng freq.</p>
+  <pre class="pseudo"><code>BRUTE_LFU(capacity):
+  values, freqs, lastTick ← 3 HashMap rỗng;  tick ← 0
+
+  get(key):
+    if key ∉ values: return -1
+    touch(key)
+    return values[key]
+
+  put(key, value):
+    if capacity == 0: return
+    if key ∈ values:
+      values[key] ← value;  touch(key);  return
+    if |values| == capacity:
+      victim ← findVictim()          // ← O(n): quét mọi key
+      remove victim khỏi values, freqs, lastTick
+    values[key] ← value;  freqs[key] ← 1;  lastTick[key] ← ++tick
+
+  touch(key):  freqs[key] ← freqs[key] + 1;  lastTick[key] ← ++tick
+
+  findVictim():                    // O(n)
+    best ← key có freq nhỏ nhất
+    nếu hòa: chọn key có lastTick nhỏ nhất   // LRU trong nhóm freq đó</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: 3 HashMap + quét toàn bộ cache khi cần loại key — O(n) mỗi lần evict.
+class LFUCache {
+    private final int capacity;
+    private final java.util.Map&lt;Integer, Integer&gt; values = new java.util.HashMap&lt;&gt;();
+    private final java.util.Map&lt;Integer, Integer&gt; freqs = new java.util.HashMap&lt;&gt;();
+    // lastTick ghi "số thứ tự" thời điểm truy cập gần nhất — dùng để phá tie cùng freq
+    private final java.util.Map&lt;Integer, Long&gt; lastTick = new java.util.HashMap&lt;&gt;();
+    private long tick = 0;
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public int get(int key) {
+        if (!values.containsKey(key)) {
+            return -1;
+        }
+        touch(key);
+        return values.get(key);
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) {
+            return;
+        }
+        if (values.containsKey(key)) {
+            // Key đã có: chỉ update value + tăng freq, KHÔNG đổi size
+            values.put(key, value);
+            touch(key);
+            return;
+        }
+        if (values.size() == capacity) {
+            // Cache đầy: quét toàn bộ để tìm key yếu nhất — O(n), đây là điểm nghẽn
+            int victim = findVictim();
+            values.remove(victim);
+            freqs.remove(victim);
+            lastTick.remove(victim);
+        }
+        values.put(key, value);
+        freqs.put(key, 1);
+        lastTick.put(key, ++tick);
+    }
+
+    private void touch(int key) {
+        freqs.put(key, freqs.get(key) + 1);
+        lastTick.put(key, ++tick);
+    }
+
+    // Tìm key freq nhỏ nhất; hòa freq thì lấy key nào được truy cập lâu nhất (tick nhỏ nhất)
+    private int findVictim() {
+        int victim = -1;
+        int bestFreq = Integer.MAX_VALUE;
+        long oldest = Long.MAX_VALUE;
+        for (int k : values.keySet()) {
+            int f = freqs.get(k);
+            long t = lastTick.get(k);
+            if (f &lt; bestFreq || (f == bestFreq &amp;&amp; t &lt; oldest)) {
+                victim = k;
+                bestFreq = f;
+                oldest = t;
+            }
+        }
+        return victim;
+    }
+}
+
+// LeetCode 460 yêu cầu thiết kế class LFUCache (đúng signature của bài).
+// class Solution bên dưới chỉ là adapter mỏng để harness/tooling dùng chung interface.
+class Solution {
+    private LFUCache cache = new LFUCache(0);
+
+    public void setCapacity(int capacity) { this.cache = new LFUCache(capacity); }
+    public int get(int key) { return cache.get(key); }
+    public void put(int key, int value) { cache.put(key, value); }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2: <code>put(1,1)</code> → values={1}, freq={1:1}; <code>put(2,2)</code> → values={1,2}, freq={1:1,2:1}; <code>get(1)</code> → freq={1:2,2:1}, tick(1)=3; <code>put(3,3)</code> → đầy → findVictim quét: key1 (freq2), key2 (freq1) → victim=2 (freq nhỏ hơn) → xóa 2, thêm 3 (freq=1) ✓. <code>get(2)</code> → không có → -1 ✓.</p>
+  <p><strong>Time Complexity:</strong> get O(1); put O(1) khi chưa đầy, nhưng <strong>O(capacity) mỗi lần evict</strong> vì findVictim quét toàn bộ — với 2×10<sup>5</sup> lời gọi có thể bị đẩy lên O(n·calls) — quá chậm. <strong>Space:</strong> O(capacity) cho 3 map (mỗi key 1 entry × 3).</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ chứng minh đúng từng chữ định nghĩa, không cần cấu trúc liên kết. <strong>Nhược điểm:</strong> vi phạm ràng buộc O(1) của đề bài ngay ở chỗ evict; "hòa freq thì lấy tick nhỏ nhất" cũng phải soi trong lúc quét, không có gì "sẵn sàng".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> duy nhất nhưng chí mạng — <code>findVictim()</code> quét O(capacity) mỗi lần cache đầy. Mọi thao tác khác (hash lookup, tăng freq) vốn đã O(1). Đề bài bắt buộc O(1) ⇒ phải loại bỏ hẳn việc "quét để tìm".</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần evict, ta <em>tính lại từ đầu</em> hai thứ: (1) freq nhỏ nhất trong cache, (2) key nào trong nhóm freq đó được đụng lâu nhất. Trong khi đó, hai thứ này chỉ thay đổi ở vài thời điểm rất hẹp: một key "thăng" freq, một key bị loại, một key mới vào. Các lời gọi get/put khác hoàn toàn không làm chúng đổi — vậy tại sao lại tính lại mỗi lần?</p>
+  <p><strong>Cách lưu trữ trung gian — chuỗi suy luận từng bước (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Gom key theo frequency.</strong> Thay vì để freq rải trong một map rồi so sánh, ta tạo "nhóm": <code>groups[f]</code> = tập các key đang có freq = f. Khi đó "freq nhỏ nhất" = dò f tăng dần từ 1 cho tới khi gặp nhóm không rỗng — vẫn còn O(range)… nhưng thực tế freq chỉ tăng từng đơn vị nên giữ thêm một biến <code>minFreq</code> luôn trỏ tới nhóm đang yếu nhất là đủ (chi tiết cập nhật xem Optimized). Bước này biến "tìm min toàn cục" thành "đọc 1 biến".</li>
+    <li><strong>Trong nhóm, giữ thứ tự thời gian.</strong> Khi hòa freq, phải lấy key "cũ nhất". Nếu mỗi nhóm là một danh sách có thứ tự — một đầu là MRU (mới nhất), đầu kia là LRU (cũ nhất) — thì việc chọn victim là "lấy đầu LRU", O(1), không cần soi tick.</li>
+    <li><strong>Chọn cấu trúc danh sách cho phép gỡ ở giữa O(1).</strong> Khi key A thăng freq f → f+1, ta phải gỡ A khỏi <code>groups[f]</code> — A nằm ở đâu đó giữa nhóm, không phải đầu/cuôi. ArrayList.remove ở giữa là O(n) (dịch mảng). <strong>Doubly linked list</strong> có <code>prev/next</code> trên từng node: gỡ = nối láng giềng vào nhau, O(1). Đây chính là lúc "Linked List Manipulation" xuất hiện — lý do bài nằm trong topic Linked List.</li>
+    <li><strong>Đi từ key → node O(1).</strong> Sau khi có danh sách node, khi <code>get(key)</code> ta cần node của key ngay lập tức để gỡ/chèn. Một <code>HashMap&lt;key, Node&gt;</code> song song giải quyết: list phục vụ "theo nhóm + thứ tự", map phục vụ "theo key".</li>
+    <li><strong>Gộp lại thành invariant:</strong> <em>cache chỉ chứa các node, mỗi node nằm đúng 1 nhóm theo freq của nó, thứ tự trong nhóm là MRU→LRU, và <code>minFreq</code> luôn trỏ tới một nhóm đang không rỗng.</em> Mọi thao tác sau đó chỉ là "gỡ 1 node, chèn 1 node, sửa vài biến" — toàn O(1).</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau mỗi thao tác: (I1) mọi key trong cache có đúng 1 node trong <code>groups[freq(key)]</code>; (I2) mỗi nhóm có thứ tự LRU (đuôi) → MRU (đầu); (I3) <code>minFreq = min{freq(key)}</code> và nhóm đó không rỗng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> hai cấu trúc song song — <code>HashMap&lt;key, Node&gt;</code> để tra key O(1); <code>HashMap&lt;freq, DoublyLinkedList&gt;</code> để nhóm key theo tần suất, mỗi nhóm giữ thứ tự LRU (đuôi) → MRU (đầu) — cộng một biến <code>minFreq</code> luôn biết nhóm nào đang yếu nhất. Evict = gỡ node ở đuôi nhóm <code>minFreq</code>.</p>
+  <p><strong>Key Observation:</strong> frequency chỉ <em>tăng</em> +1 mỗi lần chạm, và key mới luôn bắt đầu ở freq = 1. Nhờ đó: (a) một key chỉ di chuyển giữa 2 nhóm lân cận (f → f+1), việc gỡ/chèn O(1) là đủ; (b) <code>minFreq</code> chỉ đổi ở 2 chỗ — nhóm yếu nhất vừa trống (lúc đó node vừa rời đi đã tự tạo nhóm minFreq+1, nên minFreq++) và key mới vào (minFreq ← 1). Không bao giờ phải dò lại từ đầu.</p>
+  <pre class="pseudo"><code>OPTIMIZED_LFU(capacity):
+  store ← HashMap key → Node
+  groups ← HashMap freq → DoublyLinkedList   // đầu = MRU, đuôi = LRU
+  minFreq ← 0;  size ← 0
+
+  get(key):
+    if capacity == 0 or key ∉ store: return -1
+    touch(store[key])
+    return store[key].value
+
+  put(key, value):
+    if capacity == 0: return
+    if key ∈ store:
+      store[key].value ← value;  touch(store[key]);  return
+    if size == capacity:
+      victim ← groups[minFreq].removeTail()      // LRU của nhóm yếu nhất — O(1)
+      remove victim khỏi store;  size--
+    node ← Node(key, value, freq=1)
+    store[key] ← node;  groups[1].addHead(node)   // key mới luôn freq = 1
+    size++;  minFreq ← 1
+
+  touch(node):                                    // O(1)
+    f ← node.freq
+    groups[f].remove(node)                        // gỡ khỏi nhóm cũ (ở giữa) — O(1)
+    if groups[f] rỗng:
+      remove groups[f];  if minFreq == f: minFreq ← f + 1
+    node.freq ← f + 1
+    groups[node.freq].addHead(node)               // chèn đầu = thành MRU của nhóm mới</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 460: thiết kế class LFUCache — đúng signature của bài
+//   LFUCache(int capacity), int get(int key), void put(int key, int value)
+class LFUCache {
+    // Node chứa key/value/freq + liên kết prev/next trong nhóm cùng frequency
+    private static class Node {
+        int key, value, freq = 1; // freq luôn ≥ 1, chỉ tăng khi được truy cập
+        Node prev, next;
+        Node(int key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    // Doubly linked list có 2 sentinel: tail ... <-> ... <-> head
+    // Quy ước: sát head = MRU (mới nhất nhóm), sát tail = LRU (cũ nhất nhóm)
+    private static class FreqList {
+        final Node tail = new Node(-1, -1);
+        final Node head = new Node(-1, -1);
+        int size;
+        FreqList() {
+            tail.next = head;
+            head.prev = tail;
+        }
+        void addHead(Node node) { // chèn đầu = biến node thành MRU của nhóm
+            node.next = head;
+            node.prev = head.prev;
+            head.prev.next = node;
+            head.prev = node;
+            size++;
+        }
+        void remove(Node node) { // gỡ node bất kỳ — O(1) nhờ có prev/next
+            node.prev.next = node.next;
+            node.next.prev = node.prev;
+            size--;
+        }
+        Node removeTail() { // lấy + gỡ LRU của nhóm — O(1)
+            Node lru = tail.next;
+            remove(lru);
+            return lru;
+        }
+    }
+
+    private final int capacity;
+    private int size = 0;
+    private int minFreq = 0; // frequency nhỏ nhất còn tồn tại trong cache
+    private final java.util.Map&lt;Integer, Node&gt; store = new java.util.HashMap&lt;&gt;();
+    private final java.util.Map&lt;Integer, FreqList&gt; groups = new java.util.HashMap&lt;&gt;();
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public int get(int key) {
+        if (capacity == 0 || !store.containsKey(key)) {
+            return -1;
+        }
+        Node node = store.get(key);
+        touch(node); // tăng freq + chuyển sang nhóm mới
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) {
+            return; // cache không chứa được gì
+        }
+        if (store.containsKey(key)) {
+            // Key đã có: update value + tăng freq, KHÔNG tăng size
+            Node node = store.get(key);
+            node.value = value;
+            touch(node);
+            return;
+        }
+        if (size == capacity) {
+            // Đủ chỗ: loại LRU của nhóm freq nhỏ nhất — O(1)
+            FreqList minGroup = groups.get(minFreq);
+            Node evicted = minGroup.removeTail();
+            store.remove(evicted.key); // xóa luôn khỏi map key → node
+            size--;
+        }
+        // Key mới: luôn bắt đầu với freq = 1
+        Node node = new Node(key, value);
+        store.put(key, node);
+        groups.computeIfAbsent(1, f -&gt; new FreqList()).addHead(node);
+        size++;
+        minFreq = 1; // luôn có ít nhất 1 node ở freq = 1
+    }
+
+    // Tăng freq của node đúng 1 đơn vị và chuyển nó về đầu nhóm freq mới (MRU)
+    private void touch(Node node) {
+        int oldFreq = node.freq;
+        FreqList oldGroup = groups.get(oldFreq);
+        oldGroup.remove(node);
+        if (oldGroup.size == 0) {
+            groups.remove(oldFreq);
+            if (minFreq == oldFreq) {
+                // Nhóm yếu nhất vừa trống. Mọi node còn lại có freq ≥ oldFreq+1,
+                // và chính node vừa touch đã vào nhóm oldFreq+1 ngay sau đó,
+                // nên freq nhỏ nhất mới = oldFreq + 1 — không cần quét.
+                minFreq = oldFreq + 1;
+            }
+        }
+        node.freq++;
+        groups.computeIfAbsent(node.freq, f -&gt; new FreqList()).addHead(node);
+    }
+}
+
+// Adapter mỏng cho tooling: LeetCode yêu cầu class LFUCache (design problem);
+// class Solution chỉ để harness dùng chung interface — giống bài 049 (Min Stack).
+class Solution {
+    private LFUCache cache = new LFUCache(0);
+
+    public void setCapacity(int capacity) { this.cache = new LFUCache(capacity); }
+    public int get(int key) { return cache.get(key); }
+    public void put(int key, int value) { cache.put(key, value); }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2, theo ví dụ chính thức:</p>
+  <ul>
+    <li><code>put(1,1)</code> → store{1}, groups{1:[1]}, minFreq=1. <code>put(2,2)</code> → groups{1:[1,2]} (ký hiệu LRU→MRU: 1 = LRU ở đuôi, 2 = MRU ở đầu list).</li>
+    <li><code>get(1)</code> → touch: gỡ 1 khỏi nhóm1 (còn [2]), freq(1)=2, chèn vào nhóm2 → groups{1:[2], 2:[1]}, minFreq=1. Trả <strong>1</strong> ✓.</li>
+    <li><code>put(3,3)</code> → size==capacity → evict: groups[minFreq=1].removeTail() = key 2 (đuôi nhóm1 = LRU) → loại 2. Thêm 3 freq=1 → groups{1:[3], 2:[1]}, minFreq=1.</li>
+    <li><code>get(2)</code> → không có trong store → <strong>-1</strong> ✓. <code>get(3)</code> → touch: gỡ 3, nhóm1 rỗng → minFreq=1+1=2; freq(3)=2, chèn đầu nhóm2 → groups{2:[1,3]} (1 = LRU, 3 = MRU), minFreq=2. Trả <strong>3</strong> ✓.</li>
+    <li><code>put(4,4)</code> → đầy → evict: groups[2].removeTail() = key 1 (1 là LRU nhóm2 — vào nhóm trước 3) → loại 1. Thêm 4 freq=1, minFreq=1 → groups{1:[4], 2:[3]}.</li>
+    <li><code>get(1)</code> → <strong>-1</strong> ✓; <code>get(3)</code> → touch: gỡ 3 khỏi nhóm2 (nhóm2 rỗng), freq(3)=3, chèn đầu nhóm3 → groups{1:[4], 3:[3]}, minFreq=1 → trả <strong>3</strong> ✓; <code>get(4)</code> → touch: nhóm1 rỗng → minFreq=2, 4 vào nhóm2 → trả <strong>4</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> put key đã tồn tại (update + touch, không đổi size — nếu quên, cache sẽ "đầy sớm" và evict oan); đúng lúc đầy và nhóm minFreq chỉ có 1 node (list rỗng sau evict — vô hại, computeIfAbsent sẽ tạo lại khi cần); nhiều key cùng freq (thứ tự đầu/đuôi trong nhóm quyết định đúng tie-break LRU); key mới freq=1 luôn đặt minFreq về 1 (kể cả khi trước đó minFreq &gt; 1).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Sơ đồ cấu trúc tại thời điểm <code>capacity=2</code> sau <code>put(1,1), put(2,2), get(1), put(3,3)</code> (key 2 đã bị loại): HashMap tra key → node; mỗi freq một doubly linked list, <strong>đầu (phải) = MRU, đuôi (trái) = LRU</strong>; <code>minFreq</code> trỏ vào nhóm đang yếu nhất.</p>
+  <svg viewBox="0 0 740 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cấu trúc LFU Cache: HashMap song song với các doubly linked list theo frequency">
+    <defs>
+      <marker id="lfu-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+      </marker>
+      <marker id="lfu-arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2980b9"/>
+      </marker>
+      <marker id="lfu-arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e74c3c"/>
+      </marker>
+    </defs>
+    <!-- HashMap -->
+    <rect x="20" y="45" width="175" height="160" rx="8" fill="#e8f0fe" stroke="#2980b9" stroke-width="2"/>
+    <text x="34" y="72" font-size="14" font-weight="bold" fill="#1a5276" font-family="system-ui,sans-serif">store: HashMap</text>
+    <text x="34" y="94" font-size="13" fill="#1a5276" font-family="monospace">key → Node</text>
+    <rect x="34" y="108" width="146" height="34" rx="4" fill="#ffffff" stroke="#2980b9"/>
+    <text x="46" y="130" font-size="13" font-family="monospace" fill="#1f2937">1 → node(f=2)</text>
+    <rect x="34" y="152" width="146" height="34" rx="4" fill="#ffffff" stroke="#2980b9"/>
+    <text x="46" y="174" font-size="13" font-family="monospace" fill="#1f2937">3 → node(f=1)</text>
+    <!-- arrow map → node freq2 (key1) -->
+    <path d="M195,125 Q300,120 408,170" fill="none" stroke="#2980b9" stroke-width="2" marker-end="url(#lfu-arr-blue)"/>
+    <!-- arrow map → node freq1 (key3) -->
+    <path d="M195,169 Q290,150 408,78" fill="none" stroke="#2980b9" stroke-width="2" marker-end="url(#lfu-arr-blue)"/>
+
+    <!-- minFreq marker -->
+    <text x="228" y="52" font-size="13" font-weight="bold" fill="#e74c3c" font-family="system-ui,sans-serif">minFreq=1 ▼</text>
+
+    <!-- Lane freq = 1 -->
+    <text x="228" y="78" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 1</text>
+    <rect x="300" y="50" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="75" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="70" x2="406" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="410" y="50" width="80" height="40" rx="4" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+    <text x="424" y="75" font-size="13" font-family="monospace" fill="#1e8449">k=3 f=1</text>
+    <line x1="490" y1="70" x2="626" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="630" y="50" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="75" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- Lane freq = 2 -->
+    <text x="228" y="183" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 2</text>
+    <rect x="300" y="155" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="180" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="175" x2="406" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="410" y="155" width="80" height="40" rx="4" fill="#fdebd0" stroke="#e67e22" stroke-width="2"/>
+    <text x="424" y="180" font-size="13" font-family="monospace" fill="#b9770e">k=1 f=2</text>
+    <line x1="490" y1="175" x2="626" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="630" y="155" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="180" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- Lane freq = 3 (empty) -->
+    <text x="228" y="288" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 3</text>
+    <rect x="300" y="260" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="285" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="280" x2="626" y2="280" stroke="#95a5a6" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#lfu-arr)"/>
+    <text x="462" y="274" font-size="13" font-family="monospace" fill="#7f8c8d">rỗng (không tồn tại)</text>
+    <rect x="630" y="260" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="285" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- axis labels -->
+    <text x="300" y="330" font-size="13" font-weight="bold" fill="#e74c3c" font-family="system-ui,sans-serif">◀ LRU (đuôi) — bị loại khi evict</text>
+    <text x="592" y="330" font-size="13" font-weight="bold" fill="#2980b9" font-family="system-ui,sans-serif">MRU (đầu) ▶</text>
+    <text x="20" y="330" font-size="12" fill="#7f8c8d" font-family="system-ui,sans-serif">key 2 đã bị loại ở bước put(3,3)</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> (ký hiệu nhóm: LRU → MRU, ví dụ chính thức capacity=2):</p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>Thao tác</th><th>Nhóm freq1</th><th>Nhóm freq2</th><th>minFreq</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>put(1,1)</td><td>[1]</td><td>—</td><td>1</td><td>key mới, freq=1</td></tr>
+    <tr><td>2</td><td>put(2,2)</td><td>[1,2]</td><td>—</td><td>1</td><td>2 ở đầu = MRU</td></tr>
+    <tr><td>3</td><td>get(1)</td><td>[2]</td><td>[1]</td><td>1</td><td>1: freq 1→2, chuyển nhóm</td></tr>
+    <tr><td>4</td><td>put(3,3)</td><td>[3]</td><td>[1]</td><td>1</td><td>đầy → loại LRU nhóm1 = key2</td></tr>
+    <tr><td>5</td><td>get(3)</td><td>rỗng</td><td>[1,3]</td><td>2</td><td>nhóm1 trống → minFreq++</td></tr>
+    <tr><td>6</td><td>put(4,4)</td><td>[4]</td><td>[3]</td><td>1</td><td>evict LRU nhóm2 = key1; key4 freq=1</td></tr>
+    <tr><td>7</td><td>get(4)</td><td>rỗng</td><td>[3,4]</td><td>2</td><td>4: freq 1→2; minFreq++</td></tr>
+  </table>
+  <p>Kết quả các get theo ví dụ: get(1) → 1 (bước 3), get(2) → -1 (bị loại ở bước 4), get(3) → 3, get(1) → -1 (bị loại ở bước 6), get(3) → 3, get(4) → 4 ✓ — đúng output chính thức của LeetCode.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> get O(1) — 1 hash lookup + touch = gỡ 1 node O(1) (đường prev/next) + chèn đầu O(1) + vài biến. put O(1) — 1 hash lookup, khi đầy: removeTail O(1) + remove khỏi store O(1), khi thêm: computeIfAbsent + addHead O(1). <em>Lý do không còn O(n):</em> không có vòng lặp nào duyệt phần tử cả — "key yếu nhất" và "LRU trong nhóm" đều nằm sẵn ở một đầu danh sách.</li>
+    <li><strong>Space:</strong> O(capacity) — mỗi key đúng 1 node trong store + 1 node trong đúng 1 nhóm (không nhân bản); các nhóm chỉ là header. Hai map đều chứa ≤ capacity phần tử → tổng O(capacity).</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(1) cho cả get và put — không phụ thuộc dữ liệu input, vì mọi thao tác chỉ đụng tới O(1) node.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (3 map + quét)</th><th>Optimized (map + nhóm doubly linked)</th></tr>
+    <tr><td>get</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>put (chưa đầy)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>put (đầy → evict)</td><td>O(capacity) — quét findVictim</td><td>O(1) — removeTail(groups[minFreq])</td></tr>
+    <tr><td>Chọn victim</td><td>so sánh freq + tick khi quét</td><td>đọc minFreq + lấy đuôi list</td></tr>
+    <tr><td>Gỡ key khi "thăng" freq</td><td>không cần (không có nhóm)</td><td>O(1) — node có prev/next</td></tr>
+    <tr><td>Space</td><td>O(capacity) × 3 map</td><td>O(capacity) node + 2 map</td></tr>
+  </table>
+  <p>Bài là ví dụ kinh điển của <em>đánh đổi cấu trúc để mua thời gian</em>: bỏ công gom dữ liệu vào nhóm + giữ liên kết hai chiều ngay từ đầu, để mỗi lời gọi sau đó chỉ tốn O(1). Không có asymptotic nào "thần kỳ" — chỉ là chuyển chi phí từ <strong>mỗi lần evict</strong> sang <strong>duy trì trạng thái</strong> (điều luôn luôn xảy ra và vẫn O(1)).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (theo chuỗi thao tác) — chứng minh 3 bất biến I1–I3 (đã nêu ở mục E) được bảo toàn sau <em>mỗi</em> thao tác, từ đó suy ra get trả đúng và put loại đúng key.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cache rỗng: store và groups rỗng, size=0, minFreq=0 — I1, I2 đúng (vô nghiệm), I3 đúng (không có key nào, tập min rỗng). ▷</li>
+    <li><strong>Bảo toàn — get(key) với key ∉ store:</strong> trả -1, không sửa gì → invariant giữ. ▷</li>
+    <li><strong>Bảo toàn — touch(node) (luôn là "cập nhật" của get/put key có sẵn):</strong> giả sử I1–I3 đúng trước đó. Node nằm trong nhóm oldFreq theo I1; <code>groups[oldFreq].remove(node)</code> gỡ đúng nó (node có prev/next trỏ đúng trong nhóm theo I2) → I1 vẫn đúng (node chưa đi đâu, freq chưa đổi). Nếu nhóm cũ rỗng: (a) khi <code>minFreq == oldFreq</code> — mọi node còn lại có freq ≠ oldFreq và ≥ minFreq(oldFreq) → ≥ oldFreq+1; node sắp vào oldFreq+1 nên nhóm oldFreq+1 không rỗng → <code>minFreq ← oldFreq+1</code> vẫn thỏa I3; (b) khi <code>minFreq &lt; oldFreq</code> — giữ nguyên minFreq, vẫn trỏ nhóm không rỗng (node vừa rời không phải min). Nếu nhóm cũ không rỗng: minFreq giữ nguyên, vẫn trỏ nhóm không rỗng. Sau <code>node.freq++</code> + <code>addHead</code>: node nằm đúng nhóm freq mới theo I2 (đầu = MRU), I1–I3 cùng đúng. ▷</li>
+    <li><strong>Bảo toàn — put key mới, chưa đầy:</strong> chèn node freq=1 vào nhóm 1 (nhóm 1 giờ không rỗng), <code>minFreq ← 1</code> = min đúng (node mới có freq 1 ≤ mọi freq khác) → I1–I3 đúng. ▷</li>
+    <li><strong>Bảo toàn — put key mới, đầy:</strong> theo I3, <code>groups[minFreq]</code> không rỗng và <code>removeTail()</code> trả node LRU của nhóm freq nhỏ nhất. Theo I1, node đó có freq = minFreq (nhỏ nhất cache) và trong nhóm, đuôi = LRU theo I2 → node bị loại chính là key mà định nghĩa LFU (min freq, hòa thì LRU) chỉ định. Xóa khỏi store + size-- → tập key cache đúng. Sau đó thêm node freq=1 như trên → I1–I3 đúng. ▷</li>
+    <li><strong>Kết luận:</strong> bằng quy nạp trên số thao tác, mọi trạng thái thỏa I1–I3. Khi đó: get trả <code>store[key].value</code> đúng (I1) hoặc -1 đúng; put luôn loại đúng ứng viên LFU (I2+I3) và giữ size ≤ capacity → lời giải đúng định nghĩa đề bài. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cập nhật <code>minFreq</code> khi nhóm yếu nhất vừa rỗng.</strong> Tại sao mắc: code chỉ thấy "gỡ node khỏi list" mà quên kiểm tra <code>size==0</code> của list. Hệ quả: <code>groups.get(minFreq)</code> trả <code>null</code> ở lần evict kế → NullPointerException, hoặc evict sai nhóm (lấy key freq không nhỏ nhất).</li>
+    <li><strong>Đảo thứ tự MRU/LRU</strong> — chèn node mới vào đuôi thay vì đầu (hoặc lấy đầu làm LRU). Tại sao mắc: quen quy ước queue "vào cuối, ra đầu" mà quên list này có sentinel hai đầu và quy ước của ta là đầu=MRU. Hệ quả: evict nhầm key mới thay key cũ — chạy ví dụ chính thức sẽ fail ở <code>get(1)</code> sau <code>put(4,4)</code> (trả 1 thay vì -1, và <code>get(3)</code> trả -1 thay vì 3); còn <code>get(2)</code> vẫn -1 vì khi đó nhóm freq=1 chỉ có mình key2.</li>
+    <li><strong>Với key đã tồn tại: quên tăng frequency (hoặc nhầm tăng size).</strong> Tại sao mắc: lẫn logic "thêm mới" với "cập nhật". Hệ quả: nếu không tăng freq, key không bao giờ "thăng nhóm", bị loại sớm sai chính sách; nếu tăng size, cache vượt capacity, evict thừa làm dữ liệu mất oan.</li>
+    <li><strong>Khi evict: gỡ node khỏi nhóm nhưng quên <code>store.remove(victim.key)</code>.</strong> Tại sao mắc: nghĩ "xóa khỏi danh sách là xong" vì quên rằng store và groups là hai cấu trúc <em>song song</em> phải luôn đồng bộ. Hệ quả: "key ma" còn trong HashMap → <code>get</code> trả value của key đã bị loại, và size lệch → cache tự co/duỗi sai.</li>
+    <li><strong>Quên đặt <code>minFreq = 1</code> sau khi chèn key mới.</strong> Tại sao mắc: khi trước đó minFreq = 5, sau evict tâm trí chỉ lo "xóa" mà quên "đặt lại". Hệ quả: key mới freq=1 nhưng minFreq vẫn 5 → lần evict sau lấy nhóm 5 (rỗng → NPE, hoặc sai nhóm).</li>
+    <li><strong>Dùng <code>ArrayList</code> cho mỗi nhóm frequency.</strong> Tại sao mắc: quen mảng, chưa quen intrusive linked list. Hệ quả: gỡ node ở giữa nhóm (mỗi lần "thăng" freq) là O(n) dịch mảng → chạm ngưỡng 2×10<sup>5</sup> lời gọi là TLE, mất O(1).</li>
+    <li><strong>Dùng <code>PriorityQueue</code> để tìm freq nhỏ nhất.</strong> Tại sao mắc: "tìm min" là bài kinh điển của heap. Hệ quả: khi touch làm freq thay đổi, node nằm yên trong heap với khóa cũ — heap invariant hỏng, <code>poll()</code> trả key đã freq cao; Java PriorityQueue không có decrease-key, phải rebuild heap mỗi lần = O(n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected (get)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (ví dụ LC)</td><td>cap=2; put(1,1), put(2,2), get(1), put(3,3), get(2), get(3), put(4,4), get(1), get(3), get(4)</td><td>[1, -1, 3, -1, 3, 4]</td><td>chuỗi thao tác chính thức</td></tr>
+    <tr><td>Single (cap=1)</td><td>cap=1; put(1,10), get(1), put(2,20), get(1), get(2)</td><td>[10, -1, 20]</td><td>không bao giờ có 2 key</td></tr>
+    <tr><td>Capacity 0 (ngoài constraints, phòng thủ)</td><td>cap=0; put(1,1), get(1)</td><td>[-1]</td><td>put là no-op, get luôn -1</td></tr>
+    <tr><td>Update key đã có</td><td>cap=2; put(1,1), put(2,2), put(1,100), put(3,3), get(1), get(2)</td><td>[100, -1]</td><td>freq(1)↑ nên key2 (freq1) bị loại; size không đổi khi update</td></tr>
+    <tr><td>Hoà freq → tie-break LRU</td><td>cap=2; put(1,1), put(2,2), get(1), get(2), put(3,3), get(1), get(2)</td><td>[-1, 2]</td><td>cả 2 cùng freq2, key1 chạm trước → bị loại</td></tr>
+    <tr><td>Duplicates (value trùng)</td><td>cap=2; put(1,5), put(2,5), get(1), get(2)</td><td>[5, 5]</td><td>value trùng không ảnh hưởng freq/size</td></tr>
+    <tr><td>Large input</td><td>cap=1000; 500 key + 10<sup>5</sup> get + 500 key nữa + 1 put vượt</td><td>giá trị đúng, key500 bị loại</td><td>kiểm tra O(1) thật sự, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test 1 — chuỗi thao tác theo ví dụ chính thức của LeetCode 460
+        LFUCache c = new LFUCache(2);
+        c.put(1, 1);
+        c.put(2, 2);
+        eq(c.get(1), 1, "t1-get1");
+        c.put(3, 3); // loại key 2 (freq nhỏ nhất = 1, là LRU trong nhóm 1)
+        eq(c.get(2), -1, "t1-evict2");
+        eq(c.get(3), 3, "t1-get3");
+        c.put(4, 4); // hòa freq=2 với key3, key1 truy cập trước → bị loại
+        eq(c.get(1), -1, "t1-evict1");
+        eq(c.get(3), 3, "t1-get3b");
+        eq(c.get(4), 4, "t1-get4");
+
+        // Test 2 — capacity = 1
+        LFUCache c1 = new LFUCache(1);
+        c1.put(1, 10);
+        eq(c1.get(1), 10, "t2-get");
+        c1.put(2, 20); // loại key 1
+        eq(c1.get(1), -1, "t2-evict");
+        eq(c1.get(2), 20, "t2-get2");
+
+        // Test 3 — capacity = 0: put là no-op, get luôn -1 (phòng thủ, ngoài constraints)
+        LFUCache c0 = new LFUCache(0);
+        c0.put(1, 1);
+        eq(c0.get(1), -1, "t3-cap0");
+
+        // Test 4 — update key đã có: value mới + freq tăng, size không đổi
+        LFUCache c4 = new LFUCache(2);
+        c4.put(1, 1);
+        c4.put(2, 2);
+        c4.put(1, 100); // freq(1): 1 → 2
+        c4.put(3, 3); // nhóm freq1 còn key2 → loại key2
+        eq(c4.get(2), -1, "t4-evict2");
+        eq(c4.get(1), 100, "t4-value");
+
+        // Test 5 — hòa freq: LRU của nhóm freq mới nhất bị loại
+        LFUCache c5 = new LFUCache(2);
+        c5.put(1, 1);
+        c5.put(2, 2);
+        c5.get(1); // freq: 1→2, 2→1
+        c5.get(2); // freq: 1→2, 2→2; key1 là LRU của nhóm 2
+        c5.put(3, 3); // minFreq=2 → loại LRU = key1
+        eq(c5.get(1), -1, "t5-evict1");
+        eq(c5.get(2), 2, "t5-keep2");
+        eq(c5.get(3), 3, "t5-new3");
+
+        // Test 6 — lớn: 10^5 lời gọi, kiểm tra đúng giá trị + evict đúng
+        LFUCache big = new LFUCache(1000);
+        for (int i = 0; i &lt; 500; i++) {
+            big.put(i, i);
+        }
+        for (int i = 0; i &lt; 100000; i++) {
+            big.get(i % 500);
+        }
+        for (int i = 0; i &lt; 500; i++) {
+            eq(big.get(i), i, "t6-keep" + i);
+        }
+        for (int i = 500; i &lt; 1000; i++) {
+            big.put(i, i); // size mới chạm đúng 1000, chưa evict
+            eq(big.get(i), i, "t6-new" + i);
+        }
+        big.put(1000, 1000); // vượt capacity → loại key500 (LRU trong nhóm freq=1: key 500–999 chỉ put, chưa get)
+        eq(big.get(500), -1, "t6-evict500");
+        eq(big.get(0), 0, "t6-keep0");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu bỏ hẳn frequency, chỉ còn "truy cập gần nhất" thì cấu trúc nào phù hợp?</strong> — Hướng suy nghĩ: đây chính xác là bài LRU Cache (bài 83 trong cùng topic); so sánh 2 đoạn code — cái gì giữ nguyên, cái gì đổi (nhóm theo freq → một nhóm duy nhất), vì sao LFU "nặng" hơn LRU.</li>
+    <li><strong>What if thỉnh thoảng phải "giảm frequency" (decay) của mọi key, vẫn giữ O(1)?</strong> — Hướng: khi freq có thể nhảy không còn +1 liên tiếp, giả định "chỉ di chuyển giữa 2 nhóm lân cận" vỡ; cần cách tìm minFreq tổng quát hơn — thử nghĩ tới mảng nhóm theo freq hoặc cấu trúc duy trì min động.</li>
+    <li><strong>Nếu ngoài get/put còn cần <code>getTotalValueByFreq(f)</code> — tổng value của nhóm freq f, vẫn O(1)?</strong> — Hướng: mỗi nhóm duy trì thêm một biến aggregate cập nhật khi add/remove node — pattern "per-group running aggregate" giống auxiliary stack ở bài Min Stack.</li>
+    <li><strong>Thiết kế LFU cho cache phân tán nhiều nút?</strong> — Hướng: mỗi nút chạy LFU cục bộ; phần khó chuyển sang tầng trên: key nào rơi vào nút nào (consistent hashing) và có nên "chia sẻ frequency" giữa các nút không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "design cache + eviction theo thứ bậc + mọi thao tác O(1)" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu struct với get/put (hoặc equivalent) và chính sách loại (LFU/LRU) kèm ràng buộc O(1) → kết hợp HashMap tra cứu + danh sách liên kết giữ thứ tự trong nhóm; cấm mọi quét (scan).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu chính của LFU optimized và vai trò từng phần?</div>
+    <div class="fc-back">HashMap&lt;key, Node&gt; để tra node theo key O(1); HashMap&lt;freq, DoublyLinkedList&gt; để nhóm theo tần suất, đầu=MRU đuôi=LRU; biến minFreq luôn trỏ nhóm yếu nhất. Evict = removeTail(groups[minFreq]).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nhóm frequency phải là doubly linked list chứ không phải ArrayList?</div>
+    <div class="fc-back">Khi key "thăng" freq phải gỡ nó ở giữa danh sách nhóm cũ — ArrayList.remove giữa là O(n) (dịch mảng); doubly linked list có prev/next nên gỡ/chèn mọi vị trí đều O(1), đạt yêu cầu của đề.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front"><code>minFreq</code> thay đổi đúng ở những tình huống nào?</div>
+    <div class="fc-back">Hai chỗ: (1) key mới vào → minFreq = 1; (2) nhóm yếu nhất vừa rỗng sau touch → minFreq++ (vì node vừa rời đi đã vào nhóm oldFreq+1). Không bao giờ cần quét dò lại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(1) cho cả get và put (mọi thao tác map/list O(1), không vòng lặp duyệt); Space O(capacity) — mỗi key đúng 1 node, không nhân bản giữa store và groups.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. capacity=2: put(1,1), put(2,2), get(1), put(3,3). Key nào bị loại?</p>
+    <button type="button" class="quiz-option" data-opt="A">key 1</button>
+    <button type="button" class="quiz-option" data-opt="B">key 2</button>
+    <button type="button" class="quiz-option" data-opt="C">key 3</button>
+    <button type="button" class="quiz-option" data-opt="D">không key nào bị loại</button>
+    <div class="quiz-explain">get(1) làm freq(1)=2. Đến put(3,3) cache đầy: nhóm freq nhỏ nhất là {key 2} (freq=1) → loại key 2. key 1 có freq=2 nên an toàn.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Vì sao cần HashMap&lt;key, Node&gt; song song với HashMap&lt;freq, list&gt;?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để sort các key theo freq mỗi lần get</button>
+    <button type="button" class="quiz-option" data-opt="B">Để get/put tìm đúng node theo key trong O(1) — list chỉ truy cập được theo nhóm freq, không biết key nằm ở đâu</button>
+    <button type="button" class="quiz-option" data-opt="C">Để tính tổng value của cache</button>
+    <button type="button" class="quiz-option" data-opt="D">Không cần — chỉ một list là đủ</button>
+    <div class="quiz-explain">get(key) cần node của key "ngay lập tức" để gỡ khỏi nhóm cũ. List theo freq không tra được theo key O(1); HashMap&lt;key, Node&gt; chính là chiếc cầu nối. Hai cấu trúc cùng tham chiếu chung một Node.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Nhóm freq=3 (cũng là nhóm minFreq) vừa rỗng vì node cuối cùng của nó được touch lên freq=4. minFreq mới là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Mọi node còn lại có freq ≥ 4 (vì nhóm 3 đã trống, không còn ai = 3), và chính node vừa touch đã nằm trong nhóm 4 → freq nhỏ nhất mới = 4. Đó là lý do code ghi minFreq = oldFreq + 1 thay vì quét.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">4. Time complexity của get và put trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1) get, O(n) put khi đầy</button>
+    <div class="quiz-explain">Mọi bước là thao tác HashMap O(1) hoặc gỡ/chèn node có prev/next O(1). Ngay cả lúc evict cũng chỉ removeTail(groups[minFreq]) — không có vòng lặp nào duyệt cache. Đáp án D mô tả brute force, không phải optimized.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. capacity=0 (phòng thủ): sau put(1,1), get(1) trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">0</button>
+    <button type="button" class="quiz-option" data-opt="C">-1</button>
+    <button type="button" class="quiz-option" data-opt="D">ném exception</button>
+    <div class="quiz-explain">put bị return ngay ở guard capacity==0 nên key không bao giờ vào store; get kiểm tra store rỗng → -1. (Lưu ý: constraints chính của đề cho capacity ≥ 1 — nhánh này là phòng thủ mã, không phải test bẫy của LeetCode.)</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
+
+<article class="lesson" id="lesson-085"
+  data-global-index="85"
+  data-topic-slug="linked-list"
+  data-index-in-topic="13"
+  data-difficulty="Hard"
+  data-leetcode="23"
+  data-pattern="Heap"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; ListNode; Merge Two Sorted Lists (LC 21); PriorityQueue / Min-Heap"
+  data-skills="Min-Heap (k-way merge); Dummy node; Multi-pointer merge; Invariant thinking">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">85. Merge K Sorted Lists</h2>
+  <p class="lesson-summary">Gộp k danh sách liên kết đã sắp xếp thành một danh sách duy nhất đã sắp xếp — chuẩn bị cho kỹ thuật k-way merge bằng Min-Heap.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Merge K Sorted Lists</td></tr>
+    <tr><td>LeetCode</td><td>#23</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (Min-Heap k-way merge)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/merge-k-sorted-lists/">leetcode.com/problems/merge-k-sorted-lists</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; ListNode; Merge Two Sorted Lists (LC 21); PriorityQueue / Min-Heap</td></tr>
+    <tr><td>Skills learned</td><td>Min-Heap (k-way merge); Dummy node; Multi-pointer merge; Invariant thinking</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>ListNode[] lists</code> — mảng k danh sách liên kết đơn, mỗi danh sách đã sắp xếp tăng dần (k có thể bằng 0; tổng số node ≤ 10⁴). <strong>Output:</strong> <code>ListNode</code> — đầu một danh sách duy nhất chứa mọi node, sắp xếp tăng dần; nếu không có node nào thì trả <code>null</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1→4→5, 1→3→4, 2→6]</td><td>1→1→2→3→4→4→5→6</td></tr>
+      <tr><td>empty array</td><td>[]</td><td>null</td></tr>
+      <tr><td>all null</td><td>[null, null]</td><td>null</td></tr>
+      <tr><td>single list</td><td>[1→2→3]</td><td>1→2→3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một mảng gồm <code>k</code> singly linked list, mỗi list đã sắp xếp tăng dần theo <code>val</code>. Hãy gộp toàn bộ node của tất cả list thành <strong>một</strong> danh sách duy nhất, cũng sắp xếp tăng dần. Node được tái sử dụng (không bắt buộc tạo node mới), nhưng thứ tự giá trị phải đúng.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>ListNode[] lists</code> — độ dài k ∈ [0, 10⁴]; mỗi list dài ≤ 500; giá trị node ∈ [−10⁴, 10⁴]; mỗi list đã sorted tăng dần; tổng node toàn bộ ≤ 10⁴.</li>
+    <li><strong>Output:</strong> head của danh sách gộp; trả <code>null</code> nếu không có node nào (mảng rỗng, mọi list null, hoặc mọi list rỗng).</li>
+    <li><strong>Constraints:</strong> k có thể rất lớn (10⁴) nhưng tổng node chỉ 10⁴ — nghĩa là nhiều list có thể rỗng hoặc rất ngắn; giải pháp phải phụ thuộc vào <code>N</code> (tổng node) và <code>log k</code>, không phải <code>k²</code>.</li>
+    <li><strong>Edge cases:</strong> <code>lists == null</code> hoặc <code>lists.length == 0</code>; mọi phần tử null; đúng 1 list; 1 list chỉ 1 node; nhiều list cùng giá trị (duplicate); giá trị âm; list rỗng xen kẽ list có dữ liệu.</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn đã biết gộp 2 list (LC 21) — nhưng gộp k list thì "cái nào nhỏ nhất bây giờ?" không còn là so sánh 2 con trỏ mà là so sánh <code>k</code> con trỏ đầu list. Nếu mỗi bước linear scan <code>k</code> đầu list thì tổng O(N·k) — với k=10⁴ là quá chậm. Bài Hard nằm ở chỗ nhận ra cần một cấu trúc <code>extract-min</code> hiệu quả.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lists = [1→4→5, 1→3→4, 2→6]. Các đầu hiện tại: 1, 1, 2 → lấy 1 (list 0), đầu list 0 thành 4; heap/so sánh tiếp: 4, 1, 2 → lấy 1 (list 1)… kết quả 1→1→2→3→4→4→5→6.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Bạn đã gộp 2 list sorted bằng 2 con trỏ — với k list, tại sao "so sánh mọi đầu list rồi lấy nhỏ nhất" lại trở nên đắt khi k lớn?</li>
+    <li>Trong toàn bộ node chưa xuất ra, node nhỏ nhất <em>bắt buộc</em> nằm ở đâu — trong thân list hay ở một đầu list?</li>
+    <li>Sau khi xuất một node ra khỏi kết quả, thông tin nào cần đưa "vào sân chơi" để bước sau vẫn đúng?</li>
+    <li>Cấu trúc dữ liệu nào cho thao tác "lấy nhỏ nhất trong O(log n)" và "chèn phần tử mới O(log n)"?</li>
+    <li>Nếu dùng Min-Heap thì kích thước heap lớn nhất là bao nhiêu — và điều đó nói gì về Space?</li>
+    <li>Tại sao dummy node vẫn nên dùng khi nối kết quả, dù đã có heap?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài "merge k danh sách đã sắp xếp", "mỗi bước cần phần tử nhỏ nhất còn lại giữa k nguồn" → pattern <strong>Heap (k-way merge)</strong>. Khi thấy "k stream đã sorted, lấy theo thứ tự toàn cục" — đó là bài k-way merge cổ điển; Min-Heap giữ đúng k đầu list bất biến qua từng bước.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mỗi list đã sorted: node nhỏ nhất <em>chưa lấy</em> trong list đó chính là head hiện tại của list đó. Vậy "nhỏ nhất toàn bộ còn lại" = nhỏ nhất trong tập các head. Đừng quét toàn bộ node.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Bạn cần thao tác lặp: lấy min trong tập ~k phần tử, rồi thay phần tử đó bằng next của nó. PriorityQueue (Min-Heap) làm cả hai trong O(log k). Heap size ≤ k vì mỗi list đóng góp tối đa 1 head.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng dummy head + tail để nối output không phải nhánh riêng cho lần đầu. So sánh giá trị bằng <code>Integer.compare(a.val, b.val)</code> thay vì <code>a.val - b.val</code> (tránh overflow). Với list null / mảng rỗng: trả null ngay.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ thứ bạn đã biết — <em>Merge Two Sorted Lists</em>. Gộp dần: lấy kết quả = list[0], rồi lần lượt <code>merge(result, list[i])</code> cho i = 1..k−1. Đây là "brute" vì mỗi lần merge phải quét lại toàn bộ node đã gộp trước đó — không nhớ gì về thứ tự toàn cục giữa các list.</p>
+  <p><strong>Các bước:</strong> (1) nếu lists rỗng hoặc lists[0] null và mọi list null → xử lý boundary; (2) result = lists[0]; (3) for i = 1..k−1: result = mergeTwoSorted(result, lists[i]); (4) return result.</p>
+  <pre class="pseudo"><code>BRUTE(lists):
+  if lists is empty: return null
+  result = lists[0]
+  for i = 1 .. lists.length-1:
+    result = mergeTwo(result, lists[i])   // LC 21, 2 con trỏ
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>// ListNode chuẩn LeetCode (judge thường cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+// Brute: gộp dần pairwise — không dùng heap
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) {
+            return null;
+        }
+        // Gộp tuần tự: result ← merge(result, lists[i])
+        ListNode result = lists[0];
+        for (int i = 1; i &lt; lists.length; i++) {
+            result = mergeTwo(result, lists[i]);
+        }
+        return result;
+    }
+
+    // Hai con trỏ kinh điển của LC 21 — tái sử dụng node gốc
+    private ListNode mergeTwo(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (a != null &amp;&amp; b != null) {
+            if (a.val &lt;= b.val) {
+                tail.next = a;
+                a = a.next;
+            } else {
+                tail.next = b;
+                b = b.next;
+            }
+            tail = tail.next;
+        }
+        // Nối phần còn lại (một trong hai đã null)
+        tail.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lists = [1→4→5, 1→3→4, 2→6]:</p>
+  <ul>
+    <li>Bắt đầu: result = 1→4→5.</li>
+    <li>i=1: merge(1→4→5, 1→3→4) → 1→1→3→4→4→5. Đã quét 6 node.</li>
+    <li>i=2: merge(1→1→3→4→4→5, 2→6) → 1→1→2→3→4→4→5→6. Quét thêm 8 node (6+2).</li>
+    <li>Tổng công việc ≈ (n₁+n₂) + (n₁+n₂+n₃) + … — node "già" bị quét lại mỗi vòng.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(N·k) worst case — mỗi vòng merge quét toàn bộ kết quả tích lũy; với k list mỗi list ~N/k node, tổng ≈ N·(k−1)/2. Lý do: không có cấu trúc nào "nhớ" head nhỏ nhất — mỗi lần phải đi lại 2 con trỏ trên list dài dần. <strong>Space:</strong> O(1) auxiliary (merge in-place, dummy + vài reference; không đếm output).</p>
+  <p><strong>Ưu điểm:</strong> chỉ dùng kiến thức LC 21, code ngắn, dễ đúng với edge case 2 list. <strong>Nhược điểm:</strong> phụ thuộc k — k=10⁴ thì O(N·k) vượt budget; lặp lại cùng một việc: "tìm head nhỏ nhất trong các list còn lại".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> sau mỗi lần <code>mergeTwo</code>, list kết quả dài thêm, và vòng tiếp theo lại quét <em>từ đầu</em> kết quả đó. Các node đã "ứng cử" làm next min bị xét đi xét lại — đây là phép tính lặp lại vô ích: thông tin "head nào của list nào đang nhỏ nhất" đã thay đổi rất ít (chỉ 1 head di chuyển), nhưng ta tính lại từ đầu.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi bước, brute effectively lại đi tìm "nhỏ nhất trong tập head của các list còn lại". Tập này chỉ có ≤ k phần tử, và sau mỗi lần xuất 1 node thì tập chỉ thay đổi O(1) phần tử (một head bị thay bằng <code>head.next</code>). Quét lại O(k) mỗi bước → O(N·k). Nếu thay quét bằng cấu trúc <code>extract-min</code> thì mỗi bước là O(log k).</p>
+  <p><strong>Cách lưu trung gian:</strong> duy trì một <strong>Min-Heap</strong> chứa đúng các head còn lại của các list. Thao tác mỗi vòng: (1) <code>poll()</code> node nhỏ nhất — đây chính là phần tử kế tiếp của output vì <em>nhỏ nhất trong tập head = nhỏ nhất trong mọi node chưa xuất</em> (mỗi list sorted ⇒ mọi node chưa xuất ≥ head của list đó); (2) nếu node có <code>next</code> thì <code>offer(next)</code> vào heap. Heap size luôn ≤ k (mỗi list tối đa 1 head trong heap).</p>
+  <p><strong>Invariant (chuẩn bị cho Proof):</strong> đầu mỗi vòng while, (I1) heap chứa tập đúng các head của mọi list chưa hết node; (I2) <code>tail</code> trỏ node cuối của kết quả đã dựng, và kết quả đó chứa đúng |đã poll| giá trị nhỏ nhất đã xuất theo thứ tự đúng; (I3) mọi node chưa nằm trong kết quả vẫn giữ liên kết gốc trong list của nó.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> brute gộp pairwise (O(N·k)) → nhận ra bottleneck là "tìm min trong k head mỗi bước" → lưu head của mỗi list vào Min-Heap (trung gian O(k)) → mỗi node xuất ra 1 lần, mỗi lần heap ops O(log k) → total O(N log k). Không nhảy cóc: cùng một bài "gộp sorted", chỉ đổi cấu trúc trả lời truy vấn "min hiện tại".</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Min-Heap luôn chứa head của mỗi list còn node; mỗi bước lấy head nhỏ nhất làm node kế tiếp của output, rồi đẩy <code>next</code> của nó vào heap.</p>
+  <p><strong>Key Observation:</strong> với mọi list đã sorted, node nhỏ nhất chưa xuất trong list = head hiện tại. Suy ra: nhỏ nhất chưa xuất <em>toàn bộ</em> = min trong tập heads. Heap size ≤ k ⇒ mỗi poll/offer là O(log k); mỗi node vào/exit heap đúng 1 lần ⇒ O(N log k).</p>
+  <pre class="pseudo"><code>OPTIMIZED(lists):
+  if lists empty: return null
+  pq = Min-Heap by val   // PriorityQueue
+  for each head in lists:
+    if head != null: pq.offer(head)
+  dummy = ListNode(0); tail = dummy
+  while pq not empty:
+    node = pq.poll()          // head nhỏ nhất còn lại
+    tail.next = node
+    tail = tail.next
+    if node.next != null:
+      pq.offer(node.next)     // head mới của list đó
+  return dummy.next</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// ListNode chuẩn LeetCode (judge thường cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+// Optimized: k-way merge bằng Min-Heap — O(N log k) time, O(k) space
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) {
+            return null;
+        }
+        // Min-Heap theo val: mỗi list đóng góp tối đa 1 head ⇒ size ≤ k
+        java.util.PriorityQueue&lt;ListNode&gt; minHeap =
+            new java.util.PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a.val, b.val));
+
+        for (ListNode head : lists) {
+            if (head != null) {
+                minHeap.offer(head);
+            }
+        }
+
+        ListNode dummy = new ListNode(0); // node giả — tránh nhánh riêng cho head mới
+        ListNode tail = dummy;
+        while (!minHeap.isEmpty()) {
+            // Lấy head nhỏ nhất: đúng phần tử kế tiếp của kết quả toàn cục
+            ListNode node = minHeap.poll();
+            tail.next = node;
+            tail = tail.next;
+            // Đưa head mới của list vừa lấy vào sân chơi
+            if (node.next != null) {
+                minHeap.offer(node.next);
+            }
+        }
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lists = [1→4→5, 1→3→4, 2→6]:</p>
+  <ul>
+    <li>Init: heap = {1(list0), 1(list1), 2(list2)}; dummy→null.</li>
+    <li>poll 1(l0) → out: 1; offer 4 ⇒ heap {1(l1), 2, 4}.</li>
+    <li>poll 1(l1) → out: 1→1; offer 3 ⇒ heap {2, 3, 4}.</li>
+    <li>poll 2(l2) → out: 1→1→2; offer 6 ⇒ heap {3, 4, 6}.</li>
+    <li>poll 3(l1) → …→3; offer 4 ⇒ heap {4(l0), 4(l1), 6}.</li>
+    <li>poll 4(l0) → …→4; offer 5 ⇒ heap {4(l1), 5, 6}.</li>
+    <li>poll 4(l1) → …→4; list1 hết ⇒ heap {5, 6}.</li>
+    <li>poll 5 → …→5; list0 hết ⇒ heap {6}.</li>
+    <li>poll 6 → …→6; heap rỗng. Kết quả: 1→1→2→3→4→4→5→6 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>lists == null</code> / length 0 → return null; mọi list null → heap rỗng ngay, dummy.next = null ✓; 1 list → heap có 1 phần tử, vòng while effectively đi hết list đó ✓; duplicate giá trị → <code>Integer.compare</code> trả 0, PriorityQueue vẫn hoạt động (không cần stable) ✓; giá trị âm → so sánh int bình thường ✓; list rỗng xen list đầy → offer bỏ qua null, poll xử lý list đầy bình thường ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa static: 3 listSorted, Min-Heap giữ 3 head; mỗi bước poll min vào đuôi kết quả rồi offer next.</p>
+  <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Min-Heap gộp 3 sorted list">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+      </marker>
+      <marker id="arrg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#27ae60"/>
+      </marker>
+    </defs>
+    <text x="16" y="24" font-size="14" font-weight="bold" fill="#2c3e50">Init: heap = {1₀, 1₁, 2₂} — 3 head, mỗi list 1 phần tử trong heap</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="58" fill="#2980b9">list0:</text>
+      <rect x="70" y="40" width="44" height="30" fill="#d6eaf8" stroke="#2980b9" rx="4"/>
+      <text x="82" y="60">1</text>
+      <line x1="114" y1="55" x2="132" y2="55" stroke="#2980b9" marker-end="url(#arr)"/>
+      <rect x="134" y="40" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="60">4</text>
+      <line x1="178" y1="55" x2="196" y2="55" stroke="#7f8c8d" marker-end="url(#arr)"/>
+      <rect x="198" y="40" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="210" y="60">5</text>
+      <text x="20" y="100" fill="#8e44ad">list1:</text>
+      <rect x="70" y="82" width="44" height="30" fill="#e8daef" stroke="#8e44ad" rx="4"/>
+      <text x="82" y="102">1</text>
+      <line x1="114" y1="97" x2="132" y2="97" stroke="#8e44ad" marker-end="url(#arr)"/>
+      <rect x="134" y="82" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="102">3</text>
+      <line x1="178" y1="97" x2="196" y2="97" stroke="#7f8c8d" marker-end="url(#arr)"/>
+      <rect x="198" y="82" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="210" y="102">4</text>
+      <text x="20" y="142" fill="#16a085">list2:</text>
+      <rect x="70" y="124" width="44" height="30" fill="#d1f2eb" stroke="#16a085" rx="4"/>
+      <text x="82" y="144">2</text>
+      <line x1="114" y1="139" x2="132" y2="139" stroke="#16a085" marker-end="url(#arr)"/>
+      <rect x="134" y="124" width="44" height="30" fill="#ecf0f1" stroke="#7f8c8d" rx="4"/>
+      <text x="146" y="144">6</text>
+      <text x="320" y="58" font-weight="bold" fill="#c0392b">Min-Heap (size ≤ k):</text>
+      <rect x="320" y="70" width="120" height="34" fill="#fadbd8" stroke="#c0392b" rx="6"/>
+      <text x="350" y="92">1₀ (poll)</text>
+      <rect x="320" y="112" width="56" height="30" fill="#f9ebe9" stroke="#c0392b" rx="4"/>
+      <text x="334" y="132">1₁</text>
+      <rect x="384" y="112" width="56" height="30" fill="#f9ebe9" stroke="#c0392b" rx="4"/>
+      <text x="400" y="132">2₂</text>
+      <text x="320" y="168" fill="#7f8c8d" font-size="12">chỉ head của mỗi list</text>
+      <text x="480" y="58" font-weight="bold" fill="#27ae60">Output (dummy → tail):</text>
+      <rect x="480" y="70" width="56" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="498" y="90">dummy</text>
+      <line x1="536" y1="85" x2="556" y2="85" stroke="#27ae60" marker-end="url(#arrg)"/>
+      <text x="560" y="90" fill="#27ae60">null</text>
+      <text x="480" y="130" fill="#27ae60">mỗi poll: tail.next = node;</text>
+      <text x="480" y="150" fill="#27ae60">offer(node.next) nếu còn</text>
+    </g>
+    <text x="16" y="210" font-size="14" font-weight="bold" fill="#2c3e50">Sau bước 1 (poll 1₀, offer 4) và bước 2 (poll 1₁, offer 3):</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="244" fill="#27ae60">out:</text>
+      <rect x="70" y="226" width="36" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="78" y="246">1</text>
+      <line x1="106" y1="241" x2="122" y2="241" stroke="#27ae60" marker-end="url(#arrg)"/>
+      <rect x="124" y="226" width="36" height="30" fill="#abebc6" stroke="#27ae60" rx="4"/>
+      <text x="132" y="246">1</text>
+      <line x1="160" y1="241" x2="180" y2="241" stroke="#27ae60" stroke-dasharray="3"/>
+      <text x="186" y="246" fill="#7f8c8d">…</text>
+      <text x="280" y="244" fill="#c0392b">heap: {2₂, 3₁, 4₀}</text>
+      <text x="480" y="244" fill="#2c3e50">poll tiếp theo sẽ là 2₂</text>
+    </g>
+    <text x="16" y="290" font-size="14" font-weight="bold" fill="#2c3e50">Kết thúc: heap rỗng → return dummy.next</text>
+    <g font-size="13" font-family="monospace">
+      <text x="20" y="324" fill="#27ae60">1 → 1 → 2 → 3 → 4 → 4 → 5 → 6 → null</text>
+      <text x="20" y="356" fill="#7f8c8d">Mỗi node đúng 1 lần vào/ra heap: N poll + ≤N offer, mỗi cái O(log k)</text>
+      <text x="20" y="380" fill="#7f8c8d">Heap size ≤ k (mỗi list tối đa 1 head) ⇒ Space O(k)</text>
+    </g>
+  </svg>
+  <div class="viz" data-viz="array" data-values="1,1,2" data-cursors="poll:0" data-highlight="0" data-caption="Heap roots 1₀, 1₁, 2₂ — poll lấy 1₀ trước (tie: bất kỳ, cả hai đều đúng thứ tự giá trị)"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>poll</th><th>offer (nếu có)</th><th>Heap sau</th><th>Output nối tới</th></tr>
+    <tr><td>0 (init)</td><td>—</td><td>1₀, 1₁, 2₂</td><td>{1₀, 1₁, 2₂}</td><td>dummy</td></tr>
+    <tr><td>1</td><td>1₀</td><td>4₀</td><td>{1₁, 2₂, 4₀}</td><td>…→1</td></tr>
+    <tr><td>2</td><td>1₁</td><td>3₁</td><td>{2₂, 3₁, 4₀}</td><td>…→1→1</td></tr>
+    <tr><td>3</td><td>2₂</td><td>6₂</td><td>{3₁, 4₀, 6₂}</td><td>…→1→1→2</td></tr>
+    <tr><td>4</td><td>3₁</td><td>4₁</td><td>{4₀, 4₁, 6₂}</td><td>…→2→3</td></tr>
+    <tr><td>5</td><td>4₀</td><td>5₀</td><td>{4₁, 5₀, 6₂}</td><td>…→3→4</td></tr>
+    <tr><td>6</td><td>4₁</td><td>—</td><td>{5₀, 6₂}</td><td>…→4→4</td></tr>
+    <tr><td>7</td><td>5₀</td><td>—</td><td>{6₂}</td><td>…→4→5</td></tr>
+    <tr><td>8</td><td>6₂</td><td>—</td><td>{}</td><td>…→5→6→null</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(N log k) — mỗi node trong tổng N node được <code>offer</code> tối đa 1 lần và <code>poll</code> đúng 1 lần; mỗi thao tác heap trên heap size ≤ k tốn O(log k). Không thể tốt hơn thao tác sort thông thường trong mô hình comparison-based khi phải xuất đúng thứ tự từ k stream (lower bound Ω(N log k) cho k-way merge).</li>
+    <li><strong>Space (optimized):</strong> O(k) auxiliary cho PriorityQueue (tối đa k phần tử); dummy + tail O(1). Không đếm output (N node tái sử dụng). Heap size ≤ k vì mỗi list đóng góp tối đa một head tại mọi thời điểm.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(N log k) — số phép so sánh heap không phụ thuộc thứ tự giá trị cụ thể (mỗi node vẫn vào/ra heap đúng 1 lần).</li>
+    <li><strong>Brute pairwise:</strong> O(N·k) time — mỗi vòng merge quét list kết quả đang dài ra; với k=10⁴, N=10⁴ thì ~10⁸ thao tác, chậm hơn rõ rệt so với N·log k ≈ 10⁴·14.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (merge pairwise lần lượt)</th><th>Optimized (Min-Heap k-way)</th></tr>
+    <tr><td>Time</td><td>O(N·k) — node tích lũy bị quét lại mỗi vòng</td><td>O(N log k) — mỗi node 1 poll + 1 offer</td></tr>
+    <tr><td>Space</td><td>O(1) auxiliary</td><td>O(k) cho heap</td></tr>
+    <tr><td>Cấu trúc trung gian</td><td>không — chỉ 2 con trỏ mỗi merge</td><td>PriorityQueue giữ ≤ k head</td></tr>
+    <tr><td>Phụ thuộc k</td><td>k=10⁴ → dễ TLE</td><td>log₂(10⁴) ≈ 14 — thoải mái</td></tr>
+    <tr><td>Tính đúng (edge)</td><td>dễ — kế thừa LC 21</td><td>cần dummy + bỏ qua null head</td></tr>
+    <tr><td>Khi nào dùng</td><td>k rất nhỏ (2–3), code ngắn</td><td>k lớn / phỏng vấn chuẩn / production log merge</td></tr>
+  </table>
+  <p>Tradeoff điển hình: đổi O(1) → O(k) space để giảm O(N·k) → O(N log k) time — đúng hướng tối ưu khi k lớn, đúng như constraints của bài (k ≤ 10⁴, N ≤ 10⁴).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là vòng while xử lý từng node, không có optimal substructure dạng DP hay greedy choice cần chứng minh riêng (greedy "lấy min hiện tại" được bao bởi invariant).</p>
+  <p><strong>Invariant:</strong> tại <strong>đầu</strong> mỗi lần vào vòng lặp <code>while (!minHeap.isEmpty())</code>:</p>
+  <ul>
+    <li>(I1) Tập phần tử trong <code>minHeap</code> đúng bằng tập <code>head</code> hiện tại của mỗi list vẫn còn node chưa xuất (mỗi list đóng góp 0 hoặc 1 phần tử).</li>
+    <li>(I2) <code>dummy</code> → … → <code>tail</code> là dãy output đã dựng, chứa đúng các node đã poll, theo thứ tự không giảm, và bằng đúng tập node "đã xuất".</li>
+    <li>(I3) Mọi node chưa nằm trong output vẫn nằm trong list gốc của nó, giữ liên kết <code>next</code> đúng; tập node chưa xuất = mọi node "phía sau" các head trong heap (mọi list chưa hết node thì head nằm trong heap theo I1).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> sau khi offer mọi head ≠ null: (I1) đúng theo cách xây; (I2) output rỗng, chưa poll gì — đúng; (I3) chưa đổi liên kết nào — đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng. Body làm:
+      <ol>
+        <li><code>node = poll()</code> — lấy min của tập heads. Theo (I1)+(I3) và mỗi list sorted: mọi node chưa xuất ≥ head list của nó ≥ min heads ⇒ <code>node</code> là node nhỏ nhất chưa xuất toàn cục. Append vào output bằng <code>tail.next = node; tail = tail.next</code> → (I2) vẫn đúng (output dài đúng 1, vẫn sorted).</li>
+        <li>Nếu <code>node.next != null</code>: offer <code>node.next</code> — đây là head mới của list vừa lấy; list đó vẫn còn node ⇒ (I1) giữ. Nếu <code>node.next == null</code>: list đó hết node, không offer → không có head "ma" nào tồn tại trong heap → (I1) giữ.</li>
+        <li>Liên kết <code>node.next</code> không bị ghi đè trước khi offer — node được nối vào output bằng cách <code>tail.next = node</code>, giữ nguyên <code>node.next</code> trỏ phần còn lại của list → (I3) giữ cho các node chưa xuất (chúng vẫn reachable qua head trong heap).</li>
+      </ol>
+    </li>
+    <li><strong>Kết thúc:</strong> heap rỗng ⇒ theo (I1) không list nào còn node chưa xuất ⇒ theo (I3) mọi node đã nằm trong output. Theo (I2), output chứa mọi node đúng thứ tự không giảm. <code>return dummy.next</code> là head đúng (null nếu output rỗng — mọi list null / mảng rỗng). □</li>
+  </ul>
+  <p><strong>Key Observation dùng trong proof:</strong> "min chưa xuất ∈ tập heads" — đây là điều kiện cần để poll từ heap là greedy đúng; nếu có list không sorted thì observation sụp đổ (brute/optimized đều sai — đề bài guarantee sorted).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>So sánh bằng <code>a.val - b.val</code>:</strong> val ∈ [−10⁴, 10⁴] thì chưa tràn, nhưng thành habit xấu — khi constraints rộng hơn (val ~ 2³¹) thì overflow âm → comparator sai thứ tự. Dùng <code>Integer.compare(a.val, b.val)</code>.</li>
+    <li><strong>Quên bỏ qua <code>head == null</code> khi offer ban đầu:</strong> <code>lists = [null, 1→2]</code> — nếu offer null thì <code>poll()</code> trả null, <code>node.next</code> NPE. Luôn <code>if (head != null)</code>.</li>
+    <li><strong>Không kiểm <code>lists == null</code> hoặc <code>lists.length == 0</code>:</strong> vòng for không chạy, heap rỗng, vẫn return dummy.next = null — code optimized actually an toàn, nhưng nếu truy cập <code>lists[0]</code> (như brute) thì AIOOBE / NPE. Rõ ràng check sớm.</li>
+    <li><strong>Ghi đè <code>node.next</code> trước khi offer:</strong> nếu làm <code>node.next = null</code> "dọn list" trước <code>offer(node.next)</code> thì mất head kế tiếp — list bị đứt, output thiếu node. Thứ tự: offer next TRƯỚC hoặc không đụng next khi nối output (tail.next = node giữ nguyên node.next).</li>
+    <li><strong>Tạo node mới thay vì tái sử dụng:</strong> <code>tail.next = new ListNode(node.val)</code> vẫn đúng giá trị nhưng waste memory/GC; đề bài cho phép tái sử dụng — interviewer thường mong bạn nối node gốc.</li>
+    <li><strong>Quen dummy node — nhánh riêng cho node đầu:</strong> nếu không dummy, lần poll đầu tiên phải <code>result = node; tail = node;</code> với nhánh <code>if (result == null)</code>; dễ quên cập nhật tail. Dummy gộp mọi trường hợp về một đường code.</li>
+    <li><strong>Giả định k nhỏ / mọi list đều đầy:</strong> với 10⁴ list null và 1 list có data, code vẫn phải chạy nhanh — offer chỉ list non-null, heap size phản ánh list thật, không phải k thô.</li>
+    <li><strong>Đổi comparator sang max-heap nhầm:</strong> <code>(a,b) -&gt; b.val - a.val</code> sẽ lấy lớn nhất trước → output giảm dần — sai đề bài (cần tăng dần).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1→4→5, 1→3→4, 2→6]</td><td>1→1→2→3→4→4→5→6</td><td>3 list, có duplicate 1 và 4</td></tr>
+    <tr><td>Empty array</td><td>[]</td><td>null</td><td>k = 0</td></tr>
+    <tr><td>All null lists</td><td>[null, null]</td><td>null</td><td>heap rỗng ngay</td></tr>
+    <tr><td>Mixed null</td><td>[null, 1→2, null]</td><td>1→2</td><td>chỉ offer list non-null</td></tr>
+    <tr><td>Single list</td><td>[3→7→9]</td><td>3→7→9</td><td>k = 1 — giữ nguyên</td></tr>
+    <tr><td>Single node total</td><td>[42, null]</td><td>42</td><td>1 node duy nhất</td></tr>
+    <tr><td>Duplicates cross-list</td><td>[5→5, 5]</td><td>5→5→5</td><td>toàn trùng giá trị</td></tr>
+    <tr><td>Negative values</td><td>[-5→-1, -3]</td><td>-5→-3→-1</td><td>giá trị âm trong [-10⁴,10⁴]</td></tr>
+    <tr><td>Boundary k lớn, N nhỏ</td><td>10⁴ list, mỗi list 1 node 0..9999</td><td>sorted đủ 10⁴ node</td><td>heap size ~10⁴, kiểm O(N log k)</td></tr>
+    <tr><td>Large: 1 list dài</td><td>[1→2→…→500, null×k]</td><td>1→…→500</td><td>không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — build list, assert kết quả
+class Harness {
+    static ListNode build(int... vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    static int[] toArray(ListNode head) {
+        java.util.ArrayList&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+        while (head != null) {
+            list.add(head.val);
+            head = head.next;
+        }
+        int[] arr = new int[list.size()];
+        for (int i = 0; i &lt; arr.length; i++) {
+            arr[i] = list.get(i);
+        }
+        return arr;
+    }
+
+    static void check(ListNode got, int[] want, String name) {
+        int[] g = toArray(got);
+        if (!java.util.Arrays.equals(g, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(g)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đề bài mẫu
+        check(s.mergeKLists(new ListNode[]{
+            build(1, 4, 5), build(1, 3, 4), build(2, 6)
+        }), new int[]{1, 1, 2, 3, 4, 4, 5, 6}, "normal");
+
+        // Empty array
+        check(s.mergeKLists(new ListNode[]{}), new int[]{}, "empty-array");
+
+        // All null
+        check(s.mergeKLists(new ListNode[]{null, null}), new int[]{}, "all-null");
+
+        // Mixed null
+        check(s.mergeKLists(new ListNode[]{null, build(1, 2), null}),
+            new int[]{1, 2}, "mixed-null");
+
+        // Single list
+        check(s.mergeKLists(new ListNode[]{build(3, 7, 9)}),
+            new int[]{3, 7, 9}, "single-list");
+
+        // Single node total
+        check(s.mergeKLists(new ListNode[]{build(42), null}),
+            new int[]{42}, "single-node");
+
+        // Duplicates across lists
+        check(s.mergeKLists(new ListNode[]{build(5, 5), build(5)}),
+            new int[]{5, 5, 5}, "dups");
+
+        // Negatives
+        check(s.mergeKLists(new ListNode[]{build(-5, -1), build(-3)}),
+            new int[]{-5, -3, -1}, "negatives");
+
+        // Boundary: k = 10000 list, mỗi list đúng 1 node i (0..9999)
+        ListNode[] many = new ListNode[10000];
+        for (int i = 0; i &lt; many.length; i++) {
+            many[i] = new ListNode(i); // đã sorted theo i khi merge
+        }
+        ListNode merged = s.mergeKLists(many);
+        int count = 0;
+        int expect = 0;
+        while (merged != null) {
+            if (merged.val != expect) {
+                throw new AssertionError("k-large at pos " + count
+                    + " got " + merged.val + " want " + expect);
+            }
+            expect++;
+            count++;
+            merged = merged.next;
+        }
+        if (count != 10000) {
+            throw new AssertionError("k-large length " + count);
+        }
+
+        // Large: 1 list dài 500 node + nhiều null list
+        int[] vals500 = new int[500];
+        for (int i = 0; i &lt; 500; i++) {
+            vals500[i] = i + 1;
+        }
+        ListNode longList = build(vals500);
+        ListNode[] withNulls = new ListNode[200];
+        withNulls[137] = longList; // list khác null
+        ListNode one = s.mergeKLists(withNulls);
+        int n1 = 0;
+        int prev1 = Integer.MIN_VALUE;
+        while (one != null) {
+            if (one.val &lt; prev1) {
+                throw new AssertionError("long not sorted at " + n1);
+            }
+            prev1 = one.val;
+            n1++;
+            one = one.next;
+        }
+        if (n1 != 500) {
+            throw new AssertionError("long length " + n1);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Divide &amp; Conquer gộp cặp:</strong> — Suy nghĩ: merge pairwise theo cặp (list0+1, list2+3, …) rồi lặp — số vòng log k, mỗi vòng chạm N node → vẫn O(N log k). So sánh hằng số với heap: cách nào cache-friendlier? Hướng: chứng minh bằng cây nhị phân cao log k.</li>
+    <li><strong>K streaming từ file / iterator không load hết vào heap:</strong> — Hint: heap vẫn size k (chỉ head của mỗi stream); bạn chỉ cần <code>hasNext/next</code> từng phần tử — mở rộng API Solution thành interface MergeStream.</li>
+    <li><strong>Thay Min-Heap bằng SortedArray / TreeMap đếm tần suất giá trị:</strong> — Suy nghĩ: N ≤ 10⁴, value range hẹp — counting sort O(N + V) có beat O(N log k) không? Trade-off memory vs log.</li>
+    <li><strong>Merge k list nhưng chỉ lấy top-K nhỏ nhất (K &lt; N):</strong> — Hướng: dừng sớm khi output đủ K node; heap vẫn đúng, cần đếm số đã xuất — invariant mở rộng thế nào?</li>
+    <li><strong>Nếu mỗi list không sorted thì sao?</strong> — Suy nghĩ: quan sát "min ∈ heads" sụp — bạn quay về collect-all + sort O(N log N); nhận diện điều kiện nào cho phép k-way merge.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao node nhỏ nhất chưa xuất luôn nằm trong tập HEAD của các list?</div>
+    <div class="fc-back">Mỗi list đã sorted tăng dần ⇒ mọi node trong list ≥ head của list đó. Suy ra min toàn bộ chưa xuất = min trong tập heads (mỗi list đóng góp đúng 1 ứng viên).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Min-Heap trong Merge K Sorted Lists giữ gì, size tối đa bao nhiêu?</div>
+    <div class="fc-back">Giữ head (nếu non-null) của mỗi list còn node. Size ≤ k vì mỗi list đóng góp tối đa 1 phần tử tại mọi thời điểm → Space O(k).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi vòng while của optimized làm gì theo thứ tự?</div>
+    <div class="fc-back">poll min → tail.next = node; tail = node (giữ node.next) → nếu node.next != null thì offer(node.next). Thứ tự offer sau khi đã an toàn với liên kết output.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của Min-Heap k-way merge?</div>
+    <div class="fc-back">Time O(N log k): mỗi node 1 poll + ≤1 offer, mỗi cái O(log k). Space O(k) heap. Brute pairwise là O(N·k) time, O(1) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 edge case bắt buộc test với mergeKLists?</div>
+    <div class="fc-back">lists rỗng / mọi list null → null; list null xen list có data (chỉ offer non-null); duplicate giá trị cross-list (comparator bằng 0 vẫn OK). Thêm: giá trị âm.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Trong Min-Heap k-way merge, size lớn nhất của PriorityQueue là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">N (tổng số node)</button>
+    <button type="button" class="quiz-option" data-opt="B">N + k</button>
+    <button type="button" class="quiz-option" data-opt="C">k (số list)</button>
+    <button type="button" class="quiz-option" data-opt="D">k × 500</button>
+    <div class="quiz-explain">Mỗi list đóng góp tối đa 1 head vào heap tại một thời điểm (sau poll mới offer node.next của đúng list đó) ⇒ size ≤ k. Không phải N vì ta không đưa cả list vào heap.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Time complexity của optimized solution với N node tổng và k list?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(N log k)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(N log N)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(N · k)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(k log N)</button>
+    <div class="quiz-explain">Mỗi node vào/ra heap đúng 1 lần; heap size ≤ k ⇒ mỗi thao tác O(log k) ⇒ tổng O(N log k). Brute pairwise mới là O(N·k).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Tại sao <code>lists = [null, null]</code> không NPE với code optimized chuẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì PriorityQueue tự lọc null</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì ta chỉ offer head != null; heap rỗng → vòng while không chạy → dummy.next = null</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì có if xử lý null riêng trong mỗi vòng while</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ListNode hỗ trợ equals null</button>
+    <div class="quiz-explain">Chỉ non-null head được offer. Heap rỗng ⇒ while không vào body ⇒ return dummy.next = null. (Lưu ý: offer null rồi poll sẽ NPE — nên mới có if.)</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Comparator <code>(a, b) -&gt; a.val - b.val</code> có vấn đề gì tiềm ẩn?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn sai thứ tự với list rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Không hoạt động với PriorityQueue của Java</button>
+    <button type="button" class="quiz-option" data-opt="C">Biến list thành max-heap</button>
+    <button type="button" class="quiz-option" data-opt="D">Trong phép trừ int có thể overflow khi |a.val - b.val| &gt; 2³¹−1, làm comparator sai</button>
+    <div class="quiz-explain">Với constraints của LC 23 (±10⁴) thì chưa tràn, nhưng đây là anti-pattern: giá trị lớn hơn sẽ overflow thành số âm → thứ tự heap sai. Integer.compare an toàn tuyệt đối.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Quan sát nào là then chốt khiến poll() từ Min-Heap là greedy ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi list sorted ⇒ min chưa xuất toàn cục luôn nằm trong tập head hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì PriorityQueue luôn trả về phần tử đúng thứ tự</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì tổng node ≤ 10⁴ nên mọi thứ đều O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì dummy node lưu giá trị nhỏ nhất</button>
+    <div class="quiz-explain">Đó là Key Observation: head của list sorted là lower bound cho mọi node còn lại trong list đó; thế nên min of heads = min of all remaining. Không có guarantee sorted thì quan sát sụp, thuật toán sai.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
+
+<article class="lesson" id="lesson-086"
+  data-global-index="86"
+  data-topic-slug="linked-list"
+  data-index-in-topic="14"
+  data-difficulty="Hard"
+  data-leetcode="25"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="75"
+  data-prerequisites="Linked List; Con trỏ; Reverse Linked List; Dummy node"
+  data-skills="In-place reversal; Dummy node; Group processing; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reverse-nodes-in-k-group/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">86. Reverse Nodes in K Group</h2>
+  <p class="lesson-summary">Đảo ngược các nút trong linked list theo từng nhóm k nút; nhóm cuối thiếu nút thì giữ nguyên. Bài kinh điển kết hợp đảo linked list in-place với dummy node và kiểm tra độ dài nhóm trước khi đảo.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reverse Nodes in K Group</td></tr>
+    <tr><td>LeetCode</td><td>#25</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (in-place reversal + dummy node)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reverse-nodes-in-k-group/">leetcode.com/problems/reverse-nodes-in-k-group</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Linked List; Con trỏ; Reverse Linked List; Dummy node</td></tr>
+    <tr><td>Skills learned</td><td>In-place reversal; Dummy node; Group processing; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>ListNode head</code> (đầu danh sách liên kết đơn, 1 ≤ n ≤ 5000, giá trị node trong [0, 1000]) và <code>int k</code> (1 ≤ k ≤ n theo đề bài, nhưng code phải chịu được k &gt; n). <strong>Output:</strong> <code>ListNode</code> — đầu danh sách sau khi đảo từng nhóm k nút; nhóm cuối chưa đủ k nút giữ nguyên thứ tự.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal k=2</td><td>1→2→3→4→5, k=2</td><td>2→1→4→3→5</td></tr>
+      <tr><td>normal k=3</td><td>1→2→3→4→5, k=3</td><td>3→2→1→4→5</td></tr>
+      <tr><td>tail shorter</td><td>1→2→3, k=2</td><td>2→1→3</td></tr>
+      <tr><td>k larger than n</td><td>1→2, k=5</td><td>1→2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một <strong>danh sách liên kết đơn</strong> và một số nguyên <code>k</code>. Yêu cầu: chia danh sách thành các nhóm liên tiếp mỗi nhóm <code>k</code> nút (từ đầu), <strong>đảo ngược thứ tự nút trong mỗi nhóm đầy đủ</strong>, rồi nối các nhóm lại. Nhóm cuối cùng nếu còn <strong>ít hơn k nút thì giữ nguyên</strong> (không đảo).</p>
+  <ul>
+    <li><strong>Input:</strong> <code>ListNode head</code> (có thể null) và <code>int k</code>.</li>
+    <li><strong>Output:</strong> <code>ListNode</code> — đầu danh sách mới (hoặc cùng head nếu không nhóm nào đảo). Phải giữ nguyên <em>value</em> của mọi nút, chỉ đổi liên kết.</li>
+    <li><strong>Constraints:</strong> 1 ≤ k ≤ n ≤ 5000, 0 ≤ val ≤ 1000 (nhưng defensive coding nên xử lý cả k &gt; n).</li>
+    <li><strong>Edge cases:</strong> head = null; n &lt; k (không đảo gì); n chia hết cho k (mọi nhóm đầy đủ); k = 1 (đảo nhóm 1 nút = không đổi); nhóm cuối ngắn hơn k.</li>
+    <li><strong>Điều khiến bài khó:</strong> phải đảo <em>in-place</em> từng đoạn con của linked list mà vẫn nối đúng các đoạn với nhau — sai một con trỏ là mất đuôi danh sách hoặc tạo cycle. Ngoài ra head có thể thay đổi (nếu nhóm đầu bị đảo) nên cần dummy node.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> 1→2→3→4→5, k=2. Các nhóm: [1,2] [3,4] [5]. Đảo nhóm đầy đủ: [2,1] [4,3] [5]. Kết quả: 2→1→4→3→5. Với k=3: [1,2,3] [4,5] → [3,2,1] [4,5] → 3→2→1→4→5.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu đảo cả danh sách (Reverse Linked List) thì đơn giản — nhưng ở đây chỉ đảo <em>đoạn con</em> dài k. Điểm khác biệt then chốt là gì?</li>
+    <li>Sau khi đảo xong một nhóm, bạn giữ liên kết đến nhóm tiếp theo bằng biến nào — và tại sao phải lưu <em>trước</em> khi đảo?</li>
+    <li>Nhóm đầu tiên bị đảo thì <code>head</code> mới chính là nút cuối của nhóm đó. Làm sao trả về đúng đầu danh sách mà không cần nhánh <code>if</code> riêng cho head?</li>
+    <li>Trước khi đảo một nhóm, làm sao chắc chắn nhóm đó có đúng k nút? Nếu thiếu thì sao?</li>
+    <li>Sau khi đảo nhóm, nút <em>cuối</em> của nhóm cũ (trước đảo) trở thành nút <em>đầu</em> nhóm mới — bạn dùng biến nào để nối tiếp?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> "đảo linked list theo từng đoạn" + "giữ nguyên đoạn cuối ngắn hơn k" → kết hợp <strong>in-place reversal</strong> (pattern của bài 73 Reverse Linked List) với <strong>dummy node</strong> (tránh nhánh riêng cho head) và <strong>kiểm tra độ dài nhóm</strong> trước khi đảo. Đây là bài Hard kinh điển của topic Linked List.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tưởng tượng bạn có hàm đảo một đoạn linked list đã cho đầu đoạn và nút <em>sau</em> đoạn đó (nếu có). Vấn đề còn lại là: làm sao biết đoạn sắp đảo có đúng k nút, và làm sao nối đoạn vừa đảo với phần còn lại?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng một <strong>dummy node</strong> đứng trước head — dummy.next luôn là "đầu danh sách hiện tại", kể cả khi head bị đảo. Trước mỗi nhóm, duyệt k bước từ <code>groupPrev</code> để tìm nút thứ k; nếu gặp null sớm thì danh sách hết — trả về dummy.next.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với mỗi nhóm đầy đủ: (1) lưu <code>groupNext = kth.next</code>; (2) đảo đoạn <code>groupPrev.next … kth</code> bằng vòng prev/curr — khởi tạo <code>prev = groupNext</code> để đuôi nhóm cũ tự trỏ vào phần còn lại; (3) <code>groupPrev.next = kth</code> (kth giờ là đầu nhóm đã đảo); (4) <code>groupPrev = oldGroupHead</code> (nút cũ đầu nhóm giờ là đuôi — nối tiếp từ đây).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách đơn giản nhất — đưa toàn bộ giá trị vào mảng (ArrayList), đảo từng đoạn con dài k trong mảng, rồi dựng lại linked list từ mảng. Không cần lo con trỏ khi đảo vì làm trên mảng.</p>
+  <p><strong>Các bước:</strong> (1) duyệt danh sách, đẩy mọi val vào ArrayList; (2) với mỗi i = 0, k, 2k, … nếu i+k ≤ size thì đảo đoạn [i, i+k) trong mảng; (3) dựng danh sách mới từ mảng đã đảo; (4) trả về đầu danh sách mới.</p>
+  <pre class="pseudo"><code>BRUTE(head, k):
+  vals = []
+  for p = head while p != null:
+    vals.add(p.val)
+  for i = 0; i + k &lt;= vals.size(); i += k:
+    reverse subarray vals[i .. i+k-1]
+  rebuild linked list from vals
+  return new head</code></pre>
+  <pre class="code-block" data-lang="java"><code>// ListNode chuẩn LeetCode (thường judge cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        if (head == null || k &lt;= 1) return head;
+
+        // Bước 1: thu thập mọi giá trị vào ArrayList
+        java.util.ArrayList&lt;Integer&gt; vals = new java.util.ArrayList&lt;&gt;();
+        for (ListNode p = head; p != null; p = p.next) {
+            vals.add(p.val);
+        }
+
+        // Bước 2: đảo từng đoạn con dài k trong mảng
+        // i = 0, k, 2k, ... ; chỉ đảo khi còn đủ k phần tử
+        for (int i = 0; i + k &lt;= vals.size(); i += k) {
+            int left = i;
+            int right = i + k - 1;
+            while (left &lt; right) {
+                int tmp = vals.get(left);
+                vals.set(left, vals.get(right));
+                vals.set(right, tmp);
+                left++;
+                right--;
+            }
+        }
+
+        // Bước 3: dựng lại linked list từ mảng đã đảo
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 1→2→3→4→5, k=2: vals=[1,2,3,4,5]; i=0 đảo [1,2]→[2,1,3,4,5]; i=2 đảo [3,4]→[2,1,4,3,5]; i=4: 4+2=6 &gt; 5 nên dừng. Dựng lại: 2→1→4→3→5 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) — một lần duyệt để thu thập (n bước), mỗi phần tử bị đảo tối đa 1 lần trong các đoạn (tổng n phần tử), một lần dựng lại (n bước). <strong>Space:</strong> O(n) cho ArrayList và danh sách mới.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ đúng, tách hẳn "đảo mảng" khỏi "xử lý con trỏ". <strong>Nhược điểm:</strong> dùng O(n) bộ nhớ phụ và tạo toàn bộ danh sách mới — trong khi đề bài ngầm mong giải in-place; interview Hard thường đòi cách tốt hơn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> ta đã giải quyết đúng bài toán, nhưng mọi giá trị phải đi qua mảng trung gian rồi dựng lại danh sách — O(n) bộ nhớ phụ và hai lần phân bổ node. Linked list vốn cho phép đổi liên kết tại chỗ; ta đang phí ưu điểm đó.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi nhóm k nút đều cần thao tác giống hệt nhau — "đảo một đoạn". Nếu có hàm đảo đoạn tại chỗ, vòng lặp ngoài chỉ việc: kiểm tra đủ k → đảo → nối tiếp → sang đoạn sau.</p>
+  <p><strong>Cách lưu trữ trung gian (thay vì mảng):</strong> thay vì copy giá trị, ta giữ <em>con trỏ</em>:</p>
+  <ul>
+    <li><code>groupPrev</code> — nút <em>trước</em> nhóm sắp đảo (cuối nhóm đã xử lý, hoặc dummy). Nhóm mới luôn bắt đầu tại <code>groupPrev.next</code>.</li>
+    <li><code>kth</code> — nút thứ k tính từ <code>groupPrev</code>. Nếu duyệt k bước mà chạm null → hết danh sách, trả về.</li>
+    <li><code>groupNext</code> = <code>kth.next</code> — nút <em>sau</em> nhóm. PHẢI lưu trước khi đảo, nếu không mất đuôi.</li>
+    <li><code>oldGroupHead</code> = <code>groupPrev.next</code> — đầu nhóm <em>trước</em> đảo; sau đảo nó thành đuôi nhóm → biến <code>groupPrev</code> kế tiếp.</li>
+  </ul>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized:</strong></p>
+  <ol>
+    <li>Brute đảo trên mảng → điểm nghẽn là O(n) space + dựng lại danh sách.</li>
+    <li>Hỏi: có thể đảo trực tiếp trên linked list không? Có — bài 73 đã có vòng <code>prev/curr</code> đảo nút tại chỗ. Chỉ cần áp dụng đúng đoạn [đầu nhóm … kth].</li>
+    <li>Vấn đề mới: đảo đoạn sẽ ghi đè <code>next</code> của nút cuối đoạn → mất liên kết tới phần sau. Giải pháp: lưu <code>groupNext</code> <em>trước</em> khi đảo.</li>
+    <li>Vấn đề head: nếu đảo nhóm đầu, <code>head</code> cũ không còn là đầu. Dummy node trước head giải quyết vĩnh viễn — <code>dummy.next</code> luôn là đầu hiện tại.</li>
+    <li>Vấn đề nhóm ngắn: phải duyệt thử k bước trước; thiếu nút thì dừng và giữ nguyên phần đuôi.</li>
+    <li>Vấn đề nối nhóm: sau đảo, <code>kth</code> là đầu nhóm mới; nối <code>groupPrev.next = kth</code>. Sau đó nhóm kế tiếp bắt đầu từ nút cũ đầu nhóm (giờ là đuôi) → <code>groupPrev = oldGroupHead</code>.</li>
+  </ol>
+  <p><strong>Invariant (sau mỗi vòng lặp ngoài):</strong> mọi nút từ <code>dummy.next</code> đến <code>groupPrev</code> đã ở vị trí cuối cùng đúng (các nhóm đã xử lý đảo xong và nối đúng); <code>groupPrev.next</code> là nút đầu của phần chưa xử lý.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dummy node + duyệt thử k nút mỗi nhóm + đảo đoạn tại chỗ bằng prev/curr + nối lại bằng oldGroupHead và groupNext đã lưu.</p>
+  <p><strong>Key Observation:</strong> thao tác "đảo nhóm" có thể viết độc lập với việc head thay đổi — dummy node absorbing mọi thay đổi đầu danh sách; còn việc "đủ k nút chưa" tách thành một bước kiểm tra riêng trước khi đảo, nên nhóm ngắn tự nhiên được giữ nguyên.</p>
+  <pre class="pseudo"><code>OPTIMIZED(head, k):
+  if head == null or k &lt;= 1: return head
+  dummy = new ListNode(0); dummy.next = head
+  groupPrev = dummy
+  loop:
+    // Tìm nút thứ k từ groupPrev
+    kth = groupPrev
+    repeat k times:
+      kth = kth.next
+      if kth == null: return dummy.next   // thiếu nút — giữ nguyên phần còn lại
+    groupNext = kth.next                  // LƯU trước khi đảo
+    // Đảo đoạn [groupPrev.next .. kth] — prev xuất phát tại groupNext
+    // để nút cũ đầu nhóm (sau đảo = đuôi) tự trỏ đúng vào phần còn lại
+    prev = groupNext; curr = groupPrev.next
+    while curr != groupNext:
+      nxt = curr.next
+      curr.next = prev
+      prev = curr
+      curr = nxt
+    // Nối lại: prev đã là kth (đầu nhóm mới)
+    oldGroupHead = groupPrev.next
+    groupPrev.next = kth                  // kth giờ là đầu nhóm đã đảo
+    groupPrev = oldGroupHead              // đuôi nhóm — tiếp tục từ đây</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// ListNode chuẩn LeetCode (thường judge cung cấp sẵn; khai báo để compile cục bộ)
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+
+class Solution {
+    public ListNode reverseKGroup(ListNode head, int k) {
+        // k &lt;= 1: đảo nhóm 1 nút không đổi gì; null: danh sách rỗng
+        if (head == null || k &lt;= 1) return head;
+
+        // Dummy node: head mới có thể thay đổi khi đảo nhóm đầu — dummy giữ "mỏ neo"
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        // groupPrev = nút TRƯỚC nhóm sắp đảo (cuối phần đã xử lý, hoặc dummy)
+        ListNode groupPrev = dummy;
+
+        while (true) {
+            // (1) Kiểm tra đủ k nút: duyệt k bước từ groupPrev
+            ListNode kth = groupPrev;
+            for (int i = 0; i &lt; k; i++) {
+                kth = kth.next;
+                if (kth == null) {
+                    // Nhóm cuối ngắn hơn k → giữ nguyên, trả về danh sách đã xử lý
+                    return dummy.next;
+                }
+            }
+            // kth = nút thứ k; groupNext = nút sau nhóm (PHẢI lưu trước khi đảo)
+            ListNode groupNext = kth.next;
+
+            // (2) Đảo đoạn [groupPrev.next .. kth] tại chỗ
+            //     prev xuất phát tại groupNext để đuôi nhóm cũ tự trỏ đúng
+            //     vào phần còn lại; cuối cùng prev = kth (đầu nhóm mới)
+            ListNode prev = groupNext;
+            ListNode curr = groupPrev.next;
+            while (curr != groupNext) {
+                ListNode nextTemp = curr.next; // lưu trước khi ghi đè next
+                curr.next = prev;              // trỏ ngược về prev
+                prev = curr;
+                curr = nextTemp;
+            }
+
+            // (3) Nối lại các nhóm
+            //     oldGroupHead = nút cũ đầu nhóm → giờ là ĐUÔI nhóm đã đảo
+            ListNode oldGroupHead = groupPrev.next;
+            groupPrev.next = kth;   // kth giờ là ĐẦU nhóm đã đảo
+            groupPrev = oldGroupHead; // tiếp tục: nhóm sau bắt đầu ngay sau oldGroupHead
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> 1→2→3→4→5, k=2:</p>
+  <ul>
+    <li>dummy→1→2→3→4→5; groupPrev=dummy.</li>
+    <li>Nhóm 1: kth=dummy→1→2 (đủ). groupNext=3. Đảo [1,2] với prev khởi tạo = groupNext=3: curr=1 →1.next=3, prev=1, curr=2 → 2.next=1, prev=2, curr=3==groupNext dừng. oldGroupHead=1 (1.next đã =3); groupPrev.next=2 → dummy→2→1→3→4→5; groupPrev=1.</li>
+    <li>Nhóm 2: từ groupPrev=1: kth=1→3→4 (đủ). groupNext=5. Đảo [3,4]: similar → 4→3. oldGroupHead=3; groupPrev(1).next=4 → dummy→2→1→4→3→5; groupPrev=3.</li>
+    <li>Nhóm 3: từ 3: kth=3→5→null → return dummy.next = 2. Kết quả: 2→1→4→3→5 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>head = null:</strong> return null ngay.</li>
+    <li><strong>k = 1:</strong> return head ngay (đảo 1 nút = không đổi).</li>
+    <li><strong>n &lt; k:</strong> lần đầu duyệt k bước chạm null → return dummy.next = head, không đảo gì.</li>
+    <li><strong>n chia hết cho k:</strong> mọi nhóm đầy đủ; vòng lặp luôn tìm đủ kth; đến khi groupPrev ở cuối, lần duyệt kế tiếp chạm null → trả về.</li>
+    <li><strong>k = n:</strong> đảo toàn bộ danh sách một nhóm duy nhất.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa trạng thái danh sách 1→2→3→4→5 với k=2 qua từng bước:</p>
+  <svg viewBox="0 0 640 300" style="width:100%;max-width:640px;display:block;margin:1em auto;" aria-label="Sơ đồ đảo nhóm k=2">
+    <style>
+      .n{fill:#e0f2fe;stroke:#0369a1;stroke-width:2}
+      .nh{fill:#fef3c7;stroke:#b45309;stroke-width:2}
+      .nd{fill:#f1f5f9;stroke:#64748b;stroke-width:2;stroke-dasharray:4 3}
+      .ar{stroke:#334155;stroke-width:2;fill:none;marker-end:url(#a86)}
+      .arr{stroke:#dc2626;stroke-width:2.5;fill:none;marker-end:url(#a86r)}
+      .t{font:600 14px system-ui;fill:#0f172a;text-anchor:middle}
+      .s{font:500 12px system-ui;fill:#475569;text-anchor:middle}
+      .g{font:700 12px system-ui;fill:#0369a1;text-anchor:middle}
+    </style>
+    <defs>
+      <marker id="a86" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+      <marker id="a86r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    </defs>
+    <!-- Hàng 1: ban đầu -->
+    <text class="g" x="80" y="28">Ban đầu</text>
+    <rect class="nd" x="20" y="40" width="50" height="40" rx="6"/><text class="t" x="45" y="65">D</text>
+    <circle class="n" cx="130" cy="60" r="22"/><text class="t" x="130" y="65">1</text>
+    <circle class="n" cx="210" cy="60" r="22"/><text class="t" x="210" y="65">2</text>
+    <circle class="n" cx="290" cy="60" r="22"/><text class="t" x="290" y="65">3</text>
+    <circle class="n" cx="370" cy="60" r="22"/><text class="t" x="370" y="65">4</text>
+    <circle class="n" cx="450" cy="60" r="22"/><text class="t" x="450" y="65">5</text>
+    <path class="ar" d="M 70,60 L 104,60"/>
+    <path class="ar" d="M 152,60 L 184,60"/>
+    <path class="ar" d="M 232,60 L 264,60"/>
+    <path class="ar" d="M 312,60 L 344,60"/>
+    <path class="ar" d="M 392,60 L 424,60"/>
+    <text class="s" x="170" y="95">nhóm 1 (k=2)</text>
+    <text class="s" x="330" y="95">nhóm 2 (k=2)</text>
+    <text class="s" x="450" y="95">thiếu</text>
+    <!-- Hàng 2: sau đảo nhóm 1 -->
+    <text class="g" x="80" y="140">Sau đảo nhóm 1</text>
+    <rect class="nd" x="20" y="152" width="50" height="40" rx="6"/><text class="t" x="45" y="177">D</text>
+    <circle class="nh" cx="130" cy="172" r="22"/><text class="t" x="130" y="177">2</text>
+    <circle class="nh" cx="210" cy="172" r="22"/><text class="t" x="210" y="177">1</text>
+    <circle class="n" cx="290" cy="172" r="22"/><text class="t" x="290" y="177">3</text>
+    <circle class="n" cx="370" cy="172" r="22"/><text class="t" x="370" y="177">4</text>
+    <circle class="n" cx="450" cy="172" r="22"/><text class="t" x="450" y="177">5</text>
+    <path class="ar" d="M 70,172 L 104,172"/>
+    <path class="arr" d="M 152,172 L 184,172"/>
+    <path class="ar" d="M 232,172 L 264,172"/>
+    <path class="ar" d="M 312,172 L 344,172"/>
+    <path class="ar" d="M 392,172 L 424,172"/>
+    <text class="s" x="270" y="207">kth=2 nối vào groupNext=3; groupPrev=1</text>
+    <!-- Hàng 3: sau đảo nhóm 2 -->
+    <text class="g" x="80" y="242">Sau đảo nhóm 2 — kết quả</text>
+    <rect class="nd" x="20" y="254" width="50" height="40" rx="6"/><text class="t" x="45" y="279">D</text>
+    <circle class="nh" cx="130" cy="274" r="22"/><text class="t" x="130" y="279">2</text>
+    <circle class="nh" cx="210" cy="274" r="22"/><text class="t" x="210" y="279">1</text>
+    <circle class="nh" cx="290" cy="274" r="22"/><text class="t" x="290" y="279">4</text>
+    <circle class="nh" cx="370" cy="274" r="22"/><text class="t" x="370" y="279">3</text>
+    <circle class="n" cx="450" cy="274" r="22"/><text class="t" x="450" y="279">5</text>
+    <path class="ar" d="M 70,274 L 104,274"/>
+    <path class="ar" d="M 152,274 L 184,274"/>
+    <path class="ar" d="M 232,274 L 264,274"/>
+    <path class="ar" d="M 312,274 L 344,274"/>
+    <path class="ar" d="M 392,274 L 424,274"/>
+    <text class="s" x="520" y="279">5 giữ nguyên</text>
+  </svg>
+  <p>Bảng bước cho 1→2→3→4→5, k=2:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Trạng thái danh sách (sau dummy)</th><th>groupPrev</th></tr>
+    <tr><td>init</td><td>dummy.next=head</td><td>1→2→3→4→5</td><td>dummy</td></tr>
+    <tr><td>1</td><td>tìm kth=2, groupNext=3; đảo [1,2]; nối</td><td>2→1→3→4→5</td><td>1 (oldGroupHead)</td></tr>
+    <tr><td>2</td><td>từ 1: kth=4, groupNext=5; đảo [3,4]; nối</td><td>2→1→4→3→5</td><td>3 (oldGroupHead)</td></tr>
+    <tr><td>3</td><td>từ 3: duyệt k thứ 2 chạm null → return</td><td>2→1→4→3→5</td><td>—</td></tr>
+  </table>
+  <p>Widget mảng cho phần giá trị (mô phỏng quá trình đảo từng đoạn trên mảng — cùng logic với brute force):</p>
+  <div class="viz" data-viz="array" data-values="2,1,4,3,5" data-highlight="0,1,2,3" data-caption="Kết quả: mỗi cặp k=2 đã đảo, phần tử 5 (nhóm cuối ngắn) giữ nguyên"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — mỗi nút được duyệt đúng một lần khi đếm k (vòng for tìm kth) và tối đa một lần khi đảo (vòng while prev/curr). Tổng các bước đếm + đảo trên mọi nhóm = n + n = 2n → O(n). Không có phép lặp thừa.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ dùng các biến con trỏ: dummy, groupPrev, kth, groupNext, prev, curr, nextTemp. Không dùng mảng, không recursive stack (vòng lặp iterative).</li>
+    <li><strong>Best case:</strong> O(n) — vẫn phải duyệt để xác nhận các nhóm (kth). Với n &lt; k: duyệt k bước chạm null ngay, nhưng worst case vẫn O(n) nếu k lớn; thực tế O(min(n, k)) cho nhánh này, overall vẫn O(n).</li>
+    <li><strong>Worst case:</strong> O(n) — mọi nhóm đầy đủ, mọi nút bị đảo.</li>
+    <li><strong>Tại sao không thể tốt hơn O(n)?</strong> phải đọc ít nhất n nút để biết độ dài danh sách và đảo đúng — lower bound Ω(n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mảng + dựng lại)</th><th>Optimized (in-place + dummy)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(n) — ArrayList + danh sách mới</td><td>O(1) — chỉ con trỏ</td></tr>
+    <tr><td>Tạo node mới?</td><td>Có — dựng lại toàn bộ</td><td>Không — chỉ đổi next</td></tr>
+    <tr><td>In-place theo nghĩa chặt?</td><td>✗</td><td>✓ (giữ nguyên mọi node gốc)</td></tr>
+    <tr><td>Độ phức tạp code</td><td>Thấp — dễ viết đúng</td><td>Cao hơn — nhiều con trỏ phải chính xác</td></tr>
+    <tr><td>Thỏa kỳ vọng interview Hard?</td><td>Chấp nhận được như phương án đầu</td><td>✓ đáp án thường được mong đợi</td></tr>
+  </table>
+  <p>Cùng big-O time, khác biệt nằm ở <strong>space</strong> và <strong>thiết kế in-place</strong> — đúng tinh thần các bài Linked List Hard.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán là vòng lặp xử lý tuần tự từng nhóm, mỗi bước xử lý đúng một đơn vị (một nhóm) và nối vào phần đã đúng.</p>
+  <p><strong>Invariant I:</strong> trước mỗi lần vào <code>while (true)</code>:</p>
+  <ul>
+    <li>(I1) Mọi nút từ <code>dummy.next</code> đến <code>groupPrev</code> (theo liên kết hiện tại) đã ở <strong>vị trí cuối cùng đúng</strong>: mỗi nhóm trong đoạn này đã được đảo (nếu đầy đủ) và nối đúng với nhau.</li>
+    <li>(I2) <code>groupPrev.next</code> là nút đầu của <strong>phần chưa xử lý</strong>, và phần đó giữ nguyên thứ tự gốc ban đầu.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>groupPrev = dummy</code>. Đoạn từ dummy.next đến groupPrev = dummy (rỗng) → I1 đúng (vô nghiệm). <code>dummy.next = head</code> → phần chưa xử lý = toàn bộ danh sách gốc → I2 đúng.</li>
+    <li><strong>Bảo toàn — nhánh "thiếu nút":</strong> duyệt k bước từ groupPrev chạm null. Theo I2, phần còn lại có &lt; k nút → theo đề bài phải giữ nguyên. Trả về <code>dummy.next</code>; theo I1, mọi nút đã xử lý đúng và phần giữ nguyên đúng → kết quả đúng.</li>
+    <li><strong>Bảo toàn — nhánh "đảo nhóm":</strong> giả sử I1, I2 đúng. Tìm được kth (nút thứ k) và groupNext = kth.next (lưu trước). Đảo đoạn [groupPrev.next … kth] bằng prev/curr — đây đúng là phép đảo Linked List chuẩn (bài 73), biến đoạn thành thứ tự đảo với đuôi trỏ vào groupNext. Sau đó:
+      <ul>
+        <li><code>groupPrev.next = kth</code> → nối đúng: phần đã xử lý (I1) giờ kéo dài đến kth (đầu nhóm mới đảo).</li>
+        <li><code>groupPrev = oldGroupHead</code> → groupPrev mới là nút cuối của nhóm vừa đảo (giá trị đầu nhóm cũ, giờ đúng vị trí cuối nhóm).</li>
+      </ul>
+      I1 giữ cho đoạn mới; I2 giữ vì phần sau groupPrev.next = groupNext vẫn nguyên thứ tự gốc. ✓
+    </li>
+    <li><strong>Kết thúc:</strong> mỗi vòng lặp hoặc xử lý một nhóm (groupPrev tiến về phía cuối, hữu hạn bước) hoặc return. Vì danh sách hữu hạn, tất phải return. Khi return, theo I1 phần đã xử lý đúng; phần trả về theo I2 (nguyên gốc, các nhóm thiếu k giữ nguyên) → toàn bộ kết quả thỏa đề bài. □</li>
+  </ul>
+  <p><strong>Lưu ý về đảo đoạn:</strong> vòng <code>while (curr != groupNext)</code> với <code>prev = groupNext</code> ban đầu đảo đúng các nút từ groupPrev.next đến kth — chứng minh tương tự Reverse Linked List: sau mỗi bước, nút curr đã trỏ ngược vào đoạn prev; khi curr chạm groupNext thì prev = kth = đầu nhóm mới, và nút cũ đầu nhóm (đuôi mới) đã trỏ sẵn vào groupNext nhờ giá trị khởi tạo của prev.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Không dùng dummy node:</strong> đảo nhóm đầu làm <code>head</code> thay đổi; nếu chỉ <code>return head</code> sẽ trả về nút sai (đã không còn đầu). Dummy node chuẩn hóa mọi trường hợp — <code>dummy.next</code> luôn là đầu hiện tại.</li>
+    <li><strong>Quên lưu <code>groupNext = kth.next</code> trước khi đảo:</strong> vòng đảo ghi đè <code>next</code> của nút cuối nhóm; nếu không lưu trước, mất hoàn toàn liên kết tới phần còn lại → danh sách bị cắt hoặc duyệt vô hạn.</li>
+    <li><strong>Không kiểm tra đủ k nút:</strong> đảo ngay cả khi nhóm cuối ngắn hơn k → đảo sai phần phải giữ nguyên (vi phạm đề bài). Phải duyệt thử k bước; chạm null thì dừng.</li>
+    <li><strong>Sai khi nối lại sau đảo:</strong> đặt <code>groupPrev.next = oldGroupHead</code> (đầu cũ) thay vì <code>kth</code> (đầu mới) → danh sách không đảo hoặc tạo cycle. Nhớ: sau đảo, kth là đầu nhóm mới.</li>
+    <li><strong>Cập nhật <code>groupPrev</code> sai:</strong> đặt <code>groupPrev = kth</code> thay vì <code>oldGroupHead</code>. Kth đã là đầu nhóm mới (nằm "sau" oldGroupHead theo hướng cũ) — groupPrev phải là nút <em>trước</em> nhóm kế tiếp, tức là oldGroupHead (đuôi nhóm vừa đảo).</li>
+    <li><strong>Off-by-one khi đếm k:</strong> vòng <code>for (i = 0; i &lt; k; i++)</code> phải chạy đúng k lần để kth = nút thứ k. Chạy k-1 lần thì đảo thừa/điếu thiếu nút.</li>
+    <li><strong>Quên nhánh <code>k &lt;= 1</code> hoặc <code>head == null</code>:</code> không crash ngay nhưng vòng lặp có thể xử lý vô nghĩa; null head sẽ NPE ở <code>kth.next</code>.</li>
+    <li><strong>Recursive với stack depth n/k:</code> có thể đúng nhưng với n = 5000, k = 1 → depth 5000 có nguy cơ stack overflow; iterative an toàn hơn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal k=2</td><td>1→2→3→4→5, k=2</td><td>2→1→4→3→5</td><td>đề bài ví dụ 1</td></tr>
+    <tr><td>Normal k=3</td><td>1→2→3→4→5, k=3</td><td>3→2→1→4→5</td><td>đề bài ví dụ 2</td></tr>
+    <tr><td>Tail short</td><td>1→2→3, k=2</td><td>2→1→3</td><td>nhóm cuối 1 nút giữ nguyên</td></tr>
+    <tr><td>k &gt; n</td><td>1→2, k=5</td><td>1→2</td><td>không nhóm nào đủ — giữ nguyên</td></tr>
+    <tr><td>k = 1</td><td>1→2→3, k=1</td><td>1→2→3</td><td>đảo 1 nút = không đổi</td></tr>
+    <tr><td>n chia hết k</td><td>1→2→3→4, k=2</td><td>2→1→4→3</td><td>mọi nhóm đầy đủ</td></tr>
+    <tr><td>k = n</td><td>1→2→3, k=3</td><td>3→2→1</td><td>đảo toàn bộ một nhóm</td></tr>
+    <tr><td>Single node</td><td>7, k=1</td><td>7</td><td>n = 1</td></tr>
+    <tr><td>Empty</td><td>null, k=3</td><td>null</td><td>head rỗng</td></tr>
+    <tr><td>Duplicates</td><td>5→5→5→5, k=2</td><td>5→5→5→5</td><td>giá trị trùng — chỉ đổi liên kết (kiểm tra bằng node identity)</td></tr>
+    <tr><td>Negative values</td><td>-1→-2→-3→-4, k=2</td><td>-2→-1→-4→-3</td><td>giá trị âm (ngoài constraints, kiểm tra robustness)</td></tr>
+    <tr><td>Large input</td><td>1000 node, k=10</td><td>mỗi nhóm 10 đảo</td><td>không timeout, không cycle, đúng độ dài</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — build list, assert kết quả
+class Harness {
+    static ListNode build(int... vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    static int[] toArray(ListNode head, int maxLen) {
+        java.util.ArrayList&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+        java.util.HashSet&lt;ListNode&gt; seen = new java.util.HashSet&lt;&gt;();
+        ListNode cur = head;
+        while (cur != null &amp;&amp; list.size() &lt; maxLen) {
+            if (!seen.add(cur)) {
+                throw new AssertionError("cycle detected at index " + list.size());
+            }
+            list.add(cur.val);
+            cur = cur.next;
+        }
+        if (cur != null) {
+            throw new AssertionError("list longer than maxLen (cycle or bug)");
+        }
+        int[] arr = new int[list.size()];
+        for (int i = 0; i &lt; arr.length; i++) arr[i] = list.get(i);
+        return arr;
+    }
+
+    static void check(ListNode got, int[] want, String name) {
+        int[] g = toArray(got, want.length + 10);
+        if (!java.util.Arrays.equals(g, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(g)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.reverseKGroup(build(1, 2, 3, 4, 5), 2), new int[]{2, 1, 4, 3, 5}, "ex1-k2");
+        check(s.reverseKGroup(build(1, 2, 3, 4, 5), 3), new int[]{3, 2, 1, 4, 5}, "ex2-k3");
+        check(s.reverseKGroup(build(1, 2, 3), 2), new int[]{2, 1, 3}, "tail-short");
+        check(s.reverseKGroup(build(1, 2), 5), new int[]{1, 2}, "k-gt-n");
+        check(s.reverseKGroup(build(1, 2, 3), 1), new int[]{1, 2, 3}, "k-one");
+        check(s.reverseKGroup(build(1, 2, 3, 4), 2), new int[]{2, 1, 4, 3}, "exact-div");
+        check(s.reverseKGroup(build(1, 2, 3), 3), new int[]{3, 2, 1}, "k-eq-n");
+        check(s.reverseKGroup(build(7), 1), new int[]{7}, "single");
+        check(s.reverseKGroup(null, 3), new int[]{}, "empty");
+        check(s.reverseKGroup(build(5, 5, 5, 5), 2), new int[]{5, 5, 5, 5}, "dups");
+        check(s.reverseKGroup(build(-1, -2, -3, -4), 2), new int[]{-2, -1, -4, -3}, "negative");
+
+        // Large: 1000 node, k=10 — mỗi nhóm 10 phần tử đảo
+        int n = 1000, k = 10;
+        int[] big = new int[n];
+        for (int i = 0; i &lt; n; i++) big[i] = i + 1;
+        ListNode h = build(big);
+        ListNode r = s.reverseKGroup(h, k);
+        int[] got = toArray(r, n + 1);
+        if (got.length != n) throw new AssertionError("large length " + got.length);
+        // Kiểm tra từng nhóm: nhóm g (0-based) có vals g*k+1 .. g*k+k bị đảo
+        for (int g = 0; g &lt; n / k; g++) {
+            for (int j = 0; j &lt; k; j++) {
+                int wantVal = g * k + (k - j); // nhóm đảo: vị trí j nhận giá trị (g*k + k - j)
+                int idx = g * k + j;
+                if (got[idx] != wantVal) {
+                    throw new AssertionError("large group " + g + " pos " + j
+                        + " got " + got[idx] + " want " + wantVal);
+                }
+            }
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đảo mỗi nhóm theo chiều ngược (khiếm k, yêu cầu đảo nhóm lớn hơn trước)?</strong> — Hướng suy nghĩ: đổi gì trong cách tìm nhóm và thứ tự xử lý? Có cần đổi invariant không?</li>
+    <li><strong>Giới hạn memory: chỉ được dùng O(1) nhưng phải ghi log từng bước đảo?</strong> — Suy nghĩ: log nằm ở đâu — node value hay biến ngoại? Có cách nào "nhúng" log vào cấu trúc đang có?</li>
+    <li><strong>Thay vì đảo, hãy <em>xoay</em> mỗi nhóm k nút sang trái 1 vị trí?</strong> — Hint: xoay = đảo 3 lần hoặc nối đuôi lên đầu nhóm con. Áp dụng được dummy + groupPrev không?</li>
+    <li><strong>Danh sách doubly-linked (prev + next)?</strong> — Suy nghĩ: thao tác đảo có đơn giản hơn (không cần nextTemp) hay phức tạp hơn (phải sửa cả prev)?</li>
+    <li><strong>k thay đổi liên tục qua truy vấn?</strong> — Hướng: mỗi truy vấn rebuild hay incremental? Pattern nào tái sử dụng được?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần dummy node trong Reverse Nodes in K Group?</div>
+    <div class="fc-back">Vì đảo nhóm đầu làm head đổi — dummy đứng trước mọi thứ nên dummy.next luôn là đầu hiện tại, loại bỏ nhánh xử lý riêng cho head.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trước khi đảo một nhóm, phải lưu biến nào và tại sao?</div>
+    <div class="fc-back">Lưu groupNext = kth.next — vòng đảo ghi đè next của nút cuối nhóm; không lưu trước sẽ mất liên kết tới phần còn lại của danh sách.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Sau khi đảo một nhóm, groupPrev được cập nhật như thế nào?</div>
+    <div class="fc-back">groupPrev = oldGroupHead (nút cũ đầu nhóm, giờ là đuôi nhóm đã đảo). Nhóm kế tiếp bắt đầu ngay sau đó. Sai kiểu này hay đặt groupPrev = kth (đầu mới) → mất nút.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao xử lý nhóm cuối ngắn hơn k nút?</div>
+    <div class="fc-back">Duyệt thử k bước từ groupPrev; nếu kth == null thì return dummy.next — phần còn lại giữ nguyên theo đề bài.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n) — mỗi nút đếm tối đa 1 lần + đảo tối đa 1 lần. Space O(1) auxiliary — chỉ con trỏ, không mảng, không recursive stack.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với 1→2→3→4→5 và k=3, kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">2→1→4→3→5</button>
+    <button type="button" class="quiz-option" data-opt="B">3→2→1→5→4</button>
+    <button type="button" class="quiz-option" data-opt="C">3→2→1→4→5</button>
+    <button type="button" class="quiz-option" data-opt="D">5→4→3→2→1</button>
+    <div class="quiz-explain">Nhóm [1,2,3] đảo → [3,2,1]; nhóm [4,5] chỉ 2 nút &lt; k=3 → giữ nguyên. Kết quả 3→2→1→4→5. A là đáp án k=2; B đảo sai cả nhóm cuối; D đảo toàn bộ.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Biến nào PHẢI được lưu trước khi đảo một nhóm?</p>
+    <button type="button" class="quiz-option" data-opt="A">oldGroupHead</button>
+    <button type="button" class="quiz-option" data-opt="B">groupNext (kth.next)</button>
+    <button type="button" class="quiz-option" data-opt="C">dummy</button>
+    <button type="button" class="quiz-option" data-opt="D">prev ban đầu</button>
+    <div class="quiz-explain">groupNext = nút sau nhóm phải lưu trước khi vòng đảo ghi đè next của nút cuối nhóm — nếu không, mất liên kết phần còn lại. oldGroupHead có thể lấy sau khi lưu groupNext (từ groupPrev.next trước đảo) — nhưng groupNext là thứ bắt buộc lưu sớm nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Sau khi đảo xong một nhóm, groupPrev nên trỏ tới đâu?</p>
+    <button type="button" class="quiz-option" data-opt="A">oldGroupHead — nút cũ đầu nhóm, giờ là đuôi nhóm</button>
+    <button type="button" class="quiz-option" data-opt="B">kth — nút mới đầu nhóm</button>
+    <button type="button" class="quiz-option" data-opt="C">groupNext — nút sau nhóm</button>
+    <button type="button" class="quiz-option" data-opt="D">dummy</button>
+    <div class="quiz-explain">groupPrev luôn là nút "trước" nhóm kế tiếp. Nhóm kế tiếp bắt đầu ngay sau oldGroupHead (đuôi nhóm vừa đảo). Đặt groupPrev = kth sẽ bỏ qua oldGroupHead → mất nút hoặc sai thứ tự.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Khi duyệt tìm nút thứ k, chạm null nghĩa là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Danh sách có cycle</button>
+    <button type="button" class="quiz-option" data-opt="B">k = 0 (sai input)</button>
+    <button type="button" class="quiz-option" data-opt="C">Phải đảo nhóm hiện tại anyway</button>
+    <button type="button" class="quiz-option" data-opt="D">Phần còn lại có ít hơn k nút — giữ nguyên và trả về</button>
+    <div class="quiz-explain">Chạm null trước khi đủ k bước = nhóm cuối ngắn hơn k → theo đề bài giữ nguyên, return dummy.next. Không phải cycle (danh sách đề bài không cycle) và không phải lỗi k=0 (đã chặn k&lt;=1 từ đầu).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(nk), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n²), Space O(1)</button>
+    <div class="quiz-explain">Mỗi nút bị đếm tối đa 1 lần (tìm kth) và đảo tối đa 1 lần (prev/curr) → tổng O(n). Chỉ dùng con trỏ → O(1) auxiliary. O(nk) chỉ đúng nếu đếm lại từ đầu mỗi nhóm mà không tận dụng groupPrev — cách viết tối ưu đã tránh điều đó.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
+
+  </main>
+
+  <nav class="page-pager" aria-label="Trang trước/sau"><a class="pager-link pager-prev" href="01-10.html">← Linked List 01–10</a><a class="pager-link pager-next" href="../07-trees/01-10.html">Trees 01–10 →</a></nav>
+
+  <footer class="site-footer">
+    <p>NeetCode 250 — Interactive Algorithm Learning Platform · Java 17 · Hoạt động offline, tiến độ lưu trên trình duyệt.</p>
+  </footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/progress.js"></script>
+  <script src="../assets/js/visualization.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

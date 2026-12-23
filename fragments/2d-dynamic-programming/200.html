@@ -1,0 +1,451 @@
+<article class="lesson" id="lesson-200"
+  data-global-index="200"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="10"
+  data-difficulty="Medium"
+  data-leetcode="877"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; Đệ quy (recursion) cơ bản; Hiểu game two-player"
+  data-skills="Interval DP (2D bảng đoạn); Minimax / negamax; Optimal substructure; Loop invariant theo độ dài đoạn">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/stone-game/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">200. Stone Game</h2>
+  <p class="lesson-summary">Alice và Bob lấy viên đá từ hai đầu của dãy theo lượt, mỗi người chơi tối ưu — Alice thắng nếu tổng viên của cô nhiều hơn. Hãy xác định Alice có chắc chắn thắng không.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Stone Game</td></tr>
+    <tr><td>LeetCode</td><td>#877</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (Interval DP trên dãy, mô hình minimax / negamax)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/stone-game/">leetcode.com/problems/stone-game</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Đệ quy cơ bản; Hiểu game hai người chơi</td></tr>
+    <tr><td>Skills learned</td><td>Bảng DP 2D trên đoạn [l..r]; công thức negamax (trừ điểm đối phương); duyệt theo độ dài đoạn; loop invariant; chứng minh optimal substructure</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> có <code>n</code> (chẵn) viên đá xếp thành hàng, viên thứ i nặng <code>piles[i]</code>. Alice đi trước, Bob đi sau, mỗi lượt người chơi lấy <strong>đúng một viên</strong> ở đầu trái hoặc đầu phải của hàng còn lại. Hai người đều chơi tối ưu (tối đa hóa tổng viên của mình). Trả về <code>true</code> nếu Alice có nhiều viên hơn Bob khi ván đấu kết thúc.</p>
+    <p><strong>Input:</strong> mảng nguyên <code>piles</code>, 2 ≤ n ≤ 500 (n luôn chẵn), 1 ≤ piles[i] ≤ 500. <strong>Output:</strong> boolean — Alice thắng (nhiều viên hơn) hay không.</p>
+    <p><strong>Constraints:</strong> n chẵn nên mỗi người lấy đúng n/2 viên; giá trị viên ≤ 500 nên tổng ≤ 250 000 — vừa int; bài toán tối ưu phải trả lời được trong thời gian hợp lý với n = 500 (brute 2^n là bất khả thi).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean stoneGame(int[] piles) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input piles</th><th>Expected</th></tr>
+      <tr><td>normal (đề bài)</td><td>[5,3,4,5]</td><td>true</td></tr>
+      <tr><td>normal (đề bài)</td><td>[3,7,2,3]</td><td>true</td></tr>
+      <tr><td>min length n=2</td><td>[2,1]</td><td>true</td></tr>
+      <tr><td>min length n=2, hòa</td><td>[1,1]</td><td>false</td></tr>
+      <tr><td>duplicates toàn bộ</td><td>[7,7,7,7]</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: một dãy viên đá có trọng lượng khác nhau (hoặc bằng nhau) xếp thành một hàng. Hai người chơi luân phiên — Alice trước, Bob sau — mỗi lượt lấy đúng <strong>một viên ở hai đầu</strong> của dãy (viên ngoài cùng bên trái hoặc ngoài cùng bên phải), rồi nhường lượt cho đối phương. Ván đấu kết thúc khi hết đá. Người nào tổng trọng lượng viên đã lấy lớn hơn thì thắng; Alice thắng thì trả về <code>true</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>piles[]</code> — độ dài n luôn chẵn (2 ≤ n ≤ 500), mỗi phần tử 1..500. Vì n chẵn, mỗi người lấy đúng n/2 viên — không thể xảy ra "lấy hết trước" lệch lượt.</li>
+    <li><strong>Output:</strong> một boolean: <code>true</code> nếu Alice có tổng trọng lượng <em>lớn hơn</em> Bob với cách chơi tối ưu của CẢ HAI; <code>false</code> nếu Bob bắt kịp hoặc hơn (kể cả ván hòa — hòa không phải thắng).</li>
+    <li><strong>Constraints:</strong> n ≤ 500 ⇒ mọi lời giải phải nhanh hơn 2^500 (bất khả thi). Tổng trọng lượng tối đa 500×500 = 250 000, thoải mái trong int. Điều quan trọng: <strong>không ai biết trước đối phương sẽ lấy bên nào</strong> — phải giả định đối phương cũng chơi tối ưu.</li>
+    <li><strong>Edge cases:</strong> n = 2 (rút gọn còn một nước); toàn bộ viên bằng nhau (ván hòa → false, vì "nhiều hơn" là so sánh nghiêm ngặt); hai đầu bằng nhau nhưng tổng hai phía chênh lệch; n = 500 với giá trị lớn nhất 500 (kiểm tra không TLE/MLE).</li>
+    <li><strong>Điều khiến bài khó:</strong> đây không phải bài "tính tổng" đơn thuần — kết quả mỗi bước phụ thuộc vào <em>phản ứng tối ưu của đối phương</em> ở các bước sau. Liệt kê mọi nước đi cho n = 500 là 2^500 nhánh. Cái khó là nhận ra: (1) mô hình thắng–thua cần mô phỏng cả hai bên chơi tốt nhất, và (2) nhiều "trạng thái ván" bị lặp lại — đó là cửa ngõ vào DP.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> piles = [5,3,4,5]. Alice lấy viên 5 ở đầu trái → [3,4,5]. Bob tối ưu: lấy 5 ở phải → [3,4]. Alice lấy 4 → [3]. Bob lấy 3. Alice = 5+4 = 9, Bob = 5+3 = 8 → Alice thắng → <code>true</code>. Lưu ý: Alice cũng có thể lấy 5 bên <em>phải</em> trước — Bob (chơi tối ưu) vẫn chỉ gom được 8, Alice vẫn được 9. Hai lựa chọn đầu mạnh ngang nhau, nên câu "lấy viên to hơn ở đầu nào" không tự quyết định; phải mô hình hóa cả phản ứng tối ưu của Bob — đó chính là việc phần sau sẽ làm.</p>
+  <p><strong>Ví dụ thứ hai:</strong> piles = [3,7,2,3]. Cách chơi tối ưu cho Alice: lấy 3 (<strong>phải</strong>) → [3,7,2]; Bob (tối ưu) lấy 3 (trái) → [7,2] (Bob lấy 2 thay thì cũng chỉ được 5 — hai nước ngang nhau); Alice lấy 7 → [2]; Bob lấy 2. Alice = 3+7 = 10, Bob = 3+2 = 5 → <code>true</code>. Ngược lại, nếu Alice lấy 3 bên <em>trái</em> trước → [7,2,3], Bob đáp lại bằng 7 → [2,3] → Alice chỉ được 3+3 = 6, Bob được 7+2 = 9 → Alice <em>thua</em> ván đó. Cùng một viên "3", đổi bên là đổi kết quả — đó là lý do phải tính tối ưu cho cả hai phía.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Alice nên lấy viên nào ở lượt đầu — trái hay phải — để biết chắc mình thắng?</strong> — Câu trả lời "lấy cái nào to hơn" có đủ không? Nếu Alice lấy 5 bên phải trong [5,3,4,5], Bob sẽ phản ứng thế nào? Kết quả cuối cùng có còn giống Alice tự chọn một mình không?</li>
+    <li><strong>Kết quả của một ván trên đoạn piles[l..r] với lượt của người chơi X, so với kết quả trên đoạn piles[l..r] với lượt của người chơi Y, có cùng một con số không?</strong> — Đây là trục chính: khi tới lượt mình, mình muốn <em>tối đa hóa</em> phần chênh; khi tới lượt đối phương, họ cũng tối đa hóa <em>của họ</em> — tức là làm phần chênh của mình <em>tối thiểu</em>. Bạn đã thấy sự đối xứng "người tối đa – người tối thiểu" (minimax) chưa?</li>
+    <li><strong>Nếu đệ quy mô phỏng mọi nhánh, trạng thái nào bị tính lại nhiều lần?</strong> — Ví dụ trong [5,3,4,5]: đoạn [3,4] (tức piles[1..2]) xuất hiện khi Bob xử lý [5,3,4] và khi Alice xử lý [3,4,5]. Số cặp (l,r) với l ≤ r chỉ có n(n+1)/2 = 125 250, nhưng số nhánh đệ quy là ~2^n. Đang có overlapping subproblems — bạn lưu cái gì vào memo?</li>
+    <li><strong>Giả sử đã biết kết quả của mọi đoạn ngắn hơn — cách tính đoạn [l..r] chỉ còn vài dòng?</strong> — Nước đi đầu tiên của người chơi ở lượt này chỉ có hai lựa chọn: lấy piles[l] rồi nhường lượt trên [l+1..r], hoặc lấy piles[r] rồi nhường lượt trên [l..r-1]. "Nhường lượt" trong ngôn ngữ của điểm chênh nghĩa là gì?</li>
+    <li><strong>Bảng DP 2D điền theo thứ tự nào thì an toàn?</strong> — dp[l][r] phụ thuộc dp[l+1][r] và dp[l][r-1] (đoạn DÀI hơn? không — ngắn hơn). Bạn duyệt theo l, r tăng dần có chắc "phụ thuộc đã có" chưa? Thử duyệt theo độ dài đoạn.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (a) hai người chơi luân phiên, (b) mỗi bên chơi tối ưu, (c) trạng thái ván là một <em>đoạn liên tiếp</em> [l..r] của mảng (lấy từ hai đầu ⇒ biên l hoặc r co lại), (d) n ≤ 500 lớn tới mức liệt kê nhánh là bất khả thi. Bộ dấu hiệu này = <strong>Interval DP + Minimax</strong>: "giá trị của một ván con phụ thuộc tối ưu vào giá trị của các ván con ngắn hơn". Cùng mô hình xuất hiện ở: Predict the Winner (LC 486), Stone Game II/III/IV, Optimal Strategy for a Game (geeksforgeeks).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa "kết quả" một cách trung tính trước đã: thay vì hỏi "Alice lấy bao nhiêu", hãy định nghĩa <strong>độ chênh</strong> = (tổng người đang được chơi) − (tổng đối phương) trên một đoạn đá. Khi mình lấy viên x rồi nhường lượt, phần chênh trên đoạn còn lại sẽ thuộc về đối phương — hãy nghĩ xem mình nên ghi nhận nó như thế nào.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Đệ quy trung thực: trên đoạn [l..r], người chơi hiện tại chỉ có 2 lựa chọn — lấy piles[l] hoặc piles[r]. Ở mỗi lựa chọn, "đối phương cũng chơi tối ưu" nghĩa là đối phương sẽ đạt đúng độ chênh tốt nhất CỦA HỌN trên đoạn còn lại. Gọi f(l,r) là độ chênh người chơi hiện tại đạt được trên [l..r]; thử viết f bằng chính f của các đoạn ngắn hơn. Bạn sẽ thấy một cặp (l,r) xuất hiện ở nhiều nhánh khác nhau — đó là memo.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức negamax: f(l,r) = max( piles[l] − f(l+1,r), piles[r] − f(l,r−1) ), với f(i,i) = piles[i]. Dấu trừ (không phải cộng!) vì sau khi mình lấy, lượt thuộc đối phương nên độ chênh của họ bị "lật dấu" khi quy về thang đo của mình. Lưu vào bảng 2D và duyệt theo độ dài đoạn len = 2..n — cuối cùng Alice thắng khi f(0,n−1) &gt; 0.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> mô phỏng đúng luật chơi. Ở mỗi trạng thái (đoạn [l..r], đến lượt ai), người chơi thử cả hai nước hợp lệ (lấy đầu l hoặc đầu r); sau đó <em>đối phương cũng sẽ chọn nước tốt nhất cho họ</em>. Đây là <strong>minimax</strong> kinh điển: mình maximize, đối phương minimize (trên cùng một thang đo).</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề nói "cả hai đều chơi tối ưu" — cách trung thực nhất là cho phép cả hai bên chọn nước tốt nhất trong mô phỏng. Không cần DP, không cần sáng tạo: dịch luật chơi thành đệ quy hai nhánh là xong. Mục tiêu của lời giải này là <em>hiểu điểm nghẽn</em> chứ không phải để nộp.</p>
+  <p><strong>Các bước:</strong> (1) nếu l == r → chỉ còn một viên, người đang chơi lấy hết nó (độ chênh = piles[l]); (2) nếu lấy đầu l: mình được piles[l], sau đó đối phương tối ưu hóa trên [l+1..r] — độ chênh của mình sau đó = piles[l] − f(l+1,r); (3) tương tự với đầu r; (4) chọn max của hai khả năng; (5) Alice thắng khi f(0,n−1) &gt; 0.</p>
+  <pre class="pseudo"><code>// f(l, r) = độ chênh (người đang chơi − đối phương) tối ưu trên piles[l..r]
+BRUTE(piles):
+  function f(l, r):
+    if l == r: return piles[l]            // còn 1 viên: lấy hết
+    takeL = piles[l] - f(l+1, r)           // lấy trái, rồi đối phương tối ưu phần còn lại
+    takeR = piles[r] - f(l, r-1)           // lấy phải
+    return max(takeL, takeR)
+  return f(0, n-1) &gt; 0</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // BRUTE FORCE: minimax đệ quy thuần — mô phỏng mọi nhánh.
+    // Chỉ để minh họa điểm nghẽn; KHÔNG nộp LeetCode với n=500 (TLE chắc chắn).
+    public boolean stoneGame(int[] piles) {
+        return diff(piles, 0, piles.length - 1) &gt; 0;
+    }
+
+    // Độ chênh (người đang được chơi - đối phương) tối ưu trên đoạn piles[l..r].
+    // "Tối ưu" nghĩa là người này maximize còn đối phương cũng maximize của họ
+    // (tương đương minimize phần chênh của người này).
+    private int diff(int[] piles, int l, int r) {
+        if (l == r) {
+            // Đoạn một phần tử: người chơi lấy luôn viên duy nhất
+            return piles[l];
+        }
+        // Nước 1: lấy viên đầu trái, nhường lượt. Đối phương sẽ đạt độ chênh
+        // diff(l+1,r) CỦA HỌN trên đoạn còn lại, nên phần chênh của ta bị trừ đi.
+        int takeLeft = piles[l] - diff(piles, l + 1, r);
+        // Nước 2: lấy viên đầu phải — hoàn toàn đối xứng.
+        int takeRight = piles[r] - diff(piles, l, r - 1);
+        // Người hiện tại chọn nước nào maximize phần chênh của mình.
+        return Math.max(takeLeft, takeRight);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> piles = [5,3,4,5], n = 4 (viết f = f(l,r)):</p>
+  <ul>
+    <li>Biên: f(0,0)=5, f(1,1)=3, f(2,2)=4, f(3,3)=5.</li>
+    <li>f(2,3) = max(4 − f(3,3), 5 − f(2,2)) = max(4−5, 5−4) = max(−1, 1) = <strong>1</strong>.</li>
+    <li>f(1,2) = max(3 − f(2,2), 4 − f(1,1)) = max(3−4, 4−3) = max(−1, 1) = <strong>1</strong>.</li>
+    <li>f(1,3) = max(3 − f(2,3), 5 − f(1,2)) = max(3−1, 5−1) = max(2, 4) = <strong>4</strong>.</li>
+    <li>f(0,1) = max(5 − f(1,1), 3 − f(0,0)) = max(5−3, 3−5) = <strong>2</strong>.</li>
+    <li>f(0,2) = max(5 − f(1,2), 4 − f(0,1)) = max(5−1, 4−2) = max(4, 2) = <strong>4</strong>.</li>
+    <li>f(0,3) = max(5 − f(1,3), 5 − f(0,2)) = max(5−4, 5−4) = <strong>1</strong> &gt; 0 → <code>true</code> ✓ (Alice thắng với độ chênh đúng 9−8 = 1).</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(2^n) — mỗi nhánh rẽ hai, độ sâu n, và <em>không nhớ</em> kết quả nào. Với n = 500 là 2^500 ≈ 10^150 — không thể chạy. <strong>Space Complexity:</strong> O(n) cho stack đệ quy (độ sâu tối đa n).</p>
+  <p><strong>Ưu điểm:</strong> ngắn, trung thực với luật chơi, đúng với mọi biến thể "lấy từ hai đầu". <strong>Nhược điểm:</strong> exponential — cùng một đoạn [l..r] bị tính hàng chục lần; hoàn toàn không vượt qua constraints.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>1. Điểm nghẽn:</strong> không phải "lấy max hai nước" (đó là O(1) mỗi trạng thái), mà là <em>số trạng thái bị tính lại</em>. Cây đệ quy có ~2^n nhánh, nhưng mỗi nhánh chỉ được xác định bởi CẶP (l, r) — tức "đang xử lý đoạn nào". Với n = 500, chỉ có n(n+1)/2 = 125 250 cặp duy nhất. Thế mà đệ quy trên sinh ra hàng tỉ (và về mặt lý thuyết 2^500) lời gọi. Chênh lệch O(n²) vs O(2^n) chính là khoảng cách brute → optimized.</p>
+  <p><strong>2. Phép tính lặp lại:</strong> nhìn kỹ dry run ở trên: f(1,2) được dùng bởi cả f(0,2) và f(1,3); f(0,1) được dùng bởi f(0,2); nói chung, mỗi f(l,r) xuất hiện ở mọi nhánh "di chuyển biên về trong". Bài có <em>overlapping subproblems</em> kinh điển — đặc điểm nhận biết của DP.</p>
+  <p><strong>3. Cách lưu trung gian:</strong> ghi nhớ f(l,r) vào bảng <code>memo[l][r]</code> (memoization đệ quy) — mỗi cặp (l,r) chỉ tính một lần, mỗi lần O(1). Tổng: O(n²) trạng thái × O(1) = <strong>O(n²) time</strong>, O(n²) space. Từ n = 500: 125 250 phép tính — vài mili giây. Bài đã "sống được".</p>
+  <p><strong>4. Chuyển sang bottom-up (Interval DP):</strong> memoization vẫn còn đệ quy; duyệt tuần tự theo <strong>độ dài đoạn</strong> len = 1 → n: đoạn ngắn được điền trước, nên khi tính [l..r] với độ dài len thì [l+1..r] và [l..r-1] (đều ngắn hơn một đơn vị) đã có sẵn. Không cần stack, không sợ stack overflow, dễ chứng minh bằng invariant.</p>
+  <p><strong>5. Key observation — negamax (đây là "chốt" của bài):</strong> ta định nghĩa dp[l][r] = độ chênh <em>cho người đang được chơi</em> trên đoạn [l..r]. Khi mình lấy piles[l], mình +piles[l]; nhưng lượt chuyển sang đối phương, và họ sẽ đạt dp[l+1][r] <em>cho họ</em> — tức là cho ta <strong>−dp[l+1][r]</strong>. Vậy:</p>
+  <p style="text-align:center"><strong>dp[l][r] = max( piles[l] − dp[l+1][r],  piles[r] − dp[l][r−1] )</strong>, với dp[i][i] = piles[i].</p>
+  <p><strong>6. Invariant (bảo chứng cho cách duyệt):</strong> trước khi xử lý độ dài đoạn <code>len</code>, mọi dp[l][r] với (r − l + 1) &lt; len đã đúng theo công thức trên. Khởi tạo len = 1 (đoạn một phần tử) là đúng trực tiếp. Bảo toàn: khi tính [l..r] độ dài len, hai phụ thuộc đều độ dài &lt; len → đã đúng (invariant giữ). Kết luận khi len = n: dp[0][n−1] đúng → trả về dp[0][n−1] &gt; 0.</p>
+  <p><strong>Chuỗi suy luận tóm tắt (cấm nhảy cóc):</strong> mô phỏng minimax (O(2^n)) → nhận ra trạng thái = cặp (l,r) và bị lặp → memo O(n²) → đổi sang duyệt theo độ dài đoạn để có bảng bottom-up → phát hiện công thức "trừ điểm đối phương" (negamax) thay vì cộng ngây thơ → được Interval DP hoàn chỉnh, O(n²) time / O(n²) space, trả lời đúng cho n = 500.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Interval DP — bảng 2D <code>dp[l][r]</code> lưu <em>độ chênh điểm</em> (người đang chơi − đối phương) tối ưu trên đoạn piles[l..r], điền theo độ dài đoạn tăng dần.</p>
+  <p><strong>Key Observation:</strong> một nước đi chỉ co được một trong hai biên; sau khi mình lấy x, đối phương thành "người đang chơi" trên đoạn nhỏ hơn nên độ chênh của họ bị <strong>trừ</strong> khỏi của mình (negamax). Nhờ đó mọi trạng thái nằm trên cùng một thang đo — max thuần, không cần if-lượt-này-lượt-kia.</p>
+  <pre class="pseudo"><code>OPTIMIZED(piles):
+  n = piles.length
+  dp = bảng n×n
+  // Bước 1: đoạn 1 phần tử
+  for i = 0 .. n-1: dp[i][i] = piles[i]
+  // Bước 2: điền theo độ dài đoạn
+  for len = 2 .. n:
+    for l = 0 .. n-len:
+      r = l + len - 1
+      dp[l][r] = max(piles[l] - dp[l+1][r], piles[r] - dp[l][r-1])
+  // Bước 3: chênh &gt; 0 nghĩa là người đi trước (Alice) thắng
+  return dp[0][n-1] &gt; 0</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean stoneGame(int[] piles) {
+        int n = piles.length;
+        // dp[l][r] = độ chênh điểm (người đang được chơi - đối phương)
+        // tối ưu đạt được trên đoạn piles[l..r].
+        // Dấu trừ là cốt lõi: sau khi mình lấy, lượt sang đối phương nên
+        // phần chênh CỦA HỌN trên đoạn còn lại bị trừ khỏi của mình (negamax).
+        int[][] dp = new int[n][n];
+
+        // Đoạn một phần tử: người chơi lấy luôn viên duy nhất -> chênh = chính nó
+        for (int i = 0; i &lt; n; i++) {
+            dp[i][i] = piles[i];
+        }
+
+        // Điền theo ĐỘ DÀI đoạn tăng dần: khi tính dp[l][r] (độ dài len)
+        // thì dp[l+1][r] và dp[l][r-1] (độ dài len-1) đã được tính trước.
+        for (int len = 2; len &lt;= n; len++) {
+            for (int l = 0; l + len - 1 &lt; n; l++) {
+                int r = l + len - 1;
+                // Lấy đầu trái rồi nhường lượt, hoặc lấy đầu phải rồi nhường lượt.
+                // Người hiện tại maximize độ chênh của mình.
+                int takeLeft = piles[l] - dp[l + 1][r];
+                int takeRight = piles[r] - dp[l][r - 1];
+                dp[l][r] = Math.max(takeLeft, takeRight);
+            }
+        }
+
+        // Alice đi trước => dp[0][n-1] là độ chênh của ALICE so với Bob.
+        // &gt; 0: Alice nhiều hơn (thắng); == 0: hòa (không thắng); &lt; 0: Alice thua.
+        return dp[0][n - 1] &gt; 0;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> piles = [5,3,4,5] (bảng tam giác trên, dp[l][r]):</p>
+  <ul>
+    <li>len=1: dp[0][0]=5, dp[1][1]=3, dp[2][2]=4, dp[3][3]=5.</li>
+    <li>len=2: dp[0][1]=max(5−3, 3−5)=2; dp[1][2]=max(3−4, 4−3)=1; dp[2][3]=max(4−5, 5−4)=1.</li>
+    <li>len=3: dp[0][2]=max(5−dp[1][2], 4−dp[0][1])=max(4,2)=4; dp[1][3]=max(3−dp[2][3], 5−dp[1][2])=max(2,4)=4.</li>
+    <li>len=4: dp[0][3]=max(5−dp[1][3], 5−dp[0][2])=max(1,1)=1 &gt; 0 → <code>true</code> ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> piles = [3,7,2,3]: dp[0][1]=4, dp[1][2]=5, dp[2][3]=1, dp[0][2]=max(3−5, 2−4)=−2, dp[1][3]=max(7−1, 3−5)=6, dp[0][3]=max(3−6, 3−(−2))=5 &gt; 0 → <code>true</code> ✓ (đúng độ chênh 10−5 = 5).</p>
+  <p><strong>Edge cases:</strong> n = 2 → dp[0][1] = |piles[0] − piles[1]| &gt; 0 đúng khi hai viên khác nặng (vd [2,1] → true); [1,1] → 0 → false (hòa, không phải thắng). Toàn bộ viên bằng nhau → dp[0][n−1] = 0 (chia đều hai bên; lưu ý các ô chéo dp[i][i] vẫn bằng trọng lượng viên) → false. n = 500, piles[i] = 500 → bảng 500×500 = 250 000 ô int ≈ 1 MB — thoải mái; tổng chênh tối đa 250 000, không tràn int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p><strong>Hình 1 — Trạng thái ván = đoạn [l..r]:</strong> mỗi ô là một ván con; lấy đầu l hoặc đầu r làm ngắn đoạn đi một đơn vị. Hai ô xám bên dưới là hai trạng thái con mà ô cha phụ thuộc.</p>
+  <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ đoạn [l..r] co dần về hai đầu">
+    <rect x="0" y="0" width="640" height="260" fill="transparent"/>
+    <!-- mảng -->
+    <g font-family="monospace" font-size="16">
+      <rect x="40" y="30" width="60" height="44" fill="#2b6cb0" rx="6"/>
+      <text x="70" y="58" text-anchor="middle" fill="#fff">5</text>
+      <rect x="104" y="30" width="60" height="44" fill="#2b6cb0" rx="6"/>
+      <text x="134" y="58" text-anchor="middle" fill="#fff">3</text>
+      <rect x="168" y="30" width="60" height="44" fill="#2b6cb0" rx="6"/>
+      <text x="198" y="58" text-anchor="middle" fill="#fff">4</text>
+      <rect x="232" y="30" width="60" height="44" fill="#2b6cb0" rx="6"/>
+      <text x="262" y="58" text-anchor="middle" fill="#fff">5</text>
+      <!-- bracket đoạn hiện tại -->
+      <path d="M40 88 L40 100 L292 100 L292 88" fill="none" stroke="#e53e3e" stroke-width="2"/>
+      <text x="166" y="118" text-anchor="middle" fill="#e53e3e" font-size="14">đoạn [l=0 .. r=3] — dp[0][3]</text>
+      <!-- hai nhánh -->
+      <path d="M90 130 C90 150, 140 150, 170 165" fill="none" stroke="#38a169" stroke-width="2" marker-end="none"/>
+      <path d="M240 130 C240 150, 200 150, 175 165" fill="none" stroke="#d69e2e" stroke-width="2"/>
+      <text x="70" y="152" fill="#38a169" font-size="13">lấy 5 (trái)</text>
+      <text x="215" y="152" fill="#d69e2e" font-size="13">lấy 5 (phải)</text>
+      <!-- đoạn con -->
+      <rect x="104" y="175" width="188" height="40" fill="none" stroke="#38a169" stroke-width="2" rx="6"/>
+      <text x="198" y="200" text-anchor="middle" fill="#38a169" font-size="14">[1..3] → dp[1][3] = 4</text>
+      <rect x="40" y="175" width="188" height="40" fill="none" stroke="#d69e2e" stroke-width="2" rx="6" transform="translate(220,0)"/>
+      <text x="418" y="200" text-anchor="middle" fill="#d69e2e" font-size="14">[0..2] → dp[0][2] = 4</text>
+      <text x="320" y="245" text-anchor="middle" fill="inherit" font-size="13">dp[0][3] = max(5 − dp[1][3], 5 − dp[0][2]) = max(1, 1) = 1</text>
+    </g>
+  </svg>
+  <p><strong>Hình 2 — Bảng DP điền theo độ dài đoạn</strong> (piles = [5,3,4,5]); ô màu theo thứ tự len = 1 → 4, ô trắng = chưa tính (không dùng tới, tam giác dưới là đối xứng giả định):</p>
+  <table class="dryrun-table">
+    <tr><th>dp[l][r]</th><th>r=0</th><th>r=1</th><th>r=2</th><th>r=3</th></tr>
+    <tr><th>l=0</th><td style="background:#c6f6d5">5<br><small>len1</small></td><td style="background:#bee3f8">2<br><small>len2</small></td><td style="background:#feebc8">4<br><small>len3</small></td><td style="background:#fed7d7">1<br><small>len4</small></td></tr>
+    <tr><th>l=1</th><td>—</td><td style="background:#c6f6d5">3<br><small>len1</small></td><td style="background:#bee3f8">1<br><small>len2</small></td><td style="background:#feebc8">4<br><small>len3</small></td></tr>
+    <tr><th>l=2</th><td>—</td><td>—</td><td style="background:#c6f6d5">4<br><small>len1</small></td><td style="background:#bee3f8">1<br><small>len2</small></td></tr>
+    <tr><th>l=3</th><td>—</td><td>—</td><td>—</td><td style="background:#c6f6d5">5<br><small>len1</small></td></tr>
+  </table>
+  <p>Điều hướng bảng: ô len=2 dùng hai ô len=1 bên cạnh (đúng hướng "phụ thuộc ngắn hơn"); ô [0][3] dùng [1][3] và [0][2] — cả hai đều đã có khi len=4 chạy tới. Đúng thứ tự duyệt <code>for len = 2..n</code>.</p>
+  <div class="viz" data-viz="array" data-values="5,3,4,5" data-cursors="l:0;r:3" data-highlight="0,3" data-caption="Hai đầu l và r — mỗi nước đi co một đầu của đoạn"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n²). Hai vòng lặp lồng: len chạy 2..n (n−1 giá trị), l chạy khoảng n − len + 1 lần — tổng ~n²/2 = O(n²) ô, mỗi ô tính max của 2 phép tính O(1). Không có phép lặp ẩn nào khác. Với n = 500: ~125 000 phép tính — chạy trong vài mili giây.</li>
+    <li><strong>Space:</strong> O(n²) auxiliary cho bảng dp (n×n phần tử int). Không dùng cấu trúc dữ liệu phụ nào khác. (Không tính input/output.)</li>
+    <li><strong>Best / Average / Worst:</strong> đều O(n²) — bảng điền độc lập với dữ liệu giá trị, không có nhánh early-exit.</li>
+    <li><strong>Vì sao không thể O(n) hay O(2^n) "chấp nhận được":</strong> mỗi trong O(n²) cặp đoạn là một trạng thái ván khác nhau thật sự (khác nhau về giá trị viên đá đầu-cuối) — không có cách gộp bừa; còn O(2^n) thì n = 500 là vô vọng. Interval DP O(n²) là điểm cân bằng "đúng + chạy được".</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (minimax đệ quy)</th><th>Optimized (Interval DP negamax)</th></tr>
+    <tr><td>Time</td><td>O(2^n) — tính lại cùng đoạn rất nhiều lần</td><td>O(n²) — mỗi cặp (l,r) đúng 1 lần</td></tr>
+    <tr><td>Space</td><td>O(n) stack đệ quy</td><td>O(n²) bảng dp</td></tr>
+    <tr><td>Số trạng thái thật sự</td><td>2^n nhánh (không nhớ)</td><td>n(n+1)/2 = 125 250 (n=500)</td></tr>
+    <tr><td>Với n = 500</td><td>2^500 ≈ 10^150 lời gọi → bất khả thi</td><td>~1,25×10^5 phép tính → vài ms</td></tr>
+    <tr><td>Thứ tự duyệt</td><td>Đệ quy tự nhiên (DFS)</td><td>Bottom-up theo độ dài đoạn (không sợ stack)</td></tr>
+    <tr><td>Khả năng chứng minh</td><td>Đúng theo mô phỏng trực tiếp</td><td>Đúng theo loop invariant trên len (xem mục I)</td></tr>
+  </table>
+  <p>Điểm mấu chốt của sự cải tiến <strong>không phải đổi công thức toán</strong> (công thức max/piles−… vẫn vậy) mà là <strong>loại bỏ việc tính lại</strong>: cùng một biểu thức f(l,r) trước đây có thể xuất hiện hàng tỉ nhánh, nay được tính đúng một lần và dùng lại. Đây là cốt lõi của mọi bài DP — và là kỹ năng transfer được sang Knapsack, Edit Distance, game DP khác.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp:</strong> <em>Optimal substructure</em> (cấu trúc con tối ưu) + <em>Loop Invariant</em> theo độ dài đoạn. Hai phương pháp này hợp vì (a) lời giải optimal con thực sự tồn tại (nước đi đầu co một đầu, phần còn lại vẫn là "cùng luật chơi trên đoạn ngắn hơn"), và (b) thuật toán là vòng lặp có thứ tự duyệt — phải chứng minh thứ tự đó an toàn.</p>
+  <p><strong>Định nghĩa:</strong> G(l,r) = độ chênh điểm tối ưu (người đang chơi − đối phương) trong ván trên đoạn piles[l..r] với cả hai bên chơi tối ưu, theo đúng luật chơi (mỗi lượt lấy 1 viên ở hai đầu).</p>
+  <p><strong>Lemma (optimal substructure):</strong> G(l,r) = max( piles[l] − G(l+1,r), piles[r] − G(l,r−1) ), với G(i,i) = piles[i].</p>
+  <ul>
+    <li><em>Chứng minh:</em> Người chơi tại [l..r] chỉ có đúng 2 nước hợp lệ — lấy piles[l] hoặc piles[r] (giới hạn của luật chơi). Xét nước lấy piles[l]: điểm của người này nhận piles[l], sau đó đối phương trở thành "người đang chơi" trên [l+1..r] và đạt G(l+1,r) cho <em>phần chênh của họ</em>; vì tổng hai bên là hằng số, phần chênh của người đầu tiên sau phản ứng tối ưu đó = piles[l] − G(l+1,r). Tương tự nước phải. Người hiện tại chọn nước lớn hơn — đúng công thức. Khi l = r chỉ có một nước, lấy luôn piles[l]. □</li>
+  </ul>
+  <p><strong>Loop Invariant (cho vòng lặp theo len):</strong> trước mỗi lần xử lý độ dài đoạn <code>len</code>, bảng dp chứa đúng G(l,r) cho MỌI đoạn có độ dài &lt; len.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> len = 2 bắt đầu với dp[i][i] = piles[i] = G(i,i) (đoạn độ dài 1) — đúng theo Lemma. Invariant đúng cho tập đoạn độ dài &lt; 2 (chỉ có độ dài 1).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng trước khi xử lý len. Khi tính dp[l][r] với r − l + 1 = len, hai phụ thuộc dp[l+1][r] và dp[l][r−1] đều có độ dài len − 1 &lt; len → theo invariant chúng bằng G(l+1,r) và G(l,r−1). By Lemma, gán max(piles[l]−…, piles[r]−…) chính là G(l,r). Mọi ô độ dài &lt; len không bị sửa → invariant giữ cho len+1.</li>
+    <li><strong>Kết luận:</strong> sau vòng lặp (len chạy hết tới n), mọi đoạn — kể cả [0..n−1] — thỏa dp = G. Alice đi trước nên dp[0][n−1] = G(0,n−1) = chênh của Alice; thuật toán trả <code>true</code> đúng khi Alice nhiều hơn. □</li>
+  </ul>
+  <p><strong>Ghi chú về "Alice luôn thắng?":</strong> có một chiến lược parity đẹp — Alice có thể cam kết lấy hết viên ở vị trí chẵn (hoặc lẻ), nên luôn đảm bảo được <em>ít nhất một nửa</em> tổng trọng lượng. Nhưng "ít nhất một nửa" ≠ "nhiều hơn": nếu tổng hai phía bằng nhau (vd [1,1,1,1]), ván hòa và Alice <em>không</em> thắng — đúng như dp[0][3] = 0 cho kết quả <code>false</code>. Bảng DP trả lời chính xác cả ba trường hợp (&gt;, =, &lt;), trong khi chiến lược parity chỉ trả lời được "không thua".</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Cộng thay vì trừ (lỗi negamax):</strong> viết <code>piles[l] + dp[l+1][r]</code>. Tại sao sai: sau khi mình lấy, lượt sang đối phương — họ tối đa hóa <em>của họ</em>, tức họ tối thiểu hóa chênh của mình. Cộng ngầm giả định đối phương "giúp mình cộng điểm", khiến kết quả luôn dương và sai với input mà Alice thật sự thua. Dấu trừ chính là sự lật thang đo khi đổi lượt.</li>
+    <li><strong>Duyệt l, r tăng dần tự do (sai thứ tự):</strong> <code>for l... for r &gt; l...</code> với r tăng dần sẽ gặp lúc dp[l+1][r] (cùng r, l lớn hơn) chưa được tính → giá trị 0 rỗng, âm thầm sai. Tại sao: hai phụ thuộc có độ dài len−1 — thứ tự đúng duy nhất an toàn là theo <code>len</code> tăng dần (hoặc memoization đệ quy).</li>
+    <li><strong>Off-by-one ở vòng len / điều kiện r:</strong> viết <code>for (len = 1; len &lt; n; len++)</code> (thiếu len = n → không bao giờ tính dp[0][n−1]) hoặc <code>r = l + len</code> (trượt một vị trí → ArrayIndexOutOfBounds). Cách an toàn: <code>for (int l = 0; l + len - 1 &lt; n; l++)</code> với r gán rõ ràng.</li>
+    <li><strong>Trả <code>dp[0][n-1] &gt;= 0</code> (coi hòa là thắng):</strong> đề yêu cầu Alice <em>nhiều hơn</em> Bob. Với [7,7,7,7] hoặc [1,1], dp[0][n−1] = 0 — dùng &gt;= sẽ báo true sai. So sánh nghiêm ngặt &gt; 0 mới đúng.</li>
+    <li><strong>Liệt kê nhánh mà không memo (TLE):</strong> chấp nhận đệ quy đúng như brute rồi "hy vọng test nhỏ" — n = 500 chắc chắn TLE. Bài yêu cầu O(n²); không có shortcut "đúng mà chậm" nào qua được judge.</li>
+    <li><strong>Nộp <code>return true</code> vì "đọc đâu đó Alice luôn thắng":</strong> chiến lược parity chỉ cam kết Alice không bao giờ thua (≥ một nửa), không cam kết thắng nghiêm ngặt — [1,1,1,1] là phản mẫu (hòa → false). Kể cả nếu hack qua được một số test, nó không phải lời giải của bài "hai người đều chơi tối ưu". Phải trả lời theo giá trị ván thật.</li>
+    <li><strong>Nhầm bài với Stone Game II (LC 1140):</strong> ở đó mỗi lượt được lấy 1..m viên và biến thể m theo lượt; signature và state khác hẳn (phụ thuộc cả m). State "đoạn [l..r]" không đủ cho biến thể đó — đừng copy dọc công thức.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input piles</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[5,3,4,5]</td><td>true</td><td>độ chênh 9−8 = 1</td></tr>
+    <tr><td>Normal (đề bài)</td><td>[3,7,2,3]</td><td>true</td><td>độ chênh 10−5 = 5</td></tr>
+    <tr><td>Single pair (n=2 min)</td><td>[2,1]</td><td>true</td><td>Alice lấy 2, Bob lấy 1</td></tr>
+    <tr><td>Edge: hòa n=2</td><td>[1,1]</td><td>false</td><td>1 vs 1 — hòa không phải thắng</td></tr>
+    <tr><td>Duplicates toàn bộ</td><td>[7,7,7,7]</td><td>false</td><td>dp[0][3] = 0 (chia đều 7–7)</td></tr>
+    <tr><td>Boundary giá trị</td><td>[500,1,500,1]</td><td>true</td><td>giá trị min/max theo constraints</td></tr>
+    <tr><td>Large input thắng</td><td>500 phần tử xen kẽ 500/1</td><td>true</td><td>kiểm tra không TLE, không MLE</td></tr>
+    <tr><td>Large input hòa</td><td>500 phần tử đều bằng 500</td><td>false</td><td>hòa ở kích thước lớn nhất</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — hai ví dụ chính thức của đề
+        check(s.stoneGame(new int[]{5, 3, 4, 5}), true, "example1");
+        check(s.stoneGame(new int[]{3, 7, 2, 3}), true, "example2");
+
+        // Edge: n = 2 nhỏ nhất theo constraints
+        check(s.stoneGame(new int[]{2, 1}), true, "min-n-win");
+        check(s.stoneGame(new int[]{1, 1}), false, "min-n-tie");
+
+        // Duplicates: toàn bộ bằng nhau -> hòa -> false
+        check(s.stoneGame(new int[]{7, 7, 7, 7}), false, "all-equal");
+
+        // Boundary giá trị theo constraints (1 và 500)
+        check(s.stoneGame(new int[]{500, 1, 500, 1}), true, "min-max-values");
+
+        // Large input thắng: xen kẽ giá trị lớn ở chẵn, nhỏ ở lẻ
+        int[] bigWin = new int[500];
+        for (int i = 0; i &lt; 500; i++) {
+            bigWin[i] = (i % 2 == 0) ? 500 : 1;
+        }
+        check(s.stoneGame(bigWin), true, "large-win");
+
+        // Large input hòa: mọi viên bằng nhau
+        int[] bigTie = new int[500];
+        java.util.Arrays.fill(bigTie, 500);
+        check(s.stoneGame(bigTie), false, "large-tie");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Cách chạy:</strong> <code>python3 tools/extract_java.py --only 200</code> sẽ ghép block <code>class Solution</code> optimized cuối cùng với Harness, biên dịch <code>javac --release 17</code> và chạy <code>main</code> — in <code>ALL TESTS PASSED</code> nếu mọi assert đúng. (Lưu ý: brute force O(2^n) KHÔNG nằm trong harness — với n=500 nó không bao giờ chạy kịp; harness chỉ kiểm lời giải optimized.)</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>"Alice có chiến lược đơn giản nào không cần bảng DP?"</strong> — Hướng suy nghĩ: viên ở vị trí chẵn và vị trí lẻ tạo thành hai nhóm không xen kẽ; lấy từ hai đầu luôn đưa tới một "nhóm" nào đó. Từ đó suy ra Alice cam kết được ≥ một nửa tổng. Bảng DP cho điều gì mà chiến lược này <em>không</em> cho được? (Gợi ý: so sánh nghiêm ngặt với giá trị ván khi tổng hai nhóm bằng nhau.)</li>
+    <li><strong>"Không gian O(n) có được không?"</strong> — Hướng: dp[l][r] phụ thuộc dp[l+1][r] và dp[l][r−1]. Nếu duyệt len tăng dần, cả hai phụ thuộc nằm ở "vòng ngoài" của bảng cũ — thử xét lại hướng điền (theo chéo? theo l giảm dần?) xem có cuộn được mảng không. Nếu không được trọn vẹn, giải thích TẠI SAO cấu trúc phụ thuộc của interval DP khó cuộn hơn grid DP (LC 62).</li>
+    <li><strong>"Nếu mỗi lượt được lấy 1..m viên (Stone Game II), state cần thêm gì?"</strong> — Hướng: "đoạn [l..r]" vẫn cần, nhưng lựa chọn không còn là 2 mà là m, và m của Bob có thể khác Alice — suy nghĩ xem biến nào phải đưa vào state.</li>
+    <li><strong>"Trả lời chính xác cả khi Alice THUA (ví dụ biến thể đổi lượt Alice/Bob) thì hàm trả về gì?"</strong> — Hướng: độ chênh đã mang dấu; đổi so sánh hoặc đổi "ai đi trước" trong state — phần mô hình negamax có tái sử dụng được không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong game two-player lấy từ hai đầu, vì sao công thức là <code>piles[l] − dp[l+1][r]</code> chứ không phải cộng?</div>
+    <div class="fc-back">Vì sau khi mình lấy, lượt sang đối phương — họ tối ưu hóa phần chênh CỦA HỌN, tức minimize phần chênh của mình. Trừ = lật dấu thang đo khi đổi lượt (negamax).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">dp[l][r] trong Stone Game lưu cái gì, và Alice thắng khi nào?</div>
+    <div class="fc-back">Lưu độ chênh điểm (người đang chơi − đối phương) tối ưu trên đoạn piles[l..r]. Alice đi trước nên thắng khi dp[0][n−1] &gt; 0 (hòa = 0 → false).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao interval DP phải duyệt theo <code>len</code> tăng dần thay vì l, r tuần tự?</div>
+    <div class="fc-back">dp[l][r] phụ thuộc dp[l+1][r] và dp[l][r−1] — cả hai đều độ dài ngắn hơn 1. Duyệt theo len đảm bảo mọi phụ thuộc đã điền trước khi dùng (loop invariant).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Interval DP Stone Game, và vì sao brute O(2^n) khác biệt về đẳng cấp?</div>
+    <div class="fc-back">Time O(n²) (n(n+1)/2 ô × O(1)), space O(n²). Brute tính lại cùng (l,r) hàng tỉ lần — số trạng thái THẬT chỉ O(n²), DP khai thác đúng điều đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Chiến lược parity ("Alice luôn lấy vị trí chẵn") hứa hẹn điều gì, và không hứa hẹn điều gì?</div>
+    <div class="fc-back">Hứa: Alice luôn có ≥ một nửa tổng (không bao giờ thua). Không hứa: thắng nghiêm ngặt — khi tổng chẵn = lẻ (vd [1,1,1,1]) ván hòa → false. Bảng DP trả lời đủ cả 3 trường hợp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. dp[l][r] trong lời giải optimized biểu diễn gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tổng trọng lượng viên đá từ l đến r</button>
+    <button type="button" class="quiz-option" data-opt="B">Độ chênh điểm tối ưu (người đang chơi − đối phương) trên đoạn [l..r]</button>
+    <button type="button" class="quiz-option" data-opt="C">Số viên Alice lấy được trên đoạn [l..r]</button>
+    <button type="button" class="quiz-option" data-opt="D">Kết quả true/false của ván trên [l..r]</button>
+    <div class="quiz-explain">Đúng B: lưu độ chênh mang dấu cho NGƯỜI ĐANG CHƠI — nhờ đó một công thức max duy nhất dùng cho cả lượt Alice lẫn lượt Bob. A là thông tin thừa; C chỉ đúng khi gộp cả lượt của Bob; D mất thông tin (không biết chênh bao nhiêu).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Công thức chuyển trạng thái chính xác là?</p>
+    <button type="button" class="quiz-option" data-opt="A">dp[l][r] = max(piles[l] + dp[l+1][r], piles[r] + dp[l][r−1])</button>
+    <button type="button" class="quiz-option" data-opt="B">dp[l][r] = max(dp[l+1][r], dp[l][r−1]) + min(piles[l], piles[r])</button>
+    <button type="button" class="quiz-option" data-opt="C">dp[l][r] = max(piles[l] − dp[l+1][r], piles[r] − dp[l][r−1])</button>
+    <button type="button" class="quiz-option" data-opt="D">dp[l][r] = piles[l] + piles[r] − dp[l+1][r−1]</button>
+    <div class="quiz-explain">Đúng C (negamax): mình lấy piles[l], sau đó đối phương tối ưu hóa đoạn còn lại nên phần chênh của họ bị trừ đi. A (cộng) giả định đối phương giúp mình — sai. B và D không phản ánh luật "lấy 1 viên rồi nhường lượt".</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao vòng lặp thứ hai phải <code>for (int len = 2; len &lt;= n; len++)</code> thay vì duyệt l, r tăng dần thông thường?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì dp[l][r] phụ thuộc các đoạn ngắn hơn — duyệt theo len đảm bảo phụ thuộc đã tính xong</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì duyệt theo len cho time complexity O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì bảng dp bắt buộc phải điền từ góc dưới bên phải lên</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu thứ tự in bảng theo độ dài đoạn</button>
+    <div class="quiz-explain">Đúng A: đây là loop invariant của interval DP. B sai (vẫn O(n²)); C sai (điền tam giác trên theo len, không phải góc dưới phải); D bịa ra yêu cầu không tồn tại.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với piles = [1,1,1,1], kết quả của lời giải optimized là gì, tại sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — Alice đi trước nên luôn thắng</button>
+    <button type="button" class="quiz-option" data-opt="B">true — Alice chọn được nhóm chẵn nặng hơn</button>
+    <button type="button" class="quiz-option" data-opt="C">false — vì Alice bắt buộc thua khi toàn bộ viên bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="D">false — vì dp[0][3] = 0, ván hòa mà hòa không phải thắng</button>
+    <div class="quiz-explain">Đúng D: dp[0][3] = max(1 − dp[1][3], 1 − dp[0][2]) = max(1−1, 1−1) = 0 — Alice được 2, Bob được 2 → chênh 0 → false (các ô chéo dp[i][i] = 1, nhưng chỉ chênh tổng mới quyết định). A và B nhầm "đi trước = thắng"; C sai vì Alice không thua — cô ấy hòa (thua ≠ hòa).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

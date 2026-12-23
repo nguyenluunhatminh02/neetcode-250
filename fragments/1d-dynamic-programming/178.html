@@ -1,0 +1,448 @@
+<article class="lesson" id="lesson-178"
+  data-global-index="178"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="5"
+  data-difficulty="Medium"
+  data-leetcode="213"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Loop; Recursion; Dynamic Programming 1 chiều (bài 177 House Robber)"
+  data-skills="Case splitting; Circular constraint; Rolling variables; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/house-robber-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">178. House Robber II</h2>
+  <p class="lesson-summary">Cướp tiền trên dãy nhà xếp thành vòng tròn — không được cướp hai nhà kề nhau, trong đó nhà đầu và nhà cuối cũng kề nhau. Chìa khóa: tách bài vòng tròn thành hai bài House Robber tuyến tính.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>House Robber II</td></tr>
+    <tr><td>LeetCode</td><td>#213</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (recurrence + case splitting)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/house-robber-ii/">leetcode.com/problems/house-robber-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Loop; Recursion; DP 1 chiều (bài 177 House Robber)</td></tr>
+    <tr><td>Skills learned</td><td>Case splitting; Circular constraint; Rolling variables; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums — số tiền trong từng nhà, 1 ≤ nums.length ≤ 100, 0 ≤ nums[i] ≤ 400. <strong>Output:</strong> int — số tiền tối đa cướp được mà không đánh động cảnh báo (không cướp hai nhà kề nhau; nhà 0 và nhà n−1 cũng kề nhau vì xếp vòng tròn). <strong>Constraints:</strong> n ≤ 100 nên lời giải O(n) hoặc O(n²) đều qua judge; O(2ⁿ) thì không.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int rob(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[2,3,2]</td><td>3</td></tr>
+      <tr><td>normal</td><td>[1,2,3,1]</td><td>4</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>two houses</td><td>[1,2]</td><td>2</td></tr>
+      <tr><td>boundary</td><td>100 nhà, mỗi nhà 400</td><td>20000</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn là một tên cướp, dãy nhà <code>nums</code> xếp thành <strong>một vòng tròn</strong> — tức nhà số 0 và nhà số n−1 là hai nhà <em>kề nhau</em> (khác bài House Robber #198 xếp thành đường thẳng). Mỗi nhà chứa một khoản tiền. Cảnh báo gắn với <strong>mọi cặp nhà kề nhau</strong>: nếu bạn cướp hai nhà kề nhau trong cùng đêm thì bị bắt. Hãy chọn tập nhà để cướp sao cho tổng tiền <strong>tối đa</strong>.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums, 1 ≤ n ≤ 100, mỗi phần tử 0 ≤ nums[i] ≤ 400.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng tiền lớn nhất; không cần liệt kê các nhà đã cướp.</li>
+    <li><strong>Constraints:</strong> n ≤ 100, tiền mỗi nhà ≤ 400 → tổng tối đa ≤ 100 × 400 = 40 000, thoải mái trong <code>int</code> (không lo overflow).</li>
+    <li><strong>Edge cases:</strong> n = 1 (nhà duy nhất — “kề nhau” với chính nó theo nghĩa vòng tròn, nhưng thực tế chỉ có 1 nhà nên cướp được); n = 2 (hai nhà kề nhau cả hai chiều → chỉ cướp được một trong hai); toàn bộ nums[i] = 0 (đáp án 0); nhiều nhà bằng nhau (chọn vị trí chứ không chọn giá trị).</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn đã biết lời giải House Robber cho dãy thẳng (recurrence dp[i] = max(dp[i−1], dp[i−2] + nums[i])). Cái mới ở đây là <strong>ràng buộc vòng tròn</strong> nối nhà 0 với nhà n−1 — nó phá vỡ giả định “đầu và cuối độc lập” của lời giải tuyến tính. Làm thế nào để vừa giữ được bài toán đã biết, vừa xử lý được mắt xích thêm này?</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [2,3,2] → đáp án <strong>3</strong>. Cướp nhà 0 và nhà 2 được tổng 4, nhưng chúng kề nhau qua đường vòng tròn (0 ↔ 2 là hai đầu của vòng 3 nhà) nên <em>không hợp lệ</em>; cách tốt nhất là chỉ cướp nhà 1 (3). nums = [1,2,3,1] → đáp án <strong>4</strong> bằng cách cướp nhà 0 và nhà 2 (1 + 3), vì 0 và 2 không kề nhau và cũng không đụng nhà cuối.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Ràng buộc “nhà 0 kề nhà n−1” thật ra đang <strong>cấm</strong> điều gì? Nếu tập nhà bạn chọn <em>không hề cướp nhà 0</em> thì ràng buộc đó còn ảnh hưởng gì không?</li>
+    <li>Ngược lại: nếu bạn <em>có</em> cướp nhà 0, thì nhà nào bị “cấm” kèm theo, và bài toán còn lại trên đoạn nhà nào?</li>
+    <li>Mọi tập nhà hợp lệ đều rơi vào đúng một trong hai trường hợp trên — bạn có thể phân loại <em>không sót, không trùng</em> dựa trên biến nào không?</li>
+    <li>Sau khi tách được hai bài dãy thẳng, bạn đã có recurrence nào từ bài 177? Bạn cần giữ bao nhiêu giá trị của dãy dp để tính tiếp?</li>
+    <li>Với n = 1, hai “đoạn” bạn định xử lý sẽ có phạm vi thế nào — có gì cần special-case không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là “tối đa hóa tổng với ràng buộc không chọn hai phần tử kề nhau” (maximum-weight independent set trên path/cycle) + “mảng, bài con phụ thuộc quanh vị trí hiện tại” → <strong>Dynamic Programming 1 chiều</strong>. Dấu hiệu cho bước tiếp theo: khi ràng buộc chỉ thêm <em>một mắt xích</em> giữa hai đầu của mảng (0 ↔ n−1), chiến thuật thường gặp là <strong>case splitting</strong> — loại bỏ mắt xích bằng cách “cắt” một trong hai đầu, rồi chạy lời giải đã biết.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tự hỏi: tập nhà cướp tối ưu <em>có cướp nhà 0 hay không?</em> Chỉ hai khả năng này, và chúng bao phủ mọi lời giải hợp lệ.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu KHÔNG cướp nhà 0: mắt xích vòng tròn không bao giờ bị vi phạm, bạn tự do cướp trên đoạn nhà 1..n−1 — đây đúng là House Robber tuyến tính. Nếu CÓ cướp nhà 0: bạn bắt buộc không được cướp nhà 1 và nhà n−1, nên chỉ còn đoạn nhà 0..n−2 để tối ưu (và nhà 0 đã nằm trong đoạn đó). Đáp án cuối cùng lấy gì từ hai kết quả — max hay sum, và tại sao?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi bài con giờ là House Robber #198 trên đoạn [lo..hi]: dp[i] = max(dp[i−1], dp[i−2] + nums[i]). Vì dp[i] chỉ cần dp[i−1] và dp[i−2], hãy thay mảng dp bằng hai biến quay (prev2, prev1) để xuống O(1) extra space. Chú ý phạm vi: khi n = 1 thì đoạn [0, n−2] = [0, −1] rỗng — cần nhánh riêng trả nums[0].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát thẳng từ định nghĩa — tại <em>mỗi</em> nhà, bạn có hai lựa chọn là cướp hoặc bỏ qua, miễn là không vi phạm (nhà kề trước đã bị cướp, và nếu là nhà cuối thì nhà 0 cũng chưa bị cướp). Đi đệ quy qua toàn bộ các lựa chọn, ghi lại tổng lớn nhất. Đây là lời giải đúng nhưng sinh ra cây quyết định có nhánh gấp đôi mỗi bước — O(2ⁿ).</p>
+  <p><strong>Các bước:</strong> (1) quét nhà idx từ 0 đến n−1; (2) nhánh “bỏ nhà idx” — đệ quy sang idx+1 với cờ prevTaken = false; (3) nhánh “cướp nhà idx” — chỉ hợp lệ khi prevTaken = false <em>và</em> không phải (idx là nhà cuối mà đã cướp nhà 0); (4) trả max của hai nhánh; (5) khi idx = n thì hết nhà, trả 0.</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = len(nums)
+  return DFS(0, prevTaken=false, firstTaken=false)
+
+DFS(idx, prevTaken, firstTaken):
+  if idx == n: return 0
+  skip = DFS(idx+1, prevTaken=false, firstTaken)
+  canTake = (not prevTaken) and not (idx == n-1 and firstTaken)
+  take = canTake ? nums[idx] + DFS(idx+1, prevTaken=true,
+                                  firstTaken or idx==0) : 0
+  return max(skip, take)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int rob(int[] nums) {
+        // Brute force: đệ quy mọi lựa chọn cướp/bỏ, giữ cờ
+        // prevTaken (nhà trước có bị cướp không) và firstTaken (đã cướp nhà 0?).
+        return dfs(nums, 0, false, false);
+    }
+
+    private int dfs(int[] nums, int idx, boolean prevTaken, boolean firstTaken) {
+        int n = nums.length;
+        if (idx == n) {
+            return 0; // hết nhà — không cộng thêm gì
+        }
+        // Nhánh 1: bỏ nhà idx → tự do cân nhắc nhà tiếp theo
+        int skip = dfs(nums, idx + 1, false, firstTaken);
+
+        // Nhánh 2: cướp nhà idx — chỉ hợp lệ khi nhà kề trước trống,
+        // và nếu idx là nhà cuối thì nhà 0 cũng phải trống (vòng tròn)
+        boolean canTake = !prevTaken && !(idx == n - 1 && firstTaken);
+        int take = 0;
+        if (canTake) {
+            take = nums[idx] + dfs(nums, idx + 1, true, firstTaken || idx == 0);
+        }
+        return Math.max(skip, take);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [2,3,2], n = 3:</p>
+  <ul>
+    <li>DFS(0, F, F): bỏ 0 → DFS(1,F,F): bỏ 1 → DFS(2,F,F) cướp được 2 → 2; cướp 1 (3) → DFS(2,T,F) — prevTaken = true nên nhà 2 bị cấm vì kề nhà 1 (không phải kề vòng) → 0, tổng 3 ⇒ nhánh này = 3. Cướp 0 (2) → DFS(1,T,T): nhà 1 bị kề trước, bỏ → DFS(2,F,T): firstTaken = true nên nhà 0 đã cướp làm nhà 2 bị cấm (kề vòng) → 0 ⇒ tổng 2.</li>
+    <li>max(3, 2) = <strong>3</strong> ✓ (chỉ cướp nhà 1).</li>
+  </ul>
+  <p><strong>Dry run</strong> nums = [1], n = 1: DFS(0,F,F): skip → DFS(1)=0; canTake = !F && !(0==0 && F) = true → take = 1 + 0 = 1 ⇒ <strong>1</strong> ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2ⁿ) — mỗi nhà có 2 nhánh và có nhiều trạng thái trùng lặp được tính lại (ví dụ DFS(idx, F, F) xuất hiện ở nhiều nhánh tổ hợp khác nhau). <strong>Space:</strong> O(n) cho chiều sâu stack đệ quy (không tính tham số đầu vào).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, dễ kiểm chứng với n nhỏ, không cần phát minh gì. <strong>Nhược điểm:</strong> n = 100 theo constraints sẽ không bao giờ chạy xong — chứng minh cần phải tối ưu; đồng thời cờ firstTaken/prevTaken chính là “dấu vết” của việc bạn chưa tìm được cấu trúc toán học gọn hơn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng đệ quy sinh ra ~2ⁿ đường đi, nhưng tại mỗi idx chỉ có 4 kết hợp trạng thái (prevTaken × firstTaken) có thể xảy ra — cùng một trạng thái (idx, prevTaken, firstTaken) được tính lại hàng chục lần ở các nhánh khác nhau. Đây chính là <em>overlapping subproblems</em>: lời giải đúng nhưng quên “đóng băng” kết quả.</p>
+  <p><strong>Phép tính lặp lại → lưu trung gian:</strong> thêm memo[idx][prevTaken][firstTaken] → mỗi trạng thái tính đúng 1 lần, mỗi lần O(1) ⇒ O(n) trạng thái × 4 = O(n) thời gian. Bài đã xong về mặt asymptotics… nhưng ta còn câu hỏi <em>tại sao</em> lại cần đến 2 cờ, và có thể bỏ bớt chúng không.</p>
+  <p><strong>Phân tích vai trò từng cờ (chuỗi suy luận liên tục):</strong></p>
+  <ol>
+    <li><strong>Cờ prevTaken</strong> chỉ phục vụ ràng buộc “không hai nhà kề” — đây chính là dữ liệu mà recurrence của House Robber #198 đã nén lại thành dp[i−1], dp[i−2]. Với cấu trúc tuyến tính, cờ này biến mất khi ta chuyển sang DP.</li>
+    <li><strong>Cờ firstTaken</strong> chỉ được dùng ở đúng MỘT nơi: chặn nhà n−1 khi nhà 0 đã bị cướp. Nói cách khác, toàn bộ “tính chất vòng tròn” của bài được gói trong <em>một mắt xích duy nhất</em> nối 0 và n−1. Không có mắt xích này, bài chính là House Robber thường.</li>
+    <li><strong>Loại bỏ mắt xích bằng cách cắt đầu:</strong> phân loại mọi lời giải hợp lệ theo “có cướp nhà 0 không”:
+      <ul>
+        <li><em>Có cướp nhà 0</em> → cấm luôn nhà 1 và nhà n−1 → chỉ còn đoạn <strong>[0 .. n−2]</strong> (trong đó nhà 0 đã nằm sẵn, recurrence tự lo việc chọn nó) → DP tuyến tính trên đoạn này.</li>
+        <li><em>Không cướp nhà 0</em> → nhà 0 trống, nhà n−1 có thể tự do được chọn — mắt xích 0↔n−1 không bao giờ vi phạm → tối ưu trên đoạn <strong>[1 .. n−1]</strong> với DP tuyến tính.</li>
+      </ul>
+      Hai nhánh bao phủ mọi lời giải (mọi tập hợp lệ hoặc chứa 0, hoặc không), và lời giải của mỗi nhánh đều là lời giải vòng tròn hợp lệ (nhánh 1 không đụng n−1, nhánh 2 không đụng 0) ⇒ đáp án = <strong>max</strong> của hai kết quả — không cộng, vì mỗi lời giải chỉ “thuộc” một nhánh.</li>
+    <li><strong>Tối ưu không gian cho từng nhánh:</strong> House Robber tuyến tính trên [lo..hi] có recurrence dp[i] = max(dp[i−1], dp[i−2] + nums[i]) — chỉ cần 2 biến quay (prev2 ↔ dp[i−2], prev1 ↔ dp[i−1]). Invariant: sau khi xử lý đến i, prev1 = optimal(prefix lo..i), prev2 = optimal(prefix lo..i−1).</li>
+  </ol>
+  <p><strong>Kết quả chuỗi suy luận:</strong> 2ⁿ (đệ quy) → O(n) (memo, giữ cờ) → O(n) time + O(1) space (tách vòng thành 2 đoạn tuyến tính + rolling variables). Mỗi bước đều xuất phát từ chỗ nghẽn của bước trước — không nhảy cóc.</p>
+  <p><strong>Invariant tổng:</strong> với mọi lời giải hợp lệ L của bài vòng tròn: L không cướp 0 ⇒ L hợp lệ trên [1..n−1]; L cướp 0 ⇒ L\{0} hợp lệ trên [0..n−2] và tổng(L) = nums[0] + tổng(L\{0}) được recurrence tuyến tính tính đúng. Ngược lại, mọi lời giải của một trong hai đoạn đều là lời giải vòng tròn hợp lệ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> bài vòng tròn = max của hai bài House Robber tuyến tính: một bài “bỏ nhà cuối” (đoạn 0..n−2), một bài “bỏ nhà đầu” (đoạn 1..n−1). Mỗi bài chạy bằng DP rolling 2 biến.</p>
+  <p><strong>Key Observation:</strong> ràng buộc vòng tròn chỉ cấm <em>cùng lúc</em> chọn nhà 0 và nhà n−1. Vậy nên phân loại mọi lời giải theo việc <em>có chọn nhà 0 hay không</em>: chọn 0 → phải bỏ nhà 1 và nhà n−1, chỉ còn đoạn [0..n−2]; không chọn 0 → tự do trên đoạn [1..n−1]. Hai trường hợp loại trừ nhau, phủ kín lời giải tối ưu; mỗi nhánh sinh lời giải vòng tròn hợp lệ nên lấy max là đủ.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  n = len(nums)
+  if n == 1: return nums[0]
+  return max(ROB_LINEAR(0, n-2), ROB_LINEAR(1, n-1))
+
+ROB_LINEAR(lo, hi):            # House Robber trên đoạn [lo..hi]
+  prev2 = 0; prev1 = 0         # dp[i-2], dp[i-1]
+  for i = lo .. hi:
+    cur = max(prev1, prev2 + nums[i])
+    prev2 = prev1; prev1 = cur
+  return prev1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        // n = 1: hai đoạn sẽ rỗng nếu không special-case — cướp luôn nhà duy nhất
+        if (n == 1) {
+            return nums[0];
+        }
+        // Nhịp vòng tròn: hoặc bỏ nhà cuối (đoạn 0..n-2), hoặc bỏ nhà đầu (đoạn 1..n-1).
+        // Lấy max vì mỗi lời giải tối ưu phải rơi vào đúng một trong hai nhánh.
+        return Math.max(robLinear(nums, 0, n - 2), robLinear(nums, 1, n - 1));
+    }
+
+    // House Robber tuyến tính trên đoạn [lo..hi] — recurrence
+    // dp[i] = max(dp[i-1], dp[i-2] + nums[i]) với hai biến quay O(1) space.
+    private int robLinear(int[] nums, int lo, int hi) {
+        int prev2 = 0; // dp[i-2] — tổng tối ưu trước nhà hiện tại 2 bước
+        int prev1 = 0; // dp[i-1] — tổng tối ưu trước nhà hiện tại 1 bước
+        for (int i = lo; i &lt;= hi; i++) {
+            // Chọn: bỏ nhà i (prev1) hoặc cướp nhà i (prev2 + nums[i])
+            int cur = Math.max(prev1, prev2 + nums[i]);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1; // khi vòng kết thúc, prev1 = dp[hi]
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,2,3,1], n = 4:</p>
+  <ul>
+    <li><strong>Nhánh 1</strong> robLinear(0, 2) trên [1,2,3]: i=0 → cur=max(0,0+1)=1; i=1 → max(1,0+2)=2; i=2 → max(2,1+3)=4 ⇒ <strong>4</strong> (cướp nhà 0 và 2).</li>
+    <li><strong>Nhánh 2</strong> robLinear(1, 3) trên [2,3,1]: i=1 → 2; i=2 → max(2,0+3)=3; i=3 → max(3,2+1)=3 ⇒ <strong>3</strong>.</li>
+    <li>max(4, 3) = <strong>4</strong> ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> nums = [2,3,2]: nhánh 1 robLinear(0,1) → max(2, 0+3)=3... chi tiết: i=0 → 2; i=1 → max(2, 0+3)=3 ⇒ 3. Nhánh 2 robLinear(1,2) trên [3,2]: i=1 → 3; i=2 → max(3, 0+2)=3 ⇒ 3. max(3,3) = <strong>3</strong> ✓ (đúng như phân tích — không thể ăn cả 2 và 2).</p>
+  <p><strong>Edge cases:</strong> n = 1 → nhánh riêng return nums[0] (nếu chạy max(robLinear(0,−1), robLinear(1,0)) sẽ cho 0 — sai); n = 2 → robLinear(0,0)=nums[0], robLinear(1,1)=nums[1], max = max hai nhà (đúng vì hai nhà kề nhau); toàn 0 → mọi dp = 0; nums[i]=0 lẫn400 xen kẽ — recurrence tự chọn vị trí tốt nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: 5 nhà xếp vòng tròn (ví dụ nums = [1,2,3,1,4]); mũi tên cong thể hiện mắt xích kề nhau 0 ↔ n−1; hai dải bên dưới là hai bài tuyến tính sau khi “cắt” một đầu.</p>
+  <svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ 5 nhà vòng tròn và hai nhánh cắt đầu">
+    <defs>
+      <marker id="arr178" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#e05252"/>
+      </marker>
+    </defs>
+    <!-- Vòng nhà -->
+    <g font-family="monospace" font-size="14">
+      <rect x="40"  y="30" width="70" height="46" rx="6" fill="#4f8cff" opacity="0.85"/>
+      <text x="75"  y="50" text-anchor="middle" fill="#fff">h[0]=1</text>
+      <text x="75"  y="68" text-anchor="middle" fill="#fff" font-size="11">idx 0</text>
+      <rect x="170" y="30" width="70" height="46" rx="6" fill="#4f8cff" opacity="0.65"/>
+      <text x="205" y="50" text-anchor="middle" fill="#fff">h[1]=2</text>
+      <text x="205" y="68" text-anchor="middle" fill="#fff" font-size="11">idx 1</text>
+      <rect x="300" y="30" width="70" height="46" rx="6" fill="#4f8cff" opacity="0.65"/>
+      <text x="335" y="50" text-anchor="middle" fill="#fff">h[2]=3</text>
+      <text x="335" y="68" text-anchor="middle" fill="#fff" font-size="11">idx 2</text>
+      <rect x="430" y="30" width="70" height="46" rx="6" fill="#4f8cff" opacity="0.65"/>
+      <text x="465" y="50" text-anchor="middle" fill="#fff">h[3]=1</text>
+      <text x="465" y="68" text-anchor="middle" fill="#fff" font-size="11">idx 3</text>
+      <rect x="560" y="30" width="70" height="46" rx="6" fill="#4f8cff" opacity="0.85"/>
+      <text x="595" y="50" text-anchor="middle" fill="#fff">h[4]=4</text>
+      <text x="595" y="68" text-anchor="middle" fill="#fff" font-size="11">idx 4</text>
+    </g>
+    <!-- Mắt xích kề nhau tuyến tính -->
+    <g stroke="#9aa4b2" stroke-width="2">
+      <line x1="110" y1="53" x2="170" y2="53"/>
+      <line x1="240" y1="53" x2="300" y2="53"/>
+      <line x1="370" y1="53" x2="430" y2="53"/>
+      <line x1="500" y1="53" x2="560" y2="53"/>
+    </g>
+    <!-- Mắt xích vòng: h[4] <-> h[0] -->
+    <path d="M 595 76 C 595 108, 75 108, 75 76" fill="none" stroke="#e05252" stroke-width="2.5" marker-end="url(#arr178)" stroke-dasharray="6 4"/>
+    <text x="335" y="104" text-anchor="middle" fill="#e05252" font-size="12" font-family="sans-serif">kề nhau qua vòng tròn — cấm cướp cùng lúc h[0] và h[4]</text>
+    <!-- Hai nhánh -->
+    <g font-family="sans-serif" font-size="13">
+      <rect x="40" y="140" width="280" height="60" rx="8" fill="#22c55e" opacity="0.18" stroke="#22c55e"/>
+      <text x="52" y="163" fill="#16a34a" font-weight="bold">Nhánh A — KHÔNG cướp h[4]</text>
+      <text x="52" y="184" fill="currentColor">DP tuyến tính trên h[0..3] = [1,2,3,1] → 4</text>
+      <rect x="340" y="140" width="280" height="60" rx="8" fill="#f59e0b" opacity="0.18" stroke="#f59e0b"/>
+      <text x="352" y="163" fill="#d97706" font-weight="bold">Nhánh B — KHÔNG cướp h[0]</text>
+      <text x="352" y="184" fill="currentColor">DP tuyến tính trên h[1..4] = [2,3,1,4] → 7</text>
+      <rect x="40" y="220" width="580" height="52" rx="8" fill="#4f8cff" opacity="0.14" stroke="#4f8cff"/>
+      <text x="330" y="242" text-anchor="middle" font-weight="bold" fill="#4f8cff">Đáp án = max(4, 7) = 7  (cướp h[2] và h[4]: 3 + 4)</text>
+      <text x="330" y="261" text-anchor="middle" fill="currentColor" font-size="12">Mỗi lời giải tối ưu rơi vào đúng một nhánh → lấy max, không cộng</text>
+    </g>
+  </svg>
+  <p><strong>Cách đọc:</strong> vòng tròn thêm đúng một mũi tên đỏ (0 ↔ n−1). Cắt mũi tên bằng cách “hy sinh” một trong hai đầu nhà → thu được hai dãy thẳng độc lập; mỗi dãy xử lý bằng rolling DP của bài 177; kết quả cuối max hai nhánh.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n):</strong> hai lần gọi robLinear, mỗi lần quét đoạn có tối đa n−1 phần tử, mỗi phần tử tốn O(1) (vài phép so sánh + cộng). Tổng ≤ 2(n−1) = O(n). Không thể tốt hơn O(n) về mặt tổng quát vì phải đọc toàn bộ mảng ít nhất một lần.</li>
+    <li><strong>Space — O(1) auxiliary:</strong> chỉ hai biến prev1, prev2 cộng vài biến chỉ số; không mảng dp, không đệ quy. (Không tính mảng input.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — vòng lặp luôn quét đủ đoạn, không phụ thuộc dữ liệu (khác binary search có nhánh sớm thoát).</li>
+    <li><strong>So với brute O(2ⁿ):</strong> với n = 100, 2¹⁰⁰ ≈ 1.27 × 10³⁰ phép thử — không tưởng; O(n) = vài trăm phép tính. Khoảng cách chính là việc loại bỏ overlapping subproblems và gộp cờ vòng tròn thành case split.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy mọi lựa chọn)</th><th>Optimized (case split + rolling DP)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ) — tính lại trạng thái trùng</td><td>O(n) — mỗi đoạn quét 1 lần, O(1)/phần tử</td></tr>
+    <tr><td>Space</td><td>O(n) stack đệ quy</td><td>O(1) — hai biến quay</td></tr>
+    <tr><td>Cấu trúc</td><td>quét cây quyết định 2 nhánh/nhà</td><td>2 × House Robber tuyến tính, max lại</td></tr>
+    <tr><td>Xử lý vòng tròn</td><td>qua cờ firstTaken trong DFS</td><td>qua việc loại bỏ một đầu của mảng</td></tr>
+    <tr><td>n = 100 (constraints)</td><td>không bao giờ chạy xong</td><td>vài trăm phép tính, tức thì</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh gồm hai lớp: (1) mỗi lời giải robLinear đúng bằng <strong>Loop Invariant</strong>; (2) việc lấy max hai nhánh đúng bằng <strong>Case Analysis</strong> (phân loại phủ kín + tương đương hai chiều).</p>
+  <p><strong>Phần 1 — Loop Invariant của robLinear:</strong> trước mỗi bước lặp tại chỉ số i, <em>prev1 = giá trị tối ưu của đoạn [lo..i−1]</em> và <em>prev2 = giá trị tối ưu của đoạn [lo..i−2]</em> (định nghĩa prev2 = 0 khi i−2 &lt; lo).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = lo: prev1 = prev2 = 0 = optimal của đoạn rỗng — đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử đúng tại i. Mọi lời giải tối ưu của [lo..i] hoặc (a) không chứa i → optimal = optimal([lo..i−1]) = prev1, hoặc (b) chứa i → không được chứa i−1 → optimal = nums[i] + optimal([lo..i−2]) = nums[i] + prev2. Hai khả năng loại trừ, lấy max ⇒ cur đúng; sau khi gán prev2 ← prev1, prev1 ← cur, invariant đúng cho i+1.</li>
+    <li><strong>Kết luận:</strong> khi vòng kết thúc (i = hi+1), prev1 = optimal([lo..hi]) — đúng giá trị trả về. □</li>
+  </ul>
+  <p><strong>Phần 2 — Case split (cycle → path):</strong> Gọi S là tập nhà cướp hợp lệ tối ưu của bài vòng tròn.</p>
+  <ul>
+    <li><strong>Phủ kín:</strong> 0 ∈ S hoặc 0 ∉ S — không có lựa chọn thứ ba.</li>
+    <li><strong>0 ∉ S:</strong> S chỉ dùng nhà 1..n−1; vì S không kề nhau cả tuyến tính lẫn vòng tròn, S là lời giải hợp lệ của đoạn [1..n−1], nên total(S) ≤ optimal([1..n−1]) = kết quả nhánh B.</li>
+    <li><strong>0 ∈ S:</strong> vòng tròn ⇒ n−1 ∉ S và 1 ∉ S; S ⊆ [0..n−2] và S không kề nhau → S lời giải hợp lệ của đoạn [0..n−2] → total(S) ≤ kết quả nhánh A.</li>
+    <li><strong>Tính chất ngược (max không vượt lời giải thật):</strong> lời giải tối ưu của nhánh A dùng nhà ⊆ [0..n−2], không đụng n−1 → không vi phạm mắt xích 0↔n−1 → hợp lệ với bài vòng tròn. Tương tự nhánh B dùng nhà ⊆ [1..n−1], không đụng 0 → hợp lệ. Vậy max(A, B) ≤ optimal_vòng tròn.</li>
+    <li><strong>Kết hợp hai bất đẳng thức:</strong> optimal ≤ max(A, B) và max(A, B) ≤ optimal ⇒ <strong>optimal = max(A, B)</strong>. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên nhánh n == 1:</strong> với nums = [7], robLinear(0, −1) và robLinear(1, 0) đều là đoạn rỗng → trả 0, trong khi đúng phải là 7. Nguyên nhân: special-case của “một nhà vừa là đầu vừa là cuối” không rơi vào hai nhánh. Luôn early-return khi n = 1.</li>
+    <li><strong>Dùng lời giải House Robber #198 nguyên xi:</strong> chạy DP trên toàn mảng sẽ cho phép cướp cả nhà 0 lẫn nhà n−1 (ví dụ [2,3,2] → 4 sai, đúng phải 3). Sai lầm gốc: quên dãy là vòng tròn — mắt xích 0↔n−1 không tồn tại ở bài 198.</li>
+    <li><strong>Cộng hai nhánh thay vì lấy max:</strong> max(A,B) chứ không phải A+B — mỗi lời giải tối ưu chỉ “thuộc” một nhánh; cộng sẽ đếm trùng và có thể vượt cả lời giải khả thi (ví dụ [1,2,3,1]: 4+3=7 không phải đáp án).</li>
+    <li><strong>Sai phạm vi đoạn (off-by-one):</strong> viết [0..n−1] và [0..n−2] (trùng nhau) hoặc hi = n (vượt mảng); với n = 2, đoạn phải là [0,0] và [1,1] — nếu lỡ viết [0..n−2] thành [0..n−1] thì nhánh A sẽ cho max(1,2)=… vô tình đúng đáp án nhưng <em>lý do sai</em>, rồi hỏng với các input khác. Luôn đối chiếu: nhánh A phải loại đúng nhà n−1, nhánh B loại đúng nhà 0.</li>
+    <li><strong>Cập nhật rolling sai thứ tự:</strong> gán prev1 = cur rồi mới dùng prev2 + nums[i] ở cùng iteration (hoặc gán prev2 trước) sẽ làm mất giá trị dp[i−2] cũ → kết quả sai. Thứ tự đúng: tính cur từ (prev1, prev2) trước, rồi prev2 ← prev1, cuối cùng prev1 ← cur.</li>
+    <li><strong>Đệ quy brute không memo mà đem đi submit:</strong> đúng nhưng TLE với n = 100; hoặc “đóng memo” sai chiều (chỉ memo theo idx mà quên cờ firstTaken → trả lời sai cho các input vòng tròn). Brute force chỉ để đối chiếu, optimized mới nộp.</li>
+    <li><strong>Không kiểm tra n = 2:</strong> hai nhà kề nhau cả hai hướng → chỉ được cướp 1 nhà; nếu code trả nums[0]+nums[1] là đang bỏ qua ràng buộc. Test [1,2] phải ra 2.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[2,3,2]</td><td>3</td><td>không được ăn cả nhà 0 và 2 (kề vòng)</td></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,2,3,1]</td><td>4</td><td>cướp nhà 0 + 2</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>n = 1 — bắt buộc special-case</td></tr>
+    <tr><td>Two houses</td><td>[1,2]</td><td>2</td><td>n = 2, kề nhau hai chiều → lấy nhà lớn hơn</td></tr>
+    <tr><td>Three houses</td><td>[1,2,3]</td><td>3</td><td>không được 0+2 vì kề vòng</td></tr>
+    <tr><td>Duplicates / zeros</td><td>[0,0,0]</td><td>0</td><td>tiền bằng nhau, không có gì để tối ưu</td></tr>
+    <tr><td>Tricky mixed</td><td>[1,2,3,1,4]</td><td>7</td><td>nhánh B thắng: nhà 2 + 4</td></tr>
+    <tr><td>Boundary large</td><td>100 nhà, mỗi nhà 400</td><td>20000</td><td>n max; max independent set 99 nhà tuyến tính = 50 × 400</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.rob(new int[]{2, 3, 2}), 3, "circular-3");
+        check(s.rob(new int[]{1, 2, 3, 1}), 4, "lc-example-1");
+        check(s.rob(new int[]{1}), 1, "single");
+        check(s.rob(new int[]{1, 2}), 2, "two-houses");
+        check(s.rob(new int[]{1, 2, 3}), 3, "three-houses");
+        check(s.rob(new int[]{0, 0, 0}), 0, "all-zeros");
+        check(s.rob(new int[]{1, 2, 3, 1, 4}), 7, "mixed-five");
+        // Boundary: n = 100, mỗi nhà 400 — hai đoạn 99 nhà, mỗi đoạn lấy 50 nhà
+        int[] big = new int[100];
+        java.util.Arrays.fill(big, 400);
+        check(s.rob(big), 20000, "large-n100");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu dãy nhà không xếp vòng (bài #198)?</strong> — Hướng suy nghĩ: case split sinh ra từ mắt xích 0↔n−1; bỏ mắt xích thì còn thừa gì? Bạn có thể viết chung một hàm robLinear dùng lại được cho cả hai bài không?</li>
+    <li><strong>Nếu interviewer yêu cầu in ra <em>tập nhà</em> đã cướp, không chỉ tổng?</strong> — Hướng: DP cho giá trị, nhưng truy vết cần biết “chọn hay không chọn” tại từng i; với rolling variables bạn đã vứt mất lịch sử — làm sao lấy lại? (Gợi ý: cần mảng dp hoặc truy ngược từ kết quả.)</li>
+    <li><strong>Nếu ràng buộc là “không cướp 3 nhà liên tiếp” thay vì 2?</strong> — Hướng: recurrence cần giữ bao nhiêu biến quay? Liệu case split còn hoạt động khi ràng buộc lan xa hơn một mắt xích?</li>
+    <li><strong>Tổng quát: maximum-weight independent set trên đồ thị hình vòng (cycle graph) vs đường thẳng (path graph)?</strong> — Hướng: chứng minh phần 2 chỉ dùng đúng một đặc tính của cycle (đỉnh đầu kề đỉnh cuối). Với đồ thị khác (cây, mạng) bài toán còn dễ không — bạn cần kỹ thuật nào mới?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">House Robber II khác House Robber #198 ở điểm nào, và cách xử lý chuẩn là gì?</div>
+    <div class="fc-back">Dãy nhà xếp vòng tròn nên nhà 0 và nhà n−1 kề nhau. Cách chuẩn: tách thành 2 bài House Robber tuyến tính — đoạn [0..n−2] (bỏ nhà cuối) và đoạn [1..n−1] (bỏ nhà đầu) — rồi lấy max hai kết quả.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao lấy MAX hai nhánh mà không lấy SUM?</div>
+    <div class="fc-back">Mọi lời giải tối ưu phải hoặc không chứa nhà 0, hoặc chứa nhà 0 — hai nhánh phủ kín lời giải. Ngược lại, lời giải của từng nhánh đã hợp lệ với bài vòng tròn, nên optimal = max(A, B). Cộng sẽ đếm trùng/không khả thi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Recurrence và biến quay của robLinear trên đoạn [lo..hi]?</div>
+    <div class="fc-back">dp[i] = max(dp[i−1], dp[i−2] + nums[i]); giữ prev2 = dp[i−2], prev1 = dp[i−1], mỗi bước cur = max(prev1, prev2+nums[i]) rồi dịch biến — O(1) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao bắt buộc special-case n = 1?</div>
+    <div class="fc-back">Với n = 1, hai đoạn [0..n−2] = [0..−1] và [1..0] đều rỗng → max(0,0) = 0, sai (đúng phải nums[0]). Nhà duy nhất “kề chính nó” nhưng vẫn cướp được theo đề bài.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải optimized?</div>
+    <div class="fc-back">Time O(n) — hai lần quét đoạn ≤ n−1 phần tử, mỗi phần tử O(1). Space O(1) auxiliary — chỉ hai biến quay, không mảng dp, không đệ quy.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với nums = [2,3,2] (n = 3), đáp án đúng là bao nhiêu và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — cướp nhà 0 và nhà 2</button>
+    <button type="button" class="quiz-option" data-opt="B">5 — cướp cả ba nhà</button>
+    <button type="button" class="quiz-option" data-opt="C">3 — chỉ cướp nhà 1</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — cướp nhà 0</button>
+    <div class="quiz-explain">Nhà 0 và nhà 2 là hai đầu của vòng 3 nhà nên kề nhau — cướp cả hai (2+2=4) bị bắt. Các tổ hợp khả thi: {0}=2, {1}=3, {2}=3 → lớn nhất là 3. Đáp án C.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Hai nhánh trong lời giải optimized được phân loại theo biến nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giá trị lớn nhất trong mảng</button>
+    <button type="button" class="quiz-option" data-opt="B">Tập nhà cướp có chứa nhà 0 hay không</button>
+    <button type="button" class="quiz-option" data-opt="C">Chẵn/lẻ của n</button>
+    <button type="button" class="quiz-option" data-opt="D">Vị trí nhà nhiều tiền nhất</button>
+    <div class="quiz-explain">Mọi tập hợp lệ hoặc chứa nhà 0, hoặc không — hai trường hợp loại trừ và phủ kín; mỗi bên tương ứng một đoạn tuyến tính [0..n−2] hoặc [1..n−1]. Đáp án B. (A, C, D không liên quan đến cấu trúc ràng buộc.)</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với nums = [1], kết quả của lời giải optimized là gì nếu QUÊN nhánh if (n == 1)?</p>
+    <button type="button" class="quiz-option" data-opt="A">0 — vì hai đoạn đều rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">1 — như nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">Lỗi compile</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — cộng hai đoạn</button>
+    <div class="quiz-explain">robLinear(0, −1) và robLinear(1, 0) đều là vòng lặp không chạy → trả 0, max(0,0)=0, trong khi đúng phải nums[0]=1. Early-return n==1 là bắt buộc. Đáp án A.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về complexity của lời giải optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²) vì chạy hai đoạn</button>
+    <button type="button" class="quiz-option" data-opt="B">Space O(n) cần mảng dp cho mỗi đoạn</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(2ⁿ) giống brute force</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), auxiliary space O(1)</button>
+    <div class="quiz-explain">Hai đoạn quét tổng ≤ 2(n−1) phần tử, mỗi phần tử O(1) → O(n). Mỗi đoạn chỉ dùng 2 biến quay (prev1, prev2) → O(1) auxiliary. O(n²) là hiểu nhầm “hai đoạn” thành lồng nhau; mảng dp không cần thiết. Đáp án D.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. nums = [1,2,3,1,4], nhánh nào thắng và đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nhánh A (bỏ nhà cuối) — 4</button>
+    <button type="button" class="quiz-option" data-opt="B">Nhánh B (bỏ nhà đầu) — 7</button>
+    <button type="button" class="quiz-option" data-opt="C">Hai nhánh hòa — 5</button>
+    <button type="button" class="quiz-option" data-opt="D">Nhánh A — 6</button>
+    <div class="quiz-explain">Nhánh A: đoạn [0..3] = [1,2,3,1] → 4 (nhà 0+2). Nhánh B: đoạn [1..4] = [2,3,1,4] → 7 (nhà 2+4 = 3+4). max(4,7) = 7, nhánh B thắng. Đáp án B.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

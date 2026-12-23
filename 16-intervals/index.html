@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intervals · NeetCode 250</title>
+  <meta name="description" content="NeetCode 250 – Interactive Algorithm Learning Platform: 250 bài học thuật toán có tư duy giải chi tiết, Java 17.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="topic" data-topic="intervals">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">NeetCode <strong>250</strong></a>
+      <nav class="site-nav">
+        <a href="../index.html">Trang chủ</a>
+        <a href="../pattern-cheatsheet.html">Pattern Cheatsheet</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện sáng/tối"></button>
+      </nav>
+      <div class="site-progress" title="Tiến độ tổng">
+        <div class="site-progress-track"><div class="site-progress-bar" data-site-progress-bar></div></div>
+        <span class="site-progress-text" data-site-progress-text>0%</span>
+      </div>
+    </div>
+    <div class="reading-progress" data-reading-progress></div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> <span class="crumb-sep">/</span> <span class="crumb-current">Intervals</span></nav>
+
+  <main class="main" id="main">
+<div class="topic-page" data-topic-slug="intervals">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Intervals</h1>
+    <p class="topic-lead">
+      Chủ đề Intervals tập trung vào xử lý các khoảng thời gian hoặc chặn số — nơi mỗi phần tử là một cặp [start, end] đại diện cho một đoạn liên tục.
+      Bạn sẽ học cách phát hiện overlap, gộp các khoảng chồng lấn, lên lịch tài nguyên, và trả lời truy vấn trên tập intervals.
+      Đây là nền tảng cho các bài toán scheduling, calendar system, và time-series analysis trong thực tế.
+    </p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>Intervals giải quyết 5 dạng bài chính:</p>
+    <ul>
+      <li><strong>Gộp/Chèn intervals:</strong> <em>Merge Intervals</em> (bài 222) và <em>Insert Interval</em> (bài 221) — khi có tập các khoảng và cần gộp những khoảng chồng lấn thành một, hoặc chèn một khoảng mới vào tập đã sắp xếp.</li>
+      <li><strong>Đếm overlap/conflict:</strong> <em>Meeting Rooms</em> (bài 224) kiểm tra xem có conflict nào không, <em>Meeting Rooms II</em> (bài 225) đếm số phòng tối thiểu cần thiết.</li>
+      <li><strong>Loại bỏ overlap tối thiểu:</strong> <em>Non Overlapping Intervals</em> (bài 223) — tìm số khoảng cần xóa để các khoảng còn lại không chồng lấn.</li>
+      <li><strong>Scheduling phức tạp:</strong> <em>Meeting Rooms III</em> (bài 226) — gán meeting vào phòng theo thứ tự ưu tiên, xử lý delay khi hết phòng.</li>
+      <li><strong>Truy vấn trên intervals:</strong> <em>Minimum Interval to Include Each Query</em> (bài 227) — với mỗi query, tìm interval nhỏ nhất chứa được query đó.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <p><strong>Ứng dụng thực tế rộng rãi:</strong></p>
+    <ul>
+      <li><strong>Calendar & Scheduling:</strong> Google Calendar, Outlook cần phát hiện conflict, gộp time slots, tìm slot trống.</li>
+      <li><strong>Resource Allocation:</strong> Phân phòng họp, CPU scheduling, cloud instance allocation — tất cả đều là bài toán interval scheduling.</li>
+      <li><strong>Time Series Analysis:</strong> Phân tích dữ liệu theo thời gian, phát hiện anomalies trong các khoảng thời gian.</li>
+      <li><strong>Geometry & Computational Geometry:</strong> Interval overlap là nền tảng cho collision detection, range queries.</li>
+    </ul>
+    <p><strong>Tư duy thuật toán:</strong> Intervals dạy bạn cách mô hình hóa bài toán thực tế thành cấu trúc dữ liệu, áp dụng sorting + sweep line + greedy, và xử lý edge cases như overlap tại boundary.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <ul>
+      <li><strong>Arrays & Sorting (topic 1):</strong> Hiểu cách lưu trữ intervals dưới dạng mảng 2D, sorting theo start/end time là bước đầu tiên của hầu hết thuật toán.</li>
+      <li><strong>Two Pointers (topic 2):</strong> Dùng để duyệt qua intervals và so sánh adjacent pairs.</li>
+      <li><strong>Greedy (topic 15):</strong> Nhiều bài interval dùng greedy choice — chọn interval kết thúc sớm nhất để tối ưu.</li>
+      <li><strong>Heap/Priority Queue (topic 10):</strong> Min-heap để track active intervals, tìm interval kết thúc sớm nhất trong O(log n).</li>
+      <li><strong>Binary Search (topic 5):</strong> Dùng để tìm interval chứa query, hoặc tìm vị trí chèn interval mới.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Array/List of int[]:</strong> Lưu trữ intervals dưới dạng <code>int[][]</code> hoặc <code>List&lt;int[]&gt;</code>. Mỗi interval là <code>[start, end]</code>. <em>Tại sao phù hợp:</em> Đơn giản, dễ sort, dễ duyệt tuần tự.</li>
+      <li><strong>Sorting (Arrays.sort / Collections.sort):</strong> Sắp xếp theo start time (hoặc end time tùy bài). <em>Tại sao phù hợp:</em> Giúp duyệt intervals theo thứ tự thời gian, dễ phát hiện overlap.</li>
+      <li><strong>Min-Heap (PriorityQueue):</strong> Track active intervals, luôn lấy được interval kết thúc sớm nhất. <em>Tại sao phù hợp:</em> Cần O(log n) để thêm/xóa, O(1) để peek min — hoàn hảo cho sweep line.</li>
+      <li><strong>Sweep Line Events:</strong> Chuyển mỗi interval thành 2 events: (start, +1) và (end, -1), sort events theo time. <em>Tại sao phù hợp:</em> Biến bài toán 2D thành 1D, dễ đếm overlap tại mỗi thời điểm.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+
+    <h3>Pattern 1: Sort by Start Time</h3>
+    <p><strong>Dấu hiệu:</strong> Bài yêu cầu merge, insert, hoặc duyệt intervals theo thứ tự thời gian.</p>
+    <p><strong>Cách làm:</strong> Sort intervals theo start time. Duyệt qua, so sánh current interval với previous. Nếu overlap (current.start ≤ previous.end), merge bằng cách lấy max(end). Nếu không overlap, thêm vào result.</p>
+    <p><strong>Áp dụng:</strong> Merge Intervals (222), Insert Interval (221).</p>
+
+    <h3>Pattern 2: Sort by End Time + Greedy</h3>
+    <p><strong>Dấu hiệu:</strong> Bài yêu cầu chọn maximum non-overlapping intervals, hoặc minimize removals.</p>
+    <p><strong>Cách làm:</strong> Sort theo end time. Duyệt qua, chọn interval nếu không overlap với interval đã chọn trước đó (current.start ≥ lastSelected.end). Greedy choice: luôn chọn interval kết thúc sớm nhất để nhường chỗ cho các interval sau.</p>
+    <p><strong>Áp dụng:</strong> Non Overlapping Intervals (223).</p>
+
+    <h3>Pattern 3: Min-Heap for Active Intervals</h3>
+    <p><strong>Dấu hiệu:</strong> Bài yêu cầu đếm số phòng tối thiểu, hoặc track số interval overlap tại mỗi thời điểm.</p>
+    <p><strong>Cách làm:</strong> Sort intervals theo start time. Dùng min-heap lưu end time của active intervals. Với mỗi interval, remove tất cả intervals đã kết thúc (heap.peek() ≤ current.start). Add current.end vào heap. Size của heap = số interval overlap tại thời điểm đó.</p>
+    <p><strong>Áp dụng:</strong> Meeting Rooms II (225), Meeting Rooms III (226).</p>
+
+    <h3>Pattern 4: Sweep Line Algorithm</h3>
+    <p><strong>Dấu hiệu:</strong> Bài yêu cầu đếm overlap, tìm thời điểm có nhiều interval nhất.</p>
+    <p><strong>Cách làm:</strong> Tạo events: (start, +1) và (end, -1). Sort events theo time (nếu cùng time, process end trước start). Duyệt qua events, maintain counter. Counter max = số overlap tối đa.</p>
+    <p><strong>Áp dụng:</strong> Meeting Rooms (224) — nếu max overlap > 1 thì có conflict.</p>
+
+    <h3>Pattern 5: Binary Search on Sorted Intervals</h3>
+    <p><strong>Dấu hiệu:</strong> Bài yêu cầu tìm interval chứa query, hoặc tìm vị trí chèn.</p>
+    <p><strong>Cách làm:</strong> Sort intervals theo start time. Với mỗi query, binary search tìm interval có start ≤ query. Kiểm tra xem interval đó có chứa query không (end ≥ query).</p>
+    <p><strong>Áp dụng:</strong> Minimum Interval to Include Each Query (227) — kết hợp với sorting queries và min-heap.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Câu chữ trong đề</th>
+          <th>Nghĩ đến pattern nào</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"Merge overlapping intervals"</td>
+          <td>Sort by start time, merge nếu overlap</td>
+        </tr>
+        <tr>
+          <td>"Insert a new interval"</td>
+          <td>Sort by start, chèn vào đúng vị trí, merge nếu cần</td>
+        </tr>
+        <tr>
+          <td>"Minimum number of rooms" / "How many overlap"</td>
+          <td>Min-heap track active intervals, hoặc sweep line</td>
+        </tr>
+        <tr>
+          <td>"Can attend all meetings" / "Any conflict"</td>
+          <td>Sort by start, check overlap với previous, hoặc sweep line max > 1</td>
+        </tr>
+        <tr>
+          <td>"Minimum removals to make non-overlapping"</td>
+          <td>Sort by end time, greedy chọn interval kết thúc sớm nhất</td>
+        </tr>
+        <tr>
+          <td>"Find interval that contains query"</td>
+          <td>Sort intervals + queries, binary search hoặc sweep line với min-heap</td>
+        </tr>
+        <tr>
+          <td>"Assign meetings to rooms" / "Room allocation"</td>
+          <td>Min-heap track room end times, gán meeting vào room trống sớm nhất</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Không sort trước khi xử lý:</strong> Hầu hết thuật toán interval yêu cầu sort theo start hoặc end time. Quên sort → logic sai hoàn toàn.</li>
+      <li><strong>Nhầm điều kiện overlap:</strong> Hai interval [a, b] và [c, d] overlap khi <code>a ≤ d && c ≤ b</code> (không phải <code>a < d && c < b</code>). Boundary case: [1, 5] và [5, 10] overlap tại điểm 5.</li>
+      <li><strong>Sort sai thứ tự events trong sweep line:</strong> Khi cùng time, phải process end events trước start events. Ví dụ: [1, 5] và [5, 10] — nếu process start trước sẽ đếm là overlap, nhưng thực tế chúng chỉ chạm nhau tại boundary.</li>
+      <li><strong>Quên remove intervals đã kết thúc khỏi heap:</strong> Trong Meeting Rooms II, trước khi add interval mới, phải remove tất cả intervals có end ≤ current.start. Nếu không, heap size sẽ sai.</li>
+      <li><strong>Greedy chọn sai tiêu chí:</strong> Trong Non Overlapping Intervals, phải sort theo <em>end time</em> (không phải start time) để greedy hoạt động đúng. Chọn interval kết thúc sớm nhất → nhường chỗ cho nhiều interval sau.</li>
+      <li><strong>Off-by-one khi merge:</strong> Khi merge [a, b] và [c, d], kết quả là [a, max(b, d)] (không phải min). Quên max → mất coverage.</li>
+      <li><strong>Không xử lý edge case empty input:</strong> Input rỗng hoặc 1 interval → return ngay, không cần xử lý.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước đó:</strong>
+        <ul>
+          <li><em>Arrays & Hashing (topic 1):</em> Lưu trữ intervals dưới dạng array, sorting là bước cơ bản.</li>
+          <li><em>Two Pointers (topic 2):</em> Duyệt intervals và so sánh adjacent pairs.</li>
+          <li><em>Binary Search (topic 5):</em> Tìm interval chứa query, tìm vị trí chèn.</li>
+          <li><em>Heap/Priority Queue (topic 10):</em> Min-heap để track active intervals.</li>
+          <li><em>Greedy (topic 15):</em> Greedy choice trong interval scheduling.</li>
+        </ul>
+      </li>
+      <li><strong>Sau này:</strong>
+        <ul>
+          <li><em>Math & Geometry (topic 17):</em> Interval overlap là nền tảng cho computational geometry, collision detection.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Danh sách sau được điền tự động bởi app.js từ dữ liệu topic Intervals:</p>
+    <ul class="lesson-list" data-lesson-list="intervals"></ul>
+    <p><strong>Hướng dẫn đọc:</strong> Mỗi bài có estimated time, difficulty badge, và link đến LeetCode. Nên làm theo thứ tự từ Easy → Medium → Hard để xây dựng nền tảng vững chắc.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <div class="roadmap-grid">
+      <div class="roadmap-level beginner">
+        <h3>Beginner (Easy)</h3>
+        <p><em>Mục tiêu:</em> Hiểu concept interval overlap, học cách sort và duyệt intervals.</p>
+        <ul>
+          <li><strong>Bài 224 — Meeting Rooms:</strong> Kiểm tra xem có conflict nào không. Áp dụng sort by start time + check overlap với previous, hoặc sweep line.</li>
+        </ul>
+      </div>
+      <div class="roadmap-level intermediate">
+        <h3>Intermediate (Medium)</h3>
+        <p><em>Mục tiêu:</em> Thành thạo merge/insert, đếm overlap, greedy interval scheduling.</p>
+        <ul>
+          <li><strong>Bài 221 — Insert Interval:</strong> Chèn interval mới vào tập đã sort, merge nếu overlap.</li>
+          <li><strong>Bài 222 — Merge Intervals:</strong> Gộp tất cả intervals chồng lấn. Pattern cơ bản nhất.</li>
+          <li><strong>Bài 223 — Non Overlapping Intervals:</strong> Tìm số interval cần xóa để không còn overlap. Sort by end time + greedy.</li>
+          <li><strong>Bài 225 — Meeting Rooms II:</strong> Đếm số phòng tối thiểu. Min-heap track active intervals.</li>
+        </ul>
+      </div>
+      <div class="roadmap-level advanced">
+        <h3>Advanced (Hard)</h3>
+        <p><em>Mục tiêu:</em> Xử lý scheduling phức tạp, truy vấn trên intervals, kết hợp nhiều pattern.</p>
+        <ul>
+          <li><strong>Bài 226 — Meeting Rooms III:</strong> Gán meetings vào rooms theo ưu tiên, xử lý delay khi hết phòng. Kết hợp sort + min-heap + simulation.</li>
+          <li><strong>Bài 227 — Minimum Interval to Include Each Query:</strong> Với mỗi query, tìm interval nhỏ nhất chứa được query. Sort intervals + queries, binary search + min-heap.</li>
+        </ul>
+      </div>
+    </div>
+    <p><strong>Cách phân bậc:</strong> Dựa vào difficulty trong problems.json. Easy → Beginner (học concept cơ bản), Medium → Intermediate (áp dụng pattern chính), Hard → Advanced (kết hợp nhiều pattern, xử lý edge cases phức tạp).</p>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background -->
+      <rect width="800" height="500" fill="var(--bg-secondary, #f5f5f5)" rx="8"/>
+
+      <!-- Title -->
+      <text x="400" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="var(--text-primary, #333)">Intervals — Knowledge Flow</text>
+
+      <!-- Prerequisites (left) -->
+      <g id="prereqs">
+        <rect x="20" y="80" width="140" height="40" fill="var(--accent-blue, #4a90e2)" rx="6" opacity="0.8"/>
+        <text x="90" y="105" text-anchor="middle" font-size="14" fill="white">Arrays & Sorting</text>
+
+        <rect x="20" y="140" width="140" height="40" fill="var(--accent-blue, #4a90e2)" rx="6" opacity="0.8"/>
+        <text x="90" y="165" text-anchor="middle" font-size="14" fill="white">Two Pointers</text>
+
+        <rect x="20" y="200" width="140" height="40" fill="var(--accent-blue, #4a90e2)" rx="6" opacity="0.8"/>
+        <text x="90" y="225" text-anchor="middle" font-size="14" fill="white">Binary Search</text>
+
+        <rect x="20" y="260" width="140" height="40" fill="var(--accent-blue, #4a90e2)" rx="6" opacity="0.8"/>
+        <text x="90" y="285" text-anchor="middle" font-size="14" fill="white">Heap/Priority Queue</text>
+
+        <rect x="20" y="320" width="140" height="40" fill="var(--accent-blue, #4a90e2)" rx="6" opacity="0.8"/>
+        <text x="90" y="345" text-anchor="middle" font-size="14" fill="white">Greedy</text>
+      </g>
+
+      <!-- Core Patterns (center) -->
+      <g id="patterns">
+        <rect x="240" y="100" width="180" height="50" fill="var(--accent-green, #50c878)" rx="8"/>
+        <text x="330" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Sort by Start Time</text>
+        <text x="330" y="138" text-anchor="middle" font-size="11" fill="white">Merge/Insert</text>
+
+        <rect x="240" y="170" width="180" height="50" fill="var(--accent-green, #50c878)" rx="8"/>
+        <text x="330" y="190" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Sort by End Time</text>
+        <text x="330" y="208" text-anchor="middle" font-size="11" fill="white">Greedy Selection</text>
+
+        <rect x="240" y="240" width="180" height="50" fill="var(--accent-green, #50c878)" rx="8"/>
+        <text x="330" y="260" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Min-Heap Active</text>
+        <text x="330" y="278" text-anchor="middle" font-size="11" fill="white">Count Overlap</text>
+
+        <rect x="240" y="310" width="180" height="50" fill="var(--accent-green, #50c878)" rx="8"/>
+        <text x="330" y="330" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Sweep Line</text>
+        <text x="330" y="348" text-anchor="middle" font-size="11" fill="white">Events + Counter</text>
+      </g>
+
+      <!-- Problems (right) -->
+      <g id="problems">
+        <rect x="500" y="80" width="140" height="35" fill="var(--accent-orange, #ff8c42)" rx="6"/>
+        <text x="570" y="102" text-anchor="middle" font-size="12" fill="white">224. Meeting Rooms</text>
+
+        <rect x="500" y="130" width="140" height="35" fill="var(--accent-orange, #ff8c42)" rx="6"/>
+        <text x="570" y="152" text-anchor="middle" font-size="12" fill="white">221. Insert Interval</text>
+
+        <rect x="500" y="180" width="140" height="35" fill="var(--accent-orange, #ff8c42)" rx="6"/>
+        <text x="570" y="202" text-anchor="middle" font-size="12" fill="white">222. Merge Intervals</text>
+
+        <rect x="500" y="230" width="140" height="35" fill="var(--accent-orange, #ff8c42)" rx="6"/>
+        <text x="570" y="252" text-anchor="middle" font-size="12" fill="white">223. Non-Overlapping</text>
+
+        <rect x="500" y="280" width="140" height="35" fill="var(--accent-orange, #ff8c42)" rx="6"/>
+        <text x="570" y="302" text-anchor="middle" font-size="12" fill="white">225. Meeting Rooms II</text>
+
+        <rect x="500" y="330" width="140" height="35" fill="var(--accent-red, #e74c3c)" rx="6"/>
+        <text x="570" y="352" text-anchor="middle" font-size="12" fill="white">226. Meeting Rooms III</text>
+
+        <rect x="500" y="380" width="140" height="35" fill="var(--accent-red, #e74c3c)" rx="6"/>
+        <text x="570" y="402" text-anchor="middle" font-size="12" fill="white">227. Min Interval Query</text>
+      </g>
+
+      <!-- Next Topic (far right) -->
+      <g id="next">
+        <rect x="680" y="220" width="100" height="60" fill="var(--accent-purple, #9b59b6)" rx="8"/>
+        <text x="730" y="245" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Math &</text>
+        <text x="730" y="263" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Geometry</text>
+      </g>
+
+      <!-- Arrows: Prereqs → Patterns -->
+      <line x1="160" y1="100" x2="240" y2="120" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="160" y1="160" x2="240" y2="190" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="160" y1="220" x2="240" y2="260" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="160" y1="280" x2="240" y2="260" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="160" y1="340" x2="240" y2="330" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+      <!-- Arrows: Patterns → Problems -->
+      <line x1="420" y1="125" x2="500" y2="145" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="125" x2="500" y2="195" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="195" x2="500" y2="245" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="265" x2="500" y2="295" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="335" x2="500" y2="95" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="265" x2="500" y2="345" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+      <line x1="420" y1="265" x2="500" y2="395" stroke="var(--text-secondary, #666)" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+      <!-- Arrow: Problems → Next Topic -->
+      <line x1="640" y1="250" x2="680" y2="250" stroke="var(--accent-purple, #9b59b6)" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+      <!-- Arrowhead marker -->
+      <defs>
+        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill="var(--text-secondary, #666)"/>
+        </marker>
+      </defs>
+
+      <!-- Legend -->
+      <g id="legend" transform="translate(20, 420)">
+        <rect x="0" y="0" width="20" height="15" fill="var(--accent-blue, #4a90e2)" rx="3"/>
+        <text x="25" y="12" font-size="11" fill="var(--text-primary, #333)">Prerequisites</text>
+
+        <rect x="140" y="0" width="20" height="15" fill="var(--accent-green, #50c878)" rx="3"/>
+        <text x="165" y="12" font-size="11" fill="var(--text-primary, #333)">Core Patterns</text>
+
+        <rect x="280" y="0" width="20" height="15" fill="var(--accent-orange, #ff8c42)" rx="3"/>
+        <text x="305" y="12" font-size="11" fill="var(--text-primary, #333)">Medium Problems</text>
+
+        <rect x="430" y="0" width="20" height="15" fill="var(--accent-red, #e74c3c)" rx="3"/>
+        <text x="455" y="12" font-size="11" fill="var(--text-primary, #333)">Hard Problems</text>
+
+        <rect x="570" y="0" width="20" height="15" fill="var(--accent-purple, #9b59b6)" rx="3"/>
+        <text x="595" y="12" font-size="11" fill="var(--text-primary, #333)">Next Topic</text>
+      </g>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức: Kiến thức nền (xanh dương) → Core Patterns (xanh lá) → Bài tập (cam/đỏ) → Topic tiếp theo (tím). Mũi tên thể hiện luồng học và áp dụng.</figcaption>
+  </figure>
+</div>
+
+  </main>
+
+  <nav class="page-pager" aria-label="Trang trước/sau"></nav>
+
+  <footer class="site-footer">
+    <p>NeetCode 250 — Interactive Algorithm Learning Platform · Java 17 · Hoạt động offline, tiến độ lưu trên trình duyệt.</p>
+  </footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/progress.js"></script>
+  <script src="../assets/js/visualization.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

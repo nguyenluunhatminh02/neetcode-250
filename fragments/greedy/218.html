@@ -1,0 +1,516 @@
+<article class="lesson" id="lesson-218"
+  data-global-index="218"
+  data-topic-slug="greedy"
+  data-index-in-topic="12"
+  data-difficulty="Medium"
+  data-leetcode="763"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Array; Loop; Greedy cơ bản"
+  data-skills="Last-occurrence array; Two pointers; Greedy partition">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/partition-labels/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">218. Partition Labels</h2>
+  <p class="lesson-summary">Cắt chuỗi lowercase thành càng nhiều đoạn càng tốt sao cho mỗi chữ cái chỉ xuất hiện trong đúng một đoạn; trả về danh sách độ dài các đoạn.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Partition Labels</td></tr>
+    <tr><td>LeetCode</td><td>#763</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy + last-occurrence + two pointers</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/partition-labels/">leetcode.com/problems/partition-labels</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Array; Loop; Greedy cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Last-occurrence array; Two pointers; Greedy partition</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String s gồm lowercase English, 1 ≤ s.length ≤ 500. <strong>Output:</strong> List&lt;Integer&gt; — độ dài các đoạn cắt thỏa mọi chữ cái nằm trọn trong một đoạn và số đoạn tối đa.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;Integer&gt; partitionLabels(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"ababcbacadefegdehijhklij"</td><td>[9,7,8]</td></tr>
+      <tr><td>normal</td><td>"eccbbbbdec"</td><td>[10]</td></tr>
+      <tr><td>single</td><td>"a"</td><td>[1]</td></tr>
+      <tr><td>two chars</td><td>"ab"</td><td>[1,1]</td></tr>
+      <tr><td>all same</td><td>"aaaa"</td><td>[4]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho chuỗi <code>s</code> chỉ gồm chữ cái viết thường, hãy cắt chuỗi thành <strong>nhiều đoạn liên tiếp nhất có thể</strong> sao cho với mỗi chữ cái <code>c</code>, mọi lần xuất hiện của <code>c</code> đều nằm trong <strong>đúng một</strong> đoạn (không được tách hai lần gặp <code>c</code> sang hai đoạn khác nhau). Trả về danh sách độ dài các đoạn theo thứ tự từ trái sang phải.</p>
+  <ul>
+    <li><strong>Input:</strong> String s, <code>1 ≤ s.length ≤ 500</code>, toàn lowercase a–z.</li>
+    <li><strong>Output:</strong> <code>List&lt;Integer&gt;</code> — độ dài mỗi đoạn, tổng các phần tử = <code>s.length</code>.</li>
+    <li><strong>Constraints:</strong> n ≤ 500 → O(n) hoặc O(n·Σ) thoải mái; O(n²) vẫn có thể qua judge nhưng không phải lời giải nên có.</li>
+    <li><strong>Edge cases:</strong> n = 1; toàn cùng một chữ cái; mỗi ký tự khác nhau (mỗi đoạn độ dài 1); chữ cái xuất hiện rải rác làm một đoạn dài bao trùm (ví dụ 'a' ở đầu và cuối → cả chuỗi một đoạn).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở thao tác chuỗi — cái khó là nhận ra “vùng ảnh hưởng” của một chữ cái được quyết định bởi <strong>vị trí xuất hiện CUỐI CÙNG</strong> của nó, và khi cắt thì phải mở rộng ranh giới đoạn cho tới khi mọi chữ cái bên trong đã “xong hết lần cuối”.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "ababcbacadefegdehijhklij" → kết quả [9,7,8]. Đoạn 1 = "ababcbaca" (9 ký tự): chữ 'a' cuối nằm ở index 8, chữ 'b' cuối ở 5, chữ 'c' cuối ở 7 — tất cả ≤ 8 nên cắt được tại 8. Đoạn 2 = "defegde" (7), đoạn 3 = "hijhklij" (8).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu một chữ cái <code>c</code> xuất hiện ở vị trí <code>i</code> và vị trí cuối cùng của <code>c</code> là <code>j &gt; i</code>, thì đoạn chứa <code>i</code> <strong>buộc</strong> phải kéo dài tới đâu — có được cắt trước <code>j</code> không?</strong></li>
+    <li><strong>Khi đang cắt một đoạn mới bắt đầu ở <code>start</code>, bạn cần theo dõi biến gì để biết “đoạn hiện tại đã đủ chưa”?</strong></li>
+    <li><strong>Đề bài đòi số đoạn TỐI ĐA — việc cắt “sớm nhất có thể” mà vẫn hợp lệ có giúp tăng số đoạn so với cách cắt khác không? Vì sao?</strong></li>
+    <li><strong>Với mỗi chữ cái a–z, thông tin nào là cố định (không phụ thuộc đoạn đang cắt) mà bạn có thể tính trước đúng một lần?</strong></li>
+    <li><strong>Nếu bạn thấy mình phải hỏi lại chuỗi “chữ này còn xuất hiện sau đây không?” nhiều lần với cùng một chữ — thông tin đó nên lưu bằng cấu trúc gì để tra nhanh?</strong></li>
+  </ul>
+  <p><strong>Dữ liệu cấu trúc nên cân nhắc:</strong> alphabet chỉ 26 chữ cái → mảng <code>int[26]</code> tra O(1) với hằng số nhỏ hơn <code>HashMap&lt;Character,Integer&gt;</code>; HashMap tiện hơn nếu sau này mở rộng sang ASCII/Unicode. Không cần Stack, Tree hay DP table cho bài này.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu “số đoạn tối đa” + “mỗi chữ cái chỉ thuộc một nhóm” + “các đoạn phải liên tiếp” → đây là <strong>Greedy partition</strong>. Manh mối nhận ra: “vùng ảnh hưởng” của một chữ cái bị quyết định bởi <strong>lần xuất hiện cuối cùng</strong> của nó; và nếu thấy mình lặp lại câu hỏi “chữ này còn sau đây không?” với cùng một chữ qua nhiều đoạn → chỗ đó cần ghi nhớ trước (preprocess). Không cần DP, không cần backtracking.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về mỗi chữ cái: “tôi xuất hiện lần cuối ở đâu?” Nếu chữ cái đầu đoạn còn lần xuất hiện ở xa hơn thì đoạn bắt buộc phải dài ít nhất tới đó. Bạn cần biết trước vị trí cuối của từng chữ cái.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Duyệt một lần với hai con trỏ: <code>start</code> (đầu đoạn hiện tại) và <code>end</code> (ranh giới xa nhất phải kéo tới). Với mỗi index <code>i</code>: cập nhật <code>end = max(end, last[s.charAt(i)])</code>. Khi <code>i == end</code> → đóng đoạn, ghi nhận độ dài <code>end - start + 1</code>, rồi <code>start = i + 1</code>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mảng <code>last[26]</code> khởi tạo −1; lần quét đầu ghi <code>last[c] = i</code> cho mọi i (vì ghi đè nên kết quả là vị trí cuối). Pass thứ hai dùng two pointers như trên. Complexity: Time O(n) với O(1) space (26 phần tử).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát từ chính định nghĩa “mỗi chữ cái chỉ nằm trong một đoạn”. Với vị trí bắt đầu đoạn <code>start</code>, lần lượt mở rộng ranh giới <code>end</code> sang phải; tại mỗi bước, kiểm tra mọi chữ cái xuất hiện trong <code>s[start..end]</code> — nếu chữ cái đó còn lần xuất hiện nào <strong>ngoài</strong> đoạn thì bắt buộc phải kéo <code>end</code> xa hơn. Lặp tới khi không còn chữ cái nào “chưa xong” → đóng đoạn, <code>start = end + 1</code>.</p>
+  <p><strong>Các bước:</strong> (1) <code>start = 0</code>; (2) mở rộng <code>end</code> từ <code>start</code> tới cuối chuỗi, mỗi lần quét lại đoạn để tìm chữ cái còn xuất hiện bên phải; (3) khi ổn định, ghi <code>end - start + 1</code> vào kết quả; (4) lặp tới khi <code>start == n</code>.</p>
+  <pre class="pseudo"><code>BRUTE(s):
+  n = s.length
+  start = 0
+  result = []
+  while start &lt; n:
+    end = start
+    changed = true
+    while changed:
+      changed = false
+      // tập chữ cái trong s[start..end]
+      for c in s[start..end]:
+        // còn lần xuất hiện nào của c sau end không?
+        for k = end+1 .. n-1:
+          if s[k] == c:
+            end = k
+            changed = true
+            break
+    result.add(end - start + 1)
+    start = end + 1
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class BrutePartition {
+    // O(n^2)~O(n^3) brute: với mỗi đoạn, quét lại để kéo end
+    // tới khi mọi chữ cái trong đoạn đã xuất hiện hết lần cuối.
+    public List&lt;Integer&gt; partitionLabels(String s) {
+        int n = s.length();
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        int start = 0;
+        while (start &lt; n) {
+            int end = start;
+            boolean changed = true;
+            // Kéo end tới khi ổn định (không còn chữ cái "nằm ngoài")
+            while (changed) {
+                changed = false;
+                // Duyệt chữ cái ĐANG có trong đoạn [start..end]
+                for (int i = start; i &lt;= end; i++) {
+                    char c = s.charAt(i);
+                    // Tìm lần xuất hiện nào của c nằm sau end
+                    for (int k = end + 1; k &lt; n; k++) {
+                        if (s.charAt(k) == c) {
+                            end = k;       // bắt buộc kéo ranh giới
+                            changed = true;
+                            break;         // với char c này đã cập nhật end
+                        }
+                    }
+                }
+            }
+            // Ổn định: mọi chữ cái trong [start..end] không còn ngoài end
+            result.add(end - start + 1);
+            start = end + 1;
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "ababcbaca" (đoạn đầu của ví dụ lớn), n=9 — các vị trí: a ở {0,2,6,8}, b ở {1,3,5}, c ở {4,7}:<br>
+  start=0, end=0: chữ 'a' còn xuất hiện ở 2,6,8 → end kéo dần tới 8; chữ 'b' lần cuối ở 5 ≤ 8; chữ 'c' lần cuối ở 7 ≤ 8. Không đổi nữa → thêm 9, start=9 = n → xong một đoạn duy nhất với chuỗi con này. Với chuỗi đầy đủ, sau đoạn 1 (kết thúc index 8) ta tiếp tục y hệt từ start=9.</p>
+  <p><strong>Time Complexity:</strong> worst O(n³) (while changed × for i × for k), thực tế thường ít hơn vì end tăng đơn điệu — mỗi lần end chỉ tăng, tổng số lần “kéo” O(n), nhưng mỗi lần vẫn quét O(n) đoạn → tổng O(n²) trong phổ biến nhất. Với n=500 vẫn chạy được nhưng là điểm nghẽn rõ.<br>
+  <strong>Space:</strong> O(1) auxiliary (không tính list kết quả) — chỉ vài biến index.</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, không cần sáng kiến, dễ chứng minh “đủ điều kiện”. <strong>Nhược điểm:</strong> quét lặp lại cùng dữ liệu; không ghi nhớ “vị trí cuối” nên mỗi đoạn phải “hỏi lại” chuỗi; khó thấy invariant gọn để tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute liên tục <em>khám phá lại</em> “còn lần xuất hiện nào của chữ c sau end không?” bằng vòng lặp quét chuỗi. Câu hỏi đó với mỗi chữ cái là hằng số — nó chỉ phụ thuộc vào <strong>vị trí cuối cùng</strong> của chữ cái trong TOÀN bộ chuỗi, không phụ thuộc đoạn nào đang cắt. Việc quét lại mỗi lần là phép tính lặp lại vô nghĩa.</p>
+  <p><strong>Phép tính lặp lại:</strong> trong brute, với cùng một chữ 'a', ta hỏi “'a' còn sau end không?” nhiều lần qua nhiều đoạn và nhiều lần <code>changed</code>. Nhưng <code>lastIndexOf('a')</code> trong s là một số cố định — chỉ cần tính MỘT LẦN cho mỗi chữ cái trước khi cắt.</p>
+  <p><strong>Cách lưu trung gian:</strong> mảng <code>int last[26]</code>, <code>last[c] = index cuối cùng</code> mà chữ cái c xuất hiện (hoặc −1 nếu không có). Quét s một lần từ trái sang phải, ghi đè <code>last[s.charAt(i)] = i</code> → kết quả tự đúng là vị trí cuối. Chi phí O(n) preprocess, O(1) space.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong><br>
+  (1) Brute nói: đoạn phải mở rộng cho tới khi mọi chữ cái “xong hết”. → Câu hỏi “xong chưa?” với chữ c ⟺ <code>i ≤ last[c]</code> chưa chạm hết?<br>
+  (2) Nhận ra: với mọi chữ c đang có trong đoạn, mức “phải kéo tối thiểu” là <code>max(last[c])</code> — không cần quét chuỗi để tìm, chỉ cần tra mảng last và lấy max.<br>
+  (3) Thay vòng “while changed + quét start..end” bằng: trong một pass duyệt i từ 0..n−1, luôn <code>end = max(end, last[s[i]])</code>. Vì mỗi last[c] là hằng số, invariant “end = max last của mọi chữ đã thấy trong đoạn” được duy trì O(1)/bước.<br>
+  (4) Khi nào đóng đoạn? Khi <code>i == end</code> — tức đã chạm đúng ranh giới xa nhất bắt buộc; mọi chữ đã thấy đều có last ≤ end → an toàn cắt. Đây là <strong>greedy choice đúng</strong> vì cắt sớm hơn sẽ vi phạm (“cắt non”), cắt muộn hơn sẽ làm mất số đoạn (đề bài đòi tối đa).<br>
+  (5) Sau khi cắt: <code>start = i + 1</code>, <code>end = i</code> (hoặc tiếp tục với i+1) — không cần nhìn lại, last vẫn đúng cho mọi chữ phía sau.</p>
+  <p><strong>Invariant (sống sót qua mọi bước lặp):</strong> tại đầu mỗi bước với index i của pass thứ hai, xét đoạn hiện tại <code>[start..end]</code> (end ≥ start−1 nếu vừa cắt):<br>
+  – <code>end = max { last[s[k]] | start ≤ k ≤ i }</code> (max trên các chữ đã thấy trong đoạn này; nếu vừa mới mở đoạn thì end đã set = last[s[i]] ở bước này).<br>
+  – Mọi chữ cái xuất hiện trong <code>s[start..i]</code> đều có toàn bộ các lần xuất hiện nằm trong <code>s[0..end]</code>; và nếu <code>i &lt; end</code> thì còn ít nhất một lần xuất hiện “chưa đóng” nằm ở (i, end] → chưa được cắt.<br>
+  – Khi <code>i == end</code>: mọi chữ đã thấy có last ≤ end → đoạn <code>[start..end]</code> là đoạn ngắn nhất hợp lệ bắt đầu tại start → greedy đóng tại đây không bỏ lọt cách cắt tối ưu nào bắt đầu cùng start.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> preprocess vị trí xuất hiện cuối của từng chữ cái; trong một pass, giữ <code>end = max(last[c])</code> với mọi chữ c đã gặp trong đoạn hiện tại; khi con trỏ chạm <code>end</code> → đóng đoạn.</p>
+  <p><strong>Key Observation:</strong> một chữ cái “buộc” đoạn chứa nó phải kéo tới <code>last[c]</code>; nhiều chữ gộp lại thì đoạn phải kéo tới <strong>max</strong> của các <code>last[c]</code> đó. Việc cắt tại đúng lúc <code>i == end</code> luôn an toàn và tối ưu về số đoạn — vì đó là lần đầu tiên mọi ràng buộc trong đoạn được thỏa mãn.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s):
+  n = s.length
+  last[26] filled with -1
+  for i = 0 .. n-1:
+    last[s[i] - 'a'] = i        // ghi đè → cuối cùng là last index
+  result = []
+  start = 0
+  end = 0
+  for i = 0 .. n-1:
+    end = max(end, last[s[i] - 'a'])
+    if i == end:
+      result.add(end - start + 1)
+      start = i + 1
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // Greedy + last-occurrence: O(n) time, O(1) space (26 phần tử).
+    // Pass 1: last[c] = index cuối của chữ c.
+    // Pass 2: end luôn là max(last) của mọi chữ trong đoạn hiện tại;
+    //         khi i == end thì mọi chữ đã "xong" → đóng đoạn.
+
+    /** a→0, b→1, … z→25 — ánh xạ chữ cái sang chỉ số mảng last[26]. */
+    public int charIndex(char c) {
+        return c - 'a';
+    }
+
+    public List&lt;Integer&gt; partitionLabels(String s) {
+        int n = s.length();
+        int[] last = new int[26];
+        java.util.Arrays.fill(last, -1);
+        // Ghi đè liên tục → cuối cùng giữ đúng vị trí xuất hiện cuối
+        for (int i = 0; i &lt; n; i++) {
+            last[charIndex(s.charAt(i))] = i;
+        }
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        int start = 0; // đầu đoạn hiện tại
+        int end = 0;   // ranh giới phải kéo tới (max last của chữ đã thấy)
+        for (int i = 0; i &lt; n; i++) {
+            // Kéo ranh giới nếu chữ này còn lần cuối xa hơn
+            end = Math.max(end, last[charIndex(s.charAt(i))]);
+            // Chạm đúng ranh giới → mọi chữ trong [start..end] đã xong
+            if (i == end) {
+                result.add(end - start + 1);
+                start = i + 1; // mở đoạn mới ngay sau đây
+            }
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "ababcbacadefegdehijhklij":<br>
+  Pass 1 (last): a→8, b→5, c→7, d→14, e→15, f→11, g→13, h→19, i→22, j→23, k→20, l→21.<br>
+  Pass 2: start=0,end=0.<br>
+  i=0 'a': end=max(0,8)=8<br>
+  i=1 'b': end=max(8,5)=8 … i=8 'a': end=8, i==end → add 9, start=9.<br>
+  i=9 'd': end=14; i=10 'e': 15; i=11 'f': 15; i=12 'e': 15; i=13 'g': 15; i=14 'd': 15; i=15 'e': 15, i==end → add 15−9+1=7, start=16.<br>
+  i=16..23 'h..j': end đi19→22→23; i=23 'j': i==end → add 23−16+1=8. Kết quả [9,7,8] ✓.</p>
+  <p><strong>Edge cases:</strong> n=1 ("a"): last[a]=0; i=0==end → [1] ✓; toàn cùng chữ ("aaaa"): last[a]=3; end luôn 3; chỉ cắt khi i=3 → [4] ✓; mỗi ký tự khác nhau ("abcd"): last[c]=c; mỗi i==end → [1,1,1,1] ✓; "eccbbbbdec": last e→8, c→9, b→6, d→7; i=0 'e': end=8; i=1 'c': end=9; i=8 'e': giữ 9; i=9 'c': i==end → [10] ✓; s.length=500 worst vẫn O(n).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa việc “kéo theo ranh giới <code>end</code>” và đóng đoạn với s = "ababcbacadefegdehijhklij" (đoạn 1 và ranh giới của đoạn 2):</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Greedy partition theo last occurrence">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#4f8cff"/>
+      </marker>
+    </defs>
+    <!-- 24 cells: a b a b c b a c a | d e f e g d e | h i j h k l i j -->
+    <g font-family="monospace" font-size="13" text-anchor="middle">
+      <!-- indices 0..8 -->
+      <rect x="16" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="29" y="63" fill="#fff">a</text>
+      <rect x="46" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="59" y="63" fill="#fff">b</text>
+      <rect x="76" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="89" y="63" fill="#fff">a</text>
+      <rect x="106" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="119" y="63" fill="#fff">b</text>
+      <rect x="136" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="149" y="63" fill="#fff">c</text>
+      <rect x="166" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="179" y="63" fill="#fff">b</text>
+      <rect x="196" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="209" y="63" fill="#fff">a</text>
+      <rect x="226" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="239" y="63" fill="#fff">c</text>
+      <rect x="256" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#3dd68c" stroke-width="2"/>
+      <text x="269" y="63" fill="#fff">a</text>
+      <!-- indices 9..15 -->
+      <rect x="296" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="309" y="63" fill="#fff">d</text>
+      <rect x="326" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="339" y="63" fill="#fff">e</text>
+      <rect x="356" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="369" y="63" fill="#fff">f</text>
+      <rect x="386" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="399" y="63" fill="#fff">e</text>
+      <rect x="416" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="429" y="63" fill="#fff">g</text>
+      <rect x="446" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="459" y="63" fill="#fff">d</text>
+      <rect x="476" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#ffb454" stroke-width="2"/>
+      <text x="489" y="63" fill="#fff">e</text>
+      <!-- indices 16..23 -->
+      <rect x="516" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#c792ea" stroke-width="2"/>
+      <text x="529" y="63" fill="#fff">h</text>
+      <rect x="546" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#c792ea" stroke-width="2"/>
+      <text x="559" y="63" fill="#fff">i</text>
+      <rect x="576" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#c792ea" stroke-width="2"/>
+      <text x="589" y="63" fill="#fff">j</text>
+      <rect x="606" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#c792ea" stroke-width="2"/>
+      <text x="619" y="63" fill="#fff">h</text>
+      <rect x="636" y="40" width="26" height="36" rx="4" fill="#1b2a4a" stroke="#c792ea" stroke-width="2"/>
+      <text x="649" y="63" fill="#fff">k</text>
+      <!-- note: truncated visually — full string continues; labels below -->
+      <text x="150" y="100" fill="#3dd68c" font-family="sans-serif" font-size="13">đoạn 1: [0..8] len=9 — end kéo theo last[a]=8</text>
+      <text x="370" y="100" fill="#ffb454" font-family="sans-serif" font-size="13">đoạn 2: [9..15] len=7 — end=max(last[d,e,f,g])=15</text>
+      <text x="560" y="100" fill="#c792ea" font-family="sans-serif" font-size="13">đoạn 3</text>
+      <text x="16" y="30" fill="#9fb4d8" font-family="sans-serif" font-size="12">i: 0 … 8 (i==end=8 → cắt) … 9 … 15 (i==end → cắt) … 16 … 23 (i==end → cắt)</text>
+    </g>
+    <!-- arrows showing end growth -->
+    <path d="M29,84 L269,84" fill="none" stroke="#3dd68c" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="140" y="130" fill="#9fb4d8" font-family="sans-serif" font-size="12">end: 0→8 (kéo theo last['a']=8, last['b']=5, last['c']=7)</text>
+    <path d="M309,84 L489,84" fill="none" stroke="#ffb454" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="330" y="150" fill="#9fb4d8" font-family="sans-serif" font-size="12">mở đoạn mới start=9; end = max(last d,e,f,g)=15</text>
+    <!-- last[] table snapshot -->
+    <text x="16" y="190" fill="#9fb4d8" font-family="sans-serif" font-size="13">last[] (pass 1, ghi đè): a=8  b=5  c=7  d=14  e=15  f=11  g=13  h=19  i=22  j=23  k=20  l=21</text>
+    <text x="16" y="214" fill="#3dd68c" font-family="sans-serif" font-size="13">i=0..8: end luôn ≥8; tại i=8, i==end → add(9), start=9</text>
+    <text x="16" y="236" fill="#ffb454" font-family="sans-serif" font-size="13">i=9..15: end bơm lên 14 (d), 15 (e), giữ 15; tại i=15, i==end → add(7), start=16</text>
+    <text x="16" y="258" fill="#c792ea" font-family="sans-serif" font-size="13">i=16..23: end 19→22→23; tại i=23, i==end → add(8) → [9,7,8]</text>
+    <text x="16" y="284" fill="#9fb4d8" font-family="sans-serif" font-size="12">Greedy: cắt đúng lúc chạm end — không được cắt sớm (vi phạm last) và không được cắt muộn (mất số đoạn).</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="a,b,a,b,c,b,a,c,a,d,e,f,e,g,d,e" data-cursors="i:8" data-highlight="0,1,2,3,4,5,6,7,8" data-caption="Đoạn 1 [0..8]: i chạm end=8 (do last[a]=8) → đóng đoạn, start nhảy sang 9"></div>
+  <div class="viz" data-viz="array" data-values="d,e,f,e,g,d,e,h,i,j,h,k,l,i,j" data-cursors="i:6" data-highlight="0,1,2,3,4,5,6" data-caption="Đoạn 2 tương đối [9..15] (d..e): end=max last của các chữ đã thấy = 15; i==end khi i=15"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — pass 1 quét n ký tự ghi last; pass 2 quét n ký tự, mỗi bước O(1) (Math.max + so sánh). Tổng 2n = O(n). Không thể tốt hơn về mặt đọc input (phải nhìn mọi ký tự để biết last của từng chữ).</li>
+    <li><strong>Space:</strong> O(1) auxiliary — mảng <code>int last[26]</code> kích thước hằng (26 ≤ 500), cộng vài biến index. (Không tính list kết quả theo quy ước.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — vòng luôn chạy đúng n phần tử mỗi pass, không phụ thuộc dữ liệu; hằng số 2 rất nhỏ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (kéo end bằng quét lại)</th><th>Optimized (last[] + greedy cut)</th></tr>
+    <tr><td>Time</td><td>O(n²) phổ biến, có thể tệ hơn nếu naive</td><td>O(n) — 2 pass, mỗi bước O(1)</td></tr>
+    <tr><td>Space</td><td>O(1) auxiliary</td><td>O(1) auxiliary (26 phần tử)</td></tr>
+    <tr><td>Cách biết “đủ chưa”</td><td>hỏi lại chuỗi mỗi lần (changed loop)</td><td>tra last[c] — hằng số O(1)</td></tr>
+    <tr><td>Số vòng lặp lồng</td><td>3 (while × for × for) trong worst</td><td>1 pass chính (pass 1 preprocess)</td></tr>
+    <tr><td>Điểm then chốt</td><td>đúng định nghĩa nhưng lặp thừa</td><td>ghi nhớ last — biến phép tính lặp thành tra bảng</td></tr>
+  </table>
+  <p>Với n = 500: brute có thể chạm ~10⁵–10⁶ thao tác (vẫn qua), optimized ~10³ — chênh lệch rõ về asymptotics. Bài này minh họa pattern <em>“preprocess last-occurrence rồi greedy trong 1 pass”</em> — cùng họ với nhiều bài partition/interval “kéo theo max”.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant</strong> cho pass thứ hai (cùng với chứng minh “lựa chọn greedy là an toàn”).</p>
+  <p><strong>Loop Invariant I(i):</strong> tại <em>đầu</em> mỗi vòng lặp với index <code>i</code> (chưa xử lý s[i]):<br>
+  (a) Đoạn hiện tại bắt đầu tại <code>start</code> (với <code>start ≤ i</code>);<br>
+  (b) nếu đoạn <code>[start..i−1]</code> đã có ít nhất một ký tự thì <code>end = max { last[s[k]] | start ≤ k ≤ i−1 }</code> — tức mọi chữ cái đã thấy trong đoạn đều có toàn bộ các lần xuất hiện nằm trong <code>s[0..end]</code>, và <code>end ≥ i−1</code> (vì mỗi <code>last[c]</code> luôn ≥ vị trí của c, mà vị trí lớn nhất đã xử lý trong đoạn là i−1); với đoạn vừa mới mở (chưa có ký tự nào), invariant được thiết lập lại ngay ở bước xử lý ký tự đầu tiên của đoạn.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> start = 0, end = 0; chưa có ký tự nào “trong đoạn” ngoài việc sẽ xử lý s[0]. Coi end = 0 là giá trị khởi tạo; sau khi xử lý s[0], end = last[s[0]] ≥ 0. Invariant (b) đúng cho tập rỗng / bước đầu.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I(i) đúng. Trong thân vòng:<br>
+    • <code>end = Math.max(end, last[s[i]])</code> — nếu s[i] là chữ mới, end mới ≥ last[s[i]] = vị trí cuối của chữ này; nếu chữ đã thấy, max không giảm → invariant (b) mở rộng với thêm k = i. <code>end ≥ i</code> luôn vì last[s[i]] ≥ i.<br>
+    • Nếu <code>i != end</code>: start không đổi → (a) giữ; (b) đã cập nhật end → giữ.<br>
+    • Nếu <code>i == end</code>: mọi chữ đã thấy trong [start..i] đều có last ≤ end = i → không còn lần xuất hiện nào của chúng sau i, nên cắt tại đây là hợp lệ. Đoạn [start..i] còn là đoạn NGẮN NHẤT hợp lệ bắt đầu tại start: với mỗi chữ c trong đoạn, đoạn bắt buộc chứa khoảng từ lần xuất hiện đầu của c trong đoạn tới <code>last[c]</code>; hợp tất cả các khoảng đó lại chính là [start..i] (mỗi vị trí p ∈ [start..i] nằm trong khoảng của chính chữ s[p], và mọi khoảng đều kết thúc ≤ i) → không thể cắt sớm hơn i. Ghi nhận độ dài, <code>start = i + 1</code>. Đoạn mới bắt đầu tại i+1: invariant (a) rõ đúng; invariant (b) được khôi phục ở bước kế tiếp — sau cắt, end vẫn = i, còn tại bước i' = i+1 ta có <code>end = max(i, last[s[i']]) ≥ last[s[i']] ≥ i+1</code>, nên end mới luôn ≥ mọi index của đoạn mới. Lưu ý <code>i' == end</code> chỉ xảy ra khi <code>last[s[i']] == i+1</code> (chữ tại i' không xuất hiện lại) → cắt một ký tự riêng, vẫn hợp lệ.</li>
+    <li><strong>Kết luận:</strong> vòng kết thúc khi i = n. Mỗi đoạn được ghi đúng một lần tại lúc i == end, các đoạn không chồng lấn và phủ kín [0, n−1] (start tiến liên tục tới n). Mọi chữ trong mỗi đoạn có last ≤ end của đoạn đó → điều kiện đề bài thỏa. Số đoạn là tối đa: mỗi lần cắt xảy ra ở <strong>nhỏ nhất</strong> index end có thể với start đã cho (vì end luôn là max last bắt buộc, không thể cắt sớm hơn) → không tồn tại cách cắt nào cắt được nhiều đoạn hơn với cùng start, suy ra tối ưu toàn cục theo greedy. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên preprocess last và kéo end bằng cách “quét chuỗi mỗi lần”:</strong> đúng về mặt kết quả nhưng thành O(n²)+ — mất ý tưởng tối ưu. Luôn tính <code>last[26]</code> trước (O(n) một lần).</li>
+    <li><strong>Dùng sai điều kiện đóng đoạn:</strong> sau khi cập nhật <code>end = Math.max(end, last[...])</code> ta luôn có <code>end ≥ i</code>. Vậy dùng <code>i &gt; end</code> là <strong>không bao giờ</strong> đúng → không bao giờ cắt → trả về danh sách rỗng. Còn <code>i ≥ end</code> chỉ an toàn nếu kiểm tra <strong>sau</strong> bước cập nhật <code>end</code> (khi đó nó tương đương <code>i == end</code>); nếu kiểm tra <strong>trước</strong> bước cập nhật, vừa cắt xong một đoạn (<code>start = i+1</code>, <code>end</code> chưa cập nhật cho i mới) điều kiện này sẽ bấm và tạo đoạn rỗng/sai — ví dụ "aa" thành [1,1] thay vì [2]. Điều kiện gọn và an toàn: <code>i == end</code> (chạm đúng ranh giới, không vượt qua).</li>
+    <li><strong>Khởi tạo <code>last = 0</code> thay vì −1:</strong> với code này, chữ cái không có trong <code>s</code> không bao giờ bị tra <code>last[...]</code> nên <strong>kết quả vẫn đúng</strong> — nhưng <code>last=0</code> cho chữ “chưa thấy” trùng với index hợp lệ 0, sẽ gây nhầm lẫn và bug thật nếu bạn viết biến thể dùng <code>last[c]</code> làm cờ (vd kiểm tra “chữ đã xuất hiện chưa” bằng <code>last[c] ≥ 0</code>). Khởi tạo −1 để ý nghĩa “chưa thấy” tường minh khi đọc/debug.</li>
+    <li><strong>Sai index khi ghi last:</strong> dùng <code>s.charAt(i)</code> mà quên <code>- 'a'</code>, hoặc trừ sai → ArrayIndexOutOfBounds hoặc ghi nhầm ô trong mảng 26.</li>
+    <li><strong>Tính sai độ dài đoạn:</strong> phải là <code>end - start + 1</code> (bao gồm cả hai đầu). Quên +1 → độ dài ngắn đi 1; hoặc dùng <code>end - start</code> khi start đã là i+1 của đoạn trước → sai hoàn toàn.</li>
+    <li><strong>Sau khi cắt không cập nhật <code>start = i + 1</code></strong> → các đoạn sau vẫn tính từ start cũ, độ dài bị tính trùng và tổng vượt n (vd "ab" thành [1,2] thay vì [1,1]).</li>
+    <li><strong>Trả về <code>int[]</code> thay vì <code>List&lt;Integer&gt;</code></strong> (hoặc ngược lại) — sai signature LeetCode, không compile / judge reject. Đề bài yêu cầu <code>List&lt;Integer&gt;</code>.</li>
+    <li><strong>Không import <code>java.util.List/ArrayList</code></strong> khi viết code “sạch” — trong fragment extract thì import trong block được giữ; khi submit trên LC thì viết đầy đủ hoặc dùng class đã import sẵn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>"ababcbacadefegdehijhklij"</td><td>[9,7,8]</td><td>3 đoạn kinh điển</td></tr>
+    <tr><td>Normal (đề bài)</td><td>"eccbbbbdec"</td><td>[10]</td><td>mọi chữ gộp thành 1 đoạn</td></tr>
+    <tr><td>Single element</td><td>"a"</td><td>[1]</td><td>n=1, i==end ngay</td></tr>
+    <tr><td>All same</td><td>"aaaa"</td><td>[4]</td><td>last[a]=3, chỉ cắt cuối</td></tr>
+    <tr><td>All distinct</td><td>"abcd"</td><td>[1,1,1,1]</td><td>mỗi ký tự một đoạn</td></tr>
+    <tr><td>Two chars separate</td><td>"ab"</td><td>[1,1]</td><td>min n=2, không trùng</td></tr>
+    <tr><td>Duplicates interleaved</td><td>"banana"</td><td>[1,5]</td><td>last[b]=0 cắt "b"; last[a]=5 kéo đoạn còn lại</td></tr>
+    <tr><td>Boundary start=end</td><td>"aa"</td><td>[2]</td><td>chỉ cắt khi i=1</td></tr>
+    <tr><td>Large input</td><td>500 ký tự ("abc…xyz" lặp)</td><td>tổng độ dài = 500</td><td>O(n), không timeout; kiểm tổng</td></tr>
+    <tr><td>Chữ đầu kéo dài</td><td>"a" + "bcdefg" + "a"</td><td>[8]</td><td>last[a] cuối kéo hết chuỗi</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Không cần import: file ghép với Solution (đã import java.util.* ở đầu).
+class Harness {
+    static void check(List&lt;Integer&gt; got, List&lt;Integer&gt; want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    static List&lt;Integer&gt; ints(Integer... a) {
+        return Arrays.asList(a);
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.partitionLabels("ababcbacadefegdehijhklij"), ints(9, 7, 8), "example1");
+        check(s.partitionLabels("eccbbbbdec"), ints(10), "example2");
+        check(s.partitionLabels("a"), ints(1), "single");
+        check(s.partitionLabels("aaaa"), ints(4), "all-same");
+        check(s.partitionLabels("abcd"), ints(1, 1, 1, 1), "all-distinct");
+        check(s.partitionLabels("ab"), ints(1, 1), "min-n");
+        check(s.partitionLabels("banana"), ints(1, 5), "banana");
+        check(s.partitionLabels("aa"), ints(2), "two-same");
+        // "a" + "bcdefg" + "a" → chữ a cuối kéo hết
+        check(s.partitionLabels("abcdefga"), ints(8), "first-last-joins");
+        // "abb" → b gộp, a cuối? last a=0, last b=2 → [1,2]? a ở 0, last[a]=0; i=0: end=0, i==end → [1]; start=1; i=1 b end=2; i=2==end → [2] → [1,2]
+        check(s.partitionLabels("abb"), ints(1, 2), "abb");
+        // Large: 500 ký tự
+        StringBuilder sb = new StringBuilder();
+        while (sb.length() &lt; 500) {
+            sb.append("abcdefghijklmnopqrstuvwxyz");
+        }
+        String big = sb.substring(0, 500);
+        List&lt;Integer&gt; res = s.partitionLabels(big);
+        int sum = 0;
+        for (int x : res) sum += x;
+        if (sum != 500) {
+            throw new AssertionError("large sum=" + sum);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về cả văn bản các đoạn (List&lt;String&gt;) thay vì chỉ độ dài?</strong> — Hướng: giữ cùng <code>start/end</code>, mỗi lần <code>i==end</code> cắt <code>s.substring(start, end+1)</code>; complexity giữ O(n) (substring O(k) tổng bằng n).</li>
+    <li><strong>Nếu chuỗi có uppercase, space, punctuation?</strong> — Hướng: mở rộng mảng last từ 26 sang 128 (ASCII) hoặc HashMap&lt;Character,Integer&gt;; invariant greedy không đổi — chỉ thay cấu trúc “tra vị trí cuối”.</li>
+    <li><strong>Yêu cầu số đoạn NHỎ NHẤT thay vì lớn nhất?</strong> — Suy nghĩ: “lớn nhất” đã là duy nhất khi greedy cắt sớm nhất hợp lệ; “nhỏ nhất” sẽ gộp mọi thứ thành 1 (luôn hợp lệ) — nếu có ràng buộc thêm (ví dụ mỗi đoạn ≤ L ký tự) thì pattern nào phù hợp: greedy khác, hay DP/2-pointer?</li>
+    <li><strong>Giảm không gian: không dùng mảng 26, chỉ hai con trỏ?</strong> — Hướng: bạn có thể quét lại để tìm last “trong đoạn” mỗi lần mở rộng (tệ hơn về time); trade-off time–space — tại sao 26 phần tử lại là “O(1)” đáng kể?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài “cắt chuỗi thành nhiều đoạn, mỗi chữ cái chỉ nằm trong một đoạn” nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Yêu cầu partition liên tiếp + “mỗi phần tử/group chỉ thuộc đúng một đoạn” + tối đa số đoạn → Greedy theo last occurrence; kéo <code>end = max(last[c])</code>, cắt khi <code>i == end</code>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao mảng <code>last[26]</code> ghi đè bằng <code>last[c] = i</code> trong một vòng lại đúng là vị trí cuối?</div>
+    <div class="fc-back">Vì duyệt i tăng dần, lần gán cuối cùng cho mỗi chữ c chính là index lớn nhất mà c xuất hiện — không cần max, không cần ghi lần đầu rồi so.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện đóng đoạn trong optimized solution là gì, và tại sao không được cắt sớm hơn?</div>
+    <div class="fc-back">Đóng khi <code>i == end</code> với <code>end = max(last)</code> của chữ đã thấy. Cắt sớm hơn (i &lt; end) sẽ tách một chữ cái ra khỏi lần xuất hiện cuối → vi phạm đề bài; cắt muộn hơn làm mất số đoạn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải chuẩn Partition Labels?</div>
+    <div class="fc-back">Time O(n) — 2 pass; Space O(1) auxiliary — <code>int last[26]</code>. Brute “kéo end bằng quét lại” là O(n²) phổ biến.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi tính độ dài đoạn thường gặp nhất là gì?</div>
+    <div class="fc-back">Quên <code>+1</code>: độ dài = <code>end - start + 1</code> (bao gồm cả hai đầu); và sau khi cắt phải đặt <code>start = i + 1</code> để đoạn sau không dính vào đoạn trước.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với s = "ababcbacadefegdehijhklij", đoạn đầu tiên có độ dài bao nhiêu và kết thúc ở index nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">7, kết thúc index 7</button>
+    <button type="button" class="quiz-option" data-opt="B">8, kết thúc index 7</button>
+    <button type="button" class="quiz-option" data-opt="C">9, kết thúc index 8</button>
+    <button type="button" class="quiz-option" data-opt="D">10, kết thúc index 9</button>
+    <div class="quiz-explain">Chữ 'a' lần cuối ở index 8 kéo end về 8; 'b' cuối 5, 'c' cuối 7 đều ≤ 8. Tại i=8 có i==end → đóng đoạn [0..8], độ dài 9.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong code optimized, mảng last được khởi tạo bằng −1. Nhận xét nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì Java báo lỗi RuntimeException nếu mảng int được khởi tạo bằng 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Trong code này chữ chưa xuất hiện không bao giờ bị tra last nên −1 không đổi kết quả; chủ yếu để ý nghĩa “chưa thấy” rõ ràng và an toàn cho biến thể dùng last làm cờ</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Math.max sẽ cho kết quả sai nếu giá trị khởi tạo trong mảng là 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu mảng last phải bắt đầu bằng −1</button>
+    <div class="quiz-explain">Chỉ các chữ cái có trong s được dùng làm chỉ số last[...], và mọi chữ đó đã được ghi trong pass 1 → giá trị khởi tạo không ảnh hưởng kết quả (kiểm chứng bằng thử init=0 và init=−1 cho mọi test đều giống nhau). −1 giúp người đọc/debug phân biệt “chưa gặp” với “gặp tại index 0”, và tránh bug nếu sau này bạn dùng last[c] ≥ 0 làm cờ xuất hiện. A, C, D đều sai: Java gán 0 cho int[] bình thường; Math.max so sánh trực tiếp giá trị hiện có; đề bài không quy định gì về giá trị khởi tạo.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Điều kiện nào đúng để đóng một đoạn trong lời giải greedy?</p>
+    <button type="button" class="quiz-option" data-opt="A">i == end, với end luôn là max last của mọi chữ đã thấy trong đoạn</button>
+    <button type="button" class="quiz-option" data-opt="B">Mỗi khi gặp chữ cái mới lần đầu</button>
+    <button type="button" class="quiz-option" data-opt="C">i &gt; end — khi con trỏ vượt ranh giới cũ</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi độ dài đoạn đạt đúng 10 ký tự</button>
+    <div class="quiz-explain">end đã “kéo theo” mọi ràng buộc last; chạm đúng i==end nghĩa là không còn lần xuất hiện nào của chữ trong đoạn nằm sau end → an toàn cắt và là cắt ngắn nhất với start hiện tại.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. s = "banana". Kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[3,3]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1,5]</button>
+    <button type="button" class="quiz-option" data-opt="C">[6]</button>
+    <button type="button" class="quiz-option" data-opt="D">[5,1]</button>
+    <div class="quiz-explain">"banana" = b(0) a(1) n(2) a(3) n(4) a(5). last: b=0, a=5, n=4. Pass 2: i=0 'b' → end=max(0,last[b]=0)=0, i==end → add 1, start=1; i=1 'a' → end=max(0,5)=5; i=2..4 end giữ 5; i=5 'a' → i==end=5 → add 5−1+1=5. Kết quả [1,5]. Chữ 'b' chỉ ở index 0 nên tách riêng; các chữ 'a','n' còn lại buộc gộp thành đoạn 5.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Câu nào ĐÚNG về complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²) vì phải tính max each step</button>
+    <button type="button" class="quiz-option" data-opt="B">Space O(n) vì lưu last cho từng index</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n) với 2 pass; Space O(1) auxiliary vì last[26] hằng số</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n log n) do phải sort các last</button>
+    <div class="quiz-explain">Pass 1 ghi last, pass 2 duyệt với max/so sánh O(1) mỗi ký tự; mảng 26 ô là O(1) theo quy ước Big-O với alphabet hằng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

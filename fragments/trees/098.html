@@ -1,0 +1,596 @@
+<article class="lesson" id="lesson-098"
+  data-global-index="98"
+  data-topic-slug="trees"
+  data-index-in-topic="12"
+  data-difficulty="Medium"
+  data-leetcode="450"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Recursion; Binary Search; Binary Search Tree (BST) cơ bản; TreeNode"
+  data-skills="BST delete 3 cases; Inorder successor; Recursive tree modification; Null handling; BST invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/delete-node-in-a-bst/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">98. Delete Node in a BST</h2>
+  <p class="lesson-summary">Cho gốc một BST và một giá trị key, xóa node có giá trị đó sao cho cây sau khi xóa vẫn là BST hợp lệ — xử lý đúng ba trường hợp lá / một con / hai con bằng inorder successor.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Delete Node in a BST</td></tr>
+    <tr><td>LeetCode</td><td>#450</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (đệ quy theo BST search path + inplace delete)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/delete-node-in-a-bst/">leetcode.com/problems/delete-node-in-a-bst</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Binary Search; Binary Search Tree (BST) cơ bản; TreeNode</td></tr>
+    <tr><td>Skills learned</td><td>BST delete 3 cases; Inorder successor; Recursive tree modification; Null handling; BST invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho gốc <code>root</code> của một Binary Search Tree và một số nguyên <code>key</code>, xóa node có giá trị bằng <code>key</code> rồi trả về gốc mới của cây. Cây trả về phải vẫn là BST hợp lệ (thuộc tính mọi node: mọi giá trị bên trái &lt; node &lt; mọi giá trị bên phải). Nếu <code>key</code> không có trong cây thì trả về cây ban đầu (không đổi gì).</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (có thể <code>null</code>), <code>int key</code>. <strong>Output:</strong> <code>TreeNode</code> — gốc BST sau khi xóa. <strong>Constraints:</strong> số node ≤ 10<sup>4</sup>; giá trị node và key trong [-10<sup>4</sup>, 10<sup>4</sup>]; mọi giá trị trong BST là duy nhất (unique).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (root / key)</th><th>Expected (inorder)</th></tr>
+      <tr><td>normal — xóa node 1 con</td><td>[5,3,6,2,4,null,7] / 3</td><td>[2,4,5,6,7]</td></tr>
+      <tr><td>normal — xóa node 2 con (gốc)</td><td>[5,3,6,2,4,null,7] / 5</td><td>[2,3,4,6,7]</td></tr>
+      <tr><td>edge — key không có trong cây</td><td>[5,3,6,2,4,null,7] / 0</td><td>[2,3,4,5,6,7]</td></tr>
+      <tr><td>edge — cây rỗng</td><td>[] / 7</td><td>[]</td></tr>
+      <tr><td>single — xóa nốt duy nhất</td><td>[1] / 1</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một BST (mỗi node có tối đa 2 con; mọi giá trị bên trái nhỏ hơn gốc, mọi giá trị bên phải lớn hơn gốc) và một giá trị <code>key</code>. Hãy <strong>xóa node mang giá trị key</strong> — nghĩa là node đó biến mất khỏi cây — rồi trả về gốc của BST đã sửa. Quan trọng: sau khi xóa, cây <strong>phải vẫn là BST hợp lệ</strong>, và tập giá trị còn lại đúng bằng tập ban đầu trừ {key}.</p>
+  <ul>
+    <li><strong>Input:</strong> gốc cây <code>root</code> (null được phép = cây rỗng) và số nguyên <code>key</code>.</li>
+    <li><strong>Output:</strong> gốc mới (có thể là gốc cũ nếu không xóa gì, hoặc gốc mới nếu xóa chính node gốc). Cây có thể đổi hình dạng nhưng không đổi tập giá trị (trừ key).</li>
+    <li><strong>Constraints:</strong> ≤ 10<sup>4</sup> node; giá trị trong [-10<sup>4</sup>, 10<sup>4</sup>]; <strong>mọi giá trị là unique</strong> — nên key trùng tối đa 1 node, không có chuyện "xóa hết các node trùng key".</li>
+    <li><strong>Edge cases:</strong> <code>root == null</code> → trả <code>null</code>; key không tồn tại → trả cây gốc không đổi; key bằng gốc cây (đặc biệt gốc có 2 con); xóa node lá; xóa node chỉ có 1 con (trái hoặc phải); xóa node 2 con — case khó nhất; cây chỉ có 1 node và key chính nó → trả <code>null</code>.</li>
+    <li><strong>Điều khiến bài khó:</strong> "xóa" trong mảng là trượt phần tử về trước — trong cây nhị phân thì phải <em>tái cấu trúc liên kết</em> mà vẫn giữ thuộc tính BST. Ba trường hợp (lá / một con / hai con) xử lý rất khác nhau; với 2 con, thay node bằng giá trị nào để cả hai cây con vẫn treo đúng chỗ?</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> BST <code>[5,3,6,2,4,null,7]</code>, key = 3. Node 3 có 2 con (trái=2, phải=4). Xóa 3: thay 3 bằng <em>inorder successor</em> (giá trị nhỏ nhất trong cây con phải = 4), rồi xóa tiếp 4 khỏi cây con phải. Kết quả cây <code>[5,4,6,2,null,null,7]</code> — inorder = [2,4,5,6,7] vẫn tăng dần ✓. Nếu key = 0 (không có trong cây) → trả nguyên cây, inorder vẫn [2,3,4,5,6,7].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Trong BST, làm sao bạn TÌM key mà không cần duyệt toàn bộ cây — mỗi bước so sánh cho phép loại bỏ nửa nào?</strong></li>
+    <li><strong>Khi đã tìm ra node cần xóa, tại sao "cắt đứt" nó không đơn giản như gán <code>parent.left = null</code> — cây con của nó sẽ đi đâu?</strong></li>
+    <li><strong>Node cần xóa có 0 con, 1 con, hay 2 con — mỗi trường hợp nên thay node bằng cái gì để tập giá trị không đổi (trừ key) và BST vẫn đúng?</strong></li>
+    <li><strong>Với node 2 con: nếu thay nó bằng giá trị nào đó từ một cây con, giá trị đó phải thỏa quan hệ nào với CẢ hai cây con còn lại (trái và phải)?</strong></li>
+    <li><strong>Inorder của BST luôn tăng dần — giá trị "lớn nhất bên trái" và "nhỏ nhất bên phải" có ý nghĩa gì khi chọn người thay thế?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài trên BST + thao tác "xóa/sửa cấu trúc theo giá trị" + yêu cầu giữ thuộc tính BST → <strong>Tree DFS đệ quy theo đúng đường search của BST</strong> (so key với node hiện tại để đi trái/phải), kết hợp kỹ thuật <em>inorder successor/predecessor</em> cho case 2 con. Không phải BFS, không phải Heap, không cần HashMap — BST invariant là công cụ chính.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tách bài làm hai giai đoạn: (1) TÌM node mang key — BST cho bạn biết mỗi bước phải đi trái hay phải; (2) XÓA node đã tìm ra — lúc này mới cần phân biệt 0 con / 1 con / 2 con. Đừng vội nghĩ cách xóa khi chưa nói rõ cách tìm.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ba case xóa: lá → trả <code>null</code> thay nó; đúng 1 con → "nhấc" con đó lên thay nó; 2 con → không thể nhấc một con trực tiếp vì con kia sẽ mất cha. Hãy nghĩ: thay node 2 con bằng một node khác đã có sẵn trong cây, rồi xóa node đó khỏi vị trí cũ — giá trị nào "nằm giữa" cả hai cây con?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Inorder successor = node nhỏ nhất trong cây con phải (đi hết nhánh trái từ <code>node.right</code>). Giá trị này &gt; mọi giá trị bên trái và &lt; mọi giá trị bên phải còn lại → thay vào chỗ node cần xóa vẫn giữ BST. Sau khi gán <code>node.val = successor.val</code>, bạn chỉ cần xóa tiếp successor (nó có tối đa 1 con) khỏi cây con phải — giảm về case 1 hoặc 2 đơn giản.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách "an toàn tuyệt đối" xuất phát từ chính định nghĩa: BST = tập giá trị sắp xếp + cấu trúc treo. Vậy nếu bỏ key ra khỏi tập rồi <em>dựng lại cây từ đầu</em>, ta chắc chắn có BST hợp lệ mà không cần lo ba case xóa. Đây là brute force hợp lý cho người mới — đúng nhưng phung phí: chạm vào mọi node dù có thể chỉ cần đi một đường.</p>
+  <p><strong>Các bước:</strong> (1) duyệt inorder toàn cây, ghi mọi giá trị <strong>khác</strong> key vào list (inorder → list tăng dần); (2) nếu key không có trong list thì trả cây gốc — không làm gì thêm; (3) nếu có, dựng lại BST cân bằng từ list bằng đệ quy (phần tử giữa làm gốc, trái–phải tương ứng hai nửa).</p>
+  <pre class="pseudo"><code>BRUTE(root, key):
+  vals = []
+  INORDER_COLLECT(root, key, vals)   // bỏ qua node.val == key
+  if key không nằm trong vals: return root   // không có gì để xóa
+  return BUILD_BALANCED(vals, 0, vals.length - 1)
+
+INORDER_COLLECT(node, key, vals):
+  if node == null: return
+  INORDER_COLLECT(node.left, key, vals)
+  if node.val != key: vals.add(node.val)
+  INORDER_COLLECT(node.right, key, vals)
+
+BUILD_BALANCED(vals, lo, hi):
+  if lo > hi: return null
+  mid = (lo + hi) / 2
+  node = new TreeNode(vals.get(mid))
+  node.left  = BUILD_BALANCED(vals, lo, mid - 1)
+  node.right = BUILD_BALANCED(vals, mid + 1, hi)
+  return node</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute: thu thập inorder (bỏ key) rồi dựng lại BST cân bằng — đúng nhưng chạm mọi node
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        java.util.List<Integer> vals = new java.util.ArrayList<>();
+        collect(root, key, vals);
+        // key không tồn tại → giữ nguyên cây (kể cả cây rỗng)
+        if (!contains(root, key)) {
+            return root;
+        }
+        return buildBalanced(vals, 0, vals.size() - 1);
+    }
+
+    // Inorder: mọi giá trị tăng dần, loại đúng node có val == key
+    private void collect(TreeNode node, int key, java.util.List<Integer> vals) {
+        if (node == null) return;
+        collect(node.left, key, vals);
+        if (node.val != key) {
+            vals.add(node.val);
+        }
+        collect(node.right, key, vals);
+    }
+
+    private boolean contains(TreeNode node, int key) {
+        if (node == null) return false;
+        if (key == node.val) return true;
+        // BST: key nhỏ hơn thì chỉ có thể nằm bên trái
+        return key < node.val ? contains(node.left, key) : contains(node.right, key);
+    }
+
+    // Dựng BST cân bằng từ dãy tăng dần: giữa làm gốc → chiều cao O(log n)
+    private TreeNode buildBalanced(java.util.List<Integer> vals, int lo, int hi) {
+        if (lo > hi) return null;
+        int mid = lo + (hi - lo) / 2; // tránh overflow so với (lo+hi)/2
+        TreeNode node = new TreeNode(vals.get(mid));
+        node.left = buildBalanced(vals, lo, mid - 1);
+        node.right = buildBalanced(vals, mid + 1, hi);
+        return node;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> root = [5,3,6,2,4,null,7], key = 3:<br>
+  inorder gốc → 2,3,4,5,6,7; collect bỏ 3 → vals = [2,4,5,6,7]; contains(3) = true → build: mid = 5 làm gốc (mid = 0 + (4−0)/2 = 2 → vals[2] = 5); trái = [2,4] (mid = 0 → gốc 2, con phải 4); phải = [6,7] (mid = 3 → gốc 6, con phải 7). Cây mới = [5,2,6,null,4,null,7] — inorder [2,4,5,6,7] tăng dần ✓ (hình dạng khác gốc nhưng vẫn BST hợp lệ).<br>
+  key = 0: contains = false → trả root cũ, không đổi gì ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n) — inorder collect thăm mọi node O(n); contains O(h); build balanced O(n). Tổng O(n) mọi case. <strong>Space:</strong> O(n) cho list vals + O(h) stack đệ quy (cây xích worst h = n).</p>
+  <p><strong>Ưu điểm:</strong> gần như không cần nhớ 3 case xóa — "loại key rồi dựng lại" đúng theo định nghĩa; code ngắn, dễ chứng minh. <strong>Nhược điểm:</strong> (1) luôn O(n) dù key ở gần gốc và cây to — phung phí; (2) đụng tới mọi node → không phù hợp cây lớn / dữ liệu trên đĩa; (3) <em>thay đổi hoàn toàn hình dạng cây</em> (gốc mới, cấu trúc mới) — caller giữ tham chiếu gốc cũ sẽ thấy cây "biến mất"; (4) dùng O(n) bộ nhớ phụ chỉ để xóa 1 node.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> build-balanced + collect buộc ta <strong>đọc toàn bộ n node</strong> chỉ để loại đúng 1 key. Nhưng BST đã mã hóa sẵn thông tin "key nằm ở đâu": tại mỗi node, <code>key &lt; node.val</code> ⇒ key (nếu có) chỉ nằm trong cây con trái; <code>key &gt; node.val</code> ⇒ chỉ bên phải. Nửa còn lại <em>chắc chắn không chứa key</em> — ta không cần nhìn nó lúc TÌM.</p>
+  <p><strong>Phép tính lặp lại:</strong> brute lặp "thêm vào list + dựng node" cho mọi giá trị — trong khi chỉ 1 node bị xóa và chỉ các node trên <em>đường từ root đến key</em> (và cả successor — node thay thế) bị ảnh hưởng cấu trúc. Mọi subtree "ngoài đường" giữ nguyên từng liên kết.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì list trung gian + cây mới, ta <strong>sửa liên kết tại chỗ</strong>: lời gọi đệ quy trả về gốc subtree đã sửa, và ta gán lại vào <code>root.left</code> / <code>root.right</code> của cha. Không cần mảng phụ — "bộ nhớ trung gian" chính là tham số trả về của đệ quy.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong><br>
+  1. Brute nói: "xóa = loại key khỏi tập rồi dựng lại BST" → đúng nhưng O(n).<br>
+  2. TẠI SAO O(n)? Vì collect không dùng thông tin BST — duyệt mù cả hai nhánh ở mọi node.<br>
+  3. BST invariant cho phép cắt: mỗi bước so key với node.val, chỉ đi 1 nhánh → TÌM key tốn O(h), không O(n).<br>
+  4. Vậy tách nhiệm vụ: tìm O(h) bằng search; chỉ node tìm được mới cần "xóa thật".<br>
+  5. Case lá (0 con): thay node bằng null → cây con kia không có, xong. Case 1 con: thay node bằng đúng con duy nhất → mọi giá trị còn lại vẫn treo dưới cha, BST giữ (con kia đã thỏa quan hệ với node cha — và node mới cũng thỏa vì giá trị nằm giữa đúng bên).<br>
+  6. Case 2 con: không thể "nhấc" 1 trong 2 con (con kia mồ côi). Thay node bằng một node <em>đã có sẵn</em> có giá trị "nằm giữa" cả hai con → chọn inorder successor (nhỏ nhất bên phải) hoặc predecessor (lớn nhất bên trái). Giá trị này vẫn &gt; mọi node bên trái và &lt; mọi node bên phải còn lại → BST giữ.<br>
+  7. Sau khi gán <code>node.val = successor.val</code>, việc còn lại là xóa successor khỏi cây con phải — nhưng successor là node lá nhất (không có con trái) nên nó có tối đa 1 con phải → giảm về case 0/1 đã biết.<br>
+  8. Invariant: sau khi <code>deleteNode(subtree, key)</code> trả về, subtree đó là BST đúng tập giá trị ban đầu trừ key; các node ngoài đường search không bị đụng tới.</p>
+  <p><strong>Invariant (định dạng đệ quy):</strong> tại mọi lời gọi trên subtree <code>t</code>: nếu key ∈ tập(t) thì kết quả là BST tập(t)\{key}; nếu key ∉ tập(t) thì kết quả là chính <code>t</code> (không đổi liên kết). Cả hai nhánh con đã đệ quy xong sẽ trả về BST đúng — cấp trên chỉ việc gán lại tham chiếu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS đệ quy theo đúng đường search của BST — mỗi bước so key với <code>root.val</code> để đi trái/phải; khi gặp node trùng key, xử lý 1 trong 3 case (lá / 1 con / 2 con) bằng cách <em>gán lại tham chiếu con</em> và trả về gốc subtree đã sửa.</p>
+  <p><strong>Key Observation:</strong> với node 2 con, thay bằng <strong>inorder successor</strong> (node nhỏ nhất trong cây con phải — đi hết nhánh trái từ <code>root.right</code>): giá trị này lớn hơn mọi giá trị bên trái và nhỏ hơn mọi giá trị bên phải còn lại, nên BST invariant giữ nguyên; successor có con trái = null nên nó chỉ có tối đa 1 con phải → việc "xóa successor" chỉ là case 0/1.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root, key):
+  if root == null: return null
+  if key &lt; root.val:
+    root.left = OPTIMIZED(root.left, key)     // sửa subtree trái, gán lại
+  else if key &gt; root.val:
+    root.right = OPTIMIZED(root.right, key)   // sửa subtree phải, gán lại
+  else:                                       // tìm thấy node cần xóa
+    if root.left == null:  return root.right  // 0 con hoặc chỉ có phải
+    if root.right == null: return root.left   // chỉ có trái
+    // 2 con: lấy successor = min của cây con phải
+    succ = root.right
+    while succ.left != null: succ = succ.left
+    root.val = succ.val                       // thay giá trị tại chỗ
+    root.right = OPTIMIZED(root.right, succ.val)  // xóa successor (case 0/1)
+  return root</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized: BST search O(h) + 3-case delete tại chỗ, dùng inorder successor cho case 2 con
+class Solution {
+    public TreeNode deleteNode(TreeNode root, int key) {
+        // Cây rỗng: không có gì để xóa
+        if (root == null) {
+            return null;
+        }
+        // key nhỏ hơn gốc → chỉ có thể nằm bên trái; gán lại để giữ liên kết sau khi sửa
+        if (key < root.val) {
+            root.left = deleteNode(root.left, key);
+        } else if (key > root.val) {
+            // key lớn hơn gốc → chỉ có thể nằm bên phải
+            root.right = deleteNode(root.right, key);
+        } else {
+            // === Tìm thấy node cần xóa: 3 case ===
+            // Case A: 0 con (trái null) hoặc chỉ có con phải → nhấc con phải lên thay
+            if (root.left == null) {
+                return root.right;
+            }
+            // Case B: chỉ có con trái → nhấc con trái lên thay
+            if (root.right == null) {
+                return root.left;
+            }
+            // Case C: 2 con → thay bằng inorder successor (nhỏ nhất trong cây con phải)
+            TreeNode successor = root.right;
+            while (successor.left != null) {
+                successor = successor.left; // đi hết nhánh trái = giá trị nhỏ nhất
+            }
+            // Gán giá trị successor vào node hiện tại (cây con vẫn treo đúng chỗ)
+            root.val = successor.val;
+            // Giờ chỉ cần xóa successor khỏi cây con phải — successor không có con trái
+            // nên đây là case 0/1 đã xử lý ở trên (đệ quy sẽ tự rơi vào đó)
+            root.right = deleteNode(root.right, successor.val);
+        }
+        return root;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> root = [5,3,6,2,4,null,7], key = 3:<br>
+  (1) 3 &lt; 5 → đi trái, <code>root.left = deleteNode(3-subtree, 3)</code>.<br>
+  (2) Tại node 3: key == 3. left = 2 ≠ null, right = 4 ≠ null → case C. successor: từ 4 đi trái hết → 4 (4.left = null). <code>node3.val = 4</code>; cây con phải vẫn là 4.<br>
+  (3) <code>deleteNode(right=4, 4)</code>: gặp 4, cả hai con null → case A trả null. Gán <code>node3.right = null</code>.<br>
+  (4) Node cũ-3 giờ có val = 4, left = 2, right = null. Trả lên: <code>5.left = node đó</code>.<br>
+  Cây cuối: [5,4,6,2,null,null,7] — inorder [2,4,5,6,7] ✓.<br>
+  key = 5 (gốc): tại 5, 2 con → successor = min(right) = 6 (6.left null). <code>5.val = 6</code>; <code>deleteNode(right=6, 6)</code> → 6 có right = 7, left null → case A trả 7. <code>5.right = 7</code>. Cây: [6,3,7,2,4,null,null] — inorder [2,3,4,6,7] ✓.</p>
+  <p><strong>Edge cases:</strong> <code>root == null</code> → null; key không tồn tại → mọi nhánh search đi hết mà không khớp, trả root cũ không đổi liên kết; key = gốc lá duy nhất → case A trả null (cây rỗng); key = gốc 1 con → nhấc con lên làm gốc; cây xích lệch (h = n) → đệ quy depth n (≤ 10<sup>4</sup>, vẫn an toàn stack Java mặc định cho n này); giá trị min/max [-10<sup>4</sup>, 10<sup>4</sup>] → không có overflow khi so sánh.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Ba case xóa trên cùng một BST. Hình dưới: key = 3 (case 2 con) — successor 4 được kéo lên thay 3, rồi 4 bị xóa khỏi cây con phải.</p>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-label="Xóa node 2 con trong BST bằng inorder successor">
+    <rect x="0" y="0" width="720" height="400" fill="#0f172a" rx="8"/>
+    <text x="180" y="30" fill="#e2e8f0" font-size="15" font-family="sans-serif" text-anchor="middle" font-weight="bold">Trước: xóa key=3 (2 con)</text>
+    <text x="540" y="30" fill="#e2e8f0" font-size="15" font-family="sans-serif" text-anchor="middle" font-weight="bold">Sau: successor 4 thay chỗ</text>
+    <!-- before tree -->
+    <line x1="180" y1="80" x2="120" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="180" y1="80" x2="240" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="120" y1="165" x2="90" y2="225" stroke="#64748b" stroke-width="2"/>
+    <line x1="120" y1="165" x2="150" y2="225" stroke="#64748b" stroke-width="2"/>
+    <line x1="240" y1="165" x2="300" y2="225" stroke="#64748b" stroke-width="2"/>
+    <circle cx="180" cy="70" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="180" y="76" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">5</text>
+    <circle cx="120" cy="155" r="20" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"/>
+    <text x="120" y="161" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">3</text>
+    <circle cx="240" cy="155" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="240" y="161" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">6</text>
+    <circle cx="90" cy="240" r="20" fill="#166534" stroke="#4ade80" stroke-width="2"/>
+    <text x="90" y="246" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">2</text>
+    <circle cx="150" cy="240" r="20" fill="#a16207" stroke="#fbbf24" stroke-width="2"/>
+    <text x="150" y="246" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">4</text>
+    <circle cx="300" cy="240" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="300" y="246" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">7</text>
+    <text x="150" y="285" fill="#fbbf24" font-size="12" text-anchor="middle" font-family="sans-serif">successor = min(right)</text>
+    <text x="120" y="310" fill="#f87171" font-size="12" text-anchor="middle" font-family="sans-serif">key cần xóa</text>
+    <!-- arrow -->
+    <line x1="360" y1="170" x2="400" y2="170" stroke="#22d3ee" stroke-width="3"/>
+    <polygon points="400,163 412,170 400,177" fill="#22d3ee"/>
+    <text x="385" y="155" fill="#22d3ee" font-size="11" text-anchor="middle" font-family="sans-serif">gán</text>
+    <!-- after tree -->
+    <line x1="540" y1="80" x2="480" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="540" y1="80" x2="600" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="480" y1="165" x2="450" y2="225" stroke="#64748b" stroke-width="2"/>
+    <line x1="600" y1="165" x2="660" y2="225" stroke="#64748b" stroke-width="2"/>
+    <circle cx="540" cy="70" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="540" y="76" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">5</text>
+    <circle cx="480" cy="155" r="20" fill="#a16207" stroke="#fbbf24" stroke-width="2"/>
+    <text x="480" y="161" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">4</text>
+    <circle cx="600" cy="155" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="600" y="161" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">6</text>
+    <circle cx="450" cy="240" r="20" fill="#166534" stroke="#4ade80" stroke-width="2"/>
+    <text x="450" y="246" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">2</text>
+    <circle cx="660" cy="240" r="20" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+    <text x="660" y="246" fill="#fff" font-size="15" text-anchor="middle" font-family="sans-serif" font-weight="bold">7</text>
+    <text x="540" y="290" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="sans-serif">4 đã bị xóa khỏi cây con phải</text>
+    <text x="540" y="315" fill="#4ade80" font-size="13" text-anchor="middle" font-family="sans-serif">inorder: 2,4,5,6,7 — vẫn tăng dần</text>
+    <text x="360" y="370" fill="#64748b" font-size="12" text-anchor="middle" font-family="sans-serif">Case 2 con: thay bằng successor rồi xóa successor (case 0/1) — hai bước, không đụng subtree còn lại</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> (root = [5,3,6,2,4,null,7], key = 3):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Vị trí</th><th>Hành động</th><th>Cây (inorder)</th></tr>
+    <tr><td>1</td><td>gốc 5</td><td>3 &lt; 5 → đi trái</td><td>2,3,4,5,6,7 (chưa đổi)</td></tr>
+    <tr><td>2</td><td>node 3</td><td>3 == 3 → tìm thấy; 2 con → tìm successor</td><td>chưa đổi</td></tr>
+    <tr><td>3</td><td>right subtree</td><td>đi trái hết từ 4 → successor = 4</td><td>chưa đổi</td></tr>
+    <tr><td>4</td><td>node 3</td><td>gán <code>val = 4</code> (giữ left=2, right=4)</td><td>tạm 2,4,4,5,6,7</td></tr>
+    <tr><td>5</td><td>right=4</td><td>deleteNode(4): lá → trả null; gán right=null</td><td>2,4,5,6,7 ✓</td></tr>
+    <tr><td>6</td><td>gốc 5</td><td>gán lại <code>5.left</code> = node (val=4)</td><td>xong: [5,4,6,2,null,null,7]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(h) — mỗi bước so key với node.val chỉ đi 1 nhánh → đường search dài tối đa h. Case 2 con: tìm successor tốn O(h) nữa (đi hết nhánh trái), và đệ quy xóa successor O(h) — vẫn O(h) tổng. Worst case cây xích h = n → O(n); balanced BST h ≈ log n → O(log n). KHÔNG thể tốt hơn (tối thiểu) vì phải tìm key dọc đường từ gốc.</li>
+    <li><strong>Space (optimized):</strong> O(h) cho stack đệ quy (mỗi cấp một frame); không dùng list/hash nào. Balanced → O(log n), xích → O(n). Không tính output (cùng object tree).</li>
+    <li><strong>Brute (collect + rebuild):</strong> Time O(n) mọi case — luôn chạm hết cây; Space O(n) cho list vals + O(h) stack. Thua optimized về cả hai chiều khi cây lớn và key gần gốc.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> best = O(1) khi <code>root == null</code>, hoặc key nằm ngay tại gốc và gốc có ≤ 1 con (không cần tìm successor). Key <em>không</em> tồn tại không phải best case — vẫn phải đi hết đường search dài O(h). Average ≈ O(log n) với cây balanced; worst = O(n) khi cây xích (đường search dài n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (collect + rebuild)</th><th>Optimized (BST search + 3-case)</th></tr>
+    <tr><td>Time</td><td>O(n) — luôn duyệt hết cây</td><td>O(h) — chỉ đường search + successor</td></tr>
+    <tr><td>Space</td><td>O(n) list + O(h) stack</td><td>O(h) stack, không auxiliary khác</td></tr>
+    <tr><td>Balanced tree (h≈log n)</td><td>O(n) vẫn</td><td>O(log n)</td></tr>
+    <tr><td>Đụng node ngoài đường search</td><td>Có — mọi node</td><td>Không — subtree ngoài đường giữ nguyên</td></tr>
+    <tr><td>Hình dạng cây</td><td>Thay đổi hoàn toàn (cây mới cân bằng)</td><td>Giữ nguyên tối đa, chỉ sửa đường cần sửa</td></tr>
+    <tr><td>Bộ nhớ phụ</td><td>O(n) mảng trung gian</td><td>0 (chỉ stack đệ quy)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> <strong>quy nạp trên cấu trúc cây</strong> (structural induction) kết hợp <strong>loop/recursion invariant</strong> — phù hợp vì lời giải đệ quy tự gọi chính nó trên cây con, và ta cần chứng minh đồng thời hai điều: (A) kết quả là BST, (B) tập giá trị = tập ban đầu trừ {key}.</p>
+  <p><strong>Định nghĩa BST:</strong> cây T là BST nếu mọi node: mọi giá trị trong subtree trái &lt; node.val &lt; mọi giá trị trong subtree phải, và hai subtree con cũng là BST.</p>
+  <p><strong>Invariant của lời gọi <code>deleteNode(t, key)</code>:</strong> khi hàm trả về <code>t'</code>, thì (I1) t' là BST; (I2) tập giá trị của t' = tập giá trị của t trừ key (nếu key ∈ t), hoặc t' ≡ t (nếu key ∉ t).</p>
+  <ul>
+    <li><strong>Cơ sở:</strong> <code>t == null</code> → trả null. Null là BST rỗng; tập rỗng = tập rỗng trừ key bất kỳ → I1, I2 đúng.</li>
+    <li><strong>Giả thiết quy nạp:</strong> với mọi subtree có ít node hơn t, mọi lời gọi đệ quy trả về thỏa I1 và I2.</li>
+    <li><strong>Bước quy nạp — 3 trường hợp tại node hiện tại:</strong>
+      <ul>
+        <li><strong>key &lt; t.val (đi trái):</strong> key không nằm trong subtree phải (BST: mọi giá trị phải &gt; t.val &gt; key) → subtree phải giữ nguyên (I2 rõ). Đệ quy trái trả t_left' thỏa I1, I2 theo giả thiết. Gán <code>t.left = t_left'</code>: t.right không đổi vẫn BST và mọi giá trị phải vẫn &gt; t.val; t_left' mọi giá trị vẫn &lt; t.val (vì cùng tập, trừ key — key có thể hoặc không nằm trong cây con trái — mà key &lt; t.val) → I1 giữ. I2 giữ vì tập = (t.left ∪ {t.val} ∪ t.right) trừ key đúng cách.</li>
+        <li><strong>key &gt; t.val (đi phải):</strong> đối xứng với trên.</li>
+        <li><strong>key == t.val (tìm thấy):</strong>
+          <ul>
+            <li><em>Case A: t.left == null</em> → trả t.right. Tập = t.right (rỗng nếu cả hai con null) = tập(t) trừ {t.val=key} (vì trái rỗng). t.right đã là BST (giả định đề bài) → I1, I2.</li>
+            <li><em>Case B: t.right == null</em> → trả t.left — đối xứng.</li>
+            <li><em>Case C: 2 con</em> — successor s = min(t.right). Theo BST: mọi giá trị subtree trái &lt; t.val &lt; s.val, và mọi giá trị subtree phải khác s (s là nhỏ nhất) đều &gt; s.val. Gán <code>t.val = s.val</code>: giờ subtree trái &lt; t.val mới, và subtree phải (trừ s đã/đang xóa) &gt; t.val mới → BST tại t giữ. Tập giá trị: đang có thừa s.val (gồm cả ở t và ở vị trí s) và thiếu key — sau khi đệ quy <code>deleteNode(t.right, s.val)</code> (theo giả thiết trả BST tập(t.right) trừ {s.val}, I1/I2), ta gán lại t.right. Kiểm tra BST: mọi giá trị t.left mới &lt; t.val = s.val ≤ mọi giá trị t.right mới (t.right mới = tập(t.right) trừ {s.val}, mọi phần tử còn lại &gt; s.val vì s là min) → I1. Tập cuối: (t.left ∪ {s.val} ∪ (t.right\{s})) = tập(t) trừ {key} vì s.val xuất hiện đúng 1 lần (thay key), key bị loại → I2.</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> bằng quy nạp cấu trúc, lời gọi gốc trả về BST đúng tập giá trị ban trừ {key}; nếu key không tồn tại, mỗi nhánh search gán lại chính subtree không đổi → cây gốc giữ nguyên. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên gán lại tham chiếu con:</strong> viết <code>deleteNode(root.left, key)</code> mà không làm <code>root.left = ...</code> → subtree đã sửa bị "ném đi", cây giữ node cũ — lỗi thầm lặng vì test nhỏ có thể vẫn pass nếu không xóa ở nhánh đó. Luôn gán lại: <code>root.left = deleteNode(root.left, key)</code>.</li>
+    <li><strong>Xử lý sai case 2 con — chỉ xóa mà không thay thế:</strong> gán <code>root = root.left</code> (hoặc null) khi node có 2 con → mất nguyên cây con phải (mất tập giá trị, sai I2). Case 2 con bắt buộc thay bằng successor/predecessor trước.</li>
+    <li><strong>Chọn successor sai (không phải min của right):</strong> dùng <code>root.right.val</code> luôn (con phải trực tiếp) khi nó có con trái — giá trị đó có thể không lớn hơn hết subtree trái → vi phạm BST. Phải đi <code>while (succ.left != null) succ = succ.left</code>.</li>
+    <li><strong>Quên xử lý key không tồn tại / root null:</strong> không check <code>root == null</code> → NPE; hoặc luôn "xóa" dù key không có → cây bị sửa oan. Nhánh so sánh key tự nhiên trả root cũ nếu không khớp — nhưng null check vẫn phải có.</li>
+    <li><strong>Đệ quy vô hạn với successor:</strong> sau khi <code>root.val = successor.val</code>, gọi <code>deleteNode(root, key)</code> (vẫn key cũ) thay vì <code>deleteNode(root.right, successor.val)</code> → gặp lại node có val = successor.val nhưng gọi với key khác → infinite loop hoặc sai. Phải xóa successor bằng đúng giá trị successor đã chép.</li>
+    <li><strong>Confusion predecessor vs successor / đảo trái phải:</strong> predecessor = max của <em>cây con trái</em> (đi <code>while (pred.right != null)</code>); nếu lấy min của right mà gán nhầm sang trái sẽ mất liên kết. Ghi rõ: successor nằm bên PHẢI.</li>
+    <li><strong>Dùng <code>==</code> so sánh object thay vì <code>==</code> giá trị int:</strong> với int thì <code>key == root.val</code> đúng; nhưng nếu vô tình so <code>key = root.val</code> (gán) trong if → compile error hoặc logic hỏng. Luôn <code>==</code> cho so sánh, <code>=</code> cho gán.</li>
+    <li><strong>Brute: dựng lại cây mà quên kiểm key tồn tại:</strong> luôn build từ list → key không có vẫn "dựng cây mới" (đổi hình dạng oan) và nếu dùng multiset sai còn nhân đôi giá trị. Phải kiểm <code>contains</code> trước (hoặc đếm occurrence).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (root / key)</th><th>Expected inorder</th><th>Ghi chú</th></tr>
+    <tr><td>Normal — xóa 2 con</td><td>[5,3,6,2,4,null,7] / 3</td><td>[2,4,5,6,7]</td><td>case successor kinh điển</td></tr>
+    <tr><td>Normal — xóa gốc 2 con</td><td>[5,3,6,2,4,null,7] / 5</td><td>[2,3,4,6,7]</td><td>gốc thay bằng 6</td></tr>
+    <tr><td>Normal — xóa node 1 con</td><td>[5,3,6,2,4,null,7] / 6</td><td>[2,3,4,5,7]</td><td>6 chỉ có con phải 7</td></tr>
+    <tr><td>Normal — xóa lá</td><td>[5,3,6,2,4,null,7] / 2</td><td>[3,4,5,6,7]</td><td>case A: trả null</td></tr>
+    <tr><td>Normal — chỉ có con trái</td><td>[5,3,6,2] / 3</td><td>[2,5,6]</td><td>case B: nhấc trái lên</td></tr>
+    <tr><td>Edge — key không tồn tại</td><td>[5,3,6,2,4,null,7] / 0</td><td>[2,3,4,5,6,7]</td><td>cây giữ nguyên</td></tr>
+    <tr><td>Edge — cây rỗng</td><td>[] / 7</td><td>[]</td><td>trả null, không NPE</td></tr>
+    <tr><td>Single element</td><td>[1] / 1</td><td>[]</td><td>xóa nốt duy nhất → null</td></tr>
+    <tr><td>Single + key khác</td><td>[1] / 2</td><td>[1]</td><td>giữ nguyên</td></tr>
+    <tr><td>Duplicates?</td><td>—</td><td>—</td><td>constraints: giá trị unique → không test trùng</td></tr>
+    <tr><td>Boundary giá trị</td><td>[-10000] / -10000</td><td>[]</td><td>min value</td></tr>
+    <tr><td>Large input</td><td>1000 node cây xích</td><td>xóa node giữa</td><td>kiểm h=n không stack overflow Java</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây từ mảng level-order kiểu LeetCode (null = không có node)
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque<TreeNode> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() && i < a.length) {
+            TreeNode n = q.poll();
+            if (i < a.length && a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i < a.length && a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    // Inorder để so sánh tập giá trị + thứ tự (BST ⇒ inorder tăng dần)
+    static java.util.List<Integer> inorder(TreeNode node) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        collect(node, out);
+        return out;
+    }
+
+    static void collect(TreeNode node, java.util.List<Integer> out) {
+        if (node == null) return;
+        collect(node.left, out);
+        out.add(node.val);
+        collect(node.right, out);
+    }
+
+    // Kiểm BST đúng + tập giá trị đúng kỳ vọng
+    static void check(TreeNode root, java.util.List<Integer> expected, String name) {
+        java.util.List<Integer> got = inorder(root);
+        if (!got.equals(expected)) {
+            throw new AssertionError(name + ": inorder got " + got + " want " + expected);
+        }
+        // verify BST property + long min/max bounds
+        verifyBST(root, null, null, name);
+    }
+
+    static void verifyBST(TreeNode node, Integer lo, Integer hi, String name) {
+        if (node == null) return;
+        if (lo != null && node.val <= lo) throw new AssertionError(name + ": BST violated at " + node.val + " (lo=" + lo + ")");
+        if (hi != null && node.val >= hi) throw new AssertionError(name + ": BST violated at " + node.val + " (hi=" + hi + ")");
+        verifyBST(node.left, lo, node.val, name);
+        verifyBST(node.right, node.val, hi, name);
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal: xóa node 2 con (3) — successor 4
+        TreeNode t1 = s.deleteNode(build(new Integer[]{5,3,6,2,4,null,7}), 3);
+        check(t1, java.util.Arrays.asList(2,4,5,6,7), "del-3-two-children");
+        // Normal: xóa gốc 2 con (5) — successor 6
+        TreeNode t2 = s.deleteNode(build(new Integer[]{5,3,6,2,4,null,7}), 5);
+        check(t2, java.util.Arrays.asList(2,3,4,6,7), "del-root");
+        // Normal: xóa node 1 con (6 có con phải 7)
+        TreeNode t3 = s.deleteNode(build(new Integer[]{5,3,6,2,4,null,7}), 6);
+        check(t3, java.util.Arrays.asList(2,3,4,5,7), "del-one-child");
+        // Normal: xóa lá (2)
+        TreeNode t4 = s.deleteNode(build(new Integer[]{5,3,6,2,4,null,7}), 2);
+        check(t4, java.util.Arrays.asList(3,4,5,6,7), "del-leaf");
+        // Case B: node chỉ có CON TRÁI — [5,3,6,2], xóa 3 (3.left=2, 3.right=null)
+        TreeNode tB = s.deleteNode(build(new Integer[]{5,3,6,2}), 3);
+        check(tB, java.util.Arrays.asList(2,5,6), "del-only-left-child");
+        // Edge: key không tồn tại — giữ nguyên tập giá trị
+        TreeNode t5 = s.deleteNode(build(new Integer[]{5,3,6,2,4,null,7}), 0);
+        check(t5, java.util.Arrays.asList(2,3,4,5,6,7), "missing-key");
+        // Edge: cây rỗng
+        if (s.deleteNode(null, 7) != null) throw new AssertionError("empty-tree");
+        // Single element xóa chính nó → null
+        TreeNode t6 = s.deleteNode(build(new Integer[]{1}), 1);
+        if (t6 != null) throw new AssertionError("single-del: want null got " + t6.val);
+        // Single + key khác → giữ nguyên
+        check(s.deleteNode(build(new Integer[]{1}), 2), java.util.Arrays.asList(1), "single-keep");
+        // Boundary: giá trị min
+        if (s.deleteNode(build(new Integer[]{-10000}), -10000) != null) throw new AssertionError("min-val");
+        // Large: cây xích 1000 node 1→2→…→1000 (right spine, BST hợp lệ), xóa node giữa (500)
+        TreeNode chain = null;
+        for (int i = 1000; i >= 1; i--) {
+            // i giảm dần: node mới (nhỏ hơn) trỏ right sang chain cũ (lớn hơn) → BST đúng
+            chain = new TreeNode(i, null, chain);
+        }
+        TreeNode t7 = s.deleteNode(chain, 500);
+        java.util.List<Integer> exp = new java.util.ArrayList<>();
+        for (int i = 1; i <= 1000; i++) if (i != 500) exp.add(i);
+        check(t7, exp, "large-chain");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu giá trị trong BST có thể TRÙNG (không unique) thì sao?</strong> — Hướng suy luận: khi key &lt; root.val vẫn đi trái; khi bằng thì xóa 1 node rồi… vẫn còn node trùng? Nghĩ về convention "xóa 1" vs "xóa hết", và có cần đếm occurrence không.</li>
+    <li><strong>Viết phiên bản iterative (không đệ quy) bằng stack tường minh hoặc parent pointer.</strong> — Hướng: bạn cần nhớ cha của node hiện tại để gán lại <code>parent.left/right</code>; case 2 con xử lý thế nào khi không có return value như đệ quy? So sánh độ phức tạp code với đệ quy.</li>
+    <li><strong>Bổ sung thao tác insert — hai hàm có dùng chung được "đường search" không?</strong> — Hướng: insert cũng chỉ đi 1 nhánh theo so sánh key; ghi chung template search-path rồi branch insert/delete ở node lá — pattern "BST modify in place".</li>
+    <li><strong>Thay inorder successor bằng predecessor (max bên trái) — code đổi gì, invariant chứng minh có khác không?</strong> — Hướng: đối xứng hoàn toàn: đi <code>while (pred.right != null)</code> trên cây con trái; chứng minh dùng bất đối xứng &lt;/&gt;.</li>
+    <li><strong>Cây luôn balance (AVL/Red-Black) thì sau delete cần rebalance — bạn dự đoán điểm nào chèn step đó?</strong> — Hướng: sau khi gán lại liên kết ở từng cấp, kiểm tra balance factor; đây là cửa ngõ sang bài AVL/Red-Black Tree (không có trong NeetCode 250 nhưng là follow-up kinh điển).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ba case khi xóa một node trong BST là gì?</div>
+    <div class="fc-back">(1) Node lá → trả null thay nó; (2) Có đúng 1 con → trả con đó thay nó; (3) Có 2 con → thay bằng inorder successor (hoặc predecessor), rồi xóa successor khỏi cây con phải.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Inorder successor trong BST được tìm như thế nào?</div>
+    <div class="fc-back">Node nhỏ nhất trong cây con phải: từ <code>node.right</code> đi hết nhánh trái (<code>while (succ.left != null) succ = succ.left</code>). Nó lớn hơn mọi giá trị bên trái và nhỏ hơn mọi giá trị bên phải còn lại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao với case 2 con, sau khi gán <code>root.val = successor.val</code> ta xóa successor bằng cách gọi đệ quy với key = successor.val?</div>
+    <div class="fc-back">Vì successor đã được "nhân bản" vào root.val — giờ có 2 chỗ mang giá trị successor. Đệ quy <code>deleteNode(root.right, successor.val)</code> xóa bản sao bên phải (successor không có con trái → rơi vào case 0/1). Gọi với key cũ sẽ sai/infinite.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized delete trong BST?</div>
+    <div class="fc-back">Time O(h): search O(h) + (case 2 con) tìm successor O(h) + xóa successor O(h). Space O(h) stack đệ quy. Balanced → O(log n); cây xích → O(n). Brute rebuild là O(n) time + O(n) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi "quên gán lại" biểu hiện thế nào trong code đệ quy BST?</div>
+    <div class="fc-back">Viết <code>deleteNode(root.left, key)</code> nhưng không <code>root.left = ...</code> — subtree đã sửa bị bỏ, cây giữ node cũ. Luôn gán lại kết quả đệ quy vào liên kết cha.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Node cần xóa có cả hai con — lời giải chuẩn làm gì trước tiên?</p>
+    <button type="button" class="quiz-option" data-opt="A">Xóa luôn, gán root = null</button>
+    <button type="button" class="quiz-option" data-opt="B">Tìm inorder successor (hoặc predecessor), gán giá trị đó vào node, rồi xóa successor khỏi cây con</button>
+    <button type="button" class="quiz-option" data-opt="C">Dựng lại toàn bộ BST bằng cách insert lại mọi node</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ xóa cây con trái, giữ cây con phải</button>
+    <div class="quiz-explain">Case 2 con không thể nhấc 1 con lên (con kia mồ côi). Thay bằng giá trị "nằm giữa" (successor/predecessor) giữ BST invariant; sau đó xóa successor — vốn chỉ có tối đa 1 con — giảm về case đơn giản.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. BST [5,3,6,2,4,null,7], key = 3. Node 3 có 2 con (2 và 4). Giá trị nào thay node 3?</p>
+    <button type="button" class="quiz-option" data-opt="A">2 — con trái, vì trái "gần" hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">5 — nhấc gốc xuống</button>
+    <button type="button" class="quiz-option" data-opt="C">4 — inorder successor (min của cây con phải)</button>
+    <button type="button" class="quiz-option" data-opt="D">6 — con phải trực tiếp của 3</button>
+    <div class="quiz-explain">Từ 3.right = 4 đi hết nhánh trái → 4 (4.left = null) nên successor = 4. Không phải 6 vì 6 không nằm trong cây con phải của 3 (6 là anh em của 3, cùng cha là 5). 4 &gt; mọi giá trị bên trái của 3 (tức 2) và &lt; mọi giá trị còn lại bên phải — BST giữ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Dòng code nào dưới đây sẽ dẫn tới lỗi (quên cập nhật liên kết) trong lời giải đệ quy?</p>
+    <button type="button" class="quiz-option" data-opt="A">deleteNode(root.left, key); // không gán lại vào root.left</button>
+    <button type="button" class="quiz-option" data-opt="B">root.left = deleteNode(root.left, key);</button>
+    <button type="button" class="quiz-option" data-opt="C">if (root == null) return null;</button>
+    <button type="button" class="quiz-option" data-opt="D">return root.right; // khi root.left == null</button>
+    <div class="quiz-explain">Kết quả đệ quy trả về subtree ĐÃ SỬA — nếu không gán vào <code>root.left</code> (hoặc <code>root.right</code>), tham chiếu cũ giữ node cũ, subtree sửa bị "mất". Các dòng B, C, D đều chuẩn.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time complexity optimized vs brute (n = số node, h = chiều cao)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cùng O(n) — đều phải duyệt cây</button>
+    <button type="button" class="quiz-option" data-opt="B">Optimized O(1), brute O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Optimized O(n), brute O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Optimized O(h) — chỉ đường search + successor; brute O(n) — luôn thu thập mọi node</button>
+    <div class="quiz-explain">BST search mỗi bước loại 1 nửa → O(h). Case 2 con thêm O(h) tìm successor vẫn O(h). Brute collect+build chạm mọi node → O(n) mọi trường hợp, dù key ở gần gốc.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. key = 5 (gốc, 2 con) trong [5,3,6,2,4,null,7]. Sau khi xóa, inorder đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">[3,4,5,6,7] — giữ 5, xóa nhánh khác</button>
+    <button type="button" class="quiz-option" data-opt="B">[2,3,4,6,7] — 5 biến mất, 6 thay chỗ gốc</button>
+    <button type="button" class="quiz-option" data-opt="C">[2,3,4,5,6,7] — không thay đổi</button>
+    <button type="button" class="quiz-option" data-opt="D">[6,7] — chỉ giữ cây con phải</button>
+    <div class="quiz-explain">Gốc 5 có 2 con → successor = min(right) = 6. 6 thay vào gốc; vì 6.left đã null, khi xóa 6 khỏi subtree phải thì cây con phải mới của gốc là 7. Inorder: 2,3,4,6,7 — tập ban đầu trừ {5} ✓.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,453 @@
+<article class="lesson" id="lesson-049"
+  data-global-index="49"
+  data-topic-slug="stack"
+  data-index-in-topic="5"
+  data-difficulty="Medium"
+  data-leetcode="155"
+  data-pattern="Stack"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Stack; Array"
+  data-skills="Auxiliary Stack; State Tracking; O(1) Operations">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/min-stack/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">49. Min Stack</h2>
+  <p class="lesson-summary">Thiết kế một stack hỗ trợ push, pop, top và getMin — tất cả trong O(1) thời gian.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Min Stack</td></tr>
+    <tr><td>LeetCode</td><td>#155</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack với auxiliary state</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/min-stack/">leetcode.com/problems/min-stack</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Stack; Array</td></tr>
+    <tr><td>Skills learned</td><td>Auxiliary Stack; State Tracking; O(1) Operations</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> Các lời gọi push(val), pop(), top(), getMin() với -2<sup>31</sup> ≤ val ≤ 2<sup>31</sup>-1.</p>
+    <p><strong>Output:</strong> top() trả về int; getMin() trả về int; pop() không trả về gì.</p>
+    <p><strong>Constraints:</strong> Tất cả 4 thao tác phải chạy trong O(1). Số lời gọi ≤ 3×10<sup>4</sup>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class MinStack {
+    public MinStack() {
+
+    }
+
+    public void push(int val) {
+
+    }
+
+    public void pop() {
+
+    }
+
+    public int top() {
+
+    }
+
+    public int getMin() {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()</td><td>[-3, 0, -2]</td></tr>
+      <tr><td>single</td><td>push(5), getMin(), top()</td><td>[5, 5]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một cấu trúc dữ liệu stack mở rộng, ngoài 3 thao tác cơ bản (push, pop, top) còn phải trả về <strong>phần tử nhỏ nhất</strong> hiện có trong stack — và <strong>tất cả 4 thao tác đều phải O(1)</strong>.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi lời gọi push(val), pop(), top(), getMin() với val ∈ [-2<sup>31</sup>, 2<sup>31</sup>-1].</li>
+    <li><strong>Output:</strong> top() trả về đỉnh stack; getMin() trả về giá trị nhỏ nhất hiện tại.</li>
+    <li><strong>Constraints:</strong> O(1) cho mọi thao tác — đây là ràng buộc then chốt, không được quét toàn stack.</li>
+    <li><strong>Edge cases:</strong> stack rỗng (theo đề không gọi pop/top/getMin khi rỗng); push cùng giá trị nhiều lần; pop xong min thay đổi; toàn giá trị âm.</li>
+    <li><strong>Điều khiến bài khó:</strong> stack thông thường chỉ biết đỉnh; làm sao "nhớ" được min mà không cần duyệt? Khi pop phần tử đang là min, min mới là gì?</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> push(-2), push(0), push(-3) → stack = [-2, 0, -3] (đỉnh ở phải). getMin() = -3. pop() → stack = [-2, 0]. getMin() = -2 (vì -3 đã bị loại).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu chỉ dùng 1 stack thường, getMin() cần bao nhiêu thời gian? Có cách nào "lưu sẵn" min không?</li>
+    <li>Khi push một giá trị mới, min hiện tại thay đổi thế nào? (so sánh với min cũ)</li>
+    <li>Khi pop, nếu phần tử bị loại chính là min, ta cần biết min "trước đó" là gì — làm sao lấy lại?</li>
+    <li>Có cấu trúc dữ liệu nào cho phép lưu thêm "trạng thái tại thời điểm push" không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu "truy vấn đặc biệt (min/max) trên stack + O(1)" → nghĩ đến <strong>auxiliary stack</strong> lưu trạng thái song song, hoặc <strong>stack lưu pair</strong> (value, currentMin).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng cố tính lại min mỗi lần getMin() — hãy "ghi nhớ" nó tại thời điểm push. Câu hỏi: khi push(val), điều gì quyết định giá trị min tiếp theo — và làm sao đọc lại được min của MỌI mức trước đó với O(1)?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng thêm 1 stack thứ hai (minStack): mỗi khi push(val), push cả min(val, minStack.top()) vào minStack. Khi pop, pop cả hai stack cùng lúc.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cách khác: chỉ 1 stack nhưng mỗi phần tử là pair (val, min_tại_đáy_đến_đây). Khi pop, min tự khôi phục về pair bên dưới — chính là "optimal substructure" của stack.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng stack thường (ArrayList hoặc Stack&lt;Integer&gt;), push/pop/top đều O(1) như stack chuẩn. Riêng getMin() duyệt toàn bộ stack để tìm min — O(n).</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách tự nhiên nhất khi chưa tối ưu — stack chỉ cần lưu dữ liệu, còn "truy vấn đặc biệt" thì tính khi cần.</p>
+  <p><strong>Các bước:</strong> (1) push: thêm vào cuối; (2) pop: xóa cuối; (3) top: đọc cuối; (4) getMin: vòng lặp qua tất cả phần tử tìm min.</p>
+  <pre class="pseudo"><code>BRUTE_MINSTACK:
+  stack = []
+  push(val): stack.add(val)
+  pop():     stack.removeLast()
+  top():     return stack.last()
+  getMin():  m = ∞
+             for x in stack: m = min(m, x)
+             return m</code></pre>
+  <pre class="code-block" data-lang="java"><code>class MinStack {
+    private java.util.ArrayList&lt;Integer&gt; stack;
+
+    public MinStack() {
+        stack = new java.util.ArrayList&lt;&gt;();
+    }
+
+    public void push(int val) {
+        stack.add(val);
+    }
+
+    public void pop() {
+        stack.remove(stack.size() - 1);
+    }
+
+    public int top() {
+        return stack.get(stack.size() - 1);
+    }
+
+    public int getMin() {
+        // Duyệt toàn bộ stack để tìm min — O(n)
+        int min = stack.get(0);
+        for (int i = 1; i &lt; stack.size(); i++) {
+            if (stack.get(i) &lt; min) {
+                min = stack.get(i);
+            }
+        }
+        return min;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> push(-2), push(0), push(-3): stack = [-2, 0, -3]. getMin() → duyệt: -2, rồi 0 (giữ -2), rồi -3 (cập nhật -3) → trả -3 ✓. pop() → stack = [-2, 0]. getMin() → duyệt: -2, 0 → trả -2 ✓.</p>
+  <p><strong>Time Complexity:</strong> push/pop/top O(1); getMin() O(n) vì phải duyệt n phần tử. <strong>Space:</strong> O(n) cho stack.</p>
+  <p><strong>Ưu điểm:</strong> đơn giản, dễ cài đặt, không tốn thêm bộ nhớ. <strong>Nhược điểm:</strong> getMin() O(n) vi phạm yêu cầu đề bài; nếu gọi getMin() liên tục sẽ rất chậm.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> getMin() O(n) vì mỗi lần gọi phải <em>tính lại</em> min từ đầu. Trong khi đó, min chỉ thay đổi khi push/pop — ta đang <em>tính lại thứ đã biết</em>.</p>
+  <p><strong>Phép tính lặp lại:</strong> khi push(val), min mới = min(val, min_cũ). Nếu ta lưu min_cũ, thì không cần duyệt lại.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> mỗi thời điểm push, lưu luôn "min hiện tại" song song với giá trị. Khi pop, min tự khôi phục về trạng thái trước đó — giống như stack lưu "lịch sử min".</p>
+  <p><strong>Chuỗi suy luận:</strong> (1) nhận ra min có tính "lũy tiến": min_mới = min(val, min_cũ); (2) stack có tính LIFO — phần tử push sau cùng sẽ pop trước, nên min cũng phải "pop" theo thứ tự ngược lại; (3) dùng thêm 1 stack (minStack) lưu min tại mỗi mức, hoặc gộp vào 1 stack bằng pair. Đây là pattern <strong>"auxiliary stack for running aggregate"</strong> — xuất hiện trong nhiều bài Max Stack, Sliding Window Maximum (dạng deque).</p>
+  <p><strong>Invariant:</strong> với mọi trạng thái stack KHÔNG rỗng, sau mỗi thao tác push/pop, minStack.top() (hoặc pair.second) luôn bằng min của tất cả phần tử trong stack chính tại thời điểm đó. (Khi stack rỗng thì không có top để đọc — đề bài đảm bảo không gọi getMin/top/pop khi rỗng.)</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng 2 stack — <code>stack</code> lưu giá trị, <code>minStack</code> lưu min tại mỗi mức. Khi push(val), push val vào stack và push min(val, minStack.top()) vào minStack. Khi pop, pop cả hai.</p>
+  <p><strong>Key Observation:</strong> min của stack tại độ sâu k chỉ phụ thuộc vào val_k và min tại độ sâu k-1 — đây là "optimal substructure" theo chiều sâu stack, cho phép lưu trước và truy xuất O(1).</p>
+  <pre class="pseudo"><code>OPTIMIZED_MINSTACK:
+  stack = [], minStack = []
+  push(val):
+    stack.push(val)
+    if minStack empty: minStack.push(val)
+    else:              minStack.push(min(val, minStack.top()))
+  pop():
+    stack.pop()
+    minStack.pop()
+  top():     return stack.top()
+  getMin():  return minStack.top()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class MinStack {
+    private java.util.ArrayList&lt;Integer&gt; stack;
+    private java.util.ArrayList&lt;Integer&gt; minStack; // minStack[i] = min của stack[0..i]
+
+    public MinStack() {
+        stack = new java.util.ArrayList&lt;&gt;();
+        minStack = new java.util.ArrayList&lt;&gt;();
+    }
+
+    public void push(int val) {
+        stack.add(val);
+        // Push min(val, currentMin) vào minStack
+        if (minStack.isEmpty()) {
+            minStack.add(val);
+        } else {
+            int currentMin = minStack.get(minStack.size() - 1);
+            minStack.add(Math.min(val, currentMin));
+        }
+    }
+
+    public void pop() {
+        // Pop cả hai stack cùng lúc để giữ đồng bộ
+        stack.remove(stack.size() - 1);
+        minStack.remove(minStack.size() - 1);
+    }
+
+    public int top() {
+        return stack.get(stack.size() - 1);
+    }
+
+    public int getMin() {
+        return minStack.get(minStack.size() - 1);
+    }
+}
+
+// LeetCode 155 yêu cầu thiết kế class MinStack (đúng signature của bài).
+// class Solution dưới đây chỉ là adapter mỏng để các harness/tooling dùng chung interface.
+class Solution {
+    private final MinStack minStack = new MinStack();
+
+    public void push(int val) { minStack.push(val); }
+    public void pop() { minStack.pop(); }
+    public int top() { return minStack.top(); }
+    public int getMin() { return minStack.getMin(); }
+}</code></pre>
+  <p><strong>Dry run</strong> push(-2), push(0), push(-3):</p>
+  <ul>
+    <li>push(-2): stack=[-2], minStack=[-2]</li>
+    <li>push(0): stack=[-2,0], minStack=[-2, min(0,-2)=-2]</li>
+    <li>push(-3): stack=[-2,0,-3], minStack=[-2,-2, min(-3,-2)=-3]</li>
+    <li>getMin() → minStack.top() = -3 ✓</li>
+    <li>pop(): stack=[-2,0], minStack=[-2,-2]</li>
+    <li>top() → 0 ✓</li>
+    <li>getMin() → -2 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> push cùng giá trị nhiều lần (minStack vẫn đúng vì Math.min xử lý); pop cho đến khi chỉ còn 1 phần tử (lúc đó minStack.size() == 1, và đề bài đảm bảo không gọi pop/top/getMin khi stack rỗng); giá trị âm và Integer.MIN_VALUE (Math.min xử lý đúng, không overflow).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <div class="viz" data-viz="stack" data-values="-2,0,-3" data-caption="stack chính — đỉnh ở phải (-3)"></div>
+  <div class="viz" data-viz="stack" data-values="-2,-2,-3" data-caption="minStack — mỗi mức lưu min từ đáy đến đây"></div>
+  <p>Sau khi pop():</p>
+  <div class="viz" data-viz="stack" data-values="-2,0" data-caption="stack chính sau pop"></div>
+  <div class="viz" data-viz="stack" data-values="-2,-2" data-caption="minStack sau pop — min khôi phục về -2"></div>
+  <p><strong>Bảng step-by-step:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Thao tác</th><th>stack</th><th>minStack</th><th>getMin()</th></tr>
+    <tr><td>push(-2)</td><td>[-2]</td><td>[-2]</td><td>-2</td></tr>
+    <tr><td>push(0)</td><td>[-2,0]</td><td>[-2,-2]</td><td>-2</td></tr>
+    <tr><td>push(-3)</td><td>[-2,0,-3]</td><td>[-2,-2,-3]</td><td>-3</td></tr>
+    <tr><td>pop()</td><td>[-2,0]</td><td>[-2,-2]</td><td>-2</td></tr>
+    <tr><td>push(-5)</td><td>[-2,0,-5]</td><td>[-2,-2,-5]</td><td>-5</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> push O(1) — thêm 2 phần tử vào 2 ArrayList; pop O(1) — xóa cuối 2 lần; top O(1) — đọc cuối; getMin O(1) — đọc cuối minStack. Tất cả đều amortized O(1) (ArrayList có thể resize nhưng hiếm).</li>
+    <li><strong>Space:</strong> O(n) tổng — O(n) cho stack chính + O(n) cho minStack; trong đó auxiliary space (phần dư ra so với bắt buộc) = O(n) cho minStack. Đây là đánh đổi: dùng thêm bộ nhớ để đạt O(1) time cho getMin.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(1) cho mọi thao tác — không phụ thuộc dữ liệu.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (1 stack)</th><th>Optimized (2 stack)</th></tr>
+    <tr><td>push</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>pop</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>top</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>getMin</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n) + O(n) auxiliary</td></tr>
+  </table>
+  <p>Đánh đổi classic: <em>thêm O(n) bộ nhớ để giảm getMin từ O(n) xuống O(1)</em>. Trong thực tế, đây là pattern "precompute & cache" — tính trước khi cần, lưu lại để truy xuất nhanh.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Loop Invariant (theo độ sâu stack):</strong> với mọi k ≥ 1, sau khi stack có k phần tử, minStack[k-1] = min(stack[0], stack[1], ..., stack[k-1]). (k = 0 nghĩa là stack rỗng — minStack cũng rỗng, không có phần tử minStack[-1] nào để phát biểu.)</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> k = 1 (push đầu tiên), minStack[0] = val = min(val) ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại k; push val mới → minStack[k] = min(val, minStack[k-1]) = min(val, min(stack[0..k-1])) = min(stack[0..k]) ✓. Pop: cả hai stack cùng giảm độ dài, invariant giữ nguyên cho k-1.</li>
+    <li><strong>Kết luận:</strong> với mọi trạng thái hợp lệ, minStack.top() = min của toàn bộ stack chính → getMin() trả về đúng. □</li>
+  </ul>
+  <p><strong>Optimal substructure:</strong> min tại mức k chỉ phụ thuộc vào val_k và min tại mức k-1 — không cần biết toàn bộ lịch sử, chỉ cần "trạng thái cha". Đây là lý do stack (LIFO) phù hợp hoàn hảo cho bài toán này.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên đồng bộ 2 stack:</strong> push vào stack nhưng quên push vào minStack (hoặc ngược lại) → getMin() sai hoặc IndexOutOfBounds.</li>
+    <li><strong>Pop không đều:</strong> pop stack nhưng không pop minStack → minStack.top() không còn tương ứng với stack hiện tại.</li>
+    <li><strong>Điều kiện minStack rỗng:</strong> push phần tử đầu tiên mà không kiểm tra isEmpty() → gọi minStack.get(-1) ném exception.</li>
+    <li><strong>Dùng Stack&lt;Integer&gt; thay vì ArrayList:</strong> Stack kế thừa Vector (sync, chậm); ArrayList nhanh hơn và đủ dùng cho bài này.</li>
+    <li><strong>Nhầm Math.min tham số:</strong> Math.min(val, minStack.top()) — đảm bảo đúng thứ tự; nếu viết ngược vẫn đúng nhưng dễ nhầm khi debug.</li>
+    <li><strong>Overflow với Integer.MIN_VALUE:</strong> đề cho val ∈ [-2<sup>31</sup>, 2<sup>31</sup>-1] — Math.min xử lý đúng, nhưng nếu tự viết so sánh mà khởi tạo min = 0 sẽ sai.</li>
+    <li><strong>Optimize quá mức:</strong> cố gộp 2 stack thành 1 bằng cách lưu "diff" — phức tạp, dễ sai, không cần thiết cho bài này.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()</td><td>[-3, 0, -2]</td><td>đề bài cho</td></tr>
+    <tr><td>Single</td><td>push(5), getMin(), top()</td><td>[5, 5]</td><td>1 phần tử</td></tr>
+    <tr><td>Duplicates</td><td>push(2), push(2), getMin(), pop(), getMin()</td><td>[2, 2]</td><td>giá trị trùng</td></tr>
+    <tr><td>Negative</td><td>push(-1), push(-5), push(-3), getMin(), pop(), getMin(), pop(), getMin()</td><td>[-5, -5, -1]</td><td>toàn âm; min khôi phục sau 2 lần pop</td></tr>
+    <tr><td>MIN_VALUE</td><td>push(-2147483648), getMin()</td><td>[-2147483648]</td><td>Integer.MIN_VALUE</td></tr>
+    <tr><td>Large</td><td>push 10000 lần, getMin()</td><td>min đúng</td><td>kiểm tra không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        // Test 1: normal
+        MinStack s1 = new MinStack();
+        s1.push(-2); s1.push(0); s1.push(-3);
+        check(s1.getMin(), -3, "t1-min1");
+        s1.pop();
+        check(s1.top(), 0, "t1-top");
+        check(s1.getMin(), -2, "t1-min2");
+
+        // Test 2: single
+        MinStack s2 = new MinStack();
+        s2.push(5);
+        check(s2.getMin(), 5, "t2-min");
+        check(s2.top(), 5, "t2-top");
+
+        // Test 3: duplicates
+        MinStack s3 = new MinStack();
+        s3.push(2); s3.push(2);
+        check(s3.getMin(), 2, "t3-min1");
+        s3.pop();
+        check(s3.getMin(), 2, "t3-min2");
+
+        // Test 4: negative — min giữ -5 sau pop(-3), rồi khôi phục -1 sau pop(-5)
+        MinStack s4 = new MinStack();
+        s4.push(-1); s4.push(-5); s4.push(-3);
+        check(s4.getMin(), -5, "t4-min1");
+        s4.pop(); // loại -3, min vẫn là -5
+        check(s4.getMin(), -5, "t4-min2");
+        s4.pop(); // loại -5, min khôi phục về -1
+        check(s4.getMin(), -1, "t4-min3");
+
+        // Test 5: MIN_VALUE
+        MinStack s5 = new MinStack();
+        s5.push(-2147483648);
+        check(s5.getMin(), -2147483648, "t5-min");
+
+        // Test 6: large
+        MinStack s6 = new MinStack();
+        for (int i = 0; i &lt; 10000; i++) s6.push(i);
+        check(s6.getMin(), 0, "t6-min");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Can you solve with O(1) space (không dùng minStack)?</strong> — Hint: lưu "diff" hoặc encode (val, min) vào 1 long; hoặc dùng 1 stack lưu val, và biến globalMin — nhưng khi pop globalMin cũ thì sao?</li>
+    <li><strong>What if cần hỗ trợ getMax() thêm vào?</strong> — Hướng: thêm 1 stack nữa (maxStack) song song; hoặc gộp 3 giá trị vào 1 node.</li>
+    <li><strong>What if thao tác increment(k, val) — tăng k phần tử đỉnh lên val?</strong> — Đây là bài "Increment Stack" (LeetCode 1381); hướng: lazy propagation, chỉ lưu diff ở đỉnh.</li>
+    <li><strong>Compare với Sliding Window Maximum (LeetCode 239):</strong> — Cả hai đều cần "running aggregate", nhưng window dùng deque (xóa 2 đầu), stack dùng auxiliary stack (LIFO). Khi nào dùng pattern nào?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "stack + getMin O(1)" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu stack mở rộng với truy vấn min/max O(1) → auxiliary stack lưu running aggregate, hoặc stack lưu pair (val, currentMin).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của minStack là gì?</div>
+    <div class="fc-back">minStack[i] = min(stack[0], stack[1], ..., stack[i]) — min từ đáy đến vị trí i. Khi pop, min tự khôi phục về minStack[i-1].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(1) cho push/pop/top/getMin; Space O(n) auxiliary cho minStack. Đánh đổi bộ nhớ lấy thời gian.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi cài đặt Min Stack?</div>
+    <div class="fc-back">Quên đồng bộ 2 stack (push/pop không đều) hoặc quên kiểm tra minStack.isEmpty() khi push phần tử đầu tiên.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Pattern "auxiliary stack for running aggregate" áp dụng cho bài nào khác?</div>
+    <div class="fc-back">Max Stack, Sliding Window Maximum (dạng deque), Stock Span Problem — bất kỳ bài nào cần "truy vấn aggregate O(1) trên stream LIFO".</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Sau khi push(3), push(1), push(2), getMin() trả về?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">minStack = [3, min(1,3)=1, min(2,1)=1] → minStack.top() = 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Time complexity của getMin() trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n)</button>
+    <div class="quiz-explain">Đọc minStack.top() là truy cập cuối ArrayList → O(1). Đây là mục tiêu thiết kế của bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Sau push(5), push(3), push(7), pop(), getMin() trả về?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">7</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">stack=[5,3,7], minStack=[5,3,3]. pop() → stack=[5,3], minStack=[5,3]. getMin() = 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Space complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) cho stack chính, không auxiliary</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) auxiliary cho minStack</button>
+    <div class="quiz-explain">Cần thêm minStack cùng kích thước stack chính → O(n) auxiliary. Đây là đánh đổi để đạt O(1) time cho getMin.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Nếu push(2), push(2), pop(), getMin() trả về?</p>
+    <button type="button" class="quiz-option" data-opt="A">Exception vì stack rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">Không xác định</button>
+    <div class="quiz-explain">stack=[2,2], minStack=[2,2]. pop() → stack=[2], minStack=[2]. getMin() = 2. Giá trị trùng không gây vấn đề.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

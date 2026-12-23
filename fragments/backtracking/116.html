@@ -1,0 +1,625 @@
+<article class="lesson" id="lesson-116"
+  data-global-index="116"
+  data-topic-slug="backtracking"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="90"
+  data-pattern="Backtracking"
+  data-estimated-min="55"
+  data-prerequisites="Backtracking cơ bản (Subsets I); Array; Recursion; Sort"
+  data-skills="Duplicate handling trong backtracking; Sort trước khi backtrack; Skip-branch technique">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/subsets-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">116. Subsets II</h2>
+  <p class="lesson-summary">Cho mảng nguyên có thể chứa phần tử trùng, liệt kê tất cả tập con — không được có tập con trùng trong kết quả. Đây là bản nâng cấp của Subsets I, buộc bạn phải suy nghĩ về cách xử lý trùng lặp ngay trong quá trình sinh.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Subsets II</td></tr>
+    <tr><td>LeetCode</td><td>#90</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking + Duplicate Handling (sort + skip)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/subsets-ii/">leetcode.com/problems/subsets-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Backtracking cơ bản (Subsets I); Array; Recursion; Sort</td></tr>
+    <tr><td>Skills learned</td><td>Duplicate handling trong backtracking; Sort trước khi backtrack; Skip-branch technique</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ nums.length ≤ 10, -10 ≤ nums[i] ≤ 10, có thể chứa phần tử trùng). <strong>Output:</strong> List&lt;List&lt;Integer&gt;&gt; tất cả tập con, không trùng.</p>
+    <p><strong>Constraints:</strong> mảng rất nhỏ (≤ 10) nên 2^n ≤ 1024 — cho phép exponential, nhưng kết quả không được chứa tập con trùng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsetsWithDup(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected (thứ tự không quan trọng)</th></tr>
+      <tr><td>normal</td><td>[1,2,2]</td><td>[[],[1],[2],[1,2],[2,2],[1,2,2]]</td></tr>
+      <tr><td>all same</td><td>[0]</td><td>[[],[0]]</td></tr>
+      <tr><td>duplicates</td><td>[2,2,2]</td><td>[[],[2],[2,2],[2,2,2]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>nums</code> có thể chứa phần tử trùng, liệt kê <strong>tất cả tập con</strong> (power set), nhưng kết quả <strong>không được chứa hai tập con giống nhau</strong>. Thứ tự các tập con trong output không quan trọng, thứ tự phần tử trong mỗi tập con cũng không quan trọng (thường trả về dạng tăng dần cho dễ so sánh).</p>
+  <ul>
+    <li><strong>Input:</strong> int[] nums, độ dài 1–10, giá trị -10..10, có thể có số trùng.</li>
+    <li><strong>Output:</strong> List&lt;List&lt;Integer&gt;&gt; — mỗi tập con là một list con của nums (xét theo multiset, tức là đếm số lần xuất hiện).</li>
+    <li><strong>Constraints:</strong> n ≤ 10 → 2^n ≤ 1024, đủ nhỏ để sinh toàn bộ. Nhưng nếu sinh "ngây thơ" rồi lọc trùng bằng HashSet, ta tốn thêm chi phí hash và bộ nhớ.</li>
+    <li><strong>Edge cases:</strong>
+      <ul>
+        <li>Mảng rỗng (theo constraints không xảy ra, nhưng code nên chịu được): trả về [[]].</li>
+        <li>Một phần tử: [[], [x]].</li>
+        <li>Toàn phần tử giống nhau [2,2,2]: chỉ có 4 tập con [[] [2] [2,2] [2,2,2]] — vì phân biệt theo <em>số lượng</em>, không phải vị trí.</li>
+        <li>Không có trùng: giống hệt Subsets I.</li>
+      </ul>
+    </li>
+    <li><strong>Điều khiến bài khó:</strong> không phải thuật toán sinh tập con (đã biết từ bài trước), mà là <em>làm sao đảm bảo không sinh ra cùng một tập con hai lần</em> — mà không cần dùng HashSet đắt đỏ. Đây là pattern "sort + skip duplicate branches" xuất hiện lại ở Combination Sum II, Permutations II.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums = [1,2,2]. Sau khi sort giữ nguyên [1,2,2]. Các tập con:
+  <br>• [] (chọn 0 phần tử)
+  <br>• [1], [2] (chọn 1 phần tử — chỉ 1 cách chọn "2" dù có 2 vị trí)
+  <br>• [1,2], [2,2] (chọn 2 phần tử)
+  <br>• [1,2,2] (chọn cả 3)
+  <br>Tổng: 6 tập, đúng bằng (1+1)·(2+1) = 6 — công thức cho multiset: với mỗi giá trị distinct có k bản sao, ta có (k+1) lựa chọn (lấy 0, 1, …, k bản sao).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Tại sao Subsets I (không trùng) dùng backtracking đơn giản lại được, còn ở đây lại sinh ra tập trùng?</strong></li>
+    <li><strong>Nếu mảng đã sort, hai phần tử trùng sẽ nằm <em>liên tiếp</em>. Điều này gợi ý cách nào để tránh chọn trùng?</strong></li>
+    <li><strong>Trong cây đệ quy, khi ta quyết định <em>không chọn</em> phần tử nums[i], ta có nên vẫn thử chọn nums[i+1] nếu nums[i+1] == nums[i] không?</strong></li>
+    <li><strong>Nếu ở mức đệ quy hiện tại, giá trị <code>v</code> xuất hiện <code>k</code> lần liên tiếp, ta có thể "nhảy" qua cả k bản sao khi nhánh "không chọn v" được kích hoạt không?</strong></li>
+    <li><strong>Cách này đảm bảo điều gì: không sinh trùng? không thiếu tập? hay cả hai?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề yêu cầu liệt kê cấu hình (tập con / hoán vị / tổ hợp) + input có phần tử trùng + yêu cầu không trùng kết quả → nghĩ ngay đến <strong>sort + skip duplicate branches</strong>. Pattern này xuất hiện ở Combination Sum II (bài 113), Permutations II (bài 117) — cùng một ý tưởng cốt lõi.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bước đầu tiên luôn là <strong>sort</strong> mảng. Khi sort, các phần tử trùng nằm kề nhau — điều này biến bài toán "trùng ở bất kỳ đâu" thành "trùng liên tiếp", dễ xử lý hơn nhiều. Đây là bước chuẩn bị dữ liệu, chưa phải thuật toán.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Trong backtracking, ở mỗi bước ta có 2 nhánh: <strong>chọn nums[i]</strong> vào tập hiện tại, hoặc <strong>không chọn</strong>. Nếu nhánh "không chọn" được kích hoạt tại i, thì mọi j &gt; i mà nums[j] == nums[i] cũng nên bị bỏ qua ở mức này — vì chọn nums[j] sau khi đã bỏ nums[i] (cùng giá trị) sẽ sinh ra tập trùng với một nhánh khác đã đi theo đường khác.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cụ thể: sau khi sort, trong vòng lặp tại mức đệ quy, nếu <code>i &gt; start</code> và <code>nums[i] == nums[i-1]</code> thì <code>continue</code> — bỏ qua nhánh bắt đầu bằng giá trị trùng. Cách viết khác: đếm số lần xuất hiện liên tiếp của giá trị hiện tại, rồi đệ quy nhiều lần (0, 1, 2, …, k bản sao) trước khi nhảy tới giá trị tiếp theo. Cả hai cách đều đúng; cách thứ hai rõ ràng hơn về ý nghĩa multiset.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dùng lại y nguyên backtracking của Subsets I — sinh <strong>tất cả</strong> 2^n tập con bằng cách tại mỗi vị trí quyết định chọn hoặc không chọn phần tử. Sau đó, để loại trùng, đưa toàn bộ kết quả vào một <code>HashSet&lt;List&lt;Integer&gt;&gt;</code>. Để hash được list, ta sort từng tập con trước khi thêm vào set.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách "đúng nghĩa đen" nhất của định nghĩa — sinh hết rồi lọc. Nó tách rõ hai mối quan tâm: (1) sinh tập con, (2) loại trùng. Dễ hiểu, dễ cài, nhưng kém hiệu quả.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Backtracking sinh mọi tập con (2^n tập, mỗi tập là một list).</li>
+    <li>Với mỗi tập, sort nó để chuẩn hóa thứ tự.</li>
+    <li>Thêm vào HashSet — HashSet tự động loại bản sao vì List.equals so sánh theo nội dung.</li>
+    <li>Chuyển HashSet sang List&lt;List&lt;Integer&gt;&gt; để trả về.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(nums):
+  result = []
+  backtrack(0, []):
+    if i == nums.length:
+      add copy of current to result
+      return
+    // nhánh KHÔNG chọn nums[i]
+    backtrack(i+1, current)
+    // nhánh CHỌN nums[i]
+    current.add(nums[i])
+    backtrack(i+1, current)
+    current.removeLast()
+
+  // Lọc trùng
+  set = new HashSet()
+  for list in result:
+    sort(list)
+    set.add(list)
+  return new ArrayList(set)</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsetsWithDup(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; raw = new ArrayList&lt;&gt;();
+        List&lt;Integer&gt; cur = new ArrayList&lt;&gt;();
+        generate(nums, 0, cur, raw);
+
+        // Chuẩn hóa từng tập (sort) rồi đưa vào HashSet để lọc trùng
+        Set&lt;List&lt;Integer&gt;&gt; seen = new HashSet&lt;&gt;();
+        for (List&lt;Integer&gt; list : raw) {
+            Collections.sort(list);
+            seen.add(list);
+        }
+        return new ArrayList&lt;&gt;(seen);
+    }
+
+    // Helper công khai với signature đơn giản — tiện cho kiểm thử đếm số tập
+    public int countSubsets(int[] nums) {
+        return subsetsWithDup(nums).size();
+    }
+
+    private void generate(int[] nums, int i, List&lt;Integer&gt; cur, List&lt;List&lt;Integer&gt;&gt; out) {
+        if (i == nums.length) {
+            out.add(new ArrayList&lt;&gt;(cur));
+            return;
+        }
+        // Nhánh không chọn nums[i]
+        generate(nums, i + 1, cur, out);
+        // Nhánh chọn nums[i]
+        cur.add(nums[i]);
+        generate(nums, i + 1, cur, out);
+        cur.remove(cur.size() - 1);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,2,2]:
+  <br>• Backtracking sinh 2^3 = 8 tập (theo vị trí): [], [2], [2], [2,2], [1], [1,2], [1,2], [1,2,2].
+  <br>• Sau khi sort từng tập rồi đưa vào HashSet: [], [2], [2,2], [1], [1,2], [1,2,2] → 6 tập. (Ví dụ này nums đã tăng dần nên các tập sinh ra theo thứ tự index cũng đã sorted — sort từng tập chỉ cần khi input chưa sort.)
+  <br>• Lưu ý: [2] xuất hiện 2 lần trong raw (từ vị trí index 1 và index 2), nhưng HashSet chỉ giữ 1.</p>
+  <p><strong>Time Complexity:</strong> O(2^n · n · log n).
+  <br>• Sinh 2^n tập con, mỗi tập tối đa n phần tử → copy O(n) mỗi tập.
+  <br>• Sort từng tập: O(k log k) với k ≤ n → trung bình O(n log n).
+  <br>• Hash một list: O(k) để tính hashCode → tổng O(2^n · n).
+  <br>• Nhân lại: chi phí trội là O(2^n · n log n) do sort.
+  <br>Lý do chậm hơn optimized: ta làm việc thừa — sinh ra bản trùng rồi mới xóa, thay vì không sinh từ đầu.</p>
+  <p><strong>Space Complexity:</strong> O(2^n · n) để lưu tất cả tập con trong raw + HashSet + output. Gấp đôi bộ nhớ cần thiết vì ta giữ cả raw lẫn set cùng lúc.</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ hiểu, tách biệt hai bước. <strong>Nhược điểm:</strong> tốn bộ nhớ gấp đôi, tốn thời gian sort + hash, không tận dụng được cấu trúc của input (trùng liên tiếp sau khi sort). Đây là điển hình của "làm trước, sửa sau" — luôn có cách tốt hơn nếu suy nghĩ trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không phải bản thân việc sinh 2^n tập con (vì output <em>bắt buộc</em> có thể lớn tới 2^n), mà là ta <strong>sinh ra các tập trùng rồi mới lọc</strong>. Với [2,2,2], brute sinh 8 tập rồi lọc còn 4 — lãng phí 50% công. Với mảng 10 phần tử cùng giá trị, brute sinh 1024 tập rồi lọc còn 11 — lãng phí ~99%.</p>
+
+  <p><strong>Phép tính lặp lại:</strong> xét nums = [1,2a,2b] (đánh dấu để phân biệt 2 vị trí). Brute đi theo 2 nhánh ở index 1:
+  <br>• Nhánh A: không chọn 2a → sau đó có thể chọn 2b → sinh ra tập chứa "2" (từ vị trí 2).
+  <br>• Nhánh B: chọn 2a → sau đó có thể không chọn 2b → cũng sinh ra tập chứa "2" (từ vị trí 1).
+  <br>Hai nhánh này sinh ra CÙNG một tập [1,2] — nhưng vì ta coi 2a và 2b là khác nhau (do xét theo vị trí), nên cả hai đều được sinh. Đây chính là nguồn gốc của sự trùng.</p>
+
+  <p><strong>Cách lưu trữ trung gian / invariant mong muốn:</strong> nếu tại một mức đệ quy, ta đã quyết định <strong>không chọn</strong> giá trị <code>v</code>, thì mọi bản sao liên tiếp của <code>v</code> cũng phải bị bỏ qua ở mức đó. Ngược lại, nếu <strong>có chọn</strong> <code>v</code>, ta có thể chọn 1, 2, …, k bản sao (với k là số bản sao liên tiếp) — nhưng chỉ theo một cách duy nhất: chọn liên tiếp từ trái sang. Điều này biến mỗi giá trị distinct thành một "nhóm" với (k+1) lựa chọn (0, 1, …, k bản sao), và các nhóm độc lập với nhau.</p>
+
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li><strong>Bước 1 — Sort:</strong> đưa các phần tử trùng về nằm kề nhau. Đây là điều kiện cần để nhận diện "nhóm trùng".</li>
+    <li><strong>Bước 2 — Quan sát cây đệ quy:</strong> sau khi sort, tại mức đệ quy với vòng lặp <code>for i = start..n-1</code>, nếu <code>i &gt; start</code> và <code>nums[i] == nums[i-1]</code>, thì nhánh bắt đầu tại <code>i</code> sẽ sinh ra các tập trùng với nhánh đã xét tại <code>i-1</code> (vì ngữ cảnh hiện tại giống hệt — cùng các phần tử trước đó đã chọn, cùng giá trị <code>v</code> đang xét).
+    <br>→ <strong>Kết luận:</strong> <code>if (i &gt; start &amp;&amp; nums[i] == nums[i-1]) continue;</code> — đây là điều kiện skip then chốt.</li>
+    <li><strong>Bước 3 — Tại sao điều kiện này đủ?</strong> Vì sau khi sort, mọi bản sao của cùng giá trị nằm liên tiếp. Nếu ta đã xét nhánh "chọn giá trị v" ở vị trí đầu tiên của nhóm, thì mọi vị trí tiếp theo trong nhóm mà được dùng làm "điểm bắt đầu chọn v" sẽ sinh ra kết quả giống hệt. Skip chúng = không sinh trùng.
+    <br>Ngược lại, nhánh "không chọn v" vẫn được thực hiện (bằng việc vòng lặp không gọi đệ quy tại các vị trí trùng), và kế tiếp sẽ nhảy tới giá trị khác — đảm bảo không thiếu.</li>
+    <li><strong>Bước 4 — Invariant:</strong> tại mỗi lời gọi <code>backtrack(start, path)</code>, mọi tập con có thể tạo từ <code>nums[start..n-1]</code> kết hợp với <code>path</code> sẽ được sinh đúng 1 lần. Điều này đúng vì: (a) giá trị distinct đầu tiên trong <code>nums[start..]</code> được xét đúng 1 lần (nhờ skip), (b) với mỗi số lượng bản sao được chọn (0..k), lời gọi đệ quy tiếp theo lại tuân cùng invariant cho phần còn lại của mảng.</li>
+  </ol>
+
+  <p><strong>Mối liên hệ với các bài cùng pattern:</strong> Combination Sum II (bài 113) cũng sort + skip y như vậy, chỉ khác là có thêm điều kiện tổng mục tiêu. Permutations II (bài 117) cũng dùng ý tưởng tương tự nhưng ở dạng khác (đánh dấu đã dùng + skip theo tần suất). Hiểu được Subsets II là chìa khóa cho cả nhóm.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> sort mảng trước, rồi trong backtracking tại mỗi mức, <strong>bỏ qua nhánh bắt đầu bằng một giá trị đã được xét ở vị trí trước đó trong cùng mức đệ quy</strong>. Điều kiện skip: <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>.</p>
+  <p><strong>Key Observation:</strong> sau khi sort, các bản sao của cùng giá trị nằm liên tiếp. Tại một mức đệ quy, việc "bắt đầu chọn giá trị v" tại vị trí thứ 2, thứ 3, … của nhóm v sẽ sinh ra các tập trùng với việc bắt đầu tại vị trí đầu tiên của nhóm. Chỉ cần xét vị trí đầu tiên là đủ.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  sort(nums)
+  result = []
+  backtrack(start, path):
+    result.add(copy of path)
+    for i = start .. n-1:
+      if i &gt; start and nums[i] == nums[i-1]:
+        continue              // skip nhánh trùng
+      path.add(nums[i])
+      backtrack(i + 1, path)
+      path.removeLast()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; subsetsWithDup(int[] nums) {
+        Arrays.sort(nums);                          // Bước 1: sort để các bản sao nằm kề nhau
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        backtrack(nums, 0, new ArrayList&lt;&gt;(), result);
+        return result;
+    }
+
+    // Helper công khai với signature đơn giản — tiện cho kiểm thử đếm số tập
+    public int countSubsets(int[] nums) {
+        return subsetsWithDup(nums).size();
+    }
+
+    private void backtrack(int[] nums, int start,
+                           List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; result) {
+        // Thêm tập hiện tại vào kết quả (mỗi lời gọi = 1 tập duy nhất)
+        result.add(new ArrayList&lt;&gt;(path));
+
+        for (int i = start; i &lt; nums.length; i++) {
+            // Bước 2: skip nếu cùng giá trị với phần tử đã xét ở mức này
+            if (i &gt; start &amp;&amp; nums[i] == nums[i - 1]) {
+                continue;
+            }
+            path.add(nums[i]);                      // chọn nums[i]
+            backtrack(nums, i + 1, path, result);   // đệ quy với phần còn lại
+            path.remove(path.size() - 1);           // backtrack: bỏ chọn
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,2,2] (đã sort):
+  <br>• backtrack(0, []): thêm [] vào result.
+  <br>&nbsp;&nbsp;– i=0 (v=1): path=[1] → backtrack(1, [1]): thêm [1].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;· i=1 (v=2): i&gt;start(1)? NO (i==start) → KHÔNG skip. path=[1,2] → backtrack(2, [1,2]): thêm [1,2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;° i=2 (v=2): i&gt;start(2)? NO (i==start) → KHÔNG skip. path=[1,2,2] → backtrack(3, [1,2,2]): thêm [1,2,2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;· i=2 (v=2): i&gt;start(1) &amp;&amp; nums[2]==nums[1] → <strong>skip</strong> (đã xét giá trị 2 ở i=1 cùng mức).
+  <br>&nbsp;&nbsp;– i=1 (v=2): i&gt;start(0) &amp;&amp; nums[1]==nums[0]? 2==1 → KHÔNG skip. path=[2] → backtrack(2, [2]): thêm [2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;· i=2 (v=2): i&gt;start(2)? NO (i==start) → KHÔNG skip. path=[2,2] → backtrack(3, [2,2]): thêm [2,2].
+  <br>&nbsp;&nbsp;– i=2 (v=2): i&gt;start(0) &amp;&amp; nums[2]==nums[1] → <strong>skip</strong> (đã xét giá trị 2 ở i=1 cùng mức).
+  <br>Kết quả: [], [1], [1,2], [1,2,2], [2], [2,2] — đúng 6 tập, không trùng. ✓</p>
+  <p><strong>Edge cases:</strong>
+  <br>• nums = [0]: sort [0] → backtrack(0,[]): thêm []; i=0 → path=[0], backtrack(1,[0]): thêm [0]. Kết quả: [[],[0]]. ✓
+  <br>• nums = [2,2,2]: sort [2,2,2].
+  <br>&nbsp;&nbsp;– backtrack(0,[]): thêm [].
+  <br>&nbsp;&nbsp;– i=0: path=[2], backtrack(1,[2]): thêm [2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;· i=1: i&gt;start(1)? NO (i=1, start=1) → KHÔNG skip. path=[2,2], backtrack(2,[2,2]): thêm [2,2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;° i=2: i&gt;start(2)? NO → KHÔNG skip. path=[2,2,2], backtrack(3,[2,2,2]): thêm [2,2,2].
+  <br>&nbsp;&nbsp;&nbsp;&nbsp;· i=2 ở mức start=1: i&gt;start &amp;&amp; nums[2]==nums[1] → SKIP.
+  <br>&nbsp;&nbsp;– i=1 ở mức start=0: i&gt;start &amp;&amp; nums[1]==nums[0] → SKIP.
+  <br>&nbsp;&nbsp;– i=2 ở mức start=0: i&gt;start &amp;&amp; nums[2]==nums[1] → SKIP.
+  <br>Kết quả: [], [2], [2,2], [2,2,2] — đúng 4 tập. ✓
+  <br>• nums = [-1,1,-1]: sort [-1,-1,1]. Kết quả: [], [-1], [-1,-1], [-1,-1,1], [-1,1], [1] — 6 tập. ✓</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa cây đệ quy cho nums = [1,2,2] (đã sort). Nhánh <span style="color:#c33;text-decoration:line-through">gạch ngang</span> là các nhánh bị skip nhờ điều kiện <code>i &gt; start &amp;&amp; nums[i] == nums[i-1]</code>. Nhánh đen là nhánh được thực thi.</p>
+  <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây đệ quy Subsets II với các nhánh trùng bị skip" style="width:100%;max-width:720px;background:#fafafa;border:1px solid #ddd;border-radius:6px">
+    <style>
+      .nd{fill:#fff;stroke:#333;stroke-width:1.2}
+      .ok{stroke:#1976d2;stroke-width:1.8}
+      .skip{stroke:#c33;stroke-width:1.5;stroke-dasharray:4 3}
+      .lbl{font:12px system-ui,sans-serif;fill:#222}
+      .res{font:11px ui-monospace,monospace;fill:#0a0}
+      .sk{font:11px system-ui,sans-serif;fill:#c33}
+    </style>
+    <!-- Root -->
+    <circle class="nd ok" cx="360" cy="30" r="18"/>
+    <text class="lbl" x="360" y="34" text-anchor="middle">start=0</text>
+    <text class="res" x="390" y="34">[]</text>
+
+    <!-- Level 1 from root: i=0 (v=1), i=1 (v=2), i=2 (skip) -->
+    <line class="ok" x1="360" y1="48" x2="160" y2="100"/>
+    <line class="ok" x1="360" y1="48" x2="480" y2="100"/>
+    <line class="skip" x1="360" y1="48" x2="640" y2="100"/>
+
+    <circle class="nd ok" cx="160" cy="120" r="18"/>
+    <text class="lbl" x="160" y="124" text-anchor="middle">i=0 v=1</text>
+    <text class="res" x="185" y="124">[1]</text>
+
+    <circle class="nd ok" cx="480" cy="120" r="18"/>
+    <text class="lbl" x="480" y="124" text-anchor="middle">i=1 v=2</text>
+    <text class="res" x="505" y="124">[2]</text>
+
+    <circle class="nd skip" cx="640" cy="120" r="18"/>
+    <text class="sk" x="640" y="124" text-anchor="middle">i=2 skip</text>
+
+    <!-- Level 2 from [1] (start=1): only i=1 → [1,2]; i=2 skipped -->
+    <line class="ok" x1="160" y1="138" x2="100" y2="200"/>
+    <line class="skip" x1="160" y1="138" x2="230" y2="200"/>
+
+    <circle class="nd ok" cx="100" cy="220" r="18"/>
+    <text class="lbl" x="100" y="224" text-anchor="middle">i=1 v=2</text>
+    <text class="res" x="125" y="224">[1,2]</text>
+
+    <circle class="nd skip" cx="230" cy="220" r="18"/>
+    <text class="sk" x="230" y="224" text-anchor="middle">i=2 skip</text>
+
+    <!-- Level 3 from [1,2] (start=2): i=2 not skipped (i==start) → [1,2,2] -->
+    <line class="ok" x1="100" y1="238" x2="100" y2="300"/>
+    <circle class="nd ok" cx="100" cy="320" r="18"/>
+    <text class="lbl" x="100" y="324" text-anchor="middle">i=2 v=2</text>
+    <text class="res" x="125" y="324">[1,2,2]</text>
+
+    <!-- Level 2 from [2] (start=2): i=2 → [2,2] -->
+    <line class="ok" x1="480" y1="138" x2="480" y2="200"/>
+    <circle class="nd ok" cx="480" cy="220" r="18"/>
+    <text class="lbl" x="480" y="224" text-anchor="middle">i=2 v=2</text>
+    <text class="res" x="505" y="224">[2,2]</text>
+
+    <!-- Legend -->
+    <rect x="20" y="350" width="680" height="60" fill="#fff" stroke="#ccc"/>
+    <line class="ok" x1="40" y1="370" x2="80" y2="370"/>
+    <text class="lbl" x="90" y="374">Nhánh thực thi (không trùng)</text>
+    <line class="skip" x1="300" y1="370" x2="340" y2="370"/>
+    <text class="sk" x="350" y="374">Nhánh bị skip (trùng với nhánh trái)</text>
+    <text class="lbl" x="40" y="398">Điều kiện skip: i &gt; start &amp;&amp; nums[i] == nums[i-1] — chỉ skip khi cùng giá trị với phần tử ĐÃ XÉT ở cùng mức đệ quy.</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cho nums = [1,2,2]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>start</th><th>i</th><th>Hành động</th><th>path</th><th>result thêm</th></tr>
+    <tr><td>1</td><td>0</td><td>—</td><td>vào backtrack</td><td>[]</td><td>[]</td></tr>
+    <tr><td>2</td><td>0</td><td>0</td><td>chọn 1</td><td>[1]</td><td>—</td></tr>
+    <tr><td>3</td><td>1</td><td>—</td><td>vào backtrack</td><td>[1]</td><td>[1]</td></tr>
+    <tr><td>4</td><td>1</td><td>1</td><td>chọn 2</td><td>[1,2]</td><td>—</td></tr>
+    <tr><td>5</td><td>2</td><td>—</td><td>vào backtrack</td><td>[1,2]</td><td>[1,2]</td></tr>
+    <tr><td>6</td><td>2</td><td>2</td><td>i&gt;start? NO → chọn 2</td><td>[1,2,2]</td><td>—</td></tr>
+    <tr><td>7</td><td>3</td><td>—</td><td>vào backtrack</td><td>[1,2,2]</td><td>[1,2,2]</td></tr>
+    <tr><td>8</td><td>1</td><td>2</td><td>i&gt;start &amp;&amp; nums[2]==nums[1] → SKIP</td><td>—</td><td>—</td></tr>
+    <tr><td>9</td><td>0</td><td>1</td><td>chọn 2</td><td>[2]</td><td>—</td></tr>
+    <tr><td>10</td><td>2</td><td>—</td><td>vào backtrack</td><td>[2]</td><td>[2]</td></tr>
+    <tr><td>11</td><td>2</td><td>2</td><td>i&gt;start? NO → chọn 2</td><td>[2,2]</td><td>—</td></tr>
+    <tr><td>12</td><td>3</td><td>—</td><td>vào backtrack</td><td>[2,2]</td><td>[2,2]</td></tr>
+    <tr><td>13</td><td>0</td><td>2</td><td>i&gt;start &amp;&amp; nums[2]==nums[1] → SKIP</td><td>—</td><td>—</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n · 2^n).
+      <br>• Sort: O(n log n) — không trội.
+      <br>• Số lời gọi backtrack: mỗi tập con trong output tương ứng đúng 1 lời gọi thêm tập vào result. Tổng số tập con ≤ 2^n (thực tế có thể ít hơn do trùng, nhưng cận trên vẫn là 2^n).
+      <br>• Mỗi lần thêm tập vào result: copy list kích thước ≤ n → O(n).
+      <br>• Tổng: O(n · 2^n). Đây là tight bound — vì output có thể chứa tới 2^n tập, mỗi tập dài tới n, nên bất kỳ thuật toán đúng nào cũng phải tốn ít nhất Ω(n · 2^n) chỉ để ghi output.
+    </li>
+    <li><strong>Space (auxiliary):</strong> O(n) cho recursion stack (sâu tối đa n) + list path hiện tại. KHÔNG tính output.
+    </li>
+    <li><strong>Space (output):</strong> O(n · 2^n) để lưu tất cả tập con — bắt buộc theo đề bài.
+    </li>
+    <li><strong>Best/Average/Worst:</strong> phụ thuộc vào dữ liệu input (cụ thể là số tập con distinct), không chỉ phụ thuộc n:
+      <br>• Worst case: không có phần tử trùng → sinh đủ 2^n tập → Θ(n · 2^n), đúng là cận trên đã nêu.
+      <br>• Best case: tất cả phần tử giống nhau → chỉ n+1 tập; mỗi lời gọi vẫn quét vòng lặp O(n) phần tử → Θ(n²).
+      <br>• Average case: nằm giữa hai cận trên, tùy phân bố giá trị; khi phỏng vấn nên tính theo worst case O(n · 2^n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (sinh hết + HashSet)</th><th>Optimized (sort + skip)</th></tr>
+    <tr><td>Time</td><td>O(2^n · n log n)</td><td>O(n · 2^n)</td></tr>
+    <tr><td>Auxiliary Space</td><td>O(2^n · n) — raw + HashSet</td><td>O(n) — stack + path</td></tr>
+    <tr><td>Số tập được sinh ra</td><td>2^n (có trùng)</td><td>Đúng số tập distinct</td></tr>
+    <tr><td>Cần sort input?</td><td>Không (sort từng tập sau)</td><td>Có (1 lần ở đầu)</td></tr>
+    <tr><td>Dùng cấu trúc dữ liệu phụ?</td><td>HashSet&lt;List&gt;</td><td>Không</td></tr>
+    <tr><td>Mở rộng cho Combination Sum II?</td><td>Khó — phải lọc theo tổng</td><td>Dễ — chỉ thêm điều kiện tổng</td></tr>
+  </table>
+  <p>Điểm cải tiến then chốt không phải asymptotic (cả hai đều exponential — điều không tránh được với bài liệt kê), mà là <strong>hệ số hằng và bộ nhớ</strong>: optimized không sinh bản trùng nên không tốn công hash/sort từng tập, và chỉ dùng O(n) auxiliary thay vì O(2^n · n).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>strong induction</strong> trên <code>n - start</code> (số phần tử còn lại xét). Mệnh đề P(k): "<code>backtrack(start, path)</code> với <code>n - start = k</code> thêm vào result <em>đúng một lần</em> mỗi tập con distinct của <code>nums[start..n-1]</code> kết hợp với <code>path</code>."</p>
+
+  <p><strong>Base case k = 0:</strong> <code>start = n</code>, vòng lặp không chạy, chỉ thêm <code>path</code> vào result. Tập con duy nhất của phần rỗng là ∅, kết hợp với path cho đúng path. ✓</p>
+
+  <p><strong>Bước quy nạp:</strong> giả sử P(j) đúng với mọi j &lt; k. Xét <code>start</code> với <code>n - start = k</code>. Sau khi sort, giả sử <code>nums[start..n-1]</code> bắt đầu bằng giá trị <code>v</code> xuất hiện <code>m</code> lần liên tiếp (1 ≤ m ≤ k), tiếp theo là các giá trị khác.
+  <br>Mọi tập con distinct của <code>nums[start..n-1]</code> (kết hợp với path) có thể phân loại theo số bản sao của <code>v</code> được chọn: 0, 1, 2, …, m. Đây là một phân hoạch (partition) — mỗi tập thuộc đúng một lớp.
+  <br>Vòng lặp tại <code>start</code>:
+  <br>• <code>i = start</code>: <code>i &gt; start</code> là FALSE → không skip. Chọn <code>v</code>, gọi <code>backtrack(start+1, path+[v])</code>. Theo giả thiết quy nạp (k-1 &lt; k), lời gọi này sinh đúng 1 lần mỗi tập distinct của phần còn lại kết hợp với <code>path+[v]</code> — tức là mọi tập chứa <em>ít nhất 1</em> bản sao <code>v</code>.
+  <br>• <code>i = start+1, …, start+m-1</code>: <code>nums[i] == nums[i-1] == v</code> và <code>i &gt; start</code> → SKIP. Các nhánh trùng bị loại.
+  <br>• <code>i = start+m, …, n-1</code>: <code>nums[i] != v</code>. Với mỗi <code>i</code> như vậy (trừ các i bị skip khi <code>nums[i] == nums[i-1]</code> — cùng điều kiện skip vẫn áp dụng trong dải này), chọn <code>nums[i]</code> và gọi <code>backtrack(i+1, path+[nums[i]])</code>. Theo giả thiết quy nạp, mỗi lời gọi sinh đúng các tập distinct của phần còn lại. Quan trọng: các tập này <em>không chứa v</em> (vì <code>i ≥ start+m</code> nên phần còn lại không còn <code>v</code>).
+  <br>Vậy tổng hợp lại — nhóm "chọn 0 bản sao v" tách thành 2 trường hợp:
+  <br>– Tập không lấy thêm phần tử nào từ <code>nums[start..n-1]</code> (chính là <code>path</code>): được thêm ngay khi vào backtrack nhờ <code>result.add(path)</code> — không cần bất kỳ nhánh vòng lặp nào.
+  <br>– Nhánh i = start: sinh các tập khác path có chứa ≥1 bản sao v (mỗi tập 1 lần, theo P(k-1)).
+  <br>– Nhánh i ≥ start+m: sinh các tập khác path không chứa v (vì các nhánh này không thêm v vào path); các i trùng giá trị trong dải này cũng bị skip nên mỗi tập 1 lần, theo P(...) cho các start lớn hơn.
+  <br>Còn các tập "chọn 1, 2, …, m bản sao v"? Chỉ có nhánh i = start thêm đúng 1 bản sao v rồi đệ quy — nhưng đệ quy lại có thể chọn thêm các bản sao v tiếp theo (vì tại start+1, điều kiện <code>i &gt; start</code> vẫn xét từ start mới). Do đó, chọn j bản sao v (1 ≤ j ≤ m) tương ứng với j lời gọi liên tiếp chọn v ở các mức đệ quy tiếp nhau — và điều này xảy ra đúng 1 cách do tại mỗi mức, chỉ có nhánh i = start_new không bị skip.
+  <br>Vậy mỗi tập distinct được sinh đúng 1 lần. □</p>
+
+  <p><strong>Hệ quả:</strong> thuật toán vừa <em>đủ</em> (không thiếu tập) vừa <em>đúng</em> (không trùng tập). Đây là điểm mấu chốt phân biệt với brute force — brute force phải trả giá để đạt cùng đảm bảo này qua HashSet; optimized đạt được nó bằng cấu trúc.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên sort mảng trước khi backtrack:</strong> nếu không sort, các phần tử trùng không nằm kề nhau → điều kiện <code>nums[i] == nums[i-1]</code> không bắt đúng bản sao → vẫn sinh tập trùng. Đây là lỗi phổ biến nhất, vì trong Subsets I không cần sort nên nhiều người quên thêm bước này.</li>
+    <li><strong>Viết điều kiện skip sai: <code>nums[i] == nums[i-1]</code> mà không có <code>i &gt; start</code>:</strong> sẽ skip luôn cả những lần hợp lệ. Ví dụ nums = [2,2] tại mức start=1, i=1: nếu chỉ check <code>nums[1]==nums[0]</code> (bỏ qua <code>i &gt; start</code>) thì sẽ skip, không sinh ra [2,2] — thiếu tập. Điều kiện <code>i &gt; start</code> đảm bảo ta chỉ skip khi cùng giá trị với phần tử <em>đã xét ở cùng mức đệ quy</em>, không phải với phần tử ở mức đệ quy cha.</li>
+    <li><strong>Dùng <code>i &gt; 0</code> thay vì <code>i &gt; start</code>:</strong> lỗi tinh vi hơn — <code>i &gt; 0</code> là điều kiện toàn cục, không phân biệt được "cùng mức đệ quy". Hậu quả giống lỗi 2: skip nhầm, thiếu tập.</li>
+    <li><strong>Thêm path vào result SAU vòng lặp thay vì TRƯỚC:</strong> nếu thêm sau, tập rỗng [] và các tập chỉ được tạo ở nhánh "chọn" cuối cùng sẽ bị thiếu. Cách đúng: thêm path vào result ngay khi vào backtrack — mỗi lời gọi tương ứng 1 tập duy nhất.</li>
+    <li><strong>Không copy path khi thêm vào result (<code>result.add(path)</code> thay vì <code>result.add(new ArrayList&lt;&gt;(path))</code>):</strong> path là list được dùng chung và thay đổi qua các lời gọi đệ quy. Nếu thêm reference, khi path bị backtrack (remove), mọi tập trong result cũng bị thay đổi theo → kết quả sai, thường là toàn tập rỗng.</li>
+    <li><strong>Nhầm với Permutations II:</strong> ở Permutations, ta xét mọi vị trí ở mỗi mức (vòng lặp 0..n-1), còn ở Subsets, vòng lặp là start..n-1 để đảm bảo mỗi phần tử chỉ được xét 1 lần theo thứ tự. Áp dụng nhầm công thức của Permutations II vào Subsets II sẽ sinh ra tập trùng hoặc sai.</li>
+    <li><strong>Sort nhưng trả về kết quả chưa sort:</strong> LeetCode chấp nhận thứ tự bất kỳ, nhưng khi debug, việc result không sort làm khó so sánh. Nên nhớ: sort input là bắt buộc cho thuật toán; sort output chỉ để dễ debug.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Số tập mong đợi</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (có trùng)</td><td>[1,2,2]</td><td>6</td><td>đề bài ví dụ</td></tr>
+    <tr><td>Single element</td><td>[0]</td><td>2</td><td>[], [0]</td></tr>
+    <tr><td>All same</td><td>[2,2,2]</td><td>4</td><td>[], [2], [2,2], [2,2,2]</td></tr>
+    <tr><td>No duplicates</td><td>[1,2,3]</td><td>8</td><td>giống Subsets I</td></tr>
+    <tr><td>Negative values</td><td>[-1,1,-1]</td><td>6</td><td>sort thành [-1,-1,1]</td></tr>
+    <tr><td>All same (n=10)</td><td>[5 x 10]</td><td>11</td><td>kiểm tra skip đúng ở quy mô lớn</td></tr>
+    <tr><td>Max size, no dup</td><td>[1..10]</td><td>1024</td><td>kiểm tra không timeout</td></tr>
+    <tr><td>Mixed</td><td>[1,2,2,3,3,3]</td><td>(1+1)·(2+1)·(3+1) = 2·3·4 = 24</td><td>công thức multiset</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // So sánh 2 List&lt;List&lt;Integer&gt;&gt; không phụ thuộc thứ tự
+    static boolean same(java.util.List&lt;java.util.List&lt;Integer&gt;&gt; a,
+                        java.util.List&lt;java.util.List&lt;Integer&gt;&gt; b) {
+        if (a.size() != b.size()) return false;
+        java.util.List&lt;String&gt; sa = new java.util.ArrayList&lt;&gt;();
+        java.util.List&lt;String&gt; sb = new java.util.ArrayList&lt;&gt;();
+        for (var l : a) {
+            java.util.List&lt;Integer&gt; c = new java.util.ArrayList&lt;&gt;(l);
+            java.util.Collections.sort(c);
+            sa.add(c.toString());
+        }
+        for (var l : b) {
+            java.util.List&lt;Integer&gt; c = new java.util.ArrayList&lt;&gt;(l);
+            java.util.Collections.sort(c);
+            sb.add(c.toString());
+        }
+        java.util.Collections.sort(sa);
+        java.util.Collections.sort(sb);
+        return sa.equals(sb);
+    }
+
+    // Kiểm ĐÚNG NỘI DUNG tập con (không chỉ số lượng) + không trùng
+    static void check(int[] nums, java.util.List&lt;java.util.List&lt;Integer&gt;&gt; expected, String name) {
+        Solution s = new Solution();
+        var got = s.subsetsWithDup(nums.clone());
+        if (!same(got, expected)) {
+            throw new AssertionError(name + ": got " + got + " expected " + expected);
+        }
+        java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();
+        for (var l : got) {
+            java.util.List&lt;Integer&gt; c = new java.util.ArrayList&lt;&gt;(l);
+            java.util.Collections.sort(c);
+            if (!seen.add(c.toString())) {
+                throw new AssertionError(name + ": duplicate subset " + c);
+            }
+        }
+    }
+
+    // Case lớn: chỉ kiểm size + không trùng (expected list quá dài để liệt kê)
+    static void checkSize(int[] nums, int expectedSize, String name) {
+        Solution s = new Solution();
+        var got = s.subsetsWithDup(nums.clone());
+        if (got.size() != expectedSize) {
+            throw new AssertionError(name + ": size " + got.size() + " expected " + expectedSize);
+        }
+        java.util.Set&lt;String&gt; seen = new java.util.HashSet&lt;&gt;();
+        for (var l : got) {
+            java.util.List&lt;Integer&gt; c = new java.util.ArrayList&lt;&gt;(l);
+            java.util.Collections.sort(c);
+            if (!seen.add(c.toString())) {
+                throw new AssertionError(name + ": duplicate subset " + c);
+            }
+        }
+    }
+
+    static java.util.List&lt;java.util.List&lt;Integer&gt;&gt; L(int[]... rows) {
+        var out = new java.util.ArrayList&lt;java.util.List&lt;Integer&gt;&gt;();
+        for (var r : rows) {
+            var row = new java.util.ArrayList&lt;Integer&gt;();
+            for (var x : r) row.add(x);
+            out.add(row);
+        }
+        return out;
+    }
+
+    public static void main(String[] args) {
+        check(new int[]{1, 2, 2},
+              L(new int[]{}, new int[]{1}, new int[]{2}, new int[]{1,2},
+                new int[]{2,2}, new int[]{1,2,2}),
+              "normal");
+        check(new int[]{0},
+              L(new int[]{}, new int[]{0}),
+              "single");
+        check(new int[]{2, 2, 2},
+              L(new int[]{}, new int[]{2}, new int[]{2,2}, new int[]{2,2,2}),
+              "all-same-3");
+        check(new int[]{1, 2, 3},
+              L(new int[]{}, new int[]{1}, new int[]{2}, new int[]{3},
+                new int[]{1,2}, new int[]{1,3}, new int[]{2,3}, new int[]{1,2,3}),
+              "no-dup");
+        check(new int[]{-1, 1, -1},
+              L(new int[]{}, new int[]{-1}, new int[]{-1,-1},
+                new int[]{-1,1}, new int[]{-1,-1,1}, new int[]{1}),
+              "negative");
+        int[] ten5 = new int[10]; java.util.Arrays.fill(ten5, 5);
+        checkSize(ten5, 11, "all-same-10");
+        checkSize(new int[]{1,2,3,4,5,6,7,8,9,10}, 1024, "max-no-dup");
+        checkSize(new int[]{1,2,2,3,3,3}, 24, "multiset");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu muốn kết quả trả về theo thứ tự từ điển (lexicographic), ta cần làm gì thêm?</strong> — Hint: sort input đã là điều kiện cần; nhưng thứ tự các tập trong result còn phụ thuộc vào thứ tự duyệt. Thử vẽ cây với nums = [1,2,2] và xem thứ tự hiện tại — có phải từ điển chưa? Nếu chưa, phải thay đổi cách duyệt như thế nào?</li>
+    <li><strong>Thay vì liệt kê, đếm số tập con distinct — không cần in ra. Làm được O(n) không?</strong> — Hint: sau khi sort, đếm tần suất mỗi giá trị distinct. Nếu giá trị v xuất hiện k lần, nó đóng góp thừa số (k+1) vào tổng số tập. Nhân tất cả thừa số lại → O(n) sau khi sort. Áp dụng cho [1,2,2,3,3,3]: 2·3·4 = 24.</li>
+    <li><strong>Nếu nums có 10^5 phần tử (không thể liệt kê), nhưng chỉ cần đếm số tập con distinct modulo 10^9+7?</strong> — Hint: dùng công thức trên — đếm tần suất mỗi giá trị distinct rồi tính ∏(k_i + 1) và nhân dồn theo modulo (mỗi thừa số chỉ ≤ n+1, không cần nhân số lớn). Đây là bài đếm, không phải liệt kê — chuyển từ exponential sang polynomial.</li>
+    <li><strong>Làm thế nào để viết lại optimized solution dưới dạng iterative (không đệ quy)?</strong> — Hint: mô phỏng stack bằng cách lưu (start, path, i). Hoặc dùng cách "cascade": bắt đầu với result = [[]], với mỗi nhóm giá trị trùng, nhân mỗi tập hiện có với 1, 2, …, k bản sao của nhóm. Cách cascade đặc biệt thanh lịch — thử cài đặt.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài cần "sort + skip duplicate branches"?</div>
+    <div class="fc-back">Đề yêu cầu liệt kê cấu hình (tập con / hoán vị / tổ hợp) + input có phần tử trùng + yêu cầu không trùng kết quả. Pattern xuất hiện ở Subsets II, Combination Sum II, Permutations II.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện skip trong vòng lặp backtrack là gì?</div>
+    <div class="fc-back"><code>if (i &gt; start &amp;&amp; nums[i] == nums[i-1]) continue;</code>. Quan trọng: phải có <code>i &gt; start</code> để chỉ skip khi cùng giá trị với phần tử ĐÃ XÉT ở CÙNG MỨC đệ quy, không skip nhầm phần tử ở mức cha.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải sort trước khi backtrack?</div>
+    <div class="fc-back">Để các bản sao của cùng giá trị nằm kề nhau. Chỉ khi đó, điều kiện <code>nums[i] == nums[i-1]</code> mới bắt đúng "bản sao đã xét". Không sort → trùng vẫn có thể sinh ra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n · 2^n) — tight vì output có thể chứa 2^n tập, mỗi tập dài tới n. Auxiliary space O(n) cho recursion stack + path. Không dùng HashSet.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức đếm số tập con distinct của multiset?</div>
+    <div class="fc-back">Nếu mỗi giá trị distinct xuất hiện k_i lần, tổng số tập con distinct = ∏(k_i + 1). Ví dụ [1,2,2,3,3,3]: 2·3·4 = 24. Công thức này cho bài đếm O(n) sau khi sort.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,2,2], số tập con distinct là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">8</button>
+    <button type="button" class="quiz-option" data-opt="B">6</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">7</button>
+    <div class="quiz-explain">Công thức multiset: 1 xuất hiện 1 lần → thừa số 2; 2 xuất hiện 2 lần → thừa số 3. Tổng: 2·3 = 6. Liệt kê: [], [1], [2], [1,2], [2,2], [1,2,2]. Đáp án A (8) là số tập nếu không có trùng (2^3); C (4) là số tập của [2,2,2]; D (7) không có ý nghĩa.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Điều kiện skip nào sau đây là ĐÚNG trong vòng lặp backtrack?</p>
+    <button type="button" class="quiz-option" data-opt="A"><code>if (nums[i] == nums[i-1]) continue;</code></button>
+    <button type="button" class="quiz-option" data-opt="B"><code>if (i &gt; 0 &amp;&amp; nums[i] == nums[i-1]) continue;</code></button>
+    <button type="button" class="quiz-option" data-opt="C"><code>if (i &gt; start &amp;&amp; nums[i] == nums[i-1]) continue;</code></button>
+    <button type="button" class="quiz-option" data-opt="D"><code>if (i &gt; start &amp;&amp; nums[i] == nums[start]) continue;</code></button>
+    <div class="quiz-explain">C đúng: <code>i &gt; start</code> đảm bảo chỉ skip khi cùng giá trị với phần tử ĐÃ XÉT ở CÙNG MỨC đệ quy. A thiếu <code>i &gt; start</code> → skip cả trường hợp i = start (chỉ số 0 của mức mới), gây thiếu tập. B dùng <code>i &gt; 0</code> — điều kiện toàn cục, không phân biệt mức đệ quy → cũng skip nhầm. D so với <code>nums[start]</code> — sai vì <code>nums[i-1]</code> mới là phần tử xét ngay trước ở cùng mức.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Tại sao phải sort nums TRƯỚC khi backtrack?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để các bản sao của cùng giá trị nằm kề nhau, điều kiện <code>nums[i] == nums[i-1]</code> mới bắt đúng bản sao đã xét.</button>
+    <button type="button" class="quiz-option" data-opt="B">Để kết quả trả về theo thứ tự từ điển.</button>
+    <button type="button" class="quiz-option" data-opt="C">Để giảm time complexity từ O(n²) xuống O(n log n).</button>
+    <button type="button" class="quiz-option" data-opt="D">Để tránh ArrayIndexOutOfBoundsException.</button>
+    <div class="quiz-explain">A đúng — đây là lý do thuật toán. B đúng về hệ quả (sort input thường dẫn tới output có thứ tự từ điển) nhưng không phải lý do bắt buộc; LeetCode chấp nhận thứ tự bất kỳ. C sai — asymptotic vẫn là O(n·2^n) vì output exponential. D sai — không liên quan đến bounds.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Auxiliary space complexity của optimized solution (không tính output)?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(2^n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n · 2^n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n)</button>
+    <div class="quiz-explain">D đúng: auxiliary space chỉ gồm recursion stack (sâu tối đa n) + list path hiện tại (dài tối đa n) → O(n). Không dùng HashSet như brute force. A và C là kích thước output; B không xuất hiện trong thuật toán.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với nums = [1,1,1,1], số tập con distinct là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">16</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">8</button>
+    <div class="quiz-explain">B đúng: 1 xuất hiện 4 lần → thừa số (4+1) = 5. Liệt kê: [], [1], [1,1], [1,1,1], [1,1,1,1]. A (16) là 2^4 — số tập nếu coi 4 bản sao là phân biệt. C (4) là số tập khác rỗng. D (8) không có ý nghĩa.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="116">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="116">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

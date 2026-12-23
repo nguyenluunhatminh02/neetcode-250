@@ -1,0 +1,424 @@
+<article class="lesson" id="lesson-195"
+  data-global-index="195"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="5"
+  data-difficulty="Medium"
+  data-leetcode="1049"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Dynamic Programming 1 chiều (bài 186 – Partition Equal Subset Sum)"
+  data-skills="Subset-sum DP boolean; Duyệt 0/1 knapsack giảm dần; Modeling: quy đổi đập đá về partition; Chứng minh loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/last-stone-weight-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">195. Last Stone Weight II</h2>
+  <p class="lesson-summary">Đập đá liên tục theo luật |x − y| cho tới khi còn tối đa một viên — hãy tìm trọng lượng nhỏ nhất có thể của viên cuối. Bài kinh điển biến đổi "quá trình đập" thành bài partition rồi giải bằng subset-sum DP.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Last Stone Weight II</td></tr>
+    <tr><td>LeetCode</td><td>#1049</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (subset-sum / 0-1 knapsack boolean)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/last-stone-weight-ii/">leetcode.com/problems/last-stone-weight-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Dynamic Programming 1 chiều (bài 186 – Partition Equal Subset Sum)</td></tr>
+    <tr><td>Skills learned</td><td>Subset-sum DP boolean; Duyệt 0/1 knapsack giảm dần; Modeling: quy đổi đập đá về partition; Chứng minh loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] stones (1 ≤ stones.length ≤ 30, 1 ≤ stones[i] ≤ 100). <strong>Output:</strong> int — trọng lượng nhỏ nhất có thể của viên đá cuối cùng sau khi đập liên tục. <strong>Constraints:</strong> tổng trọng lượng ≤ 30 × 100 = 3000; phép đập (x, y) → |x − y|, lặp cho tới khi còn ≤ 1 viên.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int lastStoneWeightII(int[] stones) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[2,7,4,1,8,1]</td><td>1</td></tr>
+      <tr><td>normal</td><td>[31,26,33,21,40]</td><td>5</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>smash to zero</td><td>[2,2]</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một tập <code>stones</code> các viên đá có trọng lượng nguyên dương. Mỗi bước, chọn <strong>hai</strong> viên còn lại, đập chúng thành một viên mới có trọng lượng <code>|x − y|</code> (giá trị tuyệt đối của hiệu). Lặp lại cho tới khi trong tay chỉ còn <strong>tối đa một</strong> viên. Trả về trọng lượng <strong>nhất có thể</strong> của viên cuối cùng — tức bạn được phép tự chọn thứ tự đập sao cho kết quả nhỏ nhất.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng stones gồm 1 đến 30 phần tử, mỗi phần tử từ 1 đến 100.</li>
+    <li><strong>Output:</strong> một số nguyên — trọng lượng nhỏ nhất có thể của viên cuối (0 là hợp lệ nếu đập về hết).</li>
+    <li><strong>Constraints:</strong> tổng trọng lượng S ≤ 3000 — con số nhỏ, gợi ý một lời giải tỉ lệ với S chứ không với 2ⁿ.</li>
+    <li><strong>Edge cases:</strong> n = 1 (không đập được gì → trả chính viên đó); hai viên bằng nhau (đập một lần ra 0); toàn bộ viên giống hệt nhau; giá trị lớn nhất 100.</li>
+    <li><strong>Điều khiến bài khó:</strong> số chuỗi thứ tự đập phình theo cấp số nhân (factorial-ish), nên "mô phỏng mọi cách đập" là bế tắc thật sự. Cái khó là nhận ra: <em>viên cuối cùng không phụ thuộc vào thứ tự đập, mà chỉ phụ thuộc vào cách mỗi viên "đi về phía nào"</em> — hãy suy nghĩ kỹ ở phần Think.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> stones = [2,7,4,1,8,1] (tổng 23). Một cách đập: 2,4→2 (mảng [2,7,1,8,1]); 7,8→1 ([2,1,1,1]); 2,1→1 ([1,1,1]); 1,1→0 ([0,1]); 0,1→<strong>1</strong>. Không có cách nào ra 0 — đáp án là 1.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Phép đập <code>|x − y|</code> nghe "gấp đôi" — nhưng nếu bạn nghĩ mỗi viên đá <em>có dấu</em> (+ hoặc −), thì viên cuối cùng là giá trị gì của tập dấu đó?</li>
+    <li>Khi đập x và y (giả sử x ≥ y) ra x − y: hãy truy ngược — x − y có thể viết lại dưới dạng tổng có dấu của các viên ban đầu không? Một chuỗi đập dài thì sao?</li>
+    <li>Nếu viên cuối = |tổng có dấu|, thì việc chọn chuỗi đập khác nhau có tạo ra giá trị khác nhau không, hay tất cả chỉ đang "đi lại" trong một tập giá trị đã xác định trước?</li>
+    <li>Tập con có tổng s và phần bù của nó có tổng S − s cho cùng một cách chia — |S − 2s| và |S − 2(S−s)| có bằng nhau không? Vậy ta chỉ cần xét s nằm bên nào của S/2?</li>
+    <li>Tập con của n ≤ 30 viên thì có 2³⁰ ≈ 10⁹ cách — nhưng số TỔNG khác nhau có thể có là bao nhiêu khi tổng chỉ ≤ 3000? Bạn có thể DP trên "tổng" thay vì trên "tập con" không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài đòi hỏi kết quả <em>nhỏ nhất / tối ưu nhất</em> của một tập giá trị nguyên dương với tổng bị giới hạn (≤ 3000), và bạn phải "chọn hướng" cho từng phần tử → nghĩ ngay đến <strong>subset-sum / 0-1 knapsack DP</strong>. Dấu hiệu mạnh hơn: khi nhận ra viên cuối = |S − 2·(tổng một bên)| thì bài đã quy về "tìm tập con có tổng gần S/2 nhất" — đích thân bài 186 (Partition Equal Subset Sum) là biến thể "đúng bằng S/2" của bài này.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng mô phỏng cách đập. Hãy nghĩ ngược lại: viên cuối cùng luôn là hiệu của hai "nửa" đá — bạn chỉ cần quyết định mỗi viên thuộc nửa nào, rồi tìm cách chia hai nửa sao cho chênh lệch ít nhất.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Gọi S là tổng tất cả đá, s là tổng một nửa. Chênh lệch = |S − 2s|. Vậy bài = "tìm tập con có tổng s sao cho |S − 2s| nhỏ nhất", tức s càng gần S/2 càng tốt. Đây chính là subset-sum với target = ⌊S/2⌋ — tương tự bài 186, nhưng thay vì hỏi "đạt được chính xác target không?" thì hỏi "target lớn nhất ≤ ⌊S/2⌋ đạt được là bao nhiêu?".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">DP boolean 1 chiều: dp[s] = "tạo được tổng s chưa?", khởi tạo dp[0] = true, với mỗi viên đá w cập nhật vòng s = S xuống w (duyệt GIẢM DẪN để mỗi viên chỉ dùng một lần). Xong thì quét s từ ⌊S/2⌋ về 0, ô true đầu tiên là s tốt nhất, đáp án = S − 2s.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ suy nghĩ "mỗi viên đi về phía nào" — với n viên đá, mỗi viên có đúng 2 lựa chọn (thuộc pile A hoặc pile B), nên có đúng 2ⁿ cách chia. Cách chia nào cho chênh lệch |sumA − sumB| nhỏ nhất thì đó là đáp án. Đây là brute force "trung thực" nhất: nó dùng đúng mô hình partition mà không hề tối ưu gì.</p>
+  <p><strong>Các bước:</strong> (1) tính tổng S của toàn bộ đá; (2) duyệt mọi mask từ 0 đến 2ⁿ−1 — bit i bật nghĩa là stones[i] vào pile A; (3) với mỗi mask, cộng tổng pile A (tương đương O(n)); (4) chênh lệch = |S − 2·sumA|; (5) giữ giá trị nhỏ nhất.</p>
+  <pre class="pseudo"><code>BRUTE(stones):
+  S = sum(stones); best = S
+  for mask = 0 .. 2^n - 1:
+    sumA = 0
+    for i = 0 .. n-1:
+      if bit i của mask bật: sumA += stones[i]
+    best = min(best, |S - 2*sumA|)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: thử MỌI cách chia đá thành 2 pile — 2^n cách.
+    // mask bit i = 1 nghĩa là stones[i] thuộc pile A, còn lại thuộc pile B.
+    public int lastStoneWeightII(int[] stones) {
+        int n = stones.length;
+        int total = 0;
+        for (int w : stones) {
+            total += w;
+        }
+        int best = total; // chênh lệch lớn nhất = total (một pile rỗng, pile kia chứa tất cả)
+        for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+            int sumA = 0;
+            for (int i = 0; i &lt; n; i++) {
+                if ((mask &amp; (1 &lt;&lt; i)) != 0) {
+                    sumA += stones[i];
+                }
+            }
+            // sumB = total - sumA  =&gt;  |sumA - sumB| = |total - 2*sumA|
+            int diff = Math.abs(total - 2 * sumA);
+            if (diff &lt; best) {
+                best = diff;
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> stones = [1,2] (n = 2, total = 3): mask 00 → sumA=0 → diff=3; mask 01 → sumA=1 → diff=1; mask 10 → sumA=2 → diff=1; mask 11 → sumA=3 → diff=3. best = <strong>1</strong> ✓. Với [2,7,4,1,8,1] (n = 6) đã có 64 mask — chạy tay được; mask tìm sumA=11 (vd {4,7}) cho diff = |23 − 22| = 1 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(2ⁿ · n) — có 2ⁿ mask, mỗi mask phải quét n bit để cộng tổng. Với n = 30: 2³⁰ × 30 ≈ 3 × 10¹⁰ phép tính → hàng chục giây mỗi lần chạy, quá chậm (constraints cho phép n = 30). <strong>Space:</strong> O(1) — chỉ giữ best và biến đếm, không cấp phát theo n.</p>
+  <p><strong>Ưu điểm:</strong> đúng với định nghĩa, không cần sáng tạo, dễ chứng minh. <strong>Nhược điểm:</strong> phình tổn theo cấp số nhân — đúng loại "bế tắc" mà DP ra đời để giải quyết.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng ngoài duyệt 2ⁿ mask — nhưng n ≤ 30 nghĩa là chúng ta đang đốt 10⁹ chỉ để thăm dò <em>các tập con khác nhau</em>. Câu hỏi cần đặt: mỗi tập con đem lại điều gì cho ta? Chỉ đúng một con số — <code>sumA</code>. Chênh lệch |S − 2·sumA| <em>hoàn toàn không phân biệt</em> tập {4,7} hay tập {1,8,1,1} hay {2,7,1,1} — miễn chúng cùng tổng 11.</p>
+  <p><strong>Phép tính lặp lại:</strong> số tập con khác nhau là 2³⁰, nhưng số TỔNG khác nhau mà chúng tạo ra tối đa là S + 1 ≤ 3001 (từ 0 đến 3000). Nghĩa là khoảng 350.000 tập con khác nhau đang "cùng trả về" mỗi giá trị tổng — ta đang tính lại cùng một kết quả hàng trăm nghìn lần chỉ vì không nhớ nó.</p>
+  <p><strong>Cách lưu trung gian (bước 1 — đổi trạng thái):</strong> thay vì lưu "tập con nào", chỉ lưu "tổng nào tạo được chưa": mảng boolean <code>dp[s]</code>. Trạng thái từ 2ⁿ bit xuống đúng S+1 ô — đây là bước nhảy lớn nhất và cũng là cốt lõi của mọi subset-sum DP.</p>
+  <p><strong>Cách lưu trung gian (bước 2 — công thức truy hồi 2 chiều):</strong> để thấy rõ bản chất (đúng tên topic 2-D DP), đặt <code>dp[i][s]</code> = "sử dụng i viên đá đầu tiên, tạo được tổng s hay chưa". Thêm viên thứ i có trọng lượng w thì <code>dp[i][s] = dp[i−1][s] || dp[i−1][s−w]</code> — chọn hoặc bỏ viên w. Bảng 2 chiều gồm (n+1) hàng × (S+1) cột.</p>
+  <p><strong>Cách lưu trung gian (bước 3 — nén 1 chiều):</strong> hàng i chỉ đọc hàng i−1 → nén thành 1 mảng, nhưng vì <code>dp[s−w]</code> ở hàng i−1 đã bị ghi đè nếu duyệt tăng dần, nên phải duyệt <strong>giảm dần</strong> (s = S xuống w) để ô nguồn luôn là bản cũ — đây chính là kỹ thuật 0/1 knapsack của bài 186.</p>
+  <p><strong>Chuỗi suy luận tới đáp án:</strong> dp xong, cần argmin |S − 2s| trên các s tạo được. Nhận xét: tập con tổng s và tập con tổng S − s (phần bù) cho |chênh lệch| bằng nhau (|S−2s| = |2(S−s)−S|), và luôn tồn tại ít nhất một trong hai ≤ ⌊S/2⌋ → chỉ cần quét s từ ⌊S/2⌋ xuống 0, ô <code>true</code> đầu tiên là s lớn nhất không vượt S/2 → đáp án <code>S − 2s</code> (dương vì s ≤ S/2).</p>
+  <p><strong>Invariant của vòng optimized:</strong> sau khi xử lý xong k viên đá đầu tiên, <code>dp[s] = true ⇔ tồn tại tập con của k viên đó có tổng đúng s</code>. (Chứng minh đầy đủ ở mục Proof.)</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quy bài đập đá về partition — tìm tập con có tổng s lớn nhất nhưng không vượt ⌊S/2⌋ bằng DP boolean subset-sum 1 chiều.</p>
+  <p><strong>Key Observation:</strong> (1) viên cuối = |S − 2s| với s = tổng một bên → chỉ cần s gần S/2 nhất; (2) duyệt vòng trong <strong>giảm dần</strong> để mỗi viên đá dùng đúng 1 lần; (3) quét ngược từ ⌊S/2⌋ để gặp ngay ô true tốt nhất, không cần so sánh tất cả.</p>
+  <pre class="pseudo"><code>OPTIMIZED(stones):
+  S = sum(stones)
+  dp = boolean[S+1]; dp[0] = true
+  for w in stones:                       # mỗi viên một lượt
+    for s = S down to w:                 # GIẢM DẪN — dp[s-w] là bản cũ
+      if dp[s-w]: dp[s] = true
+  for s = S/2 down to 0:                 # ô true đầu tiên = s tốt nhất
+    if dp[s]: return S - 2*s</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Optimized: subset-sum DP boolean — dp[s] = "tạo được tổng s chưa?"
+    // Time O(n * S), Space O(S) với S = tổng đá &lt;= 3000
+    public int lastStoneWeightII(int[] stones) {
+        int total = 0;
+        for (int w : stones) {
+            total += w;
+        }
+        boolean[] dp = new boolean[total + 1];
+        dp[0] = true; // tập rỗng luôn tạo được tổng 0 — "hạt giống" của mọi tổng khác
+        for (int w : stones) {
+            // Duyệt GIẢM DẪN: tại ô s, dp[s-w] chưa bị ghi trong lượt này
+            // => mỗi viên đá chỉ được dùng đúng một lần (0/1, không phải unbounded)
+            for (int s = total; s &gt;= w; s--) {
+                if (dp[s - w]) {
+                    dp[s] = true;
+                }
+            }
+        }
+        // Chênh lệch |total - 2*s| nhỏ nhất khi s lớn nhất nhưng không vượt total/2
+        int best = 0;
+        for (int s = total / 2; s &gt;= 0; s--) {
+            if (dp[s]) {
+                best = s;
+                break; // gặp ô true đầu tiên từ trên xuống => đã là lớn nhất
+            }
+        }
+        return total - 2 * best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> stones = [4,6,6], total = 16, ⌊16/2⌋ = 8. Khởi tạo: dp[0]=true. w=4: s=16..4 → dp[4]|=dp[0]=true (các ô 8,12,16 đọc dp[4]/dp[8]/dp[12] khi còn false → không bật oan) ⇒ dp = {0,4}. w=6 (lần 1): s=16..6 → dp[6]|=dp[0]=true, dp[10]|=dp[4]=true ⇒ dp = {0,4,6,10}. w=6 (lần 2): dp[12]|=dp[6]=true, dp[16]|=dp[10]=true ⇒ dp = {0,4,6,10,12,16}. Quét từ 8 xuống: dp[8]=false, dp[7]=false, dp[6]=true → best = 6 → trả <strong>16 − 12 = 4</strong> ✓ (kiểm chứng: chia {6}|{4,6} → |6−10| = 4; không có cách nào ra 0 vì không có tập con nào tổng 8).</p>
+  <p><strong>Edge cases:</strong> n = 1 ([100]): total=100, dp = {0,100}, quét từ 50 → không có ô nào đến s=1 → best=0 → trả 100 ✓ (không đập được gì). [2,2]: dp={0,2,4}, s=2 true → trả 0 ✓. [1]: tổng 1 lẻ, best=0 → trả 1 ✓. Không có rủi ro tràn số vì total ≤ 3000.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình 1: ví dụ [2,7,4,1,8,1] (S = 23) — cách chia tối ưu: pile A = {4,7} tổng 11, pile B = {2,1,8,1} tổng 12, chênh lệch 1. Mọi chuỗi đập nào "tương đương" cách chia này đều kết thúc ở 1.</p>
+  <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phân hoạch đá thành hai pile với chênh lệch 1">
+    <rect x="0" y="0" width="640" height="250" fill="#0f1420" rx="8"/>
+    <g font-family="monospace" font-size="13">
+      <text x="320" y="24" fill="#8b949e" font-size="13" text-anchor="middle">stones = [2, 7, 4, 1, 8, 1] — tổng S = 23</text>
+      <!-- pile A -->
+      <text x="160" y="54" fill="#2ea043" text-anchor="middle">PILE A (tập con)</text>
+      <rect x="60"  y="64" width="70" height="36" fill="#1f6feb" rx="6"/>
+      <text x="95"  y="87" fill="#fff" text-anchor="middle">4</text>
+      <rect x="140" y="64" width="70" height="36" fill="#1f6feb" rx="6"/>
+      <text x="175" y="87" fill="#fff" text-anchor="middle">7</text>
+      <text x="160" y="126" fill="#2ea043" text-anchor="middle" font-size="15">sumA = 11</text>
+      <!-- pile B -->
+      <text x="480" y="54" fill="#d29922" text-anchor="middle">PILE B (phần bù)</text>
+      <rect x="350" y="64" width="55" height="36" fill="#6e7681" rx="6"/>
+      <text x="377" y="87" fill="#fff" text-anchor="middle">2</text>
+      <rect x="415" y="64" width="55" height="36" fill="#6e7681" rx="6"/>
+      <text x="442" y="87" fill="#fff" text-anchor="middle">1</text>
+      <rect x="480" y="64" width="55" height="36" fill="#6e7681" rx="6"/>
+      <text x="507" y="87" fill="#fff" text-anchor="middle">8</text>
+      <rect x="545" y="64" width="55" height="36" fill="#6e7681" rx="6"/>
+      <text x="572" y="87" fill="#fff" text-anchor="middle">1</text>
+      <text x="480" y="126" fill="#d29922" text-anchor="middle" font-size="15">sumB = 12</text>
+      <!-- result -->
+      <path d="M 160 140 L 280 176" stroke="#8b949e" stroke-width="2" fill="none"/>
+      <path d="M 480 140 L 360 176" stroke="#8b949e" stroke-width="2" fill="none"/>
+      <rect x="230" y="180" width="180" height="44" fill="#2ea043" rx="8" opacity="0.9"/>
+      <text x="320" y="207" fill="#fff" text-anchor="middle" font-size="15">|11 - 12| = 1</text>
+      <text x="320" y="243" fill="#8b949e" font-size="12" text-anchor="middle">viên cuối = |S - 2*sumA| = |23 - 22| = 1 — chênh lệch nhỏ nhất</text>
+    </g>
+  </svg>
+  <p>Hình 2: tiến trình DP với [4,6,6] — mỗi hàng là trạng thái dp <em>sau khi</em> xử lý xong một viên (ô xanh = tổng tạo được). Chú ý w=6 lần 1 bật thêm ô 10 (4+6) chứ không bật 8 (4+4 không có thật — đó chính là lỗi duyệt tăng dần sẽ gây ra).</p>
+  <table class="dryrun-table">
+    <tr><th>Sau lượt</th><th>dp[s] = true (các tổng tạo được)</th><th>Quét từ ⌊S/2⌋ = 8</th></tr>
+    <tr><td>khởi tạo</td><td>0</td><td>—</td></tr>
+    <tr><td>w = 4</td><td>0, 4</td><td>dp[8]=false…</td></tr>
+    <tr><td>w = 6 (lần 1)</td><td>0, 4, 6, 10</td><td>dp[8]=false, dp[7]=false</td></tr>
+    <tr><td>w = 6 (lần 2)</td><td>0, 4, 6, 10, 12, 16</td><td>dp[6]=true → best = 6 → trả 16−12 = 4</td></tr>
+  </table>
+  <div class="viz" data-viz="array" data-values="0,4,6,10,12,16" data-highlight="2" data-cursors="best:2" data-caption="Các tổng tạo được cuối cùng với [4,6,6] — ô được chọn (6) là ô true lớn nhất ≤ 8, đáp án = 16 − 2×6 = 4"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n × S):</strong> vòng ngoài có n viên đá, vòng trong quét tối đa S+1 ô (s từ S xuống w), mỗi ô O(1). Với constraints đề bài: n ≤ 30, S ≤ 3000 → tối đa 30 × 3000 = 90.000 bước — tức thì. <em>Vì sao không thể tốt hơn (về mặt tổng quát)?</em> Phải ít nhất đọc qua từng viên đá (Ω(n)) và mỗi viên có thể thay đổi tập tổng khả thi — lời giải này đã tỉ lệ nhân chứ không nhân mũ.</li>
+    <li><strong>Space — O(S):</strong> mảng boolean[S+1] duy nhất; không lưu theo từng hàng (đã nén 2D → 1D). S ≤ 3000 → 3001 byte.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n × S) — vòng lặp không phụ thuộc dữ liệu (chỉ phụ thuộc tổng S, và S phụ thuộc input nhưng worst-case đã là S = 3000).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2ⁿ mask)</th><th>Optimized (subset-sum DP)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ · n) — ~3×10¹⁰ với n = 30</td><td><strong>O(n · S)</strong> — ≤ 90.000</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(S) = O(3000)</td></tr>
+    <tr><td>Trạng thái</td><td>mỗi TẬP CON một lần (2³⁰)</td><td>mỗi TỔNG một lần (≤ 3001)</td></tr>
+    <tr><td>n = 30 thực tế</td><td>quá chậm — TLE</td><td>chạy dưới 1ms</td></tr>
+    <tr><td>Cơ chế</td><td>liệt kê rồi so</td><td>nhớ "tổng nào tạo được", tránh tính lại</td></tr>
+  </table>
+  <p>Bài toán có tính chất "tổng bị chặn" (S ≤ 3000) — đó là chìa khóa: 2ⁿ tập con nhưng chỉ ≤ 3001 giá trị quan tâm. DP thắng không phải vì nó "thông minh hơn", mà vì nó <em>không phân biệt các tập con cùng tổng</em> — đúng thứ brute force đang lặp lại vô ích.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Phương pháp phù hợp: <strong>Induction (chứng minh mô hình hoá partition)</strong> + <strong>Loop Invariant (chứng minh vòng DP)</strong>. Hai phần bổ trợ: phần 1 chứng minh "đáp án partition không nhỏ hơn thực tế", phần 2 chứng minh DP trả đúng đáp án partition.</p>
+  <p><strong>Phần 1 — Mô hình hoá (Induction trên số lần đập).</strong></p>
+  <p><em>Định nghĩa:</em> f(M) = giá trị nhỏ nhất có thể đạt được khi đập tập đá M về một viên; g(M) = min |sumA − sumB| lấy trên mọi cách chia M thành hai pile (cả hai pile không rỗng; riêng |M| = 1 thì f = viên đó).</p>
+  <p><em>Claim 1.1 (mọi viên đang cầm = tổng có dấu):</em> sau bất kỳ chuỗi đập nào, mỗi viên hiện hữu đều bằng |Σ εᵢ·sᵢ| với εᵢ ∈ {+1, −1}, mà các viên hiện hữu phân hoạch tập đá ban đầu. <em>Chứng minh (induction):</em> ban đầu mỗi viên = |+1·sᵢ| ✓. Giả sử đúng, đập X = |u| và Y = |v| (u, v là tổng có dấu của hai nhóm rời nhau) thành |X − Y| = ||u| − |v||. Nếu u, v đồng dấu thì ||u| − |v|| = |u − v|; nếu khác dấu thì = |u + v| — cả hai đều là |tổng có dấu| của hợp hai nhóm, các nhóm còn lại giữ nguyên ✓.</p>
+  <p><em>Claim 1.2 (cận dưới):</em> viên cuối cùng của chuỗi nào cũng = |Σ εᵢ·sᵢ| = |sumA − sumB| ≥ g(M), với (A, B) là phân hoạch theo dấu. Suy ra <strong>f(M) ≥ g(M)</strong> — không có cách đập nào phá được chênh lệch tối ưu của phân hoạch tốt nhất.</p>
+  <p><em>Claim 1.3 (cận trên — g(M) luôn đạt được):</em> chứng minh induction trên n = |M| ≥ 2, với bước lặp dùng hằng đẳng thức <code>f(M) = min_{cặp đập đầu} f(M′)</code> (mọi chuỗi đập đều bắt đầu bằng một cặp cụ thể; tập giá trị cuối = hợp các tập từ từng cặp đầu). Chọn cặp đập đầu từ phân hoạch tối ưu (A, B), gán viên kết quả về pile chứa viên <em>lớn hơn</em>:</p>
+  <ul>
+    <li><strong>Cả hai pile ≥ 2 viên:</strong> đập chéo x ∈ A, y ∈ B, kết quả vào pile lớn hơn. Gỉa sử x ≥ y: sumA′ = S_A − x + (x − y) = S_A − y, sumB′ = S_B − y → chênh lệch giữ nguyên đúng d = g(M) ✓; pile B vơi 1 viên nhưng không rỗng, pile A giữ nguyên số lượng ✓.</li>
+    <li><strong>Pile kia = 1 viên, pile nọ ≥ 2:</strong> nếu pile đơn {y} chứa tổng nhỏ hơn (WLOG: S_A ≥ S_B, |B| = 1): đập chéo x ∈ A với y — nếu x ≤ y thì kết quả (x = y cho 0, gán vào B) vẫn cho chênh lệch đúng d và cả hai pile không rỗng ✓. Nếu mọi x ∈ A đều &gt; y: đập hai viên trong A, viên nhỏ m — ta có m ≤ d (nếu m &gt; d = S_A − y ≥ 2m − y thì suy ra y &gt; m, mâu thuẫn m &gt; y) → chênh lệch mới |d − 2m| ≤ d ✓. Pile kia giữ nguyên, A giảm 1 viên, vẫn không rỗng.</li>
+    <li><strong>|A| = 1, |B| ≥ 2:</strong> từ WLOG a ≥ S_B ≥ mọi y ∈ B, nên y ≤ a — đập a với y bất kỳ, kết quả a − y (hoặc 0) về A → A′ = {kết quả}, B′ = B∖{y} đều không rỗng, chênh lệch giữ đúng d ✓.</li>
+    <li><strong>Base n = 2:</strong> chỉ một cặp đập → {|a − b|} = g ✓. (n = 1: không đập được, f = viên đó.)</li>
+  </ul>
+  <p>Với cặp đầu đã chọn, M′ có n−1 ≥ 2 viên → theo giả thiết quy nạp f(M′) = g(M′) ≤ g(M). Suy ra f(M) ≤ f(M′) = g(M′) ≤ g(M). Kết hợp Claim 1.2: <strong>f(M) = g(M)</strong> — "đáp án partition = đáp án thực sự" ✓.</p>
+  <p><strong>Phần 2 — Vòng DP (Loop Invariant).</strong> <em>Claim:</em> sau khi xử lý xong k viên đá đầu tiên, dp[s] = true ⇔ tồn tại tập con của k viên đó có tổng đúng s.</p>
+  <ul>
+    <li><strong>Khởi tạo (k = 0):</strong> dp[0] = true (tập rỗng, tổng 0 — đúng) và mọi dp[s &gt; 0] = false (chưa có viên nào — đúng vì mọi w ≥ 1) ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử Claim đúng trước lượt w. Với vòng s = S xuống w: tại ô s, dp[s−w] chưa bị ghi trong lượt này (các ô chưa viết lại là các ô &lt; s, mà s−w &lt; s và duyệt từ trên xuống) → vẫn mang giá trị của k viên trước. Gán dp[s] = dp[s] || dp[s−w]: dp[s] cũ = "tập con không chứa w", dp[s−w] cũ = "tập con không chứa w tổng s−w" → cộng w vào là tập con <em>có</em> w tổng s. Hai nhánh loại trừ nhau theo w ∈ tập hay không, phủ kín mọi tập con của k+1 viên → Claim đúng cho k+1 ✓. (Các ô s &lt; w không được gán — giữ nguyên, tương ứng tập con không chứa w ✓.)</li>
+    <li><strong>Kết luận:</strong> k = n → dp phản ánh toàn bộ đá. Đặt best = max{s ≤ ⌊S/2⌋ : dp[s]}. Với mọi tập con có tổng s ≤ ⌊S/2⌋, chênh lệch = S − 2s ≥ 0, giảm khi s tăng → best cho chênh lệch nhỏ nhất trong các s ≤ ⌊S/2⌋. Với s &gt; ⌊S/2⌋: tập bù có tổng S − s &lt; ⌊S/2⌋ (bằng ⌊S/2⌋ khi S lẻ, tại s = (S+1)/2) và |S − 2s| = S − 2(S − s) — cùng giá trị với tập bù → xét bên ≤ ⌊S/2⌋ không sót đáp án nào. Vậy <code>total − 2 × best</code> đúng chính xác = g(M) = f(M) □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Duyệt vòng dp TĂNG DẪN (s = w → total):</strong> tại ô s, dp[s−w] đã bị ghi trong cùng lượt w → tổng "dùng w nhiều lần" được bật → 0/1 biến thành unbounded knapsack. <em>Chứng minh sống:</em> stones = [4,6,6] (đúng = 4). Duyệt tăng dần: w=4 bật dp[4] rồi dp[8] |= dp[4] (vừa ghi!) → dp[8] = true (ảo — chỉ có MỘT viên 4) → best = 8 → trả 0 — SAI. Duyệt giảm dần thì dp[8] đọc dp[4] bản cũ = false ✓.</li>
+    <li><strong>Quên <code>dp[0] = true</code>:</strong> dp[0] là "hạt giống" — không có nó thì dp[w] |= dp[0] không bao giờ bật, "tập con chỉ chứa 1 viên" chết oan. <em>Chứng minh sống:</em> [3,4] (đúng = 1: chia {3}|{4}). Không dp[0]: dp[3], dp[4] không bao giờ true → best = 0 → trả 7 — SAI.</li>
+    <li><strong>Trả về nhầm biểu thức cuối:</strong> best đã là TỔNG s, không phải chênh lệch. Phải trả <code>total − 2 * best</code>. Với [2,7,4,1,8,1]: best = 11 → trả 11 (thiếu −2·11) hoặc total − best = 12 đều sai — đúng là 23 − 22 = 1. Nhầm lẫn này cực kỳ phổ biến vì người học nhớ nhầm công thức ở dạng "S − best" thay vì "S − 2·best".</li>
+    <li><strong>Quét best với điều kiện chặt <code>s &lt; total/2</code>:</strong> bỏ qua ô s = ⌊S/2⌋ chính xác — đúng ô có thể là chìa khóa. <em>Chứng minh sống:</em> [2,2] (total 4, ⌊S/2⌋ = 2, dp[2] = true → đáp án 0). Nếu quét s &lt; 2 thì chỉ gặp dp[0] → best = 0 → trả 4 — SAI. Phải là <code>s &lt;= total/2</code> (viết <code>s = total/2; s &gt;= 0; s--</code>).</li>
+    <li><strong>Khai mảng dp theo số phần tử thay vì theo tổng:</strong> <code>boolean[n]</code> (n = 30) nhưng tổng chạy tới 3000 → dp[s] với s &gt; 29 ném ArrayIndexOutOfBoundsException, hoặc mảng tĩnh to hơn thì nghĩa các ô bị trộn — "ô 5" không còn nghĩa là "tổng 5". Luôn nhớ: chiều dp là <em>tổng</em>, không phải n.</li>
+    <li><strong>Đổi đề bài với Last Stone Weight (LC 1046):</strong> bài đó đập 2 viên LỚN NHẤT (greedy, xem như duy nhất) — signature khác (<code>lastStoneWeight</code> không có II). Bài II cho phép chọn cặp tùy ý để tối ưu → mới cần DP. Hai bài cùng "đập đá" nhưng pattern hoàn toàn khác — nộp nhầm signature hoặc đem greedy sang đây là lỗi kiến thức, không phải lỗi chính tả.</li>
+    <li><strong>Sai giả định "đáp án luôn chẵn/lẻ theo tổng":</strong> tổng S và viên cuối cùng luôn cùng parity (mỗi bước |x−y| giữ tổng chẵn lẻ) — nhưng đây chỉ là bài kiểm tra nhanh, KHÔNG thay thế được DP: [3,4] tổng 7 lẻ → viên cuối lẻ (1), nhưng [2,7,4,1,8,1] tổng 23 lẻ cho 1, còn [4,6,6] tổng 16 chẵn cho 4 — parity đúng nhưng không nói được giá trị nào đạt được.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[2,7,4,1,8,1]</td><td>1</td><td>ví dụ 1 của đề</td></tr>
+    <tr><td>Normal</td><td>[31,26,33,21,40]</td><td>5</td><td>ví dụ 2 — tập con {33,40} = 73, S = 151 → 151−146</td></tr>
+    <tr><td>Normal nhỏ</td><td>[1,2]</td><td>1</td><td>ví dụ 3 — đập một lần duy nhất</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>n = 1, không đập được gì</td></tr>
+    <tr><td>Single max</td><td>[100]</td><td>100</td><td>giá trị lớn nhất, 1 viên</td></tr>
+    <tr><td>Duplicates → 0</td><td>[2,2]</td><td>0</td><td>hai viên bằng nhau đập ra 0</td></tr>
+    <tr><td>Duplicates lẻ</td><td>[7,7,7]</td><td>7</td><td>{7}|{7,7} → |7−14| = 7, không có tập con 10.5</td></tr>
+    <tr><td>Boundary tổng lẻ</td><td>[3,4]</td><td>1</td><td>kiểm dp[0] (mistake #2)</td></tr>
+    <tr><td>Anti-bug tập ảo</td><td>[4,6,6]</td><td>4</td><td>phát hiện duyệt tăng dần (mistake #1) — không có tập con 8</td></tr>
+    <tr><td>Mixed</td><td>[5,8,13,27,34]</td><td>3</td><td>S = 87, best ≤ 43 = 42 ({34,8}) → 87−84</td></tr>
+    <tr><td>Large / boundary</td><td>30 viên × 100</td><td>0</td><td>n và giá trị max — chia 15/15 bằng nhau</td></tr>
+    <tr><td>Large / boundary</td><td>29×100 + 1</td><td>99</td><td>S = 2901 lẻ — best ≤ 1450 = 1401 → 2901−2802</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[] stones, int expected, Solution s) {
+        int got = s.lastStoneWeightII(stones);
+        if (got != expected) {
+            throw new AssertionError("stones=" + java.util.Arrays.toString(stones)
+                + ": got " + got + ", want " + expected);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(new int[]{2, 7, 4, 1, 8, 1}, 1, s);      // ví dụ 1
+        check(new int[]{31, 26, 33, 21, 40}, 5, s);     // ví dụ 2
+        check(new int[]{1, 2}, 1, s);                   // ví dụ 3
+        check(new int[]{1}, 1, s);                      // single element
+        check(new int[]{100}, 100, s);                  // single, giá trị max
+        check(new int[]{2, 2}, 0, s);                   // duplicates → 0
+        check(new int[]{7, 7, 7}, 7, s);                // duplicates lẻ
+        check(new int[]{3, 4}, 1, s);                   // kiểm dp[0] = true
+        check(new int[]{4, 6, 6}, 4, s);                // bắt bug duyệt tăng dần
+        check(new int[]{5, 8, 13, 27, 34}, 3, s);       // mixed
+        int[] big = new int[30];
+        java.util.Arrays.fill(big, 100);
+        check(big, 0, s);                               // n max, giá trị max
+        int[] bigOdd = new int[30];
+        java.util.Arrays.fill(bigOdd, 100);
+        bigOdd[29] = 1;                                 // S = 2901 lẻ
+        check(bigOdd, 99, s);
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề biến thành "chia được làm hai nửa bằng nhau không?" (LC 416):</strong> — Hướng suy luận: cùng bộ dp này, nhưng trả <code>dp[S/2]</code> và kiểm S chẵn trước. Hãy so sánh hai bài: vì sao II lại "dễ" hơn về mặt trả lời (luôn có đáp án) nhưng "khó" hơn về mặt phải quét best?</li>
+    <li><strong>Nếu đếm SỐ CÁCH phân hoạch cho chênh lệch nhỏ nhất (hoặc LC 494 Target Sum — đếm số cách gán dấu)?</strong> — Hướng: đổi dp boolean thành dp đếm (dp[s] = số tập con tổng s), với cách cập nhật dp[s] += dp[s−w]; cẩn thận duyệt đúng thứ tự. Không cần viết đầy đủ — chỉ phác công thức truy hồi.</li>
+    <li><strong>Nếu constraints n ≤ 1000, stones[i] ≤ 1000 (S ≤ 10⁶) — còn chạy được không? Nếu S lên tới 10⁹ thì sao?</strong> — Hướng: 10⁶ vẫn O(n·S) = 10⁹ hơi nguy hiểm → nghĩ đến BitSet (thao tác word-level, ~64× nhanh) trong Java. Với S = 10⁹ thì mảng boolean không còn khả thi — hãy tự hỏi: khi đó cấu trúc nào thay thế được (vd sort + two pointers xấp xỉ, hoặc bất biến khác)?</li>
+    <li><strong>Có thể in ra CÁCH chia (tập con nào) chứ không chỉ chênh lệch không?</strong> — Hướng: dp boolean chỉ trả "được/không được"; để truy vết thì giữ thêm mảng <code>from[s]</code> ghi viên đá đã bật s (hoặc quay lại mảng 2 chiều dp[i][s] mà ta đã nén đi). Cân nhắc khi nào truy vết đáng giá.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "đập đá II" quy về bài toán gì? Vì sao?</div>
+    <div class="fc-back">Quy về partition: viên cuối = |sumA − sumB| = |S − 2s| với s = tổng một bên — nên chỉ cần chia đá thành 2 pile cho chênh lệch nhỏ nhất, tức tìm tập con có tổng gần S/2 nhất.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức trả lời sau khi dp xong?</div>
+    <div class="fc-back">best = s lớn nhất ≤ ⌊S/2⌋ có dp[s] = true; đáp án = S − 2 × best. (Chỉ cần xét ≤ ⌊S/2⌋ vì tập bù cho cùng chênh lệch.)</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao vòng dp phải duyệt GIẢM DẪN từ total xuống w?</div>
+    <div class="fc-back">Để tại ô s, dp[s−w] vẫn là giá trị TRƯỚC lượt w — mỗi viên đá dùng đúng 1 lần (0/1). Duyệt tăng dần thì dp[s−w] vừa bị ghi → dùng lại w vô hạn (unbounded), ví dụ [4,6,6] ra 0 thay vì 4.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải subset-sum DP? Vì sao O(n·S) là "đủ"?</div>
+    <div class="fc-back">Time O(n·S), Space O(S) với S = tổng đá. Đủ vì 2ⁿ tập con nhưng chỉ ≤ S+1 tổng khác nhau — trạng thái bàn là TỔNG, không phải tập con; n = 30, S = 3000 → ≤ 90k bước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai câu hỏi cần trả lời khi bắt gặp bài "quyết định mỗi phần tử đi hướng nào"?</div>
+    <div class="fc-back">1) Biến thể quy đổi: biểu thức kết quả dùng biến nào của cách chọn (ở đây: s = tổng một bên)? 2) Số biến thể khác nhau có bị chặn không (S ≤ 3000 → DP trên biến thể, không trên 2ⁿ cách chọn)?</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với stones = [2,7,4,1,8,1] (S = 23), dp[11] = true. Đáp án bài toán là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">11</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">12</button>
+    <button type="button" class="quiz-option" data-opt="D">23</button>
+    <div class="quiz-explain">best = 11 (≤ ⌊23/2⌋ = 11) → đáp án = S − 2×best = 23 − 22 = 1. Đáp án A (11) là TỔNG một bên chứ không phải chênh lệch; C = 23 − 11 nhầm công thức; D = chưa chia gì.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Vì sao vòng trong của optimized phải duyệt <code>for (int s = total; s &gt;= w; s--)</code> (giảm dần) thay vì tăng dần?</p>
+    <button type="button" class="quiz-option" data-opt="A">Duyệt giảm dần nhanh hơn do cache</button>
+    <button type="button" class="quiz-option" data-opt="B">Tăng dần làm tràn số khi total lớn</button>
+    <button type="button" class="quiz-option" data-opt="C">Giữ dp[s−w] là bản trước lượt w, nên mỗi viên đá chỉ dùng 1 lần (0/1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu duyệt từ viên nặng nhất</button>
+    <div class="quiz-explain">Giảm dần → ô nguồn dp[s−w] (nhỏ hơn s) chưa bị ghi trong lượt này. Tăng dần thì dp[s−w] vừa ghi → "dùng lại" viên đá → unbounded knapsack. Bằng chứng: [4,6,6] tăng dần ra 0 (sai), đúng là 4. Cache (A) không liên quan; (B) vô lý; (D) không có yêu cầu nào như vậy.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Với stones = [4,6,6] (S = 16), đoạn code duyệt tăng dần sinh dp[8] = true. Điều gì thực sự xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đúng — {4,6} cho tổng 10, còn 8 = 4+4 có thật</button>
+    <button type="button" class="quiz-option" data-opt="B">Sai vì dp[0] chưa được khởi tạo true</button>
+    <button type="button" class="quiz-option" data-opt="C">Sai vì mảng dp có size không đủ</button>
+    <button type="button" class="quiz-option" data-opt="D">Sai — chỉ có MỘT viên 4, dp[8] = 4+4 là tập con "ảo" do dùng lại w trong cùng lượt, và đáp án sẽ là 0 thay vì 4</button>
+    <div class="quiz-explain">Tập con của [4,6,6] là ∅, {4}, {6}, {6}, {4,6}, {4,6}, {6,6}, {4,6,6} → các tổng: 0,4,6,10,12,16 — KHÔNG có 8. dp[8] chỉ bật khi w=4 được dùng hai lần (lỗi tăng dần). Hệ quả: best = 8 → trả 16−16 = 0, trong khi đáp án đúng = 4 (chia {6}|{4,6}). (A) nhầm 4+6=10; (B),(C) không phải nguyên nhân — dp[0] đã true, size đủ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Nhận xét nào ĐÚNG về độ phức tạp và trạng thái của lời giải optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n·S) time, O(S) space — trạng thái là TỔNG (≤ 3001 giá trị), không phải tập con (2³⁰)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(2ⁿ) time vì vẫn phải duyệt mọi cách chia</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n·S) time nhưng space O(n·S) bắt buộc vì phải giữ bảng 2 chiều</button>
+    <button type="button" class="quiz-option" data-opt="D">O(S) time — không phụ thuộc n vì chỉ duyệt mảng dp</button>
+    <div class="quiz-explain">Vòng ngoài n viên × vòng trong ≤ S+1 ô → O(n·S) ≤ 90k; dp 1 mảng size S+1 → O(S). (B) là brute force; (C) sai — bảng 2 chiều đã nén được vì hàng i chỉ đọc hàng i−1; (D) bỏ sót vòng lặp theo n.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

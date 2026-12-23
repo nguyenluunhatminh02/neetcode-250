@@ -1,0 +1,366 @@
+<div class="topic-page" data-topic-slug="arrays-and-hashing">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Arrays &amp; Hashing</h1>
+    <p class="topic-lead">Array là cấu trúc dữ liệu bạn gặp gần như mọi ngày: duyệt, truy cập theo chỉ số O(1), nhưng tìm kiếm tuần tự lại O(n). Hashing chính là "lời giải" cho điểm nghẽn đó — biến tra cứu thành O(1) nhờ hàm băm. Topic mở đầu này (22 bài) luyện hai kỹ năng nền tảng nhất của phỏng vấn: thao tác mảng tại chỗ và xây HashMap/HashSet để mua lại thời gian bằng không gian.</p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>22 bài trong topic xoay quanh 5 dạng bài rõ rệt. Nhận ra dạng bài nào = bạn đã đi được một nửa quãng đường giải:</p>
+    <ol>
+      <li><strong>Kiểm tra tồn tại / trùng lặp trong O(1).</strong> Đề hỏi "phần tử này có xuất hiện không?", "mảng có phần tử trùng không?". Ví dụ thật: <em>Contains Duplicate</em> (LC 217) — vừa duyệt vừa nạp vào HashSet, gặp lại là trả <code>true</code>; <em>Valid Sudoku</em> (LC 36) — mỗi ô đã điền phải "tồn tại đúng một lần" trong hàng/cột/vùng 3×3, ba HashSet cho ba trục kiểm tra; <em>Design HashSet</em> (LC 705) tự tay dựng lại chính cấu trúc đó.</li>
+      <li><strong>Tìm cặp / nhóm phần tử thỏa điều kiện.</strong> Đề hỏi "tìm hai cái… sao cho…". <em>Two Sum</em> (LC 1) — với mỗi <code>x</code>, tra <code>target − x</code> đã thấy chưa (HashMap value→index); <em>Group Anagrams</em> (LC 49) — gom các chuỗi hoán vị vào cùng nhóm bằng một <em>key chuẩn hóa</em> (chuỗi đã sắp xếp ký tự).</li>
+      <li><strong>Thống kê tần suất và "phần tử chiếm đa số".</strong> Đề hỏi "xuất hiện nhiều nhất", "nhiều hơn n/2 hay n/3 lần". <em>Top K Frequent Elements</em> (LC 347) — đếm bằng HashMap rồi rải vào bucket theo tần suất (bucket sort); <em>Majority Element</em> (LC 169) và <em>Majority Element II</em> (LC 229) — Boyer–Moore vote giữ 1 hoặc 2 ứng viên.</li>
+      <li><strong>Tổng dãy con / truy vấn range bằng Prefix Sum.</strong> Đề hỏi nhiều lần "tổng đoạn [l..r]" hoặc "dãy con có tổng bằng k". <em>Subarray Sum Equals K</em> (LC 560) — map tổng tích lũy→số lần gặp; <em>Range Sum Query 2D Immutable</em> (LC 304) — mảng 2D prefix; <em>Product of Array Except Self</em> (LC 236→238) — nhân tích lũy hậu tố thay vì dùng phép chia (bị cấm / tràn).</li>
+      <li><strong>Biến đổi mảng tại chỗ (in-place) và thiết kế cấu trúc.</strong> Đề hỏi "không dùng bộ nhớ thêm", "sắp xếp tại chỗ". <em>Remove Element</em> (LC 27) — hai chỉ số ghi-đọc nén mảng; <em>Sort Colors</em> (LC 75) — Dutch national flag 3 con trỏ; <em>First Missing Positive</em> (LC 41, Hard) — cyclic sort đặt giá trị <code>v</code> về đúng vị trí <code>v−1</code>; <em>Encode and Decode Strings</em> (LC 271) — thiết kế định dạng để mảng chuỗi "phẳng" mà không mất ranh giới.</li>
+    </ol>
+    <p>Nhận diện chung: đề bài chỉ xoay quanh <strong>mảng/phần tử</strong> (chưa có graph, tree, DP đệ quy), và câu hỏi truy vấn lặp lại luôn là bạn của <strong>hash map</strong> hoặc <strong>prefix sum</strong>.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <ul>
+      <li><strong>Cửa ngõ phỏng vấn.</strong> <em>Two Sum</em> là một trong những bài được hỏi nhiều nhất mọi thời đại; <em>Valid Anagram</em>, <em>Group Anagrams</em>, <em>Top K Frequent</em> lặp lại ở vòng screen của hầu hết công ty. Không vững Arrays &amp; Hashing, bạn sẽ vấp ngay ở 15 phút đầu.</li>
+      <li><strong>Nền của gần như mọi pattern phía sau.</strong> Two Pointers là array với hai chỉ số; Sliding Window là prefix/hash trên cửa sổ trượt; Heap dùng frequency map làm đầu vào; DP 1D thường là "array + bảng tổng". Học kỹ một lần, dùng lại suốt lộ trình 18 topic.</li>
+      <li><strong>Ứng dụng thực tế trực tiếp.</strong> Bỏ trùng (dedup) dữ liệu, đếm lượt xuất hiện (analytics, log), tra cứu nhanh theo key (cache, index), kiểm tra tập hợp quyền truy cập (session token), tính doanh thu theo khoảng ngày (prefix sum trên transaction) — tất cả đều là pattern của topic này.</li>
+      <li><strong>Luyện đúng "tư duy trade-off".</strong> Mỗi bài đều đặt câu hỏi: đổi <code>O(n)</code> tra cứu tuần tự lấy <code>O(n)</code> bộ nhớ hash — đáng không? Câu trả lời "đáng" là nền tảng của mọi tối ưu hóa hệ thống thật.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <p>Đây là <strong>topic thứ 1</strong> trong lộ trình 18 topic nên chưa có topic NeetCode nào đứng trước nó — nền tảng đến từ khóa Java/CS cơ bản:</p>
+    <ul>
+      <li><strong>Java cơ bản:</strong> khai báo mảng (<code>int[]</code>, <code>String[]</code>), vòng <code>for</code>/<code>for-each</code>, <code>if</code>, method, <code>return</code>. Biết đọc signature như <code>public int[] twoSum(int[] nums, int target)</code>.</li>
+      <li><strong>Big-O sơ cấp:</strong> vì sao duyệt mảng là <code>O(n)</code>, vì sao truy cập theo chỉ số là <code>O(1)</code>. Mọi claim trong topic đều dựng trên hai con số này.</li>
+      <li><strong>Đã dùng qua nhưng cần hiểu sâu:</strong> <code>HashMap</code>/<code>HashSet</code> của Java — <code>put/get/containsKey</code>. Topic này không chỉ <em>dùng</em> mà còn <em>tự dựng</em> chúng (Design HashSet/HashMap) để hiểu chuyện bên trong.</li>
+      <li><strong>Chuỗi cơ bản:</strong> <code>charAt</code>, <code>toCharArray</code>, <code>StringBuilder</code> — dùng trong Valid Anagram, Group Anagrams, Longest Common Prefix.</li>
+    </ul>
+    <p>Nếu còn lúng túng với vòng lặp hay mảng 2D, quay lại bài <em>Concatenation of Array</em> (LC 1929) và <em>Valid Sudoku</em> (LC 36) trước — chúng chính là bài "khởi động" của topic.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <dl>
+      <dt><strong>Array (mảng)</strong></dt>
+      <dd><em>Vì sao hợp:</em> đây là chủ thể của topic — dữ liệu đầu vào gần như luôn là mảng. Mảng cho truy cập ngẫu nhiên <code>O(1)</code> theo chỉ số (công thức địa chỉ <code>base + i·size</code>), nhưng tìm kiếm tuần tự <code>O(n)</code> và chèn/giữa <code>O(n)</code>. Chính sự lệch pha này (index nhanh, search chậm) tạo động lực cho mọi pattern còn lại: bù khuyết điểm yếu của mảng bằng hash, hoặc giữ dữ liệu đã sắp xếp để dùng binary search.</dd>
+
+      <dt><strong>HashSet</strong></dt>
+      <dd><em>Vì sao hợp:</em> khi câu hỏi chỉ là "tồn tại hay không" (Contains Duplicate, Valid Sudoku, tập chữ cái đã gặp), ta không cần <em>vị trí</em>, chỉ cần <em>có/không</em>. HashSet bỏ giá trị trùng, tra cứu trung bình <code>O(1)</code>, biến bài kiểm tra lồng vòng <code>O(n²)</code> (dùng <code>contains</code> bên trong loop) thành <code>O(n)</code> một lượt duyệt. Chi phí: <code>O(n)</code> bộ nhớ — đúng là "mua thời gian bằng không gian".</dd>
+
+      <dt><strong>HashMap (key → value)</strong></dt>
+      <dd><em>Vì sao hợp:</em> khi ta cần <em>nhớ thêm thông tin kèm phần tử</em>: Two Sum nhớ chỉ số của value đã thấy; Subarray Sum Equals K nhớ số lần mỗi tổng tích lũy xuất hiện; Top K Frequent nhớ đếm tần suất. Mỗi lần "hỏi lại" một key đã lưu đều <code>O(1)</code> trung bình, gộp toàn bộ truy vấn vào đúng một vòng duyệt. Đây là cấu trúc chủ lực của topic — 22 bài thì quá nửa dùng nó ở dạng này hay dạng khác.</dd>
+
+      <dt><strong>Mảng tích lũy (Prefix Sum array)</strong></dt>
+      <dd><em>Vì sao hợp:</em> khi đề bài hỏi <em>nhiều lần</em> tổng của dãy con, tính lại mỗi lần là <code>O(n)</code> → <code>O(n·q)</code>. Mảng <code>pre</code> với <code>pre[i] = pre[i-1] + nums[i]</code> trả lời mỗi truy vấn bằng <em>một phép trừ</em> <code>pre[r+1] - pre[l]</code> — tiền xử lý <code>O(n)</code>, truy vấn <code>O(1)</code>. Range Sum Query 2D và Product of Array Except Self (bản nhân tích lũy) là hai ứng viên tiêu biểu; Subarray Sum Equals K là biến thể "prefix + HashMap" khi không biết trước truy vấn.</dd>
+
+      <dt><strong>ArrayDeque / mảng bucket (dùng trong Design HashSet/HashMap)</strong></dt>
+      <dd><em>Vì sao hợp:</em> tự dựng cấu trúc thì phải tự lo chuyện va chạm băm. Mảng bucket cố định + xử lý va chạm (chaining bằng list, hoặc open addressing dò ô kế) giải thích vì sao thao tác trung bình <code>O(1)</code> — và vì sao Worst case có thể thành <code>O(n)</code> khi mọi key rơi cùng một bucket. Hiểu lớp này giúp bạn không xem HashMap như "magic".</dd>
+    </dl>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+
+    <h3>5.1 Hashing tra cứu (HashSet / HashMap lookup)</h3>
+    <p><strong>Dấu hiệu:</strong> "kiểm tra có trùng / có tồn tại", "tìm cặp có tổng bằng target", "mỗi phần tử có duy nhất không". <strong>Cách làm:</strong> duyệt mảng một lần; với mỗi phần tử, <em>trước tiên</em> hỏi hash ("<code>target - x</code> đã thấy chưa?", "<code>x</code> đã trong set chưa?"), <em>sau đó</em> mới ghi <code>x</code> vào map/set. Thứ tự "hỏi trước – ghi sau" đảm bảo ta không tự ghép phần tử với chính nó (bài Two Sum). Kết quả: một vòng <code>O(n)</code> thay vì hai vòng lồng nhau <code>O(n²)</code>.</p>
+
+    <h3>5.2 Đếm tần suất &amp; phân phối theo bucket (Frequency Count → Bucket Sort)</h3>
+    <p><strong>Dấu hiệu:</strong> "xuất hiện nhiều nhất", "Top K theo tần suất", "nhiều hơn n/2 (hoặc n/k) lần". <strong>Cách làm:</strong> bước 1 — HashMap đếm tần suất <code>O(n)</code>; bước 2 — tùy bài: rải vào mảng bucket index = tần suất rồi quét từ cao xuống (Top K Frequent, không cần heap), hoặc Boyer–Moore vote giữ 1–2 ứng viên khi ngưỡng &gt; ½ hoặc &gt; ⅓ (Majority Element I/II) để đạt <code>O(n)</code> time, <code>O(1)</code> space.</p>
+
+    <h3>5.3 Prefix Sum (tổng tích lũy)</h3>
+    <p><strong>Dấu hiệu:</strong> "tổng của dãy con / đoạn [l..r]", "nhiều truy vấn range", "dãy con có tổng bằng k" (khi kết hợp với map). <strong>Cách làm:</strong> dựng mảng tích lũy (2D thì cả hai chiều), trả lời mỗi truy vấn bằng một phép trừ; với "tổng dãy con bằng k", duyệt đồng thời tổng tích lũy và HashMap tổng→số lần gặp: tại vị trí <code>i</code>, số dãy con kết thúc ở <code>i</code> có tổng <code>k</code> = số lần đã gặp <code>prefix − k</code>.</p>
+
+    <h3>5.4 Ghi-đọc hai chỉ số (in-place compaction / Dutch National Flag)</h3>
+    <p><strong>Dấu hiệu:</strong> "không dùng bộ nhớ thêm", "chỉ ghi vào mảng kết quả tại chỗ", "đưa 0/1/2 về đúng nhóm", "tìm số dương nhỏ nhất còn thiếu". <strong>Cách làm:</strong> một chỉ số <code>read</code> quét toàn bộ, một chỉ số <code>write</code> ghi những gì đạt điều kiện (Remove Element); mở rộng thành 3 vùng ranh giới cho Sort Colors; với First Missing Positive, mạnh hơn — đặt mỗi giá trị <code>v</code> về đúng ô <code>v−1</code> (cyclic sort) rồi quét tìm ô lệch.</p>
+
+    <h3>5.5 Chuẩn hóa key (Canonical key)</h3>
+    <p><strong>Dấu hiệu:</strong> "nhóm các phần tử tương đương / hoán vị của nhau", "hai chuỗi có cùng tập ký tự không". <strong>Cách làm:</strong> biến phần tử về dạng <em>đại diện duy nhất</em> rồi dùng chính nó làm key HashMap: Group Anagrams → sắp xếp ký tự chuỗi ("eat" và "tea" đều thành "aet"); Valid Anagram → key là mảng đếm 26 ký tự (chuỗi hóa); Encode and Decode → chèn length-prefix để giữ ranh giới chuỗi. Nguyên tắc: <em>muốn gom, hãy tìm hình thức bất biến của nhóm</em>.</p>
+
+    <h3>5.6 Thiết kế cấu trúc dữ liệu (Design a DS)</h3>
+    <p><strong>Dấu hiệu:</strong> đề bài yêu cầu "thiết kế HashSet / HashMap với các thao tác add/put/get/remove". <strong>Cách làm:</strong> chọn mảng bucket cố định, hàm băm <code>key % size</code>, xử lý va chạm (chaining — mảng các list; hoặc open addressing — dò linear probing). Phân tích trung bình <code>O(1)</code> (load factor ổn định) và worst case <code>O(n)</code> (tất cả key cùng bucket). Bài này củng cố "tại sao hashing nhanh" thay vì chỉ nhớ "nó nhanh".</p>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <p>Bảng tra nhanh — đọc câu chữ trong đề, đối chiếu cột "nghĩ tới" để chọn pattern trong vài giây:</p>
+    <table class="signal-table">
+      <thead>
+        <tr><th>Câu chữ / tình huống trong đề</th><th>Nghĩ tới ngay</th><th>Bài tiêu biểu trong topic</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"kiểm tra xem mảng có phần tử trùng lặp không" / "mọi phần tử đều duy nhất"</td>
+          <td>HashSet — thêm khi duyệt, gặp lại là dừng</td>
+          <td>Contains Duplicate (2)</td>
+        </tr>
+        <tr>
+          <td>"tìm hai số sao cho tổng bằng target" / "cặp chỉ số"</td>
+          <td>HashMap value → index; hỏi <code>target−x</code> trước khi put</td>
+          <td>Two Sum (4)</td>
+        </tr>
+        <tr>
+          <td>"nhóm các chuỗi hoán vị của nhau" / "cùng tập ký tự"</td>
+          <td>Chuẩn hóa key (sort ký tự / mảng đếm) → HashMap key → nhóm</td>
+          <td>Group Anagrams (6), Valid Anagram (3)</td>
+        </tr>
+        <tr>
+          <td>"xuất hiện nhiều nhất" / "Top K frequent" / "nhiều hơn n/2 hay n/3 lần"</td>
+          <td>Đếm tần suất + bucket, hoặc Boyer–Moore vote</td>
+          <td>Top K Frequent (13), Majority Element (8, 20)</td>
+        </tr>
+        <tr>
+          <td>"tổng của dãy con bằng k" / "truy vấn sum nhiều lần"</td>
+          <td>Prefix sum; kết hợp HashMap tổng → số lần gặp</td>
+          <td>Subarray Sum Equals K (21), Range Sum Query 2D (15)</td>
+        </tr>
+        <tr>
+          <td>"không dùng bộ nhớ extra" / "in-place" / "sắp xếp 0-1-2 tại chỗ"</td>
+          <td>Hai-ba chỉ số ghi-đọc; Dutch National Flag; cyclic sort</td>
+          <td>Remove Element (7), Sort Colors (12), First Missing Positive (22)</td>
+        </tr>
+        <tr>
+          <td>"trả product của mọi phần tử trừ chính nó" / "không được dùng phép chia"</td>
+          <td>Nhân tích lũy tiền tố × hậu tố (prefix/suffix product)</td>
+          <td>Product of Array Except Self (16)</td>
+        </tr>
+        <tr>
+          <td>"thiết kế HashSet / HashMap với O(1) add/get"</td>
+          <td>Mảng bucket + hàm băm + xử lý va chạm</td>
+          <td>Design HashSet (9), Design HashMap (10)</td>
+        </tr>
+        <tr>
+          <td>"mã hóa / decode danh sách chuỗi thành một chuỗi"</td>
+          <td>Định dạng có ranh giới rõ (length-prefix) để phân tách</td>
+          <td>Encode and Decode Strings (14)</td>
+        </tr>
+        <tr>
+          <td>"kiểm tra bảng Sudoku hợp lệ" / "vị trí đã bị chiếm"</td>
+          <td>Nhiều HashSet song song, mỗi trục một set (hàng/cột/vùng)</td>
+          <td>Valid Sudoku (17)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Dùng <code>contains</code>/<code>indexOf</code> của mảng bên trong vòng lặp.</strong> <code>for</code> lồng + <code>Arrays.asList(nums).contains(x)</code> hay <code>indexOf</code> là <code>O(n²)</code> trá hình — chính xác là điểm nghẽn mà HashSet sinh ra để loại bỏ. Nhận diện: bạn đang viết vòng thứ hai <em>chỉ để tìm</em> một phần tử đã duyệt qua.</li>
+      <li><strong>Two Sum: thứ tự "put – contains" sai, hoặc ghi đè chỉ số.</strong> Phải <code>if (map.containsKey(target - x)) return …</code> <em>rồi</em> <code>map.put(nums[i], i)</code>. Đảo ngược thứ tự sẽ cho cặp (i, i) với <code>2·x = target</code>; còn <code>put</code> trước khi kiểm tra sẽ vô tình tự ghép phần tử với chính nó. Ngoài ra chèn mới chỉ khi key chưa tồn tại để không mất chỉ số đầu tiên.</li>
+      <li><strong>Off-by-one khi tính index / range.</strong> Mảng Java dài <code>n</code> nhưng index chạy <code>0..n−1</code>; với prefix sum ta cần <code>n+1</code> ô (ô 0 = 0) và công thức <code>sum(l..r) = pre[r+1] − pre[l]</code> — quên <code>+1</code> là lỗi kinh điển làm sai mọi truy vấn vùng. Tương tự <code>i &lt; nums.length</code> vs <code>i &lt;= nums.length</code> trong khi quét.</li>
+      <li><strong>Chọn sai "key chuẩn hóa".</strong> Với Group Anagrams, key phải <em>phân biệt tần suất</em>: sắp xếp ký tự thì "ab" và "aab" cho hai key khác nhau (đúng), nhưng đếm tập ký tự (set) lại gộp nhầm "ab" với "aab". Với Majority Element II, dùng 1 candidate thay vì 2 → mất kết quả khi cả hai ứng viên cùng vượt ngưỡng n/3.</li>
+      <li><strong>Phá hủy dữ liệu gốc trước khi xử lý xong (in-place).</strong> Trong First Missing Positive, ghi <code>nums[nums[i]-1] = nums[i]</code> mà chưa lưu <code>nums[i]</code> vào biến tạm, hoặc tráo khi <code>nums[i]</code> đã nằm đúng chỗ → mất giá trị, văng vòng lặp vô hạn. Quy tắc: mọi biến đổi tại chỗ phải bảo đảm (a) không ghi đè phần tử chưa đọc, (b) điều kiện thoát rõ ràng (kiểm tra <code>nums[i]</code> sau khi đã ghi).</li>
+      <li><strong>Quên ràng buộc / edge case của input.</strong> Mảng rỗng, một phần tử, toàn trùng một giá trị, phần tử âm và 0 (First Missing Positive yêu cầu số dương ≥ 1), chuỗi rỗng (Valid Anagram), hay "target có thể bằng 0". Ngoài ra <code>int</code> tràn khi nhân dãy dài — chính vì thế Product of Array Except Self phải dùng tích lũy, không dùng chia hay nhân tổng.</li>
+      <li><strong>Tin vào worst case của HashMap một cách sai.</strong> <code>O(1)</code> chỉ là <em>trung bình</em>; với hàm băm kém hoặc tải trọng cao, mọi key cùng bucket → <code>O(n)</code> mỗi thao tác. Trong phỏng vấn, nhớ nói rõ "trung bình O(1), worst O(n)" — đó là câu trả lời phân biệt người học thuộc với người hiểu.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <p>Lộ trình 18 topic, Arrays &amp; Hashing đứng ở <strong>vị trí 1</strong> — nó vừa là điểm xuất phát, vừa là "nguyên liệu" mà gần như mọi topic sau tái sử dụng:</p>
+    <ul>
+      <li><strong>→ Two Pointers (topic 2, ngay sau):</strong> Remove Element, Sort Colors, Two Sum (phiên bản đã sắp xếp) chính là array với hai chỉ số — kỹ thuật "đọc/ghi" ở đây chuyển thẳng thành <code>left/right</code> của topic 2.</li>
+      <li><strong>→ Sliding Window (topic 3):</strong> "cửa sổ" chỉ là hai chỉ số trên cùng mảng; Subarray Sum Equals K cho thấy hash map + tổng tích lũy xử lý window biến đổi như thế nào trước khi ta có template Sliding Window chính thức.</li>
+      <li><strong>→ Stack (topic 4) &amp; Binary Search (topic 5):</strong> Valid Anagram/Encode-Decode rèn thao tác chuỗi &amp; mảng; Sort an Array (LC 912) trong topic này là lời giới thiệu về thuật toán sắp xếp — vốn là nền của Binary Search.</li>
+      <li><strong>→ Heap / Priority Queue (topic 10):</strong> Top K Frequent là cầu nối kinh điển: frequency map (đếm ở đây) → heap (chọn K ở đó); sau này còn cả k-th largest.</li>
+      <li><strong>→ 1-D Dynamic Programming (topic 13):</strong> Prefix sum là "DP bậc 0" — mảng tích lũy = tổng các state trước; Subarray/substring sum chuẩn bị trực tiếp cho bài DP dạng "tổng dãy con".</li>
+      <li><strong>→ Intervals (topic 16) &amp; Math &amp; Geometry (topic 17):</strong> Range Sum Query 2D rèn tư duy truy vấn vùng (tương tự tính giao/union các đoạn); Boyer–Moore và các trick đếm là bài toán đếm số học.</li>
+      <li><strong>← Quay lại bất cứ lúc nào:</strong> khi gặp bài sau đó cần "đếm", "tra nhanh", "kiểm tra trùng" — quay lại template Hashing của topic này thay vì viết lại từ đầu. Pattern Hashing cũng xuất hiện trong Graphs (visited set) và Tries (trie là hash tree biến thể).</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Danh sách 22 bài dưới đây được nền tảng tự dựng từ dữ liệu trung tâm (progress của bạn lưu theo từng bài):</p>
+    <ul class="lesson-list" data-lesson-list="arrays-and-hashing"></ul>
+    <p><strong>Cách đọc trang bài học:</strong> mỗi trang tối đa 10 bài (<code>01-10.html</code>, <code>11-20.html</code>, <code>21-22.html</code>), mỗi bài có các section theo thứ tự Overview → Understand → Think → Brute → Optimize → Optimized → Visual → Complexity → Proof → Mistakes → Testing → Follow-up → Flashcards → Quiz. Gợi ý quy trình cho mỗi bài:</p>
+    <ol>
+      <li>Đọc <em>Overview + Understand</em> để nắm đề bằng tiếng Việt, constraints và edge cases.</li>
+      <li>Bật chế độ <strong>Think First</strong>, tự trả lời các câu Socratic và mở Hint 1→2→3 <em>trước</em> khi xem lời giải — đây là phần rèn tư duy quan trọng nhất.</li>
+      <li>Đọc <em>Brute</em>, tự chỉ ra điểm nghẽn Big-O, rồi mới mở <em>Optimize → Optimized</em> để thấy chuỗi suy luận nối tiếp (cấm nhảy cóc).</li>
+      <li>Ôn bằng <strong>Revision</strong> (core idea + template + mistakes + flashcards) và chốt bằng <strong>Quiz</strong>; đánh dấu <em>Mark as Completed</em> để tiến độ lưu lại trên trình duyệt.</li>
+    </ol>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <p>Topic có 22 bài, phân theo difficulty của problems.json: <strong>9 Easy → Beginner</strong>, <strong>12 Medium → Intermediate</strong>, <strong>1 Hard → Advanced</strong>. Nhóm Easy/Medium/Hard được coi là ba mức vì độ khó đã phản ánh đúng độ phức tạp của pattern cần chinh phục; thứ tự trong mỗi mức vẫn theo <code>indexInTopic</code> để bạn đi đúng tiến độ trang bài.</p>
+
+    <div class="roadmap-levels">
+      <div class="roadmap-level" data-level="beginner">
+        <h3>Beginner — làm chủ mảng &amp; hash (9 bài Easy)</h3>
+        <p class="roadmap-why"><em>Vì sao mức này:</em> toàn Easy — luyện thao tác duyệt mảng và làm quen HashSet/HashMap với chi phí thất bại thấp. Mục tiêu: mỗi bài tự viết được brute force O(n²), tự giải thích vì sao hash sửa được điểm nghẽn.</p>
+        <ol class="roadmap-list">
+          <li>Bài 1 — Concatenation of Array (LC 1929): khởi động, đọc/ghi mảng.</li>
+          <li>Bài 2 — Contains Duplicate (LC 217): HashSet đầu tiên.</li>
+          <li>Bài 3 — Valid Anagram (LC 242): đếm ký tự / set ký tự.</li>
+          <li>Bài 4 — Two Sum (LC 1): HashMap value → index — bài "chữ ký" của topic.</li>
+          <li>Bài 5 — Longest Common Prefix (LC 14): duyệt chuỗi theo cột.</li>
+          <li>Bài 7 — Remove Element (LC 27): hai chỉ số ghi-đọc (in-place).</li>
+          <li>Bài 8 — Majority Element (LC 169): Boyer–Moore vote O(n)/O(1).</li>
+          <li>Bài 9 — Design HashSet (LC 705): tự dựng set bằng mảng bucket.</li>
+          <li>Bài 10 — Design HashMap (LC 706): mở rộng sang key–value + va chạm.</li>
+        </ol>
+      </div>
+
+      <div class="roadmap-level" data-level="intermediate">
+        <h3>Intermediate — kết hợp pattern (12 bài Medium)</h3>
+        <p class="roadmap-why"><em>Vì sao mức này:</em> toàn Medium — pattern không còn đứng riêng lẻ mà bị <em>lắp ráp</em>: hash + sort, hash + prefix sum, hash + in-place. Mục tiêu: nhận ra tín hiệu hỗn hợp và chọn đúng tổ hợp trong 10 phút thảo luận.</p>
+        <ol class="roadmap-list">
+          <li>Bài 6 — Group Anagrams (LC 49): chuẩn hóa key (sort).</li>
+          <li>Bài 11 — Sort an Array (LC 912): cắm neo thuật toán sắp xếp.</li>
+          <li>Bài 12 — Sort Colors (LC 75): Dutch National Flag 3 con trỏ.</li>
+          <li>Bài 13 — Top K Frequent Elements (LC 347): frequency map + bucket.</li>
+          <li>Bài 14 — Encode and Decode Strings (LC 271): thiết kế định dạng có ranh giới.</li>
+          <li>Bài 15 — Range Sum Query 2D Immutable (LC 304): prefix sum 2D.</li>
+          <li>Bài 16 — Product of Array Except Self (LC 238): tích lũy tiền tố × hậu tố.</li>
+          <li>Bài 17 — Valid Sudoku (LC 36): nhiều HashSet theo trục.</li>
+          <li>Bài 18 — Longest Consecutive Sequence (LC 128): HashSet + quét chuỗi.</li>
+          <li>Bài 19 — Best Time to Buy and Sell Stock II (LC 122): cộng mọi đợt tăng (greedy trên mảng).</li>
+          <li>Bài 20 — Majority Element II (LC 229): Boyer–Moore 2 ứng viên (n/3).</li>
+          <li>Bài 21 — Subarray Sum Equals K (LC 560): prefix sum + HashMap.</li>
+        </ol>
+      </div>
+
+      <div class="roadmap-level" data-level="advanced">
+        <h3>Advanced — tổng hợp &amp; edge case khắc nghiệt (1 bài Hard)</h3>
+        <p class="roadmap-why"><em>Vì sao mức này:</em> đúng 1 bài Hard — nhưng nó buộc bạn dùng <em>tất cả</em> kỹ năng của topic (in-place cyclic sort, phân tích invariant, xử lý số âm/duplicate) trong một bài duy nhất. Làm được nó = topic đóng.</p>
+        <ol class="roadmap-list">
+          <li>Bài 22 — First Missing Positive (LC 41): cyclic sort đặt <code>v</code> về ô <code>v−1</code>, quét tìm vị trí lệch — O(n) time, O(1) space, yêu cầu chứng minh invariant chặt.</li>
+        </ol>
+      </div>
+    </div>
+
+    <p><strong>Gợi ý nhịp học:</strong> Beginner xong trong 1–2 buổi (mỗi bài 30–45 phút theo Think First); Intermediate là phần xương sống — dành 3–4 buổi, mỗi bài tự viết lại từ trắng sau khi đọc lời giải; Advanced làm sau cùng, cho phép đọc hint nhưng phải tự chứng minh được invariant trước khi xem code.</p>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 880 430" role="img" aria-labelledby="diag-title-aah diag-desc-aah" xmlns="http://www.w3.org/2000/svg">
+      <title id="diag-title-aah">Sơ đồ liên kết tri thức topic Arrays &amp; Hashing</title>
+      <desc id="diag-desc-aah">Kiến thức nền dẫn tới bốn pattern chính, pattern dẫn tới ba nhóm bài theo cấp độ, và các nhóm bài dẫn tới các topic tiếp theo trong lộ trình.</desc>
+      <defs>
+        <marker id="arr-aah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#7c93b8"/>
+        </marker>
+      </defs>
+      <style>
+        .dg-node { fill: #1d2740; stroke: #4d6794; stroke-width: 1.5; rx: 8; }
+        .dg-node-alt { fill: #24304d; stroke: #6f8bc0; stroke-width: 1.5; }
+        .dg-head { fill: #2c3a5c; stroke: #8aa7dd; stroke-width: 1.5; }
+        .dg-title { fill: #e8eefb; font: 600 13px "Segoe UI", sans-serif; text-anchor: middle; }
+        .dg-sub { fill: #a8b8d6; font: 11px "Segoe UI", sans-serif; text-anchor: middle; }
+        .dg-col { fill: #8fa3c7; font: 600 12px "Segoe UI", sans-serif; text-anchor: middle; letter-spacing: 0.06em; }
+        .dg-edge { stroke: #7c93b8; stroke-width: 1.6; fill: none; marker-end: url(#arr-aah); }
+        .dg-edge-soft { stroke: #5b7099; stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; marker-end: url(#arr-aah); }
+      </style>
+
+      <!-- tiêu đề cột -->
+      <text class="dg-col" x="95" y="28">NỀN</text>
+      <text class="dg-col" x="330" y="28">PATTERNS</text>
+      <text class="dg-col" x="575" y="28">BÀI TẬP (22)</text>
+      <text class="dg-col" x="800" y="28">TOPIC TIẾP THEO</text>
+
+      <!-- cột 1: kiến thức nền -->
+      <rect class="dg-node" x="20" y="60" width="150" height="58" rx="8"/>
+      <text class="dg-title" x="95" y="84">Array &amp; Loop</text>
+      <text class="dg-sub" x="95" y="103">truy cập O(1) · duyệt O(n)</text>
+
+      <rect class="dg-node" x="20" y="150" width="150" height="58" rx="8"/>
+      <text class="dg-title" x="95" y="174">Big-O cơ bản</text>
+      <text class="dg-sub" x="95" y="193">O(n²) → O(n) trade-off</text>
+
+      <rect class="dg-node" x="20" y="240" width="150" height="58" rx="8"/>
+      <text class="dg-title" x="95" y="264">HashMap/HashSet</text>
+      <text class="dg-sub" x="95" y="283">put · get · containsKey</text>
+
+      <rect class="dg-node" x="20" y="330" width="150" height="58" rx="8"/>
+      <text class="dg-title" x="95" y="354">Chuỗi &amp; charAt</text>
+      <text class="dg-sub" x="95" y="373">toCharArray · StringBuilder</text>
+
+      <!-- cột 2: patterns -->
+      <rect class="dg-node-alt" x="255" y="45" width="150" height="54" rx="8"/>
+      <text class="dg-title" x="330" y="67">Hashing tra cứu</text>
+      <text class="dg-sub" x="330" y="85">"cặp / trùng / tồn tại"</text>
+
+      <rect class="dg-node-alt" x="255" y="120" width="150" height="54" rx="8"/>
+      <text class="dg-title" x="330" y="142">Frequency &amp; Bucket</text>
+      <text class="dg-sub" x="330" y="160">"Top K · đa số"</text>
+
+      <rect class="dg-node-alt" x="255" y="195" width="150" height="54" rx="8"/>
+      <text class="dg-title" x="330" y="217">Prefix Sum</text>
+      <text class="dg-sub" x="330" y="235">"tổng đoạn · tổng = k"</text>
+
+      <rect class="dg-node-alt" x="255" y="270" width="150" height="54" rx="8"/>
+      <text class="dg-title" x="330" y="292">In-place index</text>
+      <text class="dg-sub" x="330" y="310">"O(1) extra · tại chỗ"</text>
+
+      <rect class="dg-node-alt" x="255" y="345" width="150" height="54" rx="8"/>
+      <text class="dg-title" x="330" y="367">Canonical key</text>
+      <text class="dg-sub" x="330" y="385">"nhóm hoán vị · anagram"</text>
+
+      <!-- cột 3: bài tập -->
+      <rect class="dg-head" x="500" y="70" width="150" height="64" rx="8"/>
+      <text class="dg-title" x="575" y="96">Beginner</text>
+      <text class="dg-sub" x="575" y="114">9 bài Easy · 1–10</text>
+
+      <rect class="dg-head" x="500" y="180" width="150" height="64" rx="8"/>
+      <text class="dg-title" x="575" y="206">Intermediate</text>
+      <text class="dg-sub" x="575" y="224">12 bài Medium · 6–21</text>
+
+      <rect class="dg-head" x="500" y="290" width="150" height="64" rx="8"/>
+      <text class="dg-title" x="575" y="316">Advanced</text>
+      <text class="dg-sub" x="575" y="334">1 bài Hard · 22</text>
+
+      <!-- cột 4: topic tiếp theo -->
+      <rect class="dg-node" x="735" y="70" width="130" height="54" rx="8"/>
+      <text class="dg-title" x="800" y="92">Two Pointers</text>
+      <text class="dg-sub" x="800" y="110">topic 2</text>
+
+      <rect class="dg-node" x="735" y="155" width="130" height="54" rx="8"/>
+      <text class="dg-title" x="800" y="177">Sliding Window</text>
+      <text class="dg-sub" x="800" y="195">topic 3</text>
+
+      <rect class="dg-node" x="735" y="240" width="130" height="54" rx="8"/>
+      <text class="dg-title" x="800" y="262">Heap / Top K</text>
+      <text class="dg-sub" x="800" y="280">topic 10</text>
+
+      <rect class="dg-node" x="735" y="325" width="130" height="54" rx="8"/>
+      <text class="dg-title" x="800" y="347">1-D DP</text>
+      <text class="dg-sub" x="800" y="365">topic 13</text>
+
+      <!-- edges: nền → patterns -->
+      <path class="dg-edge" d="M170,89 C210,89 215,72 255,72"/>
+      <path class="dg-edge" d="M170,179 C210,179 215,147 255,147"/>
+      <path class="dg-edge" d="M170,179 C210,179 215,222 255,222"/>
+      <path class="dg-edge" d="M170,269 C210,269 215,297 255,297"/>
+      <path class="dg-edge" d="M170,359 C210,359 215,372 255,372"/>
+      <path class="dg-edge-soft" d="M170,269 C210,269 215,72 255,72"/>
+
+      <!-- edges: patterns → bài tập -->
+      <path class="dg-edge" d="M405,72 C450,72 455,95 500,95"/>
+      <path class="dg-edge" d="M405,147 C450,147 455,205 500,205"/>
+      <path class="dg-edge" d="M405,147 C450,147 455,315 500,315"/>
+      <path class="dg-edge" d="M405,222 C450,222 455,205 500,205"/>
+      <path class="dg-edge" d="M405,297 C450,297 455,315 500,315"/>
+      <path class="dg-edge" d="M405,372 C450,372 455,205 500,205"/>
+
+      <!-- edges: bài tập → topic tiếp theo -->
+      <path class="dg-edge" d="M650,95 C690,95 695,97 735,97"/>
+      <path class="dg-edge" d="M650,110 C700,110 700,182 735,182"/>
+      <path class="dg-edge" d="M650,205 C695,205 700,100 735,100"/>
+      <path class="dg-edge" d="M650,220 C700,220 700,190 735,190"/>
+      <path class="dg-edge" d="M650,212 C710,212 710,267 735,267"/>
+      <path class="dg-edge" d="M650,322 C700,322 700,270 735,270"/>
+      <path class="dg-edge" d="M650,330 C700,330 700,352 735,352"/>
+      <path class="dg-edge-soft" d="M650,230 C710,230 710,355 735,355"/>
+
+      <!-- nhãn legend -->
+      <line x1="20" y1="415" x2="55" y2="415" stroke="#7c93b8" stroke-width="1.6" marker-end="url(#arr-aah)"/>
+      <text class="dg-sub" x="65" y="419" text-anchor="start">dẫn tới</text>
+      <line x1="130" y1="415" x2="165" y2="415" stroke="#5b7099" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arr-aah)"/>
+      <text class="dg-sub" x="175" y="419" text-anchor="start">liên hệ gián tiếp</text>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức Arrays &amp; Hashing: bốn nhóm kiến thức nền (array/loop, Big-O, hash, chuỗi) nuôi năm pattern chính; các pattern được lắp vào ba nhóm bài theo cấp Beginner → Intermediate → Advanced; và mỗi nhánh pattern mở thẳng sang topic tiếp theo — Two Pointers, Sliding Window, Heap (Top K) và 1-D DP.</figcaption>
+  </figure>
+</div>

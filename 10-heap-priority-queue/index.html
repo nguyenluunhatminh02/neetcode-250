@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heap / Priority Queue · NeetCode 250</title>
+  <meta name="description" content="NeetCode 250 – Interactive Algorithm Learning Platform: 250 bài học thuật toán có tư duy giải chi tiết, Java 17.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="topic" data-topic="heap-priority-queue">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">NeetCode <strong>250</strong></a>
+      <nav class="site-nav">
+        <a href="../index.html">Trang chủ</a>
+        <a href="../pattern-cheatsheet.html">Pattern Cheatsheet</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện sáng/tối"></button>
+      </nav>
+      <div class="site-progress" title="Tiến độ tổng">
+        <div class="site-progress-track"><div class="site-progress-bar" data-site-progress-bar></div></div>
+        <span class="site-progress-text" data-site-progress-text>0%</span>
+      </div>
+    </div>
+    <div class="reading-progress" data-reading-progress></div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> <span class="crumb-sep">/</span> <span class="crumb-current">Heap / Priority Queue</span></nav>
+
+  <main class="main" id="main">
+<div class="topic-page" data-topic-slug="heap-priority-queue">
+  <header class="topic-header" data-tsec="hero">
+    <h1>Heap / Priority Queue</h1>
+    <p class="topic-lead">
+      Heap là cấu trúc dữ liệu cây nhị phân hoàn chỉnh cho phép truy xuất phần tử lớn nhất (max-heap) hoặc nhỏ nhất (min-heap) trong O(1) và chèn/xóa trong O(log n). Priority Queue là abstraction được xây dựng trên heap, dùng để quản lý tập hợp mà thứ tự xử lý phụ thuộc vào độ ưu tiên. Topic này gồm 12 bài từ Easy đến Hard, giúp bạn nắm vững cách dùng heap để giải quyết các bài toán "tìm K phần tử tốt nhất", "lịch trình ưu tiên", và "dòng dữ liệu động".
+    </p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>Heap/Priority Queue xuất hiện khi bài toán yêu cầu <strong>liên tục truy xuất phần tử cực trị</strong> (lớn nhất/nhỏ nhất) trong khi tập hợp thay đổi động (thêm/bớt phần tử). Các dạng bài chính trong topic:</p>
+    <ul>
+      <li><strong>Tìm K phần tử lớn nhất/nhỏ nhất:</strong> "Kth Largest Element in a Stream" (bài 1), "K Closest Points to Origin" (bài 3), "Kth Largest Element in an Array" (bài 4). Thay vì sort toàn bộ mảng O(n log n), dùng heap kích thước K để giữ đúng K phần tử cần quan tâm, giảm xuống O(n log K).</li>
+      <li><strong>Mô phỏng quy trình ưu tiên:</strong> "Task Scheduler" (bài 5) — sắp xếp task theo tần suất để giảm thời gian chờ; "Single Threaded CPU" (bài 7) — chọn task có enqueue time sớm nhất, rồi processing time ngắn nhất; "Design Twitter" (bài 6) — merge nhiều feed đã sort để lấy 10 tweet mới nhất.</li>
+      <li><strong>Greedy với heap:</strong> "Last Stone Weight" (bài 2) — luôn đập 2 hòn đá nặng nhất; "Reorganize String" (bài 8) và "Longest Happy String" (bài 9) — luôn đặt ký tự xuất hiện nhiều nhất nhưng không liền kề; "IPO" (bài 12) — chọn project có profit cao nhất trong vốn cho phép.</li>
+      <li><strong>Dòng dữ liệu động — tìm median:</strong> "Find Median From Data Stream" (bài 11) — duy trì 2 heap (max-heap nửa dưới, min-heap nửa trên) để median luôn ở đỉnh, thêm phần tử mới trong O(log n).</li>
+      <li><strong>Event scheduling với sweep line:</strong> "Car Pooling" (bài 10) — dùng min-heap theo thời gian kết thúc để giải phóng ghế trước khi đón khách mới.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <p><strong>Trong phỏng vấn:</strong> Heap là 1 trong 17 pattern cốt lõi của NeetCode 250. Bài "Find Median From Data Stream" (Hard) là câu hỏi kinh điển của Google, Amazon, Facebook. "Task Scheduler" kiểm tra khả năng kết hợp greedy + heap. "Kth Largest Element" có nhiều cách giải (sort, quickselect, heap) — người phỏng vấn muốn thấy bạn phân tích trade-off.</p>
+    <p><strong>Trong thực tế:</strong></p>
+    <ul>
+      <li><strong>Hệ thống scheduling:</strong> OS dùng priority queue để chọn process chạy tiếp (priority-based scheduling). Job queue trong backend (RabbitMQ, Kafka) cũng là dạng priority queue.</li>
+      <li><strong>Recommendation systems:</strong> "Top K trending posts" — duy trì heap kích thước K để lấy trending real-time mà không cần sort toàn bộ.</li>
+      <li><strong>Network routing:</strong> Dijkstra's algorithm dùng min-heap để chọn đỉnh có khoảng cách ngắn nhất tiếp theo.</li>
+      <li><strong>Streaming data:</strong> Tìm median, percentile của dòng dữ liệu vô hạn (monitoring, analytics) — không thể lưu toàn bộ dữ liệu vào memory.</li>
+      <li><strong>Compression:</strong> Huffman coding dùng min-heap để xây cây mã hóa tối ưu.</li>
+    </ul>
+    <p><strong>Tư duy kỹ thuật:</strong> Heap dạy bạn cách <strong>giảm bài toán "tìm cực trị toàn cục" thành "quản lý tập con nhỏ"]</strong> — đây là pattern xuất hiện xuyên suốt algorithm design.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <ul>
+      <li><strong>Trees (topic 7):</strong> Heap là complete binary tree — cần hiểu tính chất cây nhị phân, height = O(log n), cách biểu diễn cây bằng array (parent at i, children at 2i+1, 2i+2).</li>
+      <li><strong>Arrays & Hashing (topic 1):</strong> Heap thường kết hợp HashMap để track vị trí phần tử (ví dụ "Design Twitter" cần map userId → list of tweets).</li>
+      <li><strong>Stack (topic 4):</strong> Hiểu LIFO vs priority-based — heap không phải LIFO, thứ tự lấy ra phụ thuộc vào priority, không phải thời gian thêm vào.</li>
+      <li><strong>Sorting:</strong> Heap sort O(n log n) — hiểu tại sao heap tốt hơn sort khi chỉ cần K phần tử.</li>
+      <li><strong>Java PriorityQueue:</strong> Biết API: <code>offer()</code>, <code>poll()</code>, <code>peek()</code>, <code>size()</code>, custom comparator <code>(a, b) -> b - a</code> cho max-heap.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Binary Heap (Min-Heap / Max-Heap):</strong> Complete binary tree thỏa heap property — mỗi node ≥ (max-heap) hoặc ≤ (min-heap) con. Biểu diễn bằng array: root ở index 0, con trái của i là 2i+1, con phải 2i+2. <strong>Tại sao hợp:</strong> cho phép peek cực trị O(1), insert/delete O(log n) — tối ưu cho bài toán "luôn cần phần tử lớn nhất/nhỏ nhất".</li>
+      <li><strong>PriorityQueue (Java):</strong> Wrapper của binary heap. Default là min-heap, truyền Comparator để thành max-heap. <strong>Tại sao hợp:</strong> API sạch, tự động maintain heap property, không cần tự viết sift-up/sift-down.</li>
+      <li><strong>HashMap + Heap:</strong> Kết hợp khi cần "tìm phần tử theo key, rồi sort theo value". Ví dụ "Task Scheduler": HashMap đếm tần suất, heap sort theo tần suất. <strong>Tại sao hợp:</strong> HashMap cho O(1) lookup, heap cho O(log n) extract-max.</li>
+      <li><strong>Two Heaps (max-heap + min-heap):</strong> Dùng khi cần chia dữ liệu thành 2 nửa và truy xuất cực trị của cả 2. Ví dụ "Find Median From Data Stream": max-heap giữ nửa dưới, min-heap giữ nửa trên, median = trung bình 2 đỉnh (hoặc đỉnh của heap lớn hơn nếu số lẻ). <strong>Tại sao hợp:</strong> mỗi heap chỉ cần maintain half-size, insert O(log n), findMedian O(1).</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+    <div class="pattern-block">
+      <h3>Top K Elements</h3>
+      <p><strong>Dấu hiệu:</strong> Đề bài nói "find Kth largest/smallest", "top K frequent", "K closest".</p>
+      <p><strong>Cách làm:</strong> Dùng min-heap kích thước K cho "K largest" (giữ K phần tử lớn nhất thấy được, loại phần tử nhỏ hơn đỉnh), max-heap kích thước K cho "K smallest". Duyệt qua tất cả phần tử, nếu heap chưa đầy thì offer, nếu đầy và phần tử mới "tốt hơn" đỉnh thì poll đỉnh rồi offer phần tử mới. Kết quả: K phần tử trong heap. Time: O(n log K), Space: O(K).</p>
+      <p><strong>Ví dụ:</strong> "K Closest Points to Origin" (bài 3) — tính distance² của mỗi point, dùng max-heap kích thước K giữ K point gần nhất.</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Greedy with Heap</h3>
+      <p><strong>Dấu hiệu:</strong> Bài toán yêu cầu chọn liên tục "phần tử tốt nhất hiện tại" (lớn nhất, nhỏ nhất, ưu tiên cao nhất), và quyết định hiện tại ảnh hưởng đến trạng thái tiếp theo.</p>
+      <p><strong>Cách làm:</strong> Bỏ tất cả ứng viên vào heap. Lặp: poll phần tử tốt nhất, xử lý, nếu cần thì offer lại phần tử đã cập nhật. Dừng khi heap rỗng hoặc đạt điều kiện. <strong>Quan trọng:</strong> chứng minh greedy choice property — chọn tốt nhất hiện tại luôn dẫn đến optimal global.</p>
+      <p><strong>Ví dụ:</strong> "Last Stone Weight" (bài 2) — max-heap, mỗi bước poll 2 hòn nặng nhất, đập, nếu còn dư thì offer lại. "Reorganize String" (bài 8) — max-heap theo tần suất, mỗi bước đặt ký tự nhiều nhất nhưng khác ký tự trước.</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Two Heaps (Median Maintenance)</h3>
+      <p><strong>Dấu hiệu:</strong> "Find median from data stream", cần chia dữ liệu thành 2 nửa và truy xuất cực trị của cả 2.</p>
+      <p><strong>Cách làm:</strong> Max-heap (left) giữ nửa dưới, min-heap (right) giữ nửa trên. Invariant: left.size() == right.size() hoặc left.size() == right.size() + 1. Khi thêm phần tử mới: offer vào left, poll đỉnh left offer sang right, nếu right.size() > left.size() thì poll right offer sang left. Median = left.peek() (nếu left lớn hơn) hoặc trung bình 2 đỉnh. Time: O(log n) per insert, O(1) findMedian.</p>
+      <p><strong>Ví dụ:</strong> "Find Median From Data Stream" (bài 11).</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Event Scheduling / Sweep Line with Heap</h3>
+      <p><strong>Dấu hiệu:</strong> Có nhiều event với start/end time, cần biết "tại thời điểm T, có bao nhiêu event đang chạy", hoặc "khi nào giải phóng resource".</p>
+      <p><strong>Cách làm:</strong> Sort event theo start time. Dùng min-heap theo end time để track resource đang bận. Với mỗi event mới: poll tất cả event đã kết thúc (end time ≤ current start), rồi allocate resource. Heap size tại mỗi bước = số resource đang dùng.</p>
+      <p><strong>Ví dụ:</strong> "Car Pooling" (bài 10) — sort trip theo start, min-heap theo end time, mỗi bước giải phóng ghế của trip đã kết thúc trước khi đón khách mới.</p>
+    </div>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table class="signals-table">
+      <thead>
+        <tr><th>Câu chữ trong đề</th><th>Nghĩ đến</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"Kth largest/smallest", "top K"</td><td>Top K Elements — heap kích thước K</td></tr>
+        <tr><td>"K closest points", "K most frequent"</td><td>Top K Elements — distance/frequency làm priority</td></tr>
+        <tr><td>"always pick the largest/smallest", "greedy choice"</td><td>Greedy with Heap — max-heap/min-heap</td></tr>
+        <tr><td>"schedule tasks", "cooldown period", "reorder to avoid adjacent"</td><td>Greedy with Heap — heap theo tần suất/priority</td></tr>
+        <tr><td>"data stream", "addNum and findMedian"</td><td>Two Heaps — max-heap + min-heap</td></tr>
+        <tr><td>"merge K sorted lists", "K feeds"</td><td>Top K + merge — heap chứa iterator/pointer của mỗi list</td></tr>
+        <tr><td>"car pooling", "meeting rooms", "at time T how many active"</td><td>Event Scheduling — min-heap theo end time</td></tr>
+        <tr><td>"design Twitter", "getNewsFeed"</td><td>Merge K sorted + HashMap — heap merge feed từ followees</td></tr>
+        <tr><td>"IPO", "maximize capital with budget"</td><td>Greedy with 2 heaps — 1 heap theo capital, 1 theo profit</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ul>
+      <li><strong>Nhầm min-heap vs max-heap:</strong> Java PriorityQueue default là min-heap. Muốn max-heap phải truyền <code>Comparator.reverseOrder()</code> hoặc <code>(a, b) -> b - a</code>. Lỗi: dùng min-heap cho "K largest" → kết quả ra K smallest.</li>
+      <li><strong>Không bảo toàn invariant trong Two Heaps:</strong> Sau mỗi insert, phải rebalance để left.size() == right.size() hoặc left.size() == right.size() + 1. Quên rebalance → median sai.</li>
+      <li><strong>Off-by-one khi tính K:</strong> "Kth largest" với K=1 là phần tử lớn nhất. Dùng min-heap kích thước K, sau khi duyệt xong, đỉnh heap là đáp án. Nhầm: poll K-1 lần rồi peek → sai nếu heap có đúng K phần tử.</li>
+      <li><strong>Không xử lý duplicate trong "Reorganize String":</strong> Nếu 1 ký tự chiếm quá nửa độ dài + 1 → không thể reorganize. Phải check <code>maxFreq > (n + 1) / 2</code> trước khi chạy heap.</li>
+      <li><strong>Sort toàn bộ thay vì dùng heap:</strong> "Kth largest" có thể sort O(n log n), nhưng nếu n = 10^6 và K = 10 → O(n log K) = O(10^6 * 3) nhanh hơn nhiều. Phỏng vấn viên muốn thấy bạn phân tích trade-off.</li>
+      <li><strong>Không check heap rỗng trước khi poll:</strong> "Last Stone Weight" — nếu heap chỉ còn 1 hoặc 0 phần tử, không thể poll 2. Phải check <code>heap.size() >= 2</code> trước khi vào loop.</li>
+      <li><strong>Custom comparator sai logic:</strong> "K Closest Points" — muốn max-heap theo distance để loại point xa nhất. Comparator: <code>(a, b) -> Integer.compare(distance(b), distance(a))</code>. Nhầm: so sánh a và b → thành min-heap, giữ K point xa nhất.</li>
+      <li><strong>Không dùng HashMap để track state:</strong> "Design Twitter" — cần map userId → list of tweets (sort theo timestamp desc). Khi getNewsFeed, merge K list bằng heap. Quên HashMap → phải scan toàn bộ tweet, O(n) thay vì O(K log K).</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trees (topic 7):</strong> Heap là complete binary tree — hiểu tree traversal, height, và cách biểu diễn tree bằng array giúp implement heap từ đầu (không dùng PriorityQueue có sẵn).</li>
+      <li><strong>Stack (topic 4):</strong> Monotonic Stack (topic 4) và Heap đều dùng để "quản lý thứ tự" — nhưng stack là LIFO, heap là priority-based. Hiểu sự khác biệt giúp chọn đúng cấu trúc dữ liệu.</li>
+      <li><strong>Graphs (topic 11):</strong> Dijkstra's algorithm dùng min-heap để chọn đỉnh có khoảng cách ngắn nhất. Heap là thành phần cốt lõi của nhiều graph algorithm.</li>
+      <li><strong>Greedy (topic 15):</strong> Nhiều bài heap trong topic này là greedy (Last Stone Weight, Reorganize String, IPO). Heap là công cụ để implement greedy choice efficiently.</li>
+      <li><strong>Intervals (topic 16):</strong> "Car Pooling" (bài 10) là bài interval scheduling — heap dùng để track end time, tương tự "Meeting Rooms II" trong topic 16.</li>
+      <li><strong>Binary Search (topic 5):</strong> "Kth Largest Element" có thể giải bằng Quickselect (O(n) average) — so sánh với heap O(n log K) để thấy trade-off giữa average case và worst case.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Topic này có 12 bài, chia thành 2 trang (01-10.html và 11-12.html). Danh sách dưới đây được tự động điền bởi app.js dựa trên tiến độ của bạn:</p>
+    <ul class="lesson-list" data-lesson-list="heap-priority-queue"></ul>
+    <p><strong>Hướng dẫn đọc:</strong> Mỗi bài có badge difficulty (Easy/Medium/Hard). Bài đã hoàn thành có dấu ✓. Click vào tên bài để mở lesson page với đầy đủ giải thích, code Java, và quiz.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <div class="roadmap-grid">
+      <div class="roadmap-level">
+        <h3>Beginner (Easy — 2 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Hiểu cơ chế heap, biết cách dùng PriorityQueue trong Java, nắm pattern "Top K Elements" cơ bản.</p>
+        <ul>
+          <li><strong>Bài 1 (indexInTopic=1):</strong> Kth Largest Element in a Stream — làm quen với min-heap kích thước K, thêm phần tử động.</li>
+          <li><strong>Bài 2 (indexInTopic=2):</strong> Last Stone Weight — greedy với max-heap, mỗi bước poll 2 phần tử lớn nhất.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn biết cách tạo heap, thêm/xóa phần tử, và dùng heap cho bài toán đơn giản.</p>
+      </div>
+      <div class="roadmap-level">
+        <h3>Intermediate (Medium — 8 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Thành thạo Top K Elements, Greedy with Heap, Event Scheduling. Biết kết hợp heap với HashMap, custom comparator.</p>
+        <ul>
+          <li><strong>Bài 3 (indexInTopic=3):</strong> K Closest Points to Origin — Top K với custom distance metric.</li>
+          <li><strong>Bài 4 (indexInTopic=4):</strong> Kth Largest Element in an Array — so sánh heap vs quickselect.</li>
+          <li><strong>Bài 5 (indexInTopic=5):</strong> Task Scheduler — greedy + heap theo tần suất, tính idle time.</li>
+          <li><strong>Bài 6 (indexInTopic=6):</strong> Design Twitter — merge K sorted lists + HashMap.</li>
+          <li><strong>Bài 7 (indexInTopic=7):</strong> Single Threaded CPU — event scheduling, heap theo (enqueueTime, processingTime).</li>
+          <li><strong>Bài 8 (indexInTopic=8):</strong> Reorganize String — greedy với heap, tránh adjacent duplicate.</li>
+          <li><strong>Bài 9 (indexInTopic=9):</strong> Longest Happy String — mở rộng của Reorganize String, phức tạp hơn.</li>
+          <li><strong>Bài 10 (indexInTopic=10):</strong> Car Pooling — sweep line với min-heap theo end time.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn giải được hầu hết bài heap trong phỏng vấn, biết khi nào dùng heap thay vì sort.</p>
+      </div>
+      <div class="roadmap-level">
+        <h3>Advanced (Hard — 2 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Two Heaps pattern, kết hợp nhiều heap, tối ưu cho dòng dữ liệu động.</p>
+        <ul>
+          <li><strong>Bài 11 (indexInTopic=11):</strong> Find Median From Data Stream — Two Heaps, maintain invariant, O(log n) insert, O(1) findMedian.</li>
+          <li><strong>Bài 12 (indexInTopic=12):</strong> IPO — 2 heaps: min-heap theo capital, max-heap theo profit, greedy chọn project tốt nhất.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn nắm vững mọi pattern heap, sẵn sàng cho câu hỏi Hard trong phỏng vấn.</p>
+      </div>
+    </div>
+    <p><strong>Phân bổ theo difficulty:</strong> Easy (2 bài) → Beginner, Medium (8 bài) → Intermediate, Hard (2 bài) → Advanced. Lý do: Easy giới thiệu khái niệm, Medium yêu cầu kết hợp nhiều kỹ thuật, Hard đòi hỏi suy luận sâu và tối ưu.</p>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background -->
+      <rect width="800" height="600" fill="var(--bg-secondary, #1a1a2e)" rx="8"/>
+
+      <!-- Prerequisites (top) -->
+      <g class="prereq-group">
+        <rect x="50" y="30" width="140" height="50" fill="#4a5568" rx="6"/>
+        <text x="120" y="60" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Trees (topic 7)</text>
+
+        <rect x="220" y="30" width="140" height="50" fill="#4a5568" rx="6"/>
+        <text x="290" y="60" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Arrays (topic 1)</text>
+
+        <rect x="390" y="30" width="140" height="50" fill="#4a5568" rx="6"/>
+        <text x="460" y="60" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Stack (topic 4)</text>
+
+        <rect x="560" y="30" width="140" height="50" fill="#4a5568" rx="6"/>
+        <text x="630" y="60" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Sorting</text>
+      </g>
+
+      <!-- Arrows from prereq to core -->
+      <line x1="120" y1="80" x2="300" y2="140" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="290" y1="80" x2="350" y2="140" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="460" y1="80" x2="400" y2="140" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="630" y1="80" x2="450" y2="140" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- Core DS (middle top) -->
+      <rect x="250" y="140" width="300" height="70" fill="#2d3748" stroke="#63b3ed" stroke-width="3" rx="8"/>
+      <text x="400" y="170" text-anchor="middle" fill="#63b3ed" font-size="16" font-weight="bold">Binary Heap</text>
+      <text x="400" y="195" text-anchor="middle" fill="white" font-size="13">Min-Heap / Max-Heap · PriorityQueue</text>
+
+      <!-- Patterns (middle) -->
+      <g class="patterns">
+        <rect x="50" y="260" width="160" height="60" fill="#553c9a" rx="6"/>
+        <text x="130" y="285" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Top K Elements</text>
+        <text x="130" y="305" text-anchor="middle" fill="#d6bcfa" font-size="11">Bài 1, 3, 4</text>
+
+        <rect x="230" y="260" width="160" height="60" fill="#553c9a" rx="6"/>
+        <text x="310" y="285" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Greedy + Heap</text>
+        <text x="310" y="305" text-anchor="middle" fill="#d6bcfa" font-size="11">Bài 2, 5, 8, 9, 12</text>
+
+        <rect x="410" y="260" width="160" height="60" fill="#553c9a" rx="6"/>
+        <text x="490" y="285" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Two Heaps</text>
+        <text x="490" y="305" text-anchor="middle" fill="#d6bcfa" font-size="11">Bài 11</text>
+
+        <rect x="590" y="260" width="160" height="60" fill="#553c9a" rx="6"/>
+        <text x="670" y="285" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Event Scheduling</text>
+        <text x="670" y="305" text-anchor="middle" fill="#d6bcfa" font-size="11">Bài 7, 10</text>
+      </g>
+
+      <!-- Arrows from core to patterns -->
+      <line x1="300" y1="210" x2="130" y2="260" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="350" y1="210" x2="310" y2="260" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="450" y1="210" x2="490" y2="260" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="500" y1="210" x2="670" y2="260" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- Problems (bottom) -->
+      <g class="problems">
+        <!-- Easy -->
+        <rect x="50" y="380" width="160" height="50" fill="#38a169" rx="6"/>
+        <text x="130" y="400" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Easy (2 bài)</text>
+        <text x="130" y="418" text-anchor="middle" fill="#c6f6d5" font-size="10">Bài 1, 2</text>
+
+        <!-- Medium -->
+        <rect x="230" y="380" width="340" height="50" fill="#d69e2e" rx="6"/>
+        <text x="400" y="400" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Medium (8 bài)</text>
+        <text x="400" y="418" text-anchor="middle" fill="#fefcbf" font-size="10">Bài 3, 4, 5, 6, 7, 8, 9, 10</text>
+
+        <!-- Hard -->
+        <rect x="590" y="380" width="160" height="50" fill="#e53e3e" rx="6"/>
+        <text x="670" y="400" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Hard (2 bài)</text>
+        <text x="670" y="418" text-anchor="middle" fill="#fed7d7" font-size="10">Bài 11, 12</text>
+      </g>
+
+      <!-- Arrows from patterns to problems -->
+      <line x1="130" y1="320" x2="130" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="310" y1="320" x2="400" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="490" y1="320" x2="670" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="670" y1="320" x2="400" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <!-- Next topics (bottom) -->
+      <g class="next-topics">
+        <rect x="100" y="490" width="180" height="50" fill="#2c5282" rx="6"/>
+        <text x="190" y="515" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Graphs (topic 11)</text>
+        <text x="190" y="530" text-anchor="middle" fill="#bee3f8" font-size="10">Dijkstra dùng heap</text>
+
+        <rect x="310" y="490" width="180" height="50" fill="#2c5282" rx="6"/>
+        <text x="400" y="515" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Greedy (topic 15)</text>
+        <text x="400" y="530" text-anchor="middle" fill="#bee3f8" font-size="10">Heap implement greedy</text>
+
+        <rect x="520" y="490" width="180" height="50" fill="#2c5282" rx="6"/>
+        <text x="610" y="515" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Intervals (topic 16)</text>
+        <text x="610" y="530" text-anchor="middle" fill="#bee3f8" font-size="10">Sweep line + heap</text>
+      </g>
+
+      <!-- Arrows to next topics -->
+      <line x1="130" y1="430" x2="190" y2="490" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+      <line x1="400" y1="430" x2="400" y2="490" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+      <line x1="670" y1="430" x2="610" y2="490" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+
+      <!-- Arrow marker definition -->
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#718096"/>
+        </marker>
+      </defs>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức Heap/Priority Queue: Kiến thức nền (Trees, Arrays, Stack, Sorting) → Cấu trúc dữ liệu cốt lõi (Binary Heap) → 4 Pattern chính (Top K, Greedy, Two Heaps, Event Scheduling) → 12 bài tập phân theo difficulty → Topic tiếp theo (Graphs, Greedy, Intervals).</figcaption>
+  </figure>
+</div>
+  </main>
+
+  <nav class="page-pager" aria-label="Trang trước/sau"></nav>
+
+  <footer class="site-footer">
+    <p>NeetCode 250 — Interactive Algorithm Learning Platform · Java 17 · Hoạt động offline, tiến độ lưu trên trình duyệt.</p>
+  </footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/progress.js"></script>
+  <script src="../assets/js/visualization.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<article class="lesson" id="lesson-223"
+  data-global-index="223"
+  data-topic-slug="intervals"
+  data-index-in-topic="3"
+  data-difficulty="Medium"
+  data-leetcode="435"
+  data-pattern="Intervals"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array 2D; Sorting; Greedy"
+  data-skills="Sort theo endpoint; Greedy choice + exchange argument; Interval scheduling; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Intervals</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">435. Non Overlapping Intervals</h2>
+  <p class="lesson-summary">Cho một danh sách interval, tìm số interval ít nhất phải xóa để phần còn lại không chồng lấn — quy bài "xóa ít nhất" về bài "giữ nhiều nhất", rồi chốt bằng một vòng quét sau khi sắp xếp theo endpoint.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Non Overlapping Intervals</td></tr>
+    <tr><td>LeetCode</td><td>#435</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Intervals</td></tr>
+    <tr><td>Algorithm pattern</td><td>Intervals — Greedy theo endpoint (interval scheduling maximization)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/non-overlapping-intervals/">leetcode.com/problems/non-overlapping-intervals</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2D; Sorting; Greedy</td></tr>
+    <tr><td>Skills learned</td><td>Sort theo endpoint; Greedy choice + exchange argument; Interval scheduling; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> bạn có n interval, mỗi interval là đoạn <code>[start, end)</code>. Hai interval "chồng lấn" khi đoạn giao của chúng có chiều dài dương (chạm nhau đúng tại một điểm KHÔNG tính). Tìm số interval ít nhất phải xóa để các interval còn lại pairwise không chồng lấn.</p>
+    <p><strong>Input:</strong> <code>int[][] intervals</code> (1 ≤ n ≤ 10⁵, mỗi phần tử 2 số, start &lt; end, −5·10⁴ ≤ giá trị ≤ 5·10⁴). <strong>Output:</strong> <code>int</code> — số interval phải xóa.</p>
+    <p><strong>Constraints:</strong> n tới 10⁵ — cách thử từng tập con (2ⁿ) hay DP O(n²) đều TLE; phải có lời giải O(n log n) hoặc tốt hơn.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[1,2],[2,3],[3,4],[1,3]]</td><td>1</td></tr>
+      <tr><td>toàn trùng</td><td>[[1,2],[1,2],[1,2]]</td><td>2</td></tr>
+      <tr><td>chạm điểm</td><td>[[1,2],[2,3]]</td><td>0</td></tr>
+      <tr><td>bao trùm</td><td>[[1,10],[2,3],[4,5]]</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho n đoạn thẳng trên trục số, mỗi đoạn i là <code>[intervals[i][0], intervals[i][1])</code>. Hai đoạn được coi là <strong>chồng lấn</strong> khi chúng giao nhau trên một đoạn có chiều dài dương — tức là điểm đầu của đoạn sau nhỏ hơn điểm cuối của đoạn trước (khi đã xem theo thứ tự). Chạm nhau "hết đoạn này sang đoạn kia" (ví dụ <code>[1,2]</code> và <code>[2,3]</code>) <strong>không</strong> bị coi là chồng. Câu hỏi: xóa ít nhất bao nhiêu đoạn để mọi đoạn còn lại không ai chồng ai.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều intervals, n ≥ 1 theo constraints, mỗi đoạn có start &lt; end (đoạn luôn có chiều dài dương).</li>
+    <li><strong>Output:</strong> một số nguyên không âm — số đoạn phải vứt đi; nếu đã không chồng từ đầu thì trả 0.</li>
+    <li><strong>Constraints:</strong> n ≤ 10⁵, tọa độ trong [−5·10⁴, 5·10⁴] — vừa khớp với phép trừ int (không tràn), nhưng đòi hỏi lời giải gần O(n log n).</li>
+    <li><strong>Edge cases:</strong> n = 1 (không thể chồng → 0); toàn bộ các đoạn giống hệt nhau (giữ được đúng 1 → xóa n−1); các đoạn chỉ chạm điểm cuối (giữ hết → 0); đoạn dài bao trùm nhiều đoạn ngắn bên trong; tọa độ âm; thứ tự input ngẫu nhiên (không hề được sắp xếp).</li>
+    <li><strong>Điều khiến bài khó:</strong> câu hỏi "tối thiểu" nghĩa là phải biết ĐÚNG tập đoạn nào để giữ — vứt sai một cái là mất điểm tối ưu. Thử từng cách xóa là không tưởng (2ⁿ tập con). Cái khó thật sự: chứng minh được một lựa chọn cục bộ "rẻ nhất tại thời điểm đó" (giữ đoạn kết thúc sớm) không bao giờ làm hỏng đáp án toàn cục — và đó chính là trung tâm của Greedy.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>[[1,2],[2,3],[3,4],[1,3]]</code> → giữ <code>[1,2]</code>, <code>[2,3]</code>, <code>[3,4]</code> (chúng chỉ chạm nhau, không chồng), chỉ cần xóa <code>[1,3]</code> → đáp án 1. Thử giữ <code>[1,3]</code> thì phải vứt cả <code>[1,2]</code> lẫn <code>[2,3]</code> → xóa 2, kém hơn.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đề bài hỏi số interval phải XÓA — bạn có thể đổi thành bài "giữ lại nhiều nhất" được không? Hai đại lượng liên hệ với nhau bằng công thức nào?</strong></li>
+    <li><strong>Hai interval <code>[1,2]</code> và <code>[2,3]</code> có chồng lấn theo định nghĩa của đề không? Còn <code>[1,3]</code> và <code>[2,4]</code> thì sao — bạn sẽ viết điều kiện nào để bắt đúng "chồng lấn thật sự" mà không oan cho điểm chạm?</strong></li>
+    <li><strong>Nếu được chọn GIỮ một interval làm "mốc đầu tiên" cho tập kết quả, bạn chọn cái bắt đầu sớm hay cái kết thúc sớm? Khi chọn xong, điều gì xảy ra với không gian còn lại dành cho các interval sau?</strong></li>
+    <li><strong>Giả sử bạn đã giữ một tập không chồng lấn và chỉ còn nhớ một con số <code>lastEnd</code> (điểm kết thúc của interval giữ cuối cùng). Interval mới nào được phép gia nhập tập? Bạn cần nhớ bao nhiêu thông tin từ tập đã giữ để ra quyết định — một con số, hay cả danh sách?</strong></li>
+    <li><strong>Dấu hiệu nhận diện pattern: đề bài hỏi "xóa ít nhất để tập còn lại thỏa một điều kiện pairwise" trên đoạn/interval, với n lên tới 10⁵ — đây là bài kinh điển thuộc pattern nào, và kỹ thuật chứng minh nào thường đi kèm?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> mỗi interval chỉ là 2 số — <code>int[2]</code> hoặc mảng 2 chiều là đủ; HashMap/HashSet không giúp gì vì ta không tra cứu theo giá trị. Cầu nối duy nhất cần chuẩn bị là <strong>thứ tự</strong>: nên sort theo start hay theo end? — đó chính là câu hỏi then chốt của bài này, và câu trả lời sẽ mở ra lời giải.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> (1) "số lần xóa tối thiểu để không còn cặp nào thỏa điều kiện" ⇔ "tập con lớn nhất thỏa điều kiện" — dạng <em>interval scheduling maximization</em>; (2) điều kiện pairwise kiểm tra được nếu các đoạn đã sắp xếp theo một endpoint; (3) n = 10⁵ loại bỏ O(n²) và O(2ⁿ) → nghĩ Greedy sau khi sort, pattern <strong>Intervals + Greedy</strong>. Bài anh em: Merge Intervals, Insert Interval, Meeting Rooms — cùng bộ công cụ sort theo endpoint.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Chuyển bài sang dạng đối ngẫu trước đã: xóa ít nhất ⇔ giữ nhiều nhất, với công thức <code>số xóa = n − kích thước tập không chồng lấn lớn nhất</code>. Rồi làm rõ định nghĩa: với hai đoạn <code>[a,b]</code> và <code>[c,d]</code> (a ≤ c), chúng chồng khi nào? Điểm chạm b == c có tính không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thử sắp xếp các interval theo thời điểm <strong>kết thúc</strong> rồi quét một lượt. Khi duyệt tới interval i, toàn bộ quyết định đã qua chỉ gói gọn trong một con số — <code>lastEnd</code> của interval giữ cuối cùng. Vậy interval i được phép giữ khi nào? Kiểm tra đó tốn bao nhiêu thời gian?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Trong các interval "tương thích" với <code>lastEnd</code>, hãy chọn cái <strong>kết thúc sớm nhất</strong>. Tự đặt câu hỏi: nếu có một cách chọn tối ưu lại chọn một interval kết thúc muộn hơn mà không start sớm hơn, đổi nó lấy cái kết thúc sớm có làm tập kết quả xấu đi không? Đó chính là exchange argument — bạn sẽ làm hẳn nó ở section Proof.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — tập con không chồng lấn lớn nhất có thể là BẤT KỲ tập con nào của n interval, nên cách đúng "nguyên thủy" nhất là <strong>thử hết mọi tập con</strong> (2ⁿ tập), kiểm tra tập nào không chồng lấn, giữ lại cái lớn nhất; số phải xóa = n − kích thước đó. Không cần sáng kiến, chỉ cần lòng kiên trì — và đây cũng là lời giải chứng minh được tồn tại đáp án tối ưu cho mọi input.</p>
+  <p><strong>Các bước:</strong> (1) với mỗi mask từ 0 đến 2ⁿ−1 (bit i bật = giữ intervals[i]); (2) gom các interval được chọn vào danh sách; (3) sắp xếp danh sách theo start; (4) kiểm tra mọi cặp kề nhau — nếu có cặp mà start sau &lt; end trước thì tập này chứa cặp chồng lấn; (5) tập hợp lệ thì cập nhật best = max(best, kích thước); (6) cuối cùng trả n − best.</p>
+  <pre class="pseudo"><code>BRUTE(intervals):
+  n = intervals.length
+  best = 0
+  for mask = 0 .. 2^n - 1:
+    chosen = các intervals[i] có bit i bật trong mask
+    sort chosen theo start
+    ok = true
+    for i = 1 .. chosen.size - 1:
+      if chosen[i].start &lt; chosen[i-1].end:   # chồng lấn thật sự
+        ok = false; break
+    if ok: best = max(best, |chosen|)
+  return n - best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteNonOverlap {
+    // Brute force: thử MỌI tập con của intervals (2^n tập), giữ tập không chồng
+    // lấn lớn nhất; số phải xóa = n - kích thước tập giữ lớn nhất.
+    // CHỈ chạy được với n nhỏ (n &lt;= ~20): n = 10^5 thì 2^n không tưởng tượng được.
+    public int eraseOverlapIntervals(int[][] intervals) {
+        int n = intervals.length;
+        int best = 0;
+        // mask = tập con: bit i bật nghĩa là giữ intervals[i]
+        for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+            if (isNonOverlapping(intervals, mask)) {
+                best = Math.max(best, Integer.bitCount(mask));
+            }
+        }
+        return n - best;
+    }
+
+    // Kiểm tra tập con mask: gom interval được chọn, sort theo start,
+    // rồi so từng cặp KỀ NHAU — đủ để bắt mọi chồng lấn (xem Proof).
+    private boolean isNonOverlapping(int[][] intervals, int mask) {
+        java.util.List&lt;int[]&gt; chosen = new java.util.ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; intervals.length; i++) {
+            if ((mask &amp; (1 &lt;&lt; i)) != 0) {
+                chosen.add(intervals[i]);
+            }
+        }
+        chosen.sort((a, b) -&gt; Integer.compare(a[0], b[0]));
+        for (int i = 1; i &lt; chosen.size(); i++) {
+            // Chồng lấn thật sự: start[i] &lt; end[i-1].
+            // Chạm điểm (start[i] == end[i-1]) KHÔNG tính là chồng.
+            if (chosen.get(i)[0] &lt; chosen.get(i - 1)[1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>intervals = [[1,2],[2,3],[1,3]]</code> (n = 3, có 8 mask):</p>
+  <table class="dryrun-table">
+    <tr><th>mask (bit 012)</th><th>Tập giữ</th><th>Không chồng?</th><th>Size</th></tr>
+    <tr><td>000</td><td>{}</td><td>✓</td><td>0</td></tr>
+    <tr><td>001</td><td>{[1,2]}</td><td>✓</td><td>1</td></tr>
+    <tr><td>010</td><td>{[2,3]}</td><td>✓</td><td>1</td></tr>
+    <tr><td>011</td><td>{[1,2],[2,3]}</td><td>✓ (chỉ chạm)</td><td>2</td></tr>
+    <tr><td>100</td><td>{[1,3]}</td><td>✓</td><td>1</td></tr>
+    <tr><td>101</td><td>{[1,2],[1,3]}</td><td>✗ (1 &lt; 2)</td><td>—</td></tr>
+    <tr><td>110</td><td>{[2,3],[1,3]}</td><td>✗ (2 &lt; 3)</td><td>—</td></tr>
+    <tr><td>111</td><td>cả ba</td><td>✗</td><td>—</td></tr>
+  </table>
+  <p>best = 2 → trả <code>3 − 2 = 1</code> ✓ (chỉ cần xóa [1,3]).</p>
+  <p><strong>Time Complexity:</strong> O(2ⁿ · n log n) — có 2ⁿ tập con, mỗi tập sort O(k log k) để kiểm tra (k ≤ n). <strong>Space Complexity:</strong> O(n) cho danh sách chosen của mỗi tập.</p>
+  <p><strong>Ưu điểm:</strong> đúng với mọi input, không cần chứng minh gì phức tạp — chỉ là "làm đúng theo định nghĩa"; dễ dùng để kiểm chứng lời giải tối ưu trên input nhỏ. <strong>Nhược điểm:</strong> n = 10⁵ → 2¹⁰⁰⁰⁰⁰ tập con, vượt quá mọi tưởng tượng (không phải "chậm", là không thể); đồng thời nó không HIỂU gì về cấu trúc bài — chỉ biết kiểm tra, nên không thể rút ra lời giải nhanh.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> 2ⁿ tập con. n = 10⁵ thì 2ⁿ không phải con số để "chờ thêm máy mạnh" — là không thể về nguyên lý. Nhưng sâu hơn: tại sao ta phải liệt kê từng TẬP CON? Mỗi tập con chỉ được dùng để đo một thứ — kích thước. Ta đếm lại vô số cách chọn khác nhau cho cùng một "kết quả hữu dụng".</p>
+  <p><strong>Phép tính lặp lại:</strong> (1) kiểm tra "có chồng lấn không" được làm lại từ đầu cho mọi tập, dù các tập liên quan overlap nặng (tập con của tập hợp lệ cũng tự động hợp lệ — kiểm tra lại là thừa); (2) trong nhánh DP trung gian bên dưới, với mỗi interval i ta quét lại O(n) ứng viên j trước đó — phần lớn rõ ràng không tương thích.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized (từng bước, không nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Đại số hóa lời giải:</strong> mọi tập con hợp lệ đều là "tập giữ". Tập giữ và tập xóa bù trừ nhau tuyệt đối: <code>số xóa = n − |tập giữ|</code>. Vậy bài "xóa ít nhất" ≡ bài <strong>"giữ lại tập không chồng lấn lớn nhất"</strong> (interval scheduling maximization) — chỉ cần kích thước lớn nhất, không cần liệt kê bất kỳ tập nào. Đây là bước đổi phía lời giải quan trọng nhất, và nó vẫn đúng tuyệt đối với brute ở trên (brute chính là đang tính đúng đại lượng đó).</li>
+    <li><strong>Kiểm tra nhanh hơn cho MỘT tập giữ:</strong> nếu tập đã sắp xếp theo start, chỉ cần so sánh từng cặp KỀ NHAU (start[i] &lt; end[i−1]?) — O(k) thay vì mọi cặp O(k²). Chứng minh thiếu sót: nếu mọi cặp kề đều ổn mà có cặp (i, j) xa nhau chồng, thì start[j] &lt; end[i] ngụ ý start[i+1] ≤ start[j] &lt; end[i] — cặp (i, i+1) đã bị bắt rồi. Nghĩa là kiểm tra một tập con giờ chỉ còn tốn sort + một vòng.</li>
+    <li><strong>Bước trung gian — DP O(n²):</strong> sort theo end rồi đặt <code>dp[i]</code> = kích thước tập lớn nhất không chồng lấn trong các interval 0..i (đã sort) và CÓ GIỮ interval i. Chuyển tiếp: <code>dp[i] = 1 + max{dp[j] : j &lt; i và end_j ≤ start_i}</code>, đáp án cuối = n − max dp. Đây là lời giải ĐÚNG, nhưng vòng trong quét mọi j &lt; i cho mỗi i → O(n²) → với n = 10⁵ là ~5·10⁹ phép so sánh — TLE. Điểm nghẽn giờ đã cụ thể: <em>phép quét lặp lại O(n) ứng viên j cho mỗi i, trong khi phần lớn j rõ ràng không tương thích</em>.</li>
+    <li><strong>Cất trung gian:</strong> dp chỉ trả về MỘT con số — kích thước. Mọi thứ bước sau cần từ "lịch sử" chỉ là <code>lastEnd</code>: điểm kết thúc của interval cuối cùng trong cách chọn hiện tại. Vậy trạng thái cần giữ là O(1) (kept + lastEnd), không phải mảng dp O(n). Bài từ đây là: quét theo thứ tự nào, và tại mỗi bước nên giữ hay bỏ interval hiện tại?</li>
+    <li><strong>Key Observation — thứ tự end và lựa chọn greedy:</strong> sort theo END. Khi duyệt tới interval i: nếu <code>start_i ≥ lastEnd</code> thì nó không chồng với tập hiện tại → giữ được ngay (việc thêm một đoạn tương thích không bao giờ làm tập không-optimal, vì ta chỉ tăng số lượng). Nếu <code>start_i &lt; lastEnd</code> → nó chồng; và vì đã sort theo end nên <code>end_i ≥ lastEnd</code> — giữ nó sẽ đẩy <code>lastEnd</code> ra xa hơn mà KHÔNG tăng số lượng (vì ta phải bỏ cái đang giữ để thay, hoặc chồng thêm — cả hai đều không lợi), nên bỏ nó đi. Tại sao trong nhóm "tương thích" phải ưu tiên cái kết thúc sớm nhất chứ không phải đợi? — vì end sớm để lại nhiều đất nhất cho phần sau; phần trao đổi (exchange argument) làm chứng minh đàng hoàng ở section Proof, ở đây mới chỉ là mạch suy luận.</li>
+    <li><strong>Invariant mục tiêu:</strong> sau khi xử lý xong i interval đầu (đã sort theo end): <code>kept</code> bằng số interval nhiều nhất không chồng lấn trong đúng đoạn prefix đó, và <code>lastEnd</code> là end của phần tử cuối trong cách chọn đó. Duy trì qua từng i rồi kết luận ở Proof.</li>
+    <li><strong>Kết luận chuỗi:</strong> 2ⁿ (brute) → đổi phía "xóa ⇔ giữ" (đại lượng không đổi) → DP O(n²) đúng nhưng quét lặp → nén trạng thái còn O(1) (lastEnd) → greedy theo end một vòng O(n log n) vì chủ yếu là sort. Không bước nào nhảy cóc: mỗi bước chỉ loại đúng một loại phép tính thừa.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> sắp xếp interval theo thời điểm KẾT THÚC tăng dần, rồi quét một lượt: interval nào bắt đầu không trước <code>lastEnd</code> của interval giữ cuối cùng thì giữ (cập nhật lastEnd), ngược lại bỏ. Số phải xóa = n − số giữ.</p>
+  <p><strong>Key Observation:</strong> sort theo end khiến "lựa chọn an toàn" tại mỗi bước trở nên tầm thường — chỉ một phép so sánh <code>start ≥ lastEnd</code>; và chọn đoạn kết thúc sớm nhất trong nhóm tương thích luôn để lại nhiều chỗ nhất cho phần còn lại (exchange argument — Proof). Toàn bộ trạng thái của thuật toán chỉ là hai biến O(1): <code>kept</code> và <code>lastEnd</code>.</p>
+  <pre class="pseudo"><code>OPTIMIZED(intervals):
+  n = intervals.length
+  if n == 0: return 0
+  sort intervals theo end tăng dần
+  kept = 1                 # giữ interval đầu (end nhỏ nhất)
+  lastEnd = intervals[0].end
+  for i = 1 .. n-1:
+    if intervals[i].start &gt;= lastEnd:   # không chồng (chạm điểm vẫn OK)
+      kept = kept + 1
+      lastEnd = intervals[i].end
+    # else: chồng -> bỏ interval i, lastEnd KHÔNG đổi
+  return n - kept</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Arrays;
+
+class Solution {
+    // LeetCode 435 — Non Overlapping Intervals.
+    // Quy về: xóa ít nhất = n - (tập không chồng lấn lớn nhất).
+    // Sort theo END + greedy một vòng: O(n log n) time, O(1) biến phụ.
+    public int eraseOverlapIntervals(int[][] intervals) {
+        int n = intervals.length;
+        if (n == 0) {
+            return 0; // phòng hờ; theo constraints n &gt;= 1
+        }
+        // Sort theo END tăng dần: interval kết thúc sớm để lại nhiều chỗ nhất.
+        // Dùng Integer.compare thay vì a[1]-b[1] để không bao giờ tràn số
+        // (quy tắc chung khi giá trị có thể lên ~10^9 ở bài khác).
+        Arrays.sort(intervals, (a, b) -&gt; Integer.compare(a[1], b[1]));
+
+        int kept = 1;              // luôn giữ interval đầu tiên (end nhỏ nhất)
+        int lastEnd = intervals[0][1];
+        for (int i = 1; i &lt; n; i++) {
+            // start &gt;= lastEnd: không chồng lấn (điểm chạm KHÔNG tính) -&gt; giữ.
+            if (intervals[i][0] &gt;= lastEnd) {
+                kept++;
+                lastEnd = intervals[i][1];
+            }
+            // start &lt; lastEnd: chồng với cái đã giữ.
+            // Vì sort theo end nên end_i &gt;= lastEnd -&gt; giữ nó chỉ đẩy
+            // lastEnd ra xa hơn mà không tăng số lượng: bỏ đi, lastEnd giữ nguyên.
+        }
+        // Đề bài hỏi số interval PHẢI XÓA, không phải số giữ.
+        return n - kept;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[[1,2],[2,3],[3,4],[1,3]]</code>: sort theo end → <code>[1,2], [2,3], [1,3], [3,4]</code> (hai cái end=3 giữ đúng thứ tự ổn định của input). Bước 0: kept=1, lastEnd=2. i=1: start 2 ≥ 2 → giữ, kept=2, lastEnd=3. i=2: start 1 &lt; 3 → bỏ. i=3: start 3 ≥ 3 → giữ, kept=3, lastEnd=4. Trả <code>4 − 3 = 1</code> ✓.</p>
+  <p><strong>Dry run 2</strong> <code>[[1,2],[1,2],[1,2]]</code>: sort (toàn end=2), giữ cái đầu, hai cái sau start 1 &lt; 2 → bỏ hết → kept=1 → trả <code>3 − 1 = 2</code> ✓.</p>
+  <p><strong>Dry run 3</strong> <code>[[1,10],[2,3],[4,5]]</code>: sort theo end → <code>[2,3],[4,5],[1,10]</code>. Giữ [2,3] (lastEnd=3); [4,5]: 4 ≥ 3 → giữ (lastEnd=5); [1,10]: 1 &lt; 5 → bỏ. kept=2 → trả 1 ✓. Lưu ý đây đúng là chỗ greedy thắng "mắt thấy": nếu giữ [1,10] trước thì mất cả hai cái ngắn.</p>
+  <p><strong>Edge cases:</strong> n = 1 → vòng lặp không chạy, kept=1, trả 0; toàn đoạn chạm nhau [[i,i+1]] → giữ tất cả, trả 0; tọa độ âm [[−5,−1],[0,3],[−2,2]] → sort: [−5,−1],[−2,2],[0,3]; giữ [−5,−1] (lastEnd=−1), bỏ [−2,2] (−2 &lt; −1), giữ [0,3] (0 ≥ −1) → trả 1; input đến thứ tự tùy ý → sort xử lý (nhưng nhớ: sort làm thay đổi mảng gốc tại chỗ — LeetCode chấp nhận, code thật thì nên chú ý).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới là vòng quét greedy trên dãy ĐÃ sort theo end. Thanh xanh = interval được giữ, thanh đỏ = bị xóa; mũi tên và nhãn bên phải cho thấy <code>kept</code> và <code>lastEnd</code> tiến hóa qua từng bước.</p>
+  <svg viewBox="0 0 760 390" role="img" aria-label="Greedy sweep tren cac interval da sap xep theo end" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+    <text x="20" y="26" font-size="15" font-weight="bold">Input [[1,2],[2,3],[3,4],[1,3]] — sort theo END: [1,2], [2,3], [1,3], [3,4]</text>
+    <!-- truc so -->
+    <line x1="80" y1="310" x2="700" y2="310" stroke="#888" stroke-width="2"/>
+    <line x1="100" y1="305" x2="100" y2="315" stroke="#888" stroke-width="2"/>
+    <line x1="240" y1="305" x2="240" y2="315" stroke="#888" stroke-width="2"/>
+    <line x1="380" y1="305" x2="380" y2="315" stroke="#888" stroke-width="2"/>
+    <line x1="520" y1="305" x2="520" y2="315" stroke="#888" stroke-width="2"/>
+    <line x1="660" y1="305" x2="660" y2="315" stroke="#888" stroke-width="2"/>
+    <text x="100" y="332" text-anchor="middle" font-size="13">1</text>
+    <text x="240" y="332" text-anchor="middle" font-size="13">2</text>
+    <text x="380" y="332" text-anchor="middle" font-size="13">3</text>
+    <text x="520" y="332" text-anchor="middle" font-size="13">4</text>
+    <text x="660" y="332" text-anchor="middle" font-size="13">5</text>
+    <!-- hang 1: [1,2] giu -->
+    <text x="90" y="90" text-anchor="end" font-size="13" font-weight="bold">[1,2]</text>
+    <rect x="100" y="70" width="140" height="30" rx="4" fill="#2ecc71" opacity="0.9"/>
+    <text x="250" y="90" font-size="12" fill="#1e8449">giữ — kept=1, lastEnd=2</text>
+    <!-- hang 2: [2,3] giu -->
+    <text x="90" y="150" text-anchor="end" font-size="13" font-weight="bold">[2,3]</text>
+    <rect x="240" y="130" width="140" height="30" rx="4" fill="#2ecc71" opacity="0.9"/>
+    <text x="390" y="150" font-size="12" fill="#1e8449">giữ (2 ≥ 2) — kept=2, lastEnd=3</text>
+    <!-- hang 3: [1,3] bo -->
+    <text x="90" y="210" text-anchor="end" font-size="13" font-weight="bold">[1,3]</text>
+    <rect x="100" y="190" width="280" height="30" rx="4" fill="#e74c3c" opacity="0.85"/>
+    <text x="390" y="210" font-size="12" fill="#c0392b">bỏ (1 &lt; 3) — lastEnd giữ 3</text>
+    <!-- hang 4: [3,4] giu -->
+    <text x="90" y="270" text-anchor="end" font-size="13" font-weight="bold">[3,4]</text>
+    <rect x="380" y="250" width="140" height="30" rx="4" fill="#2ecc71" opacity="0.9"/>
+    <text x="530" y="270" font-size="12" fill="#1e8449">giữ (3 ≥ 3) — kept=3, lastEnd=4</text>
+    <!-- duong lastEnd -->
+    <line x1="240" y1="104" x2="240" y2="126" stroke="#1e8449" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="380" y1="164" x2="380" y2="246" stroke="#888" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <!-- legend -->
+    <rect x="100" y="356" width="18" height="14" rx="3" fill="#2ecc71"/>
+    <text x="126" y="368" font-size="13">giữ (kept)</text>
+    <rect x="230" y="356" width="18" height="14" rx="3" fill="#e74c3c"/>
+    <text x="256" y="368" font-size="13">xóa (removed)</text>
+    <text x="420" y="368" font-size="14" font-weight="bold">Kết quả: return n − kept = 4 − 3 = 1</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>interval</th><th>start vs lastEnd</th><th>Hành động</th><th>kept</th><th>lastEnd</th></tr>
+    <tr><td>init</td><td>[1,2]</td><td>— (luôn giữ cái đầu)</td><td>giữ</td><td>1</td><td>2</td></tr>
+    <tr><td>i=1</td><td>[2,3]</td><td>2 ≥ 2</td><td>giữ</td><td>2</td><td>3</td></tr>
+    <tr><td>i=2</td><td>[1,3]</td><td>1 &lt; 3</td><td>bỏ (lastEnd không đổi!)</td><td>2</td><td>3</td></tr>
+    <tr><td>i=3</td><td>[3,4]</td><td>3 ≥ 3</td><td>giữ</td><td>3</td><td>4</td></tr>
+    <tr><td colspan="4">Kết thúc</td><td colspan="2">return 4 − 3 = 1</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized:</strong> O(n log n) — chi phối hoàn toàn bởi <code>Arrays.sort</code> n phần tử (O(n log n)); vòng quét greedy phía sau chỉ O(n), mỗi bước một phép so sánh và có thể hai phép gán. Best/average/worst đều O(n log n) vì thuật toán sort so sánh không phụ thuộc dữ liệu (khác với các bài có best O(n)).</li>
+    <li><strong>Vì sao không thể tốt hơn O(n log n) (mô hình so sánh):</strong> thứ tự theo end của input đến tùy ý — chỉ qua phép so sánh, việc xác định thứ tự cần Ω(n log n) (giống lower bound của sorting); lời giải của bài này quy trực tiếp về việc sort. (Với tọa độ trong dải cố định có thể dùng counting/radix sort xuống O(n + C), nhưng trong mô hình so sánh chuẩn — O(n log n) là tối ưu bậc.)</li>
+    <li><strong>Time — Brute:</strong> O(2ⁿ · n log n) — 2ⁿ tập con × sort mỗi tập. Bước trung gian DP: O(n²) — n phần tử × quét O(n) ứng viên.</li>
+    <li><strong>Space:</strong> O(1) biến phụ cho optimized (chỉ <code>kept</code> và <code>lastEnd</code>) — mảng sort tại chỗ; nếu tính cả bộ nhớ tạm của <code>Arrays.sort</code> (TimSort) thì O(n) theo implementation của JVM. Brute: O(n) cho danh sách chosen của mỗi tập; DP: O(n) cho mảng dp.</li>
+    <li><strong>n = 10⁵ thực tế:</strong> optimized ~10⁵·17 ≈ vài triệu phép tính — thoải mái; DP ~5·10⁹ — TLE; brute thì không cần bàn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (tập con)</th><th>DP trung gian (sort + quét)</th><th>Optimized (greedy sort end)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ · n log n)</td><td>O(n²)</td><td>O(n log n)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td><td>O(1) biến phụ</td></tr>
+    <tr><td>n = 10⁵</td><td>không tưởng tượng được</td><td>~5·10⁹ phép so — TLE</td><td>vài triệu — qua</td></tr>
+    <tr><td>Trạng thái nhớ</td><td>liệt kê cả tập</td><td>mảng dp[n]</td><td>kept + lastEnd (O(1))</td></tr>
+    <tr><td>Phép tính thừa</td><td>kiểm tra lại tập con overlap</td><td>quét mọi j &lt; i mỗi i</td><td>chỉ 1 so sánh/interval</td></tr>
+    <tr><td>Điểm mấu chốt</td><td>đúng theo định nghĩa</td><td>đúng nhưng quét lặp</td><td>greedy choice đã chứng minh (Proof)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> <em>Greedy Choice + Exchange Argument</em>, chứng minh bằng <em>Induction</em> — phù hợp vì tính đúng đắn nằm ở CHỌN lựa chọn cục bộ nào (đoạn kết thúc sớm nhất), chứ không chỉ ở cách cập nhật biến; vòng quét cuối chỉ là cách hiện thực hóa lựa chọn đó, nên kèm một <em>loop invariant</em> để khớp 1-1 với code. Gọi dãy interval đã sort theo END tăng dần: f = interval đầu tiên (end nhỏ nhất).</p>
+  <p><strong>Bổ đề 1 (Exchange):</strong> <em>Tồn tại một cách chọn tối ưu (tập không chồng lấn lớn nhất) chứa f.</em></p>
+  <ul>
+    <li>Chứng minh: gọi O là tập tối ưu bất kỳ. Nếu f ∈ O thì xong. Nếu không, gọi o ∈ O có end nhỏ nhất. Vì f là end nhỏ nhất toàn dãy nên <code>f.end ≤ o.end</code>.</li>
+    <li>Xét mọi x ∈ O \ {o}: O không chồng nên x hoặc kết thúc trước khi o bắt đầu, hoặc bắt đầu không trước khi o kết thúc. Trường hợp x.end ≤ o.start thì x.end ≤ o.start &lt; o.end (đoạn có chiều dài dương) → x.end &lt; o.end, mâu thuẫn o có end nhỏ nhất trong O. Vậy <b>mọi x ∈ O\{o} thỏa x.start ≥ o.end</b>.</li>
+    <li>Thay o bằng f: với mọi x còn lại, <code>x.start ≥ o.end ≥ f.end</code> → x không chồng f (điểm chạm vẫn không chồng — đúng định nghĩa). Tập O′ = (O \ {o}) ∪ {f} cùng kích thước O, vẫn không chồng → là cách chọn tối ưu CÓ chứa f. □</li>
+  </ul>
+  <p><strong>Bổ đề 2 (Quy về bài con):</strong> sau khi cố định f, xét bài con trên tập các interval <code>start ≥ f.end</code> (chúng đều không chồng f, và mọi interval chồng f không thể cùng sống với f). Bài con có ít nhất một interval ít hơn bài gốc, vẫn giữ nguyên định nghĩa. Tập tối ưu của bài gốc = {f} ∪ (cách chọn tối ưu của bài con) — hai vế cùng kích thước tối ưu vì mọi cách chọn của bài gốc chứa f đều tương ứng đúng một cách chọn của bài con và ngược lại. □</p>
+  <p><strong>Chứng minh chính (Induction trên số interval):</strong></p>
+  <ul>
+    <li><strong>Cơ sở (n = 1):</strong> chỉ một interval, giữ nó là tối ưu (kích thước 1); greedy giữ f ✓.</li>
+    <li><strong>Giả thiết:</strong> greedy đúng với mọi tập có ít hơn n interval (đã sort theo end).</li>
+    <li><strong>Kỳ vọng:</strong> với n interval: Bổ đề 1 → có optimum chứa f; Bổ đề 2 → bài con (&lt; n interval, dãy con vẫn sort theo end) được greedy xử lý đúng theo giả thiết — và "greedy xử lý bài con" chính là TIẾP TỤC vòng quét từ i = 1 trở đi (không đổi thuật toán); ghép f vào cho optimum của bài gốc. Vậy greedy đúng với n interval. Theo nguyên lý quy nạp → đúng với mọi n. □</li>
+  </ul>
+  <p><strong>Loop invariant (khớp code):</strong> trước khi xử lý interval i (i ≥ 1): <code>kept</code> = kích thước cách chọn greedy tối ưu cho prefix [0..i−1], và <code>lastEnd</code> = end của phần tử cuối trong cách chọn đó.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = 1):</strong> prefix chỉ có f: kept = 1, lastEnd = f.end — tối ưu (duy nhất) ✓.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại i. Nếu <code>start_i ≥ lastEnd</code>: thêm i vào được; tập mới không chồng (i.start ≥ end cuối cũ) và kích thước tăng 1 — bằng chứng chính (induction) cho thấy cách này đạt optimum của prefix [0..i]. Nếu <code>start_i &lt; lastEnd</code>: i chồng tập greedy hiện tại; theo Bổ đề 1–2 áp cho prefix [0..i] (cũng là một instance hợp lệ), optimum của prefix [0..i] bằng optimum của prefix [0..i−1] — tức bỏ i không làm mất optimum, kept và lastEnd giữ nguyên vẫn đúng invariant.</li>
+    <li><strong>Kết luận (i = n):</strong> kept = kích thước tập không chồng lấn lớn nhất toàn dãy → <code>n − kept</code> đúng là số xóa tối thiểu. □</li>
+  </ul>
+  <p><strong>Ghi chú về "so sánh cặp kề" ở Brute:</strong> với danh sách sort theo start, nếu mọi cặp kề (i, i+1) thỏa start[i+1] ≥ end[i] thì mọi cặp (i, j), j &gt; i+1 cũng không chồng: start[j] ≥ start[i+1] ≥ end[i] (start không giảm trong dãy). Ngược lại có cặp chồng xa nhau (start[j] &lt; end[i]) thì start[i+1] ≤ start[j] &lt; end[i] → cặp kề (i, i+1) đã bị bắt. Vậy kiểm tra kề là đầy đủ — lý do bước (4) trong brute đúng.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Sort theo START rồi greedy "giữ cái đầu, bỏ cái chồng":</strong> sai hoàn toàn với input như <code>[[1,10],[2,3],[4,5]]</code> — giữ [1,10] trước (start nhỏ nhất) rồi phải bỏ cả hai cái ngắn → xóa 2, trong khi tối ưu là giữ [2,3] và [4,5] → xóa 1. Nguyên nhân: start sớm KHÔNG để lại nhiều chỗ; end sớm mới là thứ đo "còn bao nhiêu đất".</li>
+    <li><strong>Viết sai điều kiện chạm điểm:</strong> dùng <code>start &gt; lastEnd</code> (strict) để giữ → <code>[[1,2],[2,3]]</code> sẽ loại oan [2,3] (2 &gt; 2 sai) rồi trả 1 thay vì 0. Định nghĩa đề: chồng khi giao có chiều dài dương, tức điều kiện giữ đúng là <code>start ≥ lastEnd</code>.</li>
+    <li><strong>Trả về <code>kept</code> thay vì <code>n − kept</code>:</strong> bài hỏi số interval PHẢI XÓA — đã tính đúng số giữ mà trả ngược đại lượng. Với ví dụ đề bài sẽ ra 3 thay vì 1. Đọc kỹ output trước khi code.</li>
+    <li><strong>Khi bỏ interval vì chồng lại cập nhật <code>lastEnd = end_i</code>:</strong> lastEnd phình to sai lệch, có thể làm rơi oan interval hợp lệ phía sau. Thử <code>[[1,3],[2,4],[3,5]]</code>: giữ [1,3] (lastEnd=3); [2,4] chồng → nếu cập nhật lastEnd=4 thì [3,5] (start 3 &lt; 4) bị bỏ oan → kept=1 → trả 2, sai (đúng là 1). Đúng: lastEnd chỉ đổi khi ta GIỮ interval.</li>
+    <li><strong>Không sort input trước khi quét:</strong> kết quả phụ thuộc thứ tự đến của mảng — với [[3,4],[1,2],[2,3]] quét không sort sẽ trả lời lung tung. Sort theo end là bước bắt buộc của thuật toán, không phải tối ưu phụ.</li>
+    <li><strong>So sánh end bằng <code>a[1] − b[1]</code> thành thói quen:</strong> ở bài này tọa độ trong ±5·10⁴ nên không tràn, nhưng cùng công thức với dải ±10⁹ (nhiều bài khác) sẽ tràn int và sort sai. Dùng <code>Integer.compare(a[1], b[1])</code> — chuẩn Java, không bao giờ tràn.</li>
+    <li><strong>Quên guard n = 1 (hoặc mảng rỗng ở test chặt hơn):</strong> không có <code>if (n == 0) return 0;</code> và/hoặc truy cập <code>intervals[0]</code> trước khi kiểm tra — nếu input 1 phần tử mà viết nhầm vòng lặp bắt đầu từ i = 0 với lastEnd chưa khởi tạo, hoặc test với mảng rỗng, sẽ IndexOutOfBounds. Constraints n ≥ 1, nhưng guard một dòng rẻ hơn nhiều so với crash.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[1,2],[2,3],[3,4],[1,3]]</td><td>1</td><td>ví dụ đề bài</td></tr>
+    <tr><td>Normal</td><td>[[1,2],[1,2],[1,2]]</td><td>2</td><td>toàn trùng lặp — giữ được 1</td></tr>
+    <tr><td>Boundary — chạm điểm</td><td>[[1,2],[2,3]]</td><td>0</td><td>chạm không tính chồng</td></tr>
+    <tr><td>Edge — bao trùm</td><td>[[1,10],[2,3],[4,5]]</td><td>1</td><td>đoạn dài nuốt hai đoạn ngắn</td></tr>
+    <tr><td>Single element</td><td>[[1,2]]</td><td>0</td><td>n = 1, không thể chồng</td></tr>
+    <tr><td>Chain chồng nhau</td><td>[[1,3],[2,4],[3,5]]</td><td>1</td><td>kiểm tra không cập nhật lastEnd sai khi skip</td></tr>
+    <tr><td>Tọa độ âm</td><td>[[−5,−1],[0,3],[−2,2]]</td><td>1</td><td>âm + dương đan xen</td></tr>
+    <tr><td>Boundary giá trị</td><td>[[−50000,−49999],[49999,50000]]</td><td>0</td><td>min/max theo constraints</td></tr>
+    <tr><td>Large — chạm điểm</td><td>10⁵ đoạn [i,i+1]</td><td>0</td><td>giữ hết, kiểm tra O(n log n)</td></tr>
+    <tr><td>Large — toàn trùng</td><td>10⁵ đoạn [0,1]</td><td>99999</td><td>worst case giữ 1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal - vi du de bai
+        eq(s.eraseOverlapIntervals(new int[][]{{1,2},{2,3},{3,4},{1,3}}), 1, "example1");
+        // Toan trung lap
+        eq(s.eraseOverlapIntervals(new int[][]{{1,2},{1,2},{1,2}}), 2, "duplicates");
+        // Cham diem - khong tinh chong
+        eq(s.eraseOverlapIntervals(new int[][]{{1,2},{2,3}}), 0, "touching");
+        // Doan dai bao trum
+        eq(s.eraseOverlapIntervals(new int[][]{{1,10},{2,3},{4,5}}), 1, "nested-long");
+        // Single element
+        eq(s.eraseOverlapIntervals(new int[][]{{1,2}}), 0, "single");
+        eq(s.eraseOverlapIntervals(new int[][]{{1,100}}), 0, "single-long");
+        // Chain chong nhau - kiem tra khong cap nhat lastEnd khi skip
+        eq(s.eraseOverlapIntervals(new int[][]{{1,3},{2,4},{3,5}}), 1, "chain");
+        // Toa do am
+        eq(s.eraseOverlapIntervals(new int[][]{{-5,-1},{0,3},{-2,2}}), 1, "negative");
+        // Boundary gia tri constraints
+        eq(s.eraseOverlapIntervals(new int[][]{{-50000,-49999},{49999,50000}}), 0, "boundary-coords");
+        // Input den thu tu tuy y (khong sort san)
+        eq(s.eraseOverlapIntervals(new int[][]{{3,4},{1,2},{2,3}}), 0, "unsorted-input");
+        // Large: 10^5 doan chi cham diem ke tiep -> giu het
+        int n = 100000;
+        int[][] big = new int[n][2];
+        for (int i = 0; i &lt; n; i++) {
+            big[i][0] = i;
+            big[i][1] = i + 1;
+        }
+        eq(s.eraseOverlapIntervals(big), 0, "large-touching");
+        // Large: toan giong [0,1] -> chi giu duoc 1, xoa 99999
+        int[][] dup = new int[n][2];
+        for (int i = 0; i &lt; n; i++) {
+            dup[i][0] = 0;
+            dup[i][1] = 1;
+        }
+        eq(s.eraseOverlapIntervals(dup), n - 1, "large-dup");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>In ra CHÍNH CÁC interval cần xóa (không chỉ số lượng)</strong> — Hướng suy luận: vòng quét đã biết tập giữ; tập xóa = tập ban đầu − tập giữ. Nhưng sort làm mất thứ tự gốc — bạn sẽ giữ index gốc như thế nào để trả về đúng các interval theo input, và có cần sort một lần nữa để khôi phục thứ tự không?</li>
+    <li><strong>Weighted version: mỗi interval có weight, tìm tập không chồng lấn có tổng weight LỚN NHẤT</strong> — Hướng: greedy "kết thúc sớm" còn đúng không? Thử tìm counterexample với weight; rồi nghĩ lại bước trung gian DP (sort theo end + dp[i]) — thay "đếm 1" bằng "cộng weight" thì chuyển tiếp đổi thế nào, và có thể rút bằng binary search để còn O(n log n) không?</li>
+    <li><strong>Đếm số CẶP interval chồng lấn (không phải xóa tối thiểu)</strong> — Hướng: hoàn toàn là bài khác cùng input! Số cặp chồng ≠ số xóa tối thiểu (thử [[1,3],[2,4],[3,5]]: 2 cặp chồng nhưng chỉ xóa 1). Bạn sẽ sweep theo start/end hay dùng Fenwick/merge sort trên mảng nào?</li>
+    <li><strong>Meeting Rooms II: số phòng tối thiểu để chứa hết các cuộc họp</strong> — Hướng: cùng bộ input interval, nhưng hỏi "số điểm chồng nhiều nhất cùng lúc" thay vì "xóa ít nhất". Một bên sort theo end + greedy đếm; bên kia nên sort theo start rồi sweep tăng/giảm như thế nào — hãy đối chiếu hai kỹ thuật với nhau.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "xóa ít nhất interval để không chồng" đổi thành bài gì, và công thức nối hai đại lượng là gì?</div>
+    <div class="fc-back">Đổi thành bài GIỮ tập không chồng lấn LỚN NHẤT (interval scheduling maximization): số xóa = n − kích thước tập giữ lớn nhất. Brute đang tính đúng đại lượng này, chỉ là quá chậm.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao sort theo END chứ không phải START?</div>
+    <div class="fc-back">End sớm = để lại nhiều "đất" nhất cho phần sau; exchange argument chứng minh chọn cái kết thúc sớm nhất không bao giờ tệ hơn optimal. Sort theo start rồi giữ cái đầu có thể chọn [1,10] rồi mất [2,3],[4,5] — sai với [[1,10],[2,3],[4,5]].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi đã có lastEnd, điều kiện giữ interval kế tiếp là gì? Chạm điểm có tính không?</div>
+    <div class="fc-back">Giữ khi <code>start ≥ lastEnd</code> — điểm chạm (start == lastEnd) KHÔNG tính là chồng, nên dùng ≥ chứ không &gt;. Viết &gt; sẽ loại oan [[1,2],[2,3]] → trả 1 thay vì 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution, và vì sao nó là tối ưu bậc?</div>
+    <div class="fc-back">Time O(n log n) (sort chi phối, quét greedy O(n)); biến phụ O(1) (kept + lastEnd). So sánh lower bound Ω(n log n) cho việc xác định thứ tự end từ input tùy ý → không thể tốt hơn trong mô hình so sánh.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi interval hiện tại bị BỎ vì chồng, lastEnd có được cập nhật không?</div>
+    <div class="fc-back">KHÔNG — lastEnd chỉ đổi khi ta GIỮ interval. Vì sort theo end nên end_i ≥ lastEnd khi skip; cập nhật lúc skip sẽ phình lastEnd và rơi oan interval hợp lệ sau đó (thử [[1,3],[2,4],[3,5]] sẽ thấy).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với intervals = [[1,2],[2,3]], cần xóa ít nhất bao nhiêu interval?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">3</button>
+    <div class="quiz-explain">[1,2] và [2,3] chỉ chạm nhau đúng tại điểm 2 — giao không có chiều dài nên KHÔNG tính là chồng lấn. Giữ cả hai được → không cần xóa gì → 0. Đây là bẫy hay gặp: viết điều kiện là start &gt; lastEnd sẽ loại oan [2,3] và trả 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Với intervals = [[1,10],[2,3],[4,5]], đáp án đúng là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">0</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">3</button>
+    <div class="quiz-explain">Sort theo end → [2,3],[4,5],[1,10]: giữ [2,3] (lastEnd=3), giữ [4,5] (4 ≥ 3, lastEnd=5), bỏ [1,10] (1 &lt; 5) → kept=2 → xóa 3−2=1. Giữ [1,10] trước (bẫy sort theo start) thì phải vứt cả hai đoạn ngắn → xóa 2, kém hơn tối ưu.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Giả sử đã có lastEnd từ tập interval đã giữ. Điều kiện nào ĐÚNG để giữ interval kế tiếp?</p>
+    <button type="button" class="quiz-option" data-opt="A">start ≥ lastEnd</button>
+    <button type="button" class="quiz-option" data-opt="B">start &gt; lastEnd</button>
+    <button type="button" class="quiz-option" data-opt="C">end ≥ lastEnd</button>
+    <button type="button" class="quiz-option" data-opt="D">start ≥ firstEnd</button>
+    <div class="quiz-explain">Chồng lấn thật sự khi start &lt; lastEnd, nên giữ khi start ≥ lastEnd — điểm chạm (start == lastEnd) vẫn giữ được. &gt; (strict) sai với [[1,2],[2,3]]; so sánh bằng end là sai chiều; firstEnd không liên quan tới trạng thái hiện tại.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Complexity của lời giải optimized (sort theo end + greedy một vòng)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n²), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(2ⁿ), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n log n), Space O(1) biến phụ</button>
+    <div class="quiz-explain">Sort n phần tử = O(n log n) (chi phối); vòng quét = O(n), mỗi bước O(1). Biến phụ chỉ kept + lastEnd = O(1) (bộ nhớ tạm của sort tùy JVM). O(n) thuần sai vì còn bước sort; O(n²) là DP trung gian; O(2ⁿ) là brute tập con.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Vì sao KHÔNG nên sort theo start rồi greedy "giữ cái đầu, bỏ cái chồng"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn sai với mọi input</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ sai khi có interval trùng lặp</button>
+    <button type="button" class="quiz-option" data-opt="C">Có thể giữ đoạn dài bao trùm trước rồi bỏ lỡ nhiều đoạn ngắn — [[1,10],[2,3],[4,5]]</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ ảnh hưởng độ phức tạp, kết quả vẫn đúng</button>
+    <div class="quiz-explain">Không phải luôn sai (nhiều input trúng), nhưng KHÔNG đảm bảo tối ưu: theo start, [1,10] được giữ trước vì start=1 nhỏ nhất, rồi [2,3] và [4,5] đều bị loại → xóa 2; trong khi giữ [2,3]+[4,5] chỉ xóa 1. End sớm mới để lại nhiều chỗ — đó là exchange argument.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

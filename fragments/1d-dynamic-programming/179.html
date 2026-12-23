@@ -1,0 +1,501 @@
+<article class="lesson" id="lesson-179"
+  data-global-index="179"
+  data-topic-slug="1d-dynamic-programming"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="5"
+  data-pattern="Expand Around Center"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; String; Two Pointers; Đệ quy cơ bản"
+  data-skills="Expand Around Center; Palindrome; Two Pointers; Substring indexing">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Expand Around Center</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-palindromic-substring/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">179. Longest Palindromic Substring</h2>
+  <p class="lesson-summary">Cho một chuỗi, tìm đoạn con liên tiếp dài nhất đọc xuôi và đọc ngược giống nhau — bài kinh điển chuyển từ "kiểm tra mọi đoạn" sang "khai thác tâm của palindrome".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Palindromic Substring</td></tr>
+    <tr><td>LeetCode</td><td>#5</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>1-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Expand Around Center (Two Pointers variant)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-palindromic-substring/">leetcode.com/problems/longest-palindromic-substring</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Two Pointers; Đệ quy cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Expand Around Center; Palindrome; Two Pointers; Substring indexing</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> string <code>s</code> (1 ≤ |s| ≤ 1000, s gồm chữ cái và chữ số). <strong>Output:</strong> string — một đoạn con liên tiếp của s, dài nhất trong các đoạn palindrome; nếu có nhiều đáp án cùng độ dài, LeetCode chấp nhận bất kỳ đáp án nào.</p>
+    <p><strong>Constraints:</strong> |s| ≤ 1000 → lời giải O(n²) hoàn toàn chấp nhận được; O(n³) thì có nguy cơ TLE.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public String longestPalindrome(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (odd)</td><td>"babad"</td><td>"bab" hoặc "aba"</td></tr>
+      <tr><td>even length</td><td>"cbbd"</td><td>"bb"</td></tr>
+      <tr><td>single</td><td>"a"</td><td>"a"</td></tr>
+      <tr><td>all same</td><td>"aaaa"</td><td>"aaaa"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: given một chuỗi ký tự <code>s</code>, trả về <strong>một</strong> đoạn con liên tiếp (substring — các ký tự kề nhau, giữ nguyên thứ tự) mà đoạn đó là palindrome và có độ dài lớn nhất.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code>, không rỗng theo constraints (|s| ≥ 1).</li>
+    <li><strong>Output:</strong> chuỗi kết quả — phải là substring của <code>s</code>, không cần trả về chỉ số, nhưng nếu cần thì chỉ số bắt đầu cũng suy ra được.</li>
+    <li><strong>Constraints:</strong> |s| ≤ 1000, chỉ gồm chữ cái và chữ số — không có ký tự đặc biệt, nhưng <em>không</em> được giả sờ mọi chuỗi đều có palindrome dài; chuỗi như "abc" chỉ có đáp án độ dài 1.</li>
+    <li><strong>Edge cases:</strong> |s| = 1 (đáp án là chính nó); toàn bộ ký tự giống nhau ("aaaa" → "aaaa"); không có palindrome dài nào quá 1 ("abc" → "a" hoặc "b" hoặc "c"); palindrome chẵn ("cbbd" → "bb") khác palindrome lẻ ("bab").</li>
+    <li><strong>Điều khiến bài khó:</strong> số substring là O(n²), mỗi cái lại có thể mất O(n) để kiểm tra palindrome → O(n³). Vả lại, có rất nhiều palindrome cùng độ dài — phải tìm cách "tái sử dụng" công việc đã làm thay vì kiểm tra lại từ đầu mỗi lần.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "babad". Các palindrome: "b","a","bab","aba","d" → dài nhất = 3 → trả "bab" (hoặc "aba" — cả hai đều đúng).</p>
+  <p><strong>Ví dụ chẵn:</strong> s = "cbbd". "bb" có độ dài 2, lớn hơn mọi palindrome lẻ → đáp án "bb". Điều này nhắc ta: <em>palindrome có thể có tâm nằm giữa hai ký tự</em>, không chỉ tại một ký tự.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Một palindrome được xác định bởi điều gì?</strong> Nếu biết "tâm" và "bán kính", đoạn palindrome có bị quyết định hoàn toàn không?</li>
+    <li><strong>Tâm của palindrome có thể nằm ở đâu?</strong> Chỉ tại một ký tự, hay còn vị trí nào khác?</li>
+    <li><strong>Kiểm tra một đoạn palindrome tốn bao nhiêu?</strong> Và nếu ta đang mở rộng dần từ tâm ra ngoài, khi nào ta chắc chắn nên dừng?</li>
+    <li><strong>Có bao nhiêu "tâm" khả dĩ với chuỗi độ dài n?</strong> Liệu ta có thể duyệt hết chúng mà tổng chi phí vẫn O(n²) không?</li>
+    <li><strong>Phép tính nào bị lặp lại vô ích trong cách kiểm tra mọi substring?</strong> Đoạn "bab" và "babad" có chia sẻ thông tin gì khi kiểm tra palindrome?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "dài nhất … palindrome / đoạn con đối xứng" → đừng nghĩ sinh mọi đoạn; hãy nghĩ <em>mỗi palindrome có một tâm duy nhất và được mở rộng đối xứng từ tâm</em>. Khi bạn thấy "kiểm tra tính chất của mọi con interval", luôn hỏi: tính chất đó có mở rộng được từ phần tử lân cận không? (Giống bài Counting Bits / House Robber: kết quả nhỏ suy ra kết quả lớn.)</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Thay vì liệt kê mọi đoạn rồi kiểm tra, hãy đảo ngược câu hỏi: với mỗi vị trí làm tâm, đoạn palindrome <em>dài nhất có tâm tại đó</em> là bao nhiêu? Làm sao tìm nó mà không kiểm tra lại từ đầu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nhớ có hai loại tâm: tâm tại ký tự (palindrome độ dài lẻ, ví dụ "bab" tâm ở giữa 'a') và tâm giữa hai ký tự (palindrome độ dài chẵn, ví dụ "bb" tâm giữa hai 'b'). Với chuỗi n ký tự có n tâm lẻ + (n−1) tâm chẵn = 2n−1 tâm.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mở rộng: đặt hai con trỏ lẻ/rẻ tại tâm, cứ khi nào s[l] == s[r] thì l−−, r++ rồi ghi nhận; khi khác nhau hoặc ra khỏi chuỗi thì dừng. Tổng mọi lần mở rộng trên mọi tâm là O(n²) vì mỗi cặp (l, r) chỉ được xét một lần cho mỗi tâm.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính định nghĩa — "substring palindrome dài nhất" nghĩa là trong <em>mọi</em> substring, cái nào palindrome và dài nhất. Vậy: sinh mọi cặp (i, j) với 0 ≤ i ≤ j &lt; n, lấy đoạn s[i..j], kiểm tra nó có phải palindrome không, giữ lại đoạnPalindrome dài nhất.</p>
+  <p><strong>Tại sao nghĩ ra?</strong> Đây là cách dịch đề bài 1-1 sang code: không cần ý tưởng nào xa, chỉ cần exhaustively duyệt. Nó luôn đúng, và nó cho ta một baseline để đo điểm nghẽn ở bước sau.</p>
+  <p><strong>Các bước:</strong> (1) biến <code>best</code> lưu đáp án tạm, bắt đầu rỗng; (2) vòng i từ 0 đến n−1; (3) vòng j từ i đến n−1; (4) sub = s[i..j]; (5) nếu sub là palindrome và dài hơn best thì best = sub; (6) trả best.</p>
+  <pre class="pseudo"><code>BRUTE(s):
+  n = |s|
+  best = ""
+  for i = 0 .. n-1:
+    for j = i .. n-1:
+      sub = s[i..j]
+      if isPalindrome(sub) and |sub| &gt; |best|:
+        best = sub
+  return best
+
+isPalindrome(t):
+  lo = 0, hi = |t| - 1
+  while lo &lt; hi:
+    if t[lo] != t[hi]: return false
+    lo++, hi--
+  return true</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public String longestPalindrome(String s) {
+        int n = s.length();
+        String best = "";
+        // Duyệt MỌI substring s[i..j] — O(n^2) đoạn
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i; j &lt; n; j++) {
+                String sub = s.substring(i, j + 1);
+                // Mỗi lần kiểm tra palindrome tốn O(|sub|)
+                if (isPalindrome(sub) &amp;&amp; sub.length() &gt; best.length()) {
+                    best = sub;
+                }
+            }
+        }
+        return best;
+    }
+
+    // Hai con trỏ từ hai đầu vào giữa — O(|t|)
+    private boolean isPalindrome(String t) {
+        int lo = 0, hi = t.length() - 1;
+        while (lo &lt; hi) {
+            if (t.charAt(lo) != t.charAt(hi)) return false;
+            lo++;
+            hi--;
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "cbbd" (n = 4):</p>
+  <ul>
+    <li>i=0: "c"(✓,best="c"), "cb"(✗), "cbd"(✗), "cbbd"(✗)</li>
+    <li>i=1: "b"(✓,độ dài 1 không &gt; 1), "bb"(✓, độ dài 2 → best="bb"), "bbd"(✗)</li>
+    <li>i=2: "b", "bd" → không cải thiện</li>
+    <li>i=3: "d" → không cải thiện. Kết quả: "bb" ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n³) — có O(n²) cặp (i, j), mỗi cặp kiểm tra palindrome tốn O(n) (đoạn dài nhất có độ dài n). <strong>Space:</strong> O(n) cho chuỗi con tạm (nếu kiểm tra trực tiếp trên s bằng chỉ số thì còn O(1) auxiliary).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, dễ tin. <strong>Nhược điểm:</strong> với n = 1000 thì ~10⁹ phép so sánh — quá chậm; và mỗi lần kiểm tra "ab" rồi "abcba" lại làm lại từ đầu công việc đã biết.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải số substring (muốn tìm đáp án ta vẫn phải "đụng" tới các vùng khác nhau của chuỗi), mà là <em>phép tính lặp lại bên trong <code>isPalindrome</code></em>. Khi kiểm tra "babad" đoạn [0..4], ta so sánh s[0] với s[4]; khi kiểm tra đoạn [1..3], ta so sánh s[1] với s[3] — nhưng để biết [0..4] có phải palindrome, ta đã từng cần biết [1..3] có phải palindrome không (định nghĩa đệ quy: s[i..j] palindrome ⇔ s[i]==s[j] và s[i+1..j-1] palindrome).</p>
+  <p><strong>Phép tính lặp lại:</strong> việc xác định "s[i..j] có phải palindrome" bị tính lại vô số lần cho các đoạn khác nhau chia sẻ lõi bên trong. Đây đúng là hình mẫu DP: <em>đáp án của đoạn lớn suy ra từ đáp án của đoạn nhỏ bên trong</em>.</p>
+  <p><strong>Cách lưu trung gian (hướng 1 — DP table):</strong> lưu bảng <code>isPal[i][j]</code> = s[i..j] có phải palindrome. Công thức: <code>isPal[i][j] = (s[i]==s[j]) &amp;&amp; (j-i &lt;= 2 || isPal[i+1][j-1])</code>. Độ dài 1 luôn palindrome; độ dài 2 thì so sánh 2 ký tự. Duyệt theo độ dài tăng dần để <code>isPal[i+1][j-1]</code> (đoạn ngắn hơn) đã được tính. Time O(n²), Space O(n²). Đây là cách "lưu trung gian" kinh điển — nhưng tốn O(n²) bộ nhớ cho n = 1000 là 10⁶ ô, vẫn qua được nhưng chưa tối ưu bộ nhớ.</p>
+  <p><strong>Chuỗi suy luận tiếp (hướng 2 — bỏ bảng, dùng cấu trúc của palindrome):</strong> nhìn lại bảng DP, ta thấy điều thực sự cần từ <code>isPal[i+1][j-1]</code> chỉ là: "phần bên trong có phải palindrome?". Thay vì <em>lưu</em> đáp án cho mọi cặp (i, j), ta có thể <em>kiểm chứng trực tiếp bằng cách mở rộng</em>: nếu s[l] == s[r], và bên trong [l+1..r-1] đã là palindrome, thì [l..r] là palindrome — mà ta có thể khám phá điều này dần dần từ tâm ra ngoài, mỗi bước chỉ so sánh một cặp ký tự đối xứng. Không cần lưu bảng: tâm + hai con trỏ trượt ra ngoài chính là "bảng" sống động.</p>
+  <p><strong>Invariant của phép mở rộng:</strong> trong khi mở rộng tại tâm c, tại mọi thời điểm, đoạn [l..r] đang xét luôn là palindrome (vì mỗi bước thêm chỉ xảy ra khi s[l]==s[r], giữ tính đối xứng). Khi s[l] != s[r] hoặc ra biên, đoạn dài nhất palindrome có tâm c đã được ghi nhận ở lần trước.</p>
+  <p><strong>Kết luận chuyển tiếp:</strong> O(n²) time là ngưỡng tự nhiên (phải nhìn ≥ O(n) ký tự, và mỗi tâm có thể mở O(n)) → optimized = <strong>Expand Around Center</strong>, O(n²) time, O(1) auxiliary space — không cần bảng DP O(n²).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mỗi palindrome có đúng một "vùng mở rộng" từ tâm; duyệt hết 2n−1 tâm, tại mỗi tâm mở rộng tối đa ra hai bên, ghi nhận đoạnPalindrome dài nhất thấy được.</p>
+  <p><strong>Key Observation:</strong> có hai loại tâm — tâm tại ký tự i (gọi là tâm lẻ, ban đầu l = r = i) và tâm giữa i và i+1 (tâm chẵn, ban đầu l = i, r = i+1). Duyệt đồng nhất bằng biến <code>center</code> từ 0 đến 2n−2: <code>l = center / 2</code>, <code>r = l + center % 2</code>. Khi center chẵn thì l = r (tâm lẻ), center lẻ thì r = l + 1 (tâm chẵn).</p>
+  <pre class="pseudo"><code>OPTIMIZED(s):
+  n = |s|
+  bestStart = 0, bestLen = 1
+  for center = 0 .. 2n-2:
+    l = center / 2
+    r = l + (center mod 2)
+    while l &gt;= 0 and r &lt; n and s[l] == s[r]:
+      if r - l + 1 &gt; bestLen:
+        bestLen = r - l + 1
+        bestStart = l
+      l--, r++
+  return s[bestStart .. bestStart+bestLen-1]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public String longestPalindrome(String s) {
+        int n = s.length();
+        if (n == 0) return "";
+        int bestStart = 0;
+        int bestLen = 1; // chuỗi không rỗng luôn có palindrome độ dài 1
+
+        // 2n-1 tâm: tâm lẻ tại từng ký tự, tâm chẵn giữa hai ký tự liền
+        for (int center = 0; center &lt; 2 * n - 1; center++) {
+            int left = center / 2;
+            int right = left + (center % 2); // chẵn: l==r (lẻ); lẻ: r=l+1 (chẵn)
+
+            // Mở rộng ra hai bên chừng nào hai đầu còn giống nhau
+            while (left &gt;= 0 &amp;&amp; right &lt; n &amp;&amp; s.charAt(left) == s.charAt(right)) {
+                int len = right - left + 1;
+                if (len &gt; bestLen) {
+                    bestLen = len;
+                    bestStart = left;
+                }
+                left--;
+                right++;
+            }
+        }
+        // substring(start, end) — end-exclusive: [bestStart, bestStart+bestLen)
+        return s.substring(bestStart, bestStart + bestLen);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "babad" (n = 5, 9 tâm center = 0..8):</p>
+  <ul>
+    <li>center=0 → l=r=0: "b" (len 1 = bestLen, không ghi nhận vì &gt; mới ghi) → best vẫn ("b", 1).</li>
+    <li>center=1 → l=0, r=1: 'b'≠'a' dừng.</li>
+    <li>center=2 → l=r=1 ('a'): mở (1,1); (0,2): s[0]=s[2]='b' → len 3 &gt; 1 → <strong>best="bab", start=0, len=3</strong>; (−1,3) ra biên dừng.</li>
+    <li>center=3 → l=1, r=2: 'a'≠'b' dừng. center=4 → l=r=2 ('b'): (2,2) len1; (1,3): s[1]='a', s[3]='a' → len 3, không &gt; 3 nên không thay; (0,4): 'b'≠'d' dừng.</li>
+    <li>Các tâm còn lại không vượt len 3. Kết quả substring(0, 3) = "bab" ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> s = "cbbd": tâm chẵn giữa index 1–2 (center=3): l=1, r=2, 'b'=='b' → len 2 &gt; 1 → best="bb"; mở (0,3): 'c'≠'d' dừng. Không đoạn nào dài hơn → "bb" ✓.</p>
+  <p><strong>Edge cases:</strong> |s|=1 → vòng center chạy 1 lần, bestLen=1, trả chính nó; toàn ký tự giống "aaaa" → từng tâm lẻ sẽ mở ra tận rìa, tâm giữa cũng vậy → bestLen = n; "abc" → không tâm nào mở được bước thứ hai → bestLen=1, trả ký tự đầu tiên (hợp lệ); chuỗi chỉ có palindrome chẵn "abba" → tâm chẵn center=3 (l=1,r=2) mở tới (0,3) → "abba" ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: duyệt tâm trên "babad". Tâm lẻ tại 'a' (index 1) mở rộng hai bước: (1,1) → (0,2) được "bab"; tâm chẵn giữa 'b' và 'a' không mở được vì hai ký tự khác nhau.</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa expand around center trên babad" style="max-width:100%;height:auto;">
+    <rect x="0" y="0" width="640" height="300" fill="#12141a"/>
+    <!-- chuỗi -->
+    <g font-family="monospace" font-size="20" text-anchor="middle">
+      <rect x="180" y="30" width="44" height="44" fill="#1f6feb" opacity="0.35" stroke="#58a6ff"/>
+      <text x="202" y="59" fill="#e6edf3">b</text>
+      <rect x="224" y="30" width="44" height="44" fill="#238636" opacity="0.5" stroke="#3fb950"/>
+      <text x="246" y="59" fill="#e6edf3">a</text>
+      <rect x="268" y="30" width="44" height="44" fill="#1f6feb" opacity="0.35" stroke="#58a6ff"/>
+      <text x="290" y="59" fill="#e6edf3">b</text>
+      <rect x="312" y="30" width="44" height="44" fill="#30363d" stroke="#8b949e"/>
+      <text x="334" y="59" fill="#e6edf3">a</text>
+      <rect x="356" y="30" width="44" height="44" fill="#30363d" stroke="#8b949e"/>
+      <text x="378" y="59" fill="#e6edf3">d</text>
+    </g>
+    <g font-family="monospace" font-size="13" fill="#8b949e" text-anchor="middle">
+      <text x="202" y="95">0</text><text x="246" y="95">1</text><text x="290" y="95">2</text>
+      <text x="334" y="95">3</text><text x="378" y="95">4</text>
+    </g>
+    <!-- tâm tại index 1 -->
+    <line x1="246" y1="14" x2="246" y2="30" stroke="#3fb950" stroke-width="2"/>
+    <text x="246" y="12" fill="#3fb950" font-size="13" font-family="sans-serif" text-anchor="middle">tâm (center=2)</text>
+    <!-- vòng 1: (1,1) -->
+    <path d="M 236 118 L 256 118" stroke="#3fb950" stroke-width="2" fill="none"/>
+    <text x="246" y="140" fill="#3fb950" font-size="13" font-family="sans-serif" text-anchor="middle">l=r=1 → "a"</text>
+    <!-- vòng 2: (0,2) -->
+    <path d="M 194 170 L 302 170" stroke="#58a6ff" stroke-width="2" fill="none"/>
+    <path d="M 194 170 L 194 162 M 302 170 L 302 162" stroke="#58a6ff" stroke-width="2"/>
+    <path d="M 210 160 L 202 166 M 286 160 L 294 166" stroke="#58a6ff" stroke-width="2"/>
+    <text x="248" y="192" fill="#58a6ff" font-size="13" font-family="sans-serif" text-anchor="middle">l=0, r=2: s[0]==s[2]='b' → "bab" (len 3) ★ best</text>
+    <!-- vòng 3 dừng -->
+    <path d="M 150 226 L 346 226" stroke="#f85149" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+    <text x="248" y="248" fill="#f85149" font-size="13" font-family="sans-serif" text-anchor="middle">l=-1 / r=3: ra biên → dừng, best = "bab"</text>
+    <!-- tâm chẵn -->
+    <text x="470" y="40" fill="#d29922" font-size="13" font-family="sans-serif">Tâm chẵn (vd center=1):</text>
+    <text x="470" y="60" fill="#d29922" font-size="13" font-family="sans-serif">l=0, r=1 → 'b'≠'a'</text>
+    <text x="470" y="80" fill="#d29922" font-size="13" font-family="sans-serif">dừng ngay, không ghi.</text>
+    <text x="470" y="110" fill="#8b949e" font-size="12" font-family="sans-serif">Mỗi (l,r) với cùng tâm</text>
+    <text x="470" y="128" fill="#8b949e" font-size="12" font-family="sans-serif">chỉ mở đúng một lần</text>
+    <text x="470" y="146" fill="#8b949e" font-size="12" font-family="sans-serif">→ tổng O(n²).</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="c,b,b,d" data-cursors="l:1;r:2" data-highlight="1,2" data-caption="Tâm chẵn giữa index 1–2 của &quot;cbbd&quot;: mở rộng được một bước → &quot;bb&quot;"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Tâm (center)</th><th>(l, r) mở được</th><th>Đoạn thấy</th><th>bestLen</th></tr>
+    <tr><td>1</td><td>0 → l=r=0</td><td>(0,0)</td><td>"c"</td><td>1</td></tr>
+    <tr><td>2</td><td>1 → l=0,r=1</td><td>không mở</td><td>—</td><td>1</td></tr>
+    <tr><td>3</td><td>2 → l=r=1</td><td>(1,1)</td><td>"b"</td><td>1</td></tr>
+    <tr><td>4</td><td>3 → l=1,r=2</td><td>(1,2) rồi (0,3)? 'c'≠'d'</td><td>"bb"</td><td><strong>2</strong></td></tr>
+    <tr><td>5</td><td>4 → l=r=2</td><td>(2,2)</td><td>"b"</td><td>2</td></tr>
+    <tr><td>6</td><td>5 → l=2,r=3</td><td>'b'≠'d'</td><td>—</td><td>2</td></tr>
+    <tr><td>7</td><td>6 → l=r=3</td><td>(3,3)</td><td>"d"</td><td>2</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized: O(n²).</strong> Có 2n−1 tâm. Với mỗi tâm, vòng while mở rộng tối đa O(n) bước (từ tâm ra rìa gần nhất). Tổng chi phí ≤ Σ mỗi tâm O(n) = O(n²). Thực tế chặt hơn một chút (trung bình ngắn hơn) nhưng worst case đạt O(n²), ví dụ chuỗi "aaaa…a": mỗi tâm lẻ mở ra tận rìa.</li>
+    <li><strong>Time — Tại sao không thể O(n) bằng cách này?</strong> Mô hình "mỗi tâm duyệt độc lập" không chia sẻ mở rộng giữa các tâm liền kề — đó chính là giới hạn của phương pháp, và là lý do Manacher's algorithm (follow-up) làm được O(n) bằng cách tái sử dụng khoảng đối xứng đã biết.</li>
+    <li><strong>Space — Optimized: O(1) auxiliary.</strong> Chỉ có left, right, bestStart, bestLen — không phụ thuộc n. (Không tính chuỗi kết quả trả về.)</li>
+    <li><strong>Space — Brute: O(n)</strong> auxiliary cho <code>substring</code> tạm (kiểm tra trên s trực tiếp thì O(1)); <strong>DP table hướng 1: O(n²)</strong>.</li>
+    <li><strong>Best/Average/Worst:</strong> optimized đều O(n²) ở mức Big-O; best case là O(n) (chuỗi không có cặp ký tự đối xứng nào thì mỗi tâm chỉ tốn O(1) phép so sánh — tâm lẻ so 1 lần với chính nó rồi dừng, tâm chẵn fail ngay), nhưng ta phân tích theo worst case.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mọi substring + kiểm tra)</th><th>DP table isPal[][]</th><th>Optimized (Expand Around Center)</th></tr>
+    <tr><td>Time</td><td>O(n³)</td><td>O(n²)</td><td>O(n²)</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(n)</td><td>O(n²)</td><td>O(1)</td></tr>
+    <tr><td>Số đoạn/ tâm xét</td><td>O(n²) đoạn</td><td>O(n²) ô bảng</td><td>2n−1 tâm</td></tr>
+    <tr><td>Tái sử dụng thông tin</td><td>không — kiểm tra từ đầu mỗi đoạn</td><td>có — lưu isPal[i+1][j-1]</td><td>có — mở rộng dần từ tâm, không lưu</td></tr>
+    <tr><td>n = 1000</td><td>~10⁹ so sánh — nguy cơ TLE</td><td>10^6 ô boolean — qua được</td><td>thoải mái</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn <strong>Loop Invariant</strong> (cho vòng duyệt tâm) kết hợp <strong>Induction</strong> (cho bước mở rộng) — phù hợp vì thuật toán có cấu trúc "duyệt các trường hợp độc lập + quy trình lặp mở rộng".</p>
+  <p><strong>Lemma (mở rộng đúng):</strong> tại một tâm cho trước, mọi cặp (l, r) được kiểm tra trong while đều thỏa [l..r] là palindrome, và while dừng đúng lúc khi [l..r] cuối cùng không còn mở được.</p>
+  <ul>
+    <li><em>Induction trên số bước mở:</em> cơ sở — bước đầu (l, r) = tâm, [l..r] là chuỗi 1 ký tự hoặc 2 ký tự bằng nhau → palindrome. Giả định [l..r] palindrome sau k bước; bước k+1 chỉ diễn ra khi s[l−1] == s[r+1], nên [l−1..r+1] cũng palindrome (định nghĩa palindrome). Q.E.D cho Lemma.</li>
+    <li><em>Dừng đúng:</em> khi while thoát (khác nhau hoặc ra biên), mọi đoạn dài hơn có cùng tâm sẽ phải chứa cặp đối xứng vừa sai/không tồn tại → không palindrome. Vậy [l+1..r−1] (đoạn ghi nhận cuối cùng) chính là palindrome dài nhất tại tâm này.</li>
+  </ul>
+  <p><strong>Loop Invariant (vòng for center):</strong> trước mỗi lần lặp với tâm c, <code>best</code> lưu palindrome dài nhất trong các tâm đã duyệt 0..c−1.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> c = 0, chưa tâm nào → bestLen = 1 (mọi chuỗi không rỗng chứa palindrome độ dài 1) — best ít nhất bằng mọi palindrome đã duyệt (vô nghiệm), invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> tại tâm c, theo Lemma, vòng while tìm đúng palindrome dài nhất <em>đạt được tại tâm c</em>; nếu nó dài hơn best thì ta cập nhật → best là dài nhất qua các tâm 0..c. Nếu không dài hơn, best giữ nguyên → vẫn là dài nhất qua 0..c. Invariant giữ.</li>
+    <li><strong>Kết thúc:</strong> sau tâm cuối cùng (2n−2), invariant cho biết best là dài nhất qua mọi tâm.</li>
+    <li><strong>Đủ (suy ra từ tính đầy đủ):</strong> mọi palindrome P của s có một điểm giữa: nếu |P| lẻ thì tâm tại ký tự giữa; nếu chẵn thì tâm giữa hai ký tự giữa — đều thuộc tập 2n−1 tâm đã duyệt. Khi duyệt tâm đó, while sẽ mở ra đúng P (vì mọi cặp đối xứng trong P đều bằng nhau) → P được xét, và best ≥ |P| cho mọi P. Kết hợp: best = palindrome dài nhất. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ duyệt tâm lẻ (quên tâm chẵn):</strong> viết mỗi <code>for (i = 0; i &lt; n; i++)</code> rồi l = r = i → "cbbd" chỉ bắt được palindrome độ dài 1 (với bestLen=1, bestStart=0 thì trả "c") thay vì "bb". Nguyên nhân: mặc định palindrome phải "nằm quanh một ký tự", quên rằng đoạn chẵn tâm nằm <em>giữa</em> hai ký tự. Fix: duyệt cả <code>center = 0..2n−2</code> hoặc viết hai vòng (odd + even).</li>
+    <li><strong>Off-by-one khi ghi nhận đoạn (dùng sai chỉ số substring):</strong> sau khi while thoát, palindrome cuối cùng đã ghi nhận là [l+1 .. r−1] (vì l, r đã trượt ra ngoài một bước). Nhiều bạn ghi <code>s.substring(l, r)</code> hoặc cập nhật <code>bestStart = l</code> <em>sau</em> khi đã l−− → lệch một ký tự. Nguyên nhân: lẫn lộn "con trỏ hiện tại" với "con trỏ của lần khớp cuối". Fix: ghi nhận <em>bên trong</em> while, ngay khi còn khớp (như code trên).</li>
+    <li><strong>So sánh chuỗi bằng == trong Java:</strong> <code>s.substring(...) == best</code> so sánh tham chiếu, không so nội dung → cập nhật đáp án sai. Nguyên nhân: quen C/C++ hay Python (Python so sánh nội dung). Fix: dùng <code>.equals()</code>; code trên chỉ so độ dài nên tránh được lỗi này.</li>
+    <li><strong>Không kiểm tra biên khi mở rộng:</strong> <code>while (s.charAt(l) == s.charAt(r))</code> không kèm <code>l &gt;= 0 &amp;&amp; r &lt; n</code> → StringIndexOutOfBoundsException khi tâm gần rìa (ví dụ "aa" tâm tại index 0 mở l về −1). Nguyên nhân: tập trung vào logic palindrome, quên ràng buộc mảng. Fix: điều kiện while phải có cả hai vế biên, đặt TRƯỚC phép so sánh (short-circuit).</li>
+    <li><strong>Trả về length thay vì chuỗi, hoặc trả chuỗi không phải substring:</strong> đề bài trả String; nhiều bạn in <code>bestLen</code> hoặc xây chuỗi mới bằng StringBuilder ghép ký tự (có thể không còn liên tiếp trong s — vi phạm "substring"). Fix: trả <code>s.substring(bestStart, bestStart + bestLen)</code>.</li>
+    <li><strong>Optimistic early-exit sai:</strong> nghĩ "đoạn đầu tiên thấy độ dài n là xong" rồi break — đúng nếu bằng n, nhưng break sớm khi thấy len = someValue &lt; n là sai vì tâm sau có thể cho đoạn dài hơn. Nguyên nhân: trộn "đạt tối đa tuyệt đối" với "đạt tối đa tạm thời". Fix: chỉ break khi bestLen == n (toàn chuỗi là palindrome, không thể dài hơn).</li>
+    <li><strong>Khởi tạo best sai → trả chuỗi rỗng:</strong> đặt <code>bestLen = 0</code> và chỉ cập nhật <em>sau</em> khi đã l−−/r++ (hoặc ghi nhận vào biến sai chỗ) thì vòng while có thể thoát mà không bao giờ ghi nhận đoạn nào → trả <code>""</code>, vi phạm |s| ≥ 1. Fix: khởi tạo <code>bestLen = 1, bestStart = 0</code> (chuỗi không rỗng luôn có palindrome độ dài 1) và ghi nhận <em>bên trong</em> while, ngay khi còn khớp.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (odd)</td><td>"babad"</td><td>"bab" (hoặc "aba")</td><td>đề bài cho; có 2 đáp án cùng độ dài</td></tr>
+    <tr><td>Normal (even)</td><td>"cbbd"</td><td>"bb"</td><td>chỉ có tâm chẵn mới bắt được</td></tr>
+    <tr><td>Single element</td><td>"a"</td><td>"a"</td><td>|s| = 1, nhỏ nhất</td></tr>
+    <tr><td>Two chars, khác nhau</td><td>"ac"</td><td>"a"</td><td>không palindrome độ dài 2</td></tr>
+    <tr><td>Two chars, giống nhau</td><td>"aa"</td><td>"aa"</td><td>palindrome chẵn tối thiểu</td></tr>
+    <tr><td>All duplicates</td><td>"aaaa"</td><td>"aaaa"</td><td>đáp án = toàn chuỗi, boundary của bestLen = n</td></tr>
+    <tr><td>Odd length full</td><td>"abcba"</td><td>"abcba"</td><td>toàn chuỗi palindrome lẻ</td></tr>
+    <tr><td>No long palindrome</td><td>"abcd"</td><td>"a"</td><td>bestLen giữ = 1</td></tr>
+    <tr><td>Even full</td><td>"abba"</td><td>"abba"</td><td>chỉ tâm chẵn giữa 1–2 mở hết</td></tr>
+    <tr><td>Large input</td><td>1000 ký tự "a"</td><td>chuỗi 1000 ký tự</td><td>worst case O(n²), không timeout, không tràn</td></tr>
+    <tr><td>Large mixed</td><td>500 cặp "ab" lặp ("abab…")</td><td>kiểm tra palindrome &amp; là substring</td><td>đáp án nhiều hơn 1, chỉ assert tính chất</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean ok, String name, String detail) {
+        if (!ok) throw new AssertionError(name + " FAILED: " + detail);
+    }
+
+    // Đáp án chính xác (thuật toán của ta deterministic) — so sánh chuỗi
+    static void checkExact(Solution s, String input, String want, String name) {
+        String got = s.longestPalindrome(input);
+        check(want.equals(got), name,
+            "input=" + input + " got=" + got + " want=" + want);
+    }
+
+    // Nhiều đáp án hợp lệ — chỉ kiểm tra TÍNH CHẤT: là palindrome, là substring, đúng độ dài
+    static void checkProperty(Solution s, String input, int wantLen, String name) {
+        String got = s.longestPalindrome(input);
+        check(got.length() == wantLen, name,
+            "input=" + input + " got=" + got + " (len " + got.length() + ") wantLen=" + wantLen);
+        check(got.length() &gt; 0, name + "/nonempty", "got empty");
+        // palindrome?
+        int lo = 0, hi = got.length() - 1;
+        boolean pal = true;
+        while (lo &lt; hi) {
+            if (got.charAt(lo) != got.charAt(hi)) { pal = false; break; }
+            lo++; hi--;
+        }
+        check(pal, name + "/is-palindrome", got);
+        // là substring của input?
+        check(input.contains(got), name + "/is-substring", got + " not in " + input);
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal
+        checkExact(s, "cbbd", "bb", "even-normal");
+        checkProperty(s, "babad", 3, "odd-normal");      // "bab" hoặc "aba"
+        // Single / boundary
+        checkExact(s, "a", "a", "single");
+        checkExact(s, "ac", "a", "two-diff");
+        checkExact(s, "aa", "aa", "two-same");
+        checkExact(s, "ab", "a", "two-diff-order");
+        // Duplicates / full-palindrome
+        checkExact(s, "aaaa", "aaaa", "all-same");
+        checkExact(s, "abcba", "abcba", "odd-full");
+        checkExact(s, "abba", "abba", "even-full");
+        checkExact(s, "abcd", "a", "no-long");
+        checkExact(s, "forgeeksskeegfor", "geeksskeeg", "classic");
+
+        // Large: 1000 ký tự "a" — worst case
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 1000; i++) sb.append('a');
+        String big = sb.toString();
+        String gotBig = s.longestPalindrome(big);
+        check(gotBig.length() == 1000, "large-same", "len=" + gotBig.length());
+        check(big.equals(gotBig), "large-same-exact", gotBig);
+
+        // Large mixed: chuỗi xen kẽ "ab" — chuỗi lẻ độ dài 999 (0..998) là palindrome
+        StringBuilder mb = new StringBuilder();
+        for (int i = 0; i &lt; 500; i++) mb.append("ab");
+        String mixed = mb.toString();
+        checkProperty(s, mixed, 999, "large-mixed");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu cần ĐẾM tổng số palindrome (không chỉ dài nhất)?</strong> — Hướng suy luận: cùng ý tưởng 2n−1 tâm, nhưng mỗi bước mở rộng trong while ghi nhận +1 thay vì so độ dài. (Đây chính bài LeetCode 647 — cùng pattern, đổi mục tiêu.)</li>
+    <li><strong>Có thể làm O(n) time không?</strong> — Hướng: O(n²) sinh ra từ việc mỗi tâm mở rộng "từ đầu". Manacher's algorithm tái sử dụng khoảng đối xứng đã biết ở mảng palindrome trước để nhảy cóc — suy nghĩ: khi tâm j nằm trong vùng đối xứng của tâm i, đáp án tại j liên hệ gì với đáp án tại i' đối xứng?</li>
+    <li><strong>Nếu trả về TẤT CẢ palindrome dài nhất, hoặc chỉ số (start, end)?</strong> — Hướng: giữ danh sách thay vì 1 best; còn chỉ số thì chỉ thay <code>substring</code> bằng <code>bestStart</code>. Câu hỏi kiểm tra: bạn có đang trộn "trả giá trị" với "trả vị trí" không?</li>
+    <li><strong>Bài "Longest Palindromic Subsequence" khác gì?</strong> — Đề cho phép <em>xóa</em> ký tự (không cần liên tiếp). Hướng: khi phải chọn bỏ/không bỏ từng ký tự → nghĩ DP theo độ dài đoạn con (isPal[i][j] quay về dạng l[i][j] cho subsequence) — mối liên hệ 1-D/2-D DP với bài hiện tại.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi palindrome có cấu trúc gì khiến ta không cần sinh mọi substring?</div>
+    <div class="fc-back">Palindrome được xác định bởi tâm + bán kính: mở đối xứng từ tâm ra ngoài. Có 2n−1 tâm (n tâm lẻ tại ký tự, n−1 tâm chẵn giữa hai ký tự).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Expand Around Center cho Longest Palindromic Substring?</div>
+    <div class="fc-back">Time O(n²) — 2n−1 tâm, mỗi tâm mở tối đa O(n). Space O(1) auxiliary. Worst case (chuỗi toàn ký tự giống) đạt đúng O(n²).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force O(n³) sinh ra từ đâu, và đâu là phép tính lặp lại?</div>
+    <div class="fc-back">O(n²) đoạn × O(n) kiểm tra palindrome mỗi đoạn. Phép lặp: để biết s[i..j] có phải palindrome, brute kiểm lại từ đầu trong khi nó đã phụ thuộc đáp án của s[i+1..j-1] — chính là chất DP.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi phổ biến nhất khi viết vòng mở rộng?</div>
+    <div class="fc-back">Quên tâm chẵn (với "cbbd" chỉ được độ dài 1 — vd "c" — thay vì "bb"); quên kiểm tra l &gt;= 0 &amp;&amp; r &lt; n (tràn index); ghi nhận đáp án SAU khi đã l−−/r++ (lệch một ký tự).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao DP table O(n²) space không phải lựa chọn tối ưu ở đây?</div>
+    <div class="fc-back">Mọi thông tin bảng DP đều suy ra được ngay khi cần bằng cách mở rộng từ tâm — chỉ cần O(1) bộ nhớ sống (l, r, best) thay vì lưu trước O(n²) ô.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với s = "cbbd", đáp án đúng là gì và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">"c" — vì 'c' là ký tự đầu</button>
+    <button type="button" class="quiz-option" data-opt="B">"b" — vì tâm lẻ tại index 1 cho "b"</button>
+    <button type="button" class="quiz-option" data-opt="C">"bb" — tâm CHẴN giữa index 1 và 2</button>
+    <button type="button" class="quiz-option" data-opt="D">"cbb" — đọc ngược là "bbc" nên lấy cả ba ký tự đầu</button>
+    <div class="quiz-explain">"bb" là palindrome độ dài 2, tâm nằm giữa hai ký tự 'b' (tâm chẵn). "cbb" đọc ngược là "bbc" ≠ "cbb" nên không phải palindrome. Bài này bắt buộc xử lý cả tâm chẵn: nếu chỉ duyệt tâm lẻ thì mọi palindrome chỉ độ dài 1, với cách khởi tạo bestLen=1, bestStart=0 sẽ trả "c" thay vì "bb".</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Time complexity của Expand Around Center là bao nhiêu, vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) — mỗi ký tự chỉ bị xét một lần</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²) — 2n−1 tâm, mỗi tâm mở tối đa O(n) bước</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n³) — vì phải kiểm mọi substring</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n) — giống binary search trên chuỗi</button>
+    <div class="quiz-explain">Vòng ngoài chạy 2n−1 lần; vòng while mỗi lần chạy tối đa O(n) (từ tâm tới rìa). Worst case "aaaa…a" đạt O(n²). O(n³) là của brute force; bài này không dùng binary search.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong code optimized, <code>int right = left + (center % 2);</code> làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tạo tâm lẻ khi center chẵn (l=r), tâm chẵn khi center lẻ (r=l+1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Tính độ dài palindrome hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="C">Kiểm tra s[l] có bằng s[r] không</button>
+    <button type="button" class="quiz-option" data-opt="D">Bỏ qua các tâm ngoài biên chuỗi</button>
+    <div class="quiz-explain">center % 2 = 0 (chẵn) → right = left, hai con trỏ trùng nhau = tâm tại một ký tự. center % 2 = 1 → right = left + 1, tâm giữa hai ký tự. Đây là cách gộp hai loại tâm vào một vòng for duy nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Điều kiện nào PHẢI có trong while mở rộng để tránh lỗi runtime?</p>
+    <button type="button" class="quiz-option" data-opt="A">bestLen &lt; n</button>
+    <button type="button" class="quiz-option" data-opt="B">left &lt; right</button>
+    <button type="button" class="quiz-option" data-opt="C">center &gt; 0</button>
+    <button type="button" class="quiz-option" data-opt="D">left &gt;= 0 &amp;&amp; right &lt; n &amp;&amp; s.charAt(left) == s.charAt(right)</button>
+    <div class="quiz-explain">Phải kiểm tra biên TRƯỚC (short-circuit) rồi mới so sánh ký tự, nếu không s.charAt sẽ ném StringIndexOutOfBoundsException khi con trỏ ra ngoài. Các điều kiện A, B, C không đảm bảo an toàn index.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. So sánh: tại sao O(1) space ở optimized lại tốt hơn DP table O(n²) dù cùng O(n²) time?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì DP table không bao giờ đúng</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì mọi thông tin cần từ bảng đều tái tạo được ngay khi cần bằng mở rộng từ tâm — không phải lưu trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì O(1) space luôn đi kèm time O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì chuỗi không rỗng nên không cần bảng</button>
+    <div class="quiz-explain">DP table lưu isPal[i][j] cho mọi cặp, nhưng khi duyệt tâm ta chỉ cần biết "bên trong có palindrome không" — và con trỏ mở dần trả lời đúng câu hỏi đó bằng O(1) biến. Time ngang nhau, auxiliary space khác nhau rõ rệt (10⁶ ô vs 4 biến).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

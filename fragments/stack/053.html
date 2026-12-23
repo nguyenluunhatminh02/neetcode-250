@@ -1,0 +1,498 @@
+<article class="lesson" id="lesson-053"
+  data-global-index="53"
+  data-topic-slug="stack"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="901"
+  data-pattern="Monotonic Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Stack (LIFO); ArrayDeque"
+  data-skills="Monotonic Stack; Amortized analysis; Stateful API design">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Monotonic Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/online-stock-span/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">53. Online Stock Span</h2>
+  <p class="lesson-summary">Tính "span" của mỗi giá cổ phiếu theo dòng thời gian: số ngày liên tiếp kể từ hôm nay trở về trước mà giá ≤ giá hôm nay — bài kinh điển của Monotonic Stack với API có trạng thái (stateful).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Online Stock Span</td></tr>
+    <tr><td>LeetCode</td><td>#901</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Monotonic Stack (giá giảm nghiêm ngặt từ đáy lên đỉnh)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/online-stock-span/">leetcode.com/problems/online-stock-span</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Stack (LIFO); ArrayDeque</td></tr>
+    <tr><td>Skills learned</td><td>Monotonic Stack; Amortized analysis; Stateful API design</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Triển khai một bộ tính span cho chuỗi ngày giá cổ phiếu. Mỗi lần gọi <code>next(price)</code> trả về span của ngày đó: số ngày liên tiếp kể từ hôm nay (kể cả hôm nay) mà giá trong khoảng đó ≤ giá hôm nay. Gọi có trạng thái — các lần gọi nối tiếp nhau trên cùng một stream.</p>
+    <p><strong>Input:</strong> stream các giá nguyên <code>price</code> (1 ≤ price ≤ 10^5), tối đa 10^4 lần gọi <code>next</code>. <strong>Output:</strong> int — span của mỗi lần gọi.</p>
+    <p><strong>Constraints:</strong> 10^4 lần gọi × quét ngược mỗi lần = 10^8 phép so sánh ở worst case với brute → phải cần lời giải tổng O(n) amortized.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+// (trên LeetCode class tên StockSpanner, method next(int price))
+class Solution {
+    public Solution() {
+    }
+
+    public int next(int price) {
+        return 0;
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Gọi lần lượt</th><th>Expected (span)</th></tr>
+      <tr><td>normal</td><td>100, 80, 60, 70, 60, 75</td><td>1, 1, 1, 2, 1, 4</td></tr>
+      <tr><td>equal prices</td><td>50, 50, 50</td><td>1, 2, 3</td></tr>
+      <tr><td>increasing</td><td>10, 20, 30</td><td>1, 2, 3</td></tr>
+      <tr><td>decreasing</td><td>30, 20, 10</td><td>1, 1, 1</td></tr>
+      <tr><td>single</td><td>999</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu xây dựng một đối tượng nhận giá cổ phiếu theo từng ngày (theo thứ tự thời gian) và trả về <strong>span</strong> của ngày vừa nhận. Span của ngày <code>i</code> = số ngày liên tiếp tính ngược từ <code>i</code> về phía trước mà giá tại đó <strong>nhỏ hơn hoặc bằng</strong> <code>price[i]</code>, luôn bao gồm chính ngày <code>i</code> (span ≥ 1).</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi các lần gọi <code>next(price)</code>, giá nguyên 1..10^5, tối đa 10^4 lần gọi.</li>
+    <li><strong>Output:</strong> mỗi lần trả về một số nguyên span ≥ 1.</li>
+    <li><strong>Constraints:</strong> 10^4 gọi — O(n²) có thể qua máy nhưng là ranh giới; lời giải "đúng bài" phải amortized O(1)/lần gọi.</li>
+    <li><strong>Edge cases:</strong> ngày đầu tiên (span = 1 luôn); giá bằng nhau liên tiếp (phải ĐẾM, không bỏ qua — dùng <code>≤</code> chứ không phải <code>&lt;</code>); giá tăng dần (span = 1,2,3,…); giá giảm dần (mọi span = 1); giá bằng đỉnh cũ đã bị pop ra trước đó.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) đây là API <em>stateful</em> — mỗi lần gọi phải nhớ toàn bộ quá khứ; (2) yêu cầu "quay ngược đến khi gặp giá lớn hơn" gợi ý quét lặp, nhưng 10^4 lần gọi × 10^4 ngày = 10^8 → phải loại bỏ việc quét lại những phần đã biết.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> giá qua 6 ngày = [100, 80, 60, 70, 60, 75]:
+  span(100)=1 (mới có 1 ngày); span(80)=1 (100 &gt; 80); span(60)=1 (80 &gt; 60); span(70)=2 (60 ≤ 70, nhưng 80 &gt; 70 dừng); span(60)=1 (70 &gt; 60); span(75)=4 (60, 70, 60 đều ≤ 75 — đếm 3 ngày + chính nó, rồi gặp 80 &gt; 75 dừng) → [1, 1, 1, 2, 1, 4].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Kiến trúc tổng thể đã rõ: một lớp có trạng thái, mỗi <code>next(price)</code> quét ngược qua các ngày trước cho đến khi gặp giá lớn hơn. Câu hỏi then chốt là: <strong>làm sao không phải quét lại những ngày mà lần gọi trước đã chứng minh là "quá nhỏ"?</strong></p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Khi gọi <code>next(75)</code> sau [100, 80, 60, 70, 60], ta quét ngược qua 60 → 70 → 60 rồi dừng ở 80. Những ngày 60, 70, 60 mà ta vừa "tiêu tốn" — lần gọi sau có thể dùng lại kết quả của chúng không?</li>
+    <li>Ngày nào trong quá khứ KHÔNG BAO GIỜ còn cần so sánh trực tiếp với một giá mới nữa? (Gợi ý: ngày có giá 100 ở đây vẫn còn sống làm rào cản cho các giá ≤ 100 — vậy ngày nào chắc chắn đã bị "vượt mặt" và không cần xét riêng nữa?)</li>
+    <li>Nếu giữ trong stack các ngày có giá <em>giảm dần</em> khi nhìn từ cũ → mới, điều gì xảy ra khi giá mới lớn hơn đỉnh stack?</li>
+    <li>Đối với các ngày có giá BẰNG nhau: theo đề bài, chúng được đếm hay bị bỏ qua? Điều này ảnh hưởng thế nào tới việc pop khỏi stack?</li>
+    <li>Trung bình mỗi ngày bị push vào stack 1 lần và pop tối đa 1 lần — tổng số thao tác là bao nhiêu trên n lần gọi?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern Monotonic Stack:</strong> đề bài yêu cầu "quay ngược đến khi gặp phần tử thỏa điều kiện (lớn hơn / nhỏ hơn)" trên dãy theo thứ tự thời gian, và phần tử bị bỏ qua ở lần gọi trước không bao giờ cần xét lại → đây chính là kịch bản kinh điển của monotonic stack, cùng họ với Daily Temperatures (bài 52).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về việc mỗi ngày khi được xử lý sẽ "hủy bỏ" (loại khỏi consideration) những ngày trước có giá nhỏ hơn hoặc bằng nó — vì ngày tương lai nào mà lớn hơn ngày mới này thì cũng lớn hơn các ngày nhỏ đó, nên chỉ cần so với ngày mới. Việc quét ngược lặp lại chính là đang tính span cho từng ngày "bị hủy" nhiều lần.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng một stack lưu (giá, span) của các ngày chưa bị "vượt mặt". Khi giá mới <code>x</code> đến: pop mọi đỉnh có giá ≤ x và CỘNG span của chúng vào span tạm của x — vì các ngày đó đều ≤ x nên chúng thuộc span của x. Dừng khi gặp đỉnh &gt; x (hoặc stack rỗng). Sau đó push (x, span_tính_được).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chi tiết bằng chứng đúng đắn của việc cộng span khi pop: nếu đỉnh stack là (p, s) với p ≤ x, thì s ngày mà span(p) đếm (tất cả đều ≤ p ≤ x) chắc chắn cũng ≤ x, và chúng nằm ngay phía trước ngày x theo đúng thứ tự liên tiếp → gộp vào span(x) là chính xác. Giá bằng nhau phải pop (điều kiện ≤, không phải &lt;).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> lưu lại toàn bộ lịch sử giá; mỗi lần <code>next(price)</code> mới, quét ngược từ ngày gần nhất về đầu stream, đếm liên tiếp chừng nào còn gặp giá ≤ price, dừng ngay khi gặp giá &gt; price. Đây là cách dịch trực tiếp định nghĩa đề bài thành code.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> định nghĩa span chính là "đếm ngược tới khi gặp giá lớn hơn" — không cần sáng tạo gì thêm, chỉ cần một chỗ để nhớ lịch sử.</p>
+  <p><strong>Các bước:</strong> (1) trong constructor, chuẩn bị danh sách <code>prices</code> rỗng; (2) <code>next(price)</code>: thêm price vào cuối danh sách; (3) quét <code>i</code> từ cuối về đầu, đếm chừng nào <code>prices[i] ≤ price</code>; (4) trả về số đếm.</p>
+  <pre class="pseudo"><code>BRUTE:
+  prices = []                     // lịch sử, ngày mới nhất ở cuối
+  next(price):
+    prices.append(price)
+    span = 1
+    for i = prices.size-2 downto 0:
+      if prices[i] &lt;= price: span += 1
+      else: break                  // gặp giá lớn hơn → dừng
+    return span</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+// Brute force: mỗi lần next quét ngược toàn bộ lịch sử
+class Solution {
+    private final List&lt;Integer&gt; prices = new ArrayList&lt;&gt;();
+
+    public Solution() {
+    }
+
+    public int next(int price) {
+        prices.add(price);
+        int span = 1; // luôn đếm chính ngày hôm nay
+        // quét ngược từ ngày gần nhất về đầu stream
+        for (int i = prices.size() - 2; i &gt;= 0; i--) {
+            if (prices.get(i) &lt;= price) {
+                span++;          // giá hôm trước ≤ hôm nay → thuộc span
+            } else {
+                break;           // gặp giá lớn hơn → dừng ngay
+            }
+        }
+        return span;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> giá = [100, 80, 60, 70, 60, 75]:</p>
+  <ul>
+    <li>next(100): prices=[100], không có ngày trước → span=1</li>
+    <li>next(80): prices=[100,80], i=0: 100 ≤ 80? Không → break → span=1</li>
+    <li>next(60): prices=[100,80,60], i=1: 80 ≤ 60? Không → break → span=1</li>
+    <li>next(70): prices=[100,80,60,70], i=2: 60≤70 ✓ span=2; i=1: 80≤70? Không → break → span=2</li>
+    <li>next(60): prices=[100,80,60,70,60], i=3: 70≤60? Không → break → span=1</li>
+    <li>next(75): quét 60✓(2), 70✓(3), 60✓(4), 80✗ → span=4 ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> mỗi <code>next</code> worst case quét toàn bộ lịch sử (chuỗi giá tăng dần: [1,2,3,4,5] thì lần cuối quét hết 5 phần tử — mọi giá trước đều ≤ giá mới nên không bao giờ break) → O(n) mỗi lần gọi, O(n²) cho n lần gọi. Với n = 10^4 → ~5×10^7 phép so sánh, vượt qua được nhưng đã chạm ngưỡng. Best case O(1) mỗi lần (giá giảm dần: so sánh đầu tiên đã gặp giá lớn hơn → break ngay, mỗi lần gọi chỉ tốn 1 phép so sánh).</p>
+  <p><strong>Space Complexity:</strong> O(n) lưu toàn bộ lịch sử giá — không thể giảm nếu chỉ dùng cách này vì cần quay lại bất kỳ ngày nào.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, đúng định nghĩa nguyên văn, dễ viết đúng. <strong>Nhược điểm:</strong> quét lại cùng một đoạn dữ liệu nhiều lần — ngày bị "bỏ qua" ở lần trước vẫn bị xét lại ở lần sau mà không mang thông tin mới.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> khi quét ngược và gặp giá lớn hơn <code>price</code>, ta dừng — nhưng CHỈ dừng cho lần gọi này. Lần gọi sau với giá mới, ta lại quét qua đúng những ngày nhỏ đó một lần nữa. Phép tính lặp lại chính là: <em>mỗi ngày nhỏ bị "xem xét lại" mỗi lần có một ngày mới đến, cho đến khi ngày mới vượt mặt nó</em>.</p>
+  <p><strong>Phép tính lặp lại cụ thể:</strong> với [100, 80, 60, 70, 60] rồi đến 75: ta quét qua 60, 70, 60 — trong khi ba ngày này đã từng bị xử lý ở các lần trước. Quan trọng hơn: ngày 60 (thứ 3) khi bị "đè" bởi 70 ở lần trước, không bao giờ cần được so sánh hay lưu riêng nữa — vì span của 70 đã gộp cả 60, và bất kỳ ngày sau nào lớn hơn 70 cũng sẽ đếm qua 70 (qua đó tính cả 60) trong span của chính nó.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì lưu toàn bộ lịch sử, chỉ lưu những ngày <em>chưa bị vượt mặt</em> — tức là các ngày mà giá của chúng "có ích" cho các ngày tương lai. Khi ngày mới <code>x</code> đến, nó vừa tính span cho mình (bằng cách pop các ngày ≤ x và cộng span của chúng), vừa loại bỏ vĩnh viễn các ngày ≤ x khỏi consideration. Kết quả cần nhớ cho tương lai chỉ là <code>x</code> và span của <code>x</code>.</p>
+  <p><strong>Tính chất duy trì (Invariant):</strong> tại mọi thời điểm, stack (đáy = ngày cũ nhất còn sống, đỉnh = ngày gần nhất) chứa các cặp (giá, span) với giá <strong>giảm nghiêm ngặt</strong> từ đáy lên đỉnh, và mỗi span đã lưu là span ĐÚNG của ngày đó. Giá tăng dần ⇒ toàn bộ bị pop hết; giá giảm dần ⇒ stack dài ra. Tính chất giảm nghiêm ngặt đảm bảo ngày mới chỉ cần so với các phần tử trên stack, không cần quét lịch sử.</p>
+  <p><strong>Chuỗi suy luận (brute → optimized):</strong> (1) brute quét ngược cho đến gặp giá lớn hơn → điểm dừng là duy nhất có ý nghĩa; (2) nhận ra các ngày ≤ giá mới chắc chắn thuộc span của giá mới và bị "tiêu thụ" vĩnh viễn → không cần xét lại; (3) ngày lớn hơn giá mới thì vẫn sống sót và là rào cản duy nhất cần so → giữ lại trong cấu trúc; (4) vì ngày cũ nhất sống sót luôn bị xét TRƯỚC các ngày mới hơn khi quét ngược, cấu trúc "lấy ra ở đầu" phù hợp nhất chính là Stack; (5) pop-lặp-khi-đỉnh-≤-x rồi push x chính là toàn bộ thuật toán — mỗi ngày push 1 lần, pop tối đa 1 lần → tổng O(n).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> monotonic stack lưu (giá, span) của các ngày "sống sót"; mỗi ngày mới pop mọi ngày ≤ giá nó, cộng dồn span của chúng, rồi push chính mình với span vừa tính.</p>
+  <p><strong>Key Observation:</strong> nếu đỉnh stack (p, s) có p ≤ x thì s ngày mà span(p) đếm đều ≤ p ≤ x và nằm liền kề ngay trước ngày x theo đúng thứ tự → gộp được vào span(x). Dừng lại ở đỉnh đầu tiên &gt; x — đó chính là "rào cản" tự nhiên. Điều kiện là <code>≤</code> (đề bài "≤ giá hôm nay"), nên giá bằng nhau cũng bị pop.</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  stack = empty                    // các cặp (price, span), giá giảm đáy→đỉnh
+  next(price):
+    span = 1
+    while stack not empty and stack.top.price &lt;= price:
+      span += stack.pop().span     // các ngày này đều ≤ price → thuộc span
+    stack.push((price, span))
+    return span</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+// Optimized: Monotonic Stack — mỗi ngày push 1 lần, pop tối đa 1 lần
+class Solution {
+    // Mỗi phần tử int[]{gia, span} — span đã tính đúng cho ngày đó.
+    // Giá trên stack giảm nghiêm ngặt từ đáy lên đỉnh.
+    private final Deque&lt;int[]&gt; stack = new ArrayDeque&lt;&gt;();
+
+    public Solution() {
+    }
+
+    public int next(int price) {
+        int span = 1; // chính ngày hôm nay luôn đóng góp 1
+        // Pop mọi ngày có giá &lt;= price: các ngày đó chắc chắn thuộc span
+        // của price (vì span của chúng đã đếm toàn bộ ngày &lt;= giá chúng,
+        // mà giá chúng &lt;= price) — gộp span vào đây là chính xác.
+        while (!stack.isEmpty() &amp;&amp; stack.peek()[0] &lt;= price) {
+            span += stack.pop()[1];
+        }
+        // Đỉnh còn lại (nếu có) là ngày đầu tiên lớn hơn price — rào cản
+        stack.push(new int[]{price, span});
+        return span;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> giá = [100, 80, 60, 70, 60, 75] (stack hiển thị đáy → đỉnh):</p>
+  <ul>
+    <li>next(100): stack rỗng → span=1 → stack=[(100,1)] → 1</li>
+    <li>next(80): đỉnh 100 &gt; 80, không pop → span=1 → stack=[(100,1),(80,1)] → 1</li>
+    <li>next(60): đỉnh 80 &gt; 60 → span=1 → stack=[(100,1),(80,1),(60,1)] → 1</li>
+    <li>next(70): pop (60,1) span=2; đỉnh 80 &gt; 70 dừng → stack=[(100,1),(80,1),(70,2)] → 2</li>
+    <li>next(60): đỉnh 70 &gt; 60 → span=1 → stack=[(100,1),(80,1),(70,2),(60,1)] → 1</li>
+    <li>next(75): pop (60,1) span=2; pop (70,2) span=4; đỉnh 80 &gt; 75 dừng → stack=[(100,1),(80,1),(75,4)] → 4 ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>Ngày đầu tiên: stack rỗng, vòng while không chạy, span=1 ✓</li>
+    <li>Giá bằng nhau [50,50,50]: lần 2 pop (50,1) → span=2; lần 3 pop (50,2) → span=3 — đúng vì điều kiện là <code>≤</code> ✓</li>
+    <li>Tăng dần [10,20,30]: mỗi lần pop hết stack → span = 1,2,3 ✓</li>
+    <li>Giảm dần [30,20,10]: chưa bao giờ pop → mọi span=1 ✓</li>
+    <li>Giá bằng đỉnh đã bị pop trước đó: [100, 80, 70, 80] — next(80) cuối pop (70,1)+(80,1)? Nhẩm: sau3 ngày stack=[(100,1),(80,1),(70,1)]; next(80): pop(70,1)→span2, pop(80,1)→span3 (80≤80), đỉnh 100>80 dừng → span=3 (70, 80, chính nó) ✓</li>
+  </ul>
+  <p><strong>Lưu ý về signature:</strong> trên LeetCode lớp được đặt tên <code>StockSpanner</code> với constructor <code>StockSpanner()</code> và method <code>int next(int price)</code>; method/constructor chính xác như trên — chỉ khác tên class. Bản demo của nền tảng dùng <code>class Solution</code> để uniform với các bài khác.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa stack sống sót qua 6 ngày giá [100, 80, 60, 70, 60, 75] — mỗi hàng là trạng thái stack SAU khi xử lý xong ngày đó, ô parenthesized là span đã lưu:</p>
+  <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monotonic stack evolution for stock span" style="max-width:640px;width:100%;height:auto;font-family:monospace;font-size:13px">
+    <style>
+      .box{fill:#e0e7ff;stroke:#4f46e5;stroke-width:1.5}
+      .boxh{fill:#c7d2fe;stroke:#4f46e5;stroke-width:1.5}
+      .popped{fill:#fee2e2;stroke:#dc2626;stroke-width:1.2;opacity:0.75}
+      .lbl{fill:#1e293b}
+      .step{fill:#64748b;font-size:11px}
+      .arrow{stroke:#dc2626;stroke-width:1.4;fill:none;marker-end:url(#ah)}
+      .res{fill:#065f46;font-weight:bold;font-size:12px}
+    </style>
+    <defs>
+      <marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+    <!-- next(100) -->
+    <text x="10" y="25" class="step">next(100)</text>
+    <rect x="120" y="10" width="56" height="26" class="box"/><text x="130" y="28" class="lbl">100,1</text>
+    <text x="195" y="28" class="res">→ 1</text>
+    <!-- next(80) -->
+    <text x="10" y="65" class="step">next(80)</text>
+    <rect x="120" y="50" width="56" height="26" class="box"/><text x="130" y="68" class="lbl">100,1</text>
+    <rect x="182" y="50" width="56" height="26" class="boxh"/><text x="194" y="68" class="lbl">80,1</text>
+    <text x="255" y="68" class="res">→ 1</text>
+    <!-- next(60) -->
+    <text x="10" y="105" class="step">next(60)</text>
+    <rect x="120" y="90" width="56" height="26" class="box"/><text x="130" y="108" class="lbl">100,1</text>
+    <rect x="182" y="90" width="56" height="26" class="box"/><text x="194" y="108" class="lbl">80,1</text>
+    <rect x="244" y="90" width="56" height="26" class="boxh"/><text x="256" y="108" class="lbl">60,1</text>
+    <text x="315" y="108" class="res">→ 1</text>
+    <!-- next(70): pop 60 -->
+    <text x="10" y="145" class="step">next(70): pop 60</text>
+    <rect x="120" y="130" width="56" height="26" class="box"/><text x="130" y="148" class="lbl">100,1</text>
+    <rect x="182" y="130" width="56" height="26" class="box"/><text x="194" y="148" class="lbl">80,1</text>
+    <rect x="244" y="130" width="56" height="26" class="popped"><text x="256" y="148" class="lbl">60,1</text></rect>
+    <path class="arrow" d="M305,138 L330,115"/>
+    <rect x="336" y="130" width="56" height="26" class="boxh"/><text x="348" y="148" class="lbl">70,2</text>
+    <text x="405" y="148" class="res">→ 2</text>
+    <!-- next(60) -->
+    <text x="10" y="185" class="step">next(60)</text>
+    <rect x="120" y="170" width="56" height="26" class="box"/><text x="130" y="188" class="lbl">100,1</text>
+    <rect x="182" y="170" width="56" height="26" class="box"/><text x="194" y="188" class="lbl">80,1</text>
+    <rect x="244" y="170" width="56" height="26" class="box"/><text x="256" y="188" class="lbl">70,2</text>
+    <rect x="306" y="170" width="56" height="26" class="boxh"/><text x="318" y="188" class="lbl">60,1</text>
+    <text x="375" y="188" class="res">→ 1</text>
+    <!-- next(75): pop 60,70 -->
+    <text x="10" y="225" class="step">next(75): pop 60,70</text>
+    <rect x="120" y="210" width="56" height="26" class="box"/><text x="130" y="228" class="lbl">100,1</text>
+    <rect x="182" y="210" width="56" height="26" class="box"/><text x="194" y="228" class="lbl">80,1</text>
+    <rect x="244" y="210" width="56" height="26" class="popped"><text x="256" y="228" class="lbl">70,2</text></rect>
+    <rect x="306" y="210" width="56" height="26" class="popped"><text x="318" y="228" class="lbl">60,1</text></rect>
+    <path class="arrow" d="M368,218 L395,218"/>
+    <rect x="400" y="210" width="56" height="26" class="boxh"/><text x="412" y="228" class="lbl">75,4</text>
+    <text x="468" y="228" class="res">→ 4  (1+1+2)</text>
+    <!-- final invariant note -->
+    <rect x="10" y="255" width="620" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="24" y="274" fill="#065f46" font-weight="bold">Invariant sau mỗi bước: stack giảm nghiêm ngặt giá (đáy→đỉnh),</text>
+    <text x="24" y="292" fill="#065f46">mỗi (giá, span) lưu span đúng; ngày mới pop mọi giá ≤ nó rồi push.</text>
+    <text x="10" y="330" class="step">Ô xanh tím = còn sống · Ô đỏ nhạt = vừa bị pop (đã gộp span) · Ô đậm = push mới</text>
+    <text x="10" y="350" class="step">next(75): span = 1 + span(60) + span(70) = 1 + 1 + 2 = 4 — gặp 80 &gt; 75 nên dừng.</text>
+  </svg>
+  <p>Ý nghĩa trực quan: stack là danh sách các "rào cản còn sống" (ngày có giá lớn hơn mọi ngày sau nó đến thời điểm đó). Ngày mới chỉ cần leo qua các rào cản ≤ nó — mỗi rào cản bị leo qua một lần duy nhất trong cả đời stream, đó là gốc rễ của amortized O(1).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) tổng cho n lần gọi, tức amortized O(1)/lần — mỗi ngày được <code>push</code> đúng 1 lần và <code>pop</code> tối đa 1 lần (một khi đã bị pop thì không bao giờ quay lại); tổng thao tác stack ≤ 2n, mỗi thao tác O(1). Worst case CHO MỘT LẦN GỌI vẫn là O(n) (giá tăng dần: lần cuối pop cả stack) — nhưng bù trừ cho các lần trước gần như O(1).</li>
+    <li><strong>Space (optimized):</strong> O(n) cho stack — worst case chuỗi giá giảm dần, không ngày nào bị pop → stack chứa n phần tử. Không lưu toàn bộ lịch sử như brute.</li>
+    <li><strong>Auxiliary space:</strong> O(n) (stack); mỗi phần tử 2 int.</li>
+    <li><strong>Best/Avg/Worst per call:</strong> best O(1) (giá &lt; giá đỉnh stack — đỉnh chính là giá nhỏ nhất còn sống → chỉ 1 phép so sánh, không pop); worst O(n) (giá ≥ mọi ngày sống sót → pop hết stack, ví dụ chuỗi giá tăng dần); avg amortized O(1).</li>
+    <li><strong>Brute:</strong> O(n²) thời gian tổng (mỗi lần quét lịch sử), O(n) space lưu lịch sử.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét ngược lịch sử)</th><th>Optimized (Monotonic Stack)</th></tr>
+    <tr><td>Time tổng n gọi</td><td>O(n²)</td><td>O(n) amortized</td></tr>
+    <tr><td>Time 1 lần gọi (worst)</td><td>O(n)</td><td>O(n) — nhưng bù trừ</td></tr>
+    <tr><td>Space</td><td>O(n) — toàn bộ lịch sử</td><td>O(n) — chỉ ngày sống sót (≤ n)</td></tr>
+    <tr><td>Số phép so sánh (10^4 giá tăng dần)</td><td>~5×10^7</td><td>~2×10^4</td></tr>
+    <tr><td>Ghi nhớ trạng thái</td><td>liệt kê thô</td><td>invariant monotonic stack</td></tr>
+  </table>
+  <p>Cải tiến cốt lõi: biến "quét lại cùng đoạn dữ liệu" thành "mỗi ngày chỉ được xử lý đúng một lần bị loại bỏ" — kỹ thuật amortized analysis điển hình của monotonic stack.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — chứng minh stack luôn phản ánh đúng tập ngày "sống sót" với span đã tính đúng, và mỗi <code>next(x)</code> trả về span(x) chính xác.</p>
+  <p><strong>Loop Invariant (sau mỗi lần <code>next</code> hoàn tất):</strong></p>
+  <ul>
+    <li><strong>I1:</strong> stack chứa đúng các cặp (giá, span) của những ngày CHƯA từng bị pop, theo đúng thứ tự thời gian (đáy = cũ nhất), và giá giảm nghiêm ngặt từ đáy lên đỉnh.</li>
+    <li><strong>I2:</strong> với mọi cặp còn trên stack, span lưu trữ = span thực sự của ngày đó (đúng định nghĩa đề bài).</li>
+    <li><strong>I3:</strong> mọi ngày đã bị pop đều bị pop bởi một ngày có giá ≥ giá của nó, và tại thời điểm bị pop, span của nó đã được gộp đầy đủ vào ngày pop nó — nghĩa là thông tin của ngày đã bị "kế thừa trọn vẹn", không bị mất.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> stack rỗng — không ngày nào bị xử lý → I1, I2, I3 đều đúng (vô nghiệm).</li>
+    <li><strong>Bảo toàn (giả sử invariant đúng trước lần gọi <code>next(x)</code>):</strong>
+      <ul>
+        <li>Vòng while pop lần lượt đỉnh có giá ≤ x. Theo I2, span của đỉnh là span thật; mọi ngày mà span đó đếm đều có giá ≤ giá đỉnh ≤ x → chúng thuộc span(x) và nằm liên tiếp ngay trước ngày x (vì các ngày này chính là những ngày gần nhất chưa bị pop, theo I1) → cộng dồn là chính xác. Đây là bước duy nhất dùng tới việc điều kiện là <code>≤</code> (giá bằng nhau vẫn thuộc span).</li>
+        <li>Dừng ở đỉnh đầu tiên có giá &gt; x (hoặc stack rỗng): theo I1, mọi ngày giữa đỉnh đó và ngày x đã bị pop, tức đã bị kế thừa — không ngày nào bị bỏ sót. Theo I3, các ngày vừa pop đã đóng góp đúng phần của chúng. Do đó <code>span = 1 + Σ span(các đỉnh vừa pop)</code> đúng bằng định nghĩa span(x).</li>
+        <li>Push (x, span): I1 giữ vì mọi giá bị pop ≤ x &lt; giá đỉnh còn lại (nếu có) → giảm nghiêm ngặt; x là ngày mới nhất → đúng thứ tự. I2 đúng cho cặp mới vì vừa chứng minh span đúng; các cặp khác không đổi. I3 giữ + mở rộng: các ngày vừa pop bị pop bởi x có giá ≥ giá chúng (điều kiện ≤) → thỏa I3.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> hàm trả về span tính được trong bước bảo toàn — đúng định nghĩa span(x). Sau n lần gọi, invariant đúng cho toàn bộ stream. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>&lt;</code> thay vì <code>≤</code> khi pop:</strong> đề bài đếm "giá ≤ giá hôm nay". Với [50,50,50], dùng <code>&lt;</code> sẽ không pop ngày bằng giá → mọi span = 1, trong khi đúng là 1,2,3. Lỗi âm thầm vì test với giá khác nhau vẫn chạy đúng.</li>
+    <li><strong>Quên cộng span khi pop — chỉ đếm số ngày:</strong> pop (70,2) mà chỉ làm <code>span++</code> thay vì <code>span += 2</code> → next(75) trả 1+1+1=3 thay vì 4. Span đã lưu KHÔNG bằng 1, nó gom nhiều ngày — đây chính là lý do phải lưu span cùng giá.</li>
+    <li><strong>Lưu span = 0 cho ngày đầu, hoặc quên <code>span = 1</code> khởi tạo:</strong> span luôn ≥ 1 (kể cả khi stack rỗng). Quên +1 → mọi kết quả lệch 1 đơn vị.</li>
+    <li><strong>Pop cả đỉnh có giá &gt; price:</strong> vòng while thiếu điều kiện dừng (dùng <code>!</code> isEmpty thay vì <code>&amp;&amp; peek ≤ price</code>) hoặc dùng <code>peek()[0] &lt; price</code> sai phía → gộp sai các ngày không thuộc span, kết quả quá lớn; có thể làm stack rỗng hoàn toàn và mất rào cản.</li>
+    <li><strong>Chỉ lưu giá, không lưu span trong stack</strong> (stack<code>Integer</code> giá): khi pop vì sao phải pop? — giá cũ ≤ giá mới thì ngày mới vượt qua, nhưng nếu không nhớ span của nó thì không gộp được; sẽ phải quét lại → mất amortized O(1), về lại O(n²).</li>
+    <li><strong>Hiểu sai amortized: khẳng định "mỗi lần gọi luôn O(1)":</strong> với giá tăng dần, lần cuối phải pop k≈ n phần tử → O(n) thật cho lần đó. Đúng phải nói: tổng O(n) trên n lần gọi, tức amortized O(1).</li>
+    <li><strong>Stateful mà reset state sai hoặc dùng chung instance giữa các test:</strong> các test independent phải <code>new Solution()</code> — dùng lại instance cũ sẽ nối thêm giá của test trước vào stream.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (stream giá)</th><th>Expected (span)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>100, 80, 60, 70, 60, 75</td><td>1, 1, 1, 2, 1, 4</td><td>vd official</td></tr>
+    <tr><td>Single element</td><td>999</td><td>1</td><td>ngày đầu luôn 1</td></tr>
+    <tr><td>Duplicates</td><td>50, 50, 50</td><td>1, 2, 3</td><td>giá bằng → vẫn đếm (≤)</td></tr>
+    <tr><td>Increasing</td><td>10, 20, 30</td><td>1, 2, 3</td><td>pop hết mỗi lần</td></tr>
+    <tr><td>Decreasing</td><td>30, 20, 10</td><td>1, 1, 1</td><td>không pop, stack dài tối đa</td></tr>
+    <tr><td>Boundary value</td><td>1, 100000</td><td>1, 2</td><td>min/max theo constraints</td></tr>
+    <tr><td>Equal peak sau pop</td><td>100, 80, 70, 80</td><td>1, 1, 1, 3</td><td>giá bằng đỉnh cũ đã bị pop</td></tr>
+    <tr><td>Large input</td><td>10^4 giá giảm dần</td><td>mọi span = 1</td><td>worst case stack O(n), không timeout</td></tr>
+    <tr><td>Large input</td><td>10^4 giá tăng dần</td><td>span 1..10^4</td><td>worst case pop nhiều, kiểm amortized</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    static void checkSeq(int[] prices, int[] want, String name) {
+        Solution s = new Solution(); // instance MỚI cho mỗi test (stateful!)
+        for (int i = 0; i &lt; prices.length; i++) {
+            check(s.next(prices[i]), want[i], name + " #" + i);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Normal — vd đề bài
+        checkSeq(new int[]{100, 80, 60, 70, 60, 75},
+                 new int[]{1, 1, 1, 2, 1, 4}, "official");
+        // Single element
+        checkSeq(new int[]{999}, new int[]{1}, "single");
+        // Duplicates — giá bằng nhau phải được đếm
+        checkSeq(new int[]{50, 50, 50}, new int[]{1, 2, 3}, "equal");
+        // Increasing
+        checkSeq(new int[]{10, 20, 30}, new int[]{1, 2, 3}, "increasing");
+        // Decreasing
+        checkSeq(new int[]{30, 20, 10}, new int[]{1, 1, 1}, "decreasing");
+        // Boundary min/max giá
+        checkSeq(new int[]{1, 100000}, new int[]{1, 2}, "boundary");
+        // Giá bằng đỉnh đã bị pop trước đó: 100,80,70,80 → 1,1,1,3
+        checkSeq(new int[]{100, 80, 70, 80}, new int[]{1, 1, 1, 3}, "re-equal");
+        // Large: 10000 giá giảm dần — stack đạt O(n), mọi span = 1
+        int n = 10000;
+        int[] down = new int[n];
+        for (int i = 0; i &lt; n; i++) down[i] = n - i;
+        Solution s1 = new Solution();
+        for (int i = 0; i &lt; n; i++) {
+            check(s1.next(down[i]), 1, "large-down #" + i);
+        }
+        // Large: 10000 giá tăng dần — span = i+1
+        int[] up = new int[n];
+        for (int i = 0; i &lt; n; i++) up[i] = i + 1;
+        Solution s2 = new Solution();
+        for (int i = 0; i &lt; n; i++) {
+            check(s2.next(up[i]), i + 1, "large-up #" + i);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về index của ngày BẮT ĐẦU span thay vì độ dài span</strong> (ngày đầu tiên trong chuỗi ≤ giá hôm nay) — Hướng suy luận: nếu lưu (giá, index_của_đầu_span) thay (giá, span), khi pop và gộp thì index mới = index của phần tử bị pop cuối cùng; cùng một skeleton monotonic stack, chỉ đổi dữ liệu lưu.</li>
+    <li><strong>Thay vì span "từ hôm nay về trước bất kỳ lúc nào", giới hạn cửa sổ K ngày gần nhất (sliding window + monotonic stack)</strong> — Hướng: kết hợp hai pattern; ngày nào nằm ngoài cửa sổ K phải bị loại, nghĩ tới deque có chủ đích xóa theo index.</li>
+    <li><strong>Nếu yêu cầu span nghiêm ngặt (giá &lt; giá hôm nay, không ≤) thì sửa dòng nào?</strong> — Hướng: đổi một ký tử trong điều kiện while — nhưng cẩn thận: với giá bằng nhau, ngày bằng giá không bị pop nữa, stack có thể không còn giảm nghiêm ngặt? Hãy tự kiểm chứng invariant.</li>
+    <li><strong>Streaming không biết trước độ dài, muốn O(1) space?</strong> — Hướng: suy nghĩ xem có thể nào; nếu span cần thông tin từ quá khứ xa thì cần nhớ gì? (Câu trả lời phụ thuộc yêu cầu cụ thể — đây là câu thảo luận về giới hạn info cần giữ.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa span của ngày i trong Online Stock Span?</div>
+    <div class="fc-back">Số ngày liên tiếp kể từ i ngược về đầu stream mà giá ≤ giá[i], luôn bao gồm chính i (span ≥ 1). Điều kiện là ≤, không phải &lt;.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao khi pop đỉnh (p, s) với p ≤ x, ta được phép CỘNG s vào span(x)?</div>
+    <div class="fc-back">s ngày mà span(p) đếm đều có giá ≤ p ≤ x, và chúng nằm liên tiếp ngay trước ngày x (các ngày sống sót giữ đúng thứ tự) → chắc chắn thuộc span(x). Đây là observation cốt lõi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của monotonic stack trong bài này?</div>
+    <div class="fc-back">Stack giảm nghiêm ngặt giá từ đáy lên đỉnh, chứa đúng các ngày chưa bị pop theo thứ tự thời gian, và mỗi span lưu là span thật của ngày đó. Ngày mới pop mọi giá ≤ nó rồi push mình.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space complexity của lời giải stack? Phân biệt worst-case 1 lần với amortized?</div>
+    <div class="fc-back">Tổng n lần gọi: O(n) amortized (mỗi ngày push 1 lần, pop ≤ 1 lần) → O(1)/lần gọi trung bình. Một lần gọi worst vẫn O(n) (giá tăng dần pop cả stack). Space O(n) (chuỗi giảm dần).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài nên dùng Monotonic Stack?</div>
+    <div class="fc-back">Yêu cầu "quay ngược cho tới khi gặp phần tử thỏa điều kiện" trên dãy theo thời gian, và phần tử bị loại ở lần trước không cần xét lại (Daily Temperatures, Stock Span, Next Greater Element…).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với stream giá [100, 80, 60, 70], span trả về cho lần gọi next(70) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Quay ngược: 60 ≤ 70 ✓ (đếm), gặp 80 &gt; 70 → dừng. Span = 1 (chính nó) + 1 (ngày 60) = 2. Ngày 100 không được xét vì đã dừng ở 80.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với stream [50, 50, 50], kết quả của ba lần gọi lần lượt là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">1, 1, 1</button>
+    <button type="button" class="quiz-option" data-opt="B">1, 2, 2</button>
+    <button type="button" class="quiz-option" data-opt="C">1, 2, 3</button>
+    <button type="button" class="quiz-option" data-opt="D">0, 1, 2</button>
+    <div class="quiz-explain">Điều kiện là giá ≤ giá hôm nay, nên giá bằng nhau vẫn được đếm: lần 2 đếm chính nó + 1 ngày bằng giá trước = 2; lần 3 = 3. Dùng &lt; thay vì ≤ sẽ cho 1,1,1 — sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Khi next(x) pop đỉnh (p, s) với p ≤ x, tại sao CỘNG s vào span(x) là chính xác?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì s ngày đó đều có giá ≤ p ≤ x và nằm liên tiếp ngay trước ngày x</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì s luôn bằng 1 nên cộng vào không ảnh hưởng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì x lớn hơn mọi phần tử còn lại trong stack</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì stack đã sắp xếp nên phần tử nào cũng đúng</button>
+    <div class="quiz-explain">Giá trị p ≤ x đảm bảo mọi ngày mà span(p) đếm (đều ≤ p) cũng ≤ x; I1 (thứ tự thời gian) đảm bảo chúng nằm liền kề trước x. Đó là lý do gộp span hợp lệ — không phải vì "s luôn bằng 1" (s có thể = 2, 4, …).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về amortized O(1) của lời giải stack?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mọi lần gọi next đều chạy O(1) trong mọi trường hợp</button>
+    <button type="button" class="quiz-option" data-opt="B">Không có lần nào vượt quá O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Worst case mỗi lần gọi là O(n), còn trung bình O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Tổng n lần gọi là O(n); một lần có thể O(n) nhưng bị bù cho các lần trước</button>
+    <div class="quiz-explain">Giá tăng dần khiến lần cuối pop ~n phần tử → O(n) thật cho lần đó. Amortized nghĩa là TỔNG trên n lần gọi = O(n) (mỗi ngày push 1, pop ≤ 1), chia bình quân O(1)/lần. C (nói "trung bình O(1)") mơ hồ về phân phối; D diễn đạt đúng định nghĩa amortized.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với stream [100, 80, 70, 80], span của lần cuối next(80) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Quay ngược: 70 ≤ 80 ✓, 80 ≤ 80 ✓ (bằng nhau vẫn đếm), gặp 100 &gt; 80 → dừng. Span = 1 + 1 + 1 = 3. Cạm bẫy là bỏ sót ngày giá bằng (80 cũ) hoặc đếm nhầm 100.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="53">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="53">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

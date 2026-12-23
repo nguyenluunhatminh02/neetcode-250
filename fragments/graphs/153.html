@@ -1,0 +1,483 @@
+<article class="lesson" id="lesson-153"
+  data-global-index="153"
+  data-topic-slug="graphs"
+  data-index-in-topic="11"
+  data-difficulty="Medium"
+  data-leetcode="752"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Queue; HashSet; String manipulation"
+  data-skills="BFS; Implicit graph; State encoding; Shortest path">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/open-the-lock/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">153. Open the Lock</h2>
+  <p class="lesson-summary">Khóa 4 bánh số (mỗi bánh 0–9, quay vòng), bắt đầu tại "0000", phải mở đúng chuỗi target mà không rơi vào deadends — tìm số bước xoay ngắn nhất bằng BFS trên không gian trạng thái ẩn.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Open the Lock</td></tr>
+    <tr><td>LeetCode</td><td>#752</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS (implicit graph, shortest path)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/open-the-lock/">leetcode.com/problems/open-the-lock</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Queue; HashSet; String manipulation</td></tr>
+    <tr><td>Skills learned</td><td>BFS; Implicit graph; State encoding; Shortest path</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> String[] deadends (1–500 chuỗi 4 chữ số, duy nhất), String target (4 chữ số, khác "0000").
+       <strong>Output:</strong> int — số bước xoay ngắn nhất từ "0000" tới target mà không bao giờ đi qua deadend; không thể thì -1.</p>
+    <p><strong>Constraints:</strong> mỗi bước chỉ xoay đúng 1 bánh ±1 (wrap 0↔9); khóa dừng ngay khi chạm deadend (kể cả "0000").</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int openLock(String[] deadends, String target) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>dead=["0201","0101","0102","1212","2002"], target="0202"</td><td>6</td></tr>
+      <tr><td>single move</td><td>dead=["8888"], target="0009"</td><td>1</td></tr>
+      <tr><td>start blocked</td><td>dead=["0000"], target="8888"</td><td>-1</td></tr>
+      <tr><td>target is deadend</td><td>dead=["0002"], target="0002"</td><td>-1</td></tr>
+      <tr><td>large input</td><td>500 deadends "0001".."0500", target="9999"</td><td>4</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài mô tả một ổ khóa số gồm <strong>4 bánh</strong>, mỗi bánh in chữ số 0–9 và quay được theo cả hai chiều (0 nối tiếp 9). Ban đầu khóa đang ở trạng thái <code>"0000"</code>. Mỗi "bước" là xoay <strong>đúng một bánh</strong> lên +1 hoặc −1 (modulo 10). Có một danh sách <code>deadends</code> — nếu khóa <strong>đạt đúng</strong> một trạng thái trong danh sách thì khóa <strong>dừng hẳn</strong> (không thể tiếp tục). Mục tiêu: đạt đúng chuỗi <code>target</code> bằng <strong>ít bước nhất</strong>; nếu không thể (do deadend chặn hết đường, hoặc chính "0000" nằm trong deadends) thì trả về -1.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>String[] deadends</code> (1–500 phần tử, mỗi phần tử đúng 4 chữ số, không trùng nhau), chuỗi <code>target</code> 4 chữ số, khác "0000".</li>
+    <li><strong>Output:</strong> <code>int</code> — số bước ngắn nhất, hoặc -1.</li>
+    <li><strong>Constraints:</strong> deadends ≤ 500 → còn 10<sup>4</sup> − 500 trạng thái khả dụng; mỗi trạng thái có đúng 8 láng giềng (4 bánh × 2 chiều).</li>
+    <li><strong>Edge cases:</strong> "0000" ∈ deadends → -1 ngay; target ∈ deadends → -1; deadend bao vây kín 8 láng giềng của "0000" → -1; target chỉ cách 1 bước; input lớn 500 deadends vẫn phải chạy nhanh.</li>
+    <li><strong>Điều khiến bài khó:</strong> đồ thị <strong>không được cho trước</strong> — 10<sup>4</sup> nút và cạnh được "sinh ra" động khi duyệt; phải nhận ra trạng thái khóa chính là nút của đồ thị ẩn (implicit graph).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> deadends = <code>["8888"]</code>, target = <code>"0009"</code>. Từ "0000" xoay bánh thứ 4 lùi 1 bước: 0 → 9 (wrap), được "0009" — đúng target, không chạm "8888". Đáp án = <strong>1</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Một "trạng thái" của khóa được mô tả bằng gì, và từ một trạng thái ta đi được bao nhiêu trạng thái kế?</strong></li>
+    <li><strong>Đề bài hỏi "ít nhất" — cấu trúc dữ liệu nào quét theo tầng để đảm bảo lần đầu gặp là ngắn nhất?</strong></li>
+    <li><strong>Không gian trạng thái có bị chặn vô hạn, hay hữu hạn? Nếu hữu hạn thì tối đa bao nhiêu?</strong></li>
+    <li><strong>Làm sao để kiểm tra "đã thấy trạng thái này chưa" thật nhanh, trong khi deadends có tới 500 phần tử?</strong></li>
+    <li><strong>Nếu "0000" nằm trong deadends, có cần chạy BFS không, hay kết luận được ngay?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "số bước ngắn nhất", mỗi bước có giới hạn (xoay ±1), trạng thái được mã hóa bằng chuỗi ngắn, và đồ thị không được liệt kê sẵn → đây là <strong>BFS trên đồ thị ẩn</strong>, không phải DFS thuần (DFS không đảm bảo shortest) và không phải Dijkstra (mọi cạnh cùng trọng số 1).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ "khóa" như một điểm trong không gian 4 chiều: mỗi chiều có 10 giá trị. Từ một điểm, bạn có thể nhích sang 8 điểm lân cận (4 chiều × 2 hướng). Bài này chính là tìm đường ngắn nhất trên lưới 4 chiều đó — nhưng đừng vội liệt kê hết lưới, hãy sinh láng giềng "on the fly".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cần cấu trúc nào để không duyệt lại cùng trạng thái? Một <code>Set&lt;String&gt;</code> đánh dấu "đã thấy" — và nên đánh dấu <strong>ngay khi đưa vào hàng đợi</strong>, không phải khi lấy ra, để tránh cùng trạng thái nằm trong hàng đợi nhiều lần. Deadends cũng nên chuyển sang <code>Set</code> để tra cứu O(1).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">BFS xử lý theo tầng: biến <code>steps</code> tăng thêm 1 sau khi xử lý hết một tầng. Nếu dequeue ra đúng target thì <code>steps</code> chính là đáp án. Đừng quên check deadend ngay đầu hàm (start ∈ dead → -1) và khi sinh láng giềng (deadend không bao giờ vào hàng đợi).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> Chưa biết cấu trúc gì tốt, nên "thử mọi thứ": từ "0000", đệ quy thử <strong>mọi dãy xoay</strong> theo độ sâu tăng dần — tức <strong>Iterative Deepening DFS (IDDFS)</strong>. Ở mỗi độ sâu limit = 0, 1, 2, …, DFS tìm xem target có nằm trong cây các dãy xoay độ sâu ≤ limit không; lần đầu tìm thấy thì limit đó chính là số bước ngắn nhất. Đây là cách trực tiếp nhất xuất phát từ định nghĩa "thử hết mọi cách xoay, lấy cái ngắn nhất".</p>
+  <p><strong>Các bước:</strong> (1) chuyển deadends thành Set, check start/target; (2) với limit = 0, 1, 2, …: (3) gọi dfs(state, depth, limit) — nếu state == target thì trả về; (4) nếu depth == limit thì cắt nhánh; (5) sinh 8 láng giềng, bỏ qua deadend và trạng thái đã có trên đường đi hiện tại (onPath), đệ quy, rồi backtrack.</p>
+  <pre class="pseudo"><code>BRUTE(deadends, target):
+  dead = Set(deadends)
+  if "0000" in dead or target in dead: return -1
+  for limit = 0 .. 10000:
+    onPath = {"0000"}
+    if dfs("0000", 0, limit, onPath): return limit
+  return -1
+
+dfs(cur, steps, limit, onPath):
+  if cur == target: return true
+  if steps == limit: return false        // cắt theo độ sâu
+  for each of 8 láng giềng n của cur:
+    if n not in dead and n not in onPath:
+      onPath.add(n)
+      if dfs(n, steps+1, limit, onPath): return true
+      onPath.remove(n)                   // backtrack
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // BRUTE: IDDFS — thử mọi dãy xoay, độ sâu tăng dần.
+    // Đúng nhưng exponential O(8^d): chỉ khả thi với câu trả lời ngắn.
+    private Set&lt;String&gt; dead;
+    private String target;
+
+    public int openLock(String[] deadends, String target) {
+        this.dead = new HashSet&lt;&gt;(Arrays.asList(deadends));
+        this.target = target;
+        if (dead.contains("0000")) return -1;   // khóa đã dừng ngay từ đầu
+        if (dead.contains(target)) return -1;   // target cũng là deadend
+        // depth limit tăng dần: gặp target ở limit đầu tiên =&gt; số bước ngắn nhất
+        for (int limit = 0; limit &lt;= 10000; limit++) {
+            Set&lt;String&gt; onPath = new HashSet&lt;&gt;();
+            onPath.add("0000");
+            if (dfs("0000", 0, limit, onPath)) return limit;
+        }
+        return -1;
+    }
+
+    private boolean dfs(String cur, int steps, int limit, Set&lt;String&gt; onPath) {
+        if (cur.equals(target)) return true;
+        if (steps == limit) return false;        // đã hết "ngân sách" độ sâu
+        char[] cs = cur.toCharArray();
+        for (int w = 0; w &lt; 4; w++) {
+            char orig = cs[w];
+            // xoay bánh w thêm 1 (wrap 9 -&gt; 0)
+            cs[w] = (char) ((cs[w] - '0' + 1) % 10 + '0');
+            if (tryGo(new String(cs), steps, limit, onPath)) return true;
+            cs[w] = orig;
+            // xoay bánh w lùi 1; dùng +9 % 10 để an toàn với % của Java khi số âm
+            cs[w] = (char) ((cs[w] - '0' + 9) % 10 + '0');
+            if (tryGo(new String(cs), steps, limit, onPath)) return true;
+            cs[w] = orig;                        // khôi phục trước khi sang bánh kế
+        }
+        return false;
+    }
+
+    private boolean tryGo(String nxt, int steps, int limit, Set&lt;String&gt; onPath) {
+        // deadend: khóa dừng, không đi tiếp; onPath: tránh vòng lặp trong nhánh này
+        if (dead.contains(nxt) || !onPath.add(nxt)) return false;
+        boolean ok = dfs(nxt, steps + 1, limit, onPath);
+        onPath.remove(nxt);                     // backtrack để nhánh khác dùng lại
+        return ok;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> dead=["1111"], target="0001": limit=0 → dfs("0000",0) không phải target, depth==limit → false. limit=1 → sinh 8 láng giềng theo thứ tự bánh 0+1="1000", 0−1="9000", …, bánh 3+1="0001" → dfs("0001",1) thấy target → true → <strong>trả 1</strong>. ✓</p>
+  <p><strong>Time Complexity:</strong> O(8<sup>d</sup>) với d = số bước tối ưu — mỗi tầng nhân 8 nhánh, và IDDFS còn phải <strong>lặp lại</strong> các tầng thấp (công thức ~8<sup>d+1</sup>/7). Với d = 6 đã ~3×10<sup>5</sup> lần gọi; d = 20 thì không tưởng. <strong>Space:</strong> O(d) cho ngăn xếp đệ quy + onPath (tối đa d phần tử).</p>
+  <p><strong>Ưu điểm:</strong> đúng với mọi input (với đủ kiên nhẫn), không cần hiểu gì về đồ thị, trả về shortest vì quét theo limit tăng dần. <strong>Nhược điểm:</strong> exponential — <strong>cùng một trạng thái bị sinh lại hàng nghìn lần</strong> qua các nhánh khác nhau; mỗi lần lại tốn công kiểm tra deadend/onPath; với input lớn (d ≥ 10) là không khả thi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> IDDFS chạy chậm không phải vì DFS sai, mà vì <strong>cùng một trạng thái khóa được "phát minh lại" rất nhiều lần</strong>. Ví dụ trạng thái "1210" có thể xuất hiện ở hàng trăm nhánh dãy xoay khác nhau; mỗi lần xuất hiện, DFS lại mở rộng 8 nhánh con của nó như thể đây là lần đầu tiên. Tổng công việc nhân lên theo 8<sup>d</sup> thay vì theo số trạng thái thực sự tồn tại.</p>
+  <p><strong>Phép tính lặp lại:</strong> kiểm tra deadend bằng <code>dead.contains(nxt)</code> (đã là Set — tốt), nhưng <strong>sinh lại láng giềng cho trạng thái đã xét</strong> là phép lặp lớn nhất: mỗi trạng thái tối đa 8 láng giềng, mỗi láng giềng lại sinh 8 nữa… trong khi số trạng thái chỉ có 10<sup>4</sup>.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> (1) Nhận ra <strong>trạng thái khóa chứa đủ thông tin</strong> — tương lai không phụ thuộc ta tới đó bằng cách nào (tính Markov). Vậy "1210" sinh ra bằng "1200→1210" hay "1220→1210" đều <strong>cùng một bài toán con</strong> phía trước. (2) Nếu cùng một bài toán con, chỉ cần giải <strong>một lần</strong> — lưu lại bằng <code>Set&lt;String&gt; visited</code>. (3) Bài toán con nào nên giải trước? Ta cần <strong>ngắn nhất</strong> → quét theo tầng (BFS): lần <strong>đầu tiên</strong> một trạng thái được thấy chính là số bước nhỏ nhất, vì mọi đường tới nó qua tầng trước đã bị khám phá hết rồi. (4) Vậy IDDFS (thử sâu dần, lặp lại cây mỗi lần) → BFS (mỗi trạng thái xử lý đúng một lần, sinh 8 láng giềng một lần): từ O(8<sup>d</sup>) xuống O(10<sup>4</sup> × 8). (5) Chi tiết hiệu năng: deadends đã là Set ✓; đánh dấu visited <strong>ngay khi enqueue</strong> để trạng thái không bị đưa vào hàng đợi nhiều lần; sinh láng giềng bằng mảng char rồi đổi lại, không tạo chuỗi thừa.</p>
+  <p><strong>Invariant:</strong> tại mọi thời điểm trong BFS, (a) mọi trạng thái đã đánh dấu visited có <code>dist</code> = số bước <strong>ngắn nhất</strong> từ "0000"; (b) hàng đợi được sắp xếp theo dist không giảm (xử lý hết tầng k mới sang tầng k+1); (c) trạng thái deadend không bao giờ nằm trong visited.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> BFS trên đồ thị ẩn 10<sup>4</sup> nút — mỗi nút là chuỗi 4 chữ số, mỗi cạnh là một bước xoay ±1 của một bánh. Quét theo tầng, đánh dấu visited khi enqueue, bỏ qua deadend.</p>
+  <p><strong>Key Observation:</strong> đồ thị vô hướng, mọi cạnh trọng số 1 → BFS đảm bảo <strong>lần đầu dequeue đúng target chính là số bước ngắn nhất</strong>; và vì mỗi trạng thái sinh 8 láng giềng, tổng công việc ≤ 10<sup>4</sup> × 8 — hằng số nhỏ, không phụ thuộc "độ sâu" d như brute.</p>
+  <pre class="pseudo"><code>OPTIMIZED(deadends, target):
+  dead = Set(deadends)
+  if "0000" in dead: return -1
+  visited = {"0000"}; queue = [("0000", 0)]; steps = 0
+  while queue not empty:
+    for i in 0 .. size(queue)-1:          // xử lý trọn 1 tầng
+      cur, steps = dequeue
+      if cur == target: return steps
+      for each of 8 láng giềng n của cur:
+        if n not in dead and n not in visited:
+          visited.add(n); enqueue(n)       // mark NGAY khi enqueue
+  return -1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public int openLock(String[] deadends, String target) {
+        Set&lt;String&gt; dead = new HashSet&lt;&gt;(Arrays.asList(deadends));
+        if (dead.contains("0000")) return -1;      // start bị chặn ngay
+
+        Set&lt;String&gt; visited = new HashSet&lt;&gt;();
+        Deque&lt;String&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.add("0000");
+        visited.add("0000");                       // mark khi ENQUEUE
+        int steps = 0;
+
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();          // trọn 1 tầng = 1 bước
+            for (int i = 0; i &lt; levelSize; i++) {
+                String cur = queue.poll();
+                if (cur.equals(target)) return steps;
+                char[] cs = cur.toCharArray();
+                for (int w = 0; w &lt; 4; w++) {
+                    char orig = cs[w];
+                    // +1: wrap 9 -&gt; 0
+                    cs[w] = (char) ((cs[w] - '0' + 1) % 10 + '0');
+                    offer(new String(cs), queue, visited, dead);
+                    cs[w] = orig;
+                    // -1: dùng +9 % 10 cho an toàn với % Java trên số âm (0 -&gt; 9)
+                    cs[w] = (char) ((cs[w] - '0' + 9) % 10 + '0');
+                    offer(new String(cs), queue, visited, dead);
+                    cs[w] = orig;
+                }
+            }
+            steps++;                               // sang tầng kế
+        }
+        return -1;                                 // hết đồ thị, không tới được
+    }
+
+    // Chỉ enqueue nếu không phải deadend và chưa từng thấy — O(1) mỗi lần tra
+    private void offer(String nxt, Deque&lt;String&gt; queue,
+                       Set&lt;String&gt; visited, Set&lt;String&gt; dead) {
+        if (dead.contains(nxt) || visited.contains(nxt)) return;
+        visited.add(nxt);
+        queue.add(nxt);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> (LC example) dead=["0201","0101","0102","1212","2002"], target="0202": tầng 0 dequeue "0000" ≠ target → sinh 8 láng giềng {"1000","9000","0100","0900","0010","0090","0001","0009"}, không dead nào → visited. Tầng 1 xử lý 8 trạng thái, sinh tiếp ~64 (bỏ trùng + deadend)… tiếp tục; khi dequeue "0202" ở tầng 6 → <strong>trả 6</strong>. ✓</p>
+  <p><strong>Edge cases:</strong> start ∈ dead → -1 trước vòng lặp; target ∈ dead → không bao giờ được enqueue → hết queue → -1; 8 láng giềng của "0000" đều dead (test "surrounded") → hàng đợi rỗng sau tầng 0 → -1; wrap 0↔9 được xử lý bằng <code>(d+9)%10</code> — quan trọng vì Java tính <code>-1 % 10 = -1</code> chứ không phải 9.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: (trái) cách sinh 8 láng giềng từ một trạng thái bằng cách xoay từng bánh ±1; (phải) BFS quét theo tầng từ "0000", trạng thái deadend (đỏ) bị loại khỏi hàng đợi, lần đầu thấy target = đáp án.</p>
+  <svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sinh láng giềng và BFS theo tầng">
+    <rect x="0" y="0" width="680" height="320" fill="#0f172a"/>
+    <text x="20" y="28" fill="#e2e8f0" font-size="15" font-family="monospace" font-weight="bold">8 láng giềng của "0000" (4 bánh × ±1, wrap 0↔9)</text>
+    <g font-family="monospace" font-size="13">
+      <rect x="20" y="50" width="70" height="36" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="30" y="73" fill="#e2e8f0">0000</text>
+      <text x="100" y="73" fill="#94a3b8">→</text>
+      <rect x="120" y="42" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="130" y="62" fill="#e2e8f0">1000</text>
+      <rect x="120" y="76" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="130" y="96" fill="#e2e8f0">9000</text>
+      <rect x="200" y="42" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="210" y="62" fill="#e2e8f0">0100</text>
+      <rect x="200" y="76" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="210" y="96" fill="#e2e8f0">0900</text>
+      <rect x="280" y="42" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="290" y="62" fill="#e2e8f0">0010</text>
+      <rect x="280" y="76" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="290" y="96" fill="#e2e8f0">0090</text>
+      <rect x="360" y="42" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="370" y="62" fill="#e2e8f0">0001</text>
+      <rect x="360" y="76" width="70" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="370" y="96" fill="#e2e8f0">0009</text>
+      <text x="450" y="62" fill="#94a3b8" font-size="12">bánh 0: 0→1 / 0→9</text>
+      <text x="450" y="80" fill="#94a3b8" font-size="12">bánh 1: 0→1 / 0→9</text>
+      <text x="450" y="98" fill="#94a3b8" font-size="12">bánh 2, 3 tương tự</text>
+    </g>
+    <text x="20" y="150" fill="#e2e8f0" font-size="15" font-family="monospace" font-weight="bold">BFS theo tầng — deadend (đỏ) không vào queue, lần đầu thấy target = steps</text>
+    <g font-family="monospace" font-size="13">
+      <rect x="20" y="175" width="80" height="32" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="30" y="196" fill="#e2e8f0">0000 d=0</text>
+      <text x="110" y="196" fill="#94a3b8">→</text>
+      <rect x="130" y="165" width="90" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="138" y="185" fill="#e2e8f0">0100 d=1</text>
+      <rect x="130" y="205" width="90" height="30" fill="#3f1d1d" stroke="#f87171" stroke-width="2"/>
+      <text x="138" y="225" fill="#fca5a5">0101 dead x</text>
+      <rect x="230" y="165" width="90" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="238" y="185" fill="#e2e8f0">0200 d=2</text>
+      <rect x="230" y="205" width="90" height="30" fill="#3f1d1d" stroke="#f87171" stroke-width="2"/>
+      <text x="238" y="225" fill="#fca5a5">0201 dead x</text>
+      <rect x="330" y="165" width="90" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="338" y="185" fill="#e2e8f0">0300 d=3</text>
+      <rect x="330" y="205" width="90" height="30" fill="#1e293b" stroke="#38bdf8"/>
+      <text x="338" y="225" fill="#e2e8f0">…d=4,5</text>
+      <text x="430" y="196" fill="#94a3b8">→</text>
+      <rect x="450" y="175" width="100" height="40" fill="#14532d" stroke="#4ade80" stroke-width="3"/>
+      <text x="462" y="200" fill="#bbf7d0">0202 d=6</text>
+      <text x="565" y="200" fill="#4ade80" font-size="14">return 6</text>
+      <text x="20" y="270" fill="#94a3b8" font-size="12">Invariant: mọi state trong queue có dist = current_steps hoặc current_steps+1; visited mark khi enqueue.</text>
+      <text x="20" y="290" fill="#94a3b8" font-size="12">Tổng việc: mỗi state trong 10^4 sinh tối đa 8 neighbor → ≤ 8×10^4 thao tác HashSet O(1).</text>
+    </g>
+  </svg>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(N × 8) với N ≤ 10<sup>4</sup> trạng thái — mỗi trạng thái được dequeue đúng 1 lần (nhờ visited mark khi enqueue), mỗi lần sinh tối đa 8 láng giềng, mỗi thao tác Set O(1) amortized → ≤ ~8×10<sup>4</sup> phép làm việc. Không phụ thuộc "độ sâu" d hay độ dài deadends (đã HashSet).</li>
+    <li><strong>Space (optimized):</strong> O(N) cho visited (tối đa 10<sup>4</sup> chuỗi 4 ký tự) + queue (cùng độ lớn trong trường hợp xấu) + deadends O(D), D ≤ 500 → không gian phụ tối đa ~O(10<sup>4</sup>).</li>
+    <li><strong>Best case:</strong> target cách 1 bước → chỉ xử lý tầng 0–1, O(8). <strong>Worst case:</strong> duyệt gần hết đồ thị hoặc không có lời giải → O(8×10<sup>4</sup>) time, O(10<sup>4</sup>) space.</li>
+    <li><strong>Brute (IDDFS):</strong> Time O(8<sup>d</sup>) exponential và còn nhân thêm do lặp lại các tầng thấp; Space O(d) nhưng <strong>thời gian</strong> là vấn đề.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute — IDDFS</th><th>Optimized — BFS implicit graph</th></tr>
+    <tr><td>Time</td><td>O(8<sup>d</sup>) exponential</td><td>O(10<sup>4</sup> × 8) = O(8×10<sup>4</sup>)</td></tr>
+    <tr><td>Space</td><td>O(d) stack + onPath</td><td>O(10<sup>4</sup>) visited + queue</td></tr>
+    <tr><td>Trạng thái bị xử lý lại</td><td>Có — rất nhiều lần qua các nhánh</td><td>Không — mark khi enqueue</td></tr>
+    <tr><td>Deadend check</td><td>Mỗi lần sinh láng giềng (Set, OK)</td><td>HashSet O(1), chặn trước khi enqueue</td></tr>
+    <tr><td>Đảm bảo shortest</td><td>Có (limit tăng dần)</td><td>Có (BFS theo tầng)</td></tr>
+    <tr><td>Khả thi với d=20?</td><td>Không (8<sup>20</sup> ≈ 10<sup>18</sup>)</td><td>Có — luôn ≤ 8×10<sup>4</sup></td></tr>
+  </table>
+  <p><strong>Vì sao O(10<sup>4</sup>×8) chứ không O(1)?</strong> Big-O ở đây viết theo kích thước không gian trạng thái N = 10<sup>4</sup> (hằng số tùy đề bài 4 bánh × 10 chữ số); về mặt thực hành nó là hằng số, nhưng cách viết O(N×8) làm rõ <strong>bằng chứng</strong>: mỗi nút xử lý đúng một lần, mỗi lần sinh đúng 8 cạnh.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant cho BFS (đồ thị vô hướng, cạnh trọng số 1 — trường hợp kinh điển của "first visit = shortest").</p>
+  <p><strong>Invariant I (trước mỗi lần dequeue trong tầng <code>steps</code>):</strong></p>
+  <ul>
+    <li>(a) Với mọi trạng thái v ∈ visited: <code>dist[v]</code> = số bước <strong>ngắn nhất</strong> từ "0000" tới v.</li>
+    <li>(b) Hàng đợi chứa đúng các trạng thái đã thấy nhưng chưa dequeue, sắp theo dist không giảm — mọi phần tử có dist = steps hoặc steps+1 (xử lý trọn từng tầng bằng <code>levelSize</code>).</li>
+    <li>(c) Không có trạng thái deadend nào nằm trong visited.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> visited = {"0000"}, dist = 0, queue = ["0000"]. (a) đúng vì đường ngắn nhất tới chính nó là 0; (b) đúng; (c) đúng vì đã check <code>dead.contains("0000")</code> → return -1 trước vòng lặp.</li>
+    <li><strong>Bảo toàn:</strong> Giả sử I đúng trước dequeue. Xử lý trọn tầng `steps`: với mỗi u vừa dequeue (dist[u] = steps) sinh 8 láng giềng n. Nếu n ∈ dead hoặc n ∈ visited → bỏ qua, I giữ. Nếu n mới: ta claim <code>dist[n] = steps+1</code> là ngắn nhất. Thật vậy: BFS đã dequeue <strong>mọi</strong> trạng thái dist ≤ steps trước đó (tính chất quét theo tầng, invariant (b)), nên nếu tồn tại đường ngắn hơn steps+1 thì n đã phải được thấy ở tầng trước → mâu thuẫn với n ∉ visited. Do đó mark + enqueue với dist = steps+1 duy trì (a); các phần tử queue cũ có dist ≤ steps+1 nên (b) giữ; (c) giữ vì n ∉ dead mới được thêm. Sau khi hết tầng, <code>steps++</code> → I đúng cho tầng kế.</li>
+    <li><strong>Kết luận &amp; termination:</strong> Đồ thị hữu hạn (≤ 10<sup>4</sup> nút) và mỗi nút enqueue ≤ 1 lần → vòng lặp kết thúc. Nếu dequeue ra target ở tầng steps thì theo (a), steps là shortest → trả steps đúng. Nếu queue rỗng mà chưa thấy target thì theo (a)+(c), mọi đường tới target đều phải đi qua deadend hoặc không tồn tại → trả -1 đúng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên check "0000" ∈ deadends:</strong> nếu start nằm trong deadends, khóa đã "dừng" ngay từ đầu → phải return -1 ngay; nếu không, BFS vẫn chạy và có thể trả về đường đi sai (deadend bị kiểm tra ở neighbor nhưng start không bị).</li>
+    <li><strong>Đánh dấu visited KHI DEQUEUE thay vì khi ENQUEUE:</strong> một trạng thái có thể được enqueue 8 lần (từ 8 láng giềng trước khi nó được dequeue) → queue phình, xử lý thừa; tệ hơn, dist có thể bị ghi sai nếu ghi đè. Đánh dấu ngay khi enqueue giữ "mỗi state đúng 1 lần" — cốt lõi của O(N×8).</li>
+    <li><strong>Sai wrap-around do Java %:</strong> <code>(0 - 1) % 10 = -1</code> trong Java (dấu theo số bị chia), không phải 9 → chuỗi lỗi kiểu "-1" hoặc ký tự sai. Dùng <code>(d + 9) % 10</code> cho chiều lùi, hoặc <code>Math.floorMod(d - 1, 10)</code>.</li>
+    <li><strong>Tăng steps sai thời điểm:</strong> tăng sau <strong>mỗi dequeue</strong> thay vì sau <strong>mỗi tầng</strong> → steps đếm theo số trạng thái chứ không theo số bước; hoặc quên dùng <code>levelSize</code> snapshot (queue.size() thay đổi khi enqueue trong lúc duyệt) → trộn 2 tầng vào 1 → đáp án sai nhỏ hơn thực tế.</li>
+    <li><strong>Không chặn deadend khi enqueue:</strong> để deadend vào queue rồi mới check khi dequeue → không sai đáp án nhưng vô ích; tệ hơn nếu check target <strong>trước</strong> check deadend thì target ∈ deadends sẽ trả về sai (phải -1 theo quy ước: khóa dừng ở deadend, không mở).</li>
+    <li><strong>Dùng DFS/đệ quy không visited toàn cục:</strong> đồ thị đầy vòng (0000→1000→0000) → vòng lặp vô hạn hoặc exponential; DFS cũng không đảm bảo shortest path cho bài "ít nhất".</li>
+    <li><strong>Sinh láng giềng bằng chuỗi concatenate lộn xộn:</strong> quên khôi phục ký tự gốc sau khi thử ±1 → trạng thái kế bị "bẩn" (ví dụ xoay 2 bánh cùng lúc trong 1 bước) — sai mô hình "mỗi bước đúng 1 bánh".</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC example)</td><td>dead=["0201","0101","0102","1212","2002"], t="0202"</td><td>6</td><td>đề bài cho, có deadend chặn đường ngắn</td></tr>
+    <tr><td>Single move</td><td>dead=["8888"], t="0009"</td><td>1</td><td>wrap 0→9 một bước, deadend không trên đường</td></tr>
+    <tr><td>Start blocked</td><td>dead=["0000"], t="8888"</td><td>-1</td><td>edge: start ∈ dead</td></tr>
+    <tr><td>Target is deadend</td><td>dead=["0002"], t="0002"</td><td>-1</td><td>edge: target bị khóa dừng</td></tr>
+    <tr><td>Normal (xuyên deadend)</td><td>dead=["0001"], t="0002"</td><td>4</td><td>đường ngắn 0000→0001 bị chặn, đi vòng 0000→1000→1001→1002→0002</td></tr>
+    <tr><td>8 láng giềng đều dead</td><td>dead=8 neighbor của 0000, t="0002"</td><td>-1</td><td>boundary: bị bao vây kín</td></tr>
+    <tr><td>Large input</td><td>500 deadends "0001".."0500", t="9999"</td><td>4</td><td>deadend max theo constraints; 0000→9000→9900→9990→9999</td></tr>
+    <tr><td>Duplicates / unique</td><td>deadends guaranteed unique (constraints)</td><td>—</td><td>Set tự xử lý, không cần dedupe thêm</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // LC example
+        check(s.openLock(new String[]{"0201","0101","0102","1212","2002"}, "0202"), 6, "lc-example");
+        // single move + wrap
+        check(s.openLock(new String[]{"8888"}, "0009"), 1, "single-move");
+        // start blocked
+        check(s.openLock(new String[]{"0000"}, "8888"), -1, "start-blocked");
+        // target is deadend
+        check(s.openLock(new String[]{"0002"}, "0002"), -1, "target-dead");
+        // detour around deadend
+        check(s.openLock(new String[]{"0001"}, "0002"), 4, "detour");
+        // all 8 neighbors of start are deadends
+        check(s.openLock(new String[]{"1000","9000","0100","0900",
+                                      "0010","0090","0001","0009"}, "0002"), -1, "surrounded");
+        // large: 500 deadends
+        String[] big = new String[500];
+        for (int i = 0; i &lt; 500; i++) big[i] = String.format("%04d", i + 1);
+        check(s.openLock(big, "9999"), 4, "large-500");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>In ra cả dãy trạng thái (đường đi) thay vì chỉ số bước?</strong> — Hướng suy nghĩ: BFS cho shortest, nhưng cần "truy vết" — cấu trúc nào lưu "cha" của mỗi trạng thái khi enqueue? (parent map / predecessor array). Đi ngược từ target về "0000" rồi đảo chiều.</li>
+    <li><strong>Nếu mỗi bước có trọng số khác nhau (xoay +1 tốn 1, xoay −1 tốn 2) thì sao?</strong> — Hướng: BFS chỉ đúng với cạnh đồng trọng số; bài toán mới thuộc về thuật toán nào, và priority queue xử lý thế nào?</li>
+    <li><strong>Khóa có n bánh thay vì 4?</strong> — Hướng: không gian trạng thái 10<sup>n</sup>; với n = 6 vẫn 10<sup>6</sup> OK, n = 10 thì 10<sup>10</sup> — BFS thô còn khả thi không? Ý tưởng nào giúp cắt nhánh (bidirectional BFS từ cả hai đầu, heuristic…)?</li>
+    <li><strong>Deadends động — thêm/xoá trong lúc BFS chạy?</strong> — Hướng: Set hỗ trợ O(1) add/remove; điều gì xảy ra nếu state đã visited bị biến thành deadend giữa chừng — invariant có vỡ không, cần sửa gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Open the Lock" được mô hình hóa như bài toán gì?</div>
+    <div class="fc-back">Tìm đường ngắn nhất trên đồ thị ẨN (implicit graph): nút = chuỗi 4 chữ số (10^4 trạng thái), cạnh = 1 bước xoay ±1 của 1 bánh. Dùng BFS vì mọi cạnh trọng số 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi trạng thái có bao nhiêu láng giềng, và sinh bằng cách nào?</div>
+    <div class="fc-back">Đúng 8: 4 bánh × 2 chiều. Sinh bằng cách sửa 1 ký tự trong char[]: +1 mod 10, và −1 mod 10 (dùng (d+9)%10 để an toàn với Java %). Phải khôi phục ký tự gốc sau mỗi lần thử.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải đánh dấu visited NGAY KHI ENQUEUE, không phải khi dequeue?</div>
+    <div class="fc-back">Vì một trạng thái có thể được 8 láng giềng cùng enqueue trước khi nó được dequeue. Mark khi enqueue: mỗi state vào queue đúng 1 lần → giữ invariant dist = shortest, tổng việc O(N×8), không phình queue.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào trả -1 ngay cả trước khi BFS chạy?</div>
+    <div class="fc-back">Khi "0000" ∈ deadends (khóa đã dừng ngay từ đầu). Và nếu target ∈ deadends thì không bao giờ được enqueue → BFS hết queue → -1 (không cần check riêng, nhưng check sớm giúp hiểu đề rõ hơn).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của BFS optimized cho bài này?</div>
+    <div class="fc-back">Time O(10^4 × 8) ≈ 8×10^4 (mỗi trạng thái xử lý 1 lần, 8 láng giềng, Set O(1)); Space O(10^4) cho visited + queue. Không phụ thuộc độ sâu d như brute O(8^d).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Số trạng thái tối đa của không gian khóa 4 bánh (0–9)?</p>
+    <button type="button" class="quiz-option" data-opt="A">40 (4 bánh × 10)</button>
+    <button type="button" class="quiz-option" data-opt="B">1.000</button>
+    <button type="button" class="quiz-option" data-opt="C">10.000</button>
+    <button type="button" class="quiz-option" data-opt="D">80.000</button>
+    <div class="quiz-explain">Mỗi bánh 10 giá trị, 4 bánh độc lập → 10×10×10×10 = 10^4 = 10.000. Đáp án D (80.000) là số cạnh mỗi trạng thái (8) nhân số nút — dùng nhầm khi tính visited, không phải số nút.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Từ "0009", trạng thái nào KHÔNG phải láng giềng hợp lệ (1 bước)?</p>
+    <button type="button" class="quiz-option" data-opt="A">"0008"</button>
+    <button type="button" class="quiz-option" data-opt="B">"0119"</button>
+    <button type="button" class="quiz-option" data-opt="C">"0000"</button>
+    <button type="button" class="quiz-option" data-opt="D">"1009"</button>
+    <div class="quiz-explain">Mỗi bước chỉ xoay ĐÚNG 1 bánh ±1. "0119" thay đổi 2 bánh cùng lúc (bánh 1: 0→1, bánh 2: 0→1) — vi phạm quy tắc "mỗi bước đúng 1 bánh". Các đáp án còn lại đều hợp lệ: "0008" = bánh 3 lùi 1; "0000" = bánh 3 +1 (wrap 9→0); "1009" = bánh 0 +1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Tại sao BFS đảm bảo lần đầu thấy target là số bước ngắn nhất, trong khi DFS thì không?</p>
+    <button type="button" class="quiz-option" data-opt="A">BFS quét theo tầng: mọi trạng thái dist=k được xử lý hết trước khi sang dist=k+1</button>
+    <button type="button" class="quiz-option" data-opt="B">BFS dùng HashSet còn DFS không</button>
+    <button type="button" class="quiz-option" data-opt="C">DFS đi quá sâu nên luôn sai</button>
+    <button type="button" class="quiz-option" data-opt="D">BFS có thể chạy song song, DFS thì không</button>
+    <div class="quiz-explain">Điểm mấu chốt là THỨ TỬ quét: BFS xử lý trọn tầng k (bằng levelSize) trước tầng k+1, nên lần dequeue đầu tiên của target ứng với shortest. HashSet chỉ là chi tiết hiệu năng; DFS có visited vẫn có thể gặp target qua đường dài hơn trước.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với deadends = ["0001"], target = "0002", đáp án là 4 — vì sao không phải 2?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì 0002 luôn cần tối thiểu 4 bước trong mọi trường hợp</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì BFS sai thứ tự tầng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì phải đếm cả bước quay lùi</button>
+    <button type="button" class="quiz-option" data-opt="D">Đường ngắn 0000→0001→0002 bị deadend chặn, phải đi vòng qua bánh khác</button>
+    <div class="quiz-explain">Vòng 1: 0000→0001 (dead)→0002 không dùng được. Đường vòng: 0000→1000→1001→1002→0002 = 4 bước (đổi bánh 0 đi rồi về, bánh 3 đi 0→1→2). Đúng = 4.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Dòng nào dưới đây ĐÚNG về vai trò của <code>levelSize = queue.size()</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nó giới hạn số trạng thái tối đa được phép thăm</button>
+    <button type="button" class="quiz-option" data-opt="B">Nó "đóng băng" kích thước tầng hiện tại để xử lý trọn tầng trước khi tăng steps</button>
+    <button type="button" class="quiz-option" data-opt="C">Nó là số deadends được phép có trong 1 tầng</button>
+    <button type="button" class="quiz-option" data-opt="D">Nó chặn enqueue mới để BFS không phình queue</button>
+    <div class="quiz-explain">Nếu dùng <code>queue.size()</code> trực tiếp trong điều kiện vòng lặp, enqueue trong lúc duyệt làm size đổi → trộn 2 tầng, steps tăng sai. Snapshot size = processing đúng 1 tầng = 1 bước → dist chính xác.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

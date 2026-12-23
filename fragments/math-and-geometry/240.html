@@ -1,0 +1,602 @@
+<article class="lesson" id="lesson-240"
+  data-global-index="240"
+  data-topic-slug="math-and-geometry"
+  data-index-in-topic="13"
+  data-difficulty="Medium"
+  data-leetcode="2013"
+  data-pattern="Geometry + Hashing"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; HashMap; Array; Loop"
+  data-skills="Grouping theo tọa độ; HashMap đếm đa trọng; Nhận diện hình vuông axis-aligned">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Geometry + Hashing</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/detect-squares/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">240. Detect Squares</h2>
+  <p class="lesson-summary">Thiết kế cấu trúc dữ liệu cho phép thêm điểm 2D và trả lời truy vấn: có bao nhiêu hình vuông axis-aligned mà điểm truy vấn là một trong bốn đỉnh?</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Detect Squares</td></tr>
+    <tr><td>LeetCode</td><td>#2013</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Math &amp; Geometry</td></tr>
+    <tr><td>Algorithm pattern</td><td>Geometry + Hashing (grouping theo tọa độ)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/detect-squares/">leetcode.com/problems/detect-squares</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; Array; Loop</td></tr>
+    <tr><td>Skills learned</td><td>Grouping theo tọa độ; HashMap đếm đa trọng; Nhận diện hình vuông axis-aligned</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> thiết kế class <code>DetectSquares</code> — <code>add(point)</code> lưu một điểm integer 2D; <code>count(point)</code> trả về số hình vuông (cạnh song song trục toạ độ) mà <code>point</code> là một trong bốn đỉnh, xét trên tập điểm đã add (add cùng tọa độ nhiều lần thì mỗi lần là một "bản sao" riêng).</p>
+    <p><strong>Input:</strong> các thao tác <code>add(int[] point)</code> với point = [x, y] (số nguyên không âm, 0 ≤ x, y ≤ 1000) và <code>count(int[] point)</code>. <strong>Output:</strong> <code>count</code> trả về <code>int</code> — số hình vuông. <strong>Constraints:</strong> tổng số lời gọi <code>add</code> + <code>count</code> ≤ 3000.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class DetectSquares {
+
+    public DetectSquares() {
+
+    }
+
+    public void add(int[] point) {
+
+    }
+
+    public int count(int[] point) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>add (0,0),(0,2),(2,0),(2,2); count (0,0)</td><td>1</td></tr>
+      <tr><td>duplicates</td><td>như trên nhưng add (2,2) hai lần; count (0,0)</td><td>2</td></tr>
+      <tr><td>no square</td><td>add (0,0),(1,0); count (0,0)</td><td>0</td></tr>
+      <tr><td>query chưa add</td><td>add (0,0),(2,0),(0,2); count (2,2)</td><td>1</td></tr>
+      <tr><td>LC example</td><td>add (3,10),(11,2),(3,2),(11,10); count (11,10)</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề tóm tắt:</strong> bạn xây một "kho điểm" 2D. Người dùng gọi <code>add</code> để ném điểm vào kho, rồi thỉnh thoảng hỏi <code>count(q)</code>: "trong kho, có bao nhiêu hình vuông <em>axis-aligned</em> (cạnh song song với trục tọa độ, không nghiêng) mà <code>q</code> nằm ở một trong bốn đỉnh?"</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi thao tác trộn <code>add([x,y])</code> và <code>count([x,y])</code>; tọa độ nguyên 0 ≤ x, y ≤ 1000; tổng ≤ 3000 lời gọi.</li>
+    <li><strong>Output:</strong> mỗi <code>count</code> trả về một số nguyên ≥ 0.</li>
+    <li><strong>Đa trọng (multiplicity):</strong> add cùng tọa độ 2 lần thì điểm đó "hiện diện" 2 lần — mỗi cách chọn một bản sao cho ba đỉnh lấy từ kho (query không lấy trong kho) là một hình vuông riêng. Đây là chi tiết dễ sai nhất của bài.</li>
+    <li><strong>Query không bắt buộc đã add:</strong> <code>count(q)</code> có thể trả về &gt; 0 dù <code>q</code> chưa từng được add — q chỉ cần trùng tọa độ với một đỉnh của hình là được (đề bài so sánh tọa độ, không so sánh "phiếu").</li>
+    <li><strong>Edge cases:</strong> kho rỗng → 0; không có cột nào trùng x với query → 0; cạnh bằng 0 (query trùng vị trí ứng viên) phải loại; tọa độ âm của cột x±cạnh không tồn tại → bỏ qua an toàn.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về hình học (ai cũng vẽ được hình vuông), mà khó ở <em>tổng hợp</em>: làm sao trả lời count nhanh mà không phải so sánh mọi cặp điểm O(N²), và đếm đúng đa trọng mà không đếm trùng/hở.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> add (0,0), (0,2), (2,0), (2,2) → count((0,0)) = 1 (hình vuông cạnh 2 duy nhất). Giờ add thêm (2,2) một lần nữa → count((0,0)) = 2, vì mỗi bản sao của đỉnh (2,2) tạo một hình "riêng".</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Đây là bài <em>design</em>: ta tối ưu cho truy vấn <code>count</code> diễn ra nhiều lần sau khi đã tích lũy điểm qua <code>add</code>. Nghĩ như kiến trúc sư dữ liệu — mỗi lần <code>add</code> chấp nhận tốn một chút để <code>count</code> đỡ tốn.</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Một hình vuông axis-aligned chứa query q thì bị xác định bởi bao nhiêu thông tin?</strong> — Bạn biết q; cần biết gì nữa để "khóa" đúng một hình (cạnh? hướng?)?</li>
+    <li><strong>Trong bốn đỉnh của hình vuông, đỉnh nào "gần" q nhất theo trục?</strong> — Có đúng một đỉnh thẳng hàng (cùng x) với q — bạn có khai thác được điều đó không?</li>
+    <li><strong>Nếu thay vì so sánh mọi cặp điểm, ta nhóm điểm theo tọa độ thì nhóm theo x hay theo y tiện hơn?</strong> — Nhóm nào cho bạn tập ứng viên "tiềm năng" nhỏ nhất khi biết q?</li>
+    <li><strong>Add cùng tọa độ 5 lần thì count nên xử lý thế nào?</strong> — Bạn cần một tập (Set) hay một bộ đếm (counter)? Và tại sao nhân bản sao lại cho đúng số hình?</li>
+    <li><strong>Truy vấn count lặp đi lặp lại trên cùng dữ liệu — bạn sẵn sàng trả O(N²) mỗi lần hỏi, hay trả trước một ít chi phí lúc add?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài trộn <em>thêm điểm</em> và <em>đếm cấu trúc hình học theo truy vấn</em> → đây là bài "preprocess + query", pattern <strong>Geometry + Hashing</strong>: dùng hình học để biết cần tra gì, dùng HashMap để tra O(1). Dấu hiệu nhận hình vuông axis-aligned: hai cạnh song song trục ⇒ nếu biết một đỉnh và một đỉnh "kề theo trục" thì cạnh = khoảng cách tọa độ, ba đỉnh còn lại suy ra được — và chỉ cần KIỂM TRA chúng có tồn tại hay không.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hình vuông axis-aligned bị khóa hoàn toàn bởi: một đỉnh + một đỉnh thẳng hàng với nó (cùng x hoặc cùng y). Khoảng cách giữa hai đỉnh đó chính là cạnh — hãy nghĩ xem ba đỉnh còn lại nằm ở đâu relative tới hai đỉnh này.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thay vì so sánh query với MỌI điểm trong kho (O(N)), hãy nhóm điểm theo tọa độ x thành các "cột": Map&lt;x, Map&lt;y, số lần&gt;&gt;. Ứng viên kề dọc với query nằm ngay trong cột cùng x — bạn chỉ cần duyệt cột đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Với mỗi ứng viên (px, uy) cùng cột: cạnh = |uy − py|; hai đỉnh còn lại là (px ± cạnh, py) và (px ± cạnh, uy). Tra count của chúng trong HashMap rồi nhân với số lần xuất hiện của ứng viên — nhớ nhân cả hai phía (dx = +cạnh và dx = −cạnh).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — giữ lại <em>mọi</em> điểm đã add trong một <code>ArrayList</code>; mỗi lần <code>count(q)</code>, quét hết danh sách để tìm ứng viên, rồi quét tiếp để kiểm tra ba đỉnh còn lại. Không preprocessing, không cấu trúc dữ liệu information-rich — đúng nghĩa "đếm bằng tay".</p>
+  <p><strong>Tại sao nghĩ ra cách này?</strong> Vì nó đòi hỏi zero insight hình học: cứ mô phỏng đúng những gì đề bài mô tả. Đây là baseline để ta thấy <em>chính xác</em> phép tính nào thừa thãi.</p>
+  <p><strong>Các bước của <code>count(q)</code>:</strong></p>
+  <ol>
+    <li>Duyệt từng điểm <code>u</code> trong danh sách (kể cả bản sao).</li>
+    <li>Giữ <code>u</code> nếu <code>u</code> thẳng hàng DỌC với q: cùng x, khác y (u chính là đỉnh kề dọc của hình chứa q).</li>
+    <li>Cạnh = |u.y − q.y|. Với mỗi phía ngang (dx = +cạnh và dx = −cạnh), hai đỉnh còn lại là c1 = (q.x + dx, q.y) và c2 = (u.x + dx, u.y).</li>
+    <li>Quét toàn bộ danh sách để đếm đa trọng mult(c1), mult(c2); tích hai số đó cộng vào tổng (mỗi bản sao của u tạo tổ hợp riêng).</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE:
+  points = []                  // ArrayList, giữ mọi bản sao
+
+  add(point):
+    points.append(point)
+
+  count(q):
+    total = 0
+    for u in points:                       // O(N)
+      if u.x == q.x and u.y != q.y:
+        side = |u.y - q.y|
+        for dx in {+side, -side}:
+          c1 = mult(q.x + dx, q.y)         // O(N) — quét lại points
+          c2 = mult(u.x + dx, u.y)         // O(N)
+          total += c1 * c2
+    return total</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+// Brute force: giữ mọi điểm (kể cả bản sao) trong ArrayList.
+// Mỗi count quét hết danh sách, mỗi ứng viên lại quét phụ để đếm đa trọng.
+class DetectSquaresBrute {
+    private final List&lt;int[]&gt; points = new ArrayList&lt;&gt;();
+
+    public void add(int[] point) {
+        points.add(point); // O(1) amortized
+    }
+
+    // Đếm số lần điểm (x, y) đã được add — quét tuyến tính O(N)
+    private int mult(int x, int y) {
+        int c = 0;
+        for (int[] p : points) {
+            if (p[0] == x &amp;&amp; p[1] == y) {
+                c++;
+            }
+        }
+        return c;
+    }
+
+    public int count(int[] point) {
+        int qx = point[0], qy = point[1];
+        int total = 0;
+        // Duyệt MỖI điểm đã add làm ứng viên kề DỌC với query.
+        // Mỗi hình vuông chứa query có đúng 1 đỉnh thẳng đứng trên/dưới query,
+        // nên duyệt theo ứng viên kề dọc là đủ — không sót, không trùng.
+        for (int[] u : points) {
+            if (u[0] == qx &amp;&amp; u[1] != qy) {
+                int side = Math.abs(u[1] - qy);
+                // Hai phía: bên phải (dx = +side) và bên trái (dx = -side)
+                for (int dx : new int[]{side, -side}) {
+                    int c1 = mult(qx + dx, qy);   // đỉnh cùng hàng với query
+                    int c2 = mult(u[0] + dx, u[1]); // đỉnh đối diện u
+                    // Mỗi bản sao của u tạo một tổ hợp hình vuông riêng
+                    total += c1 * c2;
+                }
+            }
+        }
+        return total;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> — add (0,0), (0,2), (2,0), (2,2), (2,2); count((0,0)):</p>
+  <ul>
+    <li>Ứng viên kề dọc với (0,0): chỉ (0,2) (cùng x=0, khác y). Các điểm còn lại cùng x với q? (0,0) thì y bằng → loại (cạnh 0).</li>
+    <li>side = |2 − 0| = 2.</li>
+    <li>dx = +2: c1 = mult(2,0) = 1, c2 = mult(2,2) = 2 → cộng 1×2 = <strong>2</strong>.</li>
+    <li>dx = −2: c1 = mult(−2,0) = 0, c2 = mult(−2,2) = 0 → cộng 0.</li>
+    <li>Tổng = <strong>2</strong> ✓ (mỗi bản sao của (2,2) tạo một hình).</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> <code>add</code> O(1); <code>count</code> — vòng ngoài quét N điểm, mỗi ứng viên kề dọc gọi <code>mult</code> hai lần mỗi lần quét N → O(N²) mỗi truy vấn ở worst case (toàn bộ cùng một cột). <strong>Space:</strong> O(N) cho danh sách điểm.</p>
+  <p><strong>Ưu điểm:</strong> trung thực với định nghĩa, dễ viết đúng ngay lần đầu, đa trọng tự nhiên vì list giữ bản sao. <strong>Nhược điểm:</strong> mỗi <code>count</code> đắt — quét lặp lại cùng một dữ liệu tĩnh; N lên 10³–10⁴ là khó chịu, và ta đang trả giá O(N²) cho thông tin có thể tra O(1).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Chuỗi suy luận từ brute → optimized (từng bước, không nhảy cóc):</strong></p>
+  <p><strong>Bước 1 — Chỉ ra điểm nghẽn thật.</strong> Nhìn lại <code>count</code>: hai phép tính lặp lại. (a) Vòng ngoài quét <em>cả</em> N điểm để tìm ứng viên kề dọc — nhưng ta đã <em>biết</em> query, nên ứng viên chỉ có thể nằm ở cột x = query.x; quét N điểm để lấy ra vài điểm cùng cột là lãng phí. (b) Mỗi ứng viên gọi <code>mult()</code> — hàm này quét N điểm để trả về một con số <em>không phụ thuộc vị trí gọi</em>: cùng một tọa độ luôn cho cùng kết quả. Đó là phép tính tra cứu thuần túy đang bị làm lại thủ công.</p>
+  <p><strong>Bước 2 — Chuyển phép tính lặp thành tra cứu (lưu trung gian). <code>mult(x,y)</code> là một hàm thuần của dữ liệu tĩnh giữa hai truy vấn → thay vì tính, ta <em>lưu trước</em>: một HashMap đếm <code>(x, y) → số lần</code>. Cả hai lần gọi <code>mult</code> bên trong vòng trở thành O(1). Kết quả: <code>count</code> từ O(N²) xuống O(N) — vẫn còn vòng ngoài quét N.</p>
+  <p><strong>Bước 3 — Loại bỏ nốt vòng ngoài bằng grouping theo trục.</strong> Ứng viên cần chỉ thỏa điều kiện <code>u.x == q.x</code>. Nếu ta tổ chức dữ liệu theo <em>cột</em> — <code>Map&lt;x, Map&lt;y, count&gt;&gt;</code> — thì tập ứng viên chính là entry của <code>map.get(q.x)</code>, không cần quét gì cả. Đây là sự khác biệt giữa "dữ liệu lưu ở dạng duyệt được" và "dữ liệu lưu ở dạng tra được".</p>
+  <p><strong>Bước 4 — Kiểm tra invariant để chắc không sót/không trùng.</strong> Với mọi hình vuông axis-aligned chứa query q: hình có đúng một đỉnh thẳng hàng DỌC với q (đỉnh đối diện theo cạnh dọc), và đỉnh đó nằm trong cột q.x — tức nằm trong tập ta duyệt. Ngược lại, mỗi ứng viên (q.x, uy) cùng hai phía dx quyết định đúng một cặp đỉnh còn lại; nếu cả hai tồn tại thì đó là một hình hợp lệ. Quan hệ song song hai chiều (mỗi hình ↔ đúng một tổ hợp ứng viên) ⇒ duyệt cột là <em>đủ</em> và <em>đúng</em>.</p>
+  <p><strong>Bước 5 — Đa trọng như thế nào?</strong> Bộ đếm lưu số lần add; khi nhân <code>cnt(u) × cnt(c1) × cnt(c2)</code> ta đếm đúng mọi tổ hợp chọn một bản sao của từng đỉnh. Query đến từ ngoài nên <em>không</em> nhân cnt(query).</p>
+  <p><strong>Invariant của optimized <code>count</code>:</strong> tại mọi điểm dừng khi duyệt các ứng viên uy trong cột, <code>total</code> bằng đúng số tổ hợp hình vuông (theo đa trọng) mà đỉnh kề dọc của chúng nằm trong tập ứng viên đã xử lý.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> lưu điểm dưới dạng <em>cột</em> — <code>Map&lt;x, Map&lt;y, count&gt;&gt;</code>; khi <code>count(q)</code>, chỉ duyệt cột cùng x với q, suy ra cạnh từ mỗi ứng viên, tra O(1) hai đỉnh còn lại.</p>
+  <p><strong>Key Observation:</strong> hình vuông axis-aligned chứa q có <em>đúng một</em> đỉnh cùng x với q (kề dọc). Biết đỉnh đó + q ⇒ cạnh = khoảng cách y ⇒ hai đỉnh còn lại nằm ở cột <code>q.x ± cạnh</code> — chỉ là hai phép tra map.</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  column: Map&lt;x, Map&lt;y, count&gt;&gt;
+
+  add(p):
+    column[p.x][p.y] += 1                 // O(1)
+
+  count(q):
+    col = column[q.x] or empty
+    total = 0
+    for (uy, cu) in col:                  // duyệt CỘT của query, K phần tử
+      if uy == q.y: continue              // loại cạnh 0
+      side = |uy - q.y|
+      for dx in {+side, -side}:
+        other = column[q.x + dx] or empty
+        total += cu * other[q.y] * other[uy]
+    return total</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.HashMap;
+import java.util.Map;
+
+// LeetCode 2013 yêu cầu thiết kế class DetectSquares — đúng signature của bài.
+class DetectSquares {
+    // key = x (cột dọc), value = map y -&gt; số lần điểm (x, y) được add.
+    // Cấu trúc "grouping theo tọa độ" cho phép lấy đúng tập ứng viên trong O(1).
+    private final Map&lt;Integer, Map&lt;Integer, Integer&gt;&gt; column = new HashMap&lt;&gt;();
+
+    public DetectSquares() {
+    }
+
+    // O(1): chỉ cập nhật bộ đếm tại cột x — trả trước chi phí để count nhanh.
+    public void add(int[] point) {
+        int x = point[0], y = point[1];
+        column.computeIfAbsent(x, k -&gt; new HashMap&lt;&gt;())
+              .merge(y, 1, Integer::sum);
+    }
+
+    // O(K): K = số đỉnh trong CỘT của query (K ≤ N, K = 0 nếu cột không tồn tại).
+    public int count(int[] point) {
+        int qx = point[0], qy = point[1];
+        Map&lt;Integer, Integer&gt; col = column.get(qx);
+        if (col == null) {
+            return 0; // chưa có điểm nào cùng cột → không thể có hình vuông
+        }
+        int total = 0;
+        for (Map.Entry&lt;Integer, Integer&gt; e : col.entrySet()) {
+            int uy = e.getKey();     // y của ứng viên kề DỌC với query
+            int cu = e.getValue();   // đa trọng của ứng viên
+            if (uy == qy) {
+                continue;            // cùng vị trí với query → cạnh 0, loại
+            }
+            int side = Math.abs(uy - qy); // độ dài cạnh hình vuông
+            // Hai phía: phải (dx = +side) và trái (dx = -side)
+            for (int dx : new int[]{side, -side}) {
+                Map&lt;Integer, Integer&gt; other = column.get(qx + dx);
+                if (other == null) {
+                    continue; // cột bên không tồn tại — tránh NPE
+                }
+                int c1 = other.getOrDefault(qy, 0); // đỉnh cùng hàng với query
+                int c2 = other.getOrDefault(uy, 0); // đỉnh đối diện ứng viên
+                // Nhân đa trọng của cả 3 đỉnh (query là external, không nhân)
+                total += cu * c1 * c2;
+            }
+        }
+        return total;
+    }
+}
+
+// class Solution dưới đây chỉ là adapter mỏng để harness/tooling dùng chung
+// interface; bài thật trên LeetCode chỉ cần class DetectSquares ở trên.
+class Solution {
+    private DetectSquares ds = new DetectSquares();
+
+    public void add(int[] point) {
+        ds.add(point);
+    }
+
+    public int count(int[] point) {
+        return ds.count(point);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> — add (0,0), (0,2), (2,0), (2,2), (2,2); count((0,0)):</p>
+  <ul>
+    <li><code>column</code> = {0: {0:1, 2:1}, 2: {0:1, 2:2}}. Cột của q = column[0] = {0:1, 2:1}.</li>
+    <li>Ứng viên uy=0 → cùng q.y → loại. Ứng viên uy=2, cu=1: side=2.</li>
+    <li>dx=+2: other = column[2] = {0:1, 2:2}; c1 = other[0] = 1; c2 = other[2] = 2 → cộng 1×1×2 = <strong>2</strong>.</li>
+    <li>dx=−2: column[−2] = null → continue. Tổng = <strong>2</strong> ✓ — khớp brute, nhanh hơn.</li>
+    <li>count((1,1)): column[1] = null → <strong>0</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Kho rỗng / cột trống:</strong> <code>column.get(qx)</code> trả null → return 0 ngay, không NPE.</li>
+    <li><strong>Cạnh 0 (uy == qy):</strong> bị <code>continue</code> loại — nếu không, side=0 sẽ "hình vuông" degenerate tự trùng vào chính nó.</li>
+    <li><strong>Cột x±cạnh âm hoặc chưa có:</strong> <code>get</code> trả null → continue; <code>getOrDefault</code> trả 0 → không nhân nhầm.</li>
+    <li><strong>Đa trọng:</strong> add (2,2) hai lần → cu/c2 = 2 → count tăng đúng theo tổ hợp; không cần danh sách bản sao.</li>
+    <li><strong>Query chưa từng add:</strong> hoàn toàn ổn — algorithm chỉ so tọa độ, không cần q nằm trong <code>column</code>.</li>
+    <li><strong>Toàn bộ cùng một cột (worst case K = N):</strong> vẫn O(N) mỗi count — tốt hơn O(N²) của brute.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa truy vấn <code>count((0,0))</code> sau khi add (0,0), (0,2), (2,0), (2,2)×2 — ứng viên kề dọc (0,2) "khoanh" cạnh 2, hai phía ngang cho ra các đỉnh còn lại:</p>
+  <svg viewBox="0 0 660 300" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;width:100%;height:auto;">
+    <defs>
+      <marker id="ds-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L6,3 z" fill="#64748b" />
+      </marker>
+    </defs>
+    <!-- grid: x = 100px/unit (80,180,280), y = 100px/unit (240,140,40) — cùng tỉ lệ để hình vuông thực sự vuông -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="80" y1="40" x2="80" y2="240"/>
+      <line x1="180" y1="40" x2="180" y2="240"/>
+      <line x1="280" y1="40" x2="280" y2="240"/>
+      <line x1="80" y1="40" x2="300" y2="40"/>
+      <line x1="80" y1="140" x2="300" y2="140"/>
+      <line x1="80" y1="240" x2="300" y2="240"/>
+    </g>
+    <text x="70" y="244" text-anchor="end" font-size="12" fill="#64748b">0</text>
+    <text x="70" y="44" text-anchor="end" font-size="12" fill="#64748b">2</text>
+    <text x="84" y="22" font-size="12" fill="#64748b">x=0</text>
+    <text x="284" y="22" font-size="12" fill="#64748b">x=2</text>
+    <!-- square: (0,0)-(2,0)-(2,2)-(0,2) → 200×200px vuông đúng tỉ lệ -->
+    <rect x="80" y="40" width="200" height="200" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <!-- column of query -->
+    <line x1="80" y1="40" x2="80" y2="240" stroke="#dc2626" stroke-width="3" opacity="0.5"/>
+    <text x="62" y="30" text-anchor="end" font-size="12" fill="#dc2626">cột qx</text>
+    <!-- points -->
+    <circle cx="80" cy="240" r="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+    <text x="80" y="270" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">q(0,0)</text>
+    <circle cx="80" cy="40" r="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="100" y="44" font-size="13" font-weight="bold" fill="#991b1b">u(0,2)</text>
+    <circle cx="280" cy="240" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+    <text x="280" y="270" text-anchor="middle" font-size="13" fill="#1e3a8a">(2,0)</text>
+    <circle cx="280" cy="40" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+    <text x="305" y="44" font-size="13" fill="#1e3a8a">(2,2) ×2</text>
+    <!-- side label -->
+    <text x="62" y="145" text-anchor="middle" font-size="12" fill="#dc2626">side=2</text>
+    <line x1="150" y1="240" x2="260" y2="240" stroke="#64748b" stroke-width="1.5" marker-end="url(#ds-arrow)"/>
+    <text x="205" y="230" text-anchor="middle" font-size="12" fill="#475569">dx = +2 → cột 2</text>
+    <!-- right: algorithm steps -->
+    <text x="420" y="30" font-size="14" font-weight="bold" fill="#0f172a">count((0,0)) từng bước</text>
+    <text x="400" y="60" font-size="13" fill="#334155">1. Lấy cột x=0: y=0 (×1), y=2 (×1)</text>
+    <text x="400" y="86" font-size="13" fill="#334155">2. Bỏ uy=0 (cạnh 0)</text>
+    <text x="400" y="112" font-size="13" fill="#334155">3. uy=2, side=2, cu=1</text>
+    <text x="400" y="138" font-size="13" fill="#1d4ed8">4. dx=+2: cột2[0]=1, cột2[2]=2</text>
+    <text x="400" y="164" font-size="13" fill="#1d4ed8">   → 1 × 1 × 2 = 2</text>
+    <text x="400" y="190" font-size="13" fill="#64748b">5. dx=−2: cột(−2) không tồn tại</text>
+    <text x="400" y="216" font-size="14" font-weight="bold" fill="#16a34a">Tổng = 2 hình</text>
+    <text x="420" y="290" font-size="12" fill="#64748b">c2=2 (hai bản sao (2,2)) → 2 tổ hợp hình</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — đếm song song brute vs optimized với cùng dữ liệu (0,0),(0,2),(2,0),(2,2),(2,2), query (0,0):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Brute (quét list)</th><th>Optimized (duyệt cột)</th></tr>
+    <tr><td>1</td><td>Quét 5 điểm → ứng viên kề dọc: (0,2)</td><td>column[0] = {0:1, 2:1} → bỏ uy=0</td></tr>
+    <tr><td>2</td><td>side=2, dx=+2: mult(2,0) quét 5 pt = 1</td><td>dx=+2: column[2] tồn tại</td></tr>
+    <tr><td>3</td><td>mult(2,2) quét 5 pt = 2 → +2</td><td>c1=column[2][0]=1, c2=column[2][2]=2 → +2</td></tr>
+    <tr><td>4</td><td>dx=−2: mult(−2,·) = 0 → +0</td><td>column[−2] = null → skip</td></tr>
+    <tr><td>Kết quả</td><td>2 (với ~15 phép so sánh)</td><td>2 (với 1 vòng cột + 2 tra map)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — add:</strong> O(1) — một <code>computeIfAbsent</code> + <code>merge</code>, mỗi bước O(1) trung bình. Brute cũng O(1) (append).</li>
+    <li><strong>Time — count (optimized):</strong> O(K), K = số đỉnh trong cột của query. Lý do: vòng lặp chạy đúng K phần tử của <code>col.entrySet()</code>; mỗi phần tử làm O(1) phép tính và O(1) tra <code>column.get</code> / <code>getOrDefault</code> (HashMap trung bình O(1)). Worst case K = N (toàn bộ điểm cùng một x) → O(N); best case cột trống → O(1).</li>
+    <li><strong>Time — count (brute):</strong> O(N²) — vòng ngoài N ứng viên × mỗi ứng viên 2 lần <code>mult</code> mỗi lần quét N điểm (và chỉ vài ứng viên thực sự thỏa điều kiện, nhưng worst case vẫn nhân lên).</li>
+    <li><strong>Space (cả hai):</strong> O(N) — brute giữ ArrayList N phần tử; optimized giữ map với tổng số entry = số (x,y) khác nhau ≤ N, cộng chi phí lồng nhau của map. Auxiliary (không tính dữ liệu điểm cần lưu): O(1) cho mỗi truy vấn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (ArrayList + quét)</th><th>Optimized (grouping theo cột)</th></tr>
+    <tr><td>add</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>count (worst)</td><td>O(N²)</td><td>O(K) ≤ O(N)</td></tr>
+    <tr><td>count (best)</td><td>O(N) — không có ứng viên cùng cột, vẫn quét 1 vòng</td><td>O(1) — cột query trống</td></tr>
+    <tr><td>Không gian</td><td>O(N)</td><td>O(N)</td></tr>
+    <tr><td>Dạng truy cập</td><td>quét tuyến tính (scan)</td><td>tra cứu trực tiếp (lookup)</td></tr>
+    <tr><td>Đa trọng</td><td>tự nhiên nhờ list bản sao</td><td>nhờ bộ đếm count trong map</td></tr>
+  </table>
+  <p><em>Tại sao không thể O(1) cho count?</em> Vì một truy vấn phải "nhìn" ít nhất mọi ứng viên tiềm năng trong cột — không có cấu trúc nào biết trước trước các cạnh sẽ được hỏi; O(K) là optimal cho mô hình preprocessing này (chỉ index theo tọa độ).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant + song song đếm (bijection)</strong> — vì ta cần chứng minh tổng của vòng lặp đếm <em>đúng một lần</em> từng hình vuông, không phải tính chất tối ưu.</p>
+  <p><strong>Định nghĩa:</strong> một "tổ hợp hình vuông hợp lệ" là bộ (hình vuông axis-aligned chứa tọa độ q, chọn một bản sao cho mỗi đỉnh đã được add). Số tổ hợp chính là đáp án theo semantics đa trọng.</p>
+  <p><strong>Loop Invariant:</strong> tại bất kỳ thời điểm nào trong vòng lặp duyệt <code>col.entrySet()</code>, <code>total</code> bằng đúng số tổ hợp hình vuông mà đỉnh kề dọc của chúng là MỘT trong các ứng viên <code>(qx, uy)</code> đã xử lý.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> chưa xử lý ứng viên nào, <code>total = 0</code> — đúng (tập rỗng không chứa tổ hợp nào).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng trước khi xử lý ứng viên <code>(uy, cu)</code>. Ứng viên này (với side = |uy − qy| ≠ 0) cùng mỗi phía dx ∈ {+side, −side} xác định một cặp đỉnh {c1, c2}; mọi tổ hợp hình vuông có đỉnh kề dọc <em>là một bản sao của (qx, uy)</em> và nằm về phía dx tương ứng ↔ mọi bộ chọn (bản sao của uy) × (bản sao c1) × (bản sao c2) — số lượng đúng <code>cu × cnt(c1) × cnt(c2)</code>, bằng đúng lượng <code>total</code> cộng thêm. Các tổ hợp cũ không đổi → invariant giữ.</li>
+    <li><strong>Kết luận (duyệt hết):</strong> mỗi hình vuông axis-aligned chứa q có đúng một đỉnh thẳng đứng cùng x với q (đỉnh còn lại cùng hàng với q thì khác x, đỉnh chéo thì khác cả x và y) → đỉnh kề dọc nằm trong cột qx → thuộc tập ứng viên đã duyệt → được đếm đúng một lần theo song song trên. Ngược lại mọi tổ hợp được cộng đều là hình vuông hợp lệ (bốn điểm tồn tại, cùng cạnh |uy−qy|, axis-aligned). ⇒ <code>total</code> = đáp án. □</li>
+  </ul>
+  <p><em>Điều kiện phụ:</em> <code>uy == qy</code> bị loại vì side = 0 không tạo hình (điều này duy trì "mỗi hình đúng một lần" — nếu giữ lại, ta sẽ đếm cặp tự trùng). Cột không tồn tại → không có ứng viên → 0, cũng thỏa.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng Set thay vì bộ đếm cho đa trọng:</strong> <code>Set&lt;int[]&gt;</code> hay <code>Map&lt;point, Boolean&gt;</code> sẽ gộp hai lần add (2,2) thành một → count((0,0)) trả 1 thay vì 2. Phải là <code>Map&lt;x, Map&lt;y, count&gt;&gt;</code> với count tăng dần.</li>
+    <li><strong>Quên một phía ngang:</strong> chỉ xét <code>dx = +cạnh</code> mà bỏ <code>dx = −cạnh</code> → mất mọi hình "mọc" sang trái/phía x giảm. Test nhanh: đặt query ở mép phải của hình (như case Boundary trong Testing — chỉ phía dx = −cạnh có dữ liệu); nếu code thiếu phía âm, kết quả trả về 0 oan.</li>
+    <li><strong>NPE khi tra cột không tồn tại:</strong> <code>column.get(qx + dx).get(...)</code> sẽ ném NullPointerException khi cột bên không có điểm (ví dụ qx + cạnh âm). Phải check <code>get</code> trả null / dùng <code>getOrDefault</code>.</li>
+    <li><strong>Không loại cạnh 0:</strong> quên <code>if (uy == qy) continue</code> → side = 0, "hình vuông" tự trùng chính nó và đếm bậy; hoặc nếu so sánh sai kiểu (chỉ <code>uy != qy</code> mà thiếu điều kiện cùng x) thì đếm nhầm ứng viên.</li>
+    <li><strong>Nhân thêm đa trọng của query:</strong> <code>total *= cnt(q)</code> hoặc nhân cnt vào vì "query cũng nằm trong map" — sai: query đến từ bên ngoài truy vấn, không phải một lựa chọn bản sao trong hình. (Chỉ ba đỉnh còn lại mới lấy trong map.)</li>
+    <li><strong>Đếm theo mọi cặp điểm O(N²) thay vì ứng viên kề dọc:</strong> dù cho kết quả đúng, mỗi hình bị xét qua nhiều cặp → phải chia 2 hoặc khéo léo tránh trùng; cách "mỗi hình ↔ một đỉnh kề dọc" sạch hơn nhiều.</li>
+    <li><strong>Confusion trục khi grouping:</strong> nhóm theo y (hàng) nhưng bên trong vẫn so <code>u.x == q.x</code> → duyệt sai tập ứng viên, trả 0 sai cho query lẽ ra &gt; 0.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>add (0,0),(0,2),(2,0),(2,2); count (0,0)</td><td>1</td><td>hình vuông cạnh 2 cơ bản</td></tr>
+    <tr><td>Opposite corner</td><td>như trên; count (2,2)</td><td>1</td><td>góc đối diện vẫn thấy hình</td></tr>
+    <tr><td>Center query</td><td>như trên; count (1,1)</td><td>0</td><td>điểm trong hình nhưng không phải đỉnh</td></tr>
+    <tr><td>Duplicates</td><td>add (2,2) thêm 1 lần; count (0,0)</td><td>2</td><td>đa trọng: mỗi bản sao (2,2) tạo hình riêng</td></tr>
+    <tr><td>Two squares</td><td>add (0,0),(0,2),(2,0),(2,2),(0,4),(4,0),(4,4); count (0,0)</td><td>2</td><td>hình cạnh 2 + hình cạnh 4 chụm góc (0,0)</td></tr>
+    <tr><td>No square</td><td>add (0,0),(1,0); count (0,0)</td><td>0</td><td>thiếu đỉnh — không có hình</td></tr>
+    <tr><td>Query chưa add</td><td>add (0,0),(2,0),(0,2); count (2,2)</td><td>1</td><td>(2,2) chưa từng add vẫn ra 1 — chỉ so tọa độ</td></tr>
+    <tr><td>LC example</td><td>add (3,10),(11,2),(3,2),(11,10); count (11,10); add (11,2); count (11,10)</td><td>1 rồi 2</td><td>đúng ví dụ LeetCode — add trùng làm count tăng</td></tr>
+    <tr><td>Empty / cột trống</td><td>chưa add gì; count (5,5)</td><td>0</td><td>col = null → return 0, không NPE</td></tr>
+    <tr><td>Large input</td><td>lưới 100×100 = 10.000 điểm; count (0,0)</td><td>99</td><td>stress vượt constraint 3000 calls để đo giới hạn; K=100, không timeout, đúng số hình về phía x&gt;0</td></tr>
+    <tr><td>Boundary tọa độ</td><td>(1000,1000),(1000,0),(0,1000),(0,0); count (1000,1000)</td><td>1</td><td>tọa độ lớn, cột âm không tồn tại được bỏ an toàn</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test 1: hình vuông cơ bản + góc đối diện + tâm
+        DetectSquares t1 = new DetectSquares();
+        t1.add(new int[]{0, 0});
+        t1.add(new int[]{0, 2});
+        t1.add(new int[]{2, 0});
+        t1.add(new int[]{2, 2});
+        check(t1.count(new int[]{0, 0}), 1, "t1-basic");
+        check(t1.count(new int[]{2, 2}), 1, "t1-opposite");
+        check(t1.count(new int[]{1, 1}), 0, "t1-center");
+
+        // Test 2: đa trọng — (2,2) add 2 lần → 2 tổ hợp hình
+        DetectSquares t2 = new DetectSquares();
+        t2.add(new int[]{0, 0});
+        t2.add(new int[]{0, 2});
+        t2.add(new int[]{2, 0});
+        t2.add(new int[]{2, 2});
+        t2.add(new int[]{2, 2});
+        check(t2.count(new int[]{0, 0}), 2, "t2-duplicate");
+
+        // Test 3: hai hình chụm góc (0,0) — cạnh 2 và cạnh 4
+        DetectSquares t3 = new DetectSquares();
+        int[][] pts3 = {{0, 0}, {0, 2}, {2, 0}, {2, 2}, {0, 4}, {4, 0}, {4, 4}};
+        for (int[] p : pts3) {
+            t3.add(p);
+        }
+        check(t3.count(new int[]{0, 0}), 2, "t3-two-squares");
+
+        // Test 4: không đủ đỉnh → 0
+        DetectSquares t4 = new DetectSquares();
+        t4.add(new int[]{0, 0});
+        t4.add(new int[]{1, 0});
+        check(t4.count(new int[]{0, 0}), 0, "t4-none");
+
+        // Test 5: query chưa từng add nhưng 3 đỉnh còn lại đủ
+        DetectSquares t5 = new DetectSquares();
+        t5.add(new int[]{0, 0});
+        t5.add(new int[]{2, 0});
+        t5.add(new int[]{0, 2});
+        check(t5.count(new int[]{2, 2}), 1, "t5-query-not-added");
+        check(t5.count(new int[]{14, 8}), 0, "t5-no-square");
+
+        // Test 5b: đúng ví dụ LeetCode — count([11,10]) = 1, add trùng (11,2) rồi = 2
+        DetectSquares t5b = new DetectSquares();
+        t5b.add(new int[]{3, 10});
+        t5b.add(new int[]{11, 2});
+        t5b.add(new int[]{3, 2});
+        t5b.add(new int[]{11, 10});
+        check(t5b.count(new int[]{11, 10}), 1, "t5b-lc-example");
+        check(t5b.count(new int[]{14, 8}), 0, "t5b-lc-no-square");
+        t5b.add(new int[]{11, 2});
+        check(t5b.count(new int[]{11, 10}), 2, "t5b-lc-duplicate");
+
+        // Test 5c: kho rỗng hoàn toàn
+        DetectSquares t5c = new DetectSquares();
+        check(t5c.count(new int[]{5, 5}), 0, "t5c-empty");
+
+        // Test 6: lớn — lưới 100×100 = 10.000 điểm
+        DetectSquares t6 = new DetectSquares();
+        for (int x = 0; x &lt; 100; x++) {
+            for (int y = 0; y &lt; 100; y++) {
+                t6.add(new int[]{x, y});
+            }
+        }
+        // count((0,0)): uy = 1..99, side = uy; cột +uy luôn có (uy,0) và (uy,uy)
+        // → mỗi uy đóng góp 1; cột -uy không tồn tại → tổng 99
+        check(t6.count(new int[]{0, 0}), 99, "t6-large");
+        // count((50,50)): uy=50±s (s=1..49) mỗi cặp 2 hướng → 49*2*2=196;
+        // uy=0 (side=50): chỉ phía -50 còn cột → +1. Tổng 197.
+        check(t6.count(new int[]{50, 50}), 197, "t6-large-mid");
+
+        // Test 7: boundary tọa độ — cột âm không được phép gây NPE
+        DetectSquares t7 = new DetectSquares();
+        t7.add(new int[]{1000, 1000});
+        t7.add(new int[]{1000, 0});
+        t7.add(new int[]{0, 1000});
+        t7.add(new int[]{0, 0});
+        check(t7.count(new int[]{1000, 1000}), 1, "t7-boundary");
+        check(t7.count(new int[]{0, 0}), 1, "t7-boundary-origin");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Thay đổi: trả về DANH SÁCH tọa độ bốn đỉnh của mỗi hình thay vì chỉ đếm?</strong> — Hướng suy luận: vòng duyệt cột hiện chỉ nhân count; bạn cần "mở" từng đỉnh cụ thể — việc lưu bộ đếm còn đủ thông tin để liệt kê, hay phải giữ thêm danh sách bản sao? Không gian sẽ tăng thế nào?</li>
+    <li><strong>Hình vuông được phép XOAY 45° (rhombus với đường chéo song song trục) — dữ liệu nào bạn cần thêm lúc <code>add</code>?</strong> — Hướng suy luận: điểm "kề theo trục" không còn đủ để khóa hình; nghĩ về cặp điểm nào quyết định hình chéo và ta index theo gì.</li>
+    <li><strong>Nếu <code>count</code> phải trả số hình có DIỆN TÍCH ≥ K (K truyền vào query)?</strong> — Hướng suy luận: cột vẫn cho ứng viên, nhưng side giờ còn là "tiêu chí lọc" — bạn có thể prune phần nào, worst case còn bao nhiêu?</li>
+    <li><strong>Stream điểm không lưu được hết (N quá lớn, chỉ lưu mẫu)?</strong> — Hướng suy luận: bạn sẽ ước lượng hay cần cấu trúc tổng quát hơn (grid hashing theo độ phân giải)? Cấu trúc hiện tại đắt ở chỗ nào khi N → 10⁷?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Key Observation khóa một hình vuông axis-aligned biết query q và một đỉnh cùng trục?</div>
+    <div class="fc-back">Hình bị khóa hoàn toàn: đỉnh kề dọc (cùng x) với q cho cạnh = |Δy|; hai đỉnh còn lại nằm ở cột q.x ± cạnh — chỉ là hai phép tra HashMap.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu chính của optimized solution là gì và tại sao?</div>
+    <div class="fc-back">Map&lt;x, Map&lt;y, count&gt;&gt; (grouping theo cột): count(q) lấy đúng tập ứng viên trong O(1) thay vì quét N điểm; count trong value xử lý đa trọng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao duyệt ứng viên kề DỌC (cùng x) là đủ — không sót, không trùng?</div>
+    <div class="fc-back">Mỗi hình vuông chứa q có đúng một đỉnh thẳng đứng cùng x với q (bijection hình ↔ đỉnh kề dọc) — duyệt cột là duyệt đúng một lần từng hình.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute vs optimized cho count?</div>
+    <div class="fc-back">Brute: O(N²) mỗi count (quét list × quét phụ mult). Optimized: O(K) với K = kích thước cột query (≤ N), add O(1), cùng không gian O(N).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Add (2,2) hai lần, count (0,0) cho 2 thay vì 1 — vì sao và nhân thế nào?</div>
+    <div class="fc-back">Đa trọng: mỗi tổ hợp chọn một bản sao của từng đỉnh là một hình riêng → total += cnt(u) × cnt(c1) × cnt(c2). Query external thì không nhân.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong optimized solution, độ phức tạp của <code>count</code> được viết chính xác nhất là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1) — mọi thứ đã tra HashMap</button>
+    <button type="button" class="quiz-option" data-opt="B">O(K) với K = số đỉnh trong cột của query (K ≤ N)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(N²) vì phải kiểm tra mọi cặp đỉnh</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log N) — nhờ sắp xếp theo tọa độ</button>
+    <div class="quiz-explain">Vòng lặp chạy trên <code>col.entrySet()</code> — đúng K phần tử của cột query; mỗi bước O(1) tra map. Worst case K = N (toàn bộ cùng cột), không có log nào tham gia.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Add (0,0), (0,2), (2,0), (2,2) rồi add (2,2) thêm 1 lần. <code>count((0,0))</code> trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — về mặt hình học vẫn chỉ có một hình</button>
+    <button type="button" class="quiz-option" data-opt="B">3 — nhân theo tổng số điểm</button>
+    <button type="button" class="quiz-option" data-opt="C">2 — mỗi bản sao của (2,2) tạo một tổ hợp hình riêng</button>
+    <button type="button" class="quiz-option" data-opt="D">4 — vì cả query cũng nằm trong map</button>
+    <div class="quiz-explain">Đa trọng: cnt(0,2)=1, cnt(2,0)=1, cnt(2,2)=2 → 1×1×2 = 2. Query là external nên không nhân cnt((0,0)).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về lý do duyệt "ứng viên cùng cột x với query"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi hình vuông chứa query có đúng một đỉnh thẳng đứng cùng x — nên duyệt cột là đủ và không trùng</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì đề bài nói các hình đều nằm trên cùng một trục</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì quét theo cột luôn nhanh hơn mọi cách khác, kể cả O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì ta cần loại các điểm cùng hàng với query</button>
+    <div class="quiz-explain">Đó là invariant song song (bijection): đỉnh kề dọc là "tay cầm" duy nhất của mỗi hình đối với query. B không đúng (hình có thể lệch mọi hướng), C sai vì O(K) với K=N vẫn là O(N), D sai — điểm cùng hàng không bị loại, chúng chỉ không làm ứng viên kề dọc.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Khi <code>qx + side</code> trỏ tới cột chưa từng có điểm, hành vi đúng của code là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ném NullPointerException để người dùng biết dữ liệu thiếu</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả về −1 để phân biệt với "không có hình"</button>
+    <button type="button" class="quiz-option" data-opt="C">Tự động tạo cột rỗng rồi tiếp tục</button>
+    <button type="button" class="quiz-option" data-opt="D">Bỏ qua phía đó (continue) — không có cột thì không có hình về phía đó</button>
+    <div class="quiz-explain"><code>column.get(qx + dx)</code> trả null → <code>continue</code>; với <code>getOrDefault</code> trả 0 → nhân 0. Không NPE, không giá trị sentinel: phía không tồn tại đơn giản không đóng góp hình nào.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

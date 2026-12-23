@@ -1,0 +1,451 @@
+<article class="lesson" id="lesson-009"
+  data-global-index="9"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="9"
+  data-difficulty="Easy"
+  data-leetcode="705"
+  data-pattern="Hashing"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Array; Linked List; Hashing concept"
+  data-skills="Hash function; Separate chaining; Collision handling">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Hashing</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/design-hashset/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">9. Design HashSet</h2>
+  <p class="lesson-summary">Thiết kế một HashSet hỗ trợ ba thao tác add, remove, contains mà không dùng built-in HashSet của Java — hiểu sâu về hash function và collision handling.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Design HashSet</td></tr>
+    <tr><td>LeetCode</td><td>#705</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Hashing / Separate Chaining</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/design-hashset/">leetcode.com/problems/design-hashset</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Linked List; Hashing concept</td></tr>
+    <tr><td>Skills learned</td><td>Hash function; Separate chaining; Collision handling</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> các lời gọi <code>add(key)</code>, <code>remove(key)</code>, <code>contains(key)</code> với <code>0 ≤ key ≤ 10<sup>6</sup></code>. <strong>Output:</strong> <code>void</code> cho add/remove, <code>boolean</code> cho contains. <strong>Constraints:</strong> tối đa 10<sup>4</sup> lời gọi; không dùng built-in HashSet.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class MyHashSet {
+    public void add(int key) {
+        
+    }
+    public void remove(int key) {
+        
+    }
+    public boolean contains(int key) {
+        
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Calls</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>add(1); add(2); contains(1); contains(3); add(2); contains(2); remove(2); contains(2)</td><td>true, false, true, false</td></tr>
+      <tr><td>edge</td><td>add(0); contains(0); remove(0); contains(0)</td><td>true, false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu tự thiết kế một cấu trúc dữ liệu <strong>HashSet</strong> — tập hợp không trùng — với ba phương thức: <code>add(key)</code> chèn, <code>remove(key)</code> xóa, <code>contains(key)</code> kiểm tra tồn tại. <strong>Không được dùng</strong> <code>java.util.HashSet</code> hay bất kỳ thư viện có sẵn nào.</p>
+  <ul>
+    <li><strong>Input:</strong> key nguyên trong đoạn [0, 10<sup>6</sup>]; tối đa 10<sup>4</sup> thao tác.</li>
+    <li><strong>Output:</strong> <code>void</code> cho add/remove, <code>boolean</code> cho contains.</li>
+    <li><strong>Constraints:</strong> key không âm, giới hạn trên rõ ràng → có thể dùng mảng trực tiếp, nhưng mục tiêu bài học là hiểu <em>cơ chế hash</em>.</li>
+    <li><strong>Edge cases:</strong> key = 0 (ranh giới dưới); thêm trùng (không được tạo bản sao); xóa phần tử không tồn tại (không lỗi); contains sau khi remove.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải thuật toán phức tạp, mà là <em>thiết kế</em> — chọn hash function, xử lý va chạm (collision), và cân bằng giữa bộ nhớ vs tốc độ.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> add(1) → add(2) → contains(1) = true, contains(3) = false → add(2) (trùng, bỏ qua) → remove(2) → contains(2) = false.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu dùng mảng boolean kích thước 10<sup>6</sup>+1, ưu/nhược điểm là gì?</li>
+    <li>Nếu key có thể lên tới 10<sup>9</sup> thì mảng boolean còn khả thi không?</li>
+    <li>Làm sao ánh xạ một key lớn vào một "ngăn" (bucket) nhỏ hơn?</li>
+    <li>Nếu hai key khác nhau rơi vào cùng một bucket, ta xử lý thế nào?</li>
+    <li>Hash function tốt cần tính chất gì? (phân bố đều, nhanh, xác định)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "thiết kế HashSet/HashMap", "không dùng built-in", "thao tác add/remove/contains O(1) trung bình" → nghĩ đến <strong>hash table với separate chaining</strong> (mỗi bucket là một linked list) hoặc <strong>open addressing</strong>.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Constraints cho biết key ≤ 10<sup>6</sup> — một miền giá trị nhỏ và cố định. Trước khi nghĩ tới hash function, hãy thử cách đơn giản nhất để trả lời "key có tồn tại?": mỗi key trong miền này có thể ứng với một vị trí lưu trữ cố định, tra cứu trực tiếp theo chính giá trị key. Đây là hướng brute force — cực nhanh nhưng tốn bộ nhớ và không tổng quát nếu key lớn hơn.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu muốn tổng quát hơn (key có thể lớn, hoặc muốn tiết kiệm bộ nhớ khi tập thưa), ta dùng <strong>hash function</strong>: <code>bucket = key % NUM_BUCKETS</code>. Mỗi bucket là một danh sách các key thực sự rơi vào đó. Đây là <em>separate chaining</em>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chọn NUM_BUCKETS là số nguyên tố (ví dụ 1009) để giảm va chạm. Mỗi bucket dùng <code>LinkedList&lt;Integer&gt;</code> hoặc <code>ArrayList&lt;Integer&gt;</code>. add: tìm trong bucket, nếu chưa có thì thêm. remove: tìm và xóa khỏi bucket. contains: duyệt bucket tìm key.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> vì key bị chặn trên 10<sup>6</sup>, cách trực tiếp nhất là dùng mảng boolean kích thước 10<sup>6</sup>+1. Mỗi index tương ứng một key — không cần hash function, không cần xử lý va chạm.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo <code>boolean[] present = new boolean[1_000_001]</code>; (2) add(key) → <code>present[key] = true</code>; (3) remove(key) → <code>present[key] = false</code>; (4) contains(key) → <code>return present[key]</code>.</p>
+  <pre class="pseudo"><code>BRUTE:
+  present = boolean[1_000_001]  // mặc định false
+  add(key):    present[key] = true
+  remove(key): present[key] = false
+  contains(key): return present[key]</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: dùng mảng boolean trực tiếp — mỗi key ứng một ô cố định theo index
+    public static void main(String[] args) {
+        MyHashSetBrute set = new MyHashSetBrute();
+        set.add(1);
+        set.add(2);
+        if (!set.contains(1)) throw new AssertionError("contains(1) phải true");
+        if (set.contains(3)) throw new AssertionError("contains(3) phải false");
+        set.add(2);  // thêm trùng — trạng thái không đổi
+        if (!set.contains(2)) throw new AssertionError("contains(2) sau add trùng phải true");
+        set.remove(2);
+        if (set.contains(2)) throw new AssertionError("contains(2) sau remove phải false");
+        set.remove(999);  // remove phần tử không tồn tại — không được ném lỗi
+        if (set.contains(0)) throw new AssertionError("contains(0) phải false");
+        System.out.println("Brute force OK");
+    }
+
+    static class MyHashSetBrute {
+        private boolean[] present;
+
+        public MyHashSetBrute() {
+            present = new boolean[1_000_001];  // key ∈ [0, 10^6]
+        }
+
+        public void add(int key) {
+            present[key] = true;
+        }
+
+        public void remove(int key) {
+            present[key] = false;
+        }
+
+        public boolean contains(int key) {
+            return present[key];
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> add(1) → present[1]=true; add(2) → present[2]=true; contains(1) → present[1]=true ✓; contains(3) → present[3]=false ✓; add(2) → present[2]=true (không đổi); remove(2) → present[2]=false; contains(2) → false ✓.</p>
+  <p><strong>Time Complexity:</strong> O(1) cho mọi thao tác — chỉ là truy cập mảng theo index. <strong>Space:</strong> O(MAX_KEY) = O(10<sup>6</sup>) ≈ 1 MB cho mảng boolean — cố định dù chỉ dùng vài phần tử.</p>
+  <p><strong>Ưu điểm:</strong> cực nhanh, đơn giản, không có va chạm. <strong>Nhược điểm:</strong> tốn bộ nhớ cố định lớn; không tổng quát nếu key > 10<sup>6</sup> hoặc key là chuỗi/đối tượng; không tận dụng được khi tập thưa (chỉ thêm 10 phần tử nhưng vẫn cấp 10<sup>6</sup> ô).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> bộ nhớ cố định O(MAX_KEY) — không phụ thuộc số phần tử thực tế. Nếu key có thể lên 10<sup>9</sup> hoặc là chuỗi, cách này hoàn toàn thất bại. Ta cần một cơ chế <em>ánh xạ key lớn vào không gian nhỏ hơn</em>.</p>
+  <p><strong>Phép tính lặp lại:</strong> không có — brute force đã O(1). Vấn đề là <strong>không gian</strong>, không phải thời gian.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì cấp một ô cho mỗi key có thể, ta chia không gian thành <code>NUM_BUCKETS</code> ngăn. Mỗi key được ánh xạ vào một bucket qua <strong>hash function</strong>: <code>bucket = hash(key) % NUM_BUCKETS</code>. Nhiều key có thể rơi vào cùng bucket → <strong>va chạm (collision)</strong>.</p>
+  <p><strong>Xử lý va chạm — Separate Chaining:</strong> mỗi bucket là một danh sách (linked list) chứa các key thực sự được thêm vào bucket đó. Khi add, duyệt danh sách bucket để kiểm tra trùng; nếu chưa có thì thêm vào. Khi contains, duyệt danh sách tìm key. Khi remove, tìm và xóa khỏi danh sách.</p>
+  <p><strong>Chuỗi suy luận:</strong> brute force (mảng trực tiếp) → nhận ra không tổng quát → cần hash function để nén không gian → chọn số bucket (số nguyên tố để giảm va chạm) → mỗi bucket là linked list → thao tác O(1) trung bình nếu phân bố đều. Đây chính là cấu trúc <strong>hash table với separate chaining</strong>, nền tảng của <code>java.util.HashMap/HashSet</code>.</p>
+  <p><strong>Invariant:</strong> với mọi key đã add và chưa remove, key tồn tại trong đúng một bucket (bucket = hash(key) % NUM_BUCKETS), và trong bucket đó chỉ có một bản sao.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng hash function ánh xạ key vào một trong NUM_BUCKETS ngăn; mỗi bucket là linked list chứa các key rơi vào đó. Separate chaining xử lý va chạm.</p>
+  <p><strong>Key Observation:</strong> chọn NUM_BUCKETS là số nguyên tố (ví dụ 1009) giúp phân bố đều hơn; hash function đơn giản <code>key % NUM_BUCKETS</code> đủ tốt cho key nguyên; thao tác O(1) trung bình nếu số phần tử ≈ số bucket (load factor thấp).</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  NUM_BUCKETS = 1009  // số nguyên tố
+  buckets = array of NUM_BUCKETS linked lists
+  
+  hash(key): return key % NUM_BUCKETS
+  
+  add(key):
+    b = hash(key)
+    if key not in buckets[b]: buckets[b].add(key)
+  
+  remove(key):
+    b = hash(key)
+    buckets[b].remove(key)  // no-op if absent
+  
+  contains(key):
+    b = hash(key)
+    return key in buckets[b]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Optimized: hash table với separate chaining
+    // Thử nghiệm đầy đủ nằm ở section K (Harness) — block này chỉ cài đặt
+    static class MyHashSet {
+        private static final int NUM_BUCKETS = 1009;  // số nguyên tố
+        private java.util.LinkedList&lt;Integer&gt;[] buckets;
+
+        public MyHashSet() {
+            buckets = new java.util.LinkedList[NUM_BUCKETS];
+            for (int i = 0; i &lt; NUM_BUCKETS; i++) {
+                buckets[i] = new java.util.LinkedList&lt;&gt;();
+            }
+        }
+
+        private int hash(int key) {
+            return key % NUM_BUCKETS;
+        }
+
+        public void add(int key) {
+            int b = hash(key);
+            if (!buckets[b].contains(key)) {
+                buckets[b].add(key);
+            }
+        }
+
+        public void remove(int key) {
+            int b = hash(key);
+            buckets[b].remove(Integer.valueOf(key));  // remove(Object) để tránh remove(int index)
+        }
+
+        public boolean contains(int key) {
+            int b = hash(key);
+            return buckets[b].contains(key);
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run:</strong> add(1) → bucket[1%1009=1] = [1]; add(2) → bucket[2] = [2]; contains(1) → bucket[1].contains(1) = true ✓; contains(3) → bucket[3].contains(3) = false ✓; add(2) → bucket[2] đã chứa 2, không thêm; remove(2) → bucket[2] xóa 2 → []; contains(2) → false ✓.</p>
+  <p><strong>Edge cases:</strong> key = 0 → bucket[0]; add trùng → kiểm tra <code>contains</code> trước khi thêm; remove key không tồn tại → <code>LinkedList.remove(Object)</code> trả về false, không lỗi; contains sau remove → bucket rỗng hoặc không chứa key.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hãy hình dung hash table với NUM_BUCKETS = 7 (số nguyên tố nhỏ để minh họa). Các key được thêm: 1, 8, 15, 2, 9.</p>
+  <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;width:100%;height:auto;">
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+      </marker>
+    </defs>
+    <text x="10" y="20" font-family="monospace" font-size="12" fill="#334155">buckets[7] (NUM_BUCKETS = 7):</text>
+    <!-- Bucket 0 -->
+    <rect x="20" y="40" width="60" height="30" fill="#e2e8f0" stroke="#64748b" />
+    <text x="50" y="60" text-anchor="middle" font-family="monospace" font-size="12">bucket[0]</text>
+    <text x="90" y="60" font-family="monospace" font-size="11" fill="#64748b">→ ∅</text>
+    <!-- Bucket 1 -->
+    <rect x="20" y="80" width="60" height="30" fill="#e2e8f0" stroke="#64748b" />
+    <text x="50" y="100" text-anchor="middle" font-family="monospace" font-size="12">bucket[1]</text>
+    <line x1="80" y1="95" x2="110" y2="95" stroke="#64748b" marker-end="url(#arrow)" />
+    <rect x="110" y="80" width="40" height="30" fill="#dbeafe" stroke="#3b82f6" />
+    <text x="130" y="100" text-anchor="middle" font-family="monospace" font-size="12">1</text>
+    <line x1="150" y1="95" x2="180" y2="95" stroke="#64748b" marker-end="url(#arrow)" />
+    <rect x="180" y="80" width="40" height="30" fill="#dbeafe" stroke="#3b82f6" />
+    <text x="200" y="100" text-anchor="middle" font-family="monospace" font-size="12">8</text>
+    <line x1="220" y1="95" x2="250" y2="95" stroke="#64748b" marker-end="url(#arrow)" />
+    <rect x="250" y="80" width="40" height="30" fill="#dbeafe" stroke="#3b82f6" />
+    <text x="270" y="100" text-anchor="middle" font-family="monospace" font-size="12">15</text>
+    <text x="300" y="100" font-family="monospace" font-size="11" fill="#64748b">→ ∅</text>
+    <!-- Bucket 2 -->
+    <rect x="20" y="120" width="60" height="30" fill="#e2e8f0" stroke="#64748b" />
+    <text x="50" y="140" text-anchor="middle" font-family="monospace" font-size="12">bucket[2]</text>
+    <line x1="80" y1="135" x2="110" y2="135" stroke="#64748b" marker-end="url(#arrow)" />
+    <rect x="110" y="120" width="40" height="30" fill="#dbeafe" stroke="#3b82f6" />
+    <text x="130" y="140" text-anchor="middle" font-family="monospace" font-size="12">2</text>
+    <line x1="150" y1="135" x2="180" y2="135" stroke="#64748b" marker-end="url(#arrow)" />
+    <rect x="180" y="120" width="40" height="30" fill="#dbeafe" stroke="#3b82f6" />
+    <text x="200" y="140" text-anchor="middle" font-family="monospace" font-size="12">9</text>
+    <text x="230" y="140" font-family="monospace" font-size="11" fill="#64748b">→ ∅</text>
+    <!-- Bucket 3-6 -->
+    <rect x="20" y="160" width="60" height="30" fill="#e2e8f0" stroke="#64748b" />
+    <text x="50" y="180" text-anchor="middle" font-family="monospace" font-size="12">bucket[3..6]</text>
+    <text x="90" y="180" font-family="monospace" font-size="11" fill="#64748b">→ ∅</text>
+    <!-- Chú thích -->
+    <text x="350" y="60" font-family="sans-serif" font-size="11" fill="#334155">hash(key) = key % 7</text>
+    <text x="350" y="80" font-family="sans-serif" font-size="11" fill="#334155">1 % 7 = 1, 8 % 7 = 1, 15 % 7 = 1</text>
+    <text x="350" y="100" font-family="sans-serif" font-size="11" fill="#334155">→ bucket[1] chứa [1, 8, 15] (va chạm)</text>
+    <text x="350" y="120" font-family="sans-serif" font-size="11" fill="#334155">2 % 7 = 2, 9 % 7 = 2</text>
+    <text x="350" y="140" font-family="sans-serif" font-size="11" fill="#334155">→ bucket[2] chứa [2, 9] (va chạm)</text>
+  </svg>
+  <p><strong>Giải thích:</strong> các key 1, 8, 15 đều có <code>key % 7 = 1</code> → rơi vào bucket[1] và tạo thành linked list. Tương tự 2 và 9 vào bucket[2]. Đây là <strong>separate chaining</strong> — va chạm được giải quyết bằng cách nối thêm vào danh sách.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (trung bình):</strong> O(1) cho add/remove/contains — giả sử hash function phân bố đều, mỗi bucket có rất ít phần tử (load factor α = n/NUM_BUCKETS nhỏ). Duyệt linked list trong bucket là O(α) ≈ O(1).</li>
+    <li><strong>Time (tệ nhất):</strong> O(n) khi tất cả key rơi vào cùng một bucket (va chạm hàng loạt, linked list dài n). Xảy ra nếu hash function kém hoặc adversarial input.</li>
+    <li><strong>Space:</strong> O(NUM_BUCKETS + n) — NUM_BUCKETS cho mảng, n cho các node trong linked list. Tổng quát hơn brute force (O(MAX_KEY)) vì không phụ thuộc vào miền key.</li>
+    <li><strong>Best/Average/Worst:</strong> Best = O(1) (không va chạm); Average = O(1) (phân bố đều); Worst = O(n) (tất cả vào một bucket).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mảng boolean)</th><th>Optimized (separate chaining)</th></tr>
+    <tr><td>Time (avg)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Time (worst)</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(MAX_KEY) = O(10<sup>6</sup>)</td><td>O(NUM_BUCKETS + n)</td></tr>
+    <tr><td>Tổng quát</td><td>Không (chỉ key nguyên nhỏ)</td><td>Có (key lớn, chuỗi, đối tượng)</td></tr>
+    <tr><td>Va chạm</td><td>Không</td><td>Có (xử lý bằng linked list)</td></tr>
+    <tr><td>Phức tạp cài đặt</td><td>Rất đơn giản</td><td>Trung bình (cần hash + linked list)</td></tr>
+  </table>
+  <p>Brute force nhanh hơn về worst-case (luôn O(1)) nhưng không tổng quát. Optimized linh hoạt hơn, là nền tảng cho mọi hash table thực tế.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant + Tính đúng đắn của hash function.</p>
+  <p><strong>Claim:</strong> Với mọi key đã add và chưa remove, <code>contains(key)</code> trả về true; với key chưa add hoặc đã remove, trả về false.</p>
+  <ul>
+    <li><strong>Hash function xác định:</strong> <code>hash(key) = key % NUM_BUCKETS</code> luôn trả về cùng một bucket cho cùng một key. Do đó, nếu key được thêm vào bucket[b], mọi lần truy vấn sau đều tìm đúng bucket[b].</li>
+    <li><strong>add(key):</strong> kiểm tra <code>!buckets[b].contains(key)</code> trước khi thêm → đảm bảo không trùng. Sau add, key tồn tại trong đúng một bucket.</li>
+    <li><strong>remove(key):</strong> <code>buckets[b].remove(Integer.valueOf(key))</code> xóa bản sao duy nhất (nếu có). Sau remove, key không còn trong bucket[b].</li>
+    <li><strong>contains(key):</strong> duyệt bucket[b] tìm key. Vì key chỉ có thể ở bucket[b] (tính xác định của hash), việc tìm trong bucket[b] là đủ.</li>
+    <li><strong>Invariant:</strong> sau mọi chuỗi thao tác, với mọi key, key ∈ HashSet ⇔ key ∈ buckets[hash(key)].</li>
+  </ul>
+  <p>Chứng minh bằng quy nạp theo số thao tác: khởi tạo (0 thao tác) đúng; mỗi add/remove/contains bảo toàn invariant. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra trùng khi add:</strong> <code>buckets[b].add(key)</code> không kiểm tra → linked list chứa nhiều bản sao; <code>remove</code> chỉ xóa một bản sao nên sau khi remove, <code>contains</code> vẫn trả về true — vi phạm ngữ nghĩa tập hợp (đã remove mà vẫn "có"), đồng thời tốn bộ nhớ.</li>
+    <li><strong>Nhầm <code>remove(int)</code> vs <code>remove(Object)</code>:</strong> <code>LinkedList.remove(key)</code> với key là int sẽ gọi <code>remove(int index)</code> → xóa theo vị trí, không theo giá trị. Phải dùng <code>remove(Integer.valueOf(key))</code>.</li>
+    <li><strong>Chọn NUM_BUCKETS không phải số nguyên tố:</strong> ví dụ 1000 → mọi key bội của 1000 đều rơi vào bucket 0, key bội của 10 chỉ rơi vào 100 bucket chia hết cho 10 → phân bố lệch, va chạm hàng loạt.</li>
+    <li><strong>Không khởi tạo mảng linked list:</strong> <code>buckets = new LinkedList[NUM_BUCKETS]</code> chỉ tạo mảng null → NullPointerException khi truy cập. Phải vòng lặp khởi tạo từng bucket.</li>
+    <li><strong>Hash function cho key âm:</strong> <code>key % NUM_BUCKETS</code> với key âm trả về giá trị âm → ArrayIndexOutOfBounds. Với key ≥ 0 thì an toàn, nhưng nếu key có thể âm, dùng <code>Math.abs(key) % NUM_BUCKETS</code> (cẩn thận Integer.MIN_VALUE).</li>
+    <li><strong>Dùng ArrayList thay vì LinkedList:</strong> ArrayList.remove(Object) là O(n) trong bucket; LinkedList cũng O(n) nhưng hằng số nhỏ hơn cho xóa ở giữa. Tuy nhiên, với bucket nhỏ, cả hai đều chấp nhận được.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Test case</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>add(1); add(2); contains(1); contains(3)</td><td>true, false</td><td>thao tác cơ bản</td></tr>
+    <tr><td>Duplicate add</td><td>add(2); add(2); contains(2); remove(2); contains(2)</td><td>true, false</td><td>thêm trùng không tạo bản sao</td></tr>
+    <tr><td>Remove absent</td><td>remove(5); contains(5)</td><td>false</td><td>xóa phần tử không tồn tại</td></tr>
+    <tr><td>Edge: key=0</td><td>add(0); contains(0); remove(0); contains(0)</td><td>true, false</td><td>ranh giới dưới</td></tr>
+    <tr><td>Collision</td><td>add(1); add(1010); contains(1); contains(1010)</td><td>true, true</td><td>1 % 1009 = 1, 1010 % 1009 = 1 → cùng bucket</td></tr>
+    <tr><td>Large input</td><td>add 10000 phần tử; contains tất cả</td><td>true</td><td>kiểm tra không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution.MyHashSet set = new Solution.MyHashSet();
+        // Normal
+        set.add(1); set.add(2);
+        check(set.contains(1), true, "normal-1");
+        check(set.contains(3), false, "normal-3");
+        // Duplicate add
+        set.add(2);
+        check(set.contains(2), true, "dup-contains");
+        set.remove(2);
+        check(set.contains(2), false, "dup-remove");
+        // Remove absent
+        set.remove(5);
+        check(set.contains(5), false, "remove-absent");
+        // Edge: key=0
+        set.add(0);
+        check(set.contains(0), true, "zero-add");
+        set.remove(0);
+        check(set.contains(0), false, "zero-remove");
+        // Collision: 1 % 1009 = 1, 1010 % 1009 = 1
+        set.add(1); set.add(1010);
+        check(set.contains(1), true, "collision-1");
+        check(set.contains(1010), true, "collision-1010");
+        // Large input
+        Solution.MyHashSet big = new Solution.MyHashSet();
+        for (int i = 0; i &lt; 10000; i++) big.add(i);
+        for (int i = 0; i &lt; 10000; i++) {
+            if (!big.contains(i)) throw new AssertionError("large-" + i);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if key là chuỗi (String) thay vì int?</strong> — Hướng: hash function cho String dùng <code>str.hashCode()</code> (Java đã cài sẵn), vẫn ánh xạ vào bucket qua modulo. Cần xử lý equals() đúng.</li>
+    <li><strong>Làm sao giảm va chạm khi tập hợp rất lớn?</strong> — Suy nghĩ: tăng NUM_BUCKETS động (rehashing khi load factor > ngưỡng), hoặc dùng open addressing (linear probing, quadratic probing) thay vì separate chaining.</li>
+    <li><strong>What if cần hỗ trợ thao tác size() hoặc iterator?</strong> — Hint: biến đếm <code>int size</code> tăng/giảm theo add/remove; iterator duyệt qua tất cả bucket và linked list.</li>
+    <li><strong>So sánh separate chaining vs open addressing: khi nào dùng cái nào?</strong> — Hướng: separate chaining chịu được load factor cao, dễ xóa; open addressing tiết kiệm bộ nhớ (không cần pointer), cache-friendly nhưng nhạy cảm với clustering.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Design HashSet" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu tự cài HashSet/HashMap không dùng built-in, thao tác add/remove/contains → hash table với separate chaining hoặc open addressing.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Separate chaining là gì?</div>
+    <div class="fc-back">Mỗi bucket của hash table là một linked list; va chạm (nhiều key cùng bucket) được giải quyết bằng cách nối thêm vào danh sách.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao chọn NUM_BUCKETS là số nguyên tố?</div>
+    <div class="fc-back">Số nguyên tố giúp phân bố đều hơn khi key có cấu trúc (ví dụ bội của 10, 100); giảm va chạm hàng loạt.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi thường gặp nhất khi remove khỏi LinkedList&lt;Integer&gt;?</div>
+    <div class="fc-back">Dùng <code>remove(int)</code> thay vì <code>remove(Object)</code> → xóa theo index. Phải dùng <code>remove(Integer.valueOf(key))</code>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity trung bình vs tệ nhất của hash table separate chaining?</div>
+    <div class="fc-back">Trung bình O(1) (load factor nhỏ, phân bố đều); tệ nhất O(n) (tất cả key vào một bucket).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với NUM_BUCKETS = 1009, key = 2018 rơi vào bucket nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">0</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">1009</button>
+    <div class="quiz-explain">2018 = 2 × 1009, nên 2018 % 1009 = 0. Đáp án A đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Lỗi gì xảy ra nếu quên khởi tạo từng bucket trong mảng linked list?</p>
+    <button type="button" class="quiz-option" data-opt="A">Compile error</button>
+    <button type="button" class="quiz-option" data-opt="B">ArrayIndexOutOfBounds</button>
+    <button type="button" class="quiz-option" data-opt="C">NullPointerException</button>
+    <button type="button" class="quiz-option" data-opt="D">StackOverflow</button>
+    <div class="quiz-explain">Mảng <code>new LinkedList[NUM_BUCKETS]</code> chứa toàn null; khi gọi <code>buckets[b].add(...)</code> → NullPointerException. Đáp án C.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Thao tác nào sau đây có complexity tệ nhất O(n) trong separate chaining?</p>
+    <button type="button" class="quiz-option" data-opt="A">add với hash function tốt</button>
+    <button type="button" class="quiz-option" data-opt="B">contains với load factor thấp</button>
+    <button type="button" class="quiz-option" data-opt="C">remove với bucket rỗng</button>
+    <button type="button" class="quiz-option" data-opt="D">contains khi tất cả key rơi vào cùng bucket</button>
+    <div class="quiz-explain">Khi tất cả n key vào một bucket, linked list dài n → duyệt O(n). Đáp án D.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Tại sao <code>LinkedList.remove(key)</code> với key là int có thể sai?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nó gọi remove(int index) thay vì remove(Object)</button>
+    <button type="button" class="quiz-option" data-opt="B">Nó không biên dịch</button>
+    <button type="button" class="quiz-option" data-opt="C">Nó xóa tất cả bản sao</button>
+    <button type="button" class="quiz-option" data-opt="D">Nó ném NoSuchElementException</button>
+    <div class="quiz-explain"><code>LinkedList&lt;Integer&gt;.remove(int)</code> là xóa theo vị trí (index), không theo giá trị. Phải dùng <code>remove(Integer.valueOf(key))</code>. Đáp án A.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

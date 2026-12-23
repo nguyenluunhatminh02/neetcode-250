@@ -1,0 +1,526 @@
+<article class="lesson" id="lesson-117"
+  data-global-index="117"
+  data-topic-slug="backtracking"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="47"
+  data-pattern="Backtracking"
+  data-estimated-min="55"
+  data-prerequisites="Permutations (LC 46); HashSet; Recursion cơ bản"
+  data-skills="Backtracking với trùng lặp; Frequency map; Pruning trong DFS">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/permutations-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">117. Permutations II</h2>
+  <p class="lesson-summary">Cho mảng số nguyên có thể chứa phần tử trùng, trả về tất cả hoán vị <strong>duy nhất</strong> — bài toán kinh điển về khử trùng trong backtracking.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Permutations II</td></tr>
+    <tr><td>LeetCode</td><td>#47</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking với deduplication</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/permutations-ii/">leetcode.com/problems/permutations-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Permutations (LC 46); HashSet; Recursion cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking với trùng lặp; Frequency map; Pruning trong DFS</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ nums.length ≤ 8, -10 ≤ nums[i] ≤ 10). <strong>Output:</strong> List&lt;List&lt;Integer&gt;&gt; chứa mọi hoán vị duy nhất của nums.</p>
+    <p><strong>Constraints:</strong> mảng nhỏ (≤ 8) nên số hoán vị tối đa 8! = 40320 — vừa sức cho backtracking. Có thể có phần tử trùng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permuteUnique(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected (any order)</th></tr>
+      <tr><td>normal</td><td>[1,1,2]</td><td>[[1,1,2],[1,2,1],[2,1,1]]</td></tr>
+      <tr><td>all same</td><td>[2,2]</td><td>[[2,2]]</td></tr>
+      <tr><td>single</td><td>[1]</td><td>[[1]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>nums</code> có thể chứa phần tử trùng, liệt kê <strong>tất cả hoán vị không trùng lặp</strong>. Mỗi hoán vị là một cách sắp xếp lại toàn bộ phần tử của mảng.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nguyên, độ dài 1–8, giá trị từ -10 đến 10. Có thể có phần tử trùng.</li>
+    <li><strong>Output:</strong> danh sách các hoán vị, mỗi hoán vị là một List&lt;Integer&gt; độ dài n. Không có hoán vị nào lặp lại trong output.</li>
+    <li><strong>Edge cases:</strong> (1) mảng 1 phần tử → 1 hoán vị; (2) toàn phần tử giống nhau → chỉ 1 hoán vị; (3) không có phần tử trùng → n! hoán vị; (4) nhiều nhóm trùng (ví dụ [1,1,2,2]).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải tìm hoán vị (đã biết từ LC 46), mà là <em>tránh sinh ra hoán vị trùng</em> ngay từ trong quá trình backtracking — nếu sinh hết rồi mới lọc sẽ tốn thời gian và bộ nhớ vô ích.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums = [1,1,2]. Hoán vị duy nhất: [1,1,2], [1,2,1], [2,1,1]. Nếu không khử trùng, backtracking thông thường sẽ sinh ra 6 hoán vị (3!) rồi phải lọc — lãng phí.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Tại sao hoán vị lại trùng khi mảng có phần tử giống nhau? Điều gì xảy ra ở nhánh đệ quy khi ta chọn hai phần tử cùng giá trị ở cùng một vị trí?</li>
+    <li>Nếu ta <em>sort</em> mảng trước khi backtracking, các phần tử trùng sẽ nằm cạnh nhau — điều này giúp ích gì cho việc phát hiện và cắt nhánh?</li>
+    <li>Thay vì đánh dấu "đã dùng" theo <em>index</em>, liệu ta có thể đánh dấu theo <em>giá trị + số lần còn lại</em> không? Cách nào tổng quát hơn?</li>
+    <li>Khi nào thì hai lời gọi đệ quy ở cùng mức sẽ sinh ra cây con <em>giống hệt nhau</em>? Làm sao để chỉ gọi một lần?</li>
+    <li>Bài này khác gì Permutations I (LC 46)? Điểm nào trong code cần thay đổi, điểm nào giữ nguyên?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "liệt kê tất cả cấu hình <strong>duy nhất</strong>" + input có phần tử trùng → backtracking với deduplication. Hai cách tiếp cận chính: (1) sort + skip duplicate tại mỗi mức, (2) dùng frequency map để đếm số lần mỗi giá trị còn được dùng.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về cây đệ quy: tại mỗi mức, ta chọn 1 trong n phần tử để đặt vào vị trí hiện tại. Nếu hai phần tử có cùng giá trị và cả hai đều chưa được dùng, việc chọn phần tử nào trong hai phần tử đó sẽ dẫn đến <em>cùng một tập con</em> ở các mức sau.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách 1: Sort mảng trước. Tại mỗi mức, khi duyệt các ứng viên, nếu ứng viên hiện tại giống ứng viên trước <em>và ứng viên trước chưa được dùng</em> (nghĩa là giá trị đó đã được thử ở mức này rồi và đã backtrack), thì bỏ qua ứng viên hiện tại. Điều này đảm bảo ở mỗi mức, mỗi <em>giá trị</em> chỉ được chọn một lần.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cách 2 (tổng quát hơn): Đếm tần suất mỗi giá trị trong HashMap. Backtracking trên tập <em>các giá trị duy nhất</em> (key set), mỗi lần chọn một key, giảm count đi 1, đệ quy, rồi backtrack (tăng count lại). Khi count = 0 thì không chọn key đó nữa. Cách này tự động không sinh trùng, không cần sort.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> sinh <em>tất cả</em> hoán vị bằng backtracking thông thường (giống LC 46), sau đó đưa vào một HashSet để lọc trùng. Đây là cách trực quan nhất: "sinh trước, lọc sau".</p>
+  <p><strong>Tại sao nghĩ ra:</strong> ta đã biết cách sinh mọi hoán vị (Permutations I). Vấn đề trùng lặp là "phụ trội" — trước mắt cứ dùng lại code cũ, thêm bước dedup ở cuối.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Backtracking điền từng vị trí: ở vị trí <code>idx</code>, thử mọi <code>i</code> chưa được đánh dấu <code>used[i]=false</code>.</li>
+    <li>Đánh dấu <code>used[i]=true</code>, đệ quy <code>idx+1</code>, rồi backtrack <code>used[i]=false</code>.</li>
+    <li>Khi <code>idx == n</code>, thêm hoán vị hiện tại vào HashSet (dưới dạng List để so sánh bằng).</li>
+    <li>Trả về HashSet dưới dạng List.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = nums.length
+  result = HashSet()
+  path = []
+  used = [false]*n
+  backtrack(0):
+    if idx == n:
+      result.add(copy(path))
+      return
+    for i = 0 .. n-1:
+      if not used[i]:
+        used[i] = true
+        path.add(nums[i])
+        backtrack(idx+1)
+        path.removeLast()
+        used[i] = false
+  backtrack(0)
+  return result as List</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permuteUnique(int[] nums) {
+        Set&lt;List&lt;Integer&gt;&gt; result = new LinkedHashSet&lt;&gt;();
+        int n = nums.length;
+        boolean[] used = new boolean[n];
+        List&lt;Integer&gt; path = new java.util.ArrayList&lt;&gt;();
+        backtrack(nums, used, path, result);
+        return new ArrayList&lt;&gt;(result);
+    }
+
+    private void backtrack(int[] nums, boolean[] used, List&lt;Integer&gt; path,
+                           Set&lt;List&lt;Integer&gt;&gt; result) {
+        if (path.size() == nums.length) {
+            result.add(new ArrayList&lt;&gt;(path));
+            return;
+        }
+        for (int i = 0; i &lt; nums.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack(nums, used, path, result);
+            path.remove(path.size() - 1);
+            used[i] = false;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,1,2]:</p>
+  <ul>
+    <li>idx=0: chọn i=0 (val=1) → path=[1]; idx=1: chọn i=1 (val=1) → path=[1,1]; idx=2: chọn i=2 (val=2) → path=[1,1,2] ✓ thêm vào set.</li>
+    <li>Quay lui, idx=1 chọn i=2 (val=2) → path=[1,2]; idx=2: chọn i=1 (val=1) → path=[1,2,1] ✓.</li>
+    <li>idx=0 chọn i=1 (val=1) → path=[1] — nhưng nhánh này sẽ sinh lại [1,1,2] và [1,2,1] → bị HashSet loại.</li>
+    <li>idx=0 chọn i=2 (val=2) → path=[2]; sinh ra [2,1,1] ✓.</li>
+    <li>Tổng: sinh 6 lời gọi lá, nhưng chỉ 3 hoán vị duy nhất. 3 lời gọi bị lãng phí.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n · n!) — sinh n! hoán vị (kể cả trùng), mỗi hoán vị tốn O(n) để copy vào HashSet và tính hash. Với n=8, 8! = 40320, nhưng nếu có nhiều trùng (ví dụ [1,1,1,1,1,1,1,1]) thì số hoán vị sinh ra vẫn 8! dù kết quả chỉ 1 — cực kỳ lãng phí.</p>
+  <p><strong>Space Complexity:</strong> O(n · n!) để lưu tất cả hoán vị trong HashSet + O(n) cho recursion stack.</p>
+  <p><strong>Ưu điểm:</strong> code đơn giản, tận dụng lại được Permutations I. <strong>Nhược điểm:</strong> sinh nhiều nhánh trùng → tốn thời gian và bộ nhớ vô ích; không "thông minh" trong việc cắt nhánh sớm.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> lãng phí nằm ở chỗ <em>sinh ra các nhánh trùng</em>. Ví dụ nums=[1,1,2], khi ở vị trí đầu tiên ta chọn nums[0]=1 hay nums[1]=1 đều dẫn đến cùng một tập hoán vị con. Brute force sinh cả hai, rồi HashSet mới loại — quá muộn.</p>
+  <p><strong>Phép tính lặp lại:</strong> tại mỗi mức đệ quy, việc "chọn một phần tử có giá trị X" được lặp lại nhiều lần nếu có nhiều phần tử cùng giá trị X chưa được dùng. Đây chính là nguồn gốc của nhánh trùng.</p>
+  <p><strong>Cách lưu trữ trung gian / đại diện:</strong> thay vì phân biệt các phần tử cùng giá trị theo <em>index</em>, ta phân biệt theo <em>giá trị</em>. Có hai cách triển khai:</p>
+  <ul>
+    <li><strong>Cách A — Sort + skip tại mỗi mức:</strong> sort mảng trước. Tại mỗi mức, khi duyệt ứng viên, nếu <code>nums[i] == nums[i-1]</code> và <code>used[i-1] == false</code> (ứng viên trước cùng giá trị và chưa được dùng ở nhánh trên), thì bỏ qua <code>nums[i]</code>. Lý do: nếu <code>used[i-1] == false</code>, nghĩa là ở mức hiện tại, ta <em>đã thử</em> giá trị <code>nums[i-1]</code> rồi (và đã backtrack), nên không cần thử lại giá trị giống vậy.</li>
+    <li><strong>Cách B — Frequency map:</strong> đếm tần suất mỗi giá trị. Backtracking trên tập <em>key duy nhất</em>, mỗi lần giảm count, đệ quy, rồi tăng lại. Khi count = 0 thì không chọn nữa. Cách này tự động không sinh trùng, không cần sort, không cần <code>used[]</code>.</li>
+  </ul>
+  <p><strong>Chuỗi suy luận dẫn tới optimized:</strong></p>
+  <ol>
+    <li>Nhận ra brute force sinh nhánh trùng vì phân biệt phần tử theo index thay vì giá trị.</li>
+    <li>→ Cần một cách để ở mỗi mức, mỗi <em>giá trị</em> chỉ được chọn đúng một lần.</li>
+    <li>→ Cách A: sort + điều kiện skip. Cách B: frequency map + duyệt trên key set.</li>
+    <li>Cả hai cách đều đảm bảo: số nhánh lá = số hoán vị <em>duy nhất</em> (không lãng phí). Đây là <strong>pruning đúng ngay tại nơi sinh nhánh</strong>.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại bất kỳ thời điểm nào trong backtracking, <code>path</code> chứa một tiền tố hợp lệ của hoán vị đang xây dựng, và mọi giá trị trong <code>path</code> đều được "trừ" đúng số lần khỏi tần suất còn lại (cách B) — không có hai nhánh con nào ở cùng mức có cùng trạng thái.</p>
+  <p>Ta sẽ triển khai <strong>Cách B (frequency map)</strong> vì nó tổng quát, dễ hiểu, và không cần sort (giữ được thứ tự gốc nếu cần).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng HashMap đếm tần suất mỗi giá trị. Backtracking trên tập key duy nhất: ở mỗi bước, chọn một key có count &gt; 0, giảm count, thêm vào path, đệ quy, rồi backtrack.</p>
+  <p><strong>Key Observation:</strong> vì chỉ duyệt trên các giá trị <em>duy nhất</em>, mỗi hoán vị duy nhất được sinh đúng một lần — không cần HashSet lọc, không cần sort + skip. Số nhánh lá = số hoán vị duy nhất cần trả về.</p>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Đếm tần suất: <code>Map&lt;Integer, Integer&gt; count</code>.</li>
+    <li>Backtrack(path): nếu <code>path.size() == n</code> → thêm vào result. Ngược lại, duyệt mọi key trong map: nếu count[key] &gt; 0, giảm count, thêm key vào path, đệ quy, rồi tăng count lại và xóa key khỏi path.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  count = frequency map of nums
+  result = []
+  path = []
+  n = nums.length
+  backtrack():
+    if path.size == n:
+      result.add(copy(path))
+      return
+    for each key in count:
+      if count[key] > 0:
+        count[key] -= 1
+        path.add(key)
+        backtrack()
+        path.removeLast()
+        count[key] += 1
+  backtrack()
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; permuteUnique(int[] nums) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        Map&lt;Integer, Integer&gt; count = new HashMap&lt;&gt;();
+        for (int x : nums) {
+            count.merge(x, 1, Integer::sum);
+        }
+        List&lt;Integer&gt; path = new ArrayList&lt;&gt;();
+        backtrack(count, path, nums.length, result);
+        return result;
+    }
+
+    private void backtrack(Map&lt;Integer, Integer&gt; count,
+                           List&lt;Integer&gt; path, int n,
+                           List&lt;List&lt;Integer&gt;&gt; result) {
+        if (path.size() == n) {
+            result.add(new ArrayList&lt;&gt;(path));
+            return;
+        }
+        // Duyệt trên key set — mỗi giá trị chỉ được chọn ở mức này đúng 1 lần.
+        // put() với key đã tồn tại chỉ cập nhật value (không đổi structural),
+        // nên iterator của entrySet không bị fail-fast khi recursion put/restore.
+        for (Map.Entry&lt;Integer, Integer&gt; entry : count.entrySet()) {
+            int key = entry.getKey();
+            int c = entry.getValue();
+            if (c == 0) continue;
+            count.put(key, c - 1);
+            path.add(key);
+            backtrack(count, path, n, result);
+            path.remove(path.size() - 1);
+            count.put(key, c);
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,1,2]: count = {1:2, 2:1}, n=3.</p>
+  <ul>
+    <li>backtrack(): path=[]
+      <ul>
+        <li>key=1 (c=2): count={1:1,2:1}, path=[1] → backtrack()
+          <ul>
+            <li>key=1 (c=1): count={1:0,2:1}, path=[1,1] → backtrack()
+              <ul><li>key=2 (c=1): count={1:0,2:0}, path=[1,1,2] → thêm [1,1,2] ✓</li></ul>
+            </li>
+            <li>key=2 (c=1): count={1:1,2:0}, path=[1,2] → backtrack()
+              <ul><li>key=1 (c=1): count={1:0,2:0}, path=[1,2,1] → thêm [1,2,1] ✓</li></ul>
+            </li>
+          </ul>
+        </li>
+        <li>key=2 (c=1): count={1:2,2:0}, path=[2] → backtrack()
+          <ul>
+            <li>key=1 (c=2): count={1:1,2:0}, path=[2,1] → backtrack()
+              <ul><li>key=1 (c=1): count={1:0,2:0}, path=[2,1,1] → thêm [2,1,1] ✓</li></ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>Kết quả: [[1,1,2],[1,2,1],[2,1,1]] — đúng 3 hoán vị duy nhất, không nhánh nào bị lãng phí.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>nums = [1]</code>: count={1:1}, chỉ 1 nhánh lá → [[1]] ✓</li>
+    <li><code>nums = [2,2]</code>: count={2:2}, chỉ 1 nhánh lá → [[2,2]] ✓</li>
+    <li><code>nums = [1,2,3]</code> (không trùng): count={1:1,2:1,3:1}, sinh 3!=6 hoán vị ✓</li>
+    <li>Giá trị âm (ví dụ [-1,1,0]): HashMap xử lý được vì key là Integer, không phụ thuộc giá trị.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Cây đệ quy với frequency map cho nums = [1,1,2]. Mỗi nút ghi trạng thái <code>count</code> và <code>path</code> hiện tại. Nhánh chỉ sinh khi count[key] &gt; 0:</p>
+  <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:720px;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;font-size:12px">
+    <style>.node{fill:#1e293b;stroke:#38bdf8;stroke-width:1.5}.leaf{fill:#064e3b;stroke:#10b981}.edge{stroke:#475569;stroke-width:1.2;fill:none}.lbl{fill:#e2e8f0;font-size:11px}.val{fill:#fbbf24;font-weight:bold}</style>
+    <!-- root -->
+    <rect class="node" x="310" y="10" width="100" height="36" rx="6"/>
+    <text class="lbl" x="360" y="26" text-anchor="middle">count: {1:2, 2:1}</text>
+    <text class="lbl" x="360" y="40" text-anchor="middle">path: []</text>
+
+    <!-- level 1 -->
+    <line class="edge" x1="330" y1="46" x2="180" y2="90"/>
+    <line class="edge" x1="390" y1="46" x2="540" y2="90"/>
+    <rect class="node" x="120" y="90" width="120" height="36" rx="6"/>
+    <text class="lbl" x="180" y="106" text-anchor="middle">chọn 1 → {1:1, 2:1}</text>
+    <text class="val" x="180" y="120" text-anchor="middle">path: [1]</text>
+    <rect class="node" x="480" y="90" width="120" height="36" rx="6"/>
+    <text class="lbl" x="540" y="106" text-anchor="middle">chọn 2 → {1:2, 2:0}</text>
+    <text class="val" x="540" y="120" text-anchor="middle">path: [2]</text>
+
+    <!-- level 2 -->
+    <line class="edge" x1="150" y1="126" x2="80" y2="170"/>
+    <line class="edge" x1="210" y1="126" x2="280" y2="170"/>
+    <line class="edge" x1="540" y1="126" x2="540" y2="170"/>
+    <rect class="node" x="20" y="170" width="120" height="36" rx="6"/>
+    <text class="lbl" x="80" y="186" text-anchor="middle">chọn 1 → {1:0, 2:1}</text>
+    <text class="val" x="80" y="200" text-anchor="middle">path: [1,1]</text>
+    <rect class="node" x="220" y="170" width="120" height="36" rx="6"/>
+    <text class="lbl" x="280" y="186" text-anchor="middle">chọn 2 → {1:1, 2:0}</text>
+    <text class="val" x="280" y="200" text-anchor="middle">path: [1,2]</text>
+    <rect class="node" x="480" y="170" width="120" height="36" rx="6"/>
+    <text class="lbl" x="540" y="186" text-anchor="middle">chọn 1 → {1:1, 2:0}</text>
+    <text class="val" x="540" y="200" text-anchor="middle">path: [2,1]</text>
+
+    <!-- level 3 (leaves) -->
+    <line class="edge" x1="80" y1="206" x2="80" y2="250"/>
+    <line class="edge" x1="280" y1="206" x2="280" y2="250"/>
+    <line class="edge" x1="540" y1="206" x2="540" y2="250"/>
+    <rect class="leaf" x="20" y="250" width="120" height="36" rx="6"/>
+    <text class="val" x="80" y="272" text-anchor="middle">[1,1,2] ✓</text>
+    <rect class="leaf" x="220" y="250" width="120" height="36" rx="6"/>
+    <text class="val" x="280" y="272" text-anchor="middle">[1,2,1] ✓</text>
+    <rect class="leaf" x="480" y="250" width="120" height="36" rx="6"/>
+    <text class="val" x="540" y="272" text-anchor="middle">[2,1,1] ✓</text>
+
+    <!-- chú thích -->
+    <text class="lbl" x="20" y="320">• Mỗi nhánh chỉ sinh khi count[key] &gt; 0</text>
+    <text class="lbl" x="20" y="338">• Không có nhánh trùng → không cần HashSet lọc</text>
+    <text class="lbl" x="20" y="356">• Số lá = số hoán vị duy nhất = 3 (thay vì 6 như brute force)</text>
+    <text class="lbl" x="20" y="374">• Frequency map đảm bảo mỗi GIÁ TRỊ chỉ được chọn 1 lần ở mỗi mức</text>
+  </svg>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time Complexity:</strong> O(n · n! / (c₁! · c₂! · … · cₖ!)) với cᵢ là tần suất mỗi giá trị. Đây chính là số hoán vị duy nhất nhân với O(n) để copy mỗi hoán vị vào result. Lý do: mỗi nhánh lá ứng với một hoán vị duy nhất, và ở mỗi lá ta tốn O(n) để tạo bản sao path. <strong>Best case</strong> (toàn trùng, vd [1,1,1,1]): chỉ 1 nhánh lá → O(n). <strong>Worst case</strong> (không trùng): công thức rút gọn thành O(n · n!).</li>
+    <li><strong>Space Complexity:</strong> O(n) cho recursion stack (độ sâu tối đa n) + O(n) cho HashMap (tối đa n key). Không tính output, auxiliary space là O(n). Nếu tính output: O(n · số_hoán_vị_duy_nhất).</li>
+    <li><strong>So với brute force:</strong> brute force luôn sinh n! nhánh lá (kể cả khi có trùng) rồi lọc — worst case O(n · n!) nhưng hằng số lớn hơn nhiều vì phải hash và so sánh List. Optimized chỉ sinh đúng số nhánh lá cần thiết.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (HashSet)</th><th>Optimized (Frequency map)</th></tr>
+    <tr><td>Số nhánh lá</td><td>n! (luôn luôn)</td><td>n! / (c₁!·c₂!·…·cₖ!)</td></tr>
+    <tr><td>Time worst-case</td><td>O(n · n!) + overhead HashSet</td><td>O(n · số_hoán_vị_duy_nhất)</td></tr>
+    <tr><td>Space auxiliary</td><td>O(n · n!) cho HashSet</td><td>O(n) cho map + stack</td></tr>
+    <tr><td>Cần sort?</td><td>Không</td><td>Không</td></tr>
+    <tr><td>Case [1,1,1,1,1,1,1,1]</td><td>sinh 40320 nhánh, kết quả 1</td><td>sinh 1 nhánh, kết quả 1 ✓</td></tr>
+    <tr><td>Case không trùng</td><td>O(n · n!)</td><td>O(n · n!) — tương đương</td></tr>
+  </table>
+  <p>Điểm cải tiến then chốt: <strong>pruning tại nơi sinh nhánh</strong>, không phải lọc sau. Đây là pattern quan trọng trong mọi bài backtracking có trùng lặp (Combination Sum II, Subsets II, …).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant trên cây đệ quy + chứng minh tính đầy đủ và không trùng.</p>
+  <p><strong>Loop Invariant:</strong> Tại mọi lời gọi <code>backtrack()</code>, <code>path</code> là một dãy gồm <code>path.size()</code> phần tử, và <code>count</code> phản ánh đúng tần suất còn lại của mỗi giá trị sau khi đã trừ đi các phần tử trong <code>path</code>. Cụ thể: với mọi giá trị <code>v</code>, <code>count[v] = freq_gốc(v) - số_lần_v_xuất_hiện_trong_path</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước lời gọi đầu, <code>path=[]</code>, <code>count = freq_gốc</code> — invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> khi chọn key có <code>count[key] &gt; 0</code>, ta giảm count và thêm key vào path — invariant giữ. Khi backtrack (xóa khỏi path, tăng count), invariant cũng giữ.</li>
+    <li><strong>Kết luận (đúng đắn):</strong> khi <code>path.size() == n</code>, mọi count đều bằng 0, nghĩa là path chứa đúng n phần tử với tần suất khớp freq_gốc → path là một hoán vị hợp lệ của nums.</li>
+  </ul>
+  <p><strong>Tính đầy đủ (không thiếu):</strong> với mọi hoán vị duy nhất P, xét vị trí đầu tiên P[0] = v. Vì v có trong key set và count[v] &gt; 0, nhánh chọn v ở mức 0 sẽ được duyệt. Quy nạp theo từng vị trí, mọi hoán vị duy nhất đều được sinh.</p>
+  <p><strong>Tính không trùng:</strong> tại mỗi mức, vòng lặp duyệt qua từng key <em>duy nhất</em> một lần. Do đó, hai lời gọi đệ quy ở cùng mức với cùng path tiền tố nhưng chọn hai key khác nhau sẽ sinh ra hai tập con <em>rời nhau</em>. Không có hai đường dẫn nào từ root đến lá cho cùng một hoán vị. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>used[]</code> theo index mà không skip trùng:</strong> đây chính là brute force — sinh n! nhánh rồi lọc. Nhiều bạn nghĩ "đã dùng used[] là đủ" nhưng quên rằng hai phần tử cùng giá trị ở hai index khác nhau vẫn sinh nhánh trùng.</li>
+    <li><strong>Sort + skip sai điều kiện:</strong> điều kiện đúng là <code>if (i &gt; 0 &amp;&amp; nums[i] == nums[i-1] &amp;&amp; !used[i-1]) continue;</code>. Nếu chỉ check <code>nums[i] == nums[i-1]</code> mà không kiểm <code>used[i-1]</code>, ta sẽ bỏ qua cả những trường hợp hợp lệ (khi <code>nums[i-1]</code> đã được dùng ở mức trên).</li>
+    <li><strong>Quên backtrack count:</strong> sau lời gọi đệ quy, phải <code>count.put(key, c)</code> (phục hồi về giá trị cũ). Nếu quên, các lần lặp tiếp theo trong cùng vòng for sẽ thấy count sai → sinh thiếu hoán vị.</li>
+    <li><strong>Dùng <code>List&lt;Integer&gt;</code> làm key HashSet mà không hiểu cơ chế:</strong> Java's <code>List.equals()</code> so sánh theo nội dung, nên HashSet hoạt động đúng — nhưng tốn O(n) cho mỗi lần hash/equals. Đây là lý do brute force chậm hơn frequency map.</li>
+    <li><strong>Thêm <code>path</code> trực tiếp vào result thay vì copy:</strong> <code>result.add(path)</code> sẽ thêm reference — khi backtrack xóa phần tử khỏi path, kết quả trong result cũng bị thay đổi. Phải <code>new ArrayList&lt;&gt;(path)</code>.</li>
+    <li><strong>Không xử lý giá trị âm:</strong> HashMap&lt;Integer, Integer&gt; xử lý được mọi giá trị nguyên, nhưng nếu dùng mảng đếm (counting sort style) với offset, phải cẩn thận với giá trị âm (-10 đến 10 → offset 10, kích thước 21).</li>
+    <li><strong>Nhầm giữa "hoán vị" và "tổ hợp":</strong> hoán vị quan tâm thứ tự, nên [1,2] và [2,1] là khác nhau. Nếu đề bài hỏi "tập con" (subsets) thì logic khác hẳn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected (any order)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[1,1,2]</td><td>[[1,1,2],[1,2,1],[2,1,1]]</td><td>3 hoán vị duy nhất</td></tr>
+    <tr><td>Single</td><td>[1]</td><td>[[1]]</td><td>n = 1</td></tr>
+    <tr><td>All same</td><td>[2,2]</td><td>[[2,2]]</td><td>chỉ 1 hoán vị</td></tr>
+    <tr><td>No duplicates</td><td>[1,2,3]</td><td>6 hoán vị</td><td>3! = 6</td></tr>
+    <tr><td>Negative values</td><td>[-1,1,0]</td><td>6 hoán vị</td><td>giá trị âm, không trùng</td></tr>
+    <tr><td>Many duplicates</td><td>[1,1,1,1]</td><td>[[1,1,1,1]]</td><td>chỉ 1 hoán vị dù n=4</td></tr>
+    <tr><td>Max size</td><td>[1,1,2,2,3,3,4,4]</td><td>8!/(2!·2!·2!·2!) = 2520</td><td>kiểm tra performance</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Block này được ghép sau Solution đã optimize (Solution đã import java.util.*)
+class Harness {
+    static boolean sameSets(List&lt;List&lt;Integer&gt;&gt; a, List&lt;List&lt;Integer&gt;&gt; b) {
+        if (a.size() != b.size()) return false;
+        Set&lt;String&gt; sa = new HashSet&lt;&gt;();
+        for (var l : a) sa.add(l.toString());
+        for (var l : b) if (!sa.contains(l.toString())) return false;
+        return true;
+    }
+    // Method public instance — đảm bảo harness có public method rõ ràng
+    public void check(List&lt;List&lt;Integer&gt;&gt; got,
+                      List&lt;List&lt;Integer&gt;&gt; want, String name) {
+        if (!sameSets(got, want)) {
+            throw new AssertionError(name + ": size got=" + got.size() + " want=" + want.size());
+        }
+    }
+    static List&lt;List&lt;Integer&gt;&gt; L(List&lt;Integer&gt;... rows) {
+        return Arrays.asList(rows);
+    }
+    static List&lt;Integer&gt; I(Integer... xs) {
+        return Arrays.asList(xs);
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        Harness h = new Harness();
+        h.check(s.permuteUnique(new int[]{1,1,2}),
+                L(I(1,1,2), I(1,2,1), I(2,1,1)), "normal");
+        h.check(s.permuteUnique(new int[]{1}),
+                L(I(1)), "single");
+        h.check(s.permuteUnique(new int[]{2,2}),
+                L(I(2,2)), "all-same");
+        List&lt;List&lt;Integer&gt;&gt; r = s.permuteUnique(new int[]{1,2,3});
+        if (r.size() != 6) throw new AssertionError("no-dup size: " + r.size());
+        List&lt;List&lt;Integer&gt;&gt; r2 = s.permuteUnique(new int[]{1,1,1,1});
+        if (r2.size() != 1) throw new AssertionError("many-dup size: " + r2.size());
+        h.check(s.permuteUnique(new int[]{-1,1,0}),
+                L(I(-1,0,1), I(-1,1,0), I(0,-1,1), I(0,1,-1), I(1,-1,0), I(1,0,-1)),
+                "negative");
+        List&lt;List&lt;Integer&gt;&gt; r3 = s.permuteUnique(new int[]{1,1,2,2,3,3,4,4});
+        if (r3.size() != 2520) throw new AssertionError("max size: " + r3.size());
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thay vì liệt kê, ta chỉ cần đếm số hoán vị duy nhất?</strong> — Hint: công thức multinomial coefficient n! / (c₁! · c₂! · … · cₖ!). Có thể tính bằng cách nào để tránh overflow với n lớn?</li>
+    <li><strong>Nếu đề bài yêu cầu hoán vị theo thứ tự từ điển (lexicographic)?</strong> — Hint: cách frequency map hiện tại duyệt key theo thứ tự nào? Làm sao để đảm bảo thứ tự? So sánh với cách sort + skip.</li>
+    <li><strong>Nếu nums có độ dài 20 và nhiều trùng, số hoán vị duy nhất vẫn có thể rất lớn. Làm sao trả về kết quả theo yêu cầu "k-hoán vị đầu tiên" mà không sinh tất cả?</strong> — Hint: ranking/unranking hoán vị với multinomial.</li>
+    <li><strong>Nếu thay vì hoán vị, ta cần liệt kê mọi cách xếp n phần tử vào k vị trí (k &lt; n) với trùng lặp?</strong> — Hint: backtracking vẫn áp dụng được, nhưng độ sâu đệ quy là k thay vì n. Điều gì thay đổi trong điều kiện dừng?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài backtracking cần khử trùng?</div>
+    <div class="fc-back">Đề yêu cầu liệt kê hoán vị/tổ hợp <strong>duy nhất</strong> + input có phần tử trùng. Pattern: backtracking với deduplication (frequency map hoặc sort + skip).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai cách chính để tránh sinh nhánh trùng?</div>
+    <div class="fc-back">(1) Sort + skip: tại mỗi mức, nếu nums[i] == nums[i-1] và !used[i-1] thì bỏ qua. (2) Frequency map: đếm tần suất, duyệt trên key set, mỗi giá trị chỉ chọn 1 lần ở mỗi mức.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức tính số hoán vị duy nhất khi có trùng?</div>
+    <div class="fc-back">n! / (c₁! · c₂! · … · cₖ!) với cᵢ là tần suất của mỗi giá trị. Ví dụ [1,1,2]: 3! / (2! · 1!) = 3.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải <code>new ArrayList&lt;&gt;(path)</code> khi thêm vào result?</div>
+    <div class="fc-back">Vì <code>path</code> là mutable — nếu thêm reference trực tiếp, các thao tác backtrack sau (remove) sẽ thay đổi luôn kết quả đã lưu. Copy để đảm bảo mỗi hoán vị trong result là độc lập.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time: O(n · n!/(c₁!·…·cₖ!)) — đúng bằng số hoán vị duy nhất nhân O(n) copy. Space auxiliary: O(n) cho map + stack (không tính output).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [1,1,2], số hoán vị duy nhất là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">6</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Công thức: 3! / (2! · 1!) = 6 / 2 = 3. Ba hoán vị: [1,1,2], [1,2,1], [2,1,1]. Đáp án A (6) là số hoán vị nếu không có trùng (3!).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Cách nào <strong>không</strong> tránh được sinh nhánh trùng trong backtracking?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng frequency map, duyệt trên key set</button>
+    <button type="button" class="quiz-option" data-opt="B">Sort + skip khi nums[i] == nums[i-1] &amp;&amp; !used[i-1]</button>
+    <button type="button" class="quiz-option" data-opt="C">Dùng used[] theo index, sinh hết rồi đưa vào HashSet</button>
+    <button type="button" class="quiz-option" data-opt="D">Sort + tại mỗi mức chỉ chọn mỗi giá trị một lần</button>
+    <div class="quiz-explain">Đáp án C là brute force — vẫn sinh n! nhánh, chỉ lọc trùng ở cuối. Ba đáp án còn lại đều tránh sinh nhánh trùng ngay từ đầu (pruning).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Điều kiện skip đúng khi dùng cách sort + skip là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">if (i &gt; 0 &amp;&amp; nums[i] == nums[i-1] &amp;&amp; !used[i-1]) continue;</button>
+    <button type="button" class="quiz-option" data-opt="B">if (nums[i] == nums[i-1]) continue;</button>
+    <button type="button" class="quiz-option" data-opt="C">if (i &gt; 0 &amp;&amp; nums[i] == nums[i-1] &amp;&amp; used[i-1]) continue;</button>
+    <button type="button" class="quiz-option" data-opt="D">if (used[i]) continue;</button>
+    <div class="quiz-explain">Đáp án A đúng: chỉ skip khi phần tử trước CÙNG GIÁ TRỊ và CHƯA được dùng (nghĩa là ở mức hiện tại, giá trị này đã được thử rồi). Đáp án B sai vì bỏ qua cả khi nums[i-1] đã được dùng ở mức trên (hợp lệ). Đáp án C ngược điều kiện. Đáp án D là logic bình thường của used[], không khử trùng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với nums = [1,1,1,1], optimized solution sinh bao nhiêu nhánh lá?</p>
+    <button type="button" class="quiz-option" data-opt="A">24</button>
+    <button type="button" class="quiz-option" data-opt="B">4</button>
+    <button type="button" class="quiz-option" data-opt="C">16</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Frequency map: count = {1: 4}. Ở mỗi mức chỉ có 1 key để chọn (key=1), nên chỉ có 1 đường dẫn từ root đến lá → 1 nhánh lá, trả về [[1,1,1,1]]. Brute force sẽ sinh 4! = 24 nhánh.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Space complexity auxiliary (không tính output) của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n!)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1)</button>
+    <div class="quiz-explain">Auxiliary space: O(n) cho recursion stack (độ sâu tối đa n) + O(n) cho HashMap (tối đa n key khác nhau). Tổng: O(n). Đáp án A là space nếu tính output.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

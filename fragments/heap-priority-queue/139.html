@@ -1,0 +1,587 @@
+<article class="lesson" id="lesson-139"
+  data-global-index="139"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="9"
+  data-difficulty="Medium"
+  data-leetcode="1405"
+  data-pattern="Heap + Greedy"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; PriorityQueue (Max-Heap); String; Greedy"
+  data-skills="Max-Heap với custom comparator; Greedy có ràng buộc liền kề; Xử lý fallback khi phần tử top bị chặn">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Heap + Greedy</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-happy-string/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">139. Longest Happy String</h2>
+  <p class="lesson-summary">Xây xâu dài nhất từ a con 'a', b con 'b', c con 'c' sao cho không có 3 ký tự liên tiếp giống nhau — bài greedy kinh điển dùng max-heap để luôn chọn ký tự "dư nhất" còn dùng được.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Happy String</td></tr>
+    <tr><td>LeetCode</td><td>#1405</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (Max-Heap) + Greedy</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-happy-string/">leetcode.com/problems/longest-happy-string</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; PriorityQueue (Max-Heap); String; Greedy</td></tr>
+    <tr><td>Skills learned</td><td>Max-Heap với custom comparator; Greedy có ràng buộc liền kề; Xử lý fallback khi phần tử top bị chặn</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> 3 số nguyên <code>a, b, c</code> (0 ≤ a, b, c ≤ 100, 1 ≤ a + b + c ≤ 150). <strong>Output:</strong> xâu dài nhất thỏa (1) chỉ chứa 'a', 'b', 'c'; (2) số lượng mỗi ký tự ≤ a, b, c tương ứng; (3) KHÔNG có 3 ký tự liên tiếp giống nhau (không chứa "aaa", "bbb", "ccc").</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public String longestDiverseString(int a, int b, int c) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected (một đáp án hợp lệ)</th></tr>
+      <tr><td>example1</td><td>a=1, b=1, c=7</td><td>"ccaccbcc" (độ dài 8)</td></tr>
+      <tr><td>example2</td><td>a=7, b=1, c=0</td><td>"aabaa" (độ dài 5)</td></tr>
+      <tr><td>zero</td><td>a=0, b=0, c=0</td><td>""</td></tr>
+      <tr><td>balanced</td><td>a=2, b=2, c=2</td><td>"abcabc" (độ dài 6)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với ba số lượng ký tự cho trước (a con 'a', b con 'b', c con 'c'), hãy ghép thành xâu <strong>dài nhất có thể</strong> sao cho không bao giờ xuất hiện ba ký tự giống nhau liên tiếp.</p>
+  <ul>
+    <li><strong>Input:</strong> ba số nguyên không âm a, b, c (tổng ≤ 150).</li>
+    <li><strong>Output:</strong> một xâu bất kỳ thỏa ba điều kiện — nếu có nhiều đáp án cùng độ dài tối ưu, trả về bất kỳ.</li>
+    <li><strong>Constraints:</strong> tổng ≤ 150 → O(n) hoặc O(n log 3) hoàn toàn đủ; giá trị mỗi biến ≤ 100.</li>
+    <li><strong>Edge cases:</strong> (i) một biến = 0 (chỉ còn 2 loại); (ii) hai biến = 0 (chỉ còn 1 loại → tối đa 2 ký tự); (iii) cả ba = 0 → xâu rỗng; (iv) một biến chiếm tuyệt đối (vd a=100, b=c=0 → "aa"); (v) cân bằng (a=b=c → dùng hết, không bao giờ vi phạm).</li>
+    <li><strong>Điều khiến bài khó:</strong> tham lam từng bước rất dễ nghĩ, nhưng <em>tham lam kiểu gì</em> để không tự chặn đường mình sau này? Nếu chọn sai ở bước hiện tại, bạn có thể "khóa" chính ký tự dư nhất và buộc phải dừng sớm.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> a=1, b=1, c=7. Nếu tham lam đặt 'c' liên tục → "ccc" vi phạm ngay bước 3. Chiến thuật đúng: đặt 2 'c' rồi chèn 1 ký tự khác làm "bộ đệm" → "cc<b>a</b>cc<b>b</b>cc" = "ccaccbcc" (độ dài 8 = 1+1+6, dùng hết a, b, và 6/7 con 'c').</p>
+  <p><strong>Quan sát then chốt:</strong> tại mỗi bước, ký tự "nguy hiểm nhất" là ký tự đang dư nhiều nhất — nếu không đặt nó, nó sẽ buộc ta phải dừng sớm. Nhưng nếu nó vừa được đặt 2 lần liên tiếp, ta <em>bắt buộc</em> phải chèn một ký tự khác (dù ít hơn) để "giải tỏa" trước khi quay lại.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Tại mỗi bước, bạn nên đặt ký tự nào trước — ký tự đang còn nhiều nhất hay ký tự đang còn ít nhất?</strong> — Nếu đặt ký tự ít, ký tự nhiều sẽ tích tụ và cuối cùng buộc phải xếp 3 con liên tiếp → vi phạm.</li>
+    <li><strong>Nếu ký tự dư nhất vừa được đặt 2 lần liên tiếp, điều gì xảy ra nếu bạn cố đặt nó lần thứ 3?</strong> — Vi phạm ràng buộc. Vậy bạn <em>bắt buộc</em> phải làm gì?</li>
+    <li><strong>Khi bị buộc phải chèn ký tự khác, bạn nên chọn ký tự nào trong những ký tự còn lại?</strong> — Ký tự dư nhì hay ký tự dư ít? Vì sao?</li>
+    <li><strong>Cấu trúc dữ liệu nào cho phép bạn luôn lấy nhanh "ký tự dư nhất" và "ký tự dư nhì", đồng thời cập nhật lại số lượng sau mỗi lần đặt?</strong></li>
+    <li><strong>Khi nào thuật toán DỪNG? Có phải khi hết cả 3 loại, hay có thể dừng sớm hơn?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> (1) cần chọn lặp lại "phần tử tốt nhất hiện tại" từ một tập động → <strong>Heap</strong>; (2) tiêu chí "tốt nhất" = dư nhiều nhất → <strong>Max-Heap</strong>; (3) có ràng buộc liền kề (không 3 liên tiếp) → cần xử lý <strong>fallback</strong> khi phần tử top bị chặn. Đây là mẫu "Greedy với Heap + ràng buộc trạng thái trước đó" rất hay gặp (tương tự Reorganize String, Task Scheduler).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Chiến lược tham lam: luôn đặt ký tự đang <em>dư nhiều nhất</em> (vì nếu không đặt, nó sẽ thành "gánh nặng" không thể tiêu thụ sau này). Dùng max-heap lưu (count, char) để lấy O(log 3) = O(1) mỗi bước.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ràng buộc "không 3 liên tiếp" nghĩa là: nếu 2 ký tự cuối của kết quả trùng với ký tự top-heap, bạn KHÔNG được đặt top — phải pop thêm phần tử <em>thứ hai</em> (dư nhì) để chèn 1 ký tự làm "bộ đệm", rồi push cả hai trở lại heap.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Nếu top bị chặn mà heap không còn phần tử thứ hai → không thể đặt gì nữa → BREAK. Đây chính là điều kiện dừng sớm. Mỗi bước thêm 1 hoặc 2 ký tự (thêm 2 khi top không bị chặn và count ≥ 2, vì đặt 2 luôn tốt hơn đặt 1 — tiết kiệm lượt lấy heap).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> vì tổng a+b+c ≤ 150, ta có thể duyệt mọi cách ghép bằng backtracking: ở mỗi bước thử đặt 'a', 'b', hoặc 'c' (nếu còn và không vi phạm 3 liên tiếp), đệ quy, giữ xâu dài nhất tìm được. Đây là cách "đúng mọi trường hợp" nhưng chậm.</p>
+  <p><strong>Các bước:</strong> (1) DFS với trạng thái (countA, countB, countC, StringBuilder); (2) ở mỗi nút, thử 3 ký tự, nếu hợp lệ thì append, đệ quy, backtrack; (3) cập nhật best khi độ dài hiện tại > best.</p>
+  <pre class="pseudo"><code>BRUTE(a, b, c):
+  best = ""
+  def dfs(sb, a, b, c):
+    if len(sb) > len(best): best = sb.toString()
+    for (ch, cnt) in [('a',a), ('b',b), ('c',c)]:
+      if cnt == 0: continue
+      n = len(sb)
+      if n >= 2 and sb[n-1] == ch and sb[n-2] == ch: continue
+      sb.append(ch)
+      dfs(sb, a - (ch=='a'), b - (ch=='b'), c - (ch=='c'))
+      sb.deleteLast()
+  dfs("", a, b, c)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: DFS duyệt mọi cách ghép, giữ xâu dài nhất.
+    // Chỉ dùng để kiểm chứng đáp án — không nộp LC vì chậm.
+    private String best = "";
+
+    public String longestDiverseString(int a, int b, int c) {
+        best = "";
+        dfs(new StringBuilder(), a, b, c);
+        return best;
+    }
+
+    private void dfs(StringBuilder sb, int a, int b, int c) {
+        if (sb.length() > best.length()) {
+            best = sb.toString();
+        }
+        // Thử đặt 'a'
+        if (a > 0 && !blocked(sb, 'a')) {
+            sb.append('a');
+            dfs(sb, a - 1, b, c);
+            sb.deleteCharAt(sb.length() - 1);
+        }
+        // Thử đặt 'b'
+        if (b > 0 && !blocked(sb, 'b')) {
+            sb.append('b');
+            dfs(sb, a, b - 1, c);
+            sb.deleteCharAt(sb.length() - 1);
+        }
+        // Thử đặt 'c'
+        if (c > 0 && !blocked(sb, 'c')) {
+            sb.append('c');
+            dfs(sb, a, b, c - 1);
+            sb.deleteCharAt(sb.length() - 1);
+        }
+    }
+
+    private boolean blocked(StringBuilder sb, char ch) {
+        int n = sb.length();
+        return n >= 2 && sb.charAt(n - 1) == ch && sb.charAt(n - 2) == ch;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> a=1, b=1, c=2 (tổng = 4): DFS thử 'a' trước (theo thứ tự trong code) → "a" → "ab" → "abc" → "abcc" — dùng hết 4 ký tự, không có 3 liên tiếp → best = 4. Nhánh xuất phát từ 'b' hay 'c' ở gốc cũng chỉ tới độ dài 4, vì tổng a+b+c = 4 đã là cận trên. Kết luận: tối ưu = 4 (xâu "abcc" hoặc "ccab", "cabc"… đều đạt).</p>
+  <p><strong>Time Complexity:</strong> O(3<sup>n</sup>) với n = a+b+c — mỗi bước có 3 lựa chọn, cây đệ quy nhánh mũ. Với n=150 → không chạy nổi.<br>
+  <strong>Space Complexity:</strong> O(n) cho stack đệ quy + StringBuilder.</p>
+  <p><strong>Ưu điểm:</strong> đảm bảo tìm ra đáp án tối ưu (duyệt hết).<br>
+  <strong>Nhược điểm:</strong> thời gian mũ, không thể chạy với n lớn; không khai thác được cấu trúc "tham lam" của bài.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute duyệt mọi hoán vị — nhưng đa số nhánh là vô ích. Ta cần một <em>quyết định cục bộ</em> đúng ở mỗi bước để không phải quay lui.</p>
+  <p><strong>Phép tính lặp lại:</strong> ở mỗi bước, việc cần làm là "tìm ký tự nên đặt tiếp" — cùng một câu hỏi, lặp lại n lần. Brute trả lời bằng cách thử cả 3; ta muốn trả lời <strong>O(1)</strong> bằng cách nhìn vào trạng thái hiện tại.</p>
+  <p><strong>Cách lưu trung gian:</strong> duy trì "hồ sơ tồn kho" (count của 3 ký tự) dưới dạng <strong>max-heap</strong> — luôn lấy được ký tự dư nhất trong O(log 3) = O(1). Đây chính là cấu trúc trung gian biến câu hỏi "chọn gì tiếp?" thành thao tác heap.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li>Brute duyệt mọi cách → quá chậm. Cần quy tắc tham lam: mỗi bước chọn 1 ký tự, không backtrack.</li>
+    <li>Quy tắc tham lam nào? Nếu chọn ký tự <em>ít</em> trước, ký tự <em>nhiều</em> sẽ tích tụ và cuối cùng buộc phải xếp 3 liên tiếp → vi phạm. Vậy phải chọn ký tự <em>dư nhiều nhất</em> trước → cần max-heap.</li>
+    <li>Nhưng có ràng buộc "không 3 liên tiếp": nếu top-heap vừa được đặt 2 lần, ta KHÔNG đặt nó nữa — phải lấy phần tử <em>thứ hai</em> (dư nhì) để chèn 1 ký tự làm bộ đệm.</li>
+    <li>Sau khi chèn bộ đệm, push cả hai phần tử trở lại heap (với count đã giảm) → tiếp tục vòng lặp.</li>
+    <li>Nếu top bị chặn mà không có phần tử thứ hai → không thể tiếp → BREAK. Đây là điều kiện dừng.</li>
+    <li><strong>Mẹo tối ưu nhỏ:</strong> khi top KHÔNG bị chặn và count ≥ 2, đặt LUÔN 2 ký tự (thay vì 1) — không vi phạm (vì 2 liên tiếp vẫn OK) và giảm số vòng lặp gần gấp đôi (mỗi vòng tiêu thụ 2 ký tự thay vì 1). Về độ dài đáp án, đặt 1 cũng vẫn đạt tối ưu; khác biệt chỉ là số lần pop/push heap. Ví dụ a=7,b=1,c=0: đặt "aa" → bị chặn → chèn "b" → đặt "aa" → bị chặn, hết đệm → dừng tại "aabaa".</li>
+    <li><strong>Invariant cần giữ:</strong> sau mỗi bước, xâu xây được luôn là "happy" (không 3 liên tiếp), và heap phản ánh đúng số lượng ký tự còn lại.</li>
+  </ol>
+  <p><strong>Key observation:</strong> chỉ có 3 ký tự → heap size ≤ 3 → mọi thao tác heap là O(1). Thuật toán chạy đúng n bước (mỗi bước thêm 1 hoặc 2 ký tự) → O(n) tổng cộng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> max-heap giữ (count, char); mỗi bước pop phần tử dư nhất, đặt 1–2 ký tự của nó (trừ khi bị chặn bởi 2 ký tự cuối cùng cùng loại — khi đó lấy phần tử thứ hai làm bộ đệm).</p>
+  <p><strong>Key Observation:</strong> (1) chỉ có 3 loại ký tự → heap size ≤ 3, mọi thao tác O(1); (2) đặt 2 ký tự cùng loại khi có thể là tối ưu (giảm số lần pop/push, không vi phạm ràng buộc); (3) điều kiện dừng: top bị chặn VÀ không có phần tử thứ hai.</p>
+  <pre class="pseudo"><code>OPTIMIZED(a, b, c):
+  maxHeap = [(a,'a'), (b,'b'), (c,'c')]  // bỏ qua count=0
+  sb = empty StringBuilder
+  while maxHeap not empty:
+    (cnt1, ch1) = pop max
+    n = sb.length
+    if n >= 2 and sb[n-1] == ch1 and sb[n-2] == ch1:
+      // ch1 bị chặn — cần bộ đệm
+      if maxHeap empty: break
+      (cnt2, ch2) = pop max
+      sb.append(ch2)
+      cnt2 -= 1
+      if cnt2 > 0: push (cnt2, ch2)
+      push (cnt1, ch1)           // push lại ch1 chưa dùng
+    else:
+      // đặt 2 nếu có thể, ngược lại đặt 1
+      take = (cnt1 >= 2) ? 2 : 1
+      sb.append(ch1, take times)
+      cnt1 -= take
+      if cnt1 > 0: push (cnt1, ch1)
+  return sb.toString()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.PriorityQueue;
+
+class Solution {
+    // Optimized: max-heap (count, char), greedy có ràng buộc liền kề.
+    public String longestDiverseString(int a, int b, int c) {
+        // Max-heap: so sánh theo count giảm dần; nếu bằng thì theo char (để ổn định)
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((x, y) -&gt; {
+            if (x[0] != y[0]) return y[0] - x[0]; // count lớn trước
+            return x[1] - y[1];                    // char nhỏ trước (ổn định)
+        });
+        // int[] = {count, charCode} — charCode: 0='a', 1='b', 2='c'
+        if (a > 0) pq.offer(new int[]{a, 0});
+        if (b > 0) pq.offer(new int[]{b, 1});
+        if (c > 0) pq.offer(new int[]{c, 2});
+
+        StringBuilder sb = new StringBuilder();
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            int cnt = top[0];
+            char ch = (char) ('a' + top[1]);
+            int n = sb.length();
+
+            // Nếu 2 ký tự cuối cùng trùng ch → ch bị chặn, phải lấy phần tử thứ 2
+            if (n >= 2 &amp;&amp; sb.charAt(n - 1) == ch &amp;&amp; sb.charAt(n - 2) == ch) {
+                if (pq.isEmpty()) break;               // không có bộ đệm → dừng
+                int[] second = pq.poll();
+                sb.append((char) ('a' + second[1]));   // chỉ đặt 1 ký tự bộ đệm
+                second[0]--;
+                if (second[0] > 0) pq.offer(second);
+                pq.offer(top);                          // push lại top chưa dùng
+            } else {
+                // Đặt 2 nếu còn đủ, ngược lại đặt 1
+                int take = (cnt >= 2) ? 2 : 1;
+                for (int i = 0; i &lt; take; i++) sb.append(ch);
+                cnt -= take;
+                if (cnt > 0) pq.offer(new int[]{cnt, top[1]});
+            }
+        }
+        return sb.toString();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> a=1, b=1, c=7:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Heap trước</th><th>Thao tác</th><th>sb</th></tr>
+    <tr><td>1</td><td>[(7,c),(1,a),(1,b)]</td><td>top=c, không chặn, take=2</td><td>"cc"</td></tr>
+    <tr><td>2</td><td>[(5,c),(1,a),(1,b)]</td><td>top=c, 2 cuối="cc" → CHẶN, lấy second=a làm đệm</td><td>"cca"</td></tr>
+    <tr><td>3</td><td>[(5,c),(1,b)]</td><td>top=c, không chặn, take=2</td><td>"ccacc"</td></tr>
+    <tr><td>4</td><td>[(3,c),(1,b)]</td><td>top=c, 2 cuối="cc" → CHẶN, lấy second=b</td><td>"ccaccb"</td></tr>
+    <tr><td>5</td><td>[(3,c)]</td><td>top=c, không chặn, take=2</td><td>"ccaccbcc"</td></tr>
+    <tr><td>6</td><td>[(1,c)]</td><td>top=c, 2 cuối="cc" → CHẶN, heap rỗng → BREAK</td><td>"ccaccbcc"</td></tr>
+  </table>
+  <p>Kết quả: "ccaccbcc" — độ dài 8 ✓ (dùng 1a, 1b, 6c; 1c còn lại không thể đặt vì không còn bộ đệm).</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>a=b=c=0 → heap rỗng ngay từ đầu → trả "".</li>
+    <li>a=100, b=c=0 → heap chỉ có (100,'a'); bước 1 đặt "aa"; bước 2 top='a' bị chặn, heap rỗng → BREAK → "aa" (đúng: chỉ có 1 loại, tối đa 2).</li>
+    <li>a=b=c=2 → heap [(2,a),(2,b),(2,c)]; bước 1 top='a', take=2 → "aa" (a hết); bước 2 top='b', 2 cuối="aa" ≠ "bb" → không chặn, take=2 → "aabb" (b hết); bước 3 top='c', take=2 → "aabbcc" → heap rỗng → dừng, độ dài 6 = dùng hết.</li>
+    <li>Một biến = 0 → chỉ 2 loại trong heap, vẫn chạy đúng.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa quá trình greedy với a=1, b=1, c=7. Heap luôn ưu tiên ký tự dư nhất; khi bị chặn (2 cuối cùng cùng loại), ta chèn 1 ký tự bộ đệm từ phần tử thứ hai.</p>
+  <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Greedy max-heap xây xâu happy step-by-step">
+    <rect x="0" y="0" width="680" height="340" fill="#0f1420"/>
+    <text x="340" y="24" fill="#e6edf3" font-size="14" font-family="monospace" text-anchor="middle">a=1, b=1, c=7 — Max-Heap Greedy</text>
+    <g font-family="monospace" font-size="12">
+      <!-- Step 1 -->
+      <text x="20" y="56" fill="#8b949e">Step 1: top=c(7), take 2</text>
+      <g transform="translate(280,44)">
+        <rect x="0" y="0" width="24" height="20" fill="#da3633"/><text x="12" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="24" y="0" width="24" height="20" fill="#da3633"/><text x="36" y="14" fill="#fff" text-anchor="middle">c</text>
+      </g>
+      <text x="340" y="58" fill="#8b949e">heap: c(5) a(1) b(1)</text>
+
+      <!-- Step 2 -->
+      <text x="20" y="96" fill="#d29922">Step 2: top=c(5) CHẶN (2 cuối='cc')</text>
+      <text x="20" y="112" fill="#3fb950">→ lấy second=a(1) làm đệm</text>
+      <g transform="translate(280,88)">
+        <rect x="0" y="0" width="24" height="20" fill="#da3633"/><text x="12" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="24" y="0" width="24" height="20" fill="#da3633"/><text x="36" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="48" y="0" width="24" height="20" fill="#238636"/><text x="60" y="14" fill="#fff" text-anchor="middle">a</text>
+      </g>
+      <text x="340" y="102" fill="#8b949e">heap: c(5) b(1)  (a hết)</text>
+
+      <!-- Step 3 -->
+      <text x="20" y="152" fill="#8b949e">Step 3: top=c(5), take 2</text>
+      <g transform="translate(280,140)">
+        <rect x="0" y="0" width="24" height="20" fill="#da3633"/><text x="12" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="24" y="0" width="24" height="20" fill="#da3633"/><text x="36" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="48" y="0" width="24" height="20" fill="#238636"/><text x="60" y="14" fill="#fff" text-anchor="middle">a</text>
+        <rect x="72" y="0" width="24" height="20" fill="#da3633"/><text x="84" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="96" y="0" width="24" height="20" fill="#da3633"/><text x="108" y="14" fill="#fff" text-anchor="middle">c</text>
+      </g>
+      <text x="420" y="154" fill="#8b949e">heap: c(3) b(1)</text>
+
+      <!-- Step 4 -->
+      <text x="20" y="192" fill="#d29922">Step 4: top=c(3) CHẶN → đệm b(1)</text>
+      <g transform="translate(280,180)">
+        <rect x="0" y="0" width="24" height="20" fill="#da3633"/><text x="12" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="24" y="0" width="24" height="20" fill="#da3633"/><text x="36" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="48" y="0" width="24" height="20" fill="#238636"/><text x="60" y="14" fill="#fff" text-anchor="middle">a</text>
+        <rect x="72" y="0" width="24" height="20" fill="#da3633"/><text x="84" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="96" y="0" width="24" height="20" fill="#da3633"/><text x="108" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="120" y="0" width="24" height="20" fill="#1f6feb"/><text x="132" y="14" fill="#fff" text-anchor="middle">b</text>
+      </g>
+      <text x="440" y="194" fill="#8b949e">heap: c(3)  (b hết)</text>
+
+      <!-- Step 5 -->
+      <text x="20" y="236" fill="#8b949e">Step 5: top=c(3), take 2</text>
+      <g transform="translate(280,224)">
+        <rect x="0" y="0" width="24" height="20" fill="#da3633"/><text x="12" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="24" y="0" width="24" height="20" fill="#da3633"/><text x="36" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="48" y="0" width="24" height="20" fill="#238636"/><text x="60" y="14" fill="#fff" text-anchor="middle">a</text>
+        <rect x="72" y="0" width="24" height="20" fill="#da3633"/><text x="84" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="96" y="0" width="24" height="20" fill="#da3633"/><text x="108" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="120" y="0" width="24" height="20" fill="#1f6feb"/><text x="132" y="14" fill="#fff" text-anchor="middle">b</text>
+        <rect x="144" y="0" width="24" height="20" fill="#da3633"/><text x="156" y="14" fill="#fff" text-anchor="middle">c</text>
+        <rect x="168" y="0" width="24" height="20" fill="#da3633"/><text x="180" y="14" fill="#fff" text-anchor="middle">c</text>
+      </g>
+      <text x="490" y="238" fill="#8b949e">heap: c(1)</text>
+
+      <!-- Step 6 -->
+      <text x="20" y="280" fill="#d29922">Step 6: top=c(1) CHẶN, heap rỗng → BREAK</text>
+
+      <text x="20" y="316" fill="#e6edf3" font-size="13">Kết quả: "ccaccbcc" — độ dài 8 (tối ưu)</text>
+      <text x="20" y="332" fill="#8b949e" font-size="11">Đỏ = 'c', xanh lá = 'a', xanh dương = 'b'</text>
+    </g>
+  </svg>
+  <p>Ý nghĩa thị giác: <strong>đỏ ('c') luôn chiếm đa số</strong> vì heap ưu tiên ký tự dư nhất; xanh lá/xanh dương xuất hiện đúng vai trò "bộ đệm" — mỗi khi đỏ bị chặn (2 liên tiếp), một ký tự khác được chèn vào để giải tỏa. Tổng cộng 6 'c' được dùng (trong 7), 1 'c' còn lại không thể đặt vì không còn bộ đệm.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) với n = a+b+c — mỗi vòng lặp thêm 1 hoặc 2 ký tự vào sb, nên số vòng ≤ n; mỗi vòng pop/push heap size ≤ 3 → O(log 3) = O(1). Tổng O(n).</li>
+    <li><strong>Space (optimized):</strong> O(n) cho StringBuilder chứa kết quả; heap chỉ 3 phần tử → O(1) auxiliary.</li>
+    <li><strong>Tại sao không thể tốt hơn O(n)?</strong> Output có độ dài ≤ n, chỉ việc ghi ra đã tốn O(n) → đây là cận dưới tự nhiên.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — không phụ thuộc phân bố a, b, c (chỉ phụ thuộc tổng).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS)</th><th>Optimized (Max-Heap Greedy)</th></tr>
+    <tr><td>Time</td><td>O(3<sup>n</sup>)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(n) stack</td><td>O(n) output + O(1) auxiliary</td></tr>
+    <tr><td>Cách chọn ký tự</td><td>thử cả 3, backtrack</td><td>luôn lấy dư nhất (heap)</td></tr>
+    <tr><td>Xử lý ràng buộc</td><td>đệ quy tự cắt nhánh</td><td>fallback sang phần tử thứ 2</td></tr>
+    <tr><td>n=150</td><td>không chạy nổi</td><td>~150 vòng, tức thì</td></tr>
+    <tr><td>Đảm bảo tối ưu?</td><td>có (duyệt hết)</td><td>có (greedy đúng — xem Proof)</td></tr>
+  </table>
+  <p>Brute chỉ có giá trị <em>kiểm chứng</em> đáp án trên input nhỏ; optimized là cách duy nhất nộp LC.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Greedy Choice Property + Loop Invariant. Ta chứng minh (1) thuật toán luôn sinh xâu hợp lệ, (2) độ dài đạt tối ưu.</p>
+  <p><strong>Part 1 — Tính hợp lệ (loop invariant):</strong> Sau mỗi bước, sb là xâu happy (không 3 liên tiếp) và tổng số ký tự đã dùng ≤ (a, b, c).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> sb rỗng → happy. ✓</li>
+    <li><strong>Bảo toàn:</strong> Xét 2 nhánh:
+      <br>— Nhánh "top không chặn": ta thêm 1 hoặc 2 ký tự ch1. Nếu thêm 2, sb kết thúc bằng "ch1 ch1" — vẫn OK vì trước đó sb[-1] ≠ ch1 (điều kiện "không chặn"). Nếu thêm 1, sb kết thúc bằng 1 ký tự ch1 — không thể tạo 3 liên tiếp.
+      <br>— Nhánh "top chặn + bộ đệm": ta thêm 1 ký tự ch2 ≠ ch1 (mỗi char chỉ có tối đa 1 phần tử trong heap). sb đang kết thúc bằng "ch1 ch1"; thêm ch2 → 3 ký tự cuối = "ch1 ch1 ch2" — không phải 3 ký tự giống nhau. ✓
+      <br>Số lượng ký tự mỗi loại giảm đúng theo count trong heap → không vượt quota.
+    </li>
+    <li><strong>Kết luận Part 1:</strong> sb luôn happy và đúng quota. □</li>
+  </ul>
+  <p><strong>Part 2 — Tính tối ưu (greedy choice):</strong> Gọi z = max(a, b, c), S = a + b + c. Có 2 trường hợp:</p>
+  <ul>
+    <li><strong>Trường hợp 1: z ≤ 2(S − z) + 2</strong> (ký tự nhiều nhất không quá "gánh"). Khi đó mọi ký tự đều có thể được tiêu thụ hết mà không bao giờ buộc phải dừng sớm → đáp án = S. Thuật toán đạt S vì chỉ dừng khi heap rỗng (hết cả 3 loại).</li>
+    <li><strong>Trường hợp 2: z > 2(S − z) + 2</strong>. Gọi R = S − z (tổng 2 loại còn lại). Mỗi lần đặt 2 ký tự loại z, ta cần ít nhất 1 ký tự khác làm đệm (nếu bị chặn). Số lần đặt 2 ký tự z tối đa = R + 1 (vì có R bộ đệm + 1 lần đặt cuối không cần đệm). Vậy số ký tự z dùng được ≤ 2(R+1), tổng độ dài ≤ 2(R+1) + R = 3R + 2. Thuật toán đạt chính xác cận này: nó đặt 2 'z' mỗi khi có thể, và dùng đúng R ký tự đệm → độ dài = 2(R+1) + R = 3R + 2. □</li>
+  </ul>
+  <p>Kết hợp 2 phần: thuật toán luôn sinh xâu happy dài nhất có thể. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng min-heap thay vì max-heap:</strong> nếu lấy ký tự <em>ít</em> trước, ký tự <em>nhiều</em> sẽ không được tiêu thụ và cuối cùng buộc phải xếp 3 liên tiếp → vi phạm. Phải luôn lấy ký tự dư nhất (max-heap).</li>
+    <li><strong>Quên trường hợp "top bị chặn":</strong> chỉ pop 1 phần tử rồi đặt → nếu 2 cuối cùng cùng loại với top, xâu sẽ có 3 liên tiếp → sai. Phải kiểm tra <code>sb[n-1] == ch &amp;&amp; sb[n-2] == ch</code> trước khi đặt.</li>
+    <li><strong>Không push lại phần tử sau khi làm bộ đệm:</strong> khi lấy phần tử thứ hai làm đệm, nếu count vẫn > 0 mà quên push lại → mất ký tự, đáp án ngắn hơn tối ưu.</li>
+    <li><strong>Đặt 1 ký tự mỗi bước (không bao giờ đặt 2):</strong> vẫn đúng và vẫn đạt độ dài tối ưu, nhưng số vòng lặp (và số lần pop/push heap) gần gấp đôi — nên đặt 2 ký tự khi có thể để tối ưu hằng số.</li>
+    <li><strong>So sánh comparator sai trong PriorityQueue:</strong> Java PQ là min-heap mặc định; để có max-heap phải đảo <code>y[0] - x[0]</code>. Nếu viết <code>x[0] - y[0]</code> sẽ thành min-heap → lấy ký tự ít nhất trước → sai.</li>
+    <li><strong>Dùng String thay vì StringBuilder:</strong> nối String trong vòng lặp tạo bản sao mới mỗi lần → O(n<sup>2</sup>). Luôn dùng StringBuilder cho bài xây xâu.</li>
+    <li><strong>Off-by-one khi kiểm tra 3 liên tiếp:</strong> dùng <code>n >= 1</code> thay vì <code>n >= 2</code> → truy cập sb.charAt(n-2) khi n=1 → StringIndexOutOfBoundsException. Phải check <code>n >= 2</code> trước.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Độ dài mong đợi</th><th>Ghi chú</th></tr>
+    <tr><td>Example 1 (LC)</td><td>a=1, b=1, c=7</td><td>8</td><td>"ccaccbcc" hoặc tương đương</td></tr>
+    <tr><td>Example 2 (LC)</td><td>a=7, b=1, c=0</td><td>5</td><td>"aabaa"</td></tr>
+    <tr><td>Zero</td><td>a=0, b=0, c=0</td><td>0</td><td>xâu rỗng</td></tr>
+    <tr><td>Single type</td><td>a=100, b=0, c=0</td><td>2</td><td>chỉ "aa"</td></tr>
+    <tr><td>Two types</td><td>a=5, b=1, c=0</td><td>5</td><td>"aabaa" (z=5, R=1 → 3R+2=5)</td></tr>
+    <tr><td>Balanced</td><td>a=2, b=2, c=2</td><td>6</td><td>dùng hết, không vi phạm</td></tr>
+    <tr><td>All ones</td><td>a=1, b=1, c=1</td><td>3</td><td>"abc"</td></tr>
+    <tr><td>Dominant</td><td>a=10, b=10, c=1</td><td>21</td><td>c=1 làm đệm 1 lần</td></tr>
+    <tr><td>Large</td><td>a=100, b=100, c=100</td><td>300</td><td>cân bằng, dùng hết</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void checkLen(String got, int wantLen, String name) {
+        if (got.length() != wantLen) {
+            throw new AssertionError(name + ": len got " + got.length()
+                + " want " + wantLen + " (s=\"" + got + "\")");
+        }
+    }
+
+    static boolean isHappy(String s, int a, int b, int c) {
+        if (s.contains("aaa") || s.contains("bbb") || s.contains("ccc")) return false;
+        int ca = 0, cb = 0, cc = 0;
+        for (char ch : s.toCharArray()) {
+            if (ch == 'a') ca++;
+            else if (ch == 'b') cb++;
+            else if (ch == 'c') cc++;
+            else return false;
+        }
+        return ca &lt;= a &amp;&amp; cb &lt;= b &amp;&amp; cc &lt;= c;
+    }
+
+    static void checkValid(String got, int a, int b, int c, String name) {
+        if (!isHappy(got, a, b, c)) {
+            throw new AssertionError(name + ": INVALID s=\"" + got
+                + "\" a=" + a + " b=" + b + " c=" + c);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Example LC
+        String r1 = s.longestDiverseString(1, 1, 7);
+        checkLen(r1, 8, "ex1");
+        checkValid(r1, 1, 1, 7, "ex1");
+
+        String r2 = s.longestDiverseString(7, 1, 0);
+        checkLen(r2, 5, "ex2");
+        checkValid(r2, 7, 1, 0, "ex2");
+
+        // Zero
+        String r3 = s.longestDiverseString(0, 0, 0);
+        checkLen(r3, 0, "zero");
+
+        // Single type
+        String r4 = s.longestDiverseString(100, 0, 0);
+        checkLen(r4, 2, "single-type");
+        checkValid(r4, 100, 0, 0, "single-type");
+
+        // Two types: z=5, R=1 → 3R+2 = 5 ("aabaa")
+        String r5 = s.longestDiverseString(5, 1, 0);
+        checkLen(r5, 5, "two-types");
+        checkValid(r5, 5, 1, 0, "two-types");
+
+        // Balanced
+        String r6 = s.longestDiverseString(2, 2, 2);
+        checkLen(r6, 6, "balanced");
+        checkValid(r6, 2, 2, 2, "balanced");
+
+        // All ones
+        String r7 = s.longestDiverseString(1, 1, 1);
+        checkLen(r7, 3, "all-ones");
+        checkValid(r7, 1, 1, 1, "all-ones");
+
+        // Dominant with small third
+        String r8 = s.longestDiverseString(10, 10, 1);
+        checkLen(r8, 21, "dominant");
+        checkValid(r8, 10, 10, 1, "dominant");
+
+        // Large balanced
+        String r9 = s.longestDiverseString(100, 100, 100);
+        checkLen(r9, 300, "large-balanced");
+        checkValid(r9, 100, 100, 100, "large-balanced");
+
+        // Boundary: a+b+c = 1
+        String r10 = s.longestDiverseString(1, 0, 0);
+        checkLen(r10, 1, "sum-1");
+        checkValid(r10, 1, 0, 0, "sum-1");
+
+        // Boundary: a+b+c = 2
+        String r11 = s.longestDiverseString(2, 0, 0);
+        checkLen(r11, 2, "sum-2");
+        checkValid(r11, 2, 0, 0, "sum-2");
+
+        // Edge: one type dominates heavily — z=50, R=2 → 3R+2 = 8 ("aabaacaa")
+        String r12 = s.longestDiverseString(50, 1, 1);
+        checkLen(r12, 8, "heavy-dom");
+        checkValid(r12, 50, 1, 1, "heavy-dom");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu ràng buộc là "không k ký tự liên tiếp giống nhau" (tổng quát hóa k=3), bạn sửa thuật toán thế nào?</strong> — Hướng: thay vì kiểm tra 2 cuối, kiểm tra k−1 cuối; khi bị chặn, đặt 1 bộ đệm; khi không chặn, đặt min(k−1, count) ký tự. Heap vẫn là max-heap.</li>
+    <li><strong>Nếu có n loại ký tự (không chỉ 3) với số lượng cho trước, độ phức tạp thay đổi thế nào?</strong> — Hướng: heap size = n, mỗi thao tác O(log n); tổng time O(S log n) với S = tổng số ký tự. Với n nhỏ (3) → O(S); với n lớn → vẫn hiệu quả.</li>
+    <li><strong>Bài "Reorganize String" (LC 767) — xây xâu sao cho KHÔNG có 2 ký tự liên tiếp giống nhau — khác bài này chỗ nào?</strong> — Hướng: ràng buộc mạnh hơn (2 thay vì 3); chiến lược tương tự nhưng mỗi bước chỉ đặt 1 ký tự (không bao giờ đặt 2); điều kiện khả thi: max count ≤ (S+1)/2.</li>
+    <li><strong>Chứng minh công thức độ dài tối ưu: nếu z = max(a,b,c) và R = S − z, thì đáp án = min(S, 2(R+1) + R) = min(S, 3R+2). Tại sao?</strong> — Hướng: xét 2 trường hợp z ≤ 2R+2 (dùng hết) và z > 2R+2 (bị giới hạn bởi số bộ đệm).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "xây xâu dài nhất với ràng buộc liền kề" nên dùng cấu trúc gì?</div>
+    <div class="fc-back">Max-Heap (PriorityQueue đảo comparator) — luôn lấy ký tự dư nhất; khi bị chặn (2 cuối cùng cùng loại), lấy phần tử thứ hai làm bộ đệm.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện dừng sớm của thuật toán greedy này?</div>
+    <div class="fc-back">Khi phần tử top của heap bị chặn (2 ký tự cuối sb cùng loại) VÀ heap không còn phần tử thứ hai để làm bộ đệm → BREAK.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức độ dài tối ưu cho (a, b, c) với z = max, R = a+b+c − z?</div>
+    <div class="fc-back">Nếu z ≤ 2R + 2 → dùng hết = a+b+c. Nếu z > 2R + 2 → chỉ dùng được 2(R+1) ký tự loại z + R ký tự còn lại = 3R + 2.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của optimized solution?</div>
+    <div class="fc-back">Time O(n) với n = a+b+c — mỗi bước thêm 1–2 ký tự, heap size ≤ 3 → O(1)/bước. Space O(n) cho StringBuilder, O(1) auxiliary.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao KHÔNG đặt 1 ký tự mỗi bước mà nên đặt 2 khi có thể?</div>
+    <div class="fc-back">Về độ dài, đặt 1 cũng đạt tối ưu như đặt 2. Đặt 2 chỉ để tối ưu hằng số: mỗi vòng tiêu thụ 2 ký tự thay vì 1 → số vòng lặp và số lần pop/push heap gần gấp đôi.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. a=1, b=1, c=7. Độ dài xâu happy dài nhất là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">9</button>
+    <button type="button" class="quiz-option" data-opt="B">7</button>
+    <button type="button" class="quiz-option" data-opt="C">8</button>
+    <button type="button" class="quiz-option" data-opt="D">6</button>
+    <div class="quiz-explain">z = 7, R = 2. z > 2R+2 = 6 → đáp án = 3R+2 = 8. Xâu ví dụ: "ccaccbcc" (dùng 6c, 1a, 1b). Không thể đạt 9 vì chỉ có 2 bộ đệm (a, b) → tối đa đặt được 3 nhóm 'cc' = 6 'c'.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Khi phần tử top của max-heap bị chặn (2 ký tự cuối sb cùng loại), ta làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vẫn đặt top, chấp nhận vi phạm</button>
+    <button type="button" class="quiz-option" data-opt="B">Lấy phần tử thứ hai trong heap làm bộ đệm (đặt 1 ký tự), rồi push cả hai trở lại</button>
+    <button type="button" class="quiz-option" data-opt="C">Xóa top khỏi heap vĩnh viễn</button>
+    <button type="button" class="quiz-option" data-opt="D">Đặt 2 ký tự của phần tử thứ hai thay vì 1</button>
+    <div class="quiz-explain">Bộ đệm chỉ cần 1 ký tự để "giải tỏa" ràng buộc 3 liên tiếp. Đặt 2 ký tự bộ đệm có thể tạo vi phạm mới nếu phần tử thứ hai cũng có count lớn. Push lại cả hai để tiếp tục greedy.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. a=100, b=0, c=0. Output là?</p>
+    <button type="button" class="quiz-option" data-opt="A">"aa" (độ dài 2)</button>
+    <button type="button" class="quiz-option" data-opt="B">"a" (độ dài 1)</button>
+    <button type="button" class="quiz-option" data-opt="C">"aaa" (độ dài 3)</button>
+    <button type="button" class="quiz-option" data-opt="D">"" (xâu rỗng)</button>
+    <div class="quiz-explain">Chỉ có 1 loại ký tự → tối đa đặt 2 liên tiếp (không vi phạm). Bước 1: đặt "aa". Bước 2: top='a' bị chặn, heap rỗng → BREAK. Đáp án "aa".</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Điều kiện để dùng HẾT tất cả ký tự (đáp án = a+b+c) là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">a = b = c</button>
+    <button type="button" class="quiz-option" data-opt="B">a + b + c ≤ 100</button>
+    <button type="button" class="quiz-option" data-opt="C">max(a,b,c) ≤ a+b+c</button>
+    <button type="button" class="quiz-option" data-opt="D">max(a,b,c) ≤ 2(a+b+c − max(a,b,c)) + 2</button>
+    <div class="quiz-explain">Gọi z = max, R = S − z. Nếu z ≤ 2R + 2 → số bộ đệm đủ để tiêu thụ hết z → đáp án = S. Đây chính là công thức trong Proof. Các đáp án khác không đủ điều kiện.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Time complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) với n = a+b+c</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1)</button>
+    <div class="quiz-explain">Mỗi vòng lặp thêm 1–2 ký tự → ≤ n vòng; heap size ≤ 3 → pop/push O(log 3) = O(1). Tổng O(n). Không thể O(1) vì phải ghi ra n ký tự.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

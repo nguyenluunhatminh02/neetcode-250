@@ -1,0 +1,456 @@
+<article class="lesson" id="lesson-214"
+  data-global-index="214"
+  data-topic-slug="greedy"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="134"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Prefix Sum"
+  data-skills="Greedy reasoning; Circular array traversal; Loop invariant proof">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/gas-station/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">134. Gas Station</h2>
+  <p class="lesson-summary">Chu trình tròn quanh trạm xăng: chọn đúng điểm xuất phát sao cho xe luôn đủ nhiên liệu đi hết — bằng một vòng quét duy nhất, không thử từng điểm.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Gas Station</td></tr>
+    <tr><td>LeetCode</td><td>#134</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy (single-pass candidate elimination + invariant)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/gas-station/">leetcode.com/problems/gas-station</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Prefix Sum</td></tr>
+    <tr><td>Skills learned</td><td>Greedy reasoning; Circular array traversal; Loop invariant proof</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> n trạm xăng trên vòng tròn, trạm i có <code>gas[i]</code> lít xăng và chi phí đi sang trạm kế là <code>cost[i]</code>. Xe bắt đầu với 0 xăng, đổ toàn bộ gas[i] khi tới trạm i, trừ chi phí để đi tiếp. Tìm index xuất phát (nếu có) để đi hết vòng đúng một lần.</p>
+    <p><strong>Input:</strong> int[] gas, int[] cost (1 ≤ n ≤ 10⁴, 0 ≤ gas[i], cost[i] ≤ 10⁴). <strong>Output:</strong> index 0..n-1 của trạm xuất phát, hoặc −1 nếu không tồn tại.</p>
+    <p><strong>Constraints:</strong> n ≤ 10⁴ — lời giải phải O(n); cách thử O(n) điểm × O(n) bước (O(n²)) có nguy cơ TLE.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int canCompleteCircuit(int[] gas, int[] cost) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>gas</th><th>cost</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[1,2,3,4,5]</td><td>[3,4,5,1,2]</td><td>3</td></tr>
+      <tr><td>impossible</td><td>[2,3,4]</td><td>[3,4,3]</td><td>−1</td></tr>
+      <tr><td>single equal</td><td>[3]</td><td>[3]</td><td>0</td></tr>
+      <tr><td>single fail</td><td>[2]</td><td>[3]</td><td>−1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với n trạm xăng xếp thành <strong>vòng tròn</strong>, mỗi trạm i cung cấp <code>gas[i]</code> lít và để đi từ i sang (i+1) mod n cần <code>cost[i]</code> lít. Xe xuất phát tại một trạm với bình rỗng, đổ toàn bộ xăng tại trạm đang đứng, rồi lái tiếp. Tìm index xuất phát sao cho xe <strong>không bao giờ hết xăng dọc đường</strong> và cuối cùng quay lại đúng trạm xuất phát.</p>
+  <ul>
+    <li><strong>Input:</strong> hai mảng gas và cost cùng độ dài n (n ≥ 1).</li>
+    <li><strong>Output:</strong> một index duy nhất (0-based); nếu không đi được từ đâu cả thì −1. Đề guarantee đáp án đúng (nếu có) là duy nhất.</li>
+    <li><strong>Constraints:</strong> n ≤ 10⁴, gas[i], cost[i] ≤ 10⁴ → tổng mỗi mảng ≤ 10⁸, vừa vặn với int (giới hạn 2³¹−1 ≈ 2.1·10⁹).</li>
+    <li><strong>Edge cases:</strong> n = 1 (xuất phát chỉ có thể là 0); gas = cost ở mọi trạm (tank luôn 0 — 0 là đáp án); tổng gas &lt; tổng cost (bắt buộc −1); một trạm “âm ròng” nặng làm hỏng mọi lộ trình đi qua nó.</li>
+    <li><strong>Điều khiến bài khó:</strong> câu “tìm điểm xuất phát” nghe như phải <em>thử</em> n điểm, mỗi lần mô phỏng n bước → O(n²). Cái khó là chứng minh được rằng chỉ cần <strong>một vòng quét</strong> là biết chắc đáp án, và biết vì sao loại bỏ được các ứng viên sai mà không phải thử từng cái.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> gas = [1,2,3,4,5], cost = [3,4,5,1,2]. Xuất phát tại 3: lấy 4 → đi hết 1 (còn 3) → trạm 4 lấy 5 (cần 2, còn 6) → trạm 0 lấy 1 (cần 3, còn 4) → trạm 1 lấy 2 (cần 4, còn 2) → trạm 2 lấy 3 (cần 5, còn 0) → về trạm 3 ✓. Thử xuất phát 0: 1 − 3 = −2 → hết ngay lập tức.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu xuất phát tại i và thất bại ở trạm b giữa chừng, điều đó nói lên gì về các điểm nằm giữa i và b — thử chúng có ích không?</strong></li>
+    <li><strong>Điều kiện nào để đi hết vòng từ BẤT KỲ đâu? Chỉ tổng gas ≥ tổng cost có đủ, hay còn ràng buộc về “xăng âm giữa đường”?</strong></li>
+    <li><strong>Chỉ số trên vòng tròn dùng công thức nào để quay? Bạn sẽ mô phỏng bằng (i+j) % n hay quét mảng 2 lần?</strong></li>
+    <li><strong>Nếu biết tổngdiff = Σ(gas−cost) &lt; 0, bạn kết luận được gì ngay về khả năng tồn tại đáp án?</strong></li>
+    <li><strong>Trong lúc quét một lượt, biến nào bạn giữ lại để “nhận ra” điểm xuất phát mà không cần kiểm chứng lại từng điểm?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (1) chu trình/vòng tròn đi đúng một vòng, (2) hỏi “từ đâu xuất phát thì đi được”, (3) ràng buộc “không bao giờ hết nhiên liệu giữa đường”, (4) n ≤ 10⁴ ép O(n) → đây là dạng <strong>Greedy với candidate elimination</strong>: một ứng viên thất bại thì mọi ứng viên trong đoạn nó đã đi qua cũng thất bại, nên chỉ cần giữ lại một ứng viên kế tiếp. Cùng kỹ thuật còn là bài kinh điển để luyện <strong>loop invariant</strong> — dùng luôn ở section Proof.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tính <code>diff[i] = gas[i] − cost[i]</code> trước. Nếu tổng các diff âm, bạn kết luận được gì ngay? Còn nếu tổng ≥ 0, bạn vẫn cần kiểm tra điều kiện gì thêm để chắc chắn tồn tại điểm xuất phát?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giả sử xuất phát tại a, chạy được tới trạm b rồi hết xăng (không kịp vào b). Với điểm c nằm giữa a và b: xuất phát tại c cũng sẽ phải đi qua đoạn đường từ c đến b, và “hành trang” của c tại b không giàu hơn của a. Vậy điểm c có còn ứng viên không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ 3 biến khi quét: <code>candidate</code> (vị trí xuất phát đang nghi ngờ — reset về i+1 mỗi khi tank âm), <code>tank</code> (xăng tích lũy từ candidate đến hiện tại), và <code>total</code> (tổng diff toàn bộ). Quét xong: total &lt; 0 → −1; nếu không thì chính candidate là đáp án. Invariant cần chứng minh: tank ≥ 0 luôn đúng với đoạn [candidate..i].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ định nghĩa đề bài — <em>thử từng điểm xuất phát</em>, mỗi lần mô phỏng hành trình n bước, xem có quay về mà không hết xăng không. Lời giải “đọc hiểu đề”, không cần sáng kiến nào.</p>
+  <p><strong>Các bước:</strong> (1) với mỗi start từ 0..n−1: giả sử xuất phát tại start; (2) tank = 0; (3) đi step = 0..n−1, tại trạm (start+step) % n: tank += gas − cost, nếu tank &lt; 0 thì thất bại; (4) nếu đi hết n bước mà tank ≥ 0 → trả start; (5) thử hết mà không ai ổn → −1.</p>
+  <pre class="pseudo"><code>BRUTE(gas, cost):
+  n = gas.length
+  for start = 0 .. n-1:
+    tank = 0
+    ok = true
+    for step = 0 .. n-1:
+      idx = (start + step) % n
+      tank = tank + gas[idx] - cost[idx]
+      if tank &lt; 0:
+        ok = false; break
+    if ok: return start
+  return -1</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteGasStation {
+    // Thử từng điểm xuất phát; mỗi điểm mô phỏng một vòng n bước.
+    // Trả về index xuất phát đầu tiên đi được hết vòng, hoặc -1.
+    public int canCompleteCircuit(int[] gas, int[] cost) {
+        int n = gas.length;
+        for (int start = 0; start &lt; n; start++) {
+            int tank = 0;            // xăng còn lại, xuất phát với bình rỗng
+            boolean ok = true;
+            for (int step = 0; step &lt; n; step++) {
+                int idx = (start + step) % n; // quay vòng tròn bằng modulo
+                tank += gas[idx] - cost[idx];
+                if (tank &lt; 0) {             // hết xăng trước khi tới trạm kế
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) return start;
+        }
+        return -1;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> gas=[1,2,3,4,5], cost=[3,4,5,1,2]: start=0 → tank = 1−3 = −2 fail; start=1 → 2−4 = −2 fail; start=2 → 3−5 = −2 fail; start=3 → trạm 3: 4−1=3; trạm 4: 3+5−2=6; trạm 0: 6+1−3=4; trạm 1: 4+2−4=2; trạm 2: 2+3−5=0 ≥ 0 → trả 3 ✓ (tank về 0 vì tổng diff = 0). Start=4 không cần thử vì đã trả.</p>
+  <p><strong>Time Complexity:</strong> O(n²) — vòng ngoài n điểm × vòng trong tối đa n bước. <strong>Space Complexity:</strong> O(1) — chỉ các biến đếm.</p>
+  <p><strong>Ưu điểm:</strong> trung thực với đề, dễ viết đúng ngay lần đầu, dễ kiểm chứng bằng tay. <strong>Nhược điểm:</strong> n = 10⁴ → tới ~10⁸ phép tính, nguy cơ TLE; quan trọng hơn — nó không <em>hiểu</em> tại sao điểm xuất phát hoạt động, chỉ biết kiểm tra.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force lặp lại cấu trúc: với mỗi start lại mô phỏng gần như cùng lộ trình. Start=3 đi [3,4,0,1,2], start=4 đi [4,0,1,2,3] — overlap 4/5 trạm. O(n²) sinh ra từ việc “thử lại từ đầu mỗi lần” và vứt bỏ hoàn toàn thông tin thu được khi fail.</p>
+  <p><strong>Phép tính lặp lại:</strong> phép tính lặp ở đây là <em>kiểm tra một ứng viên start rồi bỏ đi</em> — dù trong lúc fail ta biết rõ: đoạn nào đã đi qua, tank âm ở đâu, tích lũy từ start tới từng trạm bao nhiêu. Thông tin đó không được dùng lại.</p>
+  <p><strong>Cách lưu trung gian:</strong> tách <code>diff[i] = gas[i] − cost[i]</code> — bài trở thành: trên dãy diff vòng, tìm điểm xuất phát sao khi qu tích lũy luôn ≥ 0 và tổng cả vòng ≥ 0. Một vòng quét vừa tính tổng toàn bộ (loại ngay nếu tổng &lt; 0) vừa theo dõi một ứng viên duy nhất — không cần mảng diff thật, tính on-the-fly.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized (từng bước, không nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Loại nhanh bằng tổng:</strong> đi hết vòng thì tổng xăng nhận phải ≥ tổng chi phí, tức tổng diff ≥ 0. Nếu tổng diff &lt; 0 → −1 ngay, khỏi thử điểm nào. Đây là <em>điều kiện cần</em> — và thực tế còn là <em>điều kiện đủ</em> cho sự tồn tại (bổ đề ở Proof): tổng ≥ 0 ⇔ tồn tại ít nhất một xuất phát chạy được. Nhưng tổng ≥ 0 <em>không nói index nào</em> chạy được: gas=[4,5,2], cost=[6,2,3] có tổng = 0, start=0 fail (4−6=−2) nhưng start=1 chạy được (5−2=3 → +2−3=2 → +4−6=0). Vậy vẫn phải theo dõi tank để <em>tìm</em> điểm xuất phát.</li>
+    <li><strong>Từ fail suy ra loại ứng viên (Key Observation):</strong> quay lại Socratic #1. Giả sử start = a chạy tới trạm b thì tank âm (thất bại tại b). Với mọi điểm c trong [a, b): a chắc chắn đi qua c trước khi tới b, nên tích lũy của a tại c ≥ 0, tức Σ_{a..c−1} diff ≥ 0. Khi tới b: tank_c(b) = Σ_{c..b−1} diff = tank_a(b) − Σ_{a..c−1} diff ≤ tank_a(b) &lt; 0 → c cũng fail. <strong>Toàn bộ đoạn [a, b) bị loại trong O(1)</strong>, không cần thử.</li>
+    <li><strong>Ứng viên kế tiếp hợp lý duy nhất:</strong> sau khi loại [a, b), điểm đầu tiên chưa từng bị loại là b — đặt candidate = b, reset tank = 0, tiếp tục quét. Lặp lại tới hết mảng. Mỗi trạm bị xử lý đúng một lần → tổng O(n).</li>
+    <li><strong>Kết luận cuối:</strong> nếu sau vòng quét total ≥ 0 thì candidate cuối là đáp án; nếu total &lt; 0 thì −1. Chắc chắn candidate không bị loại sai nhờ (2); chắc chắn không bỏ sót đáp án nhờ (1)+(3) — chi tiết ở Proof.</li>
+  </ol>
+  <p><strong>Invariant (mục tiêu duy trì):</strong> sau khi xử lý xong trạm i: (I1) tank = Σ_{candidate..i} diff (tổng đoạn từ candidate đến i, bằng 0 nếu candidate = i+1); (I2) total = Σ_{0..i} diff; (I3) mọi điểm trong [0 .. candidate−1] đã bị chứng minh fail (đúng, không loại oan). Duy trì I1–I3 qua mỗi trạm rồi suy ra kết luận ở Proof.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> một vòng quét duy nhất: mỗi khi tank tích lũy từ candidate rơi xuống âm, <em>loại candidate và mọi điểm đã đi qua</em>, đặt candidate = trạm kế ngay sau; đồng thời tích lũy tổng toàn bộ để loại trừ trường hợp không tồn tại đáp án.</p>
+  <p><strong>Key Observation:</strong> start = a fail tại trạm b ⇒ mọi c ∈ [a, b) cũng fail, vì tank_c(b) = tank_a(b) − Σ_{a..c−1} diff ≤ tank_a(b) &lt; 0 (và Σ_{a..c−1} diff ≥ 0 do a đi qua c). Nên không bao giờ thử lại đoạn đã fail — mỗi trạm xử lý một lần → O(n).</p>
+  <pre class="pseudo"><code>OPTIMIZED(gas, cost):
+  n = gas.length
+  total = 0          # tổng diff toàn bộ
+  tank = 0           # xăng dư từ candidate tới hiện tại
+  candidate = 0      # ứng viên xuất phát đang theo dõi
+  for i = 0 .. n-1:
+    diff = gas[i] - cost[i]
+    total += diff
+    tank += diff
+    if tank &lt; 0:
+      candidate = i + 1   # loại [candidate..i], thử từ i+1
+      tank = 0            # reset tích lũy
+  if total &lt; 0: return -1
+  return candidate</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // LeetCode 134 — Gas Station. O(n) time, O(1) space.
+    public int canCompleteCircuit(int[] gas, int[] cost) {
+        int n = gas.length;
+        int total = 0;      // tổng (gas − cost) toàn bộ: điều kiện cần
+        int tank = 0;       // xăng dư trên đoạn [candidate..i]
+        int candidate = 0;  // ứng viên xuất phát đang theo dõi
+        for (int i = 0; i &lt; n; i++) {
+            int diff = gas[i] - cost[i];
+            total += diff;
+            tank += diff;
+            if (tank &lt; 0) {
+                // Xuất phát từ candidate đã thất bại (không kịp tới i+1):
+                // mọi điểm [candidate..i] cũng fail (Key Observation),
+                // nên nhảy ứng viên sang i+1 và reset tích lũy.
+                candidate = i + 1;
+                tank = 0;
+            }
+        }
+        // total &lt; 0: điều kiện cần không thỏa → không có đáp án.
+        // total ≥ 0: candidate (nếu &lt; n) chạy được toàn vòng
+        // (chứng minh bằng loop invariant ở section Proof).
+        return total &lt; 0 ? -1 : candidate;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> gas=[1,2,3,4,5], cost=[3,4,5,1,2], diff=[−2,−2,−2,3,3]: i=0 tank=−2 → candidate=1, tank=0; i=1 tank=−2 → candidate=2, tank=0; i=2 tank=−2 → candidate=3, tank=0; i=3 tank=3; i=4 tank=6. total = 0 ≥ 0 → trả 3 ✓ (khớp ví dụ đề bài, đã kiểm chứng tay ở Understand).</p>
+  <p><strong>Dry run 2</strong> gas=[2,3,4], cost=[3,4,3], diff=[−1,−1,1]: i=0 → candidate=1; i=1 → candidate=2; i=2 tank=1. total = −1 &lt; 0 → −1 ✓.</p>
+  <p><strong>Edge cases:</strong> n = 1: một phần tử; nếu gas[0] ≥ cost[0] thì tank ≥ 0, candidate=0, total ≥ 0 → 0; nếu không thì candidate=1, total &lt; 0 → −1 (không bao giờ trả index 1 vì nhánh total chặn). Mảng toàn diff = 0: tank không bao giờ &lt; 0, candidate giữ 0, total = 0 → 0 ✓. Reset ở i = n−1 tạo candidate = n: khi đó mọi đoạn [cand_old..r] đều âm và nối tiếp nhau (mỗi reset loại đoạn tiếp giáp, chỉ số tăng nghiêm ngặt) → tổng toàn bộ &lt; 0 → trả −1, không bao giờ trả index ngoài bảng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Trục dưới là 5 trạm với diff = gas − cost; thanh xanh ≥ 0, thanh đỏ &lt; 0. Dòng dưới mỗi cột cho thấy candidate bị đẩy sang phải mỗi khi tank âm — mỗi đoạn đỏ “đẩy” ứng viên qua nó.</p>
+  <svg viewBox="0 0 760 340" role="img" aria-label="Quét một lượt: diff và di chuyển candidate" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+    <text x="20" y="26" font-size="16" font-weight="bold">gas=[1,2,3,4,5], cost=[3,4,5,1,2] → diff=[-2,-2,-2,+3,+3]</text>
+    <line x1="40" y1="180" x2="740" y2="180" stroke="#888" stroke-width="2"/>
+    <rect x="70" y="180" width="70" height="70" fill="#e74c3c" opacity="0.85"/>
+    <text x="105" y="220" text-anchor="middle" fill="#fff" font-size="14">-2</text>
+    <text x="105" y="270" text-anchor="middle" font-size="13">0</text>
+    <rect x="210" y="180" width="70" height="70" fill="#e74c3c" opacity="0.85"/>
+    <text x="245" y="220" text-anchor="middle" fill="#fff" font-size="14">-2</text>
+    <text x="245" y="270" text-anchor="middle" font-size="13">1</text>
+    <rect x="350" y="180" width="70" height="70" fill="#e74c3c" opacity="0.85"/>
+    <text x="385" y="220" text-anchor="middle" fill="#fff" font-size="14">-2</text>
+    <text x="385" y="270" text-anchor="middle" font-size="13">2</text>
+    <rect x="490" y="110" width="70" height="70" fill="#2ecc71" opacity="0.9"/>
+    <text x="525" y="150" text-anchor="middle" fill="#fff" font-size="14">+3</text>
+    <text x="525" y="270" text-anchor="middle" font-size="13">3</text>
+    <rect x="630" y="110" width="70" height="70" fill="#2ecc71" opacity="0.9"/>
+    <text x="665" y="150" text-anchor="middle" fill="#fff" font-size="14">+3</text>
+    <text x="665" y="270" text-anchor="middle" font-size="13">4</text>
+    <text x="105" y="300" text-anchor="middle" font-size="12" fill="#c0392b">tank&lt;0 → cand=1</text>
+    <text x="245" y="300" text-anchor="middle" font-size="12" fill="#c0392b">tank&lt;0 → cand=2</text>
+    <text x="385" y="300" text-anchor="middle" font-size="12" fill="#c0392b">tank&lt;0 → cand=3</text>
+    <text x="525" y="300" text-anchor="middle" font-size="12" fill="#1e8449">tank=3 ≥ 0</text>
+    <text x="665" y="300" text-anchor="middle" font-size="12" fill="#1e8449">tank=6 ≥ 0</text>
+    <path d="M 105 290 Q 175 315 245 290" stroke="#c0392b" fill="none" stroke-width="1.5"/>
+    <path d="M 245 290 Q 315 315 385 290" stroke="#c0392b" fill="none" stroke-width="1.5"/>
+    <text x="40" y="48" font-size="13">Vòng quét 1 lần: candidate bị đẩy qua mỗi đoạn fail, dừng ở 3.</text>
+    <text x="40" y="328" font-size="13" fill="#555">total = -2-2-2+3+3 = 0 ≥ 0 → đáp án = candidate = 3</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5" data-cursors="candidate:3" data-highlight="3,4" data-caption="Mảng gas — candidate cuối cùng dừng tại trạm 3, hai trạm xanh dùng làm bệ phóng tích lũy"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước i</th><th>diff[i]</th><th>total</th><th>tank (từ candidate)</th><th>candidate</th><th>Hành động</th></tr>
+    <tr><td>0</td><td>−2</td><td>−2</td><td>−2 &lt; 0</td><td>0 → 1</td><td>reset tank=0</td></tr>
+    <tr><td>1</td><td>−2</td><td>−4</td><td>−2 &lt; 0</td><td>1 → 2</td><td>reset tank=0</td></tr>
+    <tr><td>2</td><td>−2</td><td>−6</td><td>−2 &lt; 0</td><td>2 → 3</td><td>reset tank=0</td></tr>
+    <tr><td>3</td><td>+3</td><td>−3</td><td>3 ≥ 0</td><td>3</td><td>giữ candidate</td></tr>
+    <tr><td>4</td><td>+3</td><td>0</td><td>6 ≥ 0</td><td>3</td><td>giữ candidate</td></tr>
+    <tr><td colspan="5">Kết thúc</td><td>total = 0 ≥ 0 → return 3</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized:</strong> O(n) — đúng một vòng for n phần tử, mỗi phần tử O(1) (một phép trừ, hai cộng, một so sánh); candidate chỉ tăng, mỗi i được xử lý đúng một lần, không có quét lại.</li>
+    <li><strong>Time — Brute:</strong> O(n²) — vòng ngoài n start × vòng trong n bước mô phỏng; worst case khi đáp án là n−1 hoặc không tồn tại (phải thử hết).</li>
+    <li><strong>Space:</strong> O(1) auxiliary cho cả hai — optimized chỉ dùng total, tank, candidate; brute thêm biến ok. Không mảng diff thật (tính on-the-fly); output chỉ một int.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n) — không phụ thuộc dữ liệu input; biến thể chỉ đổi số lần reset candidate, không đổi tổng số bước.</li>
+    <li><strong>Vì sao không thể tốt hơn O(n):</strong> phải đọc cả hai mảng ít nhất một lần để biết tổng và từng đoạn tích lũy — lower bound Ω(n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (thử từng start)</th><th>Optimized (greedy 1 vòng)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst case</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số lần mô phỏng hành trình</td><td>≤ n lần × n bước</td><td>1 lần quét, mỗi trạm 1 lần</td></tr>
+    <tr><td>Thông tin tái sử dụng</td><td>không — mỗi start bắt đầu lại</td><td>có — fail tại i loại cả đoạn [cand..i]</td></tr>
+    <tr><td>Điểm mấu chốt</td><td>trung thực với đề, dễ viết</td><td>Key Observation + tổng diff</td></tr>
+    <tr><td>n = 10⁴ thực tế</td><td>~10⁸ phép tính, nguy cơ TLE</td><td>~10⁴ phép tính, thoải mái</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> <em>Loop Invariant</em> — phù hợp vì thuật toán chính là một vòng for với trạng thái tích lũy (candidate, tank, total); chứng minh = khởi tạo + bảo toàn + kết luận. Gọi diff[i] = gas[i] − cost[i].</p>
+  <p><strong>Key Observation (dẫn chứng độc lập, dùng lại):</strong> nếu xuất phát tại a fail khi tới trạm b (tank âm tại b), thì với mọi c ∈ [a, b): a đã đi qua c nên Σ_{a..c−1} diff ≥ 0, suy ra tank_c(b) = tank_a(b) − Σ_{a..c−1} diff ≤ tank_a(b) &lt; 0 → c cũng fail. Tức fail tại b loại được cả đoạn [a, b).</p>
+  <p><strong>Invariant I (trước khi xử lý trạm i, i = 0..n):</strong></p>
+  <ul>
+    <li>(I1) tank = Σ_{candidate..i−1} diff (tổng đoạn [candidate, i); tank = 0 khi candidate = i).</li>
+    <li>(I2) total = Σ_{0..i−1} diff.</li>
+    <li>(I3) Mọi điểm trong [0 .. candidate−1] thực sự fail khi xuất phát tại đó (đúng — không loại oan); các điểm này bị loại qua các lần reset trước, mỗi lần loại một đoạn [cand_old .. r] với cand_new = r+1, các đoạn này disjoint và chỉ số reset tăng nghiêm ngặt.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo (i = 0):</strong> candidate = 0, tank = 0 (tổng rỗng), total = 0, chưa loại điểm nào → I1–I3 đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng tại i. Cập nhật total += diff[i] → I2 đúng tại i+1. Nếu tank + diff[i] ≥ 0: candidate giữ nguyên, tank' = Σ_{cand..i} → I1 đúng; I3 không đổi. Nếu tank + diff[i] &lt; 0: Key Observation cho thấy mọi c ∈ [candidate .. i] fail → I3 đúng với candidate' = i+1; tank' = 0 = tổng đoạn rỗng [i+1, i+1) → I1 đúng. I1–I3 giữ.</li>
+    <li><strong>Kết luận (i = n):</strong> I2 cho total = Σ_{0..n−1} diff.
+      <ul>
+        <li><strong>total &lt; 0:</strong> điều kiện cần (tổng xăng ≥ tổng chi phí) không thỏa → không tồn tại xuất phát; trả −1 đúng.</li>
+        <li><strong>total ≥ 0, không có lần nào reset:</strong> candidate = 0 và tank = total ≥ 0; thêm: tại mọi i, tank tích lũy từ 0 không bao giờ &lt; 0 (nếu &lt; 0 đã reset) → xuất phát tại 0 đi được toàn vòng, kết thúc với total ≥ 0 → trả 0 đúng.</li>
+        <li><strong>total ≥ 0, có reset cuối cùng tại trạm r (candidate = c = r+1 ≤ n−1):</strong> các đoạn fail là các đoạn [cand_old .. r] disjoint, liên tiếp, ghép kín đoạn [0 .. c−1] (mỗi lần reset loại đúng đoạn tiếp giáp, chỉ số tăng nghiêm ngặt); mỗi đoạn có tổng &lt; 0 vì tank rơi âm đúng ở trạm kết thúc đoạn. Gọi P(m) = Σ_{0..m−1} với P(0) = 0 (tiền tố của diff trên mảng 0..c−1).
+          <ul>
+            <li><strong>Tại ranh giới các đoạn, P giảm nghiêm ngặt:</strong> nếu đoạn j có tổng σ_j &lt; 0 thì P(cuối đoạn j + 1) = P(bắt đầu đoạn j) + σ_j &lt; P(bắt đầu đoạn j). Suy ra chuỗi ranh giới 0 = P(0) &gt; P(đầu đoạn 2) &gt; … &gt; P(c) giảm nghiêm ngặt.</li>
+            <li><strong>Trong một đoạn [p..q], P không bao giờ tụt dưới P(p):</strong> vì candidate = p không bị reset trước q nên tích lũy từ p luôn ≥ 0, tức P(x) ≥ P(p) với mọi x ∈ [p+1 .. q] (P(q+1) &lt; P(p) chỉ ở bước kết thúc đoạn — giá trị đó chính là ranh giới tiếp theo). Kết hợp hai điều trên: minimum của P trên [0..c] đạt tại một ranh giới, và vì ranh giới giảm nghiêm ngặt nên min = P(c).</li>
+            <li><strong>Phía trước c (đoạn [c..n−1]):</strong> không có reset nào sau khi c trở thành candidate → tích lũy từ c luôn ≥ 0 trên đoạn này (I1) → chạy được tới cuối mảng, kết thúc với T = Σ_{c..n−1} ≥ 0.</li>
+            <li><strong>Phía sau (quay vòng qua 0):</strong> sau khi xử lý trạm m ∈ [0 .. c−1], xăng dư = T + P(m+1) ≥ T + P(c) = total ≥ 0 (vì m+1 ≤ c ⇒ P(m+1) ≥ P(c) do min = P(c)). Đặc biệt kết thúc tại c với đúng total ≥ 0.</li>
+            <li>Vậy xuất phát tại c không bao giờ hết xăng và quay về c với số dư total ≥ 0 → chạy được toàn vòng.</li>
+          </ul>
+        </li>
+        <li><strong>Bổ đề (tổng ≥ 0 ⇔ tồn tại):</strong> (⇒) nếu start nào chạy được thì số dư cuối của nó = tổng gas − tổng chi phí = total ≥ 0. (⇐) tổng ≥ 0 → chính candidate cuối chạy được (nhánh chứng minh ngay trên). Hai chiều cùng đúng.</li>
+        <li>Kết hợp: candidate cuối cùng không bị loại oan (I3); khi total ≥ 0 nó chạy được (nhánh trên), khi total &lt; 0 nó không tồn tại → trả về đúng. □</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ kiểm tra tổng gas ≥ tổng cost rồi trả index 0:</strong> tổng ≥ 0 đảm bảo tồn tại đáp án (bổ đề), nhưng 0 chưa chắc chạy được — gas=[4,5,2], cost=[6,2,3] có tổng bằng nhau mà start=0 fail; phải quét để tìm index đúng.</li>
+    <li><strong>Khi tank &lt; 0, reset candidate = i mà quên reset tank:</strong> tích lũy cũ âm còn sót làm fail oan ứng viên mới ngay ở trạm kế, hoặc tạo giá trị sai. Đúng là candidate = i+1 và tank = 0.</li>
+    <li><strong>Quên điều kiện total &lt; 0 → −1:</strong> nếu mọi trạm fail nối tiếp tới cuối (ví dụ gas=[1,1], cost=[2,2]: i=0 → cand=1, i=1 → cand=2=n, total=−2), candidate có thể bằng n — trả về n là index ngoài bảng, sai hoàn toàn. Nhánh total &lt; 0 chặn điều này.</li>
+    <li><strong>Off-by-one khi reset:</strong> để candidate = i (trạm vừa làm tank âm) — trạm đó đã được chứng minh fail khi xuất phát tại candidate cũ và đi qua nó; điểm duy nhất chưa loại là i+1.</li>
+    <li><strong>Thử lại điểm đã fail vì “biết đâu lần này khác”:</strong> bẫy tâm lý của brute force — theo Key Observation, fail một lần là fail vĩnh viễn với mọi start trong đoạn; đầu tư chứng minh thay vì viết vòng lặp thử.</li>
+    <li><strong>Dùng (start+step) % n nhưng step chạy tới n inclusive (step ≤ n):</strong> mô phỏng n+1 bước, tính thừa một trạm, có thể “đi được” ảo; phải step &lt; n.</li>
+    <li><strong>Thứ tự bình xăng sai:</strong> nghĩ rằng phải trừ cost rồi mới lấy gas, hoặc lấy nhầm gas của trạm kế. Đúng: tới trạm i có sẵn tank (xăng dư), đổ thêm gas[i], rồi trừ cost[i] để đi tiếp — nên diff = gas[i] − cost[i] gộp đúng một bước xử lý tại trạm, và tích lũy tank đã bao gồm gas của mọi trạm đã qua.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>gas</th><th>cost</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,2,3,4,5]</td><td>[3,4,5,1,2]</td><td>3</td><td>đề bài cho</td></tr>
+    <tr><td>Impossible</td><td>[2,3,4]</td><td>[3,4,3]</td><td>−1</td><td>tổng gas &lt; tổng cost</td></tr>
+    <tr><td>Tổng = 0, start 0 fail</td><td>[4,5,2]</td><td>[6,2,3]</td><td>1</td><td>start=0 âm nhưng start=1 chạy được</td></tr>
+    <tr><td>Single equal</td><td>[3]</td><td>[3]</td><td>0</td><td>n = 1, tank = 0</td></tr>
+    <tr><td>Single fail</td><td>[2]</td><td>[3]</td><td>−1</td><td>n = 1, tổng âm</td></tr>
+    <tr><td>Duplicates / đều 0</td><td>[0,0,0]</td><td>[0,0,0]</td><td>0</td><td>toàn diff = 0, tank luôn 0</td></tr>
+    <tr><td>Start 1 hợp lệ</td><td>[1,2,3]</td><td>[2,2,1]</td><td>1</td><td>start=0 âm, start=1 tank luôn ≥ 0</td></tr>
+    <tr><td>Boundary giá trị</td><td>[10000]*10000</td><td>[10000]*10000</td><td>0</td><td>max value, n max, tank luôn 0</td></tr>
+    <tr><td>Large input</td><td>10⁴ phần tử</td><td>10⁴ phần tử</td><td>đúng index</td><td>kiểm tra O(n), không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Bình thường — đề bài cho
+        eq(s.canCompleteCircuit(new int[]{1,2,3,4,5}, new int[]{3,4,5,1,2}), 3, "normal");
+        // Không thể — tổng gas &lt; tổng cost
+        eq(s.canCompleteCircuit(new int[]{2,3,4}, new int[]{3,4,3}), -1, "impossible");
+        // Tổng = 0: start=0 fail nhưng start=1 chạy được — cần tìm đúng index
+        eq(s.canCompleteCircuit(new int[]{4,5,2}, new int[]{6,2,3}), 1, "sum-zero-start1");
+        // Một phần tử
+        eq(s.canCompleteCircuit(new int[]{3}, new int[]{3}), 0, "single-equal");
+        eq(s.canCompleteCircuit(new int[]{2}, new int[]{3}), -1, "single-fail");
+        // Toàn diff = 0
+        eq(s.canCompleteCircuit(new int[]{0,0,0}, new int[]{0,0,0}), 0, "all-zero");
+        // start=0 âm nhưng candidate dừng đúng tại 1 và chạy được
+        eq(s.canCompleteCircuit(new int[]{1,2,3}, new int[]{2,2,1}), 1, "start-1");
+        // Nhiều start fail, start cuối mới chạy được
+        eq(s.canCompleteCircuit(new int[]{5,1,2,3,4}, new int[]{4,4,1,5,1}), 4, "start-4");
+        // Biên: n max, value max, tổng bằng nhau
+        int n = 10000;
+        int[] g = new int[n];
+        int[] c = new int[n];
+        java.util.Arrays.fill(g, 10000);
+        java.util.Arrays.fill(c, 10000);
+        eq(s.canCompleteCircuit(g, c), 0, "boundary-max");
+        // Large input khác: 9999 trạm đầu âm nhẹ, trạm cuối bù đủ
+        int[] g2 = new int[n];
+        int[] c2 = new int[n];
+        for (int i = 0; i &lt; n - 1; i++) { g2[i] = 1; c2[i] = 2; }
+        g2[n - 1] = n; c2[n - 1] = 1; // bù 9999 × (−1) bằng +9999
+        eq(s.canCompleteCircuit(g2, c2), n - 1, "large-last");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu mỗi trạm i còn cho thêm <code>extra[i]</code> lít khi đổ — thay đổi lời giải thế nào?</strong> — Hướng suy luận: diff mới là gì? Liệu total + Key Observation còn nguyên không?</li>
+    <li><strong>Nếu vòng tròn có hướng hai chiều (đi ngược được), số điểm xuất phát tối thiểu là bao nhiêu?</strong> — Hướng: greedy một chiều có còn đúng, hay cần DP/shortest path trên vòng?</li>
+    <li><strong>Nếu cho phép xuất phát với k lít xăng sẵn trong bình — nhỏ nhất k là bao nhiêu?</strong> — Hint: có mối liên hệ nào với prefix sum âm lớn nhất trên vòng từ điểm tối ưu?</li>
+    <li><strong>In RA tất cả các index xuất phát khả thi (nếu nhiều)</strong> — Hướng: chứng minh tính duy nhất của đáp án trong đề gốc từ đâu ra; khi nào nó mất đi?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Key Observation của Gas Station (dùng khi fail tại b từ start a)?</div>
+    <div class="fc-back">Mọi c ∈ [a, b) cũng fail: tank_c(b) = tank_a(b) − Σ_{a..c−1} diff ≤ tank_a(b) &lt; 0, vì Σ_{a..c−1} diff ≥ 0 (a đi qua c). Loại cả đoạn trong O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi tank &lt; 0 tại trạm i, cập nhật candidate và tank như thế nào?</div>
+    <div class="fc-back">candidate = i + 1 (loại [cand_old .. i], điểm i+1 chưa từng bị loại), tank = 0 (reset tích lũy cho ứng viên mới).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao cần biến total, và khi nào nó quyết định trả −1?</div>
+    <div class="fc-back">total = Σ(gas−cost) là điều kiện cần để đi hết vòng. Sau vòng lặp, total &lt; 0 → trả −1 (kể cả khi candidate = n); total ≥ 0 → trả candidate.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của greedy O(n) cho Gas Station?</div>
+    <div class="fc-back">Time O(n) — mỗi trạm xử lý đúng một lần, candidate chỉ tăng; Space O(1) — ba biến total, tank, candidate, không mảng phụ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tổng gas ≥ tổng cost có đảm bảo tồn tại điểm xuất phát không? Và có nói index nào không?</div>
+    <div class="fc-back">Đảm bảo tồn tại (bổ đề: tổng ≥ 0 ⇔ có đáp án) — nhưng KHÔNG nói index nào. Ví dụ [4,5,2]/[6,2,3]: tổng = 0, start=0 fail, start=1 chạy được → vẫn cần vòng quét greedy để tìm index.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Xuất phát tại a, tới trạm b thì tank âm. Câu nào ĐÚNG về các điểm c trong [a, b)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ c = a là chắc chắn fail</button>
+    <button type="button" class="quiz-option" data-opt="B">Không điểm nào trong đoạn chắc chắn fail</button>
+    <button type="button" class="quiz-option" data-opt="C">Toàn bộ [a, b) đều fail — vì tích lũy của c tại b không lớn hơn của a</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ các c mà gas[c] &lt; cost[c] mới fail</button>
+    <div class="quiz-explain">Key Observation: a đi qua c nên Σ_{a..c−1} diff ≥ 0, do đó tank_c(b) = tank_a(b) − Σ_{a..c−1} diff ≤ tank_a(b) &lt; 0 → mọi c trong đoạn fail. Đây là lý do greedy loại cả đoạn trong O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. gas=[4,5,2], cost=[6,2,3] (tổng gas = tổng cost = 11). Lời giải nào đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trả −1 vì tổng bằng nhau mà start=0 fail</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả 1 — start=0 âm nhưng start=1 chạy được với tank không bao giờ &lt; 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Trả 0 vì tổng đủ và 0 là start mặc định</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả 2 vì trạm cuối bù được cho mọi start</button>
+    <div class="quiz-explain">start=0: 4−6=−2 fail. start=1: 5−2=3, +2−3=2, +4−6=0 — tank luôn ≥ 0 và về đích với 0 → đáp án 1. Tổng ≥ 0 đảm bảo tồn tại (bổ đề) nhưng không nói index nào — vẫn phải quét để tìm.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong vòng lặp optimized, khi tank &lt; 0 tại trạm i, lệnh nào đúng?</p>
+    <button type="button" class="quiz-option" data-opt="A">candidate = i + 1; tank = 0</button>
+    <button type="button" class="quiz-option" data-opt="B">candidate = i; tank = 0</button>
+    <button type="button" class="quiz-option" data-opt="C">candidate giữ nguyên; tank = 0</button>
+    <button type="button" class="quiz-option" data-opt="D">candidate = i + 1; tank giữ giá trị âm</button>
+    <div class="quiz-explain">Trạm i đã bị chứng minh fail khi đi qua từ candidate cũ — không giữ lại. Điểm đầu tiên chưa bị loại là i+1. Tích lũy cũ âm phải reset về 0, nếu không ứng viên mới bị làm oan ngay.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Complexity của lời giải greedy O(n)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n log n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(1)</button>
+    <div class="quiz-explain">Một vòng for n phần tử, mỗi bước O(1); chỉ ba biến total, tank, candidate — không mảng phụ. Lower bound Ω(n) vì phải đọc hết input.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Đoạn nào mô tả đúng vai trò của biến total?</p>
+    <button type="button" class="quiz-option" data-opt="A">Là xăng còn lại của candidate tại trạm hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="B">Tổng diff toàn bộ — điều kiện cần, total &lt; 0 ⇒ trả −1</button>
+    <button type="button" class="quiz-option" data-opt="C">Số lần candidate đã bị reset</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ số trạm có diff âm lớn nhất</button>
+    <div class="quiz-explain">tank mới là xăng tích lũy của candidate; total là Σ(gas−cost) toàn mảng, không đổi theo candidate. Nó chỉ để loại nhanh trường hợp không tồn tại đáp án (điều kiện cần) — không đủ để tự nó kết luận đáp án.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,540 @@
+<article class="lesson" id="lesson-106"
+  data-global-index="106"
+  data-topic-slug="trees"
+  data-index-in-topic="20"
+  data-difficulty="Medium"
+  data-leetcode="337"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Recursion; Binary Tree; Postorder DFS"
+  data-skills="Tree DFS; Tree DP (rob/skip); Postorder; Memoization; Trả về cặp giá trị từ đệ quy">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/house-robber-iii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">106. House Robber III</h2>
+  <p class="lesson-summary">Các ngôi nhà nối nhau thành cây nhị phân; kẻ trộm không được cướp hai nhà trực tiếp nối bằng một cạnh. Tìm số tiền tối đa bằng cách duyệt cây và quyết định "cướp hay bỏ qua" từng node.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>House Robber III</td></tr>
+    <tr><td>LeetCode</td><td>#337</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (postorder) + Tree DP</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/house-robber-iii/">leetcode.com/problems/house-robber-iii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Binary Tree; Postorder DFS</td></tr>
+    <tr><td>Skills learned</td><td>Tree DFS; Tree DP (rob/skip); Postorder; Memoization; Trả về cặp giá trị từ đệ quy</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Mỗi node của cây nhị phân là một nhà với số tiền cất trong đó. Kẻ trộm không được cướp hai nhà "liền kề" — tức hai node nối nhau bằng đúng một cạnh (quan hệ cha–con). Trả về số tiền tối nhất có thể cướp được trong một đêm.</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (cây nhị phân; theo constraints có ít nhất 1 node, nhưng lời giải nên an toàn với <code>null</code>). <strong>Output:</strong> <code>int</code> — tổng tiền tối đa. <strong>Constraints:</strong> số node trong <code>[1, 10^4]</code>; <code>0 &lt;= Node.val &lt;= 10^4</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int rob(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (đại diện level-order)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[3,2,3,null,3,null,1]</td><td>7</td></tr>
+      <tr><td>normal</td><td>[3,4,5,1,3,null,1]</td><td>9</td></tr>
+      <tr><td>single</td><td>[42]</td><td>42</td></tr>
+      <tr><td>empty (defensive)</td><td>[] (root = null)</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: các ngôi nhà được sắp xếp theo cấu trúc <strong>cây nhị phân</strong> — mỗi node là một nhà, mỗi cạnh nối hai nhà "trực tiếp thông nhau". Kẻ trộm cướp trong một đêm và <strong>không được cướp hai nhà cùng nối với nhau bằng một cạnh</strong> (quan hệ cha–con trong cây). Hai nhà là <strong>anh em</strong> (cùng cha) thì <em>không</em> nối trực tiếp với nhau nên <strong>được phép</strong> cướp cùng lúc. Cầu thành một tập các node sao cho không có hai node nào nằm ở hai đầu cùng một cạnh, và tổng tiền là lớn nhất.</p>
+  <ul>
+    <li><strong>Input:</strong> gốc <code>root</code> của cây nhị phân (theo constraints có từ 1 node trở lên; <code>Node.val &gt;= 0</code> nên kết quả luôn không âm).</li>
+    <li><strong>Output:</strong> một <code>int</code> — số tiền tối đa; không sửa cây.</li>
+    <li><strong>Constraints:</strong> số node trong <code>[1, 10^4]</code>, giá trị node trong <code>[0, 10^4]</code> — đủ lớn để mọi lời giải exponential đều TLE.</li>
+    <li><strong>Edge cases:</strong> cây chỉ có 1 node (cướp đúng node đó); cây lệch hoàn toàn thành một chuỗi; node có giá trị 0 (không đóng góp tiền nhưng vẫn có thể "chặn" đường); hai anh em đều lớn (được cướp cả hai); node lá không có con.</li>
+    <li><strong>Điều khiến bài khó:</strong> "liền kề" không còn là <code>i-1</code>/<code>i+1</code> như House Robber I/II trên mảng/chuỗi — nó là <em>cạnh trong cây</em>, và quyết định cướp một node ảnh hưởng tới cả hai hướng (con bị loại, cha cũng bị loại). Bài đòi hỏi bạn thấy được cấu trúc "hai trạng thái" ở mỗi node và tính nó theo thứ tự postorder.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ 1:</strong> <code>[3,2,3,null,3,null,1]</code> — gốc 3, con trái 2 (con phải của 2 là 3), con phải 3 (con phải của 3 là 1).</p>
+  <pre class="pseudo"><code>       3
+      / \
+     2   3
+      \   \
+       3   1</code></pre>
+  <p>Cướp gốc 3 thì không được cướp hai con (2 và 3-phải), nhưng được cướp cả hai cháu: 3 + 3 + 1 = <strong>7</strong>. Bỏ gốc thì có hai phương án khả dĩ: (a) cướp con phải 3-phải, và bỏ node 2 để cướp cháu 3 → 3 + 3 = 6; (b) cướp cả hai anh em 2 và 3-phải (anh em không kề nhau nên hợp lệ) → 2 + 3 = 5. Tối đa khi bỏ gốc là 6, vẫn &lt; 7. Đáp án: <strong>7</strong> ✓</p>
+  <p><strong>Ví dụ nhỏ 2:</strong> <code>[3,4,5,1,3,null,1]</code> → bỏ gốc, cướp 4 và 5 (anh em, hợp lệ) = 9 ✓</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Liền kề" trong cây được định nghĩa bằng gì — bạn có thể dùng chỉ số như mảng (i-1, i+1) được không?</strong></li>
+    <li><strong>Khi bạn QUYẾT ĐỊNH cướp một node, điều gì xảy ra với hai con của nó? Còn với hai cháu thì sao?</strong></li>
+    <li><strong>Khi bạn QUYẾT ĐỊNH bỏ qua một node, con của nó được tự do chọn không? Vậy kết quả tốt nhất của cây con đó là gì?</strong></li>
+    <li><strong>Kết quả tối ưu của một cây con có phụ thuộc node cha hay cách "đi tới" cây con đó, hay chỉ phụ thuộc chính cây con?</strong></li>
+    <li><strong>Nếu bạn viết đệ quy "thử cả hai nhánh" mà không nhớ gì, cùng một cây con sẽ bị tính lại bao nhiêu lần?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là "tổng lớn nhất có ràng buộc adjacency trên cây" + "quyết định nhị phân tại từng node (cướp/không cướp)" → <strong>Tree DP trên Tree DFS postorder</strong>. Đây là House Robber mở rộng từ mảng sang cây: cùng bài toán "2 trạng thái", nhưng quan hệ "liền kề" giờ là cạnh cha–con thay vì chỉ số kề nhau.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mỗi nhà có đúng hai lựa chọn: cướp nó, hoặc bỏ qua nó. Hãy thử viết ra hai hàm riêng: <code>best_if_rob(node)</code> (tốt nhất nếu CHẮC CHẮN cướp node này) và <code>best_if_skip(node)</code> (tốt nhất nếu chắc chắn KHÔNG cướp node này). Chưa cần tối ưu — chỉ mô tả đúng hai trường hợp.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu chắc chắn cướp node thì con bị loại nhưng CHÁU vẫn được; nếu chắc chắn bỏ node thì con hoàn toàn tự do. Giờ hãy viết đệ quy thuần cho hai hàm đó (chưa memo) và tự hỏi: <code>best_if_skip(parent)</code> sẽ gọi lại <code>best_if_rob(child)</code> và <code>best_if_skip(child)</code> — mà chính hai hàm đó cũng đã từng được gọi từ nơi khác. Bạn có đang tính lại cùng một cây con không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giá trị tốt nhất của một cây con <em>chỉ</em> phụ thuộc cây con đó (context-free). Vậy thay vì "hỏi lại" bằng cache, hãy để postorder trả về <strong>cả hai con số</strong> <code>{rob, skip}</code> của cây con trong MỘT lần duyệt: cha chỉ cần đúng cặp số này từ mỗi con, không cần hỏi lần thứ hai. Mỗi node xử lý đúng một lần → O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> dịch trực tiếp bài toán thành đệ quy "thử cả hai nhánh" tại mỗi node. Với node đang xét: (1) <em>cướp</em> node này → được tiền node, nhưng hai con bị loại, nên xét tiếp từng <em>cháu</em>; (2) <em>không cướp</em> node này → hai con tự do, xét tiếp từng <em>con</em>. Lấy max của hai lựa chọn. Đây là cách nghĩ "đúng định nghĩa, chưa cần tối ưu" — nền tảng để nhìn ra điểm nghẽn.</p>
+  <p><strong>Tại sao nghĩ ra được:</strong> vì bài chính là "mỗi nhà 2 lựa chọn có ràng buộc kề" — dịch y nguyên thành <code>max(cướp, bỏ)</code> là bước tự nhiên đầu tiên, giống House Robber trên mảng.</p>
+  <p><strong>Các bước:</strong> (1) node null → 0; (2) tính <code>take</code> = tiền node + đệ quy vào các <em>cháu</em>; (3) tính <code>skip</code> = đệ quy vào hai <em>con</em>; (4) trả <code>max(take, skip)</code>.</p>
+  <pre class="pseudo"><code>ROB(node):
+  if node == null: return 0
+  // Lựa chọn 1: cướp node — con bị loại, xét tiếp cháu
+  take = node.val
+  if node.left  != null: take += ROB(node.left.left)  + ROB(node.left.right)
+  if node.right != null: take += ROB(node.right.left) + ROB(node.right.right)
+  // Lựa chọn 2: bỏ node — con tự do, xét tiếp con
+  skip = ROB(node.left) + ROB(node.right)
+  return max(take, skip)</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute: "thử cả hai nhánh" — cướp node thì xét cháu, bỏ node thì xét con
+class Solution {
+    public int rob(TreeNode root) {
+        return robHelper(root);
+    }
+
+    // Trả về số tiền tối đa trong cây con gốc node (chưa optimize)
+    private int robHelper(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        // take: cướp node này — hai con bị cấm, nên nhảy xuống xét các cháu
+        int take = node.val;
+        if (node.left != null) {
+            take += robHelper(node.left.left) + robHelper(node.left.right);
+        }
+        if (node.right != null) {
+            take += robHelper(node.right.left) + robHelper(node.right.right);
+        }
+        // skip: bỏ node này — hai con được tự do tối ưu hóa riêng
+        int skip = robHelper(node.left) + robHelper(node.right);
+        return Math.max(take, skip);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[3,2,3,null,3,null,1]</code> (gốc 3g, trái 2, phải 3p; 2 có con phải 3c; 3p có con phải 1):</p>
+  <ol>
+    <li>Gọi <code>robHelper(3g)</code>. <code>take</code> = 3 + <code>robHelper(2.left=null→0)</code> + <code>robHelper(2.right=3c)</code> + <code>robHelper(3p.left=null→0)</code> + <code>robHelper(3p.right=1)</code>. Tức là 3 + 0 + 3 + 0 + 1 = <strong>7</strong>.</li>
+    <li><code>skip</code> = <code>robHelper(2)</code> + <code>robHelper(3p)</code>. Với <code>robHelper(2)</code>: take = 2 + 0 + 0 = 2 (2 không có cháu do 3c là lá); skip = 0 + <code>robHelper(3c)</code> = 3 → trả 3. Với <code>robHelper(3p)</code>: take = 3 + 0 + 0 = 3; skip = 0 + <code>robHelper(1)</code> = 1 → trả 3. Vậy <code>skip</code> = 3 + 3 = 6.</li>
+    <li><code>max(7, 6)</code> = <strong>7</strong> ✓ — trùng đáp án. Lưu ý cây con <code>3c</code> và <code>1</code> bị tính lại từ nhiều đường gọi: đây chính là dấu hiệu điểm nghẽn.</li>
+  </ol>
+  <p><strong>Time Complexity:</strong> không phải O(n) — mỗi node có thể bị <em>tính lại</em> từ nhiều đường gọi khác nhau. Với cây hoàn hảo chiều cao h, số lời gọi T(h) thỏa T(h) = 2·T(h−1) + 4·T(h−2) (skip gọi 2 con, take gọi 4 cháu) → T(h) ≈ 3.24^h; với n node (n ≈ 2^h) tức ≈ n^1.7 — chậm hơn O(n) rõ rệt. Nguy hiểm hơn ở cây lệch (chuỗi n node): T(n) = T(n−1) + T(n−2) + 1 ≈ 1.618^n (dãy Fibonacci) — với n = 10^4 là không tưởng, chắc chắn TLE. Vậy worst case của brute là exponential theo n. <strong>Space:</strong> O(h) cho call stack đệ quy (worst-case h = n khi cây lệch).</p>
+  <p><strong>Ưu điểm:</strong> đúng định nghĩa, ngắn, dễ chứng minh, edge case null tự nhiên. <strong>Nhược điểm:</strong> (1) tính lặp lại cùng một cây con nhiều lần (overlapping subproblems); (2) exponential theo chiều cao cây — không chạy được với n = 10^4; (3) không thấy "trạng thái" để tối ưu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải mỗi phép so sánh, mà là <strong>việc tính lại</strong>. Hàm <code>robHelper(subtree)</code> được gọi từ nhiều tổ hợp khác nhau (từ <code>skip</code> của cha, từ <code>take</code> của ông…) trong khi <em>giá trị trả về chỉ phụ thuộc subtree đó</em>. Cùng input → cùng output, nhưng bị tính lại mỗi lần gặp.</p>
+  <p><strong>Phép tính lặp lại:</strong> cụ thể, <code>robHelper(node.left)</code> và <code>robHelper(node.right)</code> xuất hiện trong <code>skip</code> của node, trong khi <code>robHelper(node.left.left)</code>… xuất hiện trong <code>take</code> của node — và mỗi lời gọi cha lại tái diễn tương tự. Cây con của các con bị "hỏi" lặp lại từ nhiều đỉnh.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li><em>Bước 1 — nhận ra sự lặp:</em> ghi lại cây lời gọi của brute, bạn sẽ thấy cùng một subtree được visit nhiều lần. Đây là <strong>overlapping subproblems</strong> — đặc điểm kinh điển của DP.</li>
+    <li><em>Bước 2 — tính chất context-free:</em> kết quả tối ưu của cây con <em>không phụ thuộc</em> node cha hay việc "mình tới đây bằng cách nào" — chỉ phụ thuộc cấu trúc và tiền trong cây con đó. Vậy giá trị đó <strong>cache được</strong>: lưu theo reference node (HashMap) → mỗi node tính 1 lần → O(n) time, O(n) space. Đây đã là một lời giải đúng và đủ.</li>
+    <li><em>Bước 3 — nhìn kỹ dữ liệu trung gian cần thiết:</em> khi postorder quay về từ một con, cha cần gì? Xét công thức: <code>take(node)</code> cần <code>skip</code> của từng con; <code>skip(node)</code> cần <code>max(rob, skip)</code> của từng con. Tức cha cần từ con <strong>đúng hai con số</strong>: <em>giá trị nếu con bị cướp</em> và <em>giá trị nếu con bị bỏ</em>. Cache chỉ một số <code>max</code> là đã "lãng phí" thông tin — ta sẽ phải hỏi lại.</li>
+    <li><em>Bước 4 — trả cả hai số trong một lần postorder:</em> nếu mỗi <code>dfs(node)</code> trả về cặp <code>{rob, skip}</code> của chính cây con đó, thì cha có đủ mọi thứ cần, không cần hỏi lại, không cần HashMap. Con xử lý xong trước cha (postorder) → mỗi node đúng một lần.</li>
+    <li><em>Bước 5 — không gian phụ:</em> không còn map O(n); chỉ còn call stack O(h) + cặp int[2] trên mỗi frame — trả về theo stack nên auxiliary thực chất là O(h).</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> khi <code>dfs(node)</code> trả về, mảng <code>{rob, skip}</code> đã là <em>giá trị tối ưu đúng nghĩa</em> cho cây con của node: <code>rob</code> = nhiều nhất có thể khi node này <em>bắt buộc</em> bị cướp; <code>skip</code> = nhiều nhất có thể khi node này <em>bắt buộc</em> bị bỏ. Hai con đã trả về đúng cặp của chúng trước khi node tính (postorder).</p>
+  <p><strong>Lưu trung gian:</strong> cặp <code>int[]{rob, skip}</code> — chỉ 2 số mỗi lời gọi, không cần mảng kết quả toàn cục, không cần HashSet/HashMap.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> postorder DFS trả về <strong>cặp hai trạng thái</strong> <code>{rob, skip}</code> cho mỗi cây con; cha kết hợp cặp của hai con bằng hai công thức cố định; cuối cùng trả <code>max(rob, skip)</code> của gốc.</p>
+  <p><strong>Key Observation:</strong> quyết định tại node chỉ cần đúng 2 bits thông tin từ mỗi con — "nếu con bị cướp được bao nhiêu" và "nếu con bị bỏ được bao nhiêu". Cặp này context-free nên truyền lên một lần duy nhất là đủ; không có gì cần tính lại.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  {rob, skip} = DFS(root)
+  return max(rob, skip)
+
+DFS(node):
+  if node == null: return {0, 0}          // cây rỗng: cướp hay bỏ đều = 0
+  {lRob, lSkip} = DFS(node.left)          // con trái trả trước (postorder)
+  {rRob, rSkip} = DFS(node.right)         // con phải trả trước
+  rob  = node.val + lSkip + rSkip         // cướp node → hai con BẮT BUỘC skip
+  skip = max(lRob, lSkip) + max(rRob, rSkip)  // bỏ node → con tự do chọn max
+  return {rob, skip}</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized: postorder trả cặp {rob, skip} — mỗi node đúng 1 lần, O(n)
+class Solution {
+    public int rob(TreeNode root) {
+        int[] res = dfs(root);
+        // Gốc có thể bị cướp hoặc không — lấy phương án tốt hơn
+        return Math.max(res[0], res[1]);
+    }
+
+    // res[0] = tối đa khi CHẮC CHẮN cướp node này; res[1] = tối đa khi CHẮC CHẮN bỏ node
+    private int[] dfs(TreeNode node) {
+        if (node == null) {
+            return new int[]{0, 0};
+        }
+        // Postorder: hai con trả về cặp của chúng trước
+        int[] left = dfs(node.left);
+        int[] right = dfs(node.right);
+        // Cướp node: được tiền node, hai con bị cấm → dùng skip của từng con
+        int rob = node.val + left[1] + right[1];
+        // Bỏ node: hai con tự do → mỗi con chọn phương án tốt nhất của nó
+        int skip = Math.max(left[0], left[1]) + Math.max(right[0], right[1]);
+        return new int[]{rob, skip};
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[3,2,3,null,3,null,1]</code> (thứ tự postorder: 3c → 2 → 1 → 3p → 3g):</p>
+  <ol>
+    <li><code>dfs(3c)</code> (lá): left/right null → {0,0}. <code>rob</code> = 3 + 0 + 0 = 3; <code>skip</code> = 0 + 0 = 0 → <strong>{3, 0}</strong>.</li>
+    <li><code>dfs(2)</code>: trái null {0,0}, phải {3,0}. <code>rob</code> = 2 + 0 + 0 = 2; <code>skip</code> = max(0,0) + max(3,0) = 3 → <strong>{2, 3}</strong>.</li>
+    <li><code>dfs(1)</code> (lá): <strong>{1, 0}</strong>.</li>
+    <li><code>dfs(3p)</code>: trái null {0,0}, phải {1,0}. <code>rob</code> = 3 + 0 + 0 = 3; <code>skip</code> = 0 + 1 = 1 → <strong>{3, 1}</strong>.</li>
+    <li><code>dfs(3g)</code>: trái {2,3}, phải {3,1}. <code>rob</code> = 3 + 3 + 1 = 7; <code>skip</code> = max(2,3) + max(3,1) = 3 + 3 = 6 → <strong>{7, 6}</strong>.</li>
+    <li><code>max(7, 6)</code> = <strong>7</strong> ✓ — mỗi node chỉ xuất hiện đúng một lần trong bảng trên.</li>
+  </ol>
+  <p><strong>Edge cases:</strong> <code>root == null</code> → <code>dfs</code> trả {0,0} → max = 0 (mặc dù constraints cho ≥1 node, vẫn an toàn); 1 node → {val, 0} → val; node val = 0 → có thể "chặn" đường nhưng contribution 0, thuật toán tự xử lý đúng; cây lệch 10^4 node → O(h) = O(n) stack, cần chú ý (xem follow-up); hai anh em lớn → <code>skip</code> của cha cộng cả hai max, đúng luật "anh em không kề nhau".</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới: cây ví dụ 1 với <strong>cặp {rob, skip}</strong> đã tính được gắn tại từng node (postorder: lá tính trước, gốc tính sau). Màu xanh = giá trị <code>rob</code> (node bị cướp), màu cam = giá trị <code>skip</code> (node bị bỏ).</p>
+  <svg viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây House Robber III với cặp rob skip tại từng node" style="max-width:100%;height:auto;background:transparent">
+    <defs>
+      <marker id="arr106" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#4a90d9"/>
+      </marker>
+    </defs>
+    <g stroke="#888" stroke-width="2" fill="none">
+      <line x1="330" y1="70" x2="180" y2="130"/>
+      <line x1="330" y1="70" x2="480" y2="130"/>
+      <line x1="180" y1="170" x2="250" y2="230"/>
+      <line x1="480" y1="170" x2="550" y2="230"/>
+    </g>
+    <g font-family="monospace" font-size="18" text-anchor="middle">
+      <!-- root 3 -->
+      <circle cx="330" cy="50" r="24" fill="#1f6feb" stroke="#9ecbff" stroke-width="2"/>
+      <text x="330" y="57" fill="#fff">3</text>
+      <text x="330" y="100" fill="#7ee787">{7,6}</text>
+      <!-- node 2 -->
+      <circle cx="180" cy="150" r="24" fill="#238636" stroke="#7ee787" stroke-width="2"/>
+      <text x="180" y="157" fill="#fff">2</text>
+      <text x="180" y="200" fill="#7ee787">{2,3}</text>
+      <!-- node 3p -->
+      <circle cx="480" cy="150" r="24" fill="#238636" stroke="#7ee787" stroke-width="2"/>
+      <text x="480" y="157" fill="#fff">3</text>
+      <text x="480" y="200" fill="#7ee787">{3,1}</text>
+      <!-- leaf 3c -->
+      <circle cx="250" cy="250" r="24" fill="#da3633" stroke="#ff9b9b" stroke-width="2"/>
+      <text x="250" y="257" fill="#fff">3</text>
+      <text x="250" y="300" fill="#e3b341">{3,0}</text>
+      <!-- leaf 1 -->
+      <circle cx="550" cy="250" r="24" fill="#da3633" stroke="#ff9b9b" stroke-width="2"/>
+      <text x="550" y="257" fill="#fff">1</text>
+      <text x="550" y="300" fill="#e3b341">{1,0}</text>
+    </g>
+    <g font-family="sans-serif" font-size="13" fill="#9aa4b2">
+      <text x="330" y="25" text-anchor="middle">gốc — tính cuối (postorder)</text>
+      <text x="180" y="128" text-anchor="middle">con trái</text>
+      <text x="480" y="128" text-anchor="middle">con phải</text>
+      <text x="250" y="325" text-anchor="middle">lá — tính trước</text>
+      <text x="550" y="325" text-anchor="middle">lá — tính trước</text>
+    </g>
+    <text x="330" y="338" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#e6edf3">max{7,6} = 7 — cướp gốc 3, 3 (cháu), 1 (cháu)</text>
+  </svg>
+  <p>Bảng step-by-step của lời giải optimized trên chính cây đó (mỗi dòng là trạng thái <em>sau</em> khi một <code>dfs</code> trả về):</p>
+  <div class="viz" data-viz="stack" data-values="3c,2,1,3p,3g" data-caption="Thứ tự postorder xuất stack: lá 3c trước, gốc 3g sau cùng — mỗi node đúng một lần"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>dfs gọi</th><th>left</th><th>right</th><th>rob = val + lSkip + rSkip</th><th>skip = max(l) + max(r)</th><th>trả về</th></tr>
+    <tr><td>1</td><td>3c (lá)</td><td>{0,0}</td><td>{0,0}</td><td>3 + 0 + 0 = 3</td><td>0 + 0 = 0</td><td>{3, 0}</td></tr>
+    <tr><td>2</td><td>2</td><td>{0,0}</td><td>{3,0}</td><td>2 + 0 + 0 = 2</td><td>0 + 3 = 3</td><td>{2, 3}</td></tr>
+    <tr><td>3</td><td>1 (lá)</td><td>{0,0}</td><td>{0,0}</td><td>1 + 0 + 0 = 1</td><td>0 + 0 = 0</td><td>{1, 0}</td></tr>
+    <tr><td>4</td><td>3p</td><td>{0,0}</td><td>{1,0}</td><td>3 + 0 + 0 = 3</td><td>0 + 1 = 1</td><td>{3, 1}</td></tr>
+    <tr><td>5</td><td>3g (gốc)</td><td>{2,3}</td><td>{3,1}</td><td>3 + 3 + 1 = 7</td><td>3 + 3 = 6</td><td>{7, 6}</td></tr>
+    <tr><td>6</td><td>—</td><td colspan="4">kết quả cuối: max(7, 6)</td><td><strong>7</strong></td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n):</strong> mỗi node được <code>dfs</code> gọi đúng một lần (postorder đi hết cây không quay lại), mỗi lần thực hiện O(1) phép toán (2 max + 2 cộng). Tổng = n · O(1) = O(n). Không thể tốt hơn vì mỗi node đều phải được xét ít nhất một lần để biết tiền của nó.</li>
+    <li><strong>Space (auxiliary) — O(h):</strong> call stack đệ quy sâu bằng chiều cao h của cây; mỗi frame chỉ giữ 2 mảng int[2] con trỏ (O(1)). Worst-case cây lệch hoàn toàn, h = n = 10^4 → O(n); cây cân → O(log n). Không tính output (một int) vì output cực nhỏ.</li>
+    <li><strong>Best/Average/Worst time:</strong> đều O(n) — hình dạng cây không làm giảm số node phải visit.</li>
+    <li><strong>Best/Worst space:</strong> best O(1) (1 node); worst O(h) = O(n) với chuỗi lệch — rủi ro StackOverflow với n = 10^4, xem follow-up.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (thử cả hai nhánh, không nhớ)</th><th>Optimized (postorder cặp {rob, skip})</th></tr>
+    <tr><td>Time</td><td>≈ 3.24^h cây cân (≈ n^1.7), Fibonacci ≈ 1.618^n cây lệch — worst case exponential, không chấp nhận được với n = 10^4</td><td>O(n) — mỗi node đúng 1 lần</td></tr>
+    <tr><td>Space auxiliary</td><td>O(h) call stack (cùng độ sâu)</td><td>O(h) call stack + cặp 2 số/frame</td></tr>
+    <tr><td>Thông tin giữ lại</td><td>Chỉ 1 số max — mất trạng thái rob/skip nên phải hỏi lại</td><td>Cặp {rob, skip} — cha đủ dữ liệu, không hỏi lại</td></tr>
+    <tr><td>Cấu trúc</td><td>Recursion tree lồng nhau, lặp</td><td>1 lần postorder, tree DP</td></tr>
+    <tr><td>Overlapping subproblems</td><td>Có — cùng cây con tính nhiều lần</td><td>Không — mỗi cây con tính đúng 1 lần</td></tr>
+  </table>
+  <p><strong>Kết luận:</strong> điểm cải tiến không phải "đổi O(x) sang O(y) cùng bậc" mà là <strong>bứng hẳn phép tính lặp</strong>: từ exponential worst case (n^1.7 với cây cân, Fibonacci ≈ 1.618^n với cây lệch) xuống O(n) xác định, bằng cách trả đúng thứ cha cần (cặp trạng thái) trong đúng một lượt postorder.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Quy nạp cấu trúc cây (Structural Induction)</strong> — lời giải là đệ quy postorder trên cây, không có vòng lặp tường minh để làm invariant; tính chất đúng đắn lan từ lá lên gốc, đúng bản chất của quy nạp cấu trúc. (Kèm quan sát optimal substructure: lời giải tối ưu của cây con đóng góp độc lập vào cha.)</p>
+  <p><strong>Định nghĩa:</strong> với node <code>x</code>, <code>dfs(x)</code> trả về <code>{R(x), S(x)}</code> mà ta cần chứng minh: <code>R(x)</code> = tổng lớn nhất của cây con <code>x</code> trong các phương án <em>bắt buộc cướp x</em>; <code>S(x)</code> = tổng lớn nhất trong các phương án <em>bắt buộc bỏ x</em>.</p>
+  <ul>
+    <li><strong>Cơ sở:</strong> <code>x == null</code> → trả {0,0}. Cây rỗng không có nhà nào, cướp hay bỏ đều = 0 — đúng. Với node lá: <code>R = x.val + 0 + 0</code> (cướp lá, không có con); <code>S = 0 + 0</code> (bỏ lá) — đúng vì lá không có con để ảnh hưởng.</li>
+    <li><strong>Giả định nén:</strong> với mọi cây con <em>chặt hơn</em> (hai con của x), <code>dfs</code> đã trả đúng cặp {R, S}.</li>
+    <li><strong>Bước quy nạp:</strong> xét cây con gốc x (không phải lá). Xét mọi tập cướp hợp lệ của cây con này, phân loại theo x:
+      <ul>
+        <li><em>Phương án cướp x:</em> tổng = <code>x.val</code> + (tổng tốt nhất của cây con trái <em>trong đó con trái bị bỏ</em>) + (tương tự con phải) = <code>x.val + S(left) + S(right)</code>. Vì con bị "bắt buộc bỏ" nên đúng là dùng <code>S</code>; vì giả định nén, <code>S(left), S(right)</code> đã là lớn nhất trong nhóm đó — không phương án cướp x nào vượt được <code>R(x)</code> mà thuật toán tính.</li>
+        <li><em>Phương án bỏ x:</em> con trái và con phải hoàn toàn độc lập (không có cạnh nối trực tiếp giữa chúng), nên mỗi bên chọn phương án tốt nhất không giới hạn: <code>max(R,S)(left) + max(R,S)(right) = S(x)</code> như công thức. Giả định nén đảm bảo mỗi max đã là lớn nhất.</li>
+        <li>Mọi tập cướp hợp lệ của cây con phải rơi vào đúng một trong hai nhóm trên (x hoặc bị cướp, hoặc không) — phân hoạch đầy đủ, loại trừ. Vậy <code>max(R(x), S(x))</code> bằng đúng tổng lớn nhất tuyệt đối của cây con x.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> áp dụng tại gốc: <code>max(res[0], res[1])</code> = tổng lớn nhất toàn cây — đúng yêu cầu đề bài. Với mọi n (quy nạp cấu trúc bao phủ mọi cây hữu hạn) → lời giải đúng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Nghĩ cướp node thì "bỏ cả cây con" (thay vì chỉ bỏ đúng tầng con):</strong> viết <code>take = node.val + dfs(node.left) + dfs(node.right)</code> nhưng với mục đích "cướp node" — sai vì khi cướp node, con bị cấm nhưng <em>cháu vẫn được</em>; đúng là <code>take = val + skip(left) + skip(right)</code>. Nguyên nhân: trộn "con bị loại" với "cả subtree bị loại" — ranh giới ảnh hưởng chỉ dừng ở đúng 1 cạnh.</li>
+    <li><strong>Trong <code>skip</code>, dùng nhầm <code>left[0]</code> thay vì <code>max(left)</code>:</strong> viết <code>skip = left[0] + right[0]</code> → luôn ép hai con phải bị cướp, mất phương án bỏ con → kết quả sai (thường nhỏ hơn thực tế). Nguyên nhân: quên rằng bỏ cha nghĩa là con <em>tự do chọn</em> phương án tốt nhất của chính nó.</li>
+    <li><strong>Trả <code>res[0]</code> (chỉ rob) làm kết quả cuối:</strong> quên <code>max(res[0], res[1])</code> ở gốc → mất phương án không cướp gốc (đúng là phương án tối ưu ở ví dụ 2: 9 = bỏ gốc). Nguyên nhân: gốc cũng chỉ là một node, phương án "bỏ gốc" hoàn toàn hợp lệ.</li>
+    <li><strong>Greedy "cướp node to hơn ở mỗi tầng":</strong> so node với tổng hai con rồi chọn bên to hơn, làm từ trên xuống — sai vì cướp một node to có thể chặn hai node con vừa (ví dụ gốc 5, hai con 4 và 4: greedy chọn 5 thua phương án 4+4=8). Nguyên nhân: ràng buộc kề tạo trade-off không phân hoạch được bằng một so sánh cục bộ từng tầng — phải DP.</li>
+    <li><strong>Sai định nghĩa "liền kề": cho rằng hai anh em cũng bị cấm:</strong> viết thêm điều kiện "không cướp hai con cùng cha" → kết quả bị loại bỏ các phương án hợp lệ (ví dụ 2 chính là 4+5 = 9, hai anh em). Nguyên nhân: trong cây, anh em không nối bằng cạnh — chỉ cha–con mới là directly-linked.</li>
+    <li><strong>Trả <code>null</code> / không xử lý node null:</strong> quên base case → NullPointerException; hoặc trả null thay vì {0,0} → NPE khi bóc mảng. Luôn nhớ: <code>null</code> = cây rỗng = {0,0}.</li>
+    <li><strong>StackOverflow với cây lệch n = 10^4:</strong> đệ quy O(h), h = n khi cây thành chuỗi; stack JVM mặc định có thể không chứa 10^4 frame. Đây là giới hạn thật của lời giải đệ quy — cần đổi sang postorder tường minh (xem follow-up) nếu môi trường stack nhỏ.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (đại diện)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (VD 1)</td><td>[3,2,3,null,3,null,1]</td><td>7</td><td>cướp gốc 3 + cháu 3 + cháu 1</td></tr>
+    <tr><td>Normal (VD 2)</td><td>[3,4,5,1,3,null,1]</td><td>9</td><td>bỏ gốc, cướp anh em 4 + 5</td></tr>
+    <tr><td>Empty (defensive)</td><td>[] (root = null)</td><td>0</td><td>constraints ≥1 node nhưng vẫn phải an toàn</td></tr>
+    <tr><td>Single</td><td>[42]</td><td>42</td><td>1 node — cướp luôn</td></tr>
+    <tr><td>Two nodes</td><td>[1,2]</td><td>2</td><td>chọn con lớn hơn, không cướp cả hai (kề nhau)</td></tr>
+    <tr><td>Chuỗi lệch</td><td>[1,null,2,null,3]</td><td>4</td><td>cướp 1 + 3 xen kẽ = 4</td></tr>
+    <tr><td>Duplicates</td><td>[5,5,5]</td><td>10</td><td>cướp cả hai anh em 5 + 5</td></tr>
+    <tr><td>Greedy trap</td><td>[5,4,4]</td><td>8</td><td>không được chọn 5 (thua 4+4)</td></tr>
+    <tr><td>Zeros</td><td>[0,0,0]</td><td>0</td><td>giá trị 0 — không đóng góp nhưng vẫn tính đúng</td></tr>
+    <tr><td>Boundary giá trị</td><td>[10000]</td><td>10000</td><td>Node.val = 10^4 (max)</td></tr>
+    <tr><td>Large — chuỗi 1000</td><td>1000 node chuỗi, val = 1</td><td>500</td><td>cướp xen kẽ → ceil(1000/2)</td></tr>
+    <tr><td>Large — cây hoàn hảo h=10</td><td>1023 node, val = 1</td><td>682</td><td>tổng node ở các tầng lẻ 1,3,5,7,9: 2+8+32+128+512</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây nhanh từ mảng level-order kiểu LeetCode: null = không có node
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    // Chuỗi 1000 node (mỗi node chỉ có con phải), val = 1 → đáp án 500
+    static TreeNode buildChain(int n) {
+        TreeNode root = new TreeNode(1);
+        TreeNode cur = root;
+        for (int i = 1; i &lt; n; i++) {
+            cur.right = new TreeNode(1);
+            cur = cur.right;
+        }
+        return root;
+    }
+
+    // Cây hoàn hảo chiều cao h (tầng 0..h-1), mọi node val = 1
+    static TreeNode buildPerfect(int h) {
+        if (h == 0) return null;
+        TreeNode root = new TreeNode(1);
+        java.util.ArrayDeque&lt;TreeNode&gt; level = new java.util.ArrayDeque&lt;&gt;();
+        level.add(root);
+        for (int d = 1; d &lt; h; d++) {
+            java.util.ArrayDeque&lt;TreeNode&gt; next = new java.util.ArrayDeque&lt;&gt;();
+            while (!level.isEmpty()) {
+                TreeNode n = level.poll();
+                n.left = new TreeNode(1);
+                n.right = new TreeNode(1);
+                next.add(n.left);
+                next.add(n.right);
+            }
+            level = next;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal — VD 1 của đề
+        check(s.rob(build(new Integer[]{3, 2, 3, null, 3, null, 1})), 7, "normal-1");
+        // Normal — VD 2 của đề
+        check(s.rob(build(new Integer[]{3, 4, 5, 1, 3, null, 1})), 9, "normal-2");
+        // Empty (defensive)
+        check(s.rob(null), 0, "empty");
+        // Single node
+        check(s.rob(build(new Integer[]{42})), 42, "single");
+        // Two nodes — chọn con lớn hơn
+        check(s.rob(build(new Integer[]{1, 2})), 2, "two-nodes");
+        // Chuỗi lệch 1→2→3 (con phải): 1+3 = 4
+        check(s.rob(build(new Integer[]{1, null, 2, null, 3})), 4, "right-chain");
+        // Duplicates — cướp cả hai anh em
+        check(s.rob(build(new Integer[]{5, 5, 5})), 10, "duplicates");
+        // Greedy trap — 4+4 = 8 &gt; 5
+        check(s.rob(build(new Integer[]{5, 4, 4})), 8, "greedy-trap");
+        // Zeros
+        check(s.rob(build(new Integer[]{0, 0, 0})), 0, "zeros");
+        // Boundary — Node.val max = 10000
+        check(s.rob(build(new Integer[]{10000})), 10000, "max-value");
+        // Large — chuỗi 1000 node val 1 → 500
+        check(s.rob(buildChain(1000)), 500, "large-chain-1000");
+        // Large — cây hoàn hảo h=10 (1023 node) val 1 → 682
+        check(s.rob(buildPerfect(10)), 682, "large-perfect-h10");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu ràng buộc siết lại: không được cướp hai nhà có khoảng cách ≤ 2 (cha, con, và ông–cháu cũng bị cấm)?</strong> — Hướng suy luận: giờ quyết định tại node phụ thuộc "cha có bị cướp không" và có thể cả "ông" — số trạng thái cần nhớ mỗi node có tăng lên không? Liệu {rob, skip} còn đủ không, hay cần state thứ ba?</li>
+    <li><strong>Cây có 10^4 node lệch hoàn toàn thành chuỗi → đệ quy O(h) có thể StackOverflow. Làm thế nào giữ O(n) time nhưng kiểm soát được stack?</strong> — Hướng suy luận: postorder có thứ tự nào để mô phỏng bằng stack tường minh (giống bài 087)? Bạn cần lưu gì trên stack để quay lại ghép cặp {rob, skip} của hai con?</li>
+    <li><strong>Nếu mỗi node thêm "cost" khi đi lại giữa các nhà (thay vì chỉ tiền cướp), bài nào trong course này là biến thể gần nhất?</strong> — Hướng suy luận: nhớ lại các bài tree DP có "giá trị tại node + giá trị truyền xuống", và liên hệ với Binary Tree Maximum Path Sum (bài 108 trong topic này).</li>
+    <li><strong>Nếu nhà sắp thành vòng (House Robber II trên mảng) thay vì cây, bạn dự đoán khác biệt cốt lõi nằm ở đâu?</strong> — Hướng suy luận: cây không có chu trình nên "cướp gốc" tách độc lập với hai con; chuỗi/vòng có quan hệ kề quanh vòng — bạn sẽ phải xử lý trường hợp "cướp hoặc không cướp phần đầu" như thế nào?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong House Robber III, "liền kề" (directly-linked) được định nghĩa thế nào? Hai anh em có được cướp cùng lúc không?</div>
+    <div class="fc-back">"Liền kề" = nối với nhau bằng đúng một cạnh trong cây (quan hệ cha–con). Hai node anh em (cùng cha) KHÔNG nối trực tiếp → được phép cướp cùng lúc. Chỉ cấm cặp cha–con.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai trạng thái tại mỗi node trong lời giải optimized là gì, và công thức kết hợp từ hai con?</div>
+    <div class="fc-back"><code>{rob, skip}</code>: rob = tối đa khi bắt buộc cướp node; skip = tối đa khi bắt buộc bỏ node. Công thức: <code>rob = val + left.skip + right.skip</code>, <code>skip = max(left.rob, left.skip) + max(right.rob, right.skip)</code>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao brute force chậm, và optimized xử lý điểm nghẽn đó bằng cách nào?</div>
+    <div class="fc-back">Brute tính lại cùng một cây con từ nhiều đường gọi (overlapping subproblems) → ≈ 3.24^h. Optimized: postorder trả cả cặp {rob, skip} trong MỘT lần duyệt — cha đủ dữ liệu, mỗi node đúng 1 lần → O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution (time và space), và vì sao time không thể dưới O(n)?</div>
+    <div class="fc-back">Time O(n) — mỗi node dfs đúng 1 lần, O(1) phép toán; space O(h) auxiliary (call stack). Time không thể dưới O(n) vì phải đọc toàn bộ n node để biết tiền của chúng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Trong cây [3,2,3,null,3,null,1] (gốc 3, con trái 2 có con phải 3, con phải 3 có con phải 1), số tiền tối đa là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">6</button>
+    <button type="button" class="quiz-option" data-opt="B">8</button>
+    <button type="button" class="quiz-option" data-opt="C">7</button>
+    <button type="button" class="quiz-option" data-opt="D">10</button>
+    <div class="quiz-explain">Cướp gốc 3 thì không được cướp hai con (2 và 3) nhưng được cướp hai cháu 3 và 1: 3+3+1 = 7. Bỏ gốc thì phương án tốt nhất là 3 (con phải) + 3 (cháu) = 6 hoặc 2 + 3 = 5 — đều nhỏ hơn 7. Đáp án 7 (chính là VD 1 của đề).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Khi chắc chắn CƯỚP một node, công thức đúng cho contribution của mỗi con là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng max(rob, skip) của con — con vẫn được chọn tự do</button>
+    <button type="button" class="quiz-option" data-opt="B">Dùng skip của con — con bị cấm, nhưng các cháu vẫn đóng góp bình thường qua skip của con</button>
+    <button type="button" class="quiz-option" data-opt="C">Bỏ qua hoàn toàn cây con của con</button>
+    <button type="button" class="quiz-option" data-opt="D">Dùng rob của con — con bị cướp cùng cha</button>
+    <div class="quiz-explain">Cướp cha → con bị cấm (bắt buộc skip) → dùng skip(con). Cháu vẫn được xử lý đúng vì skip(con) đã tính max(rob, skip) cho từng cháu. Bỏ cả subtree (C) là sai — mất tiền cháu; dùng rob(con) (D) là vi phạm ràng buộc kề cha–con.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về độ phức tạp của lời giải optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n) vì mỗi node dfs đúng 1 lần; space O(h) auxiliary cho call stack</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n²) vì mỗi node phải quét lại cây con hai lần (rob và skip)</button>
+    <button type="button" class="quiz-option" data-opt="C">Space O(n) auxiliary vì phải lưu HashMap cache cho từng node</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(2^n) vì mỗi node có 2 lựa chọn cướp/bỏ</button>
+    <div class="quiz-explain">Postorder ghép cặp {rob, skip} trong một lần duyệt — hai trạng thái tính cùng lúc, không nhân đôi thời gian, không cần HashMap (O(n) space). Lựa chọn 2/node chỉ tạo O(n) tập phương án khác nhau, không phải tính 2^n lần.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với cây [5,4,4] (gốc 5, hai con 4 và 4), vì sao lời giải greedy "cướp node to hơn ở mỗi tầng" là sai?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì 5 lớn hơn 4+4</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì hai con 4 là anh em nên không được cướp cùng nhau</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì node gốc luôn bị cấm cướp trong House Robber III</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì cướp gốc 5 (kèm 0 từ hai con bị cấm) = 5, trong khi bỏ gốc để cướp cả hai con 4+4 = 8 — quyết định cục bộ tại gốc đã sai</button>
+    <div class="quiz-explain">Hai con 4 là anh em, KHÔNG kề nhau → được cướp cùng lúc (B sai). Greedy chọn 5 tại gốc vì 5 &gt; 4, nhưng 5 chặn cả hai con → tổng 5 &lt; 8. Đây là minh chứng kinh điển cho tại sao ràng buộc adjacency tạo trade-off cục bộ, đòi hỏi DP chứ không phải greedy.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Trong bảng dry run của ví dụ 1, dfs(2) trả về {2, 3}. Ý nghĩa của số 3 (phần skip) là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tổng tiền lớn nhất khi cướp node 2</button>
+    <button type="button" class="quiz-option" data-opt="B">Tổng tiền lớn nhất trong cây con gốc 2 khi KHÔNG cướp node 2 — tức lấy node lá 3 (con phải)</button>
+    <button type="button" class="quiz-option" data-opt="C">Số node trong cây con gốc 2</button>
+    <button type="button" class="quiz-option" data-opt="D">Tiền của node 2 cộng tiền hai con</button>
+    <div class="quiz-explain">skip(2) = max(rob, skip)(trái null) + max(rob, skip)(phải = lá 3) = 0 + 3 = 3. Bỏ node 2 thì con phải (lá 3) tự do được cướp → 3. Còn rob(2) = 2 + 0 + 0 = 2 (cướp 2 thì con 3 bị cấm, không có cháu). Cặp {2,3} nghĩa là: cướp 2 được 2, bỏ 2 được 3.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,616 @@
+<article class="lesson" id="lesson-047"
+  data-global-index="47"
+  data-topic-slug="stack"
+  data-index-in-topic="3"
+  data-difficulty="Easy"
+  data-leetcode="225"
+  data-pattern="Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Queue (FIFO); Stack (LIFO); LinkedList"
+  data-skills="Mô phỏng cấu trúc dữ liệu; Queue rotation; Phân tích trade-off theo từng thao tác; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/implement-stack-using-queues/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">47. Implement Stack Using Queues</h2>
+  <p class="lesson-summary">Mô phỏng một Stack (LIFO) chỉ bằng các thao tác của Queue (FIFO) — bài kinh điển về "biến đổi cấu trúc dữ liệu" và việc quyết định trả phí O(n) ở thao tác nào.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Implement Stack Using Queues</td></tr>
+    <tr><td>LeetCode</td><td>#225</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack — mô phỏng LIFO bằng Queue (queue rotation)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/implement-stack-using-queues/">leetcode.com/problems/implement-stack-using-queues</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Queue (FIFO); Stack (LIFO); LinkedList</td></tr>
+    <tr><td>Skills learned</td><td>Mô phỏng cấu trúc dữ liệu; Queue rotation; Phân tích trade-off theo từng thao tác; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> một đối tượng <code>MyStack</code> rỗng, rồi chuỗi lời gọi <code>push(x)</code>, <code>pop()</code>, <code>top()</code>, <code>empty()</code> (1 ≤ x ≤ 100, 1 ≤ số lời gọi ≤ 100, mọi lời gọi pop/top đều hợp lệ — luôn gọi trên stack khác rỗng).</p>
+    <p><strong>Output:</strong> <code>pop()</code> trả về phần tử trên cùng và gỡ nó ra; <code>top()</code> trả về phần tử trên cùng mà KHÔNG gỡ; <code>empty()</code> trả về true nếu stack rỗng. <strong>Ràng buộc cứng:</strong> chỉ được dùng thao tác của Queue (enqueue vào rear, dequeue/peek từ front) — KHÔNG dùng Stack/ArrayDeque như stack thật.</p>
+    <textarea class="code-editor" spellcheck="false" rows="14">// Chỉ được dùng Queue — không dùng Stack/ArrayDeque trực tiếp
+class MyStack {
+
+    public MyStack() {
+
+    }
+
+    public void push(int x) {
+
+    }
+
+    public int pop() {
+
+    }
+
+    public int top() {
+
+    }
+
+    public boolean empty() {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Thao tác</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>push 1, push 2, push 3 → top()</td><td>3</td></tr>
+      <tr><td>normal</td><td>tiếp theo pop()</td><td>3</td></tr>
+      <tr><td>lifo</td><td>pop() hai lần nữa rồi empty()</td><td>2, 1, true</td></tr>
+      <tr><td>top-keep</td><td>push 5 → top() → top() → pop()</td><td>5, 5, 5</td></tr>
+      <tr><td>empty-init</td><td>empty() ngay sau khi tạo</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu bạn <strong>đóng vai một Stack</strong> — cấu trúc dữ liệu thao tác theo kiểu LIFO (Last-In First-Out: phần tử vào sau cùng thì ra trước) — nhưng <strong>chỉ được dùng Queue làm công cụ</strong>. Queue là FIFO (First-In First-Out: phần tử vào trước ra trước). Hai mô hình đối lập nhau chính là trung tâm của bài.</p>
+  <ul>
+    <li><strong>Input:</strong> các lời gọi theo thứ tự tới: <code>push(int x)</code> (đưa x vào stack), <code>pop()</code> (lấy và gỡ phần tử trên cùng), <code>top()</code> (xem phần tử trên cùng, không gỡ), <code>empty()</code> (kiểm tra rỗng).</li>
+    <li><strong>Output:</strong> <code>pop()</code> và <code>top()</code> trả về <code>int</code>; <code>empty()</code> trả về <code>boolean</code>. <code>push</code> không trả gì.</li>
+    <li><strong>Constraints:</strong> 1 ≤ x ≤ 100; 1 ≤ số lời gọi ≤ 100; mọi lời gọi <code>pop</code>/<code>top</code> đều hợp lệ (không bao giờ gọi trên stack rỗng). Quy mô nhỏ nên O(n) mỗi thao tác vẫn chấp nhận được — bài này kiểm tra <em>sự chính xác của mô phỏng</em> chứ không phải tối ưu hóa.</li>
+    <li><strong>Edge cases:</strong> stack rỗng ban đầu (<code>empty()</code> = true); chỉ 1 phần tử (top = pop = phần tử đó); <strong>giá trị trùng lặp</strong> (push 10 hai lần — vẫn phải gỡ đúng theo thứ tự, không thể phân biệt bằng giá trị); <code>top()</code> gọi nhiều lần liên tiếp không được làm mất dữ liệu; xen kẽ push/pop/top liên tục.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về kỹ thuật mà khó về <em>tư duy cấu trúc</em>: Queue chỉ "nhìn" được phần tử ở <strong>front</strong>, nhưng phần tử mới push vào lại nằm ở <strong>rear</strong> — đúng vị trí mà Queue không với tới được. Mọi lời giải xoay quanh câu hỏi: làm sao đưa rear lên front, và <strong>trả giá O(n) đó cho thao tác nào?</strong></li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>push(1); push(2); push(3); top()</code> phải trả <code>3</code>; <code>pop()</code> trả <code>3</code>; <code>pop()</code> trả <code>2</code>; <code>pop()</code> trả <code>1</code>; <code>empty()</code> = true. Thứ tự ra 3, 2, 1 — đảo ngược thứ tự vào 1, 2, 3 — chính là đặc trưng LIFO.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Sau <code>push(1); push(2); push(3)</code>, phần tử "3" nằm ở đâu trong Queue — front hay rear? Còn phần tử mà <code>pop()</code> cần lấy nằm ở đâu?</strong></li>
+    <li><strong>Queue chỉ cho bạn dequeue/peek từ front. Để chạm tới phần tử ở rear, bạn phải làm gì với các phần tử nằm phía trước nó?</strong></li>
+    <li><strong>Số lần phải dequeue+enqueue để đưa rear lên front là bao nhiêu khi queue có n phần tử? Đây là O(1), O(n) hay O(n²)?</strong></li>
+    <li><strong>Việc "xoay" đó nên thực hiện lúc <code>push</code> hay lúc <code>pop</code>/<code>top</code>? Mỗi lựa chọn đánh đổi những gì?</strong></li>
+    <li><strong><code>top()</code> không hề xóa dữ liệu — trong cách trả phí ở <code>pop</code>, <code>top()</code> đắt hơn <code>pop</code> thế nào? Bạn có sẵn sàng gọi <code>top()</code> 100 lần liên tiếp chỉ để nhận cùng một kết quả không?</strong></li>
+    <li><strong>Có cách nào để cả <code>push</code> lẫn <code>pop</code> đều O(1) chỉ với Queue thuần không? Vì sao có/không?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> chỉ một <code>Queue</code> (Java: <code>LinkedList</code> implements <code>Queue</code>) làm bộ nhớ duy nhất. Trong đầu cần giữ sẵn các nhánh: 1 queue hay 2 queue? có cần biến phụ nào (size, phần tử vừa push…) ghi nhớ trạng thái không? — rồi tự hỏi mỗi lựa chọn đó làm thay đổi độ phức tạp của thao tác nào.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "chỉ được dùng thao tác của queue", "mô phỏng stack/queue bằng cấu trúc khác", "implement X using Y" → đây là pattern <strong>Stack (biến đổi cấu trúc dữ liệu)</strong>: giữ nguyên ngữ nghĩa của API bên ngoài, bên trong dùng cấu trúc khác để giả lập. Kỹ thuật cốt lõi là <em>queue rotation</em> — xoay hàng đợi để đưa phần tử cần thiết ra front.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy vẽ ra giấy: queue [1,2,3] với front bên trái. <code>pop()</code> của stack cần trả 3 — nhưng 3 nằm ở đâu? Chỉ khi nào bạn trả lời được "3 nằm ở rear, còn dequeue được ở front" thì bạn mới thấy rõ khoảng cách phải bắc cầu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cầu cần bắc: lấy phần tử ở đầu hàng, bỏ vào cuối hàng, lặp lại. Với n phần tử, làm vậy n−1 lần thì phần tử rear cũ trở thành front. Đây là phép xoay O(n) — câu hỏi còn lại là <em>đặt phép xoay này vào push hay vào pop/top</em>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">So sánh hai hướng: (A) xoay khi đọc (push O(1), pop/top O(n) — mỗi lần đọc phải xoay lại từ đầu, và <code>top()</code> còn phải xoay rồi khôi phục); (B) xoay khi ghi (push O(n), pop/top O(1) — front luôn sẵn đúng). Đọc dữ liệu thường lặp lại, ghi dữ liệu mới chỉ mỗi push một lần → hướng (B) thường được chọn. Lưu ý: với chỉ Queue, tối thiểu một trong hai thao tác phải là Ω(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ sự thật "queue là FIFO, stack cần LIFO". <code>push</code> không có gì để bàn — cứ enqueue vào rear là xong (O(1)). Vấn đề nằm ở <code>pop</code>/<code>top</code>: phần tử mới nhất luôn bị kẹt ở rear, trong khi Queue chỉ thao tác được ở front → <strong>brute force = xoay queue ngay lúc đọc</strong>, mỗi lần đọc một lần xoay.</p>
+  <p><strong>Các bước của <code>pop()</code>:</strong> (1) đếm n = kích thước queue; (2) lặp n−1 lần: dequeue phần tử đầu, enqueue lại vào cuối — sau n−1 lần, top cũ (rear) đã lên front; (3) dequeue một lần nữa để trả về phần tử trên cùng. Các phần tử còn lại giữ nguyên thứ tự cũ → stack "còn sống" đúng.</p>
+  <p><strong>Các bước của <code>top()</code>:</strong> giống <code>pop()</code> nhưng sau khi lộ top ra front thì <em>peek</em> (không gỡ), rồi phải xoay tiếp 1 lần nữa để đẩy top về lại vị trí cũ — nếu không, thứ tự stack sẽ bị đảo sau mỗi lần chỉ "nhìn" một cái.</p>
+  <pre class="pseudo"><code>BRUTE MyStack:
+  queue = empty Queue
+
+  push(x):
+    queue.enqueue(x)            // rear — O(1)
+
+  pop():
+    n = queue.size
+    repeat n-1 times:
+      queue.enqueue(queue.dequeue())   // xoay: front → rear
+    return queue.dequeue()             // top đã ở front
+
+  top():
+    n = queue.size
+    repeat n-1 times:
+      queue.enqueue(queue.dequeue())   // lộ top ra front
+    result = queue.peek()              // xem mà không lấy
+    queue.enqueue(queue.dequeue())     // xoay 1 lần nữa: khôi phục thứ tự
+    return result
+
+  empty():
+    return queue.isEmpty()</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.LinkedList;
+import java.util.Queue;
+
+// Brute force: push O(1) — chỉ enqueue; pop/top O(n) — xoay queue mỗi lần đọc.
+class MyStack {
+    private final Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+
+    public MyStack() {}
+
+    public void push(int x) {
+        // FIFO: phần tử mới nhất luôn nằm ở CUỐI hàng (rear)
+        queue.add(x);
+    }
+
+    public int pop() {
+        int n = queue.size();
+        // Xoay n-1 phần tử đầu sang rear → top cũ thành front
+        for (int i = 0; i &lt; n - 1; i++) {
+            queue.add(queue.poll());
+        }
+        // Giờ front chính là top của stack
+        return queue.poll();
+    }
+
+    public int top() {
+        int n = queue.size();
+        // Bước 1: xoay n-1 lần để top lên front
+        for (int i = 0; i &lt; n - 1; i++) {
+            queue.add(queue.poll());
+        }
+        int result = queue.peek();      // xem top nhưng KHÔNG gỡ
+        // Bước 2: xoay thêm 1 lần — đẩy top về lại rear, giữ nguyên thứ tự stack
+        queue.add(queue.poll());
+        return result;
+    }
+
+    public boolean empty() {
+        return queue.isEmpty();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>push(1); push(2); push(3)</code> rồi đọc:</p>
+  <ul>
+    <li>Sau 3 lần push (brute không xoay): queue = <code>[1,2,3]</code>, front = 1, rear = 3.</li>
+    <li><code>top()</code>: n = 3 → xoay 2 lần: <code>[1,2,3]</code> → <code>[2,3,1]</code> → <code>[3,1,2]</code>; peek = <strong>3</strong> ✓; xoay thêm 1 lần → <code>[1,2,3]</code> (khôi phục).</li>
+    <li><code>pop()</code>: xoay 2 lần → <code>[3,1,2]</code>; poll → trả <strong>3</strong> ✓; queue còn <code>[1,2]</code> — đúng stack [1,2] với top = 2.</li>
+    <li><code>pop()</code> lần 2: n = 2 → xoay 1 lần → <code>[2,1]</code>; poll → <strong>2</strong> ✓; còn <code>[1]</code>.</li>
+    <li><code>pop()</code> lần 3: n = 1 → không xoay; poll → <strong>1</strong> ✓; queue rỗng, <code>empty()</code> = true.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> <code>push</code> O(1) — đúng một enqueue. <code>pop</code> O(n) — phải chuyển n−1 phần tử (mỗi bước 1 dequeue + 1 enqueue, đều O(1) với LinkedList). <code>top</code> O(n) — n lần dequeue+enqueue (n−1 để lộ + 1 để khôi phục). <code>empty</code> O(1).</p>
+  <p><strong>Space Complexity:</strong> O(n) — lưu n phần tử trong một queue duy nhất, không cấu trúc phụ nào khác (auxiliary O(1) ngoài dữ liệu).</p>
+  <p><strong>Ưu điểm:</strong> <code>push</code> cực rẻ; code ngắn; intuition trực tiếp ("đọc thì mới phải sắp xếp lại"). <strong>Nhược điểm:</strong> mỗi lần <code>pop</code>/<code>top</code> phải xoay toàn bộ — nếu client gọi <code>top()</code> 100 lần liên tiếp trên cùng stack thì ta xoay 100 lần <em>trên cùng một dữ liệu không đổi</em>, công sức hoàn toàn vô ích. Và <code>top()</code> còn đắt hơn <code>pop()</code> vì phải xoay rồi khôi phục.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không phải <code>push</code> (O(1) đã tối ưu), mà là việc <em>mỗi lần đọc đều phải xếp lại hàng từ đầu</em>. Trong brute, <code>top()</code> trên queue <code>[1,2,3]</code> xoay 2 + 1 = 3 bước; đọc lại lần nữa xoay lại 3 bước; đọc lần thứ ba xoay lại 3 bước… trong khi queue <em>chưa hề thay đổi</em>.</p>
+  <p><strong>Phép tính lặp lại:</strong> "đưa phần tử mới nhất lên front" chỉ phụ thuộc vào <strong>tập phần tử đang có</strong>, và tập đó <em>chỉ thay đổi sau mỗi lần <code>push</code></em>. Các thao tác đọc (<code>pop</code>/<code>top</code>) không thêm/bớt gì — vậy kết quả của phép xoay là như nhau, ta đang tính lại cùng một thứ vô số lần.</p>
+  <p><strong>Cách lưu trữ trung gian / đổi góc nhìn:</strong> thay vì <em>sửa thứ tự khi ĐỌC</em>, hãy <em>sửa thứ tự khi GHI</em> — gom toàn bộ chi phí xếp hàng vào đúng thời điểm dữ liệu thay đổi (mỗi <code>push</code> một lần), để mọi thao tác đọc hưởng thành quả miễn phí:</p>
+  <ol>
+    <li><code>push(x)</code>: enqueue x vào rear — giờ queue = <code>[e₀, e₁, …, e_{n−1}, x]</code> (e₀ là top cũ).</li>
+    <li>Xoay đúng <strong>n</strong> bước (tức <code>size − 1</code> sau khi enqueue): mỗi bước đưa một phần tử cũ từ front ra rear. Sau n bước, x từ rear lên front.</li>
+    <li>Kết quả: queue = <code>[x, e₀, e₁, …, e_{n−1}]</code> — <strong>front luôn là top</strong>, và thứ tự từ front xuống rear chính là newest → oldest, trùng đúng mô hình stack.</li>
+    <li>Từ đó <code>pop()</code> = một <code>poll()</code> duy nhất, <code>top()</code> = một <code>peek()</code> duy nhất — cả hai O(1), và <code>top()</code> không còn phải "xoay rồi khôi phục" nữa.</li>
+  </ol>
+  <p><strong>Trade-off — tại sao không thể cả hai O(1):</strong> với chỉ giao diện Queue, phần tử mới luôn được <code>enqueue</code> vào <strong>rear</strong>, còn Queue chỉ <code>dequeue</code> được ở <strong>front</strong>. Muốn nó thành front thì bắt buộc phải dequeue+enqueue nó qua tay ít nhất n phần tử → <strong>Ω(n) cho một trong hai thao tác</strong>, không có cách nào né. Vì vậy câu hỏi không phải "làm sao cho hết O(n)" mà là "<em>trả O(n) đó cho thao tác nào</em>". Chọn trả ở <code>push</code> vì: (i) đọc dữ liệu hay lặp lại (<code>top()</code> có thể gọi nhiều lần mà không đổi dữ liệu), (ii) trong brute, <code>top()</code> vốn đã đắt hơn cả <code>pop</code> — trả phí ở <code>push</code> sửa luôn điểm yếu đó.</p>
+  <p><strong>Invariant (sau mỗi thao tác kết thúc):</strong> front của queue = phần tử mới nhất đã push (top của stack), và thứ tự từ front đến rear = newest → oldest. Đây là "hợp đồng" mà mọi thao tác phải giữ — chứng minh ở mục Proof.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng đúng một Queue; sau mỗi <code>push</code>, xoay <code>size − 1</code> phần tử để phần tử vừa thêm lên front — front luôn sẵn đúng là top của stack.</p>
+  <p><strong>Key Observation:</strong> Queue chỉ thao tác được ở front, nhưng rear chính là nơi <code>push</code> ghi vào. Bằng một phép xoay O(n) ngay lúc ghi, ta biến rear thành front — đổi chi phí O(n) một lần cho mỗi push lấy về O(1) cho mọi lần đọc, và loại bỏ hẳn cảnh <code>top()</code> phải xoay rồi khôi phục.</p>
+  <pre class="pseudo"><code>OPTIMIZED MyStack:
+  queue = empty Queue
+
+  push(x):
+    queue.enqueue(x)
+    repeat (queue.size - 1) times:      // xoay đúng n phần tử cũ
+      queue.enqueue(queue.dequeue())
+    // giờ front = x = top
+
+  pop():
+    return queue.dequeue()              // O(1), front đã đúng
+
+  top():
+    return queue.peek()                 // O(1), không gỡ
+
+  empty():
+    return queue.isEmpty()</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.LinkedList;
+import java.util.Queue;
+
+// Lõi thuật toán (đúng bộ method của LeetCode 225).
+// Lưu ý: trên LeetCode, bài design này yêu cầu class tên MyStack —
+// ta giữ class Solution làm lõi cho harness/bài học, MyStack là adapter đúng signature.
+class Solution {
+    private final Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+
+    public void push(int x) {
+        queue.add(x);
+        // Xoay đúng size-1 phần tử cũ: rear (vừa enqueue) thành front = top
+        int rotations = queue.size() - 1;
+        for (int i = 0; i &lt; rotations; i++) {
+            queue.add(queue.poll());
+        }
+        // Sau vòng lặp: queue = [x, e0, e1, ...] — front luôn là top
+    }
+
+    public int pop() {
+        // Front luôn là top sau mỗi push → chỉ cần một poll
+        return queue.poll();
+    }
+
+    public int top() {
+        // Peek không gỡ — top() không làm mất dữ liệu
+        return queue.peek();
+    }
+
+    public boolean empty() {
+        return queue.isEmpty();
+    }
+}
+
+// Đúng signature LeetCode 225: class MyStack — chỉ delegate sang lõi Solution
+class MyStack {
+    private final Solution delegate = new Solution();
+
+    public MyStack() {}
+
+    public void push(int x) { delegate.push(x); }
+    public int pop() { return delegate.pop(); }
+    public int top() { return delegate.top(); }
+    public boolean empty() { return delegate.empty(); }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>push(1); push(2); push(3)</code> (optimized):</p>
+  <ul>
+    <li><code>push(1)</code>: enqueue → <code>[1]</code>; rotations = 0 → giữ nguyên. front = 1 = top ✓.</li>
+    <li><code>push(2)</code>: enqueue → <code>[1,2]</code>; rotations = 1 → <code>[2,1]</code>. front = 2 = top ✓.</li>
+    <li><code>push(3)</code>: enqueue → <code>[2,1,3]</code>; rotations = 2 → <code>[1,3,2]</code> → <code>[3,2,1]</code>. front = 3 = top ✓.</li>
+    <li><code>top()</code> → <code>peek()</code> = <strong>3</strong> (O(1), queue không đổi).</li>
+    <li><code>top()</code> lần 2 → vẫn <strong>3</strong> ✓ (điểm mà brute phải xoay rồi khôi phục 3 lần mỗi lượt).</li>
+    <li><code>pop()</code> → <code>poll()</code> = <strong>3</strong>; queue còn <code>[2,1]</code> — front = 2 = top mới ✓.</li>
+    <li><code>pop()</code> → <strong>2</strong>; còn <code>[1]</code>. <code>pop()</code> → <strong>1</strong>; rỗng; <code>empty()</code> = true ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>Stack rỗng ban đầu: <code>empty()</code> = true; các lời gọi pop/top luôn hợp lệ theo constraints nên không cần guard thêm (nhưng <code>empty()</code> tự kiểm bằng <code>isEmpty()</code>).</li>
+    <li>Chỉ 1 phần tử: <code>push(x)</code> → rotations = 0, không xoay; <code>pop()</code> = <code>top()</code> = x.</li>
+    <li>Giá trị trùng lặp (push 10 hai lần): không phân biệt bằng giá trị — luôn lấy theo <em>vị trí</em>, đúng LIFO.</li>
+    <li>x = 100 (max) và 100 lời gọi (max): tổng số phép xử lý tối đa khoảng 10⁴ — không tràn int, không timeout.</li>
+    <li><code>top()</code> nhiều lần liên tiếp: mỗi lần chỉ <code>peek()</code> O(1), dữ liệu không đổi — đây là điểm cải thiện lớn nhất so với brute.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa <code>push(3)</code> bằng <strong>optimized</strong> trên stack đã có 1, 2 (queue trạng thái <code>[2,1]</code>, front bên trái):</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Push 3 với queue rotation trong Implement Stack Using Queues" style="width:100%;max-width:640px;display:block;margin:1em auto;">
+    <rect width="640" height="300" fill="#0f172a"/>
+    <g font-family="monospace" font-size="13" fill="#e2e8f0">
+      <!-- Step 1 -->
+      <text x="20" y="30" fill="#94a3b8" font-size="12">1) Trước push(3): queue = [2,1] (front=2=top)</text>
+      <rect x="40" y="45" width="70" height="44" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="75" y="73" text-anchor="middle" fill="#38bdf8">2</text>
+      <rect x="112" y="45" width="70" height="44" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+      <text x="147" y="73" text-anchor="middle">1</text>
+      <text x="30" y="107" fill="#38bdf8" font-size="11">front↑</text>
+      <text x="160" y="107" fill="#94a3b8" font-size="11">rear↑</text>
+
+      <!-- Step 2 -->
+      <text x="20" y="145" fill="#94a3b8" font-size="12">2) enqueue(3) → [2,1,3]</text>
+      <rect x="40" y="160" width="70" height="44" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="75" y="188" text-anchor="middle" fill="#38bdf8">2</text>
+      <rect x="112" y="160" width="70" height="44" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+      <text x="147" y="188" text-anchor="middle">1</text>
+      <rect x="184" y="160" width="70" height="44" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="219" y="188" text-anchor="middle" fill="#f59e0b">3</text>
+      <text x="196" y="222" fill="#f59e0b" font-size="11">rear (mới)</text>
+
+      <!-- Step 3: rotations -->
+      <text x="330" y="30" fill="#94a3b8" font-size="12">3) Xoay 2 lần (size−1): front→rear</text>
+      <rect x="340" y="45" width="60" height="40" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+      <text x="370" y="71" text-anchor="middle">1</text>
+      <rect x="402" y="45" width="60" height="40" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="432" y="71" text-anchor="middle" fill="#f59e0b">3</text>
+      <rect x="464" y="45" width="60" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="494" y="71" text-anchor="middle" fill="#38bdf8">2</text>
+      <text x="540" y="71" fill="#94a3b8" font-size="11">xoay #1</text>
+
+      <rect x="340" y="105" width="60" height="40" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+      <text x="370" y="131" text-anchor="middle" fill="#f59e0b">3</text>
+      <rect x="402" y="105" width="60" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="432" y="131" text-anchor="middle" fill="#38bdf8">2</text>
+      <rect x="464" y="105" width="60" height="40" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+      <text x="494" y="131" text-anchor="middle">1</text>
+      <text x="540" y="131" fill="#94a3b8" font-size="11">xoay #2</text>
+
+      <!-- Stack view -->
+      <text x="20" y="262" fill="#94a3b8" font-size="12">Stack tương ứng (top cùng):</text>
+      <rect x="340" y="240" width="46" height="34" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+      <text x="363" y="262" text-anchor="middle">1</text>
+      <rect x="388" y="240" width="46" height="34" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="411" y="262" text-anchor="middle" fill="#38bdf8">2</text>
+      <rect x="436" y="240" width="46" height="34" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+      <text x="459" y="262" text-anchor="middle" fill="#f59e0b">3</text>
+      <text x="500" y="262" fill="#f59e0b" font-size="12">← top = front queue</text>
+      <!-- arrow -->
+      <line x1="300" y1="125" x2="335" y2="125" stroke="#f59e0b" stroke-width="2" marker-end="none"/>
+      <polygon points="335,120 345,125 335,130" fill="#f59e0b"/>
+      <text x="300" y="115" fill="#f59e0b" font-size="11" text-anchor="middle">kết quả</text>
+    </g>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cho chuỗi <code>push(1); push(2); push(3); top(); pop(); pop()</code> (optimized):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Queue (front → rear)</th><th>Kết quả trả về</th><th>Ghi chú</th></tr>
+    <tr><td>0</td><td>khởi tạo</td><td>[]</td><td>—</td><td>empty() = true</td></tr>
+    <tr><td>1</td><td>push(1)</td><td>[1]</td><td>—</td><td>rotations = 0</td></tr>
+    <tr><td>2</td><td>push(2)</td><td>[2,1]</td><td>—</td><td>xoay 1 lần: 1 sang rear</td></tr>
+    <tr><td>3</td><td>push(3)</td><td>[3,2,1]</td><td>—</td><td>xoay 2 lần: 2,1 sang rear</td></tr>
+    <tr><td>4</td><td>top()</td><td>[3,2,1]</td><td>3</td><td>peek O(1), queue không đổi</td></tr>
+    <tr><td>5</td><td>pop()</td><td>[2,1]</td><td>3</td><td>poll O(1)</td></tr>
+    <tr><td>6</td><td>pop()</td><td>[1]</td><td>2</td><td>poll O(1)</td></tr>
+  </table>
+  <p>Widget khái niệm — stack với top ở bên phải (đúng mô hình LIFO mà ta mô phỏng):</p>
+  <div class="viz" data-viz="stack" data-values="1,2,3" data-caption="Stack mô phỏng: 1 vào trước, 3 vào sau cùng → pop() trả 3 trước"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>push (optimized) — O(n):</strong> enqueue 1 lần O(1), rồi xoay <code>size − 1</code> phần tử; mỗi bước 1 dequeue + 1 enqueue = O(1) với LinkedList → tổng O(n). Không thể thấp hơn: phải đưa phần tử rear qua tay n phần tử khác để lên front (xem Proof).</li>
+    <li><strong>pop (optimized) — O(1):</strong> đúng một <code>poll()</code>; front đã sẵn là top nhờ invariant sau push.</li>
+    <li><strong>top (optimized) — O(1):</strong> đúng một <code>peek()</code>, không gỡ, không xoay.</li>
+    <li><strong>empty — O(1):</strong> <code>isEmpty()</code>.</li>
+    <li><strong>Space:</strong> O(n) lưu n phần tử trong một Queue duy nhất; auxiliary O(1) (chỉ biến <code>rotations</code>, <code>i</code>). Không dùng cấu trúc phụ nào.</li>
+    <li><strong>Best/Average/Worst:</strong> <code>push</code> luôn Θ(n) (xoay đủ <code>size − 1</code> bước bất kể dữ liệu); <code>pop</code>/<code>top</code> luôn Θ(1). Không phụ thuộc giá trị x hay thứ tự dữ liệu.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (xoay khi đọc)</th><th>Optimized (xoay khi ghi)</th></tr>
+    <tr><td>push</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>pop</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>top</td><td>O(n) — xoay n−1 + khôi phục 1</td><td>O(1) — chỉ peek</td></tr>
+    <tr><td>empty</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>q chuỗi p push + q đọc</td><td>O(p + q·n)</td><td>O(p·n + q)</td></tr>
+    <tr><td>Space</td><td>O(n), 1 queue</td><td>O(n), 1 queue</td></tr>
+    <tr><td>top() lặp k lần</td><td>O(k·n) — mỗi lần xoay + khôi phục</td><td>O(k) — mỗi lần một peek</td></tr>
+  </table>
+  <p><strong>Kết luận:</strong> tổng số phép xử lý theo đơn vị dữ liệu là như nhau ở mức O(n) mỗi thao tác worst-case — điểm khác biệt là <em>đặt chi phí ở phía ghi hay phía đọc</em>. Optimized thắng rõ rệt khi workload đọc nhiều (đặc biệt <code>top()</code> lặp lại, vốn trong brute còn đắt hơn cả <code>pop</code>); brute chỉ thắng khi push nhiều gấp bội đọc. Với API stack thông thường (đọc và ghi đan xen, hay xem top trước khi pop), optimized là lựa chọn chuẩn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (chứng minh từng thao tác của optimized), cộng một lập luận Ω(n) ngắn giải thích tại sao trade-off là tất yếu.</p>
+  <p><strong>Định nghĩa ký hiệu:</strong> trước một <code>push(x)</code>, queue = <code>[e₀, e₁, …, e_{n−1}]</code> (front → rear), trong đó e₀ = top của stack, và theo invariant tổng <code>[e₀, …, e_{n−1}]</code> đúng thứ tự stack (newest → oldest).</p>
+  <p><strong>Chứng minh <code>push</code> (vòng xoay):</strong></p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> ngay sau <code>enqueue(x)</code>, queue = <code>[e₀, e₁, …, e_{n−1}, x]</code>. Gọi đây trạng thái k = 0.</li>
+    <li><strong>Loop Invariant:</strong> sau đúng k lần xoay (0 ≤ k ≤ n), queue = <code>[e_k, e_{k+1}, …, e_{n−1}, x, e₀, …, e_{k−1}]</code>.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở bước k (k &lt; n). Một bước xoay lấy phần tử front (= e_k theo invariant) enqueue lại vào rear → dãy mới = <code>[e_{k+1}, …, e_{n−1}, x, e₀, …, e_{k−1}, e_k]</code> — đúng dạng invariant với k+1. Vậy invariant được bảo toàn.</li>
+    <li><strong>Kết thúc:</strong> vòng lặp chạy đúng n lần (k = n): queue = <code>[x, e₀, e₁, …, e_{n−1}]</code> → <strong>front = x = top mới</strong>, và thứ tự còn lại <code>[e₀, …, e_{n−1}]</code> giữ nguyên thứ tự stack cũ. Invariant tổng được bảo toàn cho các thao tác sau. □</li>
+  </ul>
+  <p><strong>Chứng minh <code>pop</code>:</strong> theo invariant, front = top; <code>poll()</code> trả đúng front và gỡ nó → trả về đúng phần tử trên cùng, phần tử còn lại <code>[e₁, …, e_{n−1}]</code> vẫn newest → oldest → invariant giữ. □</p>
+  <p><strong>Chứng minh <code>top</code>:</strong> <code>peek()</code> trả front = top mà không xóa → đúng giá trị, trạng thái không đổi → invariant giữ nguyên. □</p>
+  <p><strong>Chứng minh <code>empty</code>:</strong> stack rỗng ⇔ queue rỗng theo cách dựng (mỗi push thêm đúng 1 phần tử, mỗi pop gỡ đúng 1) → <code>isEmpty()</code> trả đúng. □</p>
+  <p><strong>Tính tất yếu của Ω(n) (không thể cả hai O(1)):</strong> ngay sau bước <code>enqueue</code> của <code>push</code>, phần tử mới nằm ở <strong>rear</strong> của queue, trong khi Queue chỉ cho dequeue/peek ở <strong>front</strong>. Muốn đưa nó lên front thì phải dequeue toàn bộ n phần tử đứng trước nó (mỗi phần tử dequeue lại phải enqueue về rear) → ít nhất n phần tử bị di chuyển ⇒ Ω(n). Phí đó không thể bị xóa, chỉ có thể chọn nơi trả: trả ngay lúc ghi (xoay ngay trong <code>push</code> — cách optimized chọn) hay hoãn sang lúc đọc (<code>pop</code>/<code>top</code> — cách brute chọn). Do đó luôn tồn tại ít nhất một thao tác tốn Ω(n) worst-case.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Xoay sai số lần:</strong> viết <code>for (i = 0; i &lt; queue.size(); i++)</code> sau khi enqueue — lúc này size đã là n+1, xoay n+1 lần chính là xoay trọn một chu kỳ trên n+1 phần tử → trạng thái không đổi, phép xoay thành no-op. Queue giữ nguyên thứ tự vào (cũ nhất ở front) nên <code>pop()</code>/<code>top()</code> trả về phần tử CŨ nhất thay vì x mới. Số lần đúng là <code>size − 1</code> (xoay đúng n phần tử cũ).</li>
+    <li><strong>Trong <code>pop</code> brute, xoay n lần thay vì n−1:</strong> nếu xoay n phần tử thì sau vòng lặp front lại là top cũ? Không — xoay n lần trên n phần tử là chu kỳ tròn, front quay về e₀ (phần tử cũ nhất) → poll lấy nhầm phần tử CŨ nhất, đảo lộn hoàn toàn LIFO.</li>
+    <li><strong><code>top()</code> brute quên bước khôi phục:</strong> xoay n−1 lần rồi <code>peek()</code> rồi… kết thúc luôn → top cũ nằm ở front, các phần tử khác đã xoay — lần <code>pop()</code> kế tiếp sẽ sai thứ tự. Phải xoay thêm 1 lần đẩy top về rear.</li>
+    <li><strong>Dùng <code>peek()</code> của queue làm <code>top()</code> mà không xoay (brute):</strong> front của queue là phần tử vào TRƯỚC CÙNG (cũ nhất) chứ không phải top → trả về sai ngay cả với ví dụ cơ bản [1,2,3] (trả 1 thay vì 3).</li>
+    <li><strong>Nhầm lẫn <code>pop()</code> và <code>top()</code> trong optimized:</strong> viết <code>top()</code> bằng <code>poll()</code> → mỗi lần "xem" lại mất một phần tử, stack tự xáo trộn. <code>top()</code> phải <code>peek()</code>.</li>
+    <li><strong>Dùng <code>Stack</code>/<code>ArrayDeque</code> làm bộ nhớ chính:</strong> chạy đúng trên LeetCode (họ không kiểm tra) nhưng vi phạm tinh thần đề bài — phỏng vấn sẽ bị hỏi "tại sao bạn cần queue?". Chỉ dùng <code>Queue</code> + thao tác enqueue/dequeue/peek/isEmpty.</li>
+    <li><strong>Không kiểm <code>empty()</code> đúng nghĩa:</strong> trả về <code>queue.size() == 0</code> thì được, nhưng nhiều bạn viết <code>return true;</code> hardcode hoặc đảo ngược thành <code>!queue.isEmpty()</code> ở nhánh sai. Nhớ: empty = rỗng = true.</li>
+    <li><strong>Claim "cả push và pop đều O(1)" trong phần phân tích:</strong> sai về lý thuyết — đã chứng minh Ω(n) cho ít nhất một thao tác. Viết vậy trong phỏng vấn sẽ mất điểm ngay phần complexity.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Thao tác</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Edge — empty ban đầu</td><td>empty() ngay sau new</td><td>true</td><td>stack rỗng</td></tr>
+    <tr><td>Normal</td><td>push 1,2,3 → top()</td><td>3</td><td>ví dụ đề bài</td></tr>
+    <tr><td>Normal — LIFO</td><td>tiếp pop(), pop(), pop()</td><td>3, 2, 1</td><td>đúng thứ tự đảo</td></tr>
+    <tr><td>Edge — single element</td><td>push 42 → top(), pop(), empty()</td><td>42, 42, true</td><td>1 phần tử duy nhất</td></tr>
+    <tr><td>Edge — top không xóa</td><td>push 5 → top(), top(), pop()</td><td>5, 5, 5</td><td>gọi top 2 lần không mất dữ liệu</td></tr>
+    <tr><td>Duplicates</td><td>push 10,10 → pop(), top(), pop()</td><td>10, 10, 10</td><td>giá trị trùng — lấy theo vị trí</td></tr>
+    <tr><td>Interleaved</td><td>push 1,2 → pop() → push 3 → top(), pop()</td><td>2, 3, 3</td><td>xen kẽ đọc/ghi</td></tr>
+    <tr><td>Boundary — max</td><td>push 1..100 rồi pop hết</td><td>100..1 (đúng LIFO)</td><td>100 push = chạm trần 100 lời gọi của constraints (phần pop/test thêm là stress-test)</td></tr>
+    <tr><td>Boundary — x max</td><td>push 100 nhiều lần</td><td>100</td><td>x = 100 là giá trị lớn nhất</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean cond, String name) {
+        if (!cond) throw new AssertionError(name);
+    }
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // === Test MyStack — đúng signature LeetCode 225 ===
+        MyStack st = new MyStack();
+        check(st.empty(), "initial empty");
+
+        st.push(1);
+        st.push(2);
+        st.push(3);
+        eq(st.top(), 3, "top after 3 pushes");
+        eq(st.pop(), 3, "first pop is newest");
+        eq(st.top(), 2, "top after pop");
+        check(!st.empty(), "not empty yet");
+        eq(st.pop(), 2, "second pop");
+        eq(st.pop(), 1, "third pop");
+        check(st.empty(), "empty after all pops");
+
+        // top() không được làm mất dữ liệu
+        MyStack st2 = new MyStack();
+        st2.push(5);
+        eq(st2.top(), 5, "top call #1");
+        eq(st2.top(), 5, "top call #2 (no removal)");
+        eq(st2.pop(), 5, "pop after double top");
+        check(st2.empty(), "empty after single element");
+
+        // Giá trị trùng lặp — lấy theo vị trí, không theo giá trị
+        MyStack st3 = new MyStack();
+        st3.push(10);
+        st3.push(10);
+        eq(st3.pop(), 10, "dup pop #1");
+        eq(st3.top(), 10, "dup top");
+        eq(st3.pop(), 10, "dup pop #2");
+        check(st3.empty(), "dup empty");
+
+        // Xen kẽ push/pop/top
+        MyStack st4 = new MyStack();
+        st4.push(1);
+        st4.push(2);
+        eq(st4.pop(), 2, "interleaved pop");
+        st4.push(3);
+        eq(st4.top(), 3, "interleaved top");
+        eq(st4.pop(), 3, "interleaved pop 2");
+        check(!st4.empty(), "1 still inside after interleaved ops");
+        eq(st4.pop(), 1, "leftover element");
+        check(st4.empty(), "interleaved empty");
+
+        // Boundary: push 100 phần tử — chạm trần 100 lời gọi của constraints
+        MyStack st5 = new MyStack();
+        for (int i = 1; i &lt;= 100; i++) {
+            st5.push(i);
+        }
+        eq(st5.top(), 100, "large top");
+        for (int i = 100; i &gt;= 1; i--) {
+            eq(st5.pop(), i, "large LIFO at " + i);
+        }
+        check(st5.empty(), "large empty");
+
+        // Boundary: x = 100 (giá trị lớn nhất theo constraints)
+        MyStack st6 = new MyStack();
+        st6.push(100);
+        st6.push(100);
+        eq(st6.pop(), 100, "max x pop");
+        eq(st6.top(), 100, "max x top");
+
+        // Lõi Solution dùng trực tiếp (delegate của MyStack)
+        Solution sol = new Solution();
+        sol.push(7);
+        sol.push(8);
+        eq(sol.top(), 8, "solution top");
+        eq(sol.pop(), 8, "solution pop");
+        check(!sol.empty(), "solution not empty");
+        eq(sol.pop(), 7, "solution final pop");
+        check(sol.empty(), "solution empty");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Implement Queue using Stacks (LeetCode 232) — bài đối xứng:</strong> ở đó FIFO cần mô phỏng bằng LIFO. Hướng suy luận: hai stack — stack nào nên là nơi push, stack nào là nơi pop? Khi nào phải "đổ" (transfer) hết từ stack này sang stack kia, và vì sao ta có thể khẳng định mỗi phần tử chỉ bị đổ một lần (amortized O(1))? So sánh lựa chọn "trả phí khi ghi" ở bài này với lựa chọn của bạn ở 232.</li>
+    <li><strong>Nếu được phép dùng <code>Deque</code> (thao tác cả hai đầu) thay vì <code>Queue</code> thuần:</strong> còn cần xoay không? Vì sao? (Hướng: với hai đầu, thao tác nào O(1) — và ta còn mất gì so với lời giải hiện tại không? Bài 48 dùng insight này thế nào?)</li>
+    <li><strong>Thêm <code>getMin()</code> (kiểm soát min) vào stack mô phỏng bằng queue:</strong> giữ giá trị min bằng cấu trúc phụ nào? Với mỗi push/pop, min cũ có thể "hết hạn" khi nào — làm sao ghi lại lịch sử min? (Hướng: xem bài 49 Min Stack, rồi tự hỏi chi phí O(1) có đánh đổi bằng space không.)</li>
+    <li><strong>Workload đặc biệt: push nhiều gấp 100 lần số lần đọc</strong> (viết log, gần như không pop). Với dữ kiện đó, phương án brute (push O(1)) hay optimized (push O(n)) thắng về tổng thời gian? Bạn chứng minh bằng biểu thức nào? Đây là lý do trong thực tế người ta luôn hỏi "tần suất đọc/ghi thế nào" trước khi chọn hướng tối ưu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mâu thuẫn cốt lõi khiến bài "Stack using Queues" sinh ra?</div>
+    <div class="fc-back">Stack là LIFO (top ở nơi thao tác), Queue là FIFO (thao tác ở front) — trong khi phần tử mới push lại được enqueue vào rear, đúng nơi Queue không với tới. Mọi lời giải là cách bắc cầu rear → front.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force trả phí O(n) ở thao tác nào, bằng kỹ thuật gì?</div>
+    <div class="fc-back">Trả phí ở đọc: push O(1) (enqueue thẳng), pop/top O(n) — xoay n−1 phần tử để top lên front; riêng top() còn phải xoay thêm 1 lần khôi phục thứ tự.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Optimized đổi chi phí như thế nào và được gì?</div>
+    <div class="fc-back">Chuyển chi phí sang ghi: push O(n) — enqueue rồi xoay size−1 phần tử; đổi lại pop O(1) (poll) và top O(1) (peek). Front luôn sẵn đúng là top.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant phải giữ sau MỖI thao tác trong optimized?</div>
+    <div class="fc-back">Front của queue = phần tử mới nhất đã push (top), và thứ tự front → rear = newest → oldest. Đây là "hợp đồng" khiến pop/top chỉ cần một poll/peek.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao không thể có cả push và pop đều O(1) chỉ với Queue?</div>
+    <div class="fc-back">Phần tử mới được enqueue vào rear, Queue chỉ dequeue được ở front → muốn nó lên front phải di chuyển ≥ n phần tử (mỗi phần tử dequeue phải enqueue lại) ⇒ Ω(n) cho ít nhất một trong hai thao tác.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với optimized solution, sau <code>push(1); push(2); push(3)</code>, phần tử nào nằm ở FRONT của queue?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — phần tử vào trước</button>
+    <button type="button" class="quiz-option" data-opt="B">2 — phần tử ở giữa</button>
+    <button type="button" class="quiz-option" data-opt="C">3 — phần tử mới nhất</button>
+    <button type="button" class="quiz-option" data-opt="D">Không xác định — tùy implementation</button>
+    <div class="quiz-explain">Mỗi push enqueue x rồi xoay size−1 phần tử cũ sang rear, đưa x lên front. Sau push(3), queue = [3,2,1] — front = 3 = top. Đó chính là invariant của lời giải.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong brute force, queue = [1,2,3] (front = 1). <code>pop()</code> phải chuyển (dequeue rồi enqueue lại) bao nhiêu phần tử TRƯỚC khi lấy được 3?</p>
+    <button type="button" class="quiz-option" data-opt="A">0 lần — lấy ngay được</button>
+    <button type="button" class="quiz-option" data-opt="B">1 lần</button>
+    <button type="button" class="quiz-option" data-opt="C">2 lần</button>
+    <button type="button" class="quiz-option" data-opt="D">3 lần</button>
+    <div class="quiz-explain">Cần xoay n−1 = 2 lần: [1,2,3] → [2,3,1] → [3,1,2]. Khi đó 3 ở front và bước dequeue thứ 3 (poll) trả về 3 — nên số lần "chuyển" (dequeue+enqueue) là 2, còn poll lấy kết quả là thao tác riêng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Độ phức tạp của <code>top()</code> trong optimized solution là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(1) — chỉ một peek</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) — phải xoay queue</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n²) vì phải khôi phục thứ tự</button>
+    <div class="quiz-explain">Sau mỗi push, front đã sẵn là top → top() chỉ cần queue.peek() O(1), không gỡ, không xoay. Trong brute, top() mới là O(n) vì phải xoay n−1 + khôi phục 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Câu nào ĐÚNG về khả năng có cả push và pop đều O(1) chỉ dùng Queue?</p>
+    <button type="button" class="quiz-option" data-opt="A">Được — nếu dùng LinkedList làm queue</button>
+    <button type="button" class="quiz-option" data-opt="B">Không được — phần tử mới cần ≥ n lần di chuyển từ rear lên front, nên Ω(n) cho ít nhất một thao tác</button>
+    <button type="button" class="quiz-option" data-opt="C">Được — nếu giữ thêm một biến size</button>
+    <button type="button" class="quiz-option" data-opt="D">Được — vì constraints chỉ tối đa 100 lời gọi</button>
+    <div class="quiz-explain">LinkedList hay biến size không thay đổi bản chất: Queue chỉ dequeue/peek ở front, còn phần tử mới được enqueue vào rear. Bất kỳ cách nào đưa nó lên front cũng phải di chuyển ≥ n phần tử → Ω(n). Constraints nhỏ chỉ giúp O(n) chấp nhận được, không chứng minh được O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Vì sao optimized chọn trả O(n) ở <code>push</code> thay vì ở <code>pop</code>/<code>top</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì push được gọi nhiều hơn pop trong mọi ứng dụng</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì đọc hay lặp trên cùng dữ liệu (đặc biệt top()), và top() trong brute còn phải xoay rồi khôi phục — trả phí khi ghi để mọi lần đọc đều O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì enqueue chậm hơn dequeue</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu push phải là O(n)</button>
+    <div class="quiz-explain">Không phải ai cũng đọc nhiều hơn ghi — đây là trade-off có lý do: dữ liệu chỉ thay đổi khi push, nên xoay một lần lúc ghi là đủ để mọi lần đọc hưởng miễn phí; đồng thời sửa luôn điểm yếu top() O(n) (còn đắt hơn pop) của brute. Đề bài không ấn định hướng tối ưu.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="47">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="47">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

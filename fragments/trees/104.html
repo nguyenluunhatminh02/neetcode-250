@@ -1,0 +1,565 @@
+<article class="lesson" id="lesson-104"
+  data-global-index="104"
+  data-topic-slug="trees"
+  data-index-in-topic="18"
+  data-difficulty="Medium"
+  data-leetcode="230"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Binary Search Tree; Recursion; Stack; Tree traversal"
+  data-skills="BST property; Iterative inorder; Early termination">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">104. Kth Smallest Element in a BST</h2>
+  <p class="lesson-summary">Cho một BST và số k, tìm phần tử nhỏ thứ k — khai thác fact rằng inorder traversal của BST cho đúng dãy giá trị tăng dần, rồi dừng sớm ngay khi đếm tới nút thứ k.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Kth Smallest Element in a BST</td></tr>
+    <tr><td>LeetCode</td><td>#230</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / Inorder traversal (early stop)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/">leetcode.com/problems/kth-smallest-element-in-a-bst</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search Tree; Recursion; Stack; Tree traversal</td></tr>
+    <tr><td>Skills learned</td><td>BST property; Iterative inorder; Early termination</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> TreeNode <code>root</code> (BST, 1 ≤ n ≤ 10<sup>4</sup> nút) và số nguyên <code>k</code> (1 ≤ k ≤ n). <strong>Output:</strong> một số nguyên — giá trị nhỏ thứ k trong cây (thứ tự nhỏ dần bắt đầu từ 1). <strong>Constraints:</strong> 0 ≤ Node.val ≤ 10<sup>4</sup>, số nút ≤ 10<sup>4</sup>, 1 ≤ k ≤ n.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (root, k)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[3,1,4,null,2], k=1</td><td>1</td></tr>
+      <tr><td>normal</td><td>[5,3,6,2,4,null,null,1], k=3</td><td>3</td></tr>
+      <tr><td>k = n</td><td>[3,1,4,null,2], k=4</td><td>4</td></tr>
+      <tr><td>single</td><td>[7], k=1</td><td>7</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho <strong>root của một Binary Search Tree (BST)</strong> và một số nguyên <code>k</code> (bắt đầu đếm từ 1), trả về <strong>giá trị nhỏ thứ k</strong> trong toàn bộ cây. Nói cách khác: nếu liệt kê mọi giá trị trong cây theo thứ tự tăng dần, lấy phần tử ở vị trí thứ k.</p>
+  <ul>
+    <li><strong>Input:</strong> nút <code>root</code> của BST (cây có ít nhất 1 nút theo constraints) và số <code>k</code> với 1 ≤ k ≤ n (k luôn hợp lệ — luôn tồn tại phần tử nhỏ thứ k).</li>
+    <li><strong>Output:</strong> một <code>int</code> — giá trị của nút (không phải tham chiếu nút).</li>
+    <li><strong>Constraints:</strong> số nút n ≤ 10<sup>4</sup>, 0 ≤ Node.val ≤ 10<sup>4</sup>, 1 ≤ k ≤ n. Với n = 10<sup>4</sup>, một lời giải O(n) vẫn chạy được — nhưng bài này là cơ hội để làm tốt hơn.</li>
+    <li><strong>Edge cases:</strong> k = 1 (phần tử nhỏ nhất — nút tận cùng trái nhất); k = n (phần tử lớn nhất — nút tận cùng phải nhất); cây chỉ có 1 nút (k = 1); cây lệch hoàn toàn (chiều cao = n); giá trị bằng 0 (giá trị nhỏ nhất có thể theo constraints).</li>
+    <li><strong>Điều khiến bài khó:</strong> "nhỏ thứ k" nghe như bài sorting/heap, nhưng đây là BST — bạn phải nhận ra <em>tính chất BST + thứ tự inorder</em> biến bài này thành "đi theo inorder và đếm tới k", chứ không phải thu thập rồi sắp xếp.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> BST [3,1,4,null,2] — cây: 3 là gốc, trái là 1 (1 có con phải 2), phải là 4. Inorder (trái → gốc → phải) cho dãy <strong>1, 2, 3, 4</strong> — đúng là tăng dần. Vậy k=1 → 1, k=2 → 2, k=3 → 3, k=4 → 4.</p>
+  <p><strong>Ví dụ 2:</strong> BST [5,3,6,2,4,null,null,1] — inorder cho <strong>1, 2, 3, 4, 5, 6</strong>, nên k=3 → 3.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Bạn biết định nghĩa BST: mọi giá trị bên trái &lt; nút cha &lt; mọi giá trị bên phải. Vậy thứ tự nào khi duyệt cây sẽ cho đúng dãy giá trị <em>tăng dần</em> — preorder, inorder hay postorder? Vì sao?</strong></li>
+    <li><strong>Nếu inorder cho dãy tăng dần, "phần tử nhỏ thứ k" tương ứng với thao tác gì trên dãy đó? Bạn có cần lưu <em>cả</em> dãy không, hay chỉ cần biết "đã đếm được bao nhiêu phần tử"?</strong></li>
+    <li><strong>Đề bài cho biết k ≤ n — bạn có thể lợi dụng điều này để dừng sớm không? Dừng ở đâu thì "an toàn" (chắc chắn không bỏ sót nút nào nhỏ hơn nút vừa thấy)?</strong></li>
+    <li><strong>Brute force (thu thập hết rồi lấy vị trí k-1) tốn bao nhiêu thời gian/khi nào thừa? Với k = 1, bạn có thật sự cần duyệt cả cây không?</strong></li>
+    <li><strong>Viết đệ quy inorder có dễ thêm "dừng sớm" không — biến nào phải truyền qua các lời gọi đệ quy, và điều kiện dừng đặt <em>trước</em> hay <em>sau</em> khi ghi giá trị nút?</strong></li>
+    <li><strong>Bản iterative (dùng stack tường minh) khác gì bản đệ quy về cách "ghi giá trị"? Làm thế nào để nhận ra "đã tới nút thứ k" trong vòng lặp mà không visit thừa một nút nào?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài cho <em>BST</em> + hỏi về thứ tự giá trị (kth smallest / kth largest / range count) → nghĩ ngay đến <strong>inorder traversal của BST = dãy tăng dần</strong>. Đây là pattern "Tree DFS" trên BST — không cần heap, không cần sort.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nhớ lại định nghĩa BST và thứ tự duyệt inorder (trái → gốc → phải). Với BST, inorder cho dãy giá trị nào? Và nếu đúng là tăng dần thì "nhỏ thứ k" tương ứng với thao tác gì trên dãy inorder đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Brute force thu thập toàn bộ dãy inorder rồi lấy <code>list.get(k-1)</code> — đúng nhưng O(n) thời gian và O(n) bộ nhớ. Thay mảng bằng một biến đếm: mỗi khi "ghi" một nút thì tăng count; ngay khi <code>count == k</code>, nút vừa ghi chính là đáp án → dừng ngay, không cần nốt phần còn lại của cây.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Dùng stack tường minh cho inorder: lặp — đi hết nhánh trái (push từng nút), pop → tăng count → nếu count == k thì trả về <code>node.val</code> ngay; nếu chưa thì sang <code>node.right</code>. Kiểm tra điều kiện dừng <em>ngay sau khi pop</em>, trước khi đi phải — như vậy chắc chắn không visit nút thừa. Độ phức tạp: O(h + k) thời gian, O(h) không gian.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bỏ qua mọi tối ưu, làm đúng theo định nghĩa: BST có tính chất "trái &lt; gốc &lt; phải", nên <em>inorder traversal</em> (duyệt trái, rồi gốc, rồi phải) sẽ thăm các nút theo đúng thứ tự giá trị tăng dần. Thu thập toàn bộ giá trị theo thứ tự đó vào một danh sách, rồi lấy phần tử ở vị trí <code>k-1</code> (vì đếm từ 0 trong list nhưng k bắt đầu từ 1). Đây là cách trực tiếp nhất, bám sát định nghĩa đề bài: "nhỏ thứ k" = "phần tử thứ k của dãy đã sắp xếp".</p>
+  <p><strong>Các bước:</strong> (1) tạo list rỗng; (2) đệ quy inorder — gặp nút null thì dừng, không thì: duyệt trái, thêm <code>node.val</code> vào list, duyệt phải; (3) trả về <code>list.get(k-1)</code>.</p>
+  <pre class="pseudo"><code>BRUTE(root, k):
+  sorted = empty list
+  INORDER(root, sorted)          // đi hết cây, thêm giá trị theo thứ tự tăng dần
+  return sorted[k - 1]           // k bắt đầu từ 1 -> index từ 0
+
+INORDER(node, out):
+  if node == null: return
+  INORDER(node.left, out)        // trái nhỏ hơn nên đi trước
+  out.add(node.val)              // gốc nằm giữa hai nhánh
+  INORDER(node.right, out)       // phải lớn hơn nên đi sau</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        // Thu thập toàn bộ giá trị theo thứ tự inorder (tăng dần với BST)
+        List&lt;Integer&gt; sorted = new ArrayList&lt;&gt;();
+        inorder(root, sorted);
+        // k theo đề bài bắt đầu từ 1; list bắt đầu từ 0
+        return sorted.get(k - 1);
+    }
+
+    // DFS trái -&gt; gốc -&gt; phải: với BST, out nhận giá trị tăng dần
+    private void inorder(TreeNode node, List&lt;Integer&gt; out) {
+        if (node == null) {
+            return; // nút vắng mặt không có giá trị để thêm
+        }
+        inorder(node.left, out);   // mọi giá trị bên trái &lt; node.val
+        out.add(node.val);         // tới lượt node: thêm vào dãy
+        inorder(node.right, out);  // mọi giá trị bên phải &gt; node.val
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> BST [3,1,4,null,2] (gốc 3; 1 là con trái của 3, 2 là con phải của 1; 4 là con phải của 3), k = 3:<br>
+  • <code>inorder(3)</code> → gọi <code>inorder(1)</code> trước:<br>
+  &nbsp;&nbsp;– <code>inorder(1)</code> → <code>inorder(null)</code> (trái, xong) → thêm 1 → gọi <code>inorder(2)</code> (phải của 1): trái null → thêm 2 → phải null. List = [1, 2].<br>
+  &nbsp;&nbsp;– quay về 3: thêm 3 → List = [1, 2, 3];<br>
+  &nbsp;&nbsp;– <code>inorder(4)</code>: trái null → thêm 4 → phải null. List = [1, 2, 3, 4].<br>
+  • Trả về <code>list.get(3-1) = list.get(2) = 3</code> ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi nút được thăm đúng một lần (nếu cây có n nút thì đệ quy gọi O(n) lần), mỗi thao tác thêm vào list là O(1) amortized. Dù k = 1 bạn vẫn duyệt hết cây — đây là điểm yếu. <strong>Space Complexity:</strong> O(n) cho list + O(h) cho stack đệ quy (h = chiều cao, worst-case n với cây lệch) → tổng O(n).</p>
+  <p><strong>Ưu điểm:</strong> đúng với mọi BST, logic bám 100% định nghĩa, dễ chứng minh "inorder = tăng dần". <strong>Nhược điểm:</strong> không khai thác k — luôn duyệt toàn bộ cây và lưu toàn bộ dãy, trong khi chỉ cần đúng 1 phần tử ở vị trí k; tốn O(n) bộ nhớ đáng lẽ không cần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force làm <em>đủ mọi thứ</em> của inorder — duyệt cả cây, thêm cả n giá trị vào list — chỉ để lấy MỘT phần tử ở vị trí k-1. Với k = 1 (cần phần tử nhỏ nhất), 99.99% công việc là thừa; với k = n cũng vậy (phần tử lớn nhất nằm ở cuối dãy, nhưng ta đã biết trước cấu trúc phải của BST có thể dẫn tới đó nhanh hơn — tuy nhiên với inorder thuần thì vẫn phải đếm). Cốt lõi: <strong>thời gian và bộ nhớ bị khóa cứng vào n thay vì vào k và chiều cao h</strong>.</p>
+  <p><strong>Phép tính lặp lại:</strong> trong brute, mỗi bước <code>out.add(node.val)</code> chỉ để "ghi lại" giá trị — nhưng khi đã thêm j phần tử, phần tử nhỏ thứ (j+1) luôn là <em>nút tiếp theo của inorder</em>, không cần tính lại bất cứ thứ gì. Việc tiếp tục duyệt sau khi đã đếm đủ k hoàn toàn vô nghĩa: mọi nút còn lại đều ≥ nút thứ k (do BST/inorder tăng dần) nên không thể thay đổi đáp án.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay cả list O(n) bằng <em>một biến đếm</em> <code>count</code> (O(1)). Thay thao tác "trả về list.get(k-1) sau khi duyệt hết" bằng "trả về <code>node.val</code> ngay khi count chạm k". List biến mất hoàn toàn — ta không cần nhớ các giá trị đã qua, chỉ cần biết <em>đã bao nhiêu</em> và <em>vừa thấy nút nào</em>.</p>
+  <p><strong>Chuỗi suy luận từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute đúng nhờ: inorder BST = dãy tăng dần → phần tử thứ k của dãy = đáp án. Đây là <em>key observation</em> phải giữ lại, không bỏ.</li>
+    <li>Nhưng brute duyệt <em>hết</em> cây rồi mới lấy — hãy tự hỏi: tại sao phải đợi duyệt xong? Khi vừa ghi nút thứ k, ta đã <em>chắc chắn</em> có đáp án (vì mọi nút tiếp theo trong inorder đều ≥ nút vừa ghi).</li>
+    <li>Vậy gộp "duyệt" và "lấy kết quả" thành một: duyệt inorder, tăng <code>count</code> mỗi khi gặp nút, và <code>if (count == k) return node.val;</code> — dừng ngay. Không cần duyệt nốt cây, không cần list.</li>
+    <li>Điều kiện dừng phải đặt <em>ngay sau khi ghi nút</em> (sau khi pop và count++, <em>trước khi sang nhánh phải</em>) — nếu gán <code>curr = curr.right</code> trước rồi mới <code>return curr.val</code> thì <code>curr</code> đã trỏ sang nút khác (hoặc null) → trả về SAI nút; còn nếu hoãn kiểm tra sang vòng lặp sau thì đã ghi thừa nút, mất tối ưu.</li>
+    <li>Thay đệ quy bằng stack tường minh: cùng một thứ tự inorder, nhưng kiểm soát được việc dừng và không lo nguy cơ stack overflow với cây lệch (n ≤ 10<sup>4</sup>). Stack lưu đúng các nút "đang chờ được ghi" — tức là đường đi xuống nhánh trái chưa hoàn tất.</li>
+    <li>Kết quả: Time O(h + k) — đi xuống nhánh trái nhất O(h), rồi mỗi lần pop xử lý O(1) và dừng sau đúng k nút được ghi (tối đa k lần pop); Space O(h) cho stack, không còn O(n) list.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm trong vòng lặp, (1) <code>stack</code> chứa đúng các nút đã push nhưng <em>chưa</em> ghi giá trị, các phần tử là tổ tiên của nhau (dưới là tổ tiên của trên); (2) <code>count</code> = số giá trị đã ghi = đúng <code>count</code> giá trị nhỏ nhất của cây theo thứ tự inorder; (3) nút được ghi tiếp theo luôn là đỉnh <code>stack</code> khi <code>curr = null</code>, hoặc nút trái nhất trong cây con của <code>curr</code> khi <code>curr ≠ null</code>. Khi <code>count</code> vừa chạm k, nút vừa ghi chính là nút có rank k.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duyệt inorder của BST bằng stack tường minh, đếm số nút đã "ghi", và <em>dừng sớm</em> ngay khi đếm chạm k — trả về giá trị nút vừa ghi.</p>
+  <p><strong>Key Observation:</strong> với BST, inorder cho đúng dãy tăng dần → nút được ghi thứ k chính là đáp án; mọi nút ghi sau đó đều ≥ đáp án nên không cần thăm. Không cần mảng, không cần sort, không cần heap.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root, k):
+  stack = empty
+  curr = root
+  count = 0
+  while curr != null OR stack not empty:
+    while curr != null:            // đi hết nhánh trái
+      push stack, curr
+      curr = curr.left
+    curr = pop stack               // tới lượt nút này: ghi nó
+    count = count + 1
+    if count == k:                 // đúng nút thứ k — dừng NGAY
+      return curr.val
+    curr = curr.right              // chưa đủ k: sang nhánh phải
+  throw "k vượt quá số nút"        // không xảy ra theo constraints</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+        TreeNode curr = root;
+        int count = 0; // số nút đã ghi theo thứ tự inorder
+
+        while (curr != null || !stack.isEmpty()) {
+            // Bước 1: đi hết nhánh trái, đẩy từng nút vào stack
+            // (các nút này sẽ được ghi theo đúng thứ tự từ nhỏ tới lớn)
+            while (curr != null) {
+                stack.push(curr);
+                curr = curr.left;
+            }
+            // Bước 2: tới lượt nút trên đỉnh stack — "ghi" nó
+            curr = stack.pop();
+            count++;
+            // Bước 3: vừa ghi nút thứ k -> chính là đáp án, dừng NGAY
+            // (đặt trước khi đi phải để không visit thừa nút nào)
+            if (count == k) {
+                return curr.val;
+            }
+            // Bước 4: chưa đủ k -> tiếp tục với nhánh phải của nút vừa ghi
+            curr = curr.right;
+        }
+        // Theo constraints (1 &lt;= k &lt;= n) nhánh này không bao giờ chạy;
+        // giữ lại để phòng thủ khi input không đúng hợp đồng.
+        throw new IllegalArgumentException("k vượt quá số nút trong cây");
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> BST [5,3,6,2,4,null,null,1], k = 3 (inorder: 1,2,3,4,5,6):<br>
+  • curr=5 → push 5, đi trái: push 3 → push 2 → push 1 → curr=null. Stack (top→bottom): [1,2,3,5].<br>
+  • pop 1 → count=1 ≠ 3 → curr=1.right=null.<br>
+  • Stack [2,3,5] → pop 2 → count=2 ≠ 3 → curr=2.right=null.<br>
+  • Stack [3,5] → pop 3 → count=3 == k → <strong>return 3</strong> ✓ (đúng: 3 là phần tử nhỏ thứ 3 — chưa từng visit 4, 5, 6).</p>
+  <p><strong>Dry run 2</strong> [3,1,4,null,2], k=1: push 3 → push 1 → push 2? không — 1 không có trái → pop 1 → count=1 == k → return 1 ✓. Chỉ 2 lần push + 1 pop.</p>
+  <p><strong>Edge cases:</strong> k = 1 → luôn dừng ngay khi ghi nút đầu tiên (nút trái nhất); k = n → duyệt hết cây, O(h+n) ≈ O(n) (không thể tốt hơn về worst case với cách này); cây chỉ 1 nút → push root, pop, count=1 → trả về root.val; cây lệch hoàn toàn → stack đạt chiều cao n nhưng vẫn đúng (invariant giữ); giá trị 0 (min theo constraints) → vẫn so sánh bằng count, không liên quan giá trị.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;" role="img" aria-label="BST với các nút được inorder thăm tới nút thứ k">
+    <style>
+      .v-node { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 2; }
+      .v-visited { fill: #86efac; stroke: #16a34a; stroke-width: 2; }
+      .v-answer { fill: #fbbf24; stroke: #d97706; stroke-width: 3; }
+      .v-edge { stroke: #64748b; stroke-width: 2; }
+      .v-label { font-family: monospace; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+      .v-cap { font-family: sans-serif; font-size: 13px; fill: #334155; }
+      .v-seq { font-family: monospace; font-size: 17px; text-anchor: middle; }
+    </style>
+    <text x="340" y="22" class="v-cap" text-anchor="middle" font-weight="bold">BST [5,3,6,2,4,null,null,1] — inorder đếm tới k = 3</text>
+    <!-- edges -->
+    <line x1="340" y1="70" x2="200" y2="145" class="v-edge"/>
+    <line x1="340" y1="70" x2="480" y2="145" class="v-edge"/>
+    <line x1="200" y1="145" x2="130" y2="220" class="v-edge"/>
+    <line x1="200" y1="145" x2="270" y2="220" class="v-edge"/>
+    <line x1="130" y1="220" x2="95" y2="295" class="v-edge"/>
+    <!-- nodes -->
+    <circle cx="340" cy="70" r="26" class="v-node"/>
+    <text x="340" y="70" class="v-label">5</text>
+    <circle cx="200" cy="145" r="26" class="v-answer"/>
+    <text x="200" y="145" class="v-label" font-weight="bold">3</text>
+    <circle cx="480" cy="145" r="26" class="v-node"/>
+    <text x="480" y="145" class="v-label">6</text>
+    <circle cx="130" cy="220" r="24" class="v-visited"/>
+    <text x="130" y="220" class="v-label">2</text>
+    <circle cx="270" cy="220" r="24" class="v-node"/>
+    <text x="270" y="220" class="v-label">4</text>
+    <circle cx="95" cy="295" r="24" class="v-visited"/>
+    <text x="95" y="295" class="v-label">1</text>
+    <!-- inorder sequence -->
+    <text x="340" y="345" class="v-seq" fill="#16a34a">1 ✓ → 2 ✓ → 3 ✓ (count = 3 = k → DỪNG, return 3)</text>
+    <text x="340" y="375" class="v-seq" fill="#94a3b8">không ghi: 4, 5, 6  —  xanh lá = đã ghi, vàng cam = đáp án, xanh tím = chưa ghi</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="1,2,3,4,5,6" data-highlight="0,1,2" data-caption="Dãy inorder của BST — dừng sau 3 phần tử đầu (k = 3), không cần 4, 5, 6"></div>
+  <p style="margin-top:0.75rem;"><strong>Bảng step-by-step — k = 3, cây [5,3,6,2,4,null,null,1]:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Hành động</th><th>Stack (top trước)</th><th>count</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>Đi trái từ 5: push 5, 3, 2, 1</td><td>[1,2,3,5]</td><td>0</td><td>chưa ghi nút nào</td></tr>
+    <tr><td>2</td><td>Pop 1 → ghi 1; chưa đủ k; 1 không có phải</td><td>[2,3,5]</td><td>1</td><td>tiếp tục</td></tr>
+    <tr><td>3</td><td>Pop 2 → ghi 2; chưa đủ k; 2 không có phải</td><td>[3,5]</td><td>2</td><td>tiếp tục</td></tr>
+    <tr><td>4</td><td>Pop 3 → ghi 3; count = 3 = k</td><td>[5]</td><td>3</td><td><strong>return 3 — dừng ngay</strong></td></tr>
+    <tr><td>—</td><td>không bao giờ pop 5, không visit 4/6</td><td>—</td><td>—</td><td>tiết kiệm O(n − k) nút</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(h + k) — giai đoạn 1: đi xuống nhánh trái nhất, mỗi nút push đúng 1 lần → O(h). Giai đoạn 2: mỗi nút được ghi (pop) tối đa 1 lần; ta dừng sau đúng k lần ghi → O(k) pops; mỗi pop có thể kèm một lần đi nhánh phải, tổng các lần đi phải trong chuỗi k nút vẫn O(k). Với BST cân bằng h = O(log n); BST lệch h = O(n). So với brute O(n): khi k ≪ n (ví dụ k = 1) tiết kiệm gần như toàn bộ thời gian.</li>
+    <li><strong>Space (optimized):</strong> O(h) cho stack — stack chỉ lưu đường đi từ gốc tới nút đang xét (các nút chờ ghi). Không còn list O(n). Đệ quy cũng O(h) nhưng bản iterative tránh được nguy cơ stack overflow với cây lệch n = 10<sup>4</sup>.</li>
+    <li><strong>Best/Average/Worst:</strong> Best O(h + 1) = O(h) khi k = 1 (dừng ngay sau nút đầu). Average O(h + k) với k ngẫu nhiên. Worst O(h + n) ≈ O(n) khi k = n (buộc phải ghi hết) — không thể tránh với kỹ thuật inorder.</li>
+    <li><strong>Brute:</strong> Time O(n) mọi trường hợp (luôn duyệt hết cây dù k = 1), Space O(n) list + O(h) stack.</li>
+    <li><strong>Vì sao kỹ thuật inorder + đếm không xuống dưới O(h + k)?</strong> Đây là cận dưới của <em>cách tiếp cận chỉ dùng cấu trúc BST, không biết kích thước subtree</em>: (a) phải đi xuống được nhánh chứa nút rank k → Ω(h); (b) với kỹ thuật ghi theo inorder, mỗi nút có rank &lt; k phải được ghi mới đếm được → Ω(k) lần ghi. Thuật toán ở trên đạt đúng cận này. Lưu ý: cận này thuộc về kỹ thuật — nếu mỗi nút được đánh dấu thêm kích thước subtree (order-statistic tree, xem Follow-up) thì tìm kth chỉ tốn O(h) bất kể k.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (inorder toàn bộ + list)</th><th>Optimized (inorder + early stop)</th></tr>
+    <tr><td>Time</td><td>O(n) mọi trường hợp</td><td>O(h + k) — O(log n + k) cân bằng</td></tr>
+    <tr><td>Space</td><td>O(n) list + O(h) stack</td><td>O(h) stack, không list</td></tr>
+    <tr><td>Số nút visit</td><td>Luôn n nút</td><td>Tối đa h + k (dừng sớm)</td></tr>
+    <tr><td>k = 1</td><td>vẫn duyệt n nút</td><td>chỉ ~h bước</td></tr>
+    <tr><td>Khai thác k</td><td>Không — lấy kết quả sau khi xong</td><td>Có — đếm và dừng đúng lúc</td></tr>
+    <tr><td>Dễ chứng minh</td><td>Rất dễ (đúng định nghĩa)</td><td>Dễ (invariant + lemma inorder)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> kết hợp <em>Lemma chứng minh thứ tự inorder</em> (induction trên cây) với <em>Loop Invariant</em> cho vòng lặp stack. Hai phần bổ trợ: lemma đảm bảo "thứ tự đúng", invariant đảm bảo "dừng đúng lúc".</p>
+  <p><strong>Lemma (Inorder của BST là không giảm):</strong> với mọi BST, dãy giá trị thu được bằng inorder (trái → gốc → phải) là dãy không giảm (với giá trị duy nhất là tăng dần).</p>
+  <ul>
+    <li><em>Chứng minh by induction trên số nút:</em> cây rỗng → dãy rỗng (đúng). Giả sử đúng với mọi BST con có ít nút hơn. Với BST gốc r: dãy inorder = inorder(r.left) ++ [r.val] ++ inorder(r.right). Theo giả thiết induc, inorder(r.left) không giảm và mọi giá trị trong nó &lt; r.val (BST property). Tương tự mọi giá trị trong inorder(r.right) &gt; r.val. Ghép ba đoạn: (các giá trị &lt; r.val, không giảm) ++ [r.val] ++ (các giá trị &gt; r.val, không giảm) → vẫn không giảm. □</li>
+  </ul>
+  <p><strong>Loop Invariant</strong> (cho vòng lặp <code>while (curr != null || !stack.isEmpty())</code>): tại đầu mỗi lần lặp,</p>
+  <ul>
+    <li>(I1) <code>stack</code> chứa đúng các nút đã push nhưng chưa ghi giá trị; các phần tử trong stack là tổ tiên của nhau (phần tử dưới là tổ tiên của phần tử phía trên) — tức stack là "đường chờ ghi" đi từ gốc xuống;</li>
+    <li>(I2) <code>count</code> = số giá trị đã ghi = rank (thứ hạng) của nút vừa ghi theo dãy inorder; các giá trị đã ghi chính là <code>count</code> giá trị nhỏ nhất của cây (vì theo Lemma, thứ tự ghi đúng thứ tự inorder);</li>
+    <li>(I3) nút được ghi tiếp theo (nếu còn) luôn là: nút trái nhất trong cây con gốc tại <code>curr</code> nếu <code>curr ≠ null</code>; hoặc đỉnh <code>stack</code> nếu <code>curr = null</code>.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước lần lặp đầu: stack rỗng, count = 0, curr = root. (I1) đúng (chưa push gì). (I2) đúng (0 giá trị đã ghi = 0 phần tử đầu của dãy inorder). (I3) đúng: nếu cây rỗng thì vòng lặp không chạy; nếu không, nút ghi đầu tiên chính là nút trái nhất của cây — tức nút trái nhất trong cây con gốc tại curr = root.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng lặp, xét các bước bên trong:<br>
+      &nbsp;&nbsp;• <em>Vòng lặp trong push nhánh trái</em> (curr ≠ null): push curr rồi curr = curr.left — nút vừa push là con trực tiếp của đỉnh cũ nên (I1) giữ; push không đụng tới tập giá trị đã ghi nên (I2) giữ; nút kế tiếp vẫn nằm trong cây con của curr (đã thu hẹp dần về trái) nên (I3) giữ.<br>
+      &nbsp;&nbsp;• <em>Pop + ghi</em>: vòng trong chỉ thoát khi curr = null → theo (I3), đỉnh stack chính là nút kế tiếp của dãy inorder; ghi nút đó, count++. Theo Lemma, nút vừa ghi có rank = count mới → (I2) giữ.<br>
+      &nbsp;&nbsp;• <em>Chuyển sang phải</em> (chưa đủ k): curr = nút phải của nút vừa ghi. Nếu khác null thì nút kế tiếp nằm trong cây con này — (I3) đúng; nếu null thì nút kế tiếp là tổ tiên gần nhất chưa ghi mà nút vừa ghi nằm ở nhánh trái — đúng bằng đỉnh stack, vì mọi tổ tiên đó đã được push và chưa ghi — (I3) đúng. (I1)(I2) không đổi.<br>
+      &nbsp;&nbsp;• <em>Trả về khi count == k</em>: theo (I2), nút vừa ghi có rank k → chính là nút có giá trị nhỏ thứ k → trả về <code>node.val</code> là đúng (đề bài yêu cầu giá trị, không phải nút).</li>
+    <li><strong>Kết luận:</strong> invariant giữ qua mọi vòng lặp. Khi <code>count</code> chạm k, ta trả về đúng nút rank k. Nếu vòng lặp thoát vì stack rỗng và curr = null nghĩa là đã ghi hết n nút mà vẫn count &lt; k — mâu thuẫn với giả thiết k ≤ n của đề bài (nhánh <code>throw</code> chỉ là phòng thủ). Do đó thuật toán luôn trả về đúng phần tử nhỏ thứ k. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Off-by-one khi đếm:</strong> trả về khi <code>count == k - 1</code>, hoặc dùng <code>list.get(k)</code> thay vì <code>list.get(k - 1)</code>. Nguyên nhân: đề bài đếm k từ 1, còn index mảng/list từ 0 — luôn phải quy đổi. Với k = 1, sai lầm này trả về nút thứ 0 (hoặc IndexOutOfBounds).</li>
+    <li><strong>Đặt kiểm tra dừng sai chỗ:</strong> kiểm <code>count == k</code> <em>sau khi đã gán <code>curr = curr.right</code></em> rồi <code>return curr.val</code> — <code>curr</code> đã trỏ sang nút con phải (hoặc null) nên trả về sai nút, thậm chí NPE; hoặc kiểm <em>trước khi tăng count</em> → điều kiện luôn trễ một nút (k = 1 sẽ trả về nút thứ hai). Nguyên nhân: trộn thứ tự "ghi → đếm → kiểm → đi phải" — đúng thứ tự là pop → count++ → kiểm → (chưa đủ) đi phải.</li>
+    <li><strong>Quên tính chất BST, dùng DFS khác:</strong> viết preorder/postorder rồi đếm — kết quả sai vì hai thứ tự đó không cho dãy tăng dần. Nguyên nhân: nhớ nhầm "thứ tự nào cho sorted"; chỉ inorder (trái → gốc → phải) mới đúng với BST.</li>
+    <li><strong>Đệ quy "dừng sớm" không thực sự dừng:</strong> thêm <code>if (list.size() == k) return;</code> sau khi <code>out.add</code> — lệnh return chỉ thoát frame hiện tại; các frame cha vẫn chạy tiếp (vẫn <code>add</code> rồi gọi nhánh phải), nên traversal vẫn đi hết cây và list vẫn lên O(n). Nguyên nhân: đệ quy không tự động lan truyền lệnh dừng — phải trả cờ/đáp án qua từng cấp, hoặc đổi sang bản stack kiểm soát được việc dừng và thay list bằng biến đếm.</li>
+    <li><strong>Trả về nút thay vì giá trị:</strong> <code>return curr;</code> trong khi signature yêu cầu <code>int</code> → lỗi biên dịch. Hoặc trả về <code>curr</code> rồi ép kiểu sai. Nguyên nhân: nhầm yêu cầu output (đề bài nói "phần tử" = giá trị).</li>
+    <li><strong>Không kiểm tra null khi đệ quy:</strong> <code>node.left.val</code> mà không kiểm <code>node == null</code> trước → NullPointerException với nút lá. Bản iterative an toàn hơn nhờ <code>while (curr != null)</code>.</li>
+    <li><strong>Giả sử k luôn nhỏ hơn kích thước cây:</strong> constraints nói k ≤ n, nhưng khi tự viết hàm tái sử dụng cho input người dùng thì nên kiểm tra và báo lỗi rõ ràng thay vì để IndexOutOfBounds / trả về sai âm thầm.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (BST, k)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (VD 1)</td><td>[3,1,4,null,2], k=1</td><td>1</td><td>phần tử nhỏ nhất — nút trái nhất</td></tr>
+    <tr><td>Normal (VD 1)</td><td>[3,1,4,null,2], k=3</td><td>3</td><td>root chính là đáp án khi k = rank của root</td></tr>
+    <tr><td>Normal (VD 2)</td><td>[5,3,6,2,4,null,null,1], k=3</td><td>3</td><td>đề bài cho — dừng sớm, không visit 4,5,6</td></tr>
+    <tr><td>Boundary k = 1</td><td>[5,3,6,2,4,null,null,1], k=1</td><td>1</td><td>nhỏ nhất — dừng ngay lần ghi đầu</td></tr>
+    <tr><td>Boundary k = n</td><td>[3,1,4,null,2], k=4</td><td>4</td><td>lớn nhất — duyệt hết cây, O(h+n)</td></tr>
+    <tr><td>Single element</td><td>[7], k=1</td><td>7</td><td>cây chỉ 1 nút, n = 1 = k</td></tr>
+    <tr><td>Duplicates</td><td>gốc 2, con phải 2 (BST có trùng giá trị), k=1 / k=2</td><td>2 / 2</td><td>inorder vẫn không giảm — rank vẫn đúng</td></tr>
+    <tr><td>Skewed phải</td><td>[1,null,2,null,3], k=3</td><td>3</td><td>chiều cao = n, stack đạt tối đa</td></tr>
+    <tr><td>Skewed trái</td><td>[3,2,null,1], k=2</td><td>2</td><td>cây lệch trái 3→2→1, inorder = [1,2,3]</td></tr>
+    <tr><td>Giá trị 0</td><td>[0], k=1</td><td>0</td><td>giá trị nhỏ nhất theo constraints</td></tr>
+    <tr><td>Large input</td><td>BST đầy đủ 10<sup>4</sup> nút 1..10000, k=7777</td><td>7777</td><td>không timeout, không stack overflow</td></tr>
+    <tr><td>Large skewed</td><td>cây lệch 5000 nút 1..5000, k=5000</td><td>5000</td><td>worst-case h = n vẫn chạy được</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây từ mảng level-order kiểu LeetCode: null = không có node
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    // BST đầy đủ cân bằng từ dãy tăng dần lo..hi (depth ~ log n, không overflow)
+    static TreeNode buildBalanced(int lo, int hi) {
+        if (lo &gt; hi) return null;
+        int mid = lo + (hi - lo) / 2;
+        TreeNode n = new TreeNode(mid);
+        n.left = buildBalanced(lo, mid - 1);
+        n.right = buildBalanced(mid + 1, hi);
+        return n;
+    }
+
+    // Chèn tăng dần vào BST (tạo cây lệch phải) — dùng vòng lặp tránh đệ quy sâu
+    static TreeNode insertIter(TreeNode root, int v) {
+        TreeNode node = new TreeNode(v);
+        if (root == null) return node;
+        TreeNode curr = root;
+        while (true) {
+            if (v &lt; curr.val) {
+                if (curr.left == null) { curr.left = node; break; }
+                curr = curr.left;
+            } else {
+                if (curr.right == null) { curr.right = node; break; }
+                curr = curr.right;
+            }
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — VD 1 của đề
+        TreeNode t1 = build(new Integer[]{3, 1, 4, null, 2});
+        check(s.kthSmallest(t1, 1), 1, "vd1-k1");
+        check(s.kthSmallest(t1, 2), 2, "vd1-k2");
+        check(s.kthSmallest(t1, 3), 3, "vd1-k3");
+        check(s.kthSmallest(t1, 4), 4, "vd1-k4"); // k = n
+
+        // Normal — VD 2 của đề (inorder = 1,2,3,4,5,6)
+        TreeNode t2 = build(new Integer[]{5, 3, 6, 2, 4, null, null, 1});
+        check(s.kthSmallest(t2, 3), 3, "vd2-k3");
+        check(s.kthSmallest(t2, 1), 1, "vd2-k1");
+        check(s.kthSmallest(t2, 6), 6, "vd2-k6");
+
+        // Single element
+        check(s.kthSmallest(build(new Integer[]{7}), 1), 7, "single");
+
+        // Duplicates: gốc 2, con phải 2 — inorder [2,2]
+        TreeNode dup = new TreeNode(2);
+        dup.right = new TreeNode(2);
+        check(s.kthSmallest(dup, 1), 2, "dup-k1");
+        check(s.kthSmallest(dup, 2), 2, "dup-k2");
+
+        // Skewed phải: 1 -> 2 -> 3
+        check(s.kthSmallest(build(new Integer[]{1, null, 2, null, 3}), 3), 3, "skew-right-k3");
+        check(s.kthSmallest(build(new Integer[]{1, null, 2, null, 3}), 1), 1, "skew-right-k1");
+
+        // Skewed trái: 3 -> 2 -> 1 (level-order [3,2,null,1]; inorder 1,2,3)
+        check(s.kthSmallest(build(new Integer[]{3, 2, null, 1}), 2), 2, "skew-left-k2");
+        check(s.kthSmallest(build(new Integer[]{3, 2, null, 1}), 1), 1, "skew-left-k1");
+        check(s.kthSmallest(build(new Integer[]{3, 2, null, 1}), 3), 3, "skew-left-k3");
+
+        // Giá trị 0 (min theo constraints)
+        check(s.kthSmallest(build(new Integer[]{0}), 1), 0, "zero-value");
+
+        // Large: BST đầy đủ 1..10000, k = 7777
+        TreeNode big = buildBalanced(1, 10000);
+        check(s.kthSmallest(big, 7777), 7777, "large-balanced");
+
+        // Large skewed: chèn 1..5000 thành cây lệch phải, k = 5000 (worst case)
+        TreeNode skew = null;
+        for (int v = 1; v &lt;= 5000; v++) {
+            skew = insertIter(skew, v);
+        }
+        check(s.kthSmallest(skew, 5000), 5000, "large-skewed-kn");
+        check(s.kthSmallest(skew, 1), 1, "large-skewed-k1");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu có nhiều truy vấn k khác nhau trên cùng một cây (vd 10<sup>5</sup> truy vấn), bạn tối ưu thế nào?</strong> — Hướng suy luận: mỗi truy vấn O(h + k) có thể quá đắt; nghĩ đến việc "tái sử dụng trạng thái" — nếu các k tăng dần, bạn có thể tiếp tục từ chỗ đã dừng thay vì đi lại từ đầu. Đây chính là ý tưởng đằng sau bài BST Iterator (LC 173): trạng thái nào của vòng lặp inorder là "đủ để tiếp tục"?</li>
+    <li><strong>Nếu đổi sang "kth LARGEST", bạn sửa gì — tối thiểu là gì?</strong> — Hướng suy luận: largest thứ k = smallest thứ (n - k + 1)? Hay duyệt inorder phải-trái-gốc? Cách nào chạy nhanh hơn khi k nhỏ?</li>
+    <li><strong>Nếu cây có thể thay đổi (chèn/xóa) giữa các truy vấn, cấu trúc nào nên duy trì để trả lời nhanh?</strong> — Hướng: giữ subtree size tại mỗi nút (order-statistic tree) → mỗi bước so sánh k với size(subtree trái) để rẽ trái/phải — O(h) mỗi truy vấn và không phụ thuộc thứ tự các k. Đây là extension cổ điển của BST.</li>
+    <li><strong>Bạn có thể làm bằng O(1) auxiliary space không?</strong> — Hướng: kỹ thuật Morris Traversal "ghé thăm lại" node cha bằng cách tạo tạm con trỏ threaded — nghiên cứu điều kiện gì cho phép khôi phục cây sau khi đi qua; trade-off giữa O(1) space và việc sửa cây tạm thời.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao inorder traversal của BST cho dãy giá trị tăng dần?</div>
+    <div class="fc-back">Định nghĩa BST: mọi giá trị trái &lt; gốc &lt; phải. Inorder ghi (trái) → (gốc) → (phải), nên mọi giá trị bên trái được ghi trước gốc (và đều nhỏ hơn), mọi giá trị phải ghi sau (và đều lớn hơn) — dãy không giảm, chứng minh bằng induction trên cây.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force cho bài này làm gì, và tốn bao nhiêu?</div>
+    <div class="fc-back">Duyệt inorder toàn bộ cây, thu thập hết n giá trị vào list rồi lấy list.get(k-1). Time O(n) mọi trường hợp, Space O(n) list + O(h) stack — không khai thác k.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cải tiến cốt lõi từ brute → optimized là gì?</div>
+    <div class="fc-back">Thay list O(n) bằng biến đếm count, và trả về node.val NGAY khi count == k (đặt sau khi pop/giá trị, trước khi đi phải) — dừng sớm, Time O(h + k), Space O(h).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc vòng lặp inorder iterative (3 bước chính)?</div>
+    <div class="fc-back">1) push hết nhánh trái (curr = curr.left); 2) pop → ghi nút, tăng count → kiểm count == k → trả về; 3) nếu chưa đủ, curr = curr.right. Điều kiện vòng: curr != null || !stack.isEmpty().</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Loop invariant đảm bảo điều gì trong optimized solution?</div>
+    <div class="fc-back">count = số nút đã ghi = rank của nút vừa ghi theo inorder; các giá trị đã ghi chính là count giá trị nhỏ nhất của cây. Khi count chạm k, nút vừa ghi đúng là nút nhỏ thứ k → trả về an toàn.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với BST [3,1,4,null,2] và k = 2, đáp án là?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Inorder của BST này: 1 → 2 → 3 → 4 (trái trước, gốc giữa, phải sau). Phần tử nhỏ thứ 2 = 2. Chú ý 2 là con phải của 1, nên nó được ghi ngay sau 1 mà không cần tới 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Thứ tự duyệt nào của BST cho đúng dãy giá trị tăng dần?</p>
+    <button type="button" class="quiz-option" data-opt="A">Preorder (gốc → trái → phải)</button>
+    <button type="button" class="quiz-option" data-opt="B">Inorder (trái → gốc → phải)</button>
+    <button type="button" class="quiz-option" data-opt="C">Postorder (trái → phải → gốc)</button>
+    <button type="button" class="quiz-option" data-opt="D">BFS theo level</button>
+    <div class="quiz-explain">BST: trái &lt; gốc &lt; phải. Inorder ghép (trái) ++ [gốc] ++ (phải) → mọi giá trị trái &lt; gốc &lt; mọi giá trị phải → dãy tăng dần. Preorder bắt đầu bằng root (chưa chắc là nhỏ nhất), postorder kết thúc bằng root, BFS theo level không có thứ tự giá trị.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Độ phức tạp thời gian của optimized solution (stack + early stop) là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) mọi trường hợp — luôn duyệt hết cây</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) vì phải sắp xếp giá trị</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ O(k) — không phụ thuộc chiều cao cây</button>
+    <button type="button" class="quiz-option" data-opt="D">O(h + k) — O(h) để đi xuống nhánh trái nhất, O(k) để ghi k nút rồi dừng</button>
+    <div class="quiz-explain">Giai đoạn 1: push hết nhánh trái → O(h). Giai đoạn 2: mỗi nút ghi tối đa 1 lần, dừng sau k lần ghi → O(k). Với BST cân bằng h = O(log n); lệch h = O(n). Không phải O(k) thuần vì luôn phải "đi tới" được nhánh chứa nút rank k (tốn O(h)). Cũng không sort — chỉ inorder.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Trong vòng lặp optimized, điều kiện <code>count == k</code> nên được kiểm tra ở đâu?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ngay sau khi pop nút và tăng count, trước khi gán curr = curr.right</button>
+    <button type="button" class="quiz-option" data-opt="B">Sau khi đã gán curr = curr.right</button>
+    <button type="button" class="quiz-option" data-opt="C">Trước khi push các nút nhánh trái vào stack</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ khi stack rỗng</button>
+    <div class="quiz-explain">Nút vừa pop chính là nút được ghi tiếp theo theo đúng thứ tự inorder — kiểm ngay sau khi tăng count là biết chính xác nút đó có rank k chưa, và dừng trước khi đi phải. Nếu kiểm sau khi đã gán curr = curr.right rồi trả về curr.val thì curr đã trỏ sang nút khác (hoặc null) → trả sai giá trị; kiểm trước khi push là chưa nút nào được ghi nên count chưa có ý nghĩa.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. So sánh: vì sao optimized tốt hơn brute, và điểm brute "thừa" nhất là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Brute nhanh hơn vì duyệt hết một lần, optimized chậm hơn do có stack</button>
+    <button type="button" class="quiz-option" data-opt="B">Brute dùng ít bộ nhớ hơn vì không cần stack</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute luôn tốn O(n) thời gian và O(n) bộ nhớ cho list dù chỉ cần 1 phần tử ở vị trí k; optimized dừng sau O(h + k) và không lưu dãy</button>
+    <button type="button" class="quiz-option" data-opt="D">Hai cách đều O(n) — optimized chỉ viết code ngắn hơn</button>
+    <div class="quiz-explain">Brute thu thập toàn bộ n giá trị rồi mới lấy list.get(k-1) — thời gian và bộ nhớ bị khóa vào n. Optimized chỉ đếm tới k rồi dừng (O(h + k) time), thay list bằng biến đếm (O(h) space). Với k = 1, chênh lệch là O(n) vs O(h).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

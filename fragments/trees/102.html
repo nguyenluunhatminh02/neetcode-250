@@ -1,0 +1,497 @@
+<article class="lesson" id="lesson-102"
+  data-global-index="102"
+  data-topic-slug="trees"
+  data-index-in-topic="16"
+  data-difficulty="Medium"
+  data-leetcode="1448"
+  data-pattern="Tree DFS"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; Recursion; Binary Tree cơ bản; TreeNode"
+  data-skills="Tree DFS; Truyền tham số maxSoFar; Backtracking; Quy nạp cấu trúc cây">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/count-good-nodes-in-binary-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">102. Count Good Nodes in Binary Tree</h2>
+  <p class="lesson-summary">Đếm số node "good" — node mà trên đường đi từ gốc đến nó không có node nào lớn hơn nó — bằng cách DFS truyền giá trị max dọc theo đường đi thay vì tính lại từ đầu mỗi lần.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Count Good Nodes in Binary Tree</td></tr>
+    <tr><td>LeetCode</td><td>#1448</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (truyền trạng thái dọc theo đường đi)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/count-good-nodes-in-binary-tree/">leetcode.com/problems/count-good-nodes-in-binary-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Recursion; Binary Tree cơ bản; TreeNode</td></tr>
+    <tr><td>Skills learned</td><td>Tree DFS; Truyền tham số maxSoFar; Backtracking; Quy nạp cấu trúc cây</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho gốc cây nhị phân <code>root</code>, gọi một node là <em>good</em> nếu trên đường đi từ gốc đến node đó không tồn tại node nào có giá trị <strong>lớn hơn</strong> giá trị của node đó. Trả về <strong>số lượng</strong> node good.</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (số node từ 1 đến 10<sup>4</sup>). <strong>Output:</strong> <code>int</code> — số node good. <strong>Constraints:</strong> giá trị node trong [-10<sup>4</sup>, 10<sup>4</sup>]; cây luôn có ít nhất 1 node.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int goodNodes(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (level-order)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[3,1,4,3,null,1,5]</td><td>4</td></tr>
+      <tr><td>normal</td><td>[3,3,null,4,2]</td><td>3</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>toàn bằng nhau</td><td>[5,5,5,5]</td><td>4</td></tr>
+      <tr><td>giảm dần</td><td>[4,3,2,1]</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mỗi node trong cây, xét <strong>đường đi duy nhất</strong> từ gốc (root) xuống tới node đó (cây nhị phân không có cycle nên đường đi luôn duy nhất). Node được gọi là <strong>good</strong> khi giá trị của nó <strong>không nhỏ hơn</strong> bất kỳ giá trị nào trên chính đường đi đó — tức nó "không bị ai lấn át" trên hành trình từ root tới nó. Bài yêu cầu đếm tổng số node thỏa điều kiện này.</p>
+  <ul>
+    <li><strong>Input:</strong> một gốc cây <code>root</code>; theo constraints cây luôn có ít nhất 1 node (không có case cây rỗng).</li>
+    <li><strong>Output:</strong> một <code>int</code> — số đếm; không sửa cây.</li>
+    <li><strong>Constraints:</strong> số node từ 1 đến 10<sup>4</sup>; giá trị node trong [-10<sup>4</sup>, 10<sup>4</sup>] — đủ lớn để O(n²) có thể chậm, O(n) thì thoải mái.</li>
+    <li><strong>Edge cases:</strong> cây chỉ 1 node → 1 (root luôn good, vì đường đi của nó không có ai khác); node có giá trị <strong>bằng</strong> max trên đường đi vẫn tính là good (điều kiện là "không nhỏ hơn", không phải "lớn hơn hẳn"); giá trị âm (root = -5 vẫn good); giá trị lặp lại nhiều nơi trong cây; cây lệch hoàn toàn một bên (độ sâu = số node).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở kỹ thuật duyệt cây — cái khó là nhận ra "max trên đường đi" là <strong>thông tin tích lũy theo chiều sâu</strong>: mỗi node cần biết thứ tự max của chính đường đi tới nó, và cách tính lại "từ đầu" cho từng node sẽ đắt nếu cây sâu.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>root = [3,1,4,3,null,1,5]</code> → good nodes là: gốc 3 (luôn good); node 4 (đường 3→4, max trước khi xét = 3, 4 ≥ 3 ✓); node 3 bên trái (đường 3→1→3, max = 3, 3 ≥ 3 ✓); node 5 (đường 3→4→5, max trước = 4, 5 ≥ 4 ✓). Hai node 1 bị loại vì luôn có tổ tiên 3 hoặc 4 lớn hơn. Kết quả = <strong>4</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Không có node nào lớn hơn nó trên đường đi" — so với CHA trực tiếp là đủ, hay phải so với toàn bộ tổ tiên? Hãy nêu một ví dụ node đúng cha nhỏ nhưng lại có ông cố lớn hơn.</strong></li>
+    <li><strong>Với một node bất kỳ, làm sao bạn tìm được max trên đường root → node đó? Bạn có cần biết giá trị của TẤT CẢ tổ tiên, hay chỉ cần biết con số "max lớn nhất từ đầu đến giờ"?</strong></li>
+    <li><strong>Nếu bạn tính lại max bằng cách quét đường đi cho mỗi node, tổng chi phí là bao nhiêu với cây xích có n node (mỗi node một nhánh)?</strong></li>
+    <li><strong>Đường đi của một node CON có mối quan hệ gì với đường đi của node CHA? Thông tin nào của cha mà con có thể "kế thừa" mà không cần tính lại?</strong></li>
+    <li><strong>Bạn sẽ "mang theo" thông tin đó bằng cách nào trong đệ quy — biến cục bộ, tham số, hay cấu trúc dữ liệu chung? Vì sao truyền tham số lại gọn hơn một mảng path?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài đếm node theo một điều kiện phụ thuộc vào <strong>đường đi từ root</strong> (không phụ thuộc subtree phía dưới) → nghĩ đến <strong>Tree DFS có "ký ức" dọc theo đường đi</strong> — mỗi lời gọi đệ quy mang theo trạng thái đã tích lũy (ở đây là max trên đường đi tới node hiện tại). Không phải BFS level-order, không phải DP trên subtree, không cần hash.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Định nghĩa good so node với <em>max của toàn bộ đường đi từ root</em>, không chỉ so với cha. Hãy tự trả lời: với node có giá trị 3 dưới gốc 3 → con 1 → lại 3, tại sao node 3 cuối cùng vẫn good dù cha nó (1) nhỏ hơn?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách trực tiếp cho MỘT node: giữ một list đường đi (path) trong lúc DFS, khi gặp node thì quét list tìm max rồi so sánh. Nhưng làm vậy cho mọi node thì mỗi node tốn O(độ sâu) — cây xích n node sẽ thành O(n²). Bạn lặp lại phép tính gì thừa?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đường đi của con = đường đi của cha + chính node cha. Vậy max(path đến cha) cha đã tính xong — con chỉ cần mang theo con số đó, cập nhật newMax = max(max hiện tại, node.val) rồi truyền tiếp xuống. Mỗi node làm O(1) → tổng O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bám đúng định nghĩa — với MỖI node, dựng lại đường đi từ root tới node đó, tìm max trên đường đi, rồi so node với max đó. Đây là cách trực tiếp nhất khi chưa nhận ra quan hệ "con kế thừa đường đi của cha": biến "kiểm tra điều kiện đường đi" thành "duyệt cây + quét đường đi mỗi bước".</p>
+  <p><strong>Các bước:</strong> (1) DFS preorder, giữ một list <code>path</code> các node từ root tới node hiện tại (đẩy khi vào, rút khi ra — backtracking); (2) tại mỗi node, quét toàn bộ <code>path</code> tìm <code>maxOnPath</code> — O(depth); (3) nếu <code>node.val &gt;= maxOnPath</code> thì tăng biến đếm; (4) duyệt hai con rồi backtrack.</p>
+  <pre class="pseudo"><code>BRUTE(root):
+  count = 0
+  path = []                      // đường từ root tới node hiện tại
+  DFS(root):
+    if node is null: return
+    path.push(node)
+    maxOnPath = min_value        // quét lại toàn bộ path — O(depth)
+    for p in path: maxOnPath = max(maxOnPath, p.val)
+    if node.val &gt;= maxOnPath: count += 1
+    DFS(node.left); DFS(node.right)
+    path.pop()                   // backtrack
+  return count</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute: mỗi node quét lại TOÀN BỘ đường root→node để tìm max — đúng định nghĩa nhưng đắt
+class Solution {
+    public int goodNodes(TreeNode root) {
+        int[] count = {0}; // mảng 1 phần tử để helper ghi nhận từ trong đệ quy
+        java.util.ArrayList&lt;TreeNode&gt; path = new java.util.ArrayList&lt;&gt;();
+        walk(root, path, count);
+        return count[0];
+    }
+
+    // Duyệt preorder; path LUÔN chứa đúng đường từ root tới node đang xét
+    private void walk(TreeNode node, java.util.ArrayList&lt;TreeNode&gt; path, int[] count) {
+        if (node == null) return;
+        path.add(node); // đẩy node vào đường đi trước khi xét
+        // Điểm nghẽn: quét lại toàn bộ đường đi — O(depth) với mỗi node
+        int maxOnPath = Integer.MIN_VALUE;
+        for (TreeNode p : path) {
+            if (p.val &gt; maxOnPath) maxOnPath = p.val;
+        }
+        // &gt;= : node BẰNG max vẫn tính là good (đề bài: "không có ai lớn hơn")
+        if (node.val &gt;= maxOnPath) count[0]++;
+        walk(node.left, path, count);
+        walk(node.right, path, count);
+        path.remove(path.size() - 1); // backtrack: rút node để nhánh sau có path đúng
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[1,2]</code> (gốc 1, con trái 2): vào gốc → path=[1], quét max=1, 1≥1 → đếm 1; xuống con 2 → path=[1,2], quét max=2, 2≥2 → đếm 2; backtrack → kết quả <strong>2</strong> ✓. Với <code>[4,3]</code>: path=[4] → 4≥4 đếm; path=[4,3] max=4, 3&lt;4 không đếm → kết quả <strong>1</strong> ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n·h) — mỗi node quét path có độ dài = depth(node); tổng = Σ depth(node). Cây cân h ≈ log n → O(n log n); cây xích h = n → O(n²) với n = 10<sup>4</sup> là 10<sup>8</sup> phép so — có thể chậm. <strong>Space:</strong> O(h) cho list <code>path</code> + O(h) stack đệ quy.</p>
+  <p><strong>Ưu điểm:</strong> trung thành tuyệt đối với định nghĩa, dễ kiểm chứng bằng mắt; không cần phát minh gì. <strong>Nhược điểm:</strong> tính lại max cho mỗi node dù phần lớn đường đi đã được xử lý ở node cha — chi phí lặp lại vô ích; worst case quadratic.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> vòng <code>for p in path</code> chạy O(depth) tại MỖI node — trong khi duyệt cây vốn chỉ tốn O(1)/node. Việc quét lại đường đi chính là thứ đẩy O(n) thành O(n·h).</p>
+  <p><strong>Phép tính lặp lại:</strong> xem hai lời gọi liên tiếp — node cha quét max(path cha), node con quét max(path con). Mà <code>path con = path cha + node cha</code>: hai đường đi <strong>chia sẻ toàn bộ prefix</strong>. Max của prefix cha đã tính xong, con chỉ cần so với nó — vậy 99% phép quét là làm lại việc đã làm.</p>
+  <p><strong>Cách lưu trung gian:</strong> ta không cần cả list path — mọi thứ cần cho câu hỏi "node này có good không" gói trong <strong>một con số duy nhất</strong>: max trên đường đi phía trên (từ root tới cha). Con số đó chỉ <strong>không bao giờ giảm</strong> khi đi xuống (max thêm một phần tử không thể nhỏ đi) → giữ running max, cập nhật <code>newMax = max(maxSoFar, node.val)</code>, truyền xuống hai con như một tham số đệ quy.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong><br>
+  1. Brute quét lại path mỗi node → bottleneck là O(depth)/node.<br>
+  2. Phép tính trùng lặp: max(prefix dài) được tính lại từ đầu dù max(prefix ngắn hơn) đã có.<br>
+  3. Quan sát cấu trúc: path của con = path của cha + cha; hai đường đi chung prefix.<br>
+  4. Vậy thay vì lưu cả path rồi quét, chỉ cần mang theo <em>1 số</em> — max của prefix — tức running max.<br>
+  5. Khi vào node: good ⟺ <code>node.val &gt;= maxSoFar</code> (maxSoFar là max đường trên, CHƯA gồm node).<br>
+  6. Xuống con: <code>newMax = max(maxSoFar, node.val)</code> — giữ invariant "max đường root→node hiện tại".<br>
+  7. Mỗi node giờ chỉ tốn O(1) → tổng O(n). Đây chính là pattern <em>Tree DFS truyền trạng thái theo đường đi</em>.</p>
+  <p><strong>Invariant:</strong> tại mọi lời gọi <code>dfs(node, maxSoFar)</code>, <code>maxSoFar</code> = max giá trị trên đường từ root tới <strong>cha</strong> của node (với root: đường trên rỗng → min-value). Node good đúng khi <code>node.val &gt;= maxSoFar</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS preorder, mỗi lời gọi mang theo <code>maxSoFar</code> — max giá trị trên đường root→cha của node hiện tại. Tại node: so <code>node.val</code> với <code>maxSoFar</code> (O(1)), rồi truyền <code>max(maxSoFar, node.val)</code> xuống hai con.</p>
+  <p><strong>Key Observation:</strong> đường đi của con <strong>kế thừa</strong> đường đi của cha — nên max không cần tính lại, chỉ cần <em>cập nhật một lần</em> khi đi qua node mới. Điều kiện good dùng <code>&gt;=</code> (bằng max vẫn good), và root luôn good vì <code>maxSoFar</code> khởi tạo bằng <code>Integer.MIN_VALUE</code> &lt; mọi giá trị node (node ≥ -10<sup>4</sup>).</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  return DFS(root, min_value)
+
+DFS(node, maxSoFar):            // maxSoFar = max đường root→cha(node)
+  if node is null: return 0
+  count = 1 if node.val &gt;= maxSoFar else 0
+  newMax = max(maxSoFar, node.val)   // cập nhật cho hai con
+  return count + DFS(node.left, newMax) + DFS(node.right, newMax)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized: truyền maxSoFar dọc theo đường đi — mỗi node O(1), tổng O(n) thời gian
+class Solution {
+    public int goodNodes(TreeNode root) {
+        // MIN_VALUE &lt; mọi giá trị node (≥ -10^4) → root luôn được đếm, đúng định nghĩa
+        return dfs(root, Integer.MIN_VALUE);
+    }
+
+    // maxSoFar = max giá trị trên đường từ root đến CHA của node (đường trên rỗng với root)
+    private int dfs(TreeNode node, int maxSoFar) {
+        if (node == null) return 0;
+        // Node good khi không có ai lớn hơn nó trên đường đi — bằng max vẫn tính
+        int isGood = (node.val &gt;= maxSoFar) ? 1 : 0;
+        // Max cho hai con: không bao giờ giảm khi đi xuống cây
+        int newMax = Math.max(maxSoFar, node.val);
+        // Gộp: node hiện tại + toàn bộ subtree trái + subtree phải
+        return isGood + dfs(node.left, newMax) + dfs(node.right, newMax);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>[3,1,4,3,null,1,5]</code>:<br>
+  dfs(3, MIN): 3 ≥ MIN → +1, newMax=3<br>
+  ├ dfs(1, 3): 1 ≥ 3? không; newMax=3 → dfs(3, 3): 3 ≥ 3 → +1<br>
+  └ dfs(4, 3): 4 ≥ 3 → +1, newMax=4<br>
+  &nbsp;&nbsp;├ dfs(null,4)<br>
+  &nbsp;&nbsp;├ dfs(1, 4): 1 ≥ 4? không<br>
+  &nbsp;&nbsp;└ dfs(5, 4): 5 ≥ 4 → +1<br>
+  Tổng = 1+1+1+1 = <strong>4</strong> ✓</p>
+  <p><strong>Edge cases:</strong> cây 1 node → dfs(root, MIN) luôn +1 → 1; node bằng max trên đường (duplicate) → <code>&gt;=</code> đếm đúng; giá trị âm (root = -5) → -5 ≥ MIN vẫn đếm; cây xích rất sâu (n = 10<sup>4</sup>) → stack depth = n, O(h)=O(n): trên judge thường chấp nhận, nhưng môi trường JVM với stack nhỏ có thể cần phiên bản iterative; maxSoFar không bao giờ bị ghi sai thành node.val khi node.val nhỏ hơn (nhờ <code>Math.max</code>).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Cây <code>[3,1,4,3,null,1,5]</code>: node <strong>xanh = good</strong>, node <strong>xám = không good</strong>. Số nhỏ dưới mỗi node là <code>maxSoFar</code> (max trên đường root→cha) được truyền xuống — chính là tham số duy nhất quyết định kết quả:</p>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Cây 3,1,4,3,null,1,5 với node good tô xanh và maxSoFar dưới mỗi node">
+    <rect x="0" y="0" width="680" height="330" fill="#0f172a" rx="8"/>
+    <text x="340" y="24" fill="#e2e8f0" font-size="15" font-family="sans-serif" text-anchor="middle" font-weight="bold">DFS truyền maxSoFar — xanh = good (4 node), xám = không good (2 node)</text>
+    <!-- edges -->
+    <line x1="340" y1="78" x2="200" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="340" y1="78" x2="480" y2="140" stroke="#64748b" stroke-width="2"/>
+    <line x1="200" y1="178" x2="120" y2="240" stroke="#64748b" stroke-width="2"/>
+    <line x1="480" y1="178" x2="400" y2="240" stroke="#64748b" stroke-width="2"/>
+    <line x1="480" y1="178" x2="560" y2="240" stroke="#64748b" stroke-width="2"/>
+    <!-- root 3 good, maxSoFar = MIN -->
+    <circle cx="340" cy="60" r="24" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+    <text x="340" y="66" fill="#fff" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">3</text>
+    <text x="340" y="100" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="sans-serif">max=MIN → good</text>
+    <!-- 1 left, not good, maxSoFar=3 -->
+    <circle cx="200" cy="160" r="24" fill="#475569" stroke="#64748b" stroke-width="2"/>
+    <text x="200" y="166" fill="#cbd5e1" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">1</text>
+    <text x="200" y="200" fill="#f87171" font-size="11" text-anchor="middle" font-family="sans-serif">max=3, 1&lt;3 ✗</text>
+    <!-- 4 right, good, maxSoFar=3 -->
+    <circle cx="480" cy="160" r="24" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+    <text x="480" y="166" fill="#fff" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">4</text>
+    <text x="480" y="200" fill="#86efac" font-size="11" text-anchor="middle" font-family="sans-serif">max=3, 4≥3 ✓</text>
+    <!-- 3 under 1, good, maxSoFar=3 -->
+    <circle cx="120" cy="260" r="24" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+    <text x="120" y="266" fill="#fff" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">3</text>
+    <text x="120" y="300" fill="#86efac" font-size="11" text-anchor="middle" font-family="sans-serif">max=3, 3≥3 ✓</text>
+    <!-- 1 under 4-left, not good, maxSoFar=4 -->
+    <circle cx="400" cy="260" r="24" fill="#475569" stroke="#64748b" stroke-width="2"/>
+    <text x="400" y="266" fill="#cbd5e1" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">1</text>
+    <text x="400" y="300" fill="#f87171" font-size="11" text-anchor="middle" font-family="sans-serif">max=4, 1&lt;4 ✗</text>
+    <!-- 5 under 4-right, good, maxSoFar=4 -->
+    <circle cx="560" cy="260" r="24" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+    <text x="560" y="266" fill="#fff" font-size="16" text-anchor="middle" font-family="sans-serif" font-weight="bold">5</text>
+    <text x="560" y="300" fill="#86efac" font-size="11" text-anchor="middle" font-family="sans-serif">max=4, 5≥4 ✓</text>
+    <!-- legend -->
+    <circle cx="60" cy="40" r="8" fill="#16a34a"/>
+    <text x="74" y="44" fill="#94a3b8" font-size="12" font-family="sans-serif">good</text>
+    <circle cx="130" cy="40" r="8" fill="#475569"/>
+    <text x="144" y="44" fill="#94a3b8" font-size="12" font-family="sans-serif">không good</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> (thứ tự DFS, cột maxSoFar là giá trị ĐANG được truyền vào lời gọi):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Node xét</th><th>maxSoFar truyền vào</th><th>So sánh</th><th>newMax truyền xuống</th><th>Đếm</th></tr>
+    <tr><td>1</td><td>3 (gốc)</td><td>MIN_VALUE</td><td>3 ≥ MIN → good</td><td>3</td><td>1</td></tr>
+    <tr><td>2</td><td>1 (trái gốc)</td><td>3</td><td>1 &lt; 3 → không</td><td>3 (không đổi)</td><td>1</td></tr>
+    <tr><td>3</td><td>3 (con trái của 1)</td><td>3</td><td>3 ≥ 3 → good</td><td>3</td><td>2</td></tr>
+    <tr><td>4</td><td>4 (phải gốc)</td><td>3</td><td>4 ≥ 3 → good</td><td>4</td><td>3</td></tr>
+    <tr><td>5</td><td>1 (trái của 4)</td><td>4</td><td>1 &lt; 4 → không</td><td>4</td><td>3</td></tr>
+    <tr><td>6</td><td>5 (phải của 4)</td><td>4</td><td>5 ≥ 4 → good</td><td>5</td><td><strong>4</strong></td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — mỗi node được thăm đúng một lần, mỗi lần chỉ làm O(1) phép so sánh và <code>Math.max</code>. Không thể tốt hơn về tổng quát vì phải ít nhất nhìn mọi node để đếm. Brute là O(n·h): mỗi node quét path độ dài depth(node); cây xích → O(n²), cây cân → O(n log n).</li>
+    <li><strong>Space (optimized):</strong> O(h) cho stack đệ quy (h = chiều cao cây); worst case cây xích h = n → O(n) với n ≤ 10<sup>4</sup>; cây cân → O(log n). Không dùng list path, không hash, không mảng đếm — auxiliary thực sự chỉ là stack.</li>
+    <li><strong>Brute space:</strong> O(h) list path + O(h) stack → cùng bậc với optimized, nhưng thời gian thua rõ rệt.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n) — không phụ thuộc dữ liệu giá trị; worst case stack = cây lệch.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét lại path mỗi node)</th><th>Optimized (truyền maxSoFar)</th></tr>
+    <tr><td>Time</td><td>O(n·h) — cây xích O(n²), cây cân O(n log n)</td><td>O(n) — mỗi node O(1)</td></tr>
+    <tr><td>Space</td><td>O(h) path + O(h) stack</td><td>O(h) stack, không auxiliary khác</td></tr>
+    <tr><td>Phép tính trùng</td><td>quét max lại từ đầu mỗi node</td><td>max kế thừa từ cha, chỉ <code>max()</code> 1 lần/node</td></tr>
+    <tr><td>Thông tin mang theo</td><td>cả list node trên đường đi</td><td>một số nguyên maxSoFar</td></tr>
+    <tr><td>Nhìn thấy được</td><td>đường đi cụ thể (dễ debug)</td><td>chỉ con số max (gọn, khó nhìn hơn)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> chứng minh bằng <strong>quy nạp cấu trúc cây</strong> (structural induction) kết hợp <strong>loop invariant</strong> trên tham số <code>maxSoFar</code> — phù hợp vì lời giải đệ quy tự gọi chính nó trên subtree và kết quả đúng đắn hoàn toàn phụ thuộc vào tham số truyền xuống.</p>
+  <p><strong>Định nghĩa (đề bài):</strong> node v là good đúng khi v.val ≥ max giá trị trên đường root→v (bao gồm cả v — tức không có tổ tiên nào lớn hơn v).</p>
+  <p><strong>Invariant cần chứng minh:</strong> tại mọi lời gọi <code>dfs(v, m)</code> đang thực thi, <code>m = max giá trị trên đường từ root tới cha(v)</code> (với root: đường rỗng, m = MIN_VALUE). Khi invariant đúng, lệnh <code>isGood = (v.val &gt;= m) ? 1 : 0</code> đếm v đúng.</p>
+  <ul>
+    <li><strong>Cở sở (root):</strong> <code>goodNodes</code> gọi <code>dfs(root, MIN_VALUE)</code>. Đường trên của root rỗng → invariant thỏa (mặc định MIN_VALUE). Root luôn được đếm vì root.val ≥ -10<sup>4</sup> &gt; MIN_VALUE — đúng định nghĩa (root không có tổ tiên nên luôn good).</li>
+    <li><strong>Giả thiết quy nạp:</strong> mọi lời gọi <code>dfs(u, m')</code> với subtree nhỏ hơn (u là hậu duệ nghiêm ngặt của v) thỏa invariant và trả về đúng số node good trong subtree của u.</li>
+    <li><strong>Bước quy nạp:</strong> giả sử <code>dfs(v, m)</code> với m đúng là max đường root→cha(v). Khi đó max đường root→v = max(m, v.val) — chính là <code>newMax</code> được tính. Node v good ⟺ v.val ≥ max(m, v.val) ⟺ v.val ≥ m (vì nếu v.val ≥ m thì max = v.val và v.val ≥ v.val luôn đúng; nếu v.val &lt; m thì v.val &lt; max → không good) — trùng với phép so sánh <code>v.val &gt;= m</code> trong code. Hai lời gọi <code>dfs(v.left, newMax)</code> và <code>dfs(v.right, newMax)</code> truyền đúng max đường root→v = max đường tới cha của chúng → invariant giữ cho con. Theo giả thiết quy nạp, hai lời gọi con trả đúng số node good trong subtree tương ứng. Tổng <code>isGood + trái + phải</code> đếm đúng mọi node subtree của v (mỗi node xuất hiện đúng một lần trong cây gọi đệ quy).</li>
+    <li><strong>Kết luận:</strong> bằng quy nạp cấu trúc, lời gọi gốc trả về đúng tổng số node good của cả cây. □</li>
+  </ul>
+  <p><strong>Vì sao dùng <code>&gt;=</code> không phải <code>&gt;</code>:</strong> nếu node.val = m (bằng max đường trên) mà dùng <code>&gt;</code> thì node bị loại sai — trong khi định nghĩa cấm chỉ node <em>lớn hơn</em> nó, node bằng max không vi phạm. Chứng minh trên dựa chính vào equivalence <code>v.val ≥ max(m, v.val) ⟺ v.val ≥ m</code> — cả hai vế đều giữ đúng với điều kiện ≥.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>&gt;</code> thay vì <code>&gt;=</code>:</strong> node có giá trị <strong>bằng</strong> max trên đường bị loại sai. Đề bài nói "không có node nào <em>lớn hơn</em> nó" — node bằng max không lớn hơn nó → vẫn good. Lỗi này âm thầm vì test toàn giá trị khác nhau sẽ vẫn pass.</li>
+    <li><strong>Truyền <code>maxSoFar</code> cũ cho hai con thay vì <code>newMax</code>:</strong> quên cập nhật <code>Math.max(maxSoFar, node.val)</code> → con cháu so với một max quá nhỏ (thiếu giá trị của node cha), điều kiện lỏng hơn thực tế → node lẽ ra không good bị đếm <strong>thừa</strong> (ví dụ cây <code>[3,4,null,null,3]</code>: node 3 dưới 4 đúng ra không good vì 4 &gt; 3, nhưng nếu so với maxSoFar cũ = 3 thì 3 ≥ 3 bị đếm oan — tổng từ 2 thành 3).</li>
+    <li><strong>Ghi đè <code>maxSoFar</code> bằng <code>node.val</code> thay vì <code>max()</code>:</strong> khi node.val nhỏ hơn max hiện tại, gán thẳng làm max "giảm" sai → các tổ tiên lớn bị quên, node xấu bất ngờ thành good. Phải luôn <code>Math.max</code>.</li>
+    <li><strong>Quên case null / đụng NPE:</strong> không có <code>if (node == null) return 0;</code> ở đầu <code>dfs</code> → chạm <code>node.val</code> khi node null gây NullPointerException. Base case null phải trả 0 (không có node nào để đếm), không phải throw.</li>
+    <li><strong>Brute: quên backtrack trong path</strong> — không <code>path.remove(last)</code> sau khi duyệt hai con → nhánh phải "kế thừa" path của nhánh trái, max bị sai theo đường đi không tồn tại. Đây là lỗi kinh điển của kỹ thuật "dùng list làm đường đi".</li>
+    <li><strong>Đếm thiếu root hoặc cây 1 node:</strong> khởi tạo maxSoFar = 0 (hoặc = root.val rồi bỏ qua root) → với root âm (-5) bị loại sai, hoặc cây 1 node trả 0. Khởi tạo <code>Integer.MIN_VALUE</code> và đếm cả root là an toàn vì node ≥ -10<sup>4</sup> &gt; MIN_VALUE.</li>
+    <li><strong>Nhầm "max đường đi" với "max subtree":</strong> viết hàm trả max của subtree con rồi so — trong khi điều kiện đề bài dựa trên tổ tiên (đường đi từ root), hoàn toàn trái hướng. Dấu hiệu nhận biết: đề nói "từ root đến node" → trạng thái đi XUỐNG, không tính dưới lên.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (level-order)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài 1)</td><td>[3,1,4,3,null,1,5]</td><td>4</td><td>4 good: 3,4,3,5</td></tr>
+    <tr><td>Normal (đề bài 2)</td><td>[3,3,null,4,2]</td><td>3</td><td>node 2 thua tổ tiên 3</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>root luôn good, n=1</td></tr>
+    <tr><td>Single negative</td><td>[-5]</td><td>1</td><td>giá trị âm, root vẫn good</td></tr>
+    <tr><td>Duplicates / bằng nhau</td><td>[5,5,5,5]</td><td>4</td><td>điều kiện ≥, không phải &gt;</td></tr>
+    <tr><td>Duplicates khác cấu trúc</td><td>[2,2,null,2]</td><td>3</td><td>mọi node bằng max đường đi</td></tr>
+    <tr><td>Tăng dần (cây lệch)</td><td>[1,2,3,4]</td><td>4</td><td>mọi node ≥ max trên đường</td></tr>
+    <tr><td>Giảm dần</td><td>[4,3,2,1]</td><td>1</td><td>chỉ root good</td></tr>
+    <tr><td>Âm bằng nhau</td><td>[-1,-1]</td><td>2</td><td>so sánh ≥ với số âm</td></tr>
+    <tr><td>Boundary giá trị</td><td>[-10000]</td><td>1</td><td>giá trị node nhỏ nhất theo constraints</td></tr>
+    <tr><td>Large input</td><td>cây xích tăng dần 5000 node</td><td>5000</td><td>n đủ lớn để kiểm O(n), stack depth 5000 an toàn</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây từ mảng level-order kiểu LeetCode (null = không có node)
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Đề bài 1
+        check(s.goodNodes(build(new Integer[]{3,1,4,3,null,1,5})), 4, "example1");
+        // Đề bài 2
+        check(s.goodNodes(build(new Integer[]{3,3,null,4,2})), 3, "example2");
+        // Single element — root luôn good
+        check(s.goodNodes(build(new Integer[]{1})), 1, "single");
+        // Single negative
+        check(s.goodNodes(build(new Integer[]{-5})), 1, "single-negative");
+        // Toàn bằng nhau — điều kiện &gt;= nên mọi node good
+        check(s.goodNodes(build(new Integer[]{5,5,5,5})), 4, "all-equal");
+        // Duplicates khác cấu trúc
+        check(s.goodNodes(build(new Integer[]{2,2,null,2})), 3, "dup-chain");
+        // Tăng dần
+        check(s.goodNodes(build(new Integer[]{1,2,3,4})), 4, "increasing");
+        // Giảm dần — chỉ root
+        check(s.goodNodes(build(new Integer[]{4,3,2,1})), 1, "decreasing");
+        // Âm bằng nhau
+        check(s.goodNodes(build(new Integer[]{-1,-1})), 2, "neg-equal");
+        // Boundary giá trị nhỏ nhất
+        check(s.goodNodes(build(new Integer[]{-10000})), 1, "min-val");
+        // Large: cây xích tăng dần 5000 node — mọi node good (n đủ lớn, stack depth an toàn)
+        TreeNode root = new TreeNode(1);
+        TreeNode cur = root;
+        for (int v = 2; v &lt;= 5000; v++) {
+            cur.left = new TreeNode(v);
+            cur = cur.left;
+        }
+        check(s.goodNodes(root), 5000, "large-increasing");
+        // Large: cây xích GIẢM dần 5000 node — chỉ root good
+        TreeNode root2 = new TreeNode(5000);
+        TreeNode cur2 = root2;
+        for (int v = 4999; v &gt;= 1; v--) {
+            cur2.left = new TreeNode(v);
+            cur2 = cur2.left;
+        }
+        check(s.goodNodes(root2), 1, "large-decreasing");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đề bài đổi thành: trả về DANH SÁCH giá trị các node good (không chỉ số đếm) thì bạn sửa gì?</strong> — Hướng suy luận: phần lớn thuật ngữ giữ nguyên; chỉ cần một chỗ ghi nhận thay vì biến đếm. Nghĩ xem ghi vào đâu (trước/sau khi gọi đệ quy con) để giữ đúng thứ tự preorder.</li>
+    <li><strong>Nếu "good" đổi thành: node PHẢI lớn hơn MAX CỦA TỔ CHIÊN (loại node bằng max, tức dùng <code>&gt;</code> strict) — kết quả [5,5,5,5] và [3,3,null,4,2] thay đổi thế nào? Có cần đổi cấu trúc không?</strong> — Hướng: chỉ một ký tự trong phép so sánh; nhưng hãy tính lại tay hai ví dụ trên để thấy "đúng bằng" quan trọng thế nào — và root có còn luôn được đếm không với cây toàn giá trị bằng nhau.</li>
+    <li><strong>Viết phiên bản iterative DFS (không đệ quy) cho bài này.</strong> — Hướng: stack tường minh chứa CẶP (node, maxSoFar) thay vì chỉ node — mỗi phần tử stack mang đúng tham số mà đệ quy ngầm giữ. So sánh: cùng O(n)/O(h), điều gì khác nhau về mặt ngữ nghĩa?</li>
+    <li><strong>Nếu cây là BST, bạn có shortcut nào cho số node good không?</strong> — Hướng: trong BST, mối quan hệ giá trị giữa node và tổ tiên rất đặc thù (mọi node bên trái nhỏ hơn, bên phải lớn hơn theo hướng từ gốc). Thử vẽ BST [2,1,3] rồi [4,2,6,1,3,5,7] và đếm — bạn nhận ra good nodes luôn liên hệ gì với các node "lớn nhất nhìn thấy từ root"? (Đây là lý do bài này thuộc topic Trees chứ không phải Binary Search.)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "count good nodes theo đường đi từ root" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Điều kiện của node phụ thuộc vào tổ tiên TRÊN ĐƯỜNG đi root→node (không phải subtree phía dưới) + yêu cầu duyệt/đếm toàn cây → Tree DFS truyền trạng thái (maxSoFar) dọc theo đường đi.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của tham số maxSoFar trong dfs(node, maxSoFar) là gì?</div>
+    <div class="fc-back">maxSoFar = max giá trị trên đường từ root tới CHA của node (root: MIN_VALUE). Cập nhật khi xuống con: newMax = max(maxSoFar, node.val) — không bao giờ giảm.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao so sánh phải là &gt;= chứ không phải &gt;?</div>
+    <div class="fc-back">Đề bài cấm tổ tiên LỚN HƠN node — node bằng max không vi phạm nên vẫn good. Dùng &gt; sẽ loại sai node trùng giá trị (test [5,5,5,5] kỳ vọng 4, không phải 1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điểm nghẽn của brute "quét lại path mỗi node" và cách sửa?</div>
+    <div class="fc-back">Quét O(depth)/node → tổng O(n·h), cây xích O(n²). Sửa: path con chia sẻ prefix với path cha → chỉ cần mang theo 1 số max (running max) truyền qua tham số → O(n) time, O(h) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải optimized?</div>
+    <div class="fc-back">Time O(n) — mỗi node O(1) so sánh + Math.max; Space O(h) stack đệ quy, không dùng list path/hash/mảng đếm nào khác.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với cây bất kỳ có ít nhất 1 node, node root có luôn là good không?</p>
+    <button type="button" class="quiz-option" data-opt="A">Có — root không có tổ tiên nên luôn good</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ khi root là node lớn nhất cả cây</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ khi giá trị root lớn hơn 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Không — root không có đường đi nên không xét</button>
+    <div class="quiz-explain">Đường root→root không chứa node nào khác, nên điều kiện "không có node nào lớn hơn nó trên đường đi" luôn thỏa. Đó là lý do code khởi tạo maxSoFar = Integer.MIN_VALUE &lt; mọi giá trị node → root luôn được đếm.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Node có giá trị BẰNG max trên đường đi từ root (ví dụ [5,5]) — kết quả?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không good — phải lớn hơn tuyệt đối</button>
+    <button type="button" class="quiz-option" data-opt="B">Good chỉ khi là leaf</button>
+    <button type="button" class="quiz-option" data-opt="C">Good — bằng max vẫn không bị ai lớn hơn</button>
+    <button type="button" class="quiz-option" data-opt="D">Phụ thuộc thứ tự DFS</button>
+    <div class="quiz-explain">Đề bài cấm tổ tiên "lớn hơn" node. Node = max thì không tổ tiên nào lớn hơn nó → good. Phải dùng <code>&gt;=</code>, không dùng <code>&gt;</code>. Với [5,5] kỳ vọng 2.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Cây [3,3,null,4,2] có bao nhiêu node good?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">5</button>
+    <div class="quiz-explain">Gốc 3 good; node 3 bên trái: đường 3→3, max=3, 3≥3 good; node 4: đường 3→3→4 good; node 2: đường 3→3→2, max=3, 2&lt;3 không good. Tổng = 3.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong lời giải optimized, ý nghĩa chính xác của maxSoFar khi gọi dfs(node, maxSoFar)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Max của toàn bộ subtree rooted tại node</button>
+    <button type="button" class="quiz-option" data-opt="B">Giá trị của node cha trực tiếp</button>
+    <button type="button" class="quiz-option" data-opt="C">Max trên đường root→node, ĐÃ gồm node</button>
+    <button type="button" class="quiz-option" data-opt="D">Max trên đường root→CHA của node (chưa gồm node)</button>
+    <div class="quiz-explain">Invariant: maxSoFar là max đường đi phía trên node. So node.val ≥ maxSoFar chính là kiểm tra "node có bằng/không nhỏ hơn max đường trên không"; newMax = max(maxSoFar, node.val) mới là max đường root→node để truyền cho con.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Time / Space của optimized solution (n = số node, h = chiều cao)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(h)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n·h), Space O(h)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(n) auxiliary bắt buộc</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n log n), Space O(1)</button>
+    <div class="quiz-explain">Mỗi node làm O(1) (so sánh + Math.max) → O(n). Auxiliary chỉ là stack đệ quy O(h) — không còn list path như brute (O(n·h) time chính là do quét lại path mỗi node).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

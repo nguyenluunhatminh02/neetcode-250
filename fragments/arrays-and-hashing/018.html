@@ -1,0 +1,537 @@
+<article class="lesson" id="lesson-018"
+  data-global-index="18"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="18"
+  data-difficulty="Medium"
+  data-leetcode="128"
+  data-pattern="Hashing"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; HashSet; HashMap"
+  data-skills="HashSet; O(1) look-up; Sequence start detection; Amortized analysis">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Hashing</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/longest-consecutive-sequence/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">18. Longest Consecutive Sequence</h2>
+  <p class="lesson-summary">Cho mảng nguyên không sắp xếp, tìm độ dài dãy con gồm các số nguyên liên tiếp dài nhất. Yêu cầu thuật toán O(n) — bài học kinh điển về việc dùng HashSet để biến bài "sắp xếp rồi quét" thành bài "tra cứu O(1)".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Longest Consecutive Sequence</td></tr>
+    <tr><td>LeetCode</td><td>#128</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Hashing (HashSet + sequence-start trick)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/longest-consecutive-sequence/">leetcode.com/problems/longest-consecutive-sequence</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; HashSet; HashMap</td></tr>
+    <tr><td>Skills learned</td><td>HashSet; O(1) look-up; Sequence start detection; Amortized analysis</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (0 ≤ n ≤ 10<sup>5</sup>, -10<sup>9</sup> ≤ nums[i] ≤ 10<sup>9</sup>).
+       <strong>Output:</strong> int — độ dài dãy gồm các số nguyên liên tiếp (kiểu 1,2,3,4) dài nhất xuất hiện trong mảng, KHÔNG cần nằm kề nhau trong mảng gốc.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải O(n) của bạn tại đây
+class Solution {
+    public int longestConsecutive(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[100,4,200,1,3,2]</td><td>4 (dãy 1,2,3,4)</td></tr>
+      <tr><td>duplicates</td><td>[0,3,7,2,5,8,4,6,0,1]</td><td>9 (dãy 0..8)</td></tr>
+      <tr><td>empty</td><td>[]</td><td>0</td></tr>
+      <tr><td>single</td><td>[5]</td><td>1</td></tr>
+      <tr><td>no-consecutive</td><td>[10,20,30]</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>nums</code> (KHÔNG sắp xếp), tìm độ dài dài nhất của một "dãy số nguyên liên tiếp" — ví dụ 3,4,5,6 — mà <strong>tất cả các phần tử của dãy đều có mặt trong mảng</strong>. Thứ tự trong mảng gốc KHÔNG quan trọng, chỉ quan trọng là giá trị có tồn tại hay không.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums, có thể chứa số âm, số 0, số dương; có thể có trùng lặp.</li>
+    <li><strong>Output:</strong> một số nguyên — độ dài dãy liên tiếp dài nhất.</li>
+    <li><strong>Constraints:</strong> n ≤ 10<sup>5</sup>, giá trị trong khoảng ±10<sup>9</sup>. Ràng buộc O(n) được nêu rõ trong follow-up của LeetCode → đây là mục tiêu thực sự.</li>
+    <li><strong>Edge cases:</strong> mảng rỗng (trả về 0); mảng 1 phần tử (trả về 1); toàn bộ trùng nhau (trả về 1); không có hai số nào liên tiếp (trả về 1); giá trị âm (ví dụ -3,-2,-1,0 → độ dài 4).</li>
+    <li><strong>Cái khiến bài khó:</strong> thoạt nhìn cần sắp xếp (O(n log n)), nhưng đề đòi O(n). Chìa khóa là nhận ra "liên tiếp" nghĩa là quan hệ <code>x</code> và <code>x+1</code> — một quan hệ mà HashSet trả lời được trong O(1).</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums = [100, 4, 200, 1, 3, 2]. Tập giá trị = {1, 2, 3, 4, 100, 200}. Dãy liên tiếp dài nhất là 1→2→3→4, độ dài = 4. Lưu ý: trong mảng gốc, 1,2,3,4 nằm lộn xộn — không cần kề nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu mảng đã sắp xếp, bạn sẽ tìm dãy liên tiếp dài nhất như thế nào? Có dễ không?</li>
+    <li>Điều gì làm việc sắp xếp trở nên "đắt" ở đây? Ta thực sự cần thứ tự toàn cục, hay chỉ cần biết "số x có tồn tại không"?</li>
+    <li>Nếu có một cấu trúc dữ liệu cho phép kiểm tra "x có trong tập không?" trong O(1), bạn có cần sắp xếp nữa không?</li>
+    <li>Khi duyệt qua mỗi số x, làm sao để biết x là <em>đầu</em> của một dãy liên tiếp, tránh đếm lại nhiều lần?</li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> <code>HashSet&lt;Integer&gt;</code> — cho phép thêm và kiểm tra thành viên trong O(1) amortized. Không cần thứ tự, chỉ cần biết "có hay không".</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề nói "tồn tại / không tồn tại", "liên tiếp theo giá trị", yêu cầu O(n) trên mảng không sắp xếp → nghĩ ngay đến <strong>HashSet</strong> để chuyển câu hỏi "tìm kiếm" từ O(log n) hoặc O(n) xuống O(1).</p>
+
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bước đầu tiên: đưa tất cả phần tử vào một <code>HashSet</code>. Sau đó, thay vì duyệt mảng gốc, hãy duyệt qua <em>tập hợp</em> các giá trị duy nhất. Việc này loại bỏ trùng lặp và cho phép tra cứu O(1).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với mỗi số <code>x</code> trong tập, câu hỏi quan trọng: <strong>x có phải là phần tử ĐẦU TIÊN của một dãy liên tiếp không?</strong> Gợi ý: x là đầu dãy khi và chỉ khi <code>x - 1</code> KHÔNG có trong tập. Nếu x không phải đầu dãy, thì dãy chứa x đã được (hoặc sẽ được) đếm từ chính đầu dãy đó — khỏi cần đếm lại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khi đã xác định x là đầu dãy, đếm độ dài bằng vòng <code>while</code> tăng dần: kiểm tra x+1, x+2, x+3... có trong tập không. <strong>Tại sao tổng thời gian vẫn O(n)?</strong> Vì mỗi phần tử thuộc đúng MỘT dãy, và vòng <code>while</code> chỉ chạy khi bắt đầu từ đầu dãy — nên tổng số lần kiểm tra <code>contains</code> trên toàn bộ thuật toán chính xác bằng số phần tử duy nhất + số đầu dãy ≤ 2n. Đây là phân tích amortized quan trọng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách tự nhiên nhất để tìm dãy liên tiếp là <strong>sắp xếp mảng</strong>, rồi quét một đường từ trái sang phải, đếm độ dài các đoạn tăng đều +1. Khi gặp khoảng cách khác +1 (hoặc gặp trùng), ta reset bộ đếm. Đây là brute force vì ta dùng thao tác sắp xếp — O(n log n) — trong khi đề đòi O(n).</p>
+  <p><strong>Tại sao nghĩ ra:</strong> "dãy liên tiếp" gợi ý thứ tự; khi có thứ tự, việc nhận diện dãy trở thành việc so sánh phần tử hiện tại với phần tử trước — một pattern quen thuộc (linear scan).</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Nếu mảng rỗng → trả về 0.</li>
+    <li>Sắp xếp <code>nums</code> tăng dần.</li>
+    <li>Khởi tạo <code>longest = 1</code>, <code>current = 1</code>.</li>
+    <li>Duyệt i từ 1 đến n-1:
+      <ul>
+        <li>Nếu <code>nums[i] == nums[i-1]</code>: bỏ qua (trùng lặp, không ảnh hưởng dãy).</li>
+        <li>Nếu <code>nums[i] == nums[i-1] + 1</code>: tăng <code>current</code>.</li>
+        <li>Ngược lại: cập nhật <code>longest = max(longest, current)</code>, reset <code>current = 1</code>.</li>
+      </ul>
+    </li>
+    <li>Trả về <code>max(longest, current)</code> (để bắt trường hợp dãy dài nhất nằm ở cuối mảng).</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(nums):
+  if nums.length == 0: return 0
+  sort(nums)
+  longest = 1, current = 1
+  for i = 1 .. n-1:
+    if nums[i] == nums[i-1]: continue
+    if nums[i] == nums[i-1] + 1:
+      current += 1
+    else:
+      longest = max(longest, current)
+      current = 1
+  return max(longest, current)</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.Arrays;
+
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        if (nums.length == 0) return 0;
+        Arrays.sort(nums);
+        int longest = 1;
+        int current = 1;
+        for (int i = 1; i &lt; nums.length; i++) {
+            // Bỏ qua phần tử trùng — không phá vỡ dãy, cũng không kéo dài dãy
+            if (nums[i] == nums[i - 1]) continue;
+            if (nums[i] == nums[i - 1] + 1) {
+                current++;
+            } else {
+                longest = Math.max(longest, current);
+                current = 1;
+            }
+        }
+        return Math.max(longest, current);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với nums = [100, 4, 200, 1, 3, 2]:</p>
+  <ol>
+    <li>Sắp xếp → [1, 2, 3, 4, 100, 200].</li>
+    <li>i=1: nums[1]=2 = nums[0]+1 → current=2.</li>
+    <li>i=2: nums[2]=3 = nums[1]+1 → current=3.</li>
+    <li>i=3: nums[3]=4 = nums[2]+1 → current=4.</li>
+    <li>i=4: nums[4]=100 ≠ nums[3]+1 → longest=4, current=1.</li>
+    <li>i=5: nums[5]=200 ≠ 101 → longest=max(4,1)=4, current=1.</li>
+    <li>Kết thúc: max(4, 1) = 4 ✓.</li>
+  </ol>
+  <p><strong>Time Complexity:</strong> O(n log n) — bước sắp xếp chi phối; quét tuyến tính chỉ O(n). <strong>Space Complexity:</strong> O(1) auxiliary (hoặc O(log n) tùy thuật toán sort của Java — Dual-Pivot Quicksort cho primitive dùng stack recursion).</p>
+  <p><strong>Ưu điểm:</strong> dễ nghĩ ra, dễ cài đặt, không cần cấu trúc dữ liệu phụ, space thấp. <strong>Nhược điểm:</strong> vi phạm ràng buộc O(n) của đề; thay đổi thứ tự mảng gốc (có thể không chấp nhận trong một số ngữ cảnh); không tận dụng được việc "chỉ cần biết có tồn tại hay không".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> việc sắp xếp tốn O(n log n) chỉ để đưa các số về thứ tự liên tiếp — nhưng thực ra ta KHÔNG cần thứ tự toàn cục. Ta chỉ cần trả lời câu hỏi: <em>"với số x, số x+1 có tồn tại không?"</em> — một câu hỏi <strong>membership</strong>, không phải câu hỏi <strong>ordering</strong>.</p>
+  <p><strong>Phép tính lặp lại:</strong> khi sắp xếp rồi quét, mỗi lần so sánh <code>nums[i]</code> với <code>nums[i-1]+1</code> là đang hỏi "số liền trước có trong mảng không?" — nhưng ta đã trả lời câu hỏi tương tự ở bước trước. Nếu có cách hỏi nhanh O(1), ta không cần sắp xếp.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> đưa toàn bộ phần tử vào <code>HashSet</code> — mất O(n) thời gian và O(n) bộ nhớ, nhưng sau đó mỗi truy vấn "x có trong tập không?" chỉ tốn O(1) amortized. Đây là đánh giá trade-off kinh điển: <strong>dùng bộ nhớ đổi thời gian</strong>.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong></p>
+  <ol>
+    <li>Nhận ra brute tốn O(n log n) vì sắp xếp — nhưng thứ tự không cần thiết, chỉ cần membership.</li>
+    <li>Membership nhanh → HashSet, O(1) cho <code>contains</code>.</li>
+    <li>Đưa hết vào HashSet: O(n).</li>
+    <li>Vấn đề mới: với mỗi x trong tập, nếu ta đếm dãy bắt đầu từ x, ta có thể đếm lại dãy đó nhiều lần (từ x, từ x+1, từ x+2...). Cần cơ chế <strong>không đếm trùng</strong>.</li>
+    <li>Quan sát then chốt: mỗi dãy liên tiếp có <strong>đúng một phần tử đầu tiên</strong> — phần tử mà <code>x - 1</code> không có trong tập. Chỉ bắt đầu đếm từ những phần tử này.</li>
+    <li>Với mỗi "đầu dãy" x, đếm độ dài bằng vòng <code>while</code> tăng x lên 1 cho đến khi không còn trong tập.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại mọi thời điểm, <code>longest</code> bằng độ dài dãy liên tiếp dài nhất trong số các dãy <strong>đã được quét trọn vẹn</strong> (tức là các dãy mà ta đã gặp đầu dãy và đếm hết). Mỗi dãy được quét đúng một lần, tại đầu dãy của nó.</p>
+  <p><strong>Tại sao vẫn O(n) dù có vòng while lồng ngoài?</strong> Vì tổng số lần gọi <code>contains(x + k)</code> trên toàn bộ thuật toán bằng: (số đầu dãy) + (tổng độ dài các dãy) ≤ n + n = 2n. Phân tích amortized này là điểm tinh tế của bài — nếu không nhận ra, bạn sẽ nghĩ thuật toán là O(n<sup>2</sup>).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dùng HashSet để biến câu hỏi "x+1 có tồn tại?" thành O(1); chỉ bắt đầu đếm dãy từ phần tử đầu dãy (nơi <code>x - 1</code> không có trong tập) để tránh đếm trùng.</p>
+  <p><strong>Key Observation:</strong> mỗi phần tử thuộc <strong>đúng một</strong> dãy liên tiếp. Nếu ta chỉ xuất phát từ đầu dãy, mỗi phần tử được viếng đúng một lần trong vòng <code>while</code> bên trong → tổng thời gian tuyến tính.</p>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Nếu mảng rỗng → trả về 0.</li>
+    <li>Cho tất cả phần tử vào <code>HashSet&lt;Integer&gt; numSet</code>.</li>
+    <li>Khởi tạo <code>longest = 0</code>.</li>
+    <li>Duyệt mỗi <code>n</code> trong <code>numSet</code>:
+      <ul>
+        <li>Nếu <code>numSet.contains(n - 1)</code>: bỏ qua (n không phải đầu dãy).</li>
+        <li>Ngược lại: đếm <code>current = n</code>, <code>count = 1</code>; trong khi <code>numSet.contains(current + 1)</code> thì tăng cả hai.</li>
+        <li>Cập nhật <code>longest = max(longest, count)</code>.</li>
+      </ul>
+    </li>
+    <li>Trả về <code>longest</code>.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  if nums.length == 0: return 0
+  numSet = HashSet of all nums
+  longest = 0
+  for n in numSet:
+    if numSet.contains(n - 1): continue   // không phải đầu dãy
+    current = n
+    count = 1
+    while numSet.contains(current + 1):
+      current += 1
+      count += 1
+    longest = max(longest, count)
+  return longest</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.HashSet;
+import java.util.Set;
+
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        if (nums.length == 0) return 0;
+
+        // Bước 1: đưa toàn bộ vào HashSet — O(n) thời gian, O(n) bộ nhớ
+        Set&lt;Integer&gt; numSet = new HashSet&lt;&gt;();
+        for (int n : nums) {
+            numSet.add(n);
+        }
+
+        int longest = 0;
+
+        // Bước 2: duyệt qua từng giá trị duy nhất
+        for (int n : numSet) {
+            // Chỉ bắt đầu đếm nếu n là ĐẦU của một dãy liên tiếp
+            // (tức là n-1 không có trong tập)
+            if (numSet.contains(n - 1)) {
+                continue;
+            }
+
+            // Đếm độ dài dãy bắt đầu từ n
+            int current = n;
+            int count = 1;
+            while (numSet.contains(current + 1)) {
+                current++;
+                count++;
+            }
+            longest = Math.max(longest, count);
+        }
+
+        return longest;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với nums = [100, 4, 200, 1, 3, 2]:</p>
+  <ol>
+    <li>numSet = {1, 2, 3, 4, 100, 200}.</li>
+    <li>n = 1: 0 không có trong tập → đầu dãy. Đếm: 1→2→3→4 (5 không có). count = 4. longest = 4.</li>
+    <li>n = 2: 1 có trong tập → bỏ qua.</li>
+    <li>n = 3: 2 có → bỏ qua.</li>
+    <li>n = 4: 3 có → bỏ qua.</li>
+    <li>n = 100: 99 không có → đầu dãy. Đếm: 101 không có. count = 1. longest vẫn 4.</li>
+    <li>n = 200: 199 không có → đầu dãy. count = 1. longest vẫn 4.</li>
+    <li>Trả về 4 ✓.</li>
+  </ol>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Mảng rỗng:</strong> <code>nums.length == 0</code> → trả về 0 ngay (tránh lỗi khi duyệt).</li>
+    <li><strong>Toàn trùng:</strong> [7, 7, 7] → numSet = {7}. n = 7 là đầu dãy, count = 1 → trả về 1 ✓.</li>
+    <li><strong>Số âm:</strong> [-3, -2, -1, 0] → numSet = {-3, -2, -1, 0}. n = -3 là đầu (vì -4 không có), đếm -3→-2→-1→0, count = 4 ✓.</li>
+    <li><strong>Không liên tiếp:</strong> [10, 20, 30] → mỗi số là đầu dãy, count = 1 → trả về 1 ✓.</li>
+    <li><strong>Giá trị lớn:</strong> nums[i] = ±10<sup>9</sup>, phép <code>n + 1</code> vẫn nằm trong khoảng int (±2·10<sup>9</sup>) → không tràn.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình ảnh dưới đây minh họa cách HashSet nhóm các giá trị thành dãy, và chỉ "đầu dãy" mới kích hoạt quá trình đếm.</p>
+  <svg viewBox="0 0 720 340" role="img" aria-label="Minh họa HashSet và dãy liên tiếp" style="max-width:100%;height:auto;font-family:system-ui,sans-serif;">
+    <style>
+      .cell { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.5; }
+      .cell-in-set { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.5; }
+      .head { fill: #16a34a; stroke: #15803d; stroke-width: 2; }
+      .skipped { fill: #fecaca; stroke: #b91c1c; stroke-width: 1.5; }
+      .arrow { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#arr); }
+      text { font-size: 13px; fill: #0f172a; }
+      .label { font-size: 12px; fill: #475569; }
+    </style>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+      </marker>
+    </defs>
+
+    <text x="10" y="20" style="font-weight:600;font-size:14px;">Input: nums = [100, 4, 200, 1, 3, 2]</text>
+
+    <text x="10" y="55" class="label">Mảng gốc (thứ tự không quan trọng):</text>
+    <g transform="translate(10,65)">
+      <rect class="cell" x="0" y="0" width="50" height="36"/><text x="25" y="23" text-anchor="middle">100</text>
+      <rect class="cell" x="60" y="0" width="50" height="36"/><text x="85" y="23" text-anchor="middle">4</text>
+      <rect class="cell" x="120" y="0" width="50" height="36"/><text x="145" y="23" text-anchor="middle">200</text>
+      <rect class="cell" x="180" y="0" width="50" height="36"/><text x="205" y="23" text-anchor="middle">1</text>
+      <rect class="cell" x="240" y="0" width="50" height="36"/><text x="265" y="23" text-anchor="middle">3</text>
+      <rect class="cell" x="300" y="0" width="50" height="36"/><text x="325" y="23" text-anchor="middle">2</text>
+    </g>
+
+    <text x="10" y="140" class="label">Sau khi cho vào HashSet (giá trị duy nhất, không thứ tự):</text>
+    <g transform="translate(10,150)">
+      <rect class="cell-in-set" x="0" y="0" width="50" height="36"/><text x="25" y="23" text-anchor="middle">1</text>
+      <rect class="cell-in-set" x="60" y="0" width="50" height="36"/><text x="85" y="23" text-anchor="middle">2</text>
+      <rect class="cell-in-set" x="120" y="0" width="50" height="36"/><text x="145" y="23" text-anchor="middle">3</text>
+      <rect class="cell-in-set" x="180" y="0" width="50" height="36"/><text x="205" y="23" text-anchor="middle">4</text>
+      <rect class="cell-in-set" x="280" y="0" width="50" height="36"/><text x="305" y="23" text-anchor="middle">100</text>
+      <rect class="cell-in-set" x="360" y="0" width="50" height="36"/><text x="385" y="23" text-anchor="middle">200</text>
+    </g>
+
+    <text x="10" y="225" class="label">Kiểm tra "đầu dãy" (x - 1 có trong tập?):</text>
+    <g transform="translate(10,235)">
+      <rect class="head" x="0" y="0" width="50" height="36"/><text x="25" y="23" text-anchor="middle" fill="white">1</text>
+      <rect class="skipped" x="60" y="0" width="50" height="36"/><text x="85" y="23" text-anchor="middle">2</text>
+      <rect class="skipped" x="120" y="0" width="50" height="36"/><text x="145" y="23" text-anchor="middle">3</text>
+      <rect class="skipped" x="180" y="0" width="50" height="36"/><text x="205" y="23" text-anchor="middle">4</text>
+      <rect class="head" x="280" y="0" width="50" height="36"/><text x="305" y="23" text-anchor="middle" fill="white">100</text>
+      <rect class="head" x="360" y="0" width="50" height="36"/><text x="385" y="23" text-anchor="middle" fill="white">200</text>
+    </g>
+    <g transform="translate(10,280)">
+      <text x="0" y="15" class="label">x=1: đầu dãy ✓ → đếm 1,2,3,4 → độ dài 4</text>
+      <text x="0" y="35" class="label">x=100: đầu dãy ✓ → đếm 100 → độ dài 1</text>
+      <text x="0" y="55" class="label">x=200: đầu dãy ✓ → đếm 200 → độ dài 1. Kết quả: max = 4</text>
+    </g>
+    <g transform="translate(470,235)">
+      <rect width="14" height="14" fill="#16a34a" x="0" y="0"/><text x="20" y="12" class="label">Đầu dãy (đếm)</text>
+      <rect width="14" height="14" fill="#fecaca" x="0" y="22"/><text x="20" y="34" class="label">Bỏ qua (đã có x-1)</text>
+      <rect width="14" height="14" fill="#dbeafe" x="0" y="44"/><text x="20" y="56" class="label">Trong HashSet</text>
+    </g>
+  </svg>
+  <p><strong>Bảng step-by-step:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>n</th><th>n-1 có trong tập?</th><th>Hành động</th><th>count</th><th>longest</th></tr>
+    <tr><td>1</td><td>1</td><td>Không</td><td>Đếm: 1→2→3→4</td><td>4</td><td>4</td></tr>
+    <tr><td>2</td><td>2</td><td>Có (1)</td><td>Bỏ qua</td><td>—</td><td>4</td></tr>
+    <tr><td>3</td><td>3</td><td>Có (2)</td><td>Bỏ qua</td><td>—</td><td>4</td></tr>
+    <tr><td>4</td><td>4</td><td>Có (3)</td><td>Bỏ qua</td><td>—</td><td>4</td></tr>
+    <tr><td>5</td><td>100</td><td>Không</td><td>Đếm: 100</td><td>1</td><td>4</td></tr>
+    <tr><td>6</td><td>200</td><td>Không</td><td>Đếm: 200</td><td>1</td><td>4</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time Complexity: O(n).</strong>
+      <ul>
+        <li>Bước đưa vào HashSet: n lần <code>add</code>, mỗi lần O(1) amortized → O(n).</li>
+        <li>Vòng <code>for</code> ngoài duyệt qua numSet: tối đa n lần lặp.</li>
+        <li>Vòng <code>while</code> bên trong: mỗi lần <code>contains</code> là O(1) amortized. Quan trọng hơn, <strong>tổng số lần chạy thân while trên TOÀN BỘ thuật toán</strong> bằng tổng độ dài các dãy, mà mỗi phần tử thuộc đúng một dãy → tổng ≤ n.</li>
+        <li>Do đó tổng thời gian: O(n) + O(n) = O(n).</li>
+      </ul>
+    </li>
+    <li><strong>Space Complexity: O(n).</strong> HashSet chứa tối đa n phần tử duy nhất. Đây là trade-off rõ ràng: dùng O(n) bộ nhớ để đổi từ O(n log n) xuống O(n) thời gian.</li>
+    <li><strong>Auxiliary Space:</strong> O(n) — không có cấu trúc phụ nào khác ngoài HashSet.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) về mặt asymptotic. Trong thực tế, HashSet có hằng số lớn hơn array scan, nên với mảng nhỏ hoặc đã sắp xếp sẵn, brute có thể nhanh hơn về wall-clock. Nhưng về lý thuyết độ phức tạp, optimized luôn thắng khi n lớn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (Sort + Scan)</th><th>Optimized (HashSet)</th></tr>
+    <tr><td>Time</td><td>O(n log n)</td><td>O(n) amortized</td></tr>
+    <tr><td>Space</td><td>O(1) auxiliary (O(log n) stack sort)</td><td>O(n)</td></tr>
+    <tr><td>Có sửa input?</td><td>Có (sort tại chỗ)</td><td>Không</td></tr>
+    <tr><td>Xử lý trùng</td><td>Phải skip thủ công</td><td>Tự động nhờ HashSet</td></tr>
+    <tr><td>Phù hợp O(n) yêu cầu?</td><td>Không</td><td>Có</td></tr>
+    <tr><td>Ý tưởng chính</td><td>Thứ tự → quét tuyến tính</td><td>Membership O(1) + chỉ đếm từ đầu dãy</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant + Argument về tính đầy đủ (mỗi dãy được xét đúng một lần).</p>
+  <p><strong>Định nghĩa:</strong> Gọi <em>dãy liên tiếp tối đại</em> là một dãy số nguyên liên tiếp <code>a, a+1, ..., b</code> mà tất cả đều có trong <code>numSet</code>, và <code>a-1</code> cũng như <code>b+1</code> đều KHÔNG có trong <code>numSet</code>. Mọi dãy liên tiếp trong tập đều nằm trọn trong đúng một dãy tối đại.</p>
+  <p><strong>Bổ đề 1 (tính đầy đủ):</strong> Mọi dãy tối đại <code>a, a+1, ..., b</code> được thuật toán phát hiện và đo đúng độ dài <code>b - a + 1</code>.</p>
+  <ul>
+    <li><em>Chứng minh:</em> Vì <code>a - 1</code> không có trong <code>numSet</code>, khi vòng <code>for</code> ngoài gặp <code>n = a</code>, điều kiện <code>contains(n - 1)</code> trả về <code>false</code>, nên thuật toán bắt đầu đếm. Vòng <code>while</code> tăng <code>current</code> từ <code>a</code> lên, mỗi bước kiểm tra <code>current + 1</code> có trong tập. Vì <code>a, a+1, ..., b</code> đều có trong tập và <code>b+1</code> không có, vòng <code>while</code> dừng đúng tại <code>current = b</code>, <code>count = b - a + 1</code>. □</li>
+  </ul>
+  <p><strong>Bổ đề 2 (không đếm trùng):</strong> Không có hai lần chạy vòng <code>while</code> nào đếm cùng một phần tử.</p>
+  <ul>
+    <li><em>Chứng minh:</em> Mỗi vòng <code>while</code> chỉ chạy khi <code>n</code> là đầu dãy (tức <code>n - 1</code> không có trong tập). Với một phần tử <code>x</code> bất kỳ trong tập, nếu <code>x - 1</code> có trong tập thì <code>x</code> không phải đầu dãy → không được chọn làm điểm xuất phát. Nếu <code>x - 1</code> không có trong tập thì <code>x</code> là đầu của đúng một dãy tối đại duy nhất. Do đó mỗi phần tử được đếm đúng một lần, trong đúng một vòng <code>while</code>. □</li>
+  </ul>
+  <p><strong>Định lý (tính đúng):</strong> Thuật toán trả về độ dài dãy liên tiếp dài nhất.</p>
+  <ul>
+    <li><em>Chứng minh:</em> Theo Bổ đề 1, mọi dãy tối đại đều được đo đúng. Theo Bổ đề 2, không có dãy nào bị đếm hai lần hay bỏ sót. Biến <code>longest</code> được cập nhật bằng <code>max</code> sau mỗi lần đo, nên sau khi duyệt hết <code>numSet</code>, <code>longest</code> bằng max độ dài trong số tất cả các dãy tối đại. Mọi dãy liên tiếp bất kỳ đều nằm trọn trong một dãy tối đại, nên độ dài dài nhất của mọi dãy liên tiếp chính là <code>longest</code>. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên xử lý mảng rỗng:</strong> <code>nums = []</code> mà không có <code>if (nums.length == 0)</code> → vòng lặp không chạy, nhưng nếu khởi tạo <code>longest = 1</code> (như brute) sẽ trả về 1 thay vì 0. Luôn kiểm tra empty trước.</li>
+    <li><strong>Đếm lại từ MỖI phần tử (O(n<sup>2</sup>) thực tế):</strong> nếu với mỗi <code>n</code> trong tập, bạn đếm dãy đi qua <code>n</code> mà không kiểm tra <code>n - 1</code>, bạn sẽ quét cùng một dãy nhiều lần. Với input lớn (10<sup>5</sup>) sẽ TLE. Luôn thêm điều kiện "chỉ bắt đầu từ đầu dãy".</li>
+    <li><strong>Dùng <code>nums</code> thay vì <code>numSet</code> ở vòng ngoài:</strong> nếu duyệt <code>for (int n : nums)</code> thay vì <code>for (int n : numSet)</code>, bạn vẫn đúng về kết quả (nhờ điều kiện <code>n-1</code>), nhưng lặp qua phần tử trùng → chậm hơn. Dùng <code>numSet</code> để loại trùng.</li>
+    <li><strong>Tràn int khi cộng 1:</strong> với <code>nums[i] = 10<sup>9</sup></code>, <code>current + 1</code> vẫn nằm trong int (max int ≈ 2.1·10<sup>9</sup>). Nhưng nếu giá trị có thể tiến gần <code>Integer.MAX_VALUE</code>, phải cẩn thận — ở bài này constraints cho phép an toàn.</li>
+    <li><strong>Khởi tạo <code>longest = 1</code> thay vì 0:</strong> nếu mảng rỗng, trả về 1 là sai. Khởi tạo <code>longest = 0</code> và xử lý empty trước là an toàn hơn.</li>
+    <li><strong>Nhầm lẫn "dãy con liên tiếp trong mảng" vs "dãy liên tiếp theo giá trị":</strong> bài này KHÔNG yêu cầu các phần tử nằm kề nhau trong mảng gốc — chỉ cần giá trị liên tiếp và đều có mặt. Nếu hiểu sai, bạn sẽ cố giải bài khác (longest contiguous subsequence).</li>
+    <li><strong>Sort tại chỗ rồi trả về mà không nhận ra input bị sửa:</strong> trong nhiều ứng dụng thực tế, việc sửa input là bug. HashSet approach không sửa input — ưu điểm ngầm.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[100,4,200,1,3,2]</td><td>4</td><td>đề bài LeetCode</td></tr>
+    <tr><td>Normal + duplicates</td><td>[0,3,7,2,5,8,4,6,0,1]</td><td>9</td><td>dãy 0..8, có trùng 0</td></tr>
+    <tr><td>Empty</td><td>[]</td><td>0</td><td>edge case quan trọng</td></tr>
+    <tr><td>Single element</td><td>[5]</td><td>1</td><td>dãy độ dài 1</td></tr>
+    <tr><td>No consecutive</td><td>[10,20,30]</td><td>1</td><td>không có hai số nào liên tiếp</td></tr>
+    <tr><td>All duplicates</td><td>[7,7,7,7]</td><td>1</td><td>HashSet loại trùng</td></tr>
+    <tr><td>Negative numbers</td><td>[-3,-2,-1,0,1]</td><td>5</td><td>dãy qua số 0</td></tr>
+    <tr><td>Mixed negative/positive</td><td>[-1,0,1,2,10,11,12]</td><td>4</td><td>dãy -1..2 dài hơn 10..12</td></tr>
+    <tr><td>Large spread</td><td>[1, 1000000]</td><td>1</td><td>hai số cách xa</td></tr>
+    <tr><td>Large input</td><td>0..99999 (10<sup>5</sup> phần tử)</td><td>100000</td><td>kiểm tra hiệu năng O(n)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.longestConsecutive(new int[]{100,4,200,1,3,2}), 4, "normal");
+        check(s.longestConsecutive(new int[]{0,3,7,2,5,8,4,6,0,1}), 9, "with-dups");
+        check(s.longestConsecutive(new int[]{}), 0, "empty");
+        check(s.longestConsecutive(new int[]{5}), 1, "single");
+        check(s.longestConsecutive(new int[]{10,20,30}), 1, "no-consecutive");
+        check(s.longestConsecutive(new int[]{7,7,7,7}), 1, "all-dups");
+        check(s.longestConsecutive(new int[]{-3,-2,-1,0,1}), 5, "negative");
+        check(s.longestConsecutive(new int[]{-1,0,1,2,10,11,12}), 4, "mixed");
+        check(s.longestConsecutive(new int[]{1, 1000000}), 1, "large-spread");
+
+        // Large input: 0..99999
+        int[] big = new int[100000];
+        for (int i = 0; i &lt; big.length; i++) big[i] = i;
+        check(s.longestConsecutive(big), 100000, "large-consecutive");
+
+        // Large shuffled
+        int[] shuffled = new int[10000];
+        for (int i = 0; i &lt; shuffled.length; i++) shuffled[i] = i * 2; // toàn chẵn
+        check(s.longestConsecutive(shuffled), 1, "large-no-consecutive");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if bạn KHÔNG được dùng HashSet (chỉ O(1) extra space)?</strong> Gợi ý: khi đó phải sắp xếp tại chỗ (O(n log n) time, O(1) space). Đây chính là brute force — trade-off thời gian / bộ nhớ. Trong phỏng vấn, hãy nêu rõ trade-off này trước khi cài đặt.</li>
+    <li><strong>What if input là stream (đọc từng phần tử một, không lưu hết được)?</strong> Hướng suy luận: bạn cần cấu trúc dữ liệu nào để vừa thêm được, vừa truy vấn "x-1 có không?" và "x+1 có không?" — có thể dùng TreeMap hoặc hai HashSet (một cho giá trị đã thấy, một cho các "đầu dãy" hiện tại). Độ dài dãy được cập nhật động khi thêm phần tử mới.</li>
+    <li><strong>What if thay vì "liên tiếp +1", đề hỏi "dãy dài nhất mà hiệu liên tiếp ≤ k"?</strong> Đây là biến thể sliding window trên mảng đã sắp xếp — kết hợp pattern Hashing (để sort nhanh) + Sliding Window (để tìm khoảng dài nhất thỏa điều kiện).</li>
+    <li><strong>What if cần trả về CHÍNH dãy (chứ không chỉ độ dài)?</strong> Bạn cần theo dõi thêm <code>startOfLongest</code> mỗi khi cập nhật <code>longest</code>. Biến thể này thường xuất hiện trong các bài thực tế (tìm khoảng ID liên tiếp trống trong database).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài nên dùng HashSet?</div>
+    <div class="fc-back">Đề yêu cầu kiểm tra "có tồn tại không" nhiều lần, trên dữ liệu không sắp xếp, và cần O(1) cho mỗi truy vấn. Đặc biệt khi brute force phải sắp xếp O(n log n) nhưng thực ra ta chỉ cần membership.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải kiểm tra <code>n - 1</code> không có trong tập trước khi đếm?</div>
+    <div class="fc-back">Để đảm bảo chỉ bắt đầu đếm từ ĐẦU của mỗi dãy liên tiếp. Nếu không, cùng một dãy sẽ được đếm nhiều lần (từ mỗi phần tử của nó), khiến thời gian thực tế thành O(n<sup>2</sup>) dù mỗi lần đếm là O(độ dài dãy).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao thuật toán HashSet có vòng while lồng ngoài vẫn là O(n)?</div>
+    <div class="fc-back">Phân tích amortized: mỗi phần tử thuộc đúng MỘT dãy tối đại, và vòng while chỉ chạy khi bắt đầu từ đầu dãy. Tổng số lần gọi <code>contains</code> trong while trên TOÀN BỘ thuật toán bằng tổng độ dài các dãy ≤ n. Cộng với n lần lặp for ngoài → O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Edge case quan trọng nhất của bài này?</div>
+    <div class="fc-back">Mảng rỗng — phải trả về 0, không phải 1. Luôn kiểm tra <code>nums.length == 0</code> trước khi làm bất cứ gì. Ngoài ra: mảng toàn trùng (trả về 1), số âm (vẫn đếm bình thường qua 0).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trade-off giữa brute sort và optimized HashSet?</div>
+    <div class="fc-back">Sort: O(n log n) time, O(1) auxiliary space, nhưng SỬA input. HashSet: O(n) time, O(n) space, không sửa input. Trong phỏng vấn, nếu đề đòi O(n) time → phải dùng HashSet. Nếu đòi O(1) space → phải sort.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [100, 4, 200, 1, 3, 2], giá trị nào là "đầu dãy" (sẽ kích hoạt vòng while đếm)?</p>
+    <button type="button" class="quiz-option" data-opt="A">1, 2, 3, 4, 100, 200 (tất cả)</button>
+    <button type="button" class="quiz-option" data-opt="B">1, 100, 200</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ 1</button>
+    <button type="button" class="quiz-option" data-opt="D">100, 200 (không tính 1 vì là số nhỏ nhất)</button>
+    <div class="quiz-explain">Đầu dãy là giá trị n mà n-1 KHÔNG có trong tập. 0 không có → 1 là đầu. 1 có → 2 không phải đầu. 99 không có → 100 là đầu. 199 không có → 200 là đầu. Vậy đầu dãy là 1, 100, 200.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Độ phức tạp thời gian của optimized solution là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n log n) do phải duyệt nhiều lần</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n<sup>2</sup>) do vòng while lồng trong for</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n) amortized</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1) vì dùng HashSet</button>
+    <div class="quiz-explain">Mỗi phần tử thuộc đúng một dãy tối đại, và vòng while chỉ chạy từ đầu dãy. Tổng số lần <code>contains</code> = tổng độ dài các dãy ≤ n. Cộng với n lần for ngoài → O(n). Lưu ý đây là amortized do HashSet có worst-case O(n) cho một thao tác, nhưng trung bình O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với nums = [-3, -2, -1, 0, 1], kết quả là?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">4</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Tập {-3, -2, -1, 0, 1} tạo thành dãy liên tiếp -3 → -2 → -1 → 0 → 1, độ dài 5. Số âm không ảnh hưởng đến logic — chỉ cần quan hệ +1 giữa các giá trị.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Lỗi nào khiến thuật toán chạy O(n<sup>2</sup>) thay vì O(n)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Quên xử lý mảng rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Dùng <code>HashMap</code> thay vì <code>HashSet</code></button>
+    <button type="button" class="quiz-option" data-opt="C">Khởi tạo <code>longest = 1</code> thay vì 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Đếm dãy từ MỖI phần tử mà không kiểm tra <code>n - 1</code></button>
+    <div class="quiz-explain">Nếu với mỗi n trong tập, bạn đều đếm dãy đi qua n (không phân biệt đầu dãy hay không), thì dãy độ dài k sẽ được đếm k lần — tổng thời gian là tổng bình phương độ dài các dãy, có thể lên tới O(n<sup>2</sup>). Điều kiện <code>if (numSet.contains(n - 1)) continue;</code> chính là thứ đảm bảo mỗi dãy chỉ đếm 1 lần.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với nums = [7, 7, 7, 7], kết quả là?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">7</button>
+    <div class="quiz-explain">HashSet loại trùng → numSet = {7}. Chỉ có một giá trị duy nhất, là đầu dãy (vì 6 không có trong tập). Đếm: 7 → 8 không có → count = 1. Kết quả = 1. Đây là lý do HashSet tự nhiên xử lý trùng, trong khi brute sort phải thêm <code>if (nums[i] == nums[i-1]) continue</code>.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

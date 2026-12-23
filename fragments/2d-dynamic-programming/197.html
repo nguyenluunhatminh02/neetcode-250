@@ -1,0 +1,515 @@
+<article class="lesson" id="lesson-197"
+  data-global-index="197"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="518"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; 1-D DP (Coin Change 322); hiểu đệ quy"
+  data-skills="Unbounded knapsack counting; Combination vs permutation; 2D DP → 1D rolling; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/coin-change-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">197. Coin Change II</h2>
+  <p class="lesson-summary">Đếm số TẬP đồng xu (không phân biệt thứ tự) cộng đúng bằng amount — bài đếm kinh điển của unbounded knapsack.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Coin Change II</td></tr>
+    <tr><td>LeetCode</td><td>#518</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (unbounded knapsack — counting combinations)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/coin-change-ii/">leetcode.com/problems/coin-change-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; 1-D DP (Coin Change 322); hiểu đệ quy</td></tr>
+    <tr><td>Skills learned</td><td>Định nghĩa state &amp; transition cho bài ĐẾM; phân biệt combination vs permutation; tối ưu 2D → 1D; loop invariant; optimal substructure cho counting</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> mỗi lần chọn một đồng xu có mệnh giá <code>coins[i]</code>, dùng bao nhiêu lần tùy ý. Đếm số CÁCH khác nhau để cộng các đồng xu cho đúng bằng <code>amount</code> — hai cách chỉ khác nhau về THỨ TỰ các đồng xu thì vẫn tính là MỘT.</p>
+    <p><strong>Input:</strong> <code>int amount</code> (0 ≤ amount ≤ 5000), <code>int[] coins</code> (1 ≤ length ≤ 300, mỗi mệnh giá 1 ≤ coins[i] ≤ 5000 và tất cả khác nhau). <strong>Output:</strong> <code>int</code> — số cách tạo được amount (0 nếu không cách nào).</p>
+    <p><strong>Constraints:</strong> amount ≤ 5000 → vừa sức mảng dp[amount+1]; coins[i] có thể lớn hơn amount (phải bỏ qua); amount = 0 luôn có đúng 1 cách (dùng 0 đồng xu).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int change(int amount, int[] coins) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>amount=5, coins=[1,2,5]</td><td>4</td></tr>
+      <tr><td>impossible</td><td>amount=3, coins=[2]</td><td>0</td></tr>
+      <tr><td>single coin exact</td><td>amount=10, coins=[10]</td><td>1</td></tr>
+      <tr><td>zero amount</td><td>amount=0, coins=[1,2]</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài (tóm tắt bằng lời mình): bạn có một bộ mệnh giá đồng xu — ví dụ 1, 2 và 5 — mỗi loại dùng bao nhiêu lần cũng được (nguồn cung vô hạn). Muốn tạo ra đúng một tổng <code>amount</code> cho trước bằng cách cộng các đồng xu. Câu hỏi <em>không</em> phải "có tạo được không" hay "dùng ít nhất bao nhiêu cái" (đó là Coin Change 322), mà là: <strong>có bao nhiêu CÁCH khác nhau</strong> để tạo đúng tổng đó. Quan trọng: hai cách ghép cùng một tập đồng xu nhưng khác thứ tự (1+2 và 2+1) chỉ tính là <strong>một</strong> cách duy nhất.</p>
+  <ul>
+    <li><strong>Input:</strong> số nguyên <code>amount ≥ 0</code> và mảng <code>coins</code> gồm các mệnh giá dương (length ≥ 1).</li>
+    <li><strong>Output:</strong> một số nguyên — số cách tạo được amount; trả 0 nếu không cách nào.</li>
+    <li><strong>Constraints:</strong> amount ≤ 5000; coins.length ≤ 300; 1 ≤ coins[i] ≤ 5000, tất cả mệnh giá khác nhau (mệnh giá vẫn có thể LỚN HƠN amount khi amount &lt; 5000 — phải kiểm tra khi trừ).</li>
+    <li><strong>Edge cases:</strong> amount = 0 → đúng 1 cách (không dùng đồng nào); không đồng xu nào ≤ amount → 0; chỉ có một mệnh giá chia hết amount → 1 cách (nếu chia hết) hoặc 0; mệnh giá trùng trong mảng — đề bài đảm bảo “different denominations”, nếu input lạ thì dedup trước.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) đếm SỐ CÁCH dễ đếm trùng nếu duyệt đồng xu ở vòng trong — "1+2" và "2+1" sẽ bị coi là hai cách khác nhau dù thực chất là một; (2) nguồn cung vô hạn khiến cây đệ quy phình vô hạn nếu không cắt; (3) phân biệt "đếm tập" với "đếm hoán vị" — đây chính là điểm khác biệt cốt lõi với Coin Change 322.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> amount = 5, coins = [1,2,5]. Có đúng 4 cách: (5), (2+2+1), (2+1+1+1), (1+1+1+1+1). Lưu ý (2+1+1+1) và (1+1+1+2) KHÔNG tính là hai cách — chúng là cùng một multiset {1,1,1,2}.</p>
+  <p><strong>Ví dụ thứ hai:</strong> amount = 3, coins = [2] → chỉ ra được tổng chẵn, không bao giờ chạm đúng 3 → đáp án 0.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Để tạo tổng a, bước CUỐI CÙNG bạn có thể làm là gì?</strong> — Bỏ ra một đồng xu c (với c ≤ a), thì phần còn lại phải tạo đúng a − c. Bài con có cùng dạng với bài gốc — bạn có đang thấy optimal substructure cho bài ĐẾM không?</li>
+    <li><strong>Nếu bạn viết đệ quy "thử mọi đồng xu ở mỗi bước", với amount=5 và coins=[1,2,5] bạn sẽ liệt kê bao nhiêu chuỗi, và có chuỗi nào bị đếm trùng không?</strong> — Vẽ ra: 1+2 và 2+1 khác thứ tự nhưng cùng tập. Đệ quy "mọi bước thử mọi c" sẽ đếm cả hai → SAI yêu cầu đề bài.</li>
+    <li><strong>Làm sao để mỗi multiset đồng xu chỉ được đếm đúng một lần?</strong> — Một cách kinh điển: cố định THỨ TỰ duyệt loại đồng xu — "chỉ được chọn coins[i] sau khi đã xử lý xong coins[0..i-1]" hoặc "khi ở loại i, chỉ được dùng loại i hoặc bỏ qua loại i". Bạn chọn cách nào?</li>
+    <li><strong>Trạng thái nào là ĐỦ để trả lời "số cách tạo tổng a từ các loại đã xét"? Bạn có cần nhớ cả "mỗi loại dùng mấy cái" hay chỉ cần "đang ở loại nào và tổng còn lại"?</strong></li>
+    <li><strong>Điều kiện biên: dp[0] nên bằng bao nhiêu? Vì sao?</strong> — tổng 0 luôn tạo được bằng cách dùng 0 đồng xu — đây là "điểm xuất phát" của mọi phép cộng số cách.</li>
+    <li><strong>Nếu duyệt theo tổng ở vòng ngoài, đồng xu ở vòng trong, với coins=[1,2] và amount=3, bạn có đếm thừa (1+2 và 2+1) không?</strong> — Thử viết tay vài bước rồi đổi thứ tự vòng lặp — kết quả có khác nhau không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đếm số cách" / "số tổ hợp" với thao tác lặp vô hạn (mỗi loại dùng bao nhiêu lần tùy ý) và mỗi lựa chọn dẫn tới bài con CÙNG DẠNG với tổng nhỏ hơn → <strong>unbounded knapsack counting</strong>, một nhánh của Dynamic Programming. Cùng họ với Coin Change 322 (min), Target Sum (đếm có dấu), Partition Equal Subset Sum (đếm subset). Điểm nhận dạng: "số cách tạo tổng" + "nguồn cung vô hạn" + "không phân biệt thứ tự" → DP với vòng ngoài theo LOẠI, vòng trong theo TỔNG.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Định nghĩa <code>f(a)</code> = số cách tạo đúng tổng a. Để tính f(a), bạn "bắn" một đồng xu c ≤ a đi trước, rồi phần còn lại là f(a − c). Vậy f(a) = tổng f(a − c) trên mọi c hợp lệ — nhưng phải nghĩ cách để mỗi tập đồng xu chỉ đếm một lần.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cách chống đếm trùng: cố định thứ tự xét loại đồng xu. Duyệt đồng xu ở VÒNG NGOÀI, tổng ở vòng trong: khi đang xử lý loại c, dp[a] += dp[a − c] chỉ "dùng thêm loại c" vào các cách đã dựng từ các loại TRƯỚC c — nên mọi multiset được đếm đúng một lần theo đúng thứ tự loại. Base case: dp[0] = 1.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức 1-D: khởi tạo <code>dp[0] = 1</code>, còn lại 0. Với mỗi đồng xu c trong coins: duyệt a từ c tới amount tăng dần, <code>dp[a] += dp[a − c]</code>. Tăng dần là bắt buộc — nếu giảm thì dp[a − c] chưa chứa các cách “đã dùng loại c”, nên mỗi loại chỉ đóng góp đúng 1 lần → thành 0/1 knapsack (mỗi loại tối đa một cái) — sai với nguồn cung vô hạn. Chỉ tăng dần mới cho phép dùng lại c nhiều lần (unbounded). Cuối cùng trả dp[amount].</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> liệt kê trọn vẹn không gian nghiệm — với mỗi loại đồng xu, thử "dùng loại này tiếp" hoặc "bỏ qua loại này", cắt khi tổng vượt amount. Đây là DFS trên cây các lựa chọn, có truyền <code>idx</code> để mỗi loại được xét đúng một lần (chống đếm trùng ngay từ đầu).</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề nói "mỗi lần chọn một đồng xu, dùng bao nhiêu lần tùy ý" — cách trung thực nhất là thử mọi tổ hợp khả thi. Truyền idx vào đệ quy chính là cách "khóa" thứ tự loại đồng xu để không đếm hoán vị.</p>
+  <p><strong>Các bước:</strong> (1) nếu remaining = 0 → tìm thấy 1 cách, trả 1; (2) nếu remaining &lt; 0 hoặc idx = n → đường này chết, trả 0; (3) hai nhánh: <em>uống</em> coins[idx] (giữ idx, giảm remaining) + <em>bỏ</em> coins[idx] (tăng idx, giữ remaining); (4) xuất phát <code>dfs(0, amount)</code>.</p>
+  <pre class="pseudo"><code>BRUTE(amount, coins):
+  // trả số cách dùng coins[idx..n-1] để tạo đúng remaining
+  function dfs(idx, remaining):
+    if remaining == 0: return 1          // tạo đúng tổng: 1 cách
+    if remaining &lt; 0 or idx == n: return 0  // vượt / hết loại
+    // nhánh 1: dùng coins[idx] rồi vẫn được dùng lại loại này
+    use    = dfs(idx, remaining - coins[idx])
+    // nhánh 2: bỏ qua coins[idx] vĩnh viễn, sang loại tiếp
+    skip   = dfs(idx + 1, remaining)
+    return use + skip
+  return dfs(0, amount)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class BruteForceSolution {
+    private int[] coins;
+    private int n;
+
+    // Số cách dùng coins[idx..n-1] để tạo đúng remaining.
+    // Truyền idx để mỗi LOẠI được xét đúng một lần → không đếm hoán vị.
+    private int dfs(int idx, int remaining) {
+        if (remaining == 0) {
+            return 1; // tạo đúng tổng — đóng góp 1 cách
+        }
+        if (remaining &lt; 0 || idx == n) {
+            return 0; // vượt amount, hoặc đã hết loại đồng xu
+        }
+        // "Dùng" coins[idx]: giữ idx vì loại này còn dùng lại được
+        int use = dfs(idx, remaining - coins[idx]);
+        // "Bỏ" coins[idx]: vĩnh viễn không dùng loại này nữa
+        int skip = dfs(idx + 1, remaining);
+        return use + skip;
+    }
+
+    public int change(int amount, int[] coins) {
+        this.coins = coins;
+        this.n = coins.length;
+        // amount = 0: dfs trả ngay 1 (remaining==0 ở đầu)
+        return dfs(0, amount);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> amount=5, coins=[1,2,5]:</p>
+  <ul>
+    <li>dfs(0,5): dùng 1 → dfs(0,4); bỏ 1 → dfs(1,5)</li>
+    <li>dfs(0,4) → dùng 1 → dfs(0,3) → … → dfs(0,0)=1 (cách {1,1,1,1,1}); quay lại các nhánh dùng 2,5 dọc theo</li>
+    <li>dfs(1,5): ở loại 2 — dùng 2 → dfs(1,3) → dùng 2 → dfs(1,1) → không c nào ≤ 1 ở idx≥1 (5&gt;1) → 0; bỏ 2 → dfs(2,5) → dùng 5 → dfs(2,0)=1 (cách {5}) + bỏ 5 → dfs(3,5)=0</li>
+    <li>Đếm đầy đủ: {1,1,1,1,1}, {2,1,1,1}, {2,2,1}, {5} → tổng <strong>4</strong> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> exponential — mỗi lời gọi dfs có tối đa 2 nhánh (dùng / bỏ). Độ sâu tối đa n + amount: nhánh “bỏ” tăng idx đúng 1 lần (tối đa n lần), nhánh “dùng” giảm remaining ≥ 1 (tối đa amount lần vì mọi mệnh giá ≥ 1) → cận trên O(2<sup>n+amount</sup>). Cùng một cặp (idx, remaining) xuất hiện ở nhiều nhánh khác nhau — đó chính là overlapping subproblems. Cắt nhánh remaining&lt;0 giúp thực tế ngắn hơn nhưng với n=300, amount=5000 vẫn không khả thi.</p>
+  <p><strong>Space Complexity:</strong> O(n + amount) — độ sâu stack tối đa n + amount khung (n nhánh “bỏ” làm idx tăng tới n, amount nhánh “dùng” làm remaining giảm từng bước), mỗi khung O(1).</p>
+  <p><strong>Ưu điểm:</strong> trung thành với đề, chống đếm trùng bằng cách truyền idx, dễ chứng minh bằng quy nạp trên cây đệ quy (cứu gốc (idx, remaining)). <strong>Nhược điểm:</strong> exponential — và cùng một cặp (idx, remaining) bị tính lại ở hàng triệu nhánh khác nhau (chính là overlapping subproblems kinh điển).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải việc chọn đồng xu (đó là bản chất), mà là <strong>cùng một trạng thái (idx, remaining) được tính lại vô số lần</strong> từ những nhánh khác nhau của cây DFS. Ví dụ với amount=50, nhánh "dùng 1 rồi dùng 1 rồi…" và nhánh "dùng 1 rồi dùng 2 rồi…" có thể hội tụ về cùng remaining với cùng idx nhưng lại gọi dfs riêng biệt — dù kết quả là MỘT con số cố định.</p>
+  <p><strong>Phép tính lặp lại → lưu trung gian (memoization):</strong> thêm bảng <code>memo[idx][remaining]</code>; trước khi tính kiểm tra đã có chưa. Số trạng thái = n × (amount+1), mỗi trạng thái O(1) phép tính → O(n × amount) thay vì exponential. Đây là bước "đỡ đói" nhưng vẫn đệ quy (dễ stack overflow với amount lớn, và ta chưa thấy cấu trúc bảng).</p>
+  <p><strong>Chuỗi suy luận tiếp (cấm nhảy cóc):</strong></p>
+  <p>(1) Memo đã đúng, nhưng ta muốn bỏ đệ quy. Bài con có chỉ số nhỏ hơn: tính f(idx, r) cần f(idx, ·) (remaining nhỏ hơn) hoặc f(idx+1, ·) — cả hai đều "tiến về đích". Nếu duyệt idx giảm từ n−1 về 0 và remaining tăng từ 0 đến amount thì mọi trạng thái con đã sẵn sàng → chuyển <strong>bottom-up 2D</strong>. Đánh chỉ số lại cho tiện theo dõi (tương đương hoàn toàn, chỉ đổi chiều): i = số loại ĐÃ xét, i tăng dần 1..n:</p>
+  <pre class="pseudo"><code>// dp[i][r] = số cách tạo r bằng coins[0..i-1] (i loại đầu)
+dp[0][0] = 1; dp[0][r&gt;0] = 0
+for i = 1 .. n:
+  for r = 0 .. amount:
+    dp[i][r] = dp[i-1][r]              // bỏ loại i-1
+    if coins[i-1] &lt;= r:
+      dp[i][r] += dp[i][r - coins[i-1]] // dùng thêm loại i-1
+return dp[n][amount]</code></pre>
+  <p>(2) Quan sát invariant: để tính hàng i, ta chỉ cần hàng i−1 (bỏ) và phần đã tính của hàng i (dùng — vì r − c &lt; r nên cột trái đã có). Hàng i−1 sau khi dùng xong không còn giá trị → <strong>gộp 2D xuống 1D</strong> mảng cỡ amount+1.</p>
+  <p>(3) Tối ưu không gian 1D — <em>cực kỳ quan trọng</em>: vì ta dùng lại cùng một loại nhiều lần (unbounded), khi gộp vào 1D phải duyệt r <strong>tăng dần</strong> (từ c đến amount): dp[r] += dp[r − c] đọc dp[r − c] đã bao gồm các cách "dùng loại c rồi" → cho phép dùng lại c. Nếu duyệt giảm thì mỗi loại chỉ dùng đúng 1 lần (0/1 knapsack) — sai với nguồn cung vô hạn. Đồng thời, <strong>duyệt đồng xu ở vòng ngoài</strong> là thứ tự "khóa" chống đếm hoán vị: mỗi multiset được đóng góp đúng một lần khi LOẠI ĐƯỢC XỬ LÝ SAU CÙNG trong multiset đó (chỉ số lớn nhất, không phải giá trị lớn nhất) được "mở".</p>
+  <p><strong>Invariant (sau khi xử lý xong loại thứ k, tức sau vòng ngoài lần k):</strong> với mọi r ∈ [0, amount]: dp[r] = số cách tạo r bằng CHỈ các loại coins[0..k] (mỗi loại dùng 0 lần trở lên), mỗi tập chỉ đếm 1 lần theo thứ tự loại. Khởi tạo: dp[0]=1 (cách dùng 0 đồng cho tổng 0), còn lại 0 — đúng với "chưa loại nào được mở".</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DP unbounded-knapsack counting — <code>dp[r]</code> = số cách tạo đúng tổng r bằng các loại đồng xu <em>đã xét tới</em>. Với mỗi đồng xu c: "mở" khả năng dùng c vào mọi tổng r ≥ c.</p>
+  <p><strong>Key Observation:</strong> (1) dp[0] = 1 là điểm xuất phát bắt buộc — mọi cách đều "đi qua" tổng 0 bằng cách dùng 0 đồng; (2) duyệt đồng xu ở vòng ngoài + tổng tăng dần trong một dòng = mỗi multiset đồng xu được đếm đúng MỘT lần (chống hoán vị), và cho phép dùng lại cùng loại (unbounded); (3) dp[r] += dp[r − c] nghĩa là: "cách tạo r − c" ghép với một đồng xu c nữa → cách tạo r.</p>
+  <pre class="pseudo"><code>OPTIMIZED(amount, coins):
+  dp = mảng amount+1 khởi tạo 0
+  dp[0] = 1                            // base: 0 đồng tạo tổng 0
+  for c in coins:                      // VÒNG NGOÀI: theo LOẠI
+    for r = c .. amount:               // VÒNG TRONG tăng dần
+      dp[r] += dp[r - c]               // dùng thêm 1 đồng c
+  return dp[amount]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int change(int amount, int[] coins) {
+        // dp[r] = số cách tạo đúng tổng r bằng các loại đồng xu đã xét.
+        // dp[0] = 1: tổng 0 luôn tạo được bằng cách dùng 0 đồng xu
+        // (điểm xuất phát của mọi phép cộng số cách).
+        int[] dp = new int[amount + 1];
+        dp[0] = 1;
+
+        // VÒNG NGOÀI theo LOẠI đồng xu: thứ tự này "khóa" cách đếm —
+        // mỗi tập multiset chỉ được đóng góp đúng một lần khi loại
+        // cuối cùng trong tập được mở ra → không đếm hoán vị.
+        for (int c : coins) {
+            // VÒNG TRONG theo TỔNG, tăng dần từ c đến amount:
+            // - tăng dần cho phép dùng lại cùng loại c nhiều lần (unbounded);
+            //   nếu giảm dần thì thành 0/1 knapsack (mỗi loại 1 lần) — SAI.
+            // - chỉ duyệt từ c: với r &lt; c thì dp[r - c] sẽ truy cập index âm.
+            for (int r = c; r &lt;= amount; r++) {
+                // Ghép đồng xu c vào MỌI cách đã tạo được tổng r - c
+                dp[r] += dp[r - c];
+            }
+        }
+        // amount = 0 → dp[0] = 1; không cách nào → dp[amount] = 0
+        return dp[amount];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> amount=5, coins=[1,2,5] — dp khởi tạo [1,0,0,0,0,0]:</p>
+  <ul>
+    <li><strong>c=1:</strong> r=1→dp[1]+=dp[0]=1; r=2→+=dp[1]=1; r=3→1; r=4→1; r=5→1 → dp=[1,1,1,1,1,1] (cách chỉ dùng đồng 1)</li>
+    <li><strong>c=2:</strong> r=2→dp[2]+=dp[0]=1 → 2; r=3→dp[3]+=dp[1]=1 → 2; r=4→dp[4]+=dp[2]=2 → 3; r=5→dp[5]+=dp[3]=2 → 3 → dp=[1,1,2,2,3,3]</li>
+    <li><strong>c=5:</strong> r=5→dp[5]+=dp[0]=1 → 4 → dp=[1,1,2,2,3,<strong>4</strong>]</li>
+    <li>Trả dp[5] = <strong>4</strong> ✓ — khớp với 4 cách đã liệt kê: {5}, {2,2,1}, {2,1,1,1}, {1,1,1,1,1}</li>
+  </ul>
+  <p><strong>Edge cases:</strong> amount=0 → vòng không chạy (c ≥ 1 &gt; 0 = amount), trả dp[0]=1 ✓; coins=[2], amount=3 → c=2: r=2→dp[2]=1; r=3→dp[3] += dp[1] = 0 → dp[3]=0 ✓; coins=[10], amount=5 → vòng r=10..5 không chạy, dp[5]=0 ✓; coins[i] &gt; amount → vòng trong không chạy, an toàn không index âm; đề bài đảm bảo mệnh giá khác nhau (“different denominations”) — nếu input có trùng thì phải dedup trước (xem mục Mistakes); coins.length=300, amount=5000 → tối đa 300×5000 ≈ 1.5×10⁶ phép cộng, tức thì (kết quả test lớn cần nằm trong int 32-bit theo đề bài).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Bảng dp cho amount=5, coins=[1,2,5] — mỗi cột là một bước "mở" thêm một loại đồng xu. Ô xanh dương là dp[0]=1 (base case), ô cam nhạt là đáp án:</p>
+  <svg viewBox="0 0 660 260" role="img" aria-label="Bang dp coin change II amount 5">
+    <text x="330" y="18" text-anchor="middle" fill="#9ca3af" font-size="14">dp[r] — số cách tạo tổng r sau khi mở từng loại đồng xu</text>
+    <g font-size="13" text-anchor="middle" font-family="monospace">
+      <!-- header -->
+      <text x="90" y="45" fill="#9ca3af">r</text>
+      <text x="170" y="45" fill="#9ca3af">0</text>
+      <text x="250" y="45" fill="#9ca3af">1</text>
+      <text x="330" y="45" fill="#9ca3af">2</text>
+      <text x="410" y="45" fill="#9ca3af">3</text>
+      <text x="490" y="45" fill="#9ca3af">4</text>
+      <text x="570" y="45" fill="#9ca3af">5</text>
+      <!-- row init -->
+      <text x="90" y="85" fill="#9ca3af">init</text>
+      <rect x="130" y="58" width="80" height="36" rx="5" fill="#3b82f6" stroke="#2563eb" stroke-width="2"/>
+      <text x="170" y="82" fill="#fff" font-weight="bold">1</text>
+      <rect x="210" y="58" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="250" y="82" fill="#9ca3af">0</text>
+      <rect x="290" y="58" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="330" y="82" fill="#9ca3af">0</text>
+      <rect x="370" y="58" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="410" y="82" fill="#9ca3af">0</text>
+      <rect x="450" y="58" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="490" y="82" fill="#9ca3af">0</text>
+      <rect x="530" y="58" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="570" y="82" fill="#9ca3af">0</text>
+      <!-- row c=1 -->
+      <text x="90" y="135" fill="#34d399">c=1</text>
+      <rect x="130" y="108" width="80" height="36" rx="5" fill="#3b82f6" stroke="#2563eb" stroke-width="2"/>
+      <text x="170" y="132" fill="#fff" font-weight="bold">1</text>
+      <rect x="210" y="108" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="250" y="132" fill="#fff">1</text>
+      <rect x="290" y="108" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="330" y="132" fill="#fff">1</text>
+      <rect x="370" y="108" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="410" y="132" fill="#fff">1</text>
+      <rect x="450" y="108" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="490" y="132" fill="#fff">1</text>
+      <rect x="530" y="108" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="570" y="132" fill="#fff">1</text>
+      <!-- row c=2 -->
+      <text x="90" y="185" fill="#34d399">c=2</text>
+      <rect x="130" y="158" width="80" height="36" rx="5" fill="#3b82f6" stroke="#2563eb" stroke-width="2"/>
+      <text x="170" y="182" fill="#fff" font-weight="bold">1</text>
+      <rect x="210" y="158" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="250" y="182" fill="#fff">1</text>
+      <rect x="290" y="158" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="330" y="182" fill="#fff">2</text>
+      <rect x="370" y="158" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="410" y="182" fill="#fff">2</text>
+      <rect x="450" y="158" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="490" y="182" fill="#fff">3</text>
+      <rect x="530" y="158" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="570" y="182" fill="#fff">3</text>
+      <!-- row c=5 -->
+      <text x="90" y="235" fill="#34d399">c=5</text>
+      <rect x="130" y="208" width="80" height="36" rx="5" fill="#3b82f6" stroke="#2563eb" stroke-width="2"/>
+      <text x="170" y="232" fill="#fff" font-weight="bold">1</text>
+      <rect x="210" y="208" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="250" y="232" fill="#fff">1</text>
+      <rect x="290" y="208" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="330" y="232" fill="#fff">2</text>
+      <rect x="370" y="208" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="410" y="232" fill="#fff">2</text>
+      <rect x="450" y="208" width="80" height="36" rx="5" fill="#374151" stroke="#4b5563"/>
+      <text x="490" y="232" fill="#fff">3</text>
+      <rect x="530" y="208" width="80" height="36" rx="5" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      <text x="570" y="232" fill="#fff" font-weight="bold">4</text>
+    </g>
+  </svg>
+  <p>Minh họa vì sao phải duyệt đồng xu ở vòng ngoài — với coins=[1,2], amount=3:</p>
+  <svg viewBox="0 0 660 150" role="img" aria-label="So sanh thu tu vong lap">
+    <g font-size="13" font-family="monospace">
+      <text x="160" y="22" text-anchor="middle" fill="#f87171">Sai: tổng vòng ngoài, đồng xu vòng trong → đếm hoán vị</text>
+      <rect x="20" y="35" width="140" height="44" rx="6" fill="#374151" stroke="#f87171" stroke-width="2"/>
+      <text x="90" y="62" fill="#fff" text-anchor="middle">1+2</text>
+      <rect x="180" y="35" width="140" height="44" rx="6" fill="#374151" stroke="#f87171" stroke-width="2"/>
+      <text x="250" y="62" fill="#fff" text-anchor="middle">2+1</text>
+      <text x="340" y="62" fill="#f87171">= 2 cách (SAI — cùng tập)</text>
+      <text x="500" y="22" text-anchor="middle" fill="#34d399">Đúng: đồng xu vòng ngoài → 1 cách</text>
+      <rect x="420" y="35" width="140" height="44" rx="6" fill="#374151" stroke="#34d399" stroke-width="2"/>
+      <text x="490" y="62" fill="#fff" text-anchor="middle">{1,2}</text>
+      <text x="590" y="62" fill="#34d399">= 1</text>
+      <text x="330" y="120" text-anchor="middle" fill="#9ca3af">Loại 1 "mở" trước → cách {1,2} chỉ ghi nhận khi mở loại 2</text>
+    </g>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>dp[0..5]</th><th>Ý nghĩa</th></tr>
+    <tr><td>init</td><td>[1,0,0,0,0,0]</td><td>dp[0]=1 base case</td></tr>
+    <tr><td>sau c=1</td><td>[1,1,1,1,1,1]</td><td>chỉ dùng đồng 1</td></tr>
+    <tr><td>sau c=2</td><td>[1,1,2,2,3,3]</td><td>thêm các cách có 2</td></tr>
+    <tr><td>sau c=5</td><td>[1,1,2,2,3,4]</td><td>thêm cách {5} → đáp án 4</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n × amount) — vòng ngoài n loại đồng xu, vòng trong mỗi loại duyệt tối đa (amount − c + 1) ≤ amount + 1 chỉ số, mỗi bước O(1) (một phép cộng). Với n ≤ 300, amount ≤ 5000 → tối đa ~1.5×10⁶ phép tính. Không thể tổng quát hoá tốt hơn ở mặt ý nghĩa: mỗi dp[r] với r &gt; 0 cần ít nhất một lần cập nhật từ "cách tạo r−c".</li>
+    <li><strong>Space (optimized):</strong> O(amount) auxiliary cho mảng dp (amount+1 ô). Không đệ quy, không memo 2D. (Bản 2D đầy đủ là O(n × amount) — chỉ để giảng, không dùng nộp.)</li>
+    <li><strong>Brute:</strong> Time O(2<sup>n+amount</sup>) cận trên — cây dfs 2 nhánh, độ sâu ≤ n + amount (“bỏ” tăng idx tối đa n lần, “dùng” giảm remaining ≥ 1 mỗi lần); không memo nên (idx, remaining) bị tính lại ở nhiều nhánh → exponential theo cả n và amount; Space O(n + amount) stack.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(n × amount) — thuật toán duyệt đủ mọi (loại, tổng), không nhánh nào phụ thuộc dữ liệu (trừ khi c &gt; amount thì vòng trong bỏ qua, nhưng đó vẫn là O(1) phát hiện).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS theo idx)</th><th>Optimized (1-D DP unbounded)</th></tr>
+    <tr><td>Time</td><td>O(2<sup>n+amount</sup>) exponential (cận trên)</td><td>O(n × amount)</td></tr>
+    <tr><td>Space</td><td>O(n + amount) stack</td><td>O(amount) mảng dp</td></tr>
+    <tr><td>Ghi nhớ</td><td>không — (idx, remaining) bị tính lại</td><td>mỗi r chốt theo từng loại, gộp vào 1D</td></tr>
+    <tr><td>n=300, amount=5000</td><td>không khả thi (exponential theo n + amount)</td><td>~1.5×10⁶ phép cộng, tức thì</td></tr>
+    <tr><td>Chống đếm trùng</td><td>truyền idx (dùng/bỏ loại)</td><td>đồng xu vòng ngoài + tổng tăng dần</td></tr>
+    <tr><td>Không tạo được</td><td>duyệt hết cây, trả 0</td><td>dp[amount] giữ 0 → trả 0</td></tr>
+  </table>
+  <p><strong>Vì sao bài nằm topic 2-D DP dù code 1-D?</strong> dạng đầy đủ của bài là bảng 2D dp[i][r] (i loại × r tổng) — đúng chủ đề "2-D Dynamic Programming". Mảng 1D là tối ưu không gian (rolling array) khi quan sát hàng i chỉ cần hàng i−1 và chính nó. Đây là bài tập chuyển đổi 2D → 1D điển hình, song song với Unique Paths.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (tương đương induction trên thứ tự xử lý loại đồng xu) — phù hợp vì thuật toán điền dp theo thứ tự loại tăng dần, mỗi lần cập nhật chỉ dựa vào trạng thái đã chứng minh.</p>
+  <p><strong>Khẳng định invariant:</strong> sau khi xử lý xong loại thứ k (k từ −1 = chưa loại nào, tới n−1 = đã hết loại), với mọi r ∈ [0, amount]: <code>dp[r]</code> = số multiset đồng xu sử dụng CHỈ các mệnh giá trong <code>coins[0..k]</code> (mỗi loại dùng 0 lần trở lên) để cộng đúng r, mỗi multiset đếm đúng 1 lần.</p>
+  <ul>
+    <li><strong>Khởi tạo (k = −1, trước vòng ngoài):</strong> dp[0] = 1 (multiset rỗng tạo tổng 0 — đúng 1 cách), mọi r &gt; 0 dp[r] = 0 (chưa loại nào, không cách nào). Invariant đúng.</li>
+    <li><strong>Bảo toàn (từ k−1 sang k):</strong> giả sử invariant đúng sau loại k−1. Khi mở loại k (mệnh giá c = coins[k]), với mỗi r từ c đến amount:
+      <ul>
+        <li>dp[r] cũ = số multiset dùng <em>chỉ</em> coins[0..k−1] tạo r (các cách <em>không</em> dùng loại k).</li>
+        <li>dp[r − c] tại thời điểm đọc = số multiset dùng coins[0..k] tạo r − c. Thật vậy: nếu r − c ≥ c thì ô này đã được cập nhật trong chính lượt tăng dần này (vì r − c &lt; r); nếu r − c &lt; c thì chưa — nhưng cũng không cần, vì multiset tạo tổng &lt; c không thể chứa đồng xu mệnh giá c, nên số cách dùng coins[0..k] bằng đúng số cách dùng coins[0..k−1] đang lưu trong ô.</li>
+        <li>Mỗi multiset M tạo r mà CÓ dùng loại k: bỏ đúng 1 đồng c khỏi M (nhiều cách chọn đồng c nào, nhưng multiset thừa ra là duy nhất — M \ {c}) → tương ứng 1-1 với multiset tạo r − c dùng coins[0..k]. Thêm lại đồng c khôi phục M. Do đó <em>mỗi</em> multiset dùng loại k được đếm đúng một lần qua dp[r − c].</li>
+        <li>Gộp: dp[r] mới = (cách không dùng loại k) + (cách dùng loại k) = đúng tổng số multiset dùng coins[0..k] tạo r.</li>
+        <li>Vì “chỉ loại k được thêm sau khi loại 0..k−1 đã chốt” và mỗi multiset với tập loại T được mở đúng một lần — kênh của loại có CHỈ SỐ lớn nhất trong T (loại được xử lý sau cùng), hoặc kênh “không dùng loại nào” ở init — nên không có multiset nào bị đếm hai lần.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau khi xử lý xong loại cuối (k = n−1), dp[r] = số multiset dùng mọi mệnh giá trong coins tạo đúng r. Trả dp[amount] — đúng yêu cầu đề bài. □</li>
+  </ul>
+  <p><strong>Vì sao optimal substructure hợp lệ cho bài ĐẾM:</strong> không có khái niệm "tối ưu" ở đây, mà là phân tích cấu trúc: mọi multiset tạo r hoặc không dùng đồng xu cuối nào trong tập (thuộc coins[0..k−1]), hoặc dùng ít nhất một đồng c = coins[k] — bỏ đi một đồng c thì còn multiset tạo r − c. Hai loại multiset này rời nhau (phân hoạch) và phủ hết → số cách cộng dồn được. Đây là optimal substructure ở dạng <em>decomposition</em>, điều kiện tiên quyết để viết bất kỳ DP đếm nào.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đặt đồng xu ở vòng TRONG, tổng ở vòng NGOÀI (hoặc đệ quy "thử mọi c mỗi bước" không truyền idx):</strong> với amount=3, coins=[1,2] sẽ đếm 1+2 và 2+1 là hai cách riêng → trả 3 (1+1+1, 1+2, 2+1) thay vì 2 đúng. Tại sao mắc: quen với Coin Change 322 (min không phân biệt thứ tự vì min(1+2, 2+1) như nhau) — nhưng bài ĐẾM thì thứ tự tạo ra multiset trùng. Fix: đồng xu vòng ngoài, hoặc truyền idx vào DFS.</li>
+    <li><strong>Duyệt tổng GIẢM DẦN trong vòng theo đồng xu:</strong> <code>for (r = amount; r &gt;= c; r--)</code> — đây là kỹ thuật 0/1 knapsack (mỗi loại chỉ dùng 1 lần), sẽ SAI với nguồn cung vô hạn: coins=[1], amount=3 sẽ chỉ đếm cách dùng đúng 1 đồng 1 → dp[3]=0 thay vì 1. Tại sao mắc: thuộc lòng "0/1 thì giảm, unbounded thì tăng" nhưng nhầm bài. Fix: tăng dần khi nguồn cung vô hạn.</li>
+    <li><strong>Quên <code>dp[0] = 1</code>:</strong> để dp toàn 0 rồi dp[r] += dp[r−c] — mọi phép cộng cộng với 0 → dp[amount] luôn 0, kể cả coins=[1], amount=5. Tại sao mắc: dp[0]=1 có vẻ "trivial" nhưng nó chính là hạt giống: mọi cách đều "đi qua" tổng 0. Đây là base case kinh điển của mọi bài đếm (giống paths[0][0]=1).</li>
+    <li><strong>Vòng trong chạy từ r=0 thay vì r=c:</strong> với r &lt; c thì dp[r − c] truy cập index âm → ArrayIndexOutOfBoundsException (đáng lẽ phải bắt đầu ở r = c). Tại sao mắc: copy vòng lặp mà không đối chiếu điều kiện biên. Fix: <code>for (int r = c; r &lt;= amount; r++)</code>.</li>
+    <li><strong>Không chú ý “different denominations”:</strong> đề bài khẳng định các mệnh giá trong coins là khác nhau. Nếu input có trùng (vd [1,1,2]) mà không dedup, DP mỗi chỉ số một “loại” sẽ đếm thừa (amount=3, [1,1,2] cho 6 thay vì 2). Tại sao mắc: coi mảng coins như multiset tự nhiên. Fix: hỏi interviewer hoặc dedup bằng HashSet trước khi chạy — hoặc chấp nhận semantics “từng chỉ số là một loại” nếu đề cho phép.</li>
+    <li><strong>Trả về dp với sentinel/giá trị sai khi amount=0:</strong> một số bạn viết <code>if (amount == 0) return 0;</code> theo bài 322 (không cần đồng xu nào → 0 đồng) — nhưng bài 518 amount=0 phải trả <strong>1</strong> (đúng một cách: dùng 0 đồng). Tại sao mắc: copy nhầm sang câu hỏi "số đồng xu ít nhất" thay vì "số cách".</li>
+    <li><strong>Tràn int khi cộng dồn:</strong> với coins=[1,2], amount=5000 thì dp[5000]=2501 — vẫn nhỏ; nhưng với nhiều mệnh giá nhỏ (vd coins=1..300, amount=5000) số cách là hàng 10⁷⁵, vượt xa 2³¹. Đề bài 518 cam kết “The answer is guaranteed to fit into a signed 32-bit integer” với test case của họ, nên khi nộp vẫn giữ <code>int</code>; nhưng khi tự mở rộng input (nhiều loại nhỏ + amount lớn) phải biết ranh giới này — cần thì đổi <code>long</code>. Chuyên nghiệp: giữ int theo đề bài, comment rõ ràng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài 1)</td><td>amount=5, coins=[1,2,5]</td><td>4</td><td>{5},{2,2,1},{2,1,1,1},{1×5}</td></tr>
+    <tr><td>Normal (đề bài 2)</td><td>amount=3, coins=[2]</td><td>0</td><td>chỉ tổng chẵn</td></tr>
+    <tr><td>Normal (đề bài 3)</td><td>amount=10, coins=[10]</td><td>1</td><td>đúng một đồng</td></tr>
+    <tr><td>Edge: amount=0</td><td>amount=0, coins=[1,2]</td><td>1</td><td>dùng 0 đồng — KHÔNG phải 0</td></tr>
+    <tr><td>Single coin inexact</td><td>amount=5, coins=[2]</td><td>0</td><td>không chia hết</td></tr>
+    <tr><td>Amount &lt; min coin</td><td>amount=3, coins=[4,7]</td><td>0</td><td>không c nào ≤ amount</td></tr>
+    <tr><td>Distinct denominations</td><td>amount=3, coins=[1,2]</td><td>2</td><td>{1,1,1}, {1,2} — không có hoán vị thừa</td></tr>
+    <tr><td>Only value-1</td><td>amount=4, coins=[1]</td><td>1</td><td>chỉ một multiset {1,1,1,1}</td></tr>
+    <tr><td>Coin &gt; amount</td><td>amount=2, coins=[100]</td><td>0</td><td>vòng trong không chạy</td></tr>
+    <tr><td>Coin = amount</td><td>amount=7, coins=[7]</td><td>1</td><td>duy nhất</td></tr>
+    <tr><td>Large n</td><td>amount=50, coins=[1..300]</td><td>204226</td><td>p(50) — partition của 50, không tràn int</td></tr>
+    <tr><td>Large amount</td><td>amount=5000, coins=[1,2]</td><td>2501</td><td>amount max, floor(n/2)+1</td></tr>
+    <tr><td>Large single type</td><td>amount=5000, coins=[1]</td><td>1</td><td>chỉ 1 cách</td></tr>
+  </table>
+  <p><em>Ghi chú mệnh giá trùng:</em> đề bài nói “coins of different denominations” — các phần tử trong coins là các mệnh giá <em>khác nhau</em>. Nếu input có trùng giá trị (vd [1,1,2]), DP tiêu chuẩn sẽ xử lý mỗi chỉ số như một “loại” riêng và <em>đếm thừa</em> — vì vậy test harness dùng bộ mệnh giá phân biệt. Khi đi phỏng vấn, hãy hỏi rõ ràng “coins có chắc distinct không?” hoặc <code>dedup</code> trước khi chạy.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Đề bài
+        check(s.change(5, new int[]{1, 2, 5}), 4, "example-1");
+        check(s.change(3, new int[]{2}), 0, "example-2");
+        check(s.change(10, new int[]{10}), 1, "example-3");
+        // Edge: amount = 0 phải là 1 (không dùng đồng nào)
+        check(s.change(0, new int[]{1, 2}), 1, "zero-amount");
+        check(s.change(0, new int[]{5}), 1, "zero-amount-single");
+        // Đơn giản
+        check(s.change(4, new int[]{1}), 1, "only-ones");
+        check(s.change(5, new int[]{2}), 0, "single-coin-inexact");
+        check(s.change(3, new int[]{4, 7}), 0, "amount-below-min");
+        check(s.change(2, new int[]{100}), 0, "coin-greater-than-amount");
+        check(s.change(7, new int[]{7}), 1, "coin-equals-amount");
+        // Kiểm chống đếm hoán vị: amount=3 coins=[1,2] → {1,1,1},{1,2} → 2
+        check(s.change(3, new int[]{1, 2}), 2, "no-permutation-count");
+        // Large n: 300 mệnh giá 1..300, amount=50 — mọi partition của 50 (parts ≤ 50) = 204226, vừa int
+        int[] big = new int[300];
+        for (int i = 0; i &lt; 300; i++) big[i] = i + 1;
+        check(s.change(50, big), 204226, "large-n-partitions-of-50");
+        // Large amount max theo constraints với mệnh giá đơn giản (không tràn int)
+        check(s.change(5000, new int[]{1}), 1, "large-only-ones");
+        // coins=[1,2], amount=n → floor(n/2)+1 cách (chọn số lượng đồng 2)
+        check(s.change(5000, new int[]{1, 2}), 2501, "large-1-and-2");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về TẬP CÁCH (liệt kê từng multiset) thay vì chỉ đếm:</strong> bạn sẽ cần backtracking từ dp hoặc DFS theo idx — nhưng chỉ liệt kê khi số cách còn nhỏ. Hướng suy luận: thứ tự loại đồng xu trong lời giải nên là gì để không trùng? Độ phức tạp liệt kê so với đếm chênh lệch bao nhiêu?</li>
+    <li><strong>Đếm số cách với ĐIỀU KIỆN mỗi loại dùng TỐI ĐA k lần (bounded knapsack):</strong> hướng: vẫn unbounded-style nhưng cần nhớ "đã dùng mấy cái cho loại hiện tại" — hoặc nhân mảng coins thành k bản rồi biến thành 0/1? Cách nào đúng và tối ưu hơn?</li>
+    <li><strong>Trả về SỐ ĐỒNG XU ÍT NHẤT trong MỌI CÁCH tạo được (nếu có cách):</strong> gộp hai bài 322 và 518 — mỗi dp[r] lưu một cặp (số cách, số xu ít nhất) hoặc chạy hai DP riêng. Hướng: có cách nào làm trong 1 vòng lặp duy nhất không?</li>
+    <li><strong>Nếu coins có 100000 phần tử nhưng amount chỉ 5000:</strong> n × amount sẽ quá lớn — có cách nào gộp các mệnh giá trùng lặp (dedup) hay bỏ mệnh giá &gt; amount để giảm n không? Hướng: bound thực sự của bài toán là gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">State và transition của Coin Change II (518) là gì?</div>
+    <div class="fc-back">dp[r] = số multiset đồng xu tạo đúng tổng r (mỗi loại dùng 0 lần trở lên, không phân biệt thứ tự). Với mỗi đồng xu c: dp[r] += dp[r − c] cho r từ c tới amount, tăng dần. Base: dp[0] = 1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao đồng xu phải ở vòng NGOÀI, tổng ở vòng TRONG?</div>
+    <div class="fc-back">Để mỗi multiset chỉ đếm một lần — "khóa" thứ tự xét loại. Nếu đảo (tổng vòng ngoài) sẽ đếm hoán vị: 1+2 và 2+1 thành 2 cách khác nhau → sai yêu cầu đề.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao vòng theo tổng phải tăng dần, không giảm dần?</div>
+    <div class="fc-back">Tăng dần: dp[r − c] đã bao gồm cách "dùng loại c rồi" → cho phép dùng lại c (unbounded). Giảm dần là kỹ thuật 0/1 knapsack — mỗi loại chỉ 1 lần → sai với nguồn cung vô hạn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">amount = 0 thì đáp án là bao nhiêu, vì sao?</div>
+    <div class="fc-back">Là 1 — đúng một cách: dùng 0 đồng xu (multiset rỗng). KHÔNG phải 0 như bài 322 (số đồng xu ít nhất). dp[0] = 1 cũng chính là hạt giống cho mọi phép cộng số cách.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity và điểm khác biệt tối ưu không gian so với Coin Change 322?</div>
+    <div class="fc-back">Cùng O(n × amount) time, O(amount) space với 1-D rolling. 518 dùng += (cộng số cách) thay vì min; 518 cần dp[0]=1 base; cả hai đều unbounded-knapsack nhưng câu hỏi đếm vs tối thiểu.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với amount=5, coins=[1,2,5], đáp án đúng là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">8</button>
+    <button type="button" class="quiz-option" data-opt="D">3</button>
+    <div class="quiz-explain">Các multiset: {5}, {2,2,1}, {2,1,1,1}, {1,1,1,1,1} — đúng 4. B=5 có thể nhầm với "số đồng xu"; C đếm thừa hoán vị; D thiếu một cách.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. amount=0 thì hàm change phải trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">0 — vì không dùng đồng xu nào</button>
+    <button type="button" class="quiz-option" data-opt="B">1 — đúng một cách: dùng 0 đồng xu</button>
+    <button type="button" class="quiz-option" data-opt="C">-1 — không hợp lệ</button>
+    <button type="button" class="quiz-option" data-opt="D">amount — theo công thức</button>
+    <div class="quiz-explain">Bài đếm: multiset rỗng tạo tổng 0 — đúng 1 cách (đây cũng là dp[0]=1 base case). A nhầm sang bài 322 "số đồng xu ít nhất" (ở đó amount=0 → 0 đồng).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Với amount=3, coins=[1,2], nếu viết vòng lặp theo TỔNG ở ngoài, đồng xu ở trong, bạn được kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">2 — đúng đáp án</button>
+    <button type="button" class="quiz-option" data-opt="B">1 — chỉ {1,1,1}</button>
+    <button type="button" class="quiz-option" data-opt="C">3 — nhưng SAI vì đếm hoán vị</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Đúng đáp án là 2: {1,1,1} và {1,2}. Với thứ tự vòng lặp sai, 1+2 và 2+1 bị coi là 2 cách → tổng 3 (1+1+1, 1+2, 2+1). C ghi rõ là SAI — đây chính là bẫy kinh điển của bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Trong code tối ưu, vì sao vòng theo tổng phải chạy <code>for (r = c; r &lt;= amount; r++)</code> tăng dần?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì đề bài yêu cầu duyệt tăng dần</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì giảm dần sẽ tràn stack</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì dp[r−c] phải lớn hơn dp[r]</button>
+    <button type="button" class="quiz-option" data-opt="D">Tăng dần cho phép dùng lại đồng xu c (unbounded); giảm dần thành 0/1 knapsack — mỗi loại chỉ 1 lần</button>
+    <div class="quiz-explain">Khi r tăng, dp[r−c] đã bao gồm các cách "dùng loại c" → ghép thêm c nữa vẫn hợp lệ (dùng lại). Giảm dần thì dp[r−c] chưa chứa loại c lần này → mỗi loại chỉ đóng góp 1 lần = 0/1. A,B,C không phải lý do.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Chuyển đoạn nào từ brute → optimized là ĐÚNG thứ tự suy luận?</p>
+    <button type="button" class="quiz-option" data-opt="A">DFS theo idx (chống trùng) → nhận ra (idx,r) bị tính lại → memoize O(n×amount) → bottom-up 2D dp[i][r] → rolling 1D với đồng xu vòng ngoài, tổng tăng dần</button>
+    <button type="button" class="quiz-option" data-opt="B">Greedy chọn đồng lớn nhất → DFS nếu greedy sai → DP</button>
+    <button type="button" class="quiz-option" data-opt="C">DFS mọi hoán vị → chia 2 cho n! → DP</button>
+    <button type="button" class="quiz-option" data-opt="D">Nhảy thẳng sang mảng 2D rồi tối ưu 1D mà không cần hiểu chống trùng</button>
+    <div class="quiz-explain">A đúng chuỗi: điểm nghẽn là tính lặp, lưu trung gian, bỏ đệ quy bằng thứ tự duyệt, rồi tối ưu không gian — mỗi bước dựa trên quan sát của bước trước. B bắt đầu sai (bài ĐẾM không greedy); C "chia 2" không hoạt động vì multiset không phải hoán vị đầy đủ; D nhảy cóc, bỏ qua lý do thứ tự vòng lặp.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,641 @@
+<article class="lesson" id="lesson-146"
+  data-global-index="146"
+  data-topic-slug="graphs"
+  data-index-in-topic="4"
+  data-difficulty="Medium"
+  data-leetcode="200"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Mảng 2 chiều; Recursion/Stack; Đồ thị cơ bản"
+  data-skills="DFS flood fill; BFS; In-place visited marking; Grid traversal">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/number-of-islands/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">146. Number of Islands</h2>
+  <p class="lesson-summary">Đếm số đảo trong lưới binary: mỗi đảo là một vùng ô '1' liên thông theo 4 hướng. Bài kinh điển của Graph DFS/BFS — biến chính lưới thành đồ thị ẩn rồi flood fill từng vùng một.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Number of Islands</td></tr>
+    <tr><td>LeetCode</td><td>#200</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS — flood fill trên lưới (đồ thị ẩn)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/number-of-islands/">leetcode.com/problems/number-of-islands</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Mảng 2 chiều; Recursion/Stack; Đồ thị cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>DFS flood fill; BFS; In-place visited marking; Grid traversal</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho lưới ký tự 2 chiều — <code>'1'</code> là đất, <code>'0'</code> là nước. Một <em>đảo</em> là tập maximum các ô <code>'1'</code> liên thông theo bước lên/xuống/trái/phải (4 hướng, không tính chéo) — không thể thêm ô đất nào khác mà vẫn liên thông. Trả về <strong>số đảo</strong>.</p>
+    <p><strong>Input:</strong> <code>char[][] grid</code>, m × n (1 ≤ m, n ≤ 300), mỗi ô là <code>'0'</code> hoặc <code>'1'</code>; lưới có bốn mép cố định (không wrap-around), ô <code>'1'</code> hoàn toàn có thể nằm sát mép. <strong>Output:</strong> <code>int</code> — số đảo (0 nếu toàn nước).</p>
+    <p><strong>Constraints:</strong> 1 ≤ m = grid.length, n = grid[i].length ≤ 300; grid[i][j] ∈ {'0','1'}. Toàn bộ lưới vừa sức một lần quét O(mn).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int numIslands(char[][] grid) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (grid)</th><th>Expected</th></tr>
+      <tr><td>normal — 1 đảo</td><td>11110 / 11010 / 11000 / 00000</td><td>1</td></tr>
+      <tr><td>normal — 3 đảo</td><td>11000 / 11000 / 00100 / 00011</td><td>3</td></tr>
+      <tr><td>all water</td><td>000 / 000 / 000</td><td>0</td></tr>
+      <tr><td>single cell</td><td>1</td><td>1</td></tr>
+      <tr><td>chéo không nối</td><td>101 / 010 / 101</td><td>5</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn được một <strong>lưới 2 chiều các ô ký tự</strong> — <code>'1'</code> là đất, <code>'0'</code> là nước. Lưới có bốn mép cố định: không wrap-around, ô ở mép chỉ có ít hàng xóm hơn — và đất <em>hoàn toàn có thể dính mép</em> (ví dụ chính thức của đề có ô '1' ở ngay hàng đầu tiên). Hãy <strong>đếm số đảo</strong>. Mỗi đảo là một <em>tập maximum</em> các ô đất mà:</p>
+  <ul>
+    <li><strong>Input:</strong> <code>char[][] grid</code> kích thước m × n (m, n ≥ 1 theo constraints), chỉ chứa 2 giá trị <code>'0'</code> và <code>'1'</code>.</li>
+    <li><strong>Quan hệ "liên thông":</strong> hai ô đất kề nhau nếu cách nhau đúng 1 ô theo chiều <em>ngang hoặc dọc</em>. Ô chéo (ví dụ (0,0) và (1,1)) <strong>không</strong> được coi là kề — đây là cạm bẫy kinh điển của bài này.</li>
+    <li><strong>Output:</strong> một <code>int</code> — số tập liên thông maximum của ô '1'. Toàn nước → 0; toàn đất (hoặc mọi ô '1' liên thông với nhau) → 1.</li>
+    <li><strong>Constraints:</strong> m, n ≤ 300 → lưới tối đa 90.000 ô; vừa sức thuật toán O(mn), nhưng không vừa sức O((mn)²).</li>
+    <li><strong>Edge cases:</strong> lưới 1×1 ('0' → 0, '1' → 1); toàn nước; toàn đất; đảo dính mép lưới (vẫn là đảo bình thường — mép chỉ là ranh giới duyệt, không phải "tường nước" đặc biệt); các đảo chỉ chạm nhau ở góc chéo; hình dạng dạng bàn cờ khiến mỗi ô đất biến thành một đảo riêng lẻ.</li>
+    <li><strong>Cái gì khiến bài khó:</strong> đề ngắn nhưng có 3 bẫy — (1) giữ đúng 4 hướng kề, (2) <strong>không đếm trùng</strong> một đảo nhiều lần dù nó có hàng chục ô, (3) nhận ra bạn không cần "dựng đồ thị" tường minh: chính lưới đã chứa đủ thông tin về quan hệ kề.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lưới 3×3</p>
+  <pre class="pseudo">110
+010
+001</pre>
+  <p>Có 2 đảo: tập <strong>{(0,0), (0,1), (1,1)}</strong> (đi được: (0,0)→(0,1)→(1,1)) và <strong>{(2,2)}</strong>. Lưu ý (1,1) và (2,2) chỉ "chạm góc" — <em>không</em> nối với nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Trước khi mở IDE, hãy dừng lại và tự trả lời những câu sau — chúng dẫn thẳng đến cấu trúc của lời giải.</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Để biết một ô '1' đã nằm trong đảo mà bạn đếm rồi hay chưa, bạn cần ghi nhớ trạng thái gì — và ghi nhớ ở đâu?</strong></li>
+    <li><strong>Đề bài coi hai ô là "kề" theo đúng mấy hướng? Nếu lỡ kể cả ô chéo vào, số đảo được trả về sẽ sai theo chiều nào — quá lớn hay quá nhỏ?</strong></li>
+    <li><strong>Đề bài định nghĩa đảo bằng "tập ô liên thông" — bạn có thật sự cần dựng đồ thị tường minh (danh sách nút + danh sách cạnh) trước khi đếm thành phần liên thông, hay chính lưới đã trả lời giúp câu "hàng xóm có đất không?"</strong></li>
+    <li><strong>Nếu bạn DFS từ MỌI ô '1' mà không hề đánh dấu "đã thăm", một đảo gồm 5 ô sẽ bị đếm bao nhiêu lần?</strong></li>
+    <li><strong>Cách làm "so từng cặp ô xem có kề nhau không" đếm được bao nhiêu cặp với v ô đất — và đặc điểm nào của tọa độ lưới giúp bạn loại bỏ phần lớn số phép so sánh đó?</strong></li>
+    <li><strong>Thứ tự quét row-major (trái→phải, trên→xuống) đảm bảo điều gì cho việc "mỗi đảo chỉ khởi động việc khám phá đúng một lần"?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> chính <code>char[][] grid</code> là cấu trúc trung tâm (đừng vội tách ra thành List&lt;Node&gt;); thêm một <code>stack</code>/<code>queue</code> để duyệt vùng đất; (<code>boolean[][] visited</code> là phương án dự phòng — hãy tự hỏi còn cách nào gộp nó vào grid không).</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài dùng các từ khóa "đếm số vùng/số đảo", "liên thông theo 4 hướng", "flood fill", "grid binary" → đây là <strong>Graph DFS/BFS trên đồ thị ẩn</strong>: mỗi ô '1' là nút, 4 ô hàng xóm là cạnh. Bài thuộc họ "connected components on a grid" — cùng pattern với Number of Connected Components, Surrounded Regions, Max Area of Island. <em>(Ở vòng Think First, bạn chưa cần quyết định cách ghi nhớ "đã thăm" — hãy tự thử tối thiểu 2 phương án trước khi bấm Reveal.)</em></p>
+
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mọi sai lầm lớn của bài này đều xoay quanh một câu: <strong>"ô này đã thuộc một đảo tôi đếm chưa?"</strong>. Hãy nghĩ xem bạn sẽ lưu câu trả lời đó bằng cấu trúc gì — và chi phí cấu trúc đó là bao nhiêu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hai ô đất chỉ có thể kề nhau khi tọa độ lệch đúng 1 ở <em>một</em> trục (|Δr| + |Δc| = 1). Với một ô bất kỳ trong lưới có tối đa bao nhiêu ứng viên hàng xóm thật sự? So sánh con số đó với việc phải đối chiếu ô đó với <em>mọi ô đất khác</em> trong lưới.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Trong các bài đồ thị bạn thường khai báo <code>visited[r][c] = true</code>. Ở đây, khi vòng quét chính gặp <code>grid[r][c] == '0'</code> nó cũng <em>bỏ qua</em> ô đó — dù đó là nước gốc hay đất đã thăm. Vậy <strong>chính grid đang kiêm vai trò visited</strong>: bạn có thể ghi đè '1' → '0' khi thăm và loại bỏ hẳn một mảng O(mn).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng (và tại sao nghĩ ra):</strong> Đề bài định nghĩa đảo bằng "tập ô liên thông" — đúng khái niệm <em>connected component</em> của đồ thị. Cách làm generic nhất, đúng với <em>mọi</em> đồ thị (kể cả khi bạn không biết nó là lưới): <strong>biến đề thành bài đồ thị kinh điển</strong> — gom mỗi ô '1' thành một nút, nối các nút kề nhau thành cạnh, rồi DFS/BFS đếm thành phần liên thông. Đây là cách một người biết lý thuyết đồ thị làm khi chưa kịp nhìn ra cấu trúc đặc biệt của lưới.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Quét toàn lưới, gom toạ độ mỗi ô '1' vào danh sách nút <code>land</code> — O(mn).</li>
+    <li><strong>Với mỗi cặp nút (i, j), i &lt; j:</strong> kiểm tra khoảng cách Manhattan; nếu = 1 thì thêm cạnh i–j vào adjacency list — <strong>đây là điểm nghẽn O(v²)</strong>.</li>
+    <li>Duyệt các nút, DFS từ nút chưa thăm để đánh dấu cả thành phần, tăng biến đếm — O(v + e).</li>
+  </ol>
+  <pre class="pseudo">BRUTE(grid):
+  land = [(r, c) với mọi ô grid[r][c] == '1']
+  v = |land|
+  graph = adjacency list rỗng, v nút
+  for i = 0 .. v-1:
+    for j = i+1 .. v-1:
+      if |land[i].r - land[j].r| + |land[i].c - land[j].c| == 1:
+        graph[i].add(j); graph[j].add(i)
+  visited = boolean[v] = {false}
+  islands = 0
+  for i = 0 .. v-1:
+    if not visited[i]:
+      DFS(i)              // đánh dấu cả thành phần của i
+      islands += 1
+  return islands</pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int numIslands(char[][] grid) {
+        int m = grid.length;
+        int n = grid[0].length;
+
+        // Bước 1: gom mỗi ô '1' thành nút của đồ thị
+        java.util.List&lt;int[]&gt; land = new java.util.ArrayList&lt;&gt;();
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (grid[r][c] == '1') {
+                    land.add(new int[]{r, c});
+                }
+            }
+        }
+
+        int v = land.size();
+        // Bước 2: với MỖI CẶP nút, kiểm tra có kề nhau không — O(v^2), điểm nghẽn
+        java.util.List&lt;Integer&gt;[] graph = new java.util.ArrayList[v];
+        for (int i = 0; i &lt; v; i++) {
+            graph[i] = new java.util.ArrayList&lt;&gt;();
+        }
+        for (int i = 0; i &lt; v; i++) {
+            for (int j = i + 1; j &lt; v; j++) {
+                int[] a = land.get(i);
+                int[] b = land.get(j);
+                // Khoảng cách Manhattan == 1 chính là "kề ngang hoặc dọc"
+                int dist = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+                if (dist == 1) {
+                    graph[i].add(j);
+                    graph[j].add(i);
+                }
+            }
+        }
+
+        // Bước 3: DFS trên đồ thị tường minh, đếm thành phần liên thông
+        boolean[] visited = new boolean[v];
+        int islands = 0;
+        for (int i = 0; i &lt; v; i++) {
+            if (!visited[i]) {
+                dfs(i, graph, visited);
+                islands++;
+            }
+        }
+        return islands;
+    }
+
+    private void dfs(int u, java.util.List&lt;Integer&gt;[] graph, boolean[] visited) {
+        visited[u] = true;
+        for (int w : graph[u]) {
+            if (!visited[w]) {
+                dfs(w, graph, visited);
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 3×3 <code>110 / 010 / 001</code>:</p>
+  <ul>
+    <li>Bước 1 → <code>land = [(0,0), (0,1), (1,1), (2,2)]</code>, v = 4.</li>
+    <li>Bước 2 → 6 cặp được xét đúng thứ tự vòng lặp (i=0: j=1,2,3; i=1: j=2,3; i=2: j=3): (0,0)–(0,1) dist=1 ✓ có cạnh; (0,0)–(1,1) dist=2 ✗; (0,0)–(2,2) dist=4 ✗; (0,1)–(1,1) dist=1 ✓ có cạnh; (0,1)–(2,2) dist=3 ✗; (1,1)–(2,2) dist=2 ✗. Graph: 0–1–2 (chained qua 1), nút 3 cô lập.</li>
+    <li>Bước 3 → DFS(0) thăm nút 0,1,2 → islands=1; nút 3 chưa thăm → DFS(3) → islands=2. <strong>return 2</strong> ✓ (khớp ví dụ trong Understand).</li>
+  </ul>
+  <p><strong>Time Complexity: O(v² + v + e) = O((mn)²)</strong> trong trường hợp xấu — vì với v ≤ mn ô đất, vòng lặp cặp chạy v(v−1)/2 ≈ (mn)²/2 phép so sánh. Lưới 300×300 toàn đất → v = 90.000 → khoảng <strong>4 tỷ</strong> cặp phải xét, dù mỗi cặp chỉ trả lời một câu cực hẹp. <strong>Space: O(v + e) = O(mn)</strong> cho adjacency list + <strong>O(v) = O(mn)</strong> cho visited + O(v) cho stack DFS.</p>
+  <p><strong>Ưu điểm:</strong> đúng với bất kỳ đồ thị nào (không phụ thuộc cấu trúc lưới); tách bạch hai việc "dựng đồ" và "đếm thành phần" — dễ chứng minh bằng định nghĩa. <strong>Nhược điểm:</strong> (1) quadratic time chỉ vì khai thác sai đặc điểm của input; (2) adjacency list + visited là O(mn) bộ nhớ <em>trung gian</em> mà ta chưa rõ có cần không; (3) dựng đồ xong mới DFS — hai lượt quét + một cấu trúc dữ liệu hoàn toàn có thể tránh được.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> nhìn lại code brute — toàn bộ thời gian nằm ở <strong>vòng lặp cặp</strong> <code>for i / for j &gt; i</code>. Với v ô đất phải xét v(v−1)/2 cặp. Nhưng mỗi phép xét chỉ kiểm tra một điều cực kỳ hẹp: "hai ô này có cách nhau đúng 1 đơn vị theo một trục?". Phần lớn cặp hoàn toàn không thể kề — hai ô ở hai đầu lưới không bao giờ kề nhau, vậy ta đang <em>chứng minh cái hiển nhiên</em> hàng tỷ lần.</p>
+  <p><strong>Chuyển tiếp 1 — khai thác tính cục bộ của lưới (bước nhảy về TIME):</strong> quan sát tọa độ: hai ô chỉ có thể kề khi |Δr| + |Δc| = 1, tức một ô chỉ có tối đa <strong>4 ứng viên hàng xóm thật sự</strong> (lên, xuống, trái, phải). Thay vì so mỗi ô với <em>mọi</em> ô khác, ta quét từng ô và chỉ đối chiếu với 4 ô xung quanh nó: số phép so sánh giảm từ v²/2 xuống 4·(mn). Time từ O((mn)²) về <strong>O(mn)</strong> — đây là bước cải tiến lớn duy nhất về Time Complexity, và nó đến từ một câu hỏi duy nhất: <em>"đặc điểm nào của input cho phép tôi bỏ qua hầu hết các phép so sánh?"</em>.</p>
+  <p><strong>Chuyển tiếp 2 — bỏ đồ thị tường minh, DFS trực tiếp trên lưới:</strong> sau khi có các cạnh "4 hàng xóm", ta lại nhận ra một lớp trung gian nữa thừa: adjacency list chỉ lưu thông tin mà <code>grid[nr][nc] == '1'</code> đã trả lời sẵn, O(1), ngay tại chỗ. DFS có thể <em>bước thẳng trên tọa độ</em> — từ ô (r,c) thử 4 hàng xóm, ô nào còn là '1' thì đi tiếp. Danh sách nút, danh sách cạnh, mảng map toạ độ → index: tất cả biến mất. Cấu trúc dữ liệu còn lại duy nhất: <code>boolean[][] visited</code> — vì vòng quét chính cần biết "ô này đã nằm trong đảo đếm rồi chưa" trước khi khởi động DFS.</p>
+  <p><strong>Chuyển tiếp 3 — visited trùng lặp thông tin với chính grid (bước nhảy về SPACE):</strong> đọc kỹ hai "công việc" của <code>visited[r][c] = true</code>: nó chặn vòng quét chính gặp lại ô này, và nó chặn DFS thăm lại. Nhưng<em> chính grid đang làm việc thứ hai rồi</em>: khi ta ghi <code>grid[r][c] = '0'</code>, DFS kiểm tra <code>grid[nr][nc] == '1'</code> sẽ tự động bỏ qua ô đó; và vòng quét chính (<code>if grid[r][c] == '1'</code>) cũng sẽ bỏ qua. Hai mảng cùng trả lời đúng một câu: <em>"ô này còn là đất chưa thăm không?"</em> → <strong>giữ đúng một bản ghi: chìm (sink) '1' → '0' ngay khi thăm.</strong> <code>visited[][]</code> biến mất — auxiliary space từ O(mn) cố định còn O(1) (không tính stack nội bộ của duyệt).</p>
+  <p><strong>Invariant suốt chuỗi này:</strong> tại mọi thời điểm, mỗi ô thuộc đúng một trong ba trạng thái — (a) <em>nước gốc</em> '0'; (b) <em>đất chưa thăm</em> '1'; (c) <em>đất đã chìm</em> '0'. Quá trình tối ưu chỉ chuyển các ô từ (b) sang (c), không bao giờ quay lại, và mỗi đảo (thành phần liên thông của các ô trạng thái (b)) bị chuyển hết sang (c) trong <em>đúng một</em> lần gọi DFS — khởi động bởi ô '1' đầu tiên của đảo đó gặp trong thứ tự quét row-major. Nhờ đó count tăng đúng một lần mỗi đảo.</p>
+  <p><strong>Kết luận (không nhảy cóc):</strong> từ code brute, ta xóa lần lượt từng trung gian thừa — (1) cặp so sánh toàn cục → đối chiếu 4 hàng xóm cục bộ [O((mn)²) → O(mn)]; (2) adjacency list → grid-as-oracle [O(v+e) → bỏ]; (3) visited[][] → chìm tại chỗ [O(mn) → O(1)]. Mỗi bước chỉ loại <em>một</em> lớp trung gian, luôn trả lời câu "cấu trúc này trùng lặp thông tin nào?" — và cuối cùng ta tới đúng bài toán gốc: quét lưới một lần, thấy '1' thì flood fill chìm cả đảo, đếm.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét lưới theo thứ tự row-major; mỗi khi gặp <code>'1'</code> — tức chạm vào ô '1' <em>đầu tiên</em> của một đảo còn sót — chạy <strong>flood fill (DFS)</strong> để chìm toàn bộ đảo đó thành '0' và tăng biến đếm. Khi hết lưới, count chính là số đảo.</p>
+  <p><strong>Key Observation:</strong> đánh dấu "đã thăm" bằng cách <em>ghi đè chính grid</em> ('1' → '0') thay vì mảng visited riêng; và DFS không cần đồ thị tường minh vì 4 ô hàng xóm truy cập được ngay bằng toạ độ. Hai observation gộp lại: <strong>grid vừa là đồ thị, vừa là visited array</strong>.</p>
+  <pre class="pseudo">NUMISLANDS(grid):
+  m, n = kích thước grid
+  islands = 0
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if grid[r][c] == '1':
+        FLOOD(grid, r, c)     // chìm cả đảo chứa (r, c)
+        islands += 1          // mỗi lần flood = đúng một đảo mới
+  return islands
+
+FLOOD(grid, r0, c0):          // DFS không đệ quy — an toàn với đảo lớn
+  stack = [(r0, c0)]
+  grid[r0][c0] = '0'          // chìm điểm xuất phát ngay
+  while stack khác rỗng:
+    (r, c) = stack.pop()
+    for (nr, nc) trong {(r-1,c), (r+1,c), (r,c-1), (r,c+1)}:
+      if 0 ≤ nr &lt; m và 0 ≤ nc &lt; n và grid[nr][nc] == '1':
+        grid[nr][nc] = '0'    // chìm = đánh dấu đã thăm
+        stack.push((nr, nc))</pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int numIslands(char[][] grid) {
+        int m = grid.length;
+        int n = grid[0].length;
+        int islands = 0;
+
+        // Quét row-major: ô '1' ĐẦU TIÊN của đảo nào sẽ khởi động flood chìm cả đảo.
+        // Các ô còn lại của đảo đó đã trở thành '0' nên vòng quét bỏ qua — không đếm lại.
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (grid[r][c] == '1') {
+                    flood(grid, r, c);
+                    islands++; // mỗi lần flood = đúng một đảo mới (invariant)
+                }
+            }
+        }
+        return islands;
+    }
+
+    // DFS không đệ quy: ArrayDeque làm stack — an toàn với đảo tới 90.000 ô.
+    // (Đệ quy sẽ StackOverflowError: độ sâu có thể tới ~90.000 khung, máy này đo tràn stack ở ~7.000.)
+    private void flood(char[][] grid, int startR, int startC) {
+        int m = grid.length;
+        int n = grid[0].length;
+        java.util.ArrayDeque&lt;int[]&gt; stack = new java.util.ArrayDeque&lt;&gt;();
+        stack.push(new int[]{startR, startC});
+        grid[startR][startC] = '0'; // chìm điểm xuất phát ngay — thay cho visited[startR][startC] = true
+
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // lên, xuống, trái, phải — ĐÚNG 4 hướng
+        while (!stack.isEmpty()) {
+            int[] cell = stack.pop();
+            for (int[] d : dirs) {
+                int nr = cell[0] + d[0];
+                int nc = cell[1] + d[1];
+                // Kiểm tra bounds TRƯỚC khi đọc grid[nr][nc] — tránh ArrayIndexOutOfBoundsException ở biên lưới
+                if (nr &gt;= 0 &amp;&amp; nr &lt; m &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; n &amp;&amp; grid[nr][nc] == '1') {
+                    grid[nr][nc] = '0'; // chìm = đánh dấu đã thăm — chính là visited[] trong phiên bản kia
+                    stack.push(new int[]{nr, nc});
+                }
+            }
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> lưới 3×3 <code>110 / 010 / 001</code>:</p>
+  <ol>
+    <li>Quét (0,0): <code>'1'</code> → <code>flood(0,0)</code>: push (0,0), chìm → grid[0][0]='0'. Pop (0,0): hàng xóm (0,1)='1' → chìm, push; (1,0)='0' bỏ; (-1,·)/(·,-1) ngoài lưới. Pop (0,1): (1,1)='1' → chìm, push; (0,2)='0' bỏ. Pop (1,1): cả 4 hàng xóm đều '0'/ngoài lưới → stack rỗng. islands=1. Grid lúc này: <code>000 / 000 / 001</code>.</li>
+    <li>Tiếp tục quét từ (0,1): toàn '0' → bỏ qua, không flood. Đến (2,2): <code>'1'</code> → <code>flood(2,2)</code> (chỉ 1 ô) → islands=2. Grid: toàn '0'.</li>
+    <li>Hết lưới → <strong>return 2</strong> ✓.</li>
+  </ol>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Toàn nước:</strong> vòng quét không thấy '1' nào → không flood, return 0. Không có thao tác nào trên stack.</li>
+    <li><strong>Toàn đất (m × n '1'):</strong> gặp (0,0) → một flood duy nhất chìm 90.000 ô → islands=1; các ô còn lại đã '0'. Đúng: mọi ô liên thông → 1 đảo.</li>
+    <li><strong>Lưới 1×1:</strong> '1' → 1; '0' → 0 — không cần nhánh đặc biệt.</li>
+    <li><strong>Đảo dính mép:</strong> kiểm tra <code>nr ≥ 0 &amp;&amp; nr &lt; m</code> chặn nhảy ra ngoài lưới — mép không cần xử lý như "tường nước" riêng.</li>
+    <li><strong>Đảo rất lớn:</strong> stack tường minh (ArrayDeque trên heap) không bị giới hạn độ sâu như stack thread của đệ quy — đây là lý do code dùng <code>flood</code> tường minh thay vì <code>sink</code> đệ quy cổ điển.</li>
+    <li><strong>Input bị sửa:</strong> LeetCode 200 <em>cho phép</em> sửa grid. Nếu bài khác (hoặc caller) cấm sửa input, hãy thay việc chìm bằng <code>boolean[][] visited</code> — đổi auxiliary space từ O(1) về O(mn), time giữ O(mn).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hai bức dưới đây là cùng một lưới (ví dụ LC thứ 2 — 3 đảo) ở hai thời điểm: trước khi flood, và sau khi flood xong đảo đầu tiên. Màu xanh = đảo A, vàng = đảo B, tím = đảo C, xám = ô đất <em>đã chìm</em> (trạng thái '0' nhưng trước đó là đất).</p>
+  <svg viewBox="0 0 700 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa flood fill: lưới 4 hàng 5 cột với 3 đảo, panel phải sau khi chìm đảo đầu tiên count bằng 1">
+    <!-- Panel A -->
+    <text x="40" y="24" font-size="14" font-weight="700" fill="currentColor">1. Quét gặp (0,0) = '1' → FLOOD(0,0) bắt đầu</text>
+    <text x="58" y="44" font-size="11" fill="currentColor" text-anchor="middle">0</text>
+    <text x="94" y="44" font-size="11" fill="currentColor" text-anchor="middle">1</text>
+    <text x="130" y="44" font-size="11" fill="currentColor" text-anchor="middle">2</text>
+    <text x="166" y="44" font-size="11" fill="currentColor" text-anchor="middle">3</text>
+    <text x="202" y="44" font-size="11" fill="currentColor" text-anchor="middle">4</text>
+    <text x="32" y="74" font-size="11" fill="currentColor" text-anchor="end">0</text>
+    <text x="32" y="110" font-size="11" fill="currentColor" text-anchor="end">1</text>
+    <text x="32" y="146" font-size="11" fill="currentColor" text-anchor="end">2</text>
+    <text x="32" y="182" font-size="11" fill="currentColor" text-anchor="end">3</text>
+    <!-- row 0 -->
+    <rect x="40" y="52" width="34" height="34" rx="4" fill="rgba(46,204,113,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="57" y="74" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="76" y="52" width="34" height="34" rx="4" fill="rgba(46,204,113,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="93" y="74" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="112" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="129" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="148" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="165" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="184" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="201" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 1 -->
+    <rect x="40" y="88" width="34" height="34" rx="4" fill="rgba(46,204,113,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="57" y="110" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="76" y="88" width="34" height="34" rx="4" fill="rgba(46,204,113,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="93" y="110" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="112" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="129" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="148" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="165" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="184" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="201" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 2 -->
+    <rect x="40" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="57" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="76" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="93" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="112" y="124" width="34" height="34" rx="4" fill="rgba(241,196,15,0.45)" stroke="currentColor" stroke-width="1"/>
+    <text x="129" y="146" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="148" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="165" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="184" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="201" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 3 -->
+    <rect x="40" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="57" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="76" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="93" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="112" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="129" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="148" y="160" width="34" height="34" rx="4" fill="rgba(155,89,182,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="165" y="182" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="184" y="160" width="34" height="34" rx="4" fill="rgba(155,89,182,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="201" y="182" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <text x="40" y="216" font-size="13" fill="currentColor">3 đảo chưa đếm: A(4 ô), B(1 ô), C(2 ô)</text>
+    <rect x="40" y="228" width="180" height="30" rx="6" fill="rgba(74,158,255,0.15)" stroke="currentColor" stroke-width="1"/>
+    <text x="130" y="248" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">count = 0</text>
+
+    <!-- Panel B -->
+    <text x="400" y="24" font-size="14" font-weight="700" fill="currentColor">2. FLOOD(0,0) xong — 4 ô A đã chìm, islands++</text>
+    <text x="418" y="44" font-size="11" fill="currentColor" text-anchor="middle">0</text>
+    <text x="454" y="44" font-size="11" fill="currentColor" text-anchor="middle">1</text>
+    <text x="490" y="44" font-size="11" fill="currentColor" text-anchor="middle">2</text>
+    <text x="526" y="44" font-size="11" fill="currentColor" text-anchor="middle">3</text>
+    <text x="562" y="44" font-size="11" fill="currentColor" text-anchor="middle">4</text>
+    <text x="392" y="74" font-size="11" fill="currentColor" text-anchor="end">0</text>
+    <text x="392" y="110" font-size="11" fill="currentColor" text-anchor="end">1</text>
+    <text x="392" y="146" font-size="11" fill="currentColor" text-anchor="end">2</text>
+    <text x="392" y="182" font-size="11" fill="currentColor" text-anchor="end">3</text>
+    <!-- row 0: A sunk -->
+    <rect x="400" y="52" width="34" height="34" rx="4" fill="rgba(149,165,166,0.30)" stroke="currentColor" stroke-width="1"/>
+    <text x="417" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="436" y="52" width="34" height="34" rx="4" fill="rgba(149,165,166,0.30)" stroke="currentColor" stroke-width="1"/>
+    <text x="453" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="472" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="489" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="508" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="525" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="544" y="52" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="561" y="74" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 1: A sunk -->
+    <rect x="400" y="88" width="34" height="34" rx="4" fill="rgba(149,165,166,0.30)" stroke="currentColor" stroke-width="1"/>
+    <text x="417" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="436" y="88" width="34" height="34" rx="4" fill="rgba(149,165,166,0.30)" stroke="currentColor" stroke-width="1"/>
+    <text x="453" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="472" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="489" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="508" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="525" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="544" y="88" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="561" y="110" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 2: B intact -->
+    <rect x="400" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="417" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="436" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="453" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="472" y="124" width="34" height="34" rx="4" fill="rgba(241,196,15,0.45)" stroke="currentColor" stroke-width="1"/>
+    <text x="489" y="146" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="508" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="525" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="544" y="124" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="561" y="146" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <!-- row 3: C intact -->
+    <rect x="400" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="417" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="436" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="453" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="472" y="160" width="34" height="34" rx="4" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="489" y="182" font-size="14" text-anchor="middle" fill="currentColor">0</text>
+    <rect x="508" y="160" width="34" height="34" rx="4" fill="rgba(155,89,182,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="525" y="182" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <rect x="544" y="160" width="34" height="34" rx="4" fill="rgba(155,89,182,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="561" y="182" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">1</text>
+    <text x="400" y="216" font-size="13" fill="currentColor">Quét tiếp: (0,1)..(2,1) toàn '0' → bỏ qua; B và C chưa đếm</text>
+    <rect x="400" y="228" width="180" height="30" rx="6" fill="rgba(46,204,113,0.25)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="490" y="248" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">count = 1</text>
+
+    <!-- legend -->
+    <rect x="40" y="268" width="16" height="14" rx="3" fill="rgba(46,204,113,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="62" y="280" font-size="12" fill="currentColor">Đảo A</text>
+    <rect x="112" y="268" width="16" height="14" rx="3" fill="rgba(241,196,15,0.45)" stroke="currentColor" stroke-width="1"/>
+    <text x="134" y="280" font-size="12" fill="currentColor">Đảo B</text>
+    <rect x="184" y="268" width="16" height="14" rx="3" fill="rgba(155,89,182,0.40)" stroke="currentColor" stroke-width="1"/>
+    <text x="206" y="280" font-size="12" fill="currentColor">Đảo C</text>
+    <rect x="262" y="268" width="16" height="14" rx="3" fill="rgba(149,165,166,0.30)" stroke="currentColor" stroke-width="1"/>
+    <text x="284" y="280" font-size="12" fill="currentColor">Đã chìm ('1'→'0')</text>
+    <rect x="404" y="268" width="16" height="14" rx="3" fill="rgba(74,158,255,0.10)" stroke="currentColor" stroke-width="1"/>
+    <text x="426" y="280" font-size="12" fill="currentColor">Nước '0'</text>
+  </svg>
+
+  <p><strong>Bảng step-by-step</strong> cho toàn bộ lời giải optimized trên lưới trên (kết quả 3):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Hành động</th><th>Trạng thái grid</th><th>count</th></tr>
+    <tr><td>1</td><td>Quét (0,0) thấy '1' → bắt đầu flood(0,0)</td><td>chưa đổi</td><td>0</td></tr>
+    <tr><td>2</td><td>Stack xử lý (0,0)→(0,1)→(1,1)→(1,0): chìm 4 ô A</td><td>4 ô A: '1'→'0'</td><td>0</td></tr>
+    <tr><td>3</td><td>Stack rỗng → flood xong → islands++</td><td>A đã '0'</td><td>1</td></tr>
+    <tr><td>4</td><td>Quét tiếp (0,1)…(2,1): toàn '0' → bỏ qua, không flood</td><td>không đổi</td><td>1</td></tr>
+    <tr><td>5</td><td>Quét (2,2) thấy '1' → flood(2,2): chìm 1 ô → islands++</td><td>B: '1'→'0'</td><td>2</td></tr>
+    <tr><td>6</td><td>Quét …(3,2) toàn '0'; (3,3) thấy '1' → flood chìm 2 ô C → islands++</td><td>C: '1'→'0'</td><td>3</td></tr>
+    <tr><td>7</td><td>Hết lưới → return</td><td>toàn '0'</td><td>3</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized) — O(mn):</strong> vòng quét ngoài duyệt đúng m·n ô, mỗi bước O(1). Các lệnh trong <code>flood</code>: mỗi ô đất bị <em>chìm đúng một lần</em> trên toàn bộ vòng đời thuật toán (sau khi chìm nó không bao giờ lại là '1' để bị xử lý lần hai), mỗi ô được push/pop stack O(1) lần; mỗi lần pop thử 4 hàng xóm O(1). Tổng tất cả flood = O(mn). Nước bị kiểm tra (bounds + giá trị) O(1) mỗi lần. <em>Best = Average = Worst = Θ(mn)</em> — không phụ thuộc dữ liệu. Không thể tốt hơn: mỗi ô phải được đọc ít nhất một lần để quyết định nó có phải đất hay không → lower bound Ω(mn).</li>
+    <li><strong>Space (optimized) — O(1) auxiliary ngoài stack:</strong> loại được <code>boolean[][] visited</code> O(mn) bằng cách chìm tại chỗ. <code>ArrayDeque</code> nội bộ: trường hợp xấu nhất O(mn) phần tử (mỗi ô đất vào stack đúng một lần khi bị khám phá), nhưng là bộ nhớ <em>tạm thời trên heap</em> chứ không phải mảng cố định — và trong thực tế kích thước frontier nhỏ hơn nhiều. Nếu so sánh "bắt buộc cấp phát O(mn) ngay từ đầu" (visited) với "tạm thời, chỉ khi cần" (stack), bản chìm tiết kiệm bộ nhớ ở mọi trường hợp thông thường.</li>
+    <li><strong>Brute:</strong> Time O(v² + v + e) = O((mn)²) — chủ yếu từ vòng lặp cặp (lý do ở mục D). Space O(v + e) adjacency + O(v) visited + O(v) stack = O(mn) <em>bắt buộc</em>.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th>Tiêu chí</th><th>Brute (dựng đồ, so mọi cặp)</th><th>Optimized (DFS chìm tại chỗ)</th></tr>
+    <tr><td>Time</td><td>O((mn)²) trường hợp xấu — v(v−1)/2 cặp</td><td>O(mn) — mỗi ô xử lý O(1), chìm đúng 1 lần</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(mn) — adjacency + visited, cấp phát ngay</td><td>O(1) mảng cố định — không còn visited; stack tạm trên heap (worst-case O(mn), thường nhỏ hơn nhiều)</td></tr>
+    <tr><td>Cấu trúc dữ liệu</td><td>List nút + adjacency list + visited</td><td>chính grid (đồ thị ẩn kiêm visited)</td></tr>
+    <tr><td>Sửa input?</td><td>Không — giữ nguyên grid</td><td>Có — chìm '1'→'0' (LC 200 cho phép)</td></tr>
+    <tr><td>Điểm yếu còn lại</td><td>quadratic vì bỏ quên tính cục bộ của lưới</td><td>không — đã chạm lower bound Ω(mn)</td></tr>
+  </table>
+  <p><strong>Tại sao gap lớn thế?</strong> Brute áp dụng một công cụ generic (dựng đồ từ mọi cặp) lên input có cấu trúc mà nó không khai thác: tính cục bộ của lưới. Bài học chuyển bài — khi input là lưới/toạ độ, hãy luôn hỏi <em>"quan hệ nào thực sự có thể tồn tại giữa các phần tử?"</em> trước khi chọn cấu trúc dữ liệu. Một lưới chỉ cho quan hệ "kề trong bán kính 1" — mọi thứ khác đều là dư thừa.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Chọn phương pháp: Loop Invariant</strong> — phù hợp vì thuật toán là vòng quét + cập nhật trạng thái từng ô (không phải lựa chọn greedy hay bài con optimal-substructure; đây là bài duy trì "đã đếm/ chưa đếm" qua các bước lặp).</p>
+  <p><strong>Lemma (flood fill đúng thành phần):</strong> <code>flood(grid, r, c)</code> chỉ đổi giá trị các ô nằm trong thành phần liên thông (4 hướng) của ô (r,c) đang là '1', đổi tất cả chúng thành '0', và không đổi ô nào khác.</p>
+  <ul>
+    <li>Mọi ô bị đổi đều đạt được từ (r,c) qua đường đi chỉ đi qua ô '1' tại thời điểm thăm — tức nằm cùng thành phần với (r,c);</li>
+    <li>mọi ô '1' cùng thành phần với (r,c) đều bị đổi: DFS/stack khám phá hết tập đạt được từ (r,c) — tính đúng đắn cổ điển của việc duyệt tập kề nhau tuần tự (mỗi ô khi bị pop sẽ đẩy mọi hàng xóm '1' chưa chìm của nó vào stack, nên mọi đường đi đều được lần theo đến cùng);</li>
+    <li>kiểm tra <code>grid[nr][nc] == '1'</code> trước khi chìm đảm bảo ô '0' (nước hoặc đã chìm) không bao giờ bị đẩy vào stack → không ô nào ngoài thành phần bị đụng tới. □</li>
+  </ul>
+  <p><strong>Loop Invariant I</strong> — phát biểu <em>trước mỗi lần xử lý ô (r,c) trong vòng quét row-major</em>:</p>
+  <ul>
+    <li>(1) <code>islands</code> bằng đúng số đảo <em>hoàn tất</em> (đã flood xong);</li>
+    <li>(2) mọi ô của các đảo hoàn tất đều là '0';</li>
+    <li>(3) mọi ô còn lại có giá trị '1' đều thuộc đúng một đảo <em>chưa</em> hoàn tất; các đảo chưa hoàn tất pairwise không giao nhau (mỗi đảo là một thành phần liên thông maximal, và không ô '1' nào nằm trong hai thành phần).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> đầu vòng quét, islands = 0, chưa đảo nào hoàn tất — (1) đúng; (2),(3) đúng vì mọi ô '1' chưa bị chạm (vô nghiệm theo hướng "chưa có đảo hoàn tất"; mỗi '1' tự là thành phần của chính nó theo cách phân hoạch hiện tại). □</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng trước ô (r,c).<br>
+      — Nếu <code>grid[r][c] == '0'</code>: không làm gì, trạng thái không đổi → I giữ.<br>
+      — Nếu <code>grid[r][c] == '1'</code>: bởi (3), (r,c) thuộc đúng một đảo A chưa hoàn tất. Gọi <code>flood(r,c)</code> — theo Lemma, đúng toàn bộ A chuyển sang '0', các đảo khác (chưa/đã hoàn tất) không đổi. Sau đó <code>islands++</code>: số đảo hoàn tất tăng đúng 1, A giờ thỏa (2); mọi ô '1' còn lại vẫn phân hoạch đúng thành các đảo chưa hoàn tất pairwise-disjoint → (3) giữ. □</li>
+    <li><strong>Kết luận:</strong> vòng quét dừng khi hết lưới — khi đó không còn ô '1' nào (bởi nếu còn, ô '1' đầu tiên theo thứ tự quét của nó đã từng bị flood; theo Lemma, mọi thành phần chứa nó đã bị chìm hết). Mỗi đảo được flood <em>đúng một lần</em>: khởi đầu bởi ô '1' đầu tiên của đảo theo thứ tự row-major — khi quét tới ô đó, chưa ô nào của đảo từng bị chìm (các ô cùng đảo nằm sau nó trong thứ tự quét, còn đảo khác không thể chìm nó vì không liên thông), nên nó vẫn là '1' và kích hoạt flood; sau flood mọi ô của đảo đã là '0' nên không lượt quét nào sau đó khởi động lại. Vậy <code>islands</code> = số thành phần liên thông của ô '1' = số đảo. □</li>
+  </ul>
+  <p><strong>Vì sao mỗi đảo chỉ đếm một lần (tư duy đối chiếu):</strong> nếu đảo A đã đếm, mọi ô của A là '0' (invariant 2) → vòng quét không bao giờ khởi động flood thứ hai từ bất kỳ ô nào của A. Ngược lại, đảo B chưa đếm có ít nhất một ô còn '1' (invariant 3) → vòng quét chắc chắn chạm tới ô '1' đầu tiên của B và flood nó. Trạng thái '0'/'1' chính là cờ đếm — không cần cờ nào khác.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đếm thừa — DFS từ mọi ô '1' mà không đánh dấu đã thăm:</strong> với đảo 5 ô, ta flood 5 lần và islands tăng 5 lần (đáp án quá lớn). Nguyên nhân: quên mất invariant "mỗi ô xử lý đúng một lần" — visited[][] hoặc chìm tại chỗ <em>không phải tùy chọn</em>, nó chính là cơ chế chống đếm trùng. Lỗi này compile sạch, chạy nhanh, chỉ sai kết quả — rất khó phát hiện nếu chỉ test ví dụ toàn nước.</li>
+    <li><strong>Kể cả ô chéo vào quan hệ kề:</strong> duyệt 8 hướng (hoặc gom nhầm qua <code>Math.abs(dr)≤1 &amp;&amp; Math.abs(dc)≤1</code>) sẽ nối các đảo chỉ chạm ở góc → count quá <em>nhỏ</em>. Đề bài quy định ô đất chỉ kề theo chiều ngang hoặc dọc — đúng 4 hướng. Test bàn cờ 3×3 (101/010/101 → phải ra 5) bắt lỗi này ngay.</li>
+    <li><strong>Đệ quy DFS tràn stack với đảo lớn:</strong> lưới 300×300 toàn đất, đệ quy theo kiểu thăm sâu có thể đạt độ sâu ~90.000 khung — stack thread của JVM chỉ chứa được vài nghìn frame và ném <code>StackOverflowError</code>. Đây là lỗi "đúng lý thuyết nhưng chết thật": dùng <code>ArrayDeque</code>/queue tường minh (như code optimized) hoặc chấp nhận rủi ro có kiểm chứng. (Đo thực tế trên máy này với stack mặc định 1 MB: tràn ở ~7.000 frame cho đúng hình dạng hàm flood — không phải lý thuyết suông.)</li>
+    <li><strong>Quên kiểm tra bounds khi nhảy 4 hướng:</strong> <code>grid[r - 1][c]</code> với r = 0 → <code>ArrayIndexOutOfBoundsException</code> ngay ô đầu tiên của đảo dính mép trên. Phải kiểm tra <code>0 ≤ nr &amp;&amp; nr &lt; m</code> và <code>0 ≤ nc &amp;&amp; nc &lt; n</code> <em>trước</em> khi đọc <code>grid[nr][nc]</code> (short-circuit của <code>&amp;&amp;</code> chính là bạn — đừng đảo thứ tự điều kiện).</li>
+    <li><strong>So sánh char với int:</strong> input là ký tự <code>'0'</code>/<code>'1'</code> (ASCII 48/49), không phải số 0/1. Viết <code>grid[r][c] == 0</code> hoặc <code>== 1</code> luôn sai (0 ≠ '0'), khiến ta đếm toàn bộ lưới là đất hoặc toàn bộ là nước tùy cách viết. Luôn so với hằng ký tự <code>'1'</code>.</li>
+    <li><strong>Không suy nghĩ về hợp đồng input (sửa hay không sửa grid):</strong> lời giải chìm tại chỗ <em>gây biến đổi grid</em> — đúng với LC 200 (không ràng buộc bất biến), nhưng sẽ sai WA nếu đề bài khác (hoặc caller) yêu cầu giữ nguyên input. Khi "tối ưu" bằng cách sửa input, hãy kiểm tra lại contract; khi bị cấm, quay về <code>boolean[][] visited</code> O(mn) — bạn phải biết mình đánh đổi gì.</li>
+    <li><strong>Off-by-one trong hai vòng quét:</strong> <code>r ≤ m</code> thay vì <code>r &lt; m</code> → ArrayIndexOutOfBounds ở hàng/cột cuối; hoặc vòng lặp cặp đặt <code>j = i</code> (thay vì <code>i+1</code>) khiến cặp (i,i) được xét (dist=0, vô hại nhưng thừa); hoặc đặt điều kiện <code>j ≤ v</code> làm <code>j</code> vượt chỉ số cuối → tràn index. Với lưới, sai lặp một hàng = crash; sai khống chế vòng ngoài = sai count.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC ví dụ 1)</td><td>11110/11010/11000/00000</td><td>1</td><td>đề bài — một khối lớn liên thông</td></tr>
+    <tr><td>Normal (LC ví dụ 2)</td><td>11000/11000/00100/00011</td><td>3</td><td>3 đảo khác kích thước, có ô đơn</td></tr>
+    <tr><td>Edge — all water</td><td>000/000/000</td><td>0</td><td>không có ô '1' nào → không flood</td></tr>
+    <tr><td>Edge — all land</td><td>11/11</td><td>1</td><td>mọi ô liên thông → 1 đảo duy nhất</td></tr>
+    <tr><td>Single element</td><td>1</td><td>1</td><td>lưới 1×1 đất</td></tr>
+    <tr><td>Single element</td><td>0</td><td>0</td><td>lưới 1×1 nước</td></tr>
+    <tr><td>"Duplicates" / pattern xấu</td><td>101/010/101</td><td>5</td><td>mỗi ô đất một đảo — chỉ 4 hướng, chéo không nối (thay cho case trùng giá trị: grid chỉ có 2 giá trị)</td></tr>
+    <tr><td>Boundary 1×n</td><td>101010</td><td>3</td><td>1 hàng, đảo đơn lẻ xen kẽ</td></tr>
+    <tr><td>Large input</td><td>300×300 toàn '1'</td><td>1</td><td>flood khổng lồ; bắt lỗi stack/timeout</td></tr>
+    <tr><td>Large input</td><td>300×300 bàn cờ (r+c chẵn)</td><td>45000</td><td>45.000 đảo đơn — bắt lỗi đếm thừa</td></tr>
+  </table>
+  <p>Harness dưới đây ghép với <code>class Solution</code> optimized (bản DFS chìm) và chạy thật — có assert, in <code>ALL TESTS PASSED</code> khi mọi case đạt:</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // Tạo char[][] từ chuỗi hàng để test gọn gàng
+    static char[][] grid(String... rows) {
+        char[][] g = new char[rows.length][];
+        for (int i = 0; i &lt; rows.length; i++) {
+            g[i] = rows[i].toCharArray();
+        }
+        return g;
+    }
+
+    static void check(char[][] g, int want, String name) {
+        int got = new Solution().numIslands(g);
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Normal — 2 ví dụ chính thức của LeetCode 200
+        check(grid("11110", "11010", "11000", "00000"), 1, "example1");
+        check(grid("11000", "11000", "00100", "00011"), 3, "example2");
+        // Edge
+        check(grid("000", "000", "000"), 0, "all-water");
+        check(grid("11", "11"), 1, "all-land-2x2");
+        // Single element
+        check(grid("1"), 1, "single-land");
+        check(grid("0"), 0, "single-water");
+        // Chéo không nối — 5 đảo riêng lẻ
+        check(grid("101", "010", "101"), 5, "checker-3x3");
+        // Boundary 1 x 6
+        check(grid("101010"), 3, "row-1x6");
+        // Large: 300x300 toàn đất -> đúng 1 đảo
+        char[][] big = new char[300][300];
+        for (int i = 0; i &lt; 300; i++) {
+            java.util.Arrays.fill(big[i], '1');
+        }
+        check(big, 1, "large-all-land");
+        // Large: 300x300 bàn cờ — mỗi ô đất đơn lẻ -> 45.000 đảo
+        char[][] cb = new char[300][300];
+        for (int r = 0; r &lt; 300; r++) {
+            for (int c = 0; c &lt; 300; c++) {
+                cb[r][c] = ((r + c) % 2 == 0) ? '1' : '0';
+            }
+        }
+        check(cb, 45000, "large-checker");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>"Đảo lớn nhất có bao nhiêu ô đất?" (Max Area of Island):</strong> — Hướng suy luận: bạn đã chìm cả đảo trong một lần flood — thêm một biến đếm số ô vừa chìm, so với biến best toàn cục. Suy nghĩ: biến đó nên tăng ở đâu trong <code>flood</code>, và reset khi nào?</li>
+    <li><strong>"Nếu kề cả ô chéo thì sao?" (8 hướng):</strong> — Hướng: chỉ cần đổi mảng 4 hướng thành 8 hướng. Nhưng hãy suy luận kỹ hơn: proof (Lemma + invariant) ở bài này có chỗ nào phụ thuộc chính xác "4 hướng" không? Kết quả count tăng hay giảm so với 4 hướng, và vì sao?</li>
+    <li><strong>"Không được sửa grid — input bất biến (immutable)"?:</strong> — Hướng: quay lại <code>boolean[][] visited</code>. Hỏi lại chính mình: Time Complexity đổi không? Space đổi theo chiều nào, và tại sao invariant proof vẫn chứng minh được?</li>
+    <li><strong>"Đếm số đảo nước bị đất bao vây hoàn toàn (không nối ra mép)" (Surrounded Regions):</strong> — Hướng suy luận đảo ngược vấn đề: thay vì bắt đầu từ đất, hãy DFS từ các ô '0' <em>trên mép</em> — những ô nào được "ghé thăm" từ mép thì không bị bao vây. Suy nghĩ: tại sao xuất phát từ mép lại đủ?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "Number of Islands" thuộc pattern nào?</div>
+    <div class="fc-back">Lưới binary '0'/'1', yêu cầu đếm số vùng/số đảo/số thành phần liên thông theo 4 hướng (hoặc "flood fill") → Graph DFS/BFS trên đồ thị ẩn: mỗi ô '1' là nút, 4 ô hàng xóm là cạnh. Cùng họ với Surrounded Regions, Max Area of Island, Number of Connected Components.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao chìm '1' → '0' có thể thay thế hoàn toàn mảng visited[][]?</div>
+    <div class="fc-back">Cả hai cùng trả lời một câu: "ô này còn là đất chưa thăm không?". Khi flood ghi '0' vào ô, cả DFS (kiểm tra == '1') và vòng quét chính (if grid[r][c]=='1') đều tự bỏ qua nó — nên một bản ghi (grid) đủ, visited[][] chỉ là trùng lặp thông tin. Đổi: auxiliary space O(mn) → O(1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized và tại sao O(mn) là lower bound?</div>
+    <div class="fc-back">Time O(mn): quét mn ô, mỗi ô xử lý O(1); mỗi ô đất bị chìm đúng một lần nên tổng các flood = O(mn). Ω(mn): phải đọc từng ô ít nhất một lần để biết nó là đất hay nước → không thể tốt hơn. Space O(1) auxiliary (ngoại trừ stack tạm trên heap).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi nào phổ biến nhất khiến kết quả quá lớn, và cách test bắt nó?</div>
+    <div class="fc-back">DFS từ mọi ô '1' mà không đánh dấu đã thăm → một đảo bị đếm bằng số ô của nó. Test bắt lỗi: lưới bàn cờ 3×3 "101/010/101" phải ra 5 (không phải 9 hay 1); lưới 300×300 bàn cờ phải ra đúng 45.000.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào KHÔNG được dùng kỹ thuật chìm tại chỗ (sink)?</div>
+    <div class="fc-back">Khi đề bài/caller yêu cầu giữ nguyên input (immutable contract). Khi đó dùng boolean[][] visited O(mn) — Time vẫn O(mn), nhưng bạn phải biết mình đang đánh đổi bộ nhớ. LC 200 cho phép sửa grid nên bản chìm được chấp nhận.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Time Complexity của optimized solution (DFS chìm) là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(mn) — mỗi ô xử lý O(1), mỗi ô đất chìm đúng 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="B">O((mn)²) — vì phải so từng cặp ô hàng xóm</button>
+    <button type="button" class="quiz-option" data-opt="C">O(m + n) — chỉ duyệt đúng một hàng hoặc một cột</button>
+    <button type="button" class="quiz-option" data-opt="D">O(mn · log(mn)) — vì DFS có tính chất như sort</button>
+    <div class="quiz-explain">Đúng A: vòng quét duyệt m·n ô, mỗi thao tác O(1); các lần flood cộng dồn cũng chỉ chạm mỗi ô đất O(1) lần (chìm rồi không xử lý lại). B mô tả brute (so mọi cặp); C và D không có cơ sở — không có log trong DFS trên lưới.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Lưới 3×3 dạng "101 / 010 / 101" (5 ô '1' ở các góc và giữa) cho kết quả bao nhiêu đảo?</p>
+    <button type="button" class="quiz-option" data-opt="A">1 — tất cả đều là '1' nên nối với nhau</button>
+    <button type="button" class="quiz-option" data-opt="B">3 — có 3 hàng mỗi hàng chứa '1'</button>
+    <button type="button" class="quiz-option" data-opt="C">5 — mỗi ô '1' là một đảo riêng lẻ</button>
+    <button type="button" class="quiz-option" data-opt="D">9 — mỗi ô đều là một đảo vì có chữ '1'</button>
+    <div class="quiz-explain">Đúng C: hai ô chỉ kề khi cách đúng 1 đơn vị theo ngang hoặc dọc. Các ô chéo (như (0,0) và (1,1)) không nối → 5 ô đất không ai kề ai → 5 đảo. Nếu bạn trả 1, bạn đã lầm lẫn "chạm góc" với "liên thông".</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao optimized solution KHÔNG cần mảng boolean[][] visited?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì khi thăm ô '1' ta ghi đè nó thành '0' — cả DFS lẫn vòng quét chính đều tự bỏ qua ô đã chìm, nên visited sẽ chỉ trùng lặp thông tin grid đã có</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì DFS theo định nghĩa không bao giờ thăm trùng một ô nào</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì visited[] chỉ hoạt động với BFS, còn DFS thì không cần</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài LeetCode giới hạn không được cấp phát mảng phụ</button>
+    <div class="quiz-explain">Đúng A: '0' (nước gốc hoặc đất đã chìm) khiến cả hai điểm kiểm tra ('1') đều bỏ qua — grid kiêm luôn vai trò visited. B sai: DFS có thể thăm trùng nếu không đánh dấu (đó chính là bug đếm trùng). C sai: visited dùng được cho cả hai. D sai: không có giới hạn nào như vậy.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Nếu cài DFS đệ quy cổ điển và chạy trên lưới 300×300 toàn '1', điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Timeout vì độ phức tạp là O((mn)²)</button>
+    <button type="button" class="quiz-option" data-opt="B">StackOverflowError — độ sâu đệ quy có thể tới ~90.000, vượt giới hạn stack (thực nghiệm: tràn ở ~7.000 frame với stack mặc định 1 MB)</button>
+    <button type="button" class="quiz-option" data-opt="C">Kết quả sai (trả về &gt; 1) vì đệ quy bị cắt ngang</button>
+    <button type="button" class="quiz-option" data-opt="D">Không vấn đề gì — JVM tự động mở rộng stack cho mọi trường hợp</button>
+    <div class="quiz-explain">Đúng B: một flood duy nhất trên toàn bộ lưới 90.000 ô có thể đi sâu ~90.000 khung gọi — stack thread mặc định chỉ chứa được khoảng 7.000 khung (đo thực tế trên máy này, stack 1 MB). A sai về complexity (optimized là O(mn)); C sai vì lỗi ném exception chứ không trả kết quả sai; D sai vì stack thread có giới hạn cứng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

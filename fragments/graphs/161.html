@@ -1,0 +1,557 @@
+<article class="lesson" id="lesson-161"
+  data-global-index="161"
+  data-topic-slug="graphs"
+  data-index-in-topic="19"
+  data-difficulty="Medium"
+  data-leetcode="399"
+  data-pattern="Graph DFS/BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; HashMap; DFS/BFS; Biểu diễn đồ thị có trọng số"
+  data-skills="Đồ thị có trọng số; Nhân trọng số dọc đường đi; Memoization; Chuẩn hóa truy vấn">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Graph DFS/BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/evaluate-division/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">161. Evaluate Division</h2>
+  <p class="lesson-summary">Biến các đẳng thức chia (a/b = k) thành đồ thị có trọng số, rồi nhân trọng số dọc đường đi để trả lời mỗi truy vấn chia.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Evaluate Division</td></tr>
+    <tr><td>LeetCode</td><td>#399</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Graph DFS/BFS — đồ thị có trọng số, tìm đường và nhân trọng số</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/evaluate-division/">leetcode.com/problems/evaluate-division</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; DFS/BFS; Biểu diễn đồ thị có trọng số</td></tr>
+    <tr><td>Skills learned</td><td>Đồ thị có trọng số; Nhân trọng số dọc đường đi; Memoization; Chuẩn hóa truy vấn</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> cho mảng đẳng thức <code>equations</code> kiểu <code>[a, b]</code> kèm mảng <code>values</code> nghĩa là <code>a/b = values[i]</code>. Trả lời dãy truy vấn <code>[x, y]</code>: nếu suy ra được <code>x/y</code> thì trả giá trị đó, ngược lại trả <code>-1.0</code>.</p>
+    <p><strong>Input:</strong> <code>List&lt;String&gt; equations</code> (n ≤ 20), <code>double[] values</code> (cùng độ dài, values[i] &gt; 0), <code>List&lt;List&lt;String&gt;&gt; queries</code> (m ≤ 20). <strong>Output:</strong> <code>double[]</code> — kết quả từng truy vấn (sai số 1e-5 được chấp nhận).</p>
+    <p><strong>Constraints:</strong> mỗi biến là chuỗi viết thường; hệ phương trình nhất quán (không có mâu thuẫn a/b=2 nhưng a/b=3); biến xuất hiện trong query có thể không tồn tại trong equations.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public double[] calcEquation(List&lt;List&lt;String&gt;&gt; equations, double[] values, List&lt;List&lt;String&gt;&gt; queries) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>eq=[a/b=2, b/c=3], q=[[a,c],[b,a]]</td><td>[6.0, 0.5]</td></tr>
+      <tr><td>missing node</td><td>eq=[a/b=2], q=[[a,e]]</td><td>[-1.0]</td></tr>
+      <tr><td>self query</td><td>eq=[a/b=2], q=[[a,a]]</td><td>[1.0]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một tập các <strong>đẳng thức chia</strong>: mỗi phần tử <code>equations[i] = [a, b]</code> cùng <code>values[i]</code> nghĩa là <code>a / b = values[i]</code>. Ví dụ <code>a/b = 2</code> và <code>b/c = 3</code> thì suy ra <code>a/c = (a/b)·(b/c) = 6</code>, và <code>b/a = 1/2</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> tập đẳng thức (n ≤ 20) + mảng giá trị double + danh sách truy vấn (m ≤ 20), mỗi truy vấn là cặp <code>[x, y]</code>.</li>
+    <li><strong>Output:</strong> mảng double — <code>x/y</code> nếu suy được từ tập đẳng thức, ngược lại <code>-1.0</code>.</li>
+    <li><strong>Constraints quan trọng:</strong> values[i] &gt; 0; hệ nhất quán (không mâu thuẫn); <code>x</code> hoặc <code>y</code> có thể là biến lạ không xuất hiện ở đâu cả → -1.0; truy vấn <code>[x, x]</code> với x tồn tại → 1.0.</li>
+    <li><strong>Edge cases:</strong> x = y; biến không tồn tại; nhiều đường đi giữa cùng một cặp (hệ nhất quán nên mọi đường cho cùng tích); chuỗi đẳng thức dài a/b, b/c, c/d, …</li>
+    <li><strong>Điều khiến bài khó:</strong> đề không hỏi "tính một biểu thức" mà hỏi <em>nhiều</em> truy vấn trên cùng một tập đẳng thức — bạn phải nhận ra dữ liệu đẳng thức là <strong>đồ thị có trọng số</strong> và mỗi truy vấn là <strong>tìm đường + nhân trọng số</strong>.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> equations = <code>[["a","b"],["b","c"]]</code>, values = <code>[2.0, 3.0]</code>. Truy vấn <code>["a","c"]</code>: đi a→b (nhân 2) rồi b→c (nhân 3) → 6.0. Truy vấn <code>["b","a"]</code>: đi b→a, trọng số ngược của a/b=2 là 1/2 → 0.5. Truy vấn <code>["a","e"]</code>: e không tồn tại → -1.0.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Mỗi đẳng thức <code>a/b = k</code> nói lên điều gì "hữu hướng"?</strong> — một chiều cho hệ số k, chiều ngược lại thì sao? (1/k). Đây là chìa khóa để biến quan hệ hai chiều thành edge có hướng.</li>
+    <li><strong>Truy vấn <code>x/y</code> tương ứng với thao tác gì trên đồ thị?</strong> — tìm một đường đi từ x đến y, rồi tích các trọng số dọc đường đó. Nếu không có đường → -1.0.</li>
+    <li><strong>Tại sao không cần quan tâm đường đi "ngắn nhất"?</strong> — vì hệ phương trình nhất quán: mọi đường x→y cho cùng một tích. Đường nào cũng được, chỉ cần tồn tại.</li>
+    <li><strong>Cấu trúc dữ liệu nào để tra "hàng xóm của biến u với trọng số w"?</strong> — <code>Map&lt;String, Map&lt;String, Double&gt;&gt;</code>: outer map tra biến → danh sách kề; inner map tra biến kề → trọng số. Đây là adjacency list cho đồ thị có trọng số.</li>
+    <li><strong>Có hàng trăm truy vấn thì điểm nghẽn nằm ở đâu?</strong> — mỗi truy vấn một lần DFS? Hay ta có thể tính trước đáp án cho các cặp hay gặp? (dẫn tới optimize)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có dạng "cho tập quan hệ kiểu chia/nhân/nhân quả giữa các thực thể + hỏi giá trị giữa hai thực thể" → nghĩ <strong>đồ thị có trọng số</strong>, BFS/DFS nhân trọng số dọc đường. Các bài anh em: Course Schedule (đồ thị nhưng không trọng số), Path With Minimum/Maximum Weight, Network Delay Time.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy biểu diễn mỗi đẳng thức <code>a/b = k</code> thành HAI hướng: cạnh a→b trọng số k, và cạnh b→a trọng số 1/k. Sau đó truy vấn <code>x/y</code> chỉ là "đi từ x tới y rồi nhân các trọng số trên đường".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng DFS (hoặc BFS) với tham số <code>product</code> đang tích dọc đường: tại mỗi bước nhân product với trọng số cạnh. Đánh dấu <code>visited</code> để không quay vòng (a→b→a). Khi chạm node đích, ghi nhận product; không có đường nào thì -1.0. Đừng quên nhánh <code>x == y</code> và kiểm tra biến có tồn tại không.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Mỗi truy vấn chạy lại DFS là lặp việc. Với số biến V nhỏ, có thể chạy DFS từ MỖI biến một lần, ghi vào bảng <code>result[u][v]</code> tích từ u đến mọi v mà u chạm được — mỗi truy vấn sau đó tra bảng O(1). Đây là precompute / all-pairs shortest-path kiểu nhân (Floyd–Warshall nhưng qua DFS).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa truy vấn — với mỗi cặp <code>[x, y]</code>, tự mình tìm đường đi trên đồ thị bằng DFS, nhân dần trọng số khi đi, và trả kết quả. Đây là cách "suy nghĩ như người": đọc đẳng thức → vẽ sơ đồ → lần theo đường.</p>
+  <p><strong>Các bước:</strong> (1) dựng đồ thị có hướng kép từ equations — <code>u→v</code> trọng số k, <code>v→u</code> trọng số 1/k; (2) với mỗi truy vấn: kiểm tra x và y có tồn tại trong đồ thị không (thiếu → -1.0); nếu x = y → 1.0; (3) DFS từ x, mang theo tích <code>product</code> bắt đầu 1.0, đánh dấu visited, khi tới y thì dừng và trả product; (4) không có đường → -1.0.</p>
+  <pre class="pseudo"><code>BRUTE(equations, values, queries):
+  graph = adjacency map (u→v = k, v→u = 1/k)
+  for each query [x, y]:
+    if x or y not in graph: answer = -1.0
+    else if x == y:          answer = 1.0
+    else: answer = DFS(x, y, product=1.0, visited={x})
+  return answers
+
+DFS(u, target, product, visited):
+  for each (v, w) adjacent to u:
+    if v in visited: continue
+    if v == target: return product * w
+    visited.add(v)
+    r = DFS(v, target, product * w, visited)
+    if r != -1: return r
+    visited.remove(v)
+  return -1.0</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// Brute force: DFS cho TỪNG truy vấn, không lưu lại gì giữa các truy vấn.
+class Solution {
+    private Map&lt;String, Map&lt;String, Double&gt;&gt; graph = new HashMap&lt;&gt;();
+
+    public double[] calcEquation(List&lt;List&lt;String&gt;&gt; equations, double[] values, List&lt;List&lt;String&gt;&gt; queries) {
+        // Xóa dữ liệu của lần gọi trước — Solution có thể được dùng lại nhiều lần
+        graph.clear();
+        // Bước 1: dựng đồ thị có hướng kép từ các đẳng thức
+        for (int i = 0; i &lt; equations.size(); i++) {
+            String u = equations.get(i).get(0);
+            String v = equations.get(i).get(1);
+            double k = values[i];
+            graph.computeIfAbsent(u, key -&gt; new HashMap&lt;&gt;()).put(v, k);
+            // Chiều ngược luôn là nghịch đảo: a/b = k  =&gt;  b/a = 1/k
+            graph.computeIfAbsent(v, key -&gt; new HashMap&lt;&gt;()).put(u, 1.0 / k);
+        }
+
+        double[] result = new double[queries.size()];
+        for (int i = 0; i &lt; queries.size(); i++) {
+            String src = queries.get(i).get(0);
+            String dst = queries.get(i).get(1);
+            result[i] = query(src, dst);
+        }
+        return result;
+    }
+
+    // Trả x/y nếu tìm được đường, ngược lại -1.0
+    private double query(String src, String dst) {
+        if (!graph.containsKey(src) || !graph.containsKey(dst)) {
+            return -1.0; // một trong hai biến không tồn tại
+        }
+        if (src.equals(dst)) {
+            return 1.0; // x/x = 1 với mọi x đã biết
+        }
+        Set&lt;String&gt; visited = new HashSet&lt;&gt;();
+        visited.add(src);
+        return dfs(src, dst, 1.0, visited);
+    }
+
+    // DFS nhân trọng số dọc đường; trả -1.0 nếu không tới được dst
+    private double dfs(String u, String dst, double product, Set&lt;String&gt; visited) {
+        for (Map.Entry&lt;String, Double&gt; edge : graph.get(u).entrySet()) {
+            String v = edge.getKey();
+            if (visited.contains(v)) {
+                continue; // tránh vòng lặp vô hạn (a→b→a)
+            }
+            double nextProduct = product * edge.getValue();
+            if (v.equals(dst)) {
+                return nextProduct; // đã tới đích
+            }
+            visited.add(v);
+            double sub = dfs(v, dst, nextProduct, visited);
+            if (sub != -1.0) {
+                return sub; // tìm thấy ở nhánh con
+            }
+            visited.remove(v); // quay lui: nhánh này không tới đích
+        }
+        return -1.0;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> equations=[["a","b"],["b","c"]], values=[2,3], queries=[["a","c"],["b","a"],["a","e"]]:</p>
+  <ul>
+    <li>Đồ thị: a→b=2, b→a=0.5, b→c=3, c→b≈0.333.</li>
+    <li>Query ["a","c"]: DFS từ a, product=1 → nhánh a→b: product=2, b≠c, DFS(b): b→c product=2·3=6, c==dst → <strong>6.0</strong> ✓</li>
+    <li>Query ["b","a"]: DFS từ b, xét cạnh b→a, product = 1.0 × 0.5 = 0.5, a == dst → <strong>0.5</strong> ✓ (nếu HashMap thử b→c trước thì DFS nhánh đó fail rồi quay lui — kết quả vẫn 0.5)</li>
+    <li>Query ["a","e"]: e không có trong graph → <strong>-1.0</strong> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(m · (V + E)) — mỗi truy vấn một DFS duyệt tối đa mọi cạnh một lần (V ≤ 2n, E = 2n với n ≤ 20 đẳng thức). <strong>Space:</strong> O(V + E) cho đồ thị + O(V) cho visited của mỗi truy vấn.</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp, dễ chứng minh, đúng ngay với hệ nhất quán. <strong>Nhược điểm:</strong> với m truy vấn thì chạy lại DFS m lần — cùng một cặp (u, v) có thể được tính đi tính lại nhiều lần; không khai thác việc tập đẳng thức đứng yên trong suốt phiên làm việc.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> DFS chạy <em>theo từng truy vấn</em>. Hai truy vấn ["a","c"] và ["a","d"] đều phải đi qua a→b→c… — công việc con giống nhau bị lặp lại. Với m truy vấn, tổng thời gian O(m·(V+E)) trong khi mỗi lượt chỉ "vá" một đáp số mới vào cùng một đồ thị bất biến.</p>
+  <p><strong>Phép tính lặp lại:</strong> tích dọc đường từ u đến v không phụ thuộc truy vấn — nó phụ thuộc duy nhất vào đồ thị. Tính <code>u/v</code> một lần là biết mãi mãi (đề bài đảm bảo hệ nhất quán, không có mâu thuẫn làm đáp số "biến").</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì chỉ trả product khi chạm đích, ta ghi <em>mọi cặp</em> chạm được vào bảng tra nhanh. Chạy DFS từ từng biến <code>u</code> một lần, mỗi lần điền <code>pair[u][v] = tích từ u đến v</code> cho mọi v chạm được (kể cả v = u với giá trị 1.0). Tổng số lần DFS = V, mỗi lần O(V+E).</p>
+  <p><strong>Chuỗi suy luận liên tục (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute đã dựng đúng đồ thị — giữ nguyên, đây là input bất biến.</li>
+    <li>Điểm nghẽn không phải DFS chậm, mà là <em>DFS bị gọi lại</em> cho mỗi truy vấn.</li>
+    <li>Vì đồ thị không đổi giữa các truy vấn, mọi tích u→v cũng không đổi → tính một lần, dùng vô số lần (memoization mức cao nhất: precompute).</li>
+    <li>V ≤ 2n ≤ 40 là rất nhỏ — duyệt từ mỗi node một lần hoàn toàn khả thi: O(V·(V+E)) ≤ O(40·80) ≈ vài nghìn phép nhân.</li>
+    <li>Sau precompute, mỗi truy vấn chỉ còn một HashMap lookup → O(1), trả -1.0 nếu không có key.</li>
+  </ol>
+  <p><strong>Invariant của precompute:</strong> sau khi xử lý xong DFS từ node u, bảng <code>pair[u][*]</code> chứa đúng tích trọng số dọc đường đã tìm được từ u tới mọi node reachable; vì hệ nhất quán, giá trị này bằng mọi đường u→v khác — bảng là "sự thật" chứ chỉ là một đường mẫu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> precompute all-pairs — chạy DFS từ mỗi biến đúng một lần, ghi tích vào <code>Map&lt;String, Map&lt;String, Double&gt;&gt; pairResult</code>; mỗi truy vấn tra bảng O(1).</p>
+  <p><strong>Key Observation:</strong> đồ thị (và mọi tích u→v) bất biến giữa các truy vấn → kết quả truy vấn chỉ là lookup. Thêm nữa: mỗi DFS ghi cả <code>pairResult[u][u] = 1.0</code> nên truy vấn [x,x] tự động đúng.</p>
+  <pre class="pseudo"><code>OPTIMIZED(equations, values, queries):
+  graph = adjacency map (u→v = k, v→u = 1/k)          // O(n)
+  for each node u in graph:                            // V lần
+    pairResult[u] = DFSAll(u, product=1.0, visited={u})
+    // DFSAll ghi pair[u][v] = tích cho mọi v reachable
+  for each query [x, y]:
+    if pairResult[x] has y: answer = pairResult[x][y]
+    else: answer = -1.0                                // thiếu node hoặc thiếu đường
+  return answers</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// Optimized: precompute all-pairs bằng DFS từ từng node, truy vấn O(1).
+class Solution {
+    public double[] calcEquation(List&lt;List&lt;String&gt;&gt; equations, double[] values, List&lt;List&lt;String&gt;&gt; queries) {
+        // Bước 1: dựng đồ thị có hướng kép (giữ nguyên ý tưởng từ brute)
+        Map&lt;String, Map&lt;String, Double&gt;&gt; graph = new HashMap&lt;&gt;();
+        for (int i = 0; i &lt; equations.size(); i++) {
+            String u = equations.get(i).get(0);
+            String v = equations.get(i).get(1);
+            double k = values[i];
+            graph.computeIfAbsent(u, key -&gt; new HashMap&lt;&gt;()).put(v, k);
+            graph.computeIfAbsent(v, key -&gt; new HashMap&lt;&gt;()).put(u, 1.0 / k);
+        }
+
+        // Bước 2: precompute — DFS từ MỖI node một lần, điền bảng tích
+        Map&lt;String, Map&lt;String, Double&gt;&gt; pairResult = new HashMap&lt;&gt;();
+        for (String node : graph.keySet()) {
+            Map&lt;String, Double&gt; reach = new HashMap&lt;&gt;();
+            Set&lt;String&gt; visited = new HashSet&lt;&gt;();
+            visited.add(node);
+            reach.put(node, 1.0); // x/x = 1
+            dfsAll(graph, node, 1.0, reach, visited);
+            pairResult.put(node, reach);
+        }
+
+        // Bước 3: mỗi truy vấn chỉ là một lookup O(1)
+        double[] result = new double[queries.size()];
+        for (int i = 0; i &lt; queries.size(); i++) {
+            String src = queries.get(i).get(0);
+            String dst = queries.get(i).get(1);
+            Map&lt;String, Double&gt; fromSrc = pairResult.get(src);
+            if (fromSrc == null || !fromSrc.containsKey(dst)) {
+                result[i] = -1.0; // biến lạ hoặc không có đường
+            } else {
+                result[i] = fromSrc.get(dst);
+            }
+        }
+        return result;
+    }
+
+    // DFS điền reach[v] = tích trọng số từ root tới v cho mọi v reachable.
+    // visited theo ĐƯỜNG: cho phép gặp lại node qua đường khác? —
+    // vì hệ nhất quán, một lần ghi là đủ; đánh dấu khi đi để tránh vòng.
+    private void dfsAll(Map&lt;String, Map&lt;String, Double&gt;&gt; graph, String u,
+                        double product, Map&lt;String, Double&gt; reach, Set&lt;String&gt; visited) {
+        for (Map.Entry&lt;String, Double&gt; edge : graph.get(u).entrySet()) {
+            String v = edge.getKey();
+            if (visited.contains(v)) {
+                continue; // đã ghi tích cho v từ root này rồi — tránh vòng
+            }
+            visited.add(v);
+            double nextProduct = product * edge.getValue();
+            reach.put(v, nextProduct); // lưu tích trung gian ngay khi chạm
+            dfsAll(graph, v, nextProduct, reach, visited);
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> equations=[["a","b"],["b","c"]], values=[2,3]: graph như trên. DFS từ a: reach={a:1, b:2, c:6}. DFS từ b: reach={b:1, a:0.5, c:3}. DFS từ c: reach={c:1, b:0.333…, a:0.1666…}. Truy vấn ["a","c"] → pairResult["a"]["c"]=6.0 ✓; ["b","a"] → 0.5 ✓; ["a","e"] → pairResult["a"] không có "e" → -1.0 ✓.</p>
+  <p><strong>Edge cases:</strong> (1) src = dst và tồn tại → DFS đã ghi 1.0 ngay dòng đầu; (2) src = dst nhưng biến lạ → pairResult không có src → -1.0; (3) một trong hai biến lạ → -1.0; (4) values[i] rất nhỏ/lớn → dùng double, tích trung gian không tràn với n ≤ 20; (5) đồ thị nhiều thành phần liên thông → chỉ các cặp cùng thành phần có key trong bảng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đồ thị có trọng số xây từ <code>a/b=2, b/c=3</code> — mỗi đẳng thức sinh hai cạnh đối xứng (kèm nghịch đảo):</p>
+  <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị có trọng số a-b-c">
+    <defs>
+      <marker id="arr161" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#6ea8fe"/>
+      </marker>
+      <marker id="arr161b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#75b798"/>
+      </marker>
+    </defs>
+    <!-- edges a->b, b->a, b->c, c->b -->
+    <line x1="110" y1="80" x2="290" y2="80" stroke="#6ea8fe" stroke-width="2.5" marker-end="url(#arr161)"/>
+    <line x1="290" y1="115" x2="110" y2="115" stroke="#75b798" stroke-width="2.5" marker-end="url(#arr161b)"/>
+    <line x1="360" y1="80" x2="530" y2="80" stroke="#6ea8fe" stroke-width="2.5" marker-end="url(#arr161)"/>
+    <line x1="530" y1="115" x2="360" y2="115" stroke="#75b798" stroke-width="2.5" marker-end="url(#arr161b)"/>
+    <!-- labels -->
+    <text x="200" y="70" fill="#9ecbff" font-size="15" text-anchor="middle" font-family="monospace">×2 (a/b)</text>
+    <text x="200" y="140" fill="#a8e6c3" font-size="15" text-anchor="middle" font-family="monospace">×0.5 (b/a)</text>
+    <text x="445" y="70" fill="#9ecbff" font-size="15" text-anchor="middle" font-family="monospace">×3 (b/c)</text>
+    <text x="445" y="140" fill="#a8e6c3" font-size="15" text-anchor="middle" font-family="monospace">×⅓ (c/b)</text>
+    <!-- nodes -->
+    <circle cx="80" cy="97" r="30" fill="#1e2a3a" stroke="#6ea8fe" stroke-width="2"/>
+    <text x="80" y="103" fill="#e8eef7" font-size="20" text-anchor="middle" font-family="monospace">a</text>
+    <circle cx="325" cy="97" r="30" fill="#1e2a3a" stroke="#6ea8fe" stroke-width="2"/>
+    <text x="325" y="103" fill="#e8eef7" font-size="20" text-anchor="middle" font-family="monospace">b</text>
+    <circle cx="565" cy="97" r="30" fill="#1e2a3a" stroke="#6ea8fe" stroke-width="2"/>
+    <text x="565" y="103" fill="#e8eef7" font-size="20" text-anchor="middle" font-family="monospace">c</text>
+    <!-- query path highlight -->
+    <path d="M110 60 Q 325 10 545 60" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="7,5"/>
+    <text x="325" y="30" fill="#ffd166" font-size="16" text-anchor="middle" font-family="monospace">query a→c : 2 × 3 = 6</text>
+    <text x="320" y="235" fill="#8b98a8" font-size="13" text-anchor="middle">Mỗi đẳng thức = 2 cạnh đối xứng (k và 1/k); truy vấn = nhân trọng số dọc đường đi</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cho query ["a","c"] (DFS):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Node hiện tại</th><th>Cạnh xét</th><th>product tích lũy</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>a</td><td>a→b (×2)</td><td>1.0 × 2 = 2.0</td><td>chưa phải đích, DFS(b)</td></tr>
+    <tr><td>2</td><td>b</td><td>b→a (×0.5)</td><td>—</td><td>a đã visited → bỏ qua</td></tr>
+    <tr><td>3</td><td>b</td><td>b→c (×3)</td><td>2.0 × 3 = 6.0</td><td>c == đích → trả 6.0</td></tr>
+  </table>
+  <p>(Thứ tự xét cạnh tùy implementation của <code>HashMap</code> — nếu c được xét trước thì bước 2–3 gộp lại; với query <code>a→c</code> chỉ có một nhánh tới đích nên kết quả luôn 6.0.)</p>
+  <p>Bản đồ precompute (optimized): từ mỗi node, DFS điền bảng — bảng dưới đây chính là nội dung <code>pairResult</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>pairResult</th><th>= a</th><th>= b</th><th>= c</th></tr>
+    <tr><td>từ a</td><td>1.0</td><td>2.0</td><td>6.0</td></tr>
+    <tr><td>từ b</td><td>0.5</td><td>1.0</td><td>3.0</td></tr>
+    <tr><td>từ c</td><td>⅙ ≈ 0.1667</td><td>⅓ ≈ 0.3333</td><td>1.0</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Brute — Time O(m·(V+E)):</strong> m truy vấn, mỗi truy vấn một DFS duyệt tối đa mọi đỉnh/cạnh một lần (visited chặn quay vòng). E = 2n vì mỗi đẳng thức sinh 2 cạnh.</li>
+    <li><strong>Brute — Space O(V+E):</strong> đồ thị + O(V) visited cho DFS hiện hành; không lưu kết quả giữa các truy vấn.</li>
+    <li><strong>Optimized — Time O(V·(V+E) + m):</strong> V lần DFS (mỗi lần O(V+E)) để precompute, cộng O(m) lookup. Với n ≤ 20 → V ≤ 40, E ≤ 40: thực tế &lt; ~3.200 phép nhân — vô cùng nhỏ.</li>
+    <li><strong>Optimized — Space O(V²):</strong> bảng <code>pairResult</code> chứa tới V×V cặp (mỗi cặp một double trong HashMap); cộng O(V+E) đồ thị. V ≤ 40 nên V² ≤ 1600 ô — chấp nhận được.</li>
+    <li><strong>Best/Average/Worst:</strong> cả hai đều cố định theo dữ liệu (DFS luôn chạm mọi node trong thành phần) — không có trường hợp best khác biệt về Big-O; worst và average trùng nhau.</li>
+    <li><strong>Vì sao không thể tốt hơn O(V+E) cho bước dựng đồ thị?</strong> phải đọc hết n đẳng thức — mọi lời giải đều Ω(n).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS / truy vấn)</th><th>Optimized (precompute all-pairs)</th></tr>
+    <tr><td>Time</td><td>O(m · (V+E))</td><td>O(V·(V+E) + m)</td></tr>
+    <tr><td>Space</td><td>O(V+E)</td><td>O(V+E + V²)</td></tr>
+    <tr><td>Chi phí mỗi truy vấn</td><td>O(V+E) — duyệt lại đường</td><td>O(1) — HashMap lookup</td></tr>
+    <tr><td>Khi nào thắng?</td><td>m rất nhỏ, V lớn (V² tốn bộ nhớ)</td><td>m lớn / truy vấn lặp lại; V nhỏ (đúng constraints bài này)</td></tr>
+    <tr><td>Lặp việc</td><td>có — cùng cặp tính lại nhiều lần</td><td>không — mỗi cặp tính đúng 1 lần</td></tr>
+  </table>
+  <p><strong>Đọc bảng:</strong> với constraints của bài (V ≤ 40, m ≤ 20) cả hai đều chạy tức thì; điểm optimized thắng rõ ràng là <em>chi phí biên cho truy vấn thứ m+1…</em> và tính biểu đạt — dữ liệu bất biến thì đừng tính lại. Nếu một ngày m = 10⁵, chỉ optimized mới sống sót.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh theo <strong>Loop Invariant</strong> cho DFS precompute, kết hợp <strong>tính tất định của tích theo đường</strong> (do hệ phương trình nhất quán — đây là giả thiết đề bài).</p>
+  <p><strong>Định nghĩa:</strong> với mỗi node u, <code>reach_u</code> là map điền bởi DFS từ u; <code>reach_u[v]</code> = tích trọng số dọc đường DFS đã đi từ u tới v.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước khi DFS(u) chạy, <code>reach_u = {u: 1.0}</code>, <code>visited = {u}</code>. Invariant: "mọi key trong reach_u đều có giá trị bằng tích đường đã đi từ u tới key đó" — đúng cho cặp (u, 1.0).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng. Khi DFS ở node <code>cur</code> xét cạnh <code>cur→v</code> trọng số w và v chưa visited: ghi <code>reach_u[v] = reach_u[cur] × w</code>. Theo invariant, <code>reach_u[cur]</code> là tích đường u→cur, nên tích u→cur→v = reach_u[cur]×w — giá trị ghi vào đúng là tích đường đã đi. Đánh dấu visited không phá invariant (chỉ chặn ghi trùng).</li>
+    <li><strong>Kết thúc:</strong> khi DFS(u) xong, mọi v reachable từ u đều đã được ghi đúng tích theo đường tìm được; vì hệ nhất quán, <em>mọi</em> đường u→v cho cùng một giá trị, nên <code>reach_u[v]</code> = u/v theo đúng định nghĩa đề bài.</li>
+    <li><strong>Kết luận cho truy vấn [x, y]:</code> nếu <code>pairResult[x]</code> chứa y → trả reach_x[y] = x/y — đúng. Nếu không chứa: hoặc x/y không tồn tại trong đồ thị (biến lạ hoặc khác thành phần liên thông) → không có đường → -1.0 — đúng. □</li>
+  </ul>
+  <p><strong>Tại sao "mọi đường cho cùng tích" là hợp lệ?</strong> Nếu tồn tại hai đường x→y cho hai tích khác nhau p₁ ≠ p₂, thì chu trình x→…→y→…→x cho tích p₁/p₂ ≠ 1, tương ứng hệ phương trình mâu thuẫn — trái với giả thiết hệ nhất quán của đề bài. Do đó giá trị bảng là well-defined.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên thêm cạnh ngược với trọng số nghịch đảo:</strong> chỉ ghi <code>u→v = k</code> mà quên <code>v→u = 1/k</code> → truy vấn ["b","a"] trả -1.0 dù đề bài cho a/b=2. Đây là lỗi phổ biến nhất — đẳng thức chia là quan hệ hai chiều.</li>
+    <li><strong>Không xử lý riêng x = y:</strong> DFS không bao giờ "đi" tới chính nó (đã visited ngay đầu) → trả -1.0 sai, phải là 1.0 nếu biến tồn tại, -1.0 nếu biến lạ. Hai nhánh phải phân biệt rạch ròi: tồn tại → 1.0, không tồn tại → -1.0.</li>
+    <li><strong>Quên kiểm tra biến có tồn tại trước DFS:</strong> <code>graph.get(src)</code> trả null → NullPointerException khi duyệt. Phải kiểm tra containsKey cho cả src lẫn dst (hoặc để Map.getOrDefault chống null cẩn thận).</li>
+    <li><strong>Visited sai kiểu → vòng lặp vô hạn hoặc sai kết quả:</strong> không visited thì đồ thị có chu trình (a→b→a) làm DFS quay mãi; ngược lại, đánh visited <em>vĩnh viễn</em> sai chỗ trong lúc cần thăm lại qua đường khác thì có thể bỏ sót đích — với bản brute, visited theo đường (add khi vào, remove khi lui) là chuẩn; bản precompute chỉ cần visited theo DFS root vì hệ nhất quán.</li>
+    <li><strong>Đảo ngược thứ tự tích / ghi đè đáp số:</strong> DFS có thể chạm đích nhiều lần qua các nhánh; nếu ghi answer mỗi lần chạm thay vì <code>return</code> ngay, giá trị cuối có thể là của nhánh muộn hơn. Với hệ nhất quán chúng trùng giá trị, nhưng code kiểu "trả về ngay khi chạm đích" vẫn rõ ràng và an toàn hơn.</li>
+    <li><strong>Dùng float thay double:</strong> đề bài yêu cầu double với sai số 1e-5; float chỉ có ~7 chữ số significand — chuỗi nhân nhiều bước (⅓, ⅙…) dễ sai sai số ở truy vấn dài. Luôn dùng <code>double</code>.</li>
+    <li><strong>Trả 0.0 cho "không tìm thấy" thay vì -1.0:</strong> đề bài quy ước -1.0; 0.0 là giá trị chia hợp lệ (a/b có thể bằng 0? — theo constraints values &gt; 0 nên tích luôn &gt; 0, nhưng vẫn phải trả đúng -1.0 theo hợp đồng đầu-ra).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>eq=[a/b=2,b/c=3], q=[[a,c],[b,a],[a,e],[a,a],[x,x]]</td><td>[6.0, 0.5, -1.0, 1.0, -1.0]</td><td>đề bài mẫu LeetCode</td></tr>
+    <tr><td>Normal 2</td><td>eq=[a/b=1.5,b/c=2.5,bc/cd=5], q=[[a,c],[c,b],[bc,cd],[cd,bc]]</td><td>[3.75, 0.4, 5.0, 0.2]</td><td>đề bài mẫu 2, biến "bc"≠ "b"+"c"</td></tr>
+    <tr><td>Single element</td><td>eq=[a/b=2], q=[[a,b]]</td><td>[2.0]</td><td>một đẳng thức duy nhất</td></tr>
+    <tr><td>Self query</td><td>eq=[a/b=2], q=[[a,a]]</td><td>[1.0]</td><td>x = y, biến tồn tại</td></tr>
+    <tr><td>Missing node</td><td>eq=[a/b=2], q=[[a,z],[z,a],[z,z]]</td><td>[-1.0, -1.0, -1.0]</td><td>biến lạ hoàn toàn</td></tr>
+    <tr><td>Disconnected</td><td>eq=[a/b=2,c/d=4], q=[[a,d],[c,d]]</td><td>[-1.0, 4.0]</td><td>hai thành phần liên thông riêng</td></tr>
+    <tr><td>Duplicates</td><td>eq=[a/b=2,a/b=2], q=[[a,b]]</td><td>[2.0]</td><td>đẳng thức trùng, ghi đè cùng giá trị</td></tr>
+    <tr><td>Boundary (n=20)</td><td>chuỗi a/b,b/c,… 20 đẳng thức liên tiếp</td><td>tích cả chuỗi</td><td>kiểm tra tích dài không sai số tràn</td></tr>
+    <tr><td>Large input</td><td>n = 20, m = 20</td><td>mọi truy vấn trả đúng</td><td>constraints lớn nhất, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) ở trên — import java.util.* nằm ở đầu file Solution.
+class Harness {
+    static void check(double[] got, double[] want, String name) {
+        if (got.length != want.length) {
+            throw new AssertionError(name + ": length " + got.length + " != " + want.length);
+        }
+        for (int i = 0; i &lt; want.length; i++) {
+            if (Math.abs(got[i] - want[i]) &gt; 1e-5) {
+                throw new AssertionError(name + "[" + i + "]: got " + got[i] + " want " + want[i]);
+            }
+        }
+    }
+
+    static List&lt;List&lt;String&gt;&gt; queries(String... flat) {
+        List&lt;List&lt;String&gt;&gt; qs = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; flat.length; i += 2) {
+            qs.add(Arrays.asList(flat[i], flat[i + 1]));
+        }
+        return qs;
+    }
+
+    static List&lt;List&lt;String&gt;&gt; eqs(String... flat) {
+        return queries(flat); // cùng định dạng [x, y]
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // 1) Normal — đề bài mẫu 1
+        check(s.calcEquation(eqs("a", "b", "b", "c"), new double[]{2.0, 3.0},
+                queries("a", "c", "b", "a", "a", "e", "a", "a", "x", "x")),
+              new double[]{6.0, 0.5, -1.0, 1.0, -1.0}, "sample1");
+
+        // 2) Normal — đề bài mẫu 2 (biến 'bc' khác 'b' + 'c')
+        check(s.calcEquation(eqs("a", "b", "b", "c", "bc", "cd"), new double[]{1.5, 2.5, 5.0},
+                queries("a", "c", "c", "b", "bc", "cd", "cd", "bc")),
+              new double[]{3.75, 0.4, 5.0, 0.2}, "sample2");
+
+        // 3) Single element
+        check(s.calcEquation(eqs("a", "b"), new double[]{2.0}, queries("a", "b")),
+              new double[]{2.0}, "single");
+
+        // 4) Self query + missing node
+        check(s.calcEquation(eqs("a", "b"), new double[]{2.0},
+                queries("a", "a", "z", "z", "a", "z")),
+              new double[]{1.0, -1.0, -1.0}, "self-and-missing");
+
+        // 5) Disconnected components
+        check(s.calcEquation(eqs("a", "b", "c", "d"), new double[]{2.0, 4.0},
+                queries("a", "d", "c", "d", "d", "c")),
+              new double[]{-1.0, 4.0, 0.25}, "disconnected");
+
+        // 6) Duplicate equations (nhất quán)
+        check(s.calcEquation(eqs("a", "b", "a", "b"), new double[]{2.0, 2.0},
+                queries("a", "b", "b", "a")),
+              new double[]{2.0, 0.5}, "duplicates");
+
+        // 7) Boundary n=20: chuỗi v0/v1=2, v1/v2=2, ... v19/v20=2 → tích v0/v20 = 2^20
+        List&lt;List&lt;String&gt;&gt; chain = new ArrayList&lt;&gt;();
+        double[] vals = new double[20];
+        for (int i = 0; i &lt; 20; i++) {
+            chain.add(Arrays.asList("v" + i, "v" + (i + 1)));
+            vals[i] = 2.0;
+        }
+        double[] bigGot = s.calcEquation(chain, vals, queries("v0", "v20", "v20", "v0"));
+        check(bigGot, new double[]{Math.pow(2, 20), 1.0 / Math.pow(2, 20)}, "chain-20");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đẳng thức có thể mâu thuẫn (a/b = 2 nhưng a/b = 3) thì sao?</strong> — Hướng suy nghĩ: bạn sẽ phát hiện mâu thuẫn khi nào? (đi hai đường khác nhau cùng cặp cho hai tích khác nhau). Cần thay đổi hàm trả về kiểu gì để báo lỗi thay vì chỉ -1.0?</li>
+    <li><strong>Nếu cho phép hỏi "nhân" thay vì "chia" (a×b = k) thì đồ thị khác gì?</strong> — Hint: a×b = k cũng sinh cạnh hai chiều nhưng nghịch đảo có còn là 1/k không? Bạn có cần biến đổi log để biến nhân thành cộng không? (đưa bài về shortest-path kiểu cộng).</li>
+    <li><strong>Số truy vấn m rất lớn (10⁵) nhưng số biến V vẫn ≤ 40 — tối ưu cách nào?</strong> — Hướng: precompute đang là O(V²) bộ nhớ; có thể nén bảng chỉ lưu cặp hay gặp? Hay dùng Union-Find để check liên thông O(α) rồi mới DFS?</li>
+    <li><strong>Thay DFS bằng Floyd–Warshall nhân (kiểu min-plus nhưng là times-plus) được không?</strong> — So sánh độ phức tạp O(V³) với O(V·(V+E)): cái nào tốt hơn khi đồ thị thưa? Khi đồ thị đặc?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Đẳng thức a/b = k biểu diễn thành đồ thị như thế nào?</div>
+    <div class="fc-back">Hai cạnh có hướng: a→b trọng số k và b→a trọng số nghịch đảo 1/k. Truy vấn x/y = tìm đường x→y rồi nhân trọng số dọc đường; không có đường → -1.0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao mọi đường x→y đều cho cùng một tích trong bài này?</div>
+    <div class="fc-back">Vì đề bài đảm bảo hệ phương trình nhất quán (không mâu thuẫn). Nếu hai đường cho hai tích khác thì chu trình kín sẽ tương ứng hệ phương trình vô lý.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điểm nghẽn của lời giải "DFS cho từng truy vấn" và cách khắc phục?</div>
+    <div class="fc-back">Điểm nghẽn: đồ thị bất biến nhưng vẫn DFS lại m lần, cùng cặp tích bị tính lại. Khắc phục: precompute — chạy DFS từ mỗi node một lần, điền bảng pairResult[u][v], mỗi truy vấn còn O(1) lookup.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute vs optimized (V đỉnh, E cạnh, m truy vấn)?</div>
+    <div class="fc-back">Brute: O(m·(V+E)) time, O(V+E) space. Optimized: O(V·(V+E) + m) time, O(V+E+V²) space. Optimized thắng khi m lớn / truy vấn lặp; V nhỏ (bài này V ≤ 40) nên V² rất rẻ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ba edge case bắt buộc không được quên với truy vấn [x, y]?</div>
+    <div class="fc-back">x = y và biến tồn tại → 1.0; x = y mà biến lạ → -1.0; một trong hai biến không có trong đồ thị → -1.0 (kiểm tra trước khi DFS để tránh NPE).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Cho a/b = 2, b/c = 3, c/d = 4. Truy vấn ["a","d"] trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">9.0</button>
+    <button type="button" class="quiz-option" data-opt="B">24.0</button>
+    <button type="button" class="quiz-option" data-opt="C">-1.0</button>
+    <button type="button" class="quiz-option" data-opt="D">2.0</button>
+    <div class="quiz-explain">Đi a→b→c→d: tích 2 × 3 × 4 = 24.0 — chọn B. A (9.0) chỉ nhân 2×… nhầm; C sai vì có đường; D chỉ lấy trọng số đầu.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Truy vấn ["z","z"] khi z không xuất hiện trong bất kỳ đẳng thức nào — kết quả?</p>
+    <button type="button" class="quiz-option" data-opt="A">1.0</button>
+    <button type="button" class="quiz-option" data-opt="B">0.0</button>
+    <button type="button" class="quiz-option" data-opt="C">-1.0</button>
+    <button type="button" class="quiz-option" data-opt="D">NullPointerException</button>
+    <div class="quiz-explain">x = y = 1.0 CHỈ khi biến tồn tại. z chưa từng xuất hiện → không có trong bảng/đồ thị → -1.0 (chọn C). Phải kiểm tra tồn tại trước, nếu không dễ NPE (D).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đẳng thức a/b = 2 tạo ra những cạnh nào trong đồ thị?</p>
+    <button type="button" class="quiz-option" data-opt="A">a→b trọng số 2 và b→a trọng số 0.5</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ a→b trọng số 2</button>
+    <button type="button" class="quiz-option" data-opt="C">a→b trọng số 2 và b→a trọng số 2</button>
+    <button type="button" class="quiz-option" data-opt="D">Cạnh vô hướng trọng số 2</button>
+    <div class="quiz-explain">Chia là quan hệ hai chiều: b/a = 1/(a/b) = 0.5 — chọn A. B thiếu chiều ngược; C sai vì nghịch đảo không phải k; đồ thị có hướng với trọng số khác nhau mỗi chiều, không phải vô hướng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. So với "DFS cho từng truy vấn", precompute all-pairs thay đổi điều gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giảm space từ O(V²) xuống O(V+E)</button>
+    <button type="button" class="quiz-option" data-opt="B">Không đổi complexity, chỉ đẹp code hơn</button>
+    <button type="button" class="quiz-option" data-opt="C">Cho phép xử lý hệ phương trình mâu thuẫn</button>
+    <button type="button" class="quiz-option" data-opt="D">Mỗi truy vấn từ O(V+E) xuống O(1), đánh đổi bằng bảng O(V²)</button>
+    <div class="quiz-explain">Precompute đổi câu hỏi từ "tìm đường mỗi lần" thành "tra bảng" — O(1)/truy vấn, tốn O(V²) bộ nhớ (chọn D). A nói ngược; B sai vì đổi thật; C không liên quan (mâu thuẫn vẫn là bài khác).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Trong DFS của bài này, tại sao bắt buộc có tập visited?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để kết quả chính xác hơn khi hệ mâu thuẫn</button>
+    <button type="button" class="quiz-option" data-opt="B">Đồ thị có chu trình (a→b→a) nên DFS không visited sẽ lặp vô hạn</button>
+    <button type="button" class="quiz-option" data-opt="C">Để giảm space complexity xuống O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Bắt buộc vì API Set bắt buộc dùng trong mọi DFS</button>
+    <div class="quiz-explain">Mỗi đẳng thức sinh CẢ hai chiều → luôn có chu trình 2 đỉnh. Không visited → quay vòng vô hạn (chọn B). A sai: visited không xử lý mâu thuẫn; C sai: visited tốn O(V) thêm; D vô lý.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

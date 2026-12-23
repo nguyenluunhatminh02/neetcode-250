@@ -1,0 +1,493 @@
+<article class="lesson" id="lesson-103"
+  data-global-index="103"
+  data-topic-slug="trees"
+  data-index-in-topic="17"
+  data-difficulty="Medium"
+  data-leetcode="98"
+  data-pattern="Tree DFS"
+  data-estimated-min="45"
+  data-prerequisites="Binary Search Tree; Recursion; Tree traversal"
+  data-skills="BST property; Range bounds propagation; Inorder invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/validate-binary-search-tree/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">103. Validate Binary Search Tree</h2>
+  <p class="lesson-summary">Kiểm tra một cây nhị phân có phải BST hợp lệ hay không: mọi nút phải nằm trong khoảng giá trị do TOÀN BỘ tổ tiên của nó ấn định, không chỉ so với hai con trực tiếp.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Validate Binary Search Tree</td></tr>
+    <tr><td>LeetCode</td><td>#98</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS / Range bounds propagation</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/validate-binary-search-tree/">leetcode.com/problems/validate-binary-search-tree</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search Tree; Recursion; Tree traversal</td></tr>
+    <tr><td>Skills learned</td><td>BST property; Range bounds propagation; Inorder invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>TreeNode root</code> — gốc của cây nhị phân. <strong>Output:</strong> <code>true</code> nếu cây là BST hợp lệ, ngược lại <code>false</code>. <strong>Constraints:</strong> số nút trong [1, 10<sup>4</sup>], giá trị node trong [−2<sup>31</sup>, 2<sup>31</sup>−1] (nghĩa là <code>Integer.MIN_VALUE</code>/<code>MAX_VALUE</code> có thể xuất hiện thật).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (level-order)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[2,1,3]</td><td>true</td></tr>
+      <tr><td>deep-violation</td><td>[10,5,15,null,12]</td><td>false</td></tr>
+      <tr><td>local-ok-but-wrong</td><td>[5,1,4,null,null,3,6]</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một cây nhị phân, xác định xem nó có thỏa định nghĩa <strong>BST (Binary Search Tree)</strong> hay không. Định nghĩa BST — viết bằng lời mình — là: với <em>mọi</em> nút <code>x</code>, mọi giá trị trong subtree bên trái của <code>x</code> phải <code>&lt; x.val</code>, và mọi giá trị trong subtree bên phải của <code>x</code> phải <code>&gt; x.val</code>. Quan trọng: quy tắc này áp dụng với <strong>tất cả tổ tiên</strong> của một nút, không chỉ với cha trực tiếp.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>root</code> của cây nhị phân — theo constraints thì cây có ít nhất 1 nút (nhưng code tốt vẫn nên chịu được <code>null</code>).</li>
+    <li><strong>Output:</strong> một <code>boolean</code> — <code>true</code> (BST hợp lệ) hoặc <code>false</code>.</li>
+    <li><strong>Constraints:</strong> 1 ≤ số nút ≤ 10<sup>4</sup>; giá trị node chạm hai đầu của <code>int</code> — vì vậy <em>không được</em> dùng <code>Integer.MIN_VALUE</code> làm "vô cực nhỏ" Sentinel, vì nút thật có thể bằng đúng giá trị đó.</li>
+    <li><strong>Edge cases:</strong> cây chỉ 1 nút (luôn hợp lệ); giá trị trùng nhau ở 2 nút (không hợp lệ — BST đòi hỏi tất cả giá trị <em>duy nhất</em> và so sánh nghiêm ngặt <code>&lt;</code>/<code>&gt;</code>); cây lệch hoàn toàn (kiểu linked list) vẫn phải kiểm tra đúng; nút mang <code>Integer.MIN_VALUE</code> hoặc <code>Integer.MAX_VALUE</code>.</li>
+    <li><strong>Điều khiến bài khó:</strong> cám dỗ lớn nhất là chỉ so nút với 2 con của nó — điều đó <em>không đủ</em>. Một nút có thể vượt qua mọi kiểm tra cha–con nhưng vẫn vi phạm BST vì trái với một tổ tiên ở trên cao.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong></p>
+  <ul>
+    <li><code>[2,1,3]</code> → <code>true</code>: 1 &lt; 2 &lt; 3, tất cả quan hệ đều đúng.</li>
+    <li><code>[10,5,15,null,12]</code> → <code>false</code>: 12 là con phải của 5 (12 &gt; 5 ✓ local), nhưng 12 nằm trong subtree TRÁI của 10 mà lại lớn hơn 10 → vi phạm tổ tiên. Kiểm tra cha–con sẽ <em>không</em> bắt được lỗi này.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Định nghĩa BST nói gì về <em>mọi</em> nút trong subtree trái của <code>x</code> so với <code>x.val</code> — chứ không chỉ với con trực tiếp? Bạn chứng minh điều đó từ định nghĩa bằng cách nào?</li>
+    <li>Nếu chỉ kiểm tra <code>left.val &lt; root.val &lt; right.val</code> cho từng nút, vì sao cây <code>[10,5,15,null,12]</code> vẫn bị đánh giá sai (tức là "hợp lệ" giả)?</li>
+    <li>Khi DFS đi xuống từ root, tại sao mỗi nút lại bị "kẹp" bởi nhiều ràng buộc cùng lúc — cụ thể những ràng buộc đó đến từ những nút nào?</li>
+    <li>Với một nút đang xét, giá trị nhỏ nhất và lớn nhất mà nó <em>được phép</em> nhận là bao nhiêu, và hai con của nó sẽ kế thừa khoảng cho phép đó như thế nào?</li>
+    <li>Nếu dùng <code>Integer.MIN_VALUE</code>/<code>MAX_VALUE</code> làm cận mặc định thì gặp vấn đề gì với constraints cho phép giá trị chạm đúng hai đầu đó?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài cho cây + yêu cầu "kiểm tra BST" → đây là Tree DFS với <em>kế thừa khoảng</em> (range bounds propagation). Dấu hiệu nhận biết bài có "bẫy" là constraints cho phép giá trị trùng/cực trị, và ví dụ đề bài có nút vi phạm ở depth ≥ 2 — nghĩa là kiểm tra local (cha–con) là không đủ.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy viết lại định nghĩa BST theo cách "duyệt": khi đi từ root xuống một nút bất kỳ, mỗi bước rẽ trái đồng nghĩa với việc "cận trên được siết lại chặt hơn", rẽ phải thì "cận dưới được siết lại". Một nút hợp lệ khi nó nằm trong khoảng đang mang theo.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Đối với nút <code>node</code> đang xét với khoảng cho phép <code>(min, max)</code> kế thừa từ tổ tiên: cần <code>node.val &gt; min</code> VÀ <code>node.val &lt; max</code> (so sánh nghiêm ngặt). Rồi truyền xuống con trái khoảng <code>(min, node.val)</code>, xuống con phải <code>(node.val, max)</code>. Cây rỗng luôn hợp lệ.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cận mặc định nên là <code>null</code> (vô hạn) thay vì <code>Integer.MIN_VALUE</code>/<code>MAX_VALUE</code>, vì node.val có thể bằng đúng giá trị cực trị — dùng Sentinel sẽ tạo false-negative. Hoặc nếu muốn viết duyệt inorder: giá trị inorder của BST phải tăng <em>strictly</em>; so nút hiện tại với "giá trị inorder trước đó" đã visited.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — với mỗi nút <code>x</code>, quét toàn bộ subtree trái để xác nhận mọi giá trị <code>&lt; x.val</code>, quét toàn bộ subtree phải để xác nhận mọi giá trị <code>&gt; x.val</code>, rồi đệ quy kiểm tra hai subtree. Cách này "tin" đúng vào định nghĩa chữ nghĩa, không cần phát minh gì thêm.</p>
+  <p><strong>Các bước:</strong> (1) nút rỗng → hợp lệ; (2) quét mọi nút subtree trái, so với <code>root.val</code>; (3) quét mọi nút subtree phải, so với <code>root.val</code>; (4) đệ quy kiểm tra <code>isValidBST(left)</code> và <code>isValidBST(right)</code>; tất cả đúng thì <code>true</code>.</p>
+  <pre class="pseudo"><code>BRUTE(root):
+  if root == null: return true
+  for every node x in subtree(root.left):
+      if x.val &gt;= root.val: return false   // trái phải &lt; root
+  for every node x in subtree(root.right):
+      if x.val &lt;= root.val: return false   // phải phải &gt; root
+  return BRUTE(root.left) AND BRUTE(root.right)</code></pre>
+  <pre class="code-block" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Brute force: với MỖI nút, quét toàn bộ subtree hai bên để đối chiếu định nghĩa
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        if (root == null) {
+            return true; // cây rỗng theo định nghĩa là BST hợp lệ
+        }
+        // Mọi giá trị bên trái phải nghiêm ngặt nhỏ hơn root.val
+        if (!allLess(root.left, root.val)) {
+            return false;
+        }
+        // Mọi giá trị bên phải phải nghiêm ngặt lớn hơn root.val
+        if (!allGreater(root.right, root.val)) {
+            return false;
+        }
+        // Tính chất phải đúng cho TỪNG nút -> đệ quy kiểm tra hai nhánh
+        return isValidBST(root.left) && isValidBST(root.right);
+    }
+
+    // Duyệt DFS subtree, trả false ngay khi gặp giá trị &gt;= bound
+    private boolean allLess(TreeNode node, int bound) {
+        if (node == null) return true;
+        if (node.val >= bound) return false; // vi phạm: giá trị trái không nhỏ hơn bound
+        return allLess(node.left, bound) && allLess(node.right, bound);
+    }
+
+    private boolean allGreater(TreeNode node, int bound) {
+        if (node == null) return true;
+        if (node.val <= bound) return false; // vi phạm: giá trị phải không lớn hơn bound
+        return allGreater(node.left, bound) && allGreater(node.right, bound);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[10,5,15,null,12]</code> (10 có trái 5, phải 15; 5 có phải 12):</p>
+  <ul>
+    <li>Gọi tại 10: quét subtree trái {5, 12} với bound=10 → gặp 12: <code>12 &gt;= 10</code> → <code>allLess</code> trả <code>false</code> → trả <code>false</code> ngay. Đúng đáp án (12 nằm bên trái 10 nhưng lại lớn hơn 10).</li>
+    <li>Gọi tại 2 (cây <code>[2,1,3]</code>): quét {1} bound=2 → 1&lt;2 ✓; quét {3} bound=2 → 3&gt;2 ✓; đệ quy 2 con đều true → <code>true</code>.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) worst case — cây lệch (kiểu linked list): mỗi nút trong cây có subtree size O(n), tổng quét = n + (n−1) + … + 1 = O(n²). <strong>Space Complexity:</strong> O(h) cho stack đệ quy của <code>isValidBST</code> (chưa tính stack của <code>allLess</code>/<code>allGreater</code>, cùng O(h)).</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, gần như không thể sai về mặt logic. <strong>Nhược điểm:</strong> mỗi quan hệ ancestor–descendant bị kiểm tra nhiều lần ở các tầng khác nhau → lặp thừa; với 10<sup>4</sup> nút cây lệch, ~5×10<sup>7</sup> lần quét nút — vượt xa mức cần thiết.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force quét lại subtree cho <em>mỗi</em> nút. Cụ thể, cặp (ancestor, descendant) bị kiểm tra lặp lại: khi xét nút gốc quét cả cây, rồi xét nút con quét subtree con… — mỗi quan hệ "descendant phải nằm trong khoảng của ancestor" bị xác nhận O(depth) lần thay vì 1 lần.</p>
+  <p><strong>Phép tính lặp lại:</strong> hàm <code>allLess(node, bound)</code> với cùng một <code>bound</code> gần như tổ tiên có thể được gọi nhiều lần trên cùng vùng cây. Nhưng để ý: khi DFS đi xuống, <em>mọi</em> nút trên đường root → node hiện tại đều ấn định một ràng buộc, và nút hiện tại chỉ cần nằm trong <strong>giao</strong> của tất cả ràng buộc đó. Giao của các ràng buộc ancestor chính là một khoảng duy nhất <code>(min, max)</code> — ta chỉ cần truyền <em>một cặp</em> (min, max) đi xuống thay vì quét lại subtree.</p>
+  <p><strong>Cách lưu trung gian:</strong> mỗi lời gọi đệ quy nhận thêm 2 tham số <code>min</code>, <code>max</code> (kiểu <code>Integer</code>, <code>null</code> nghĩa là vô hạn — tránh Sentinel cực trị). So <code>node.val</code> với cặp này (O(1)), rồi:
+  <br>• xuống con trái với <code>(min, node.val)</code> — vì mọi nút trái phải &lt; <code>node.val</code>;
+  <br>• xuống con phải với <code>(node.val, max)</code> — vì mọi nút phải phải &gt; <code>node.val</code>.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> (1) brute quét subtree vì chưa biết nút nào đã "kẹp" nút nào → (2) nhận ra ràng buộc tích lũy từ root xuống chỉ là một khoảng → (3) truyền khoảng đó trong tham số đệ quy, mỗi nút xử lý O(1) → (4) mỗi nút được xét đúng 1 lần → O(n). Không nhảy cóc: ta không đổi định nghĩa, chỉ gộp các phép so sánh trùng lặp thành giao khoảng kế thừa.</p>
+  <p><strong>Invariant:</strong> khi vào <code>check(node, min, max)</code>, tất cả nút tổ tiên của <code>node</code> đã được xác nhận đúng, và <code>(min, max)</code> đúng bằng giao các ràng buộc mà các tổ tiên đó ấn định xuống <code>node</code>. Nếu <code>node.val</code> nằm ngoài khoảng, cây sai ngay tại đây.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS một lần, mỗi nút chỉ so với khoảng cho phép <code>(min, max)</code> đang mang theo — kế thừa từ tổ tiên — rồi siết khoảng cho hai con.</p>
+  <p><strong>Key Observation:</strong> "nút nằm trong BST hợp lệ" ⇔ "nút nằm nghiêm ngặt trong giao mọi khoảng mà từng tổ tiên ấn định". Một cặp (min, max) là đủ để tổng hợp toàn bộ lịch sử đường đi; kiểm tra local cha–con không đủ vì bỏ sót ràng buộc của tổ tiên xa.</p>
+  <pre class="pseudo"><code>CHECK(node, min, max):          // min/max = null nghĩa là vô hạn
+  if node == null: return true
+  if min != null AND node.val &lt;= min: return false
+  if max != null AND node.val &gt;= max: return false
+  return CHECK(node.left,  min, node.val)
+     AND CHECK(node.right, node.val, max)
+
+VALIDATE(root):
+  return CHECK(root, null, null)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// TreeNode chuẩn LeetCode (judge cung cấp sẵn; khai báo ở đây để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Optimized: truyền khoảng cho phép (min, max) đi xuống — mỗi nút xử lý O(1)
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        // Gốc không bị tổ tiên nào kẹp -> khoảng vô hạn (null, null)
+        return check(root, null, null);
+    }
+
+    // min: cận dưới kế thừa (từ các tổ tiên rẽ phải), max: cận trên kế thừa (rẽ trái)
+    // Dùng Integer + null thay vì MIN/MAX_VALUE vì node.val có thể chạm đúng cực trị
+    private boolean check(TreeNode node, Integer min, Integer max) {
+        if (node == null) {
+            return true; // cây con rỗng luôn hợp lệ
+        }
+        // So sánh nghiêm ngặt: node.val phải nằm MỞ trong (min, max)
+        if (min != null && node.val <= min) {
+            return false; // bằng/nhỏ hơn cận dưới -> vi phạm tổ tiên rẽ phải
+        }
+        if (max != null && node.val >= max) {
+            return false; // bằng/lớn hơn cận trên -> vi phạm tổ tiên rẽ trái
+        }
+        // Con trái phải nằm trong (min, node.val); con phải trong (node.val, max)
+        return check(node.left, min, node.val)
+            && check(node.right, node.val, max);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[10,5,15,null,12]</code>:</p>
+  <ul>
+    <li><code>check(10, null, null)</code> → 10 nằm trong (−∞,+∞) ✓ → trái: <code>check(5, null, 10)</code>, phải: <code>check(15, 10, null)</code>.</li>
+    <li><code>check(5, null, 10)</code> ✓ → trái null → phải: <code>check(12, 5, 10)</code>: 12 &gt; 5 ✓ nhưng <code>12 &gt;= 10</code> → trả <code>false</code> → toàn cây <code>false</code>. Đúng: bắt được vi phạm tổ tiên mà kiểm tra cha–con bỏ sót.</li>
+    <li><code>[2,1,3]</code>: check(2,·,·)✓ → check(1,null,2)✓, check(3,2,null)✓ → <code>true</code>.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> 1 nút → <code>check(val,null,null)</code> luôn true; nút = <code>Integer.MIN_VALUE</code> ở gốc hoặc lá bên trái sâu nhất → vẫn đúng vì so sánh với <code>null</code> bị bỏ qua, không dùng Sentinel; <code>[2,2,2]</code> → ở nút 2 (trái của root): <code>min=null, max=2</code>, 2 &gt;= 2 → false (loại trùng giá trị); cây lệch 10<sup>4</sup> nút → O(n) thời gian, depth 10<sup>4</sup> stack vẫn chấp nhận được (nhắc lại: nếu environment giới hạn stack chặt, xem follow-up iterative).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;" role="img" aria-label="Cây 10-5-15-12 với khoảng kế thừa, nút 12 vi phạm">
+    <style>
+      .v-node { fill: #e0e7ff; stroke: #4f46e5; stroke-width: 2; }
+      .v-bad { fill: #fecaca; stroke: #dc2626; stroke-width: 3; }
+      .v-ok { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+      .v-edge { stroke: #64748b; stroke-width: 2; }
+      .v-label { font-family: monospace; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+      .v-cap { font-family: sans-serif; font-size: 13px; fill: #334155; }
+      .v-bound { font-family: monospace; font-size: 12px; fill: #b45309; text-anchor: middle; }
+    </style>
+    <text x="340" y="20" class="v-cap" text-anchor="middle" font-weight="bold">Cây [10,5,15,null,12] — DFS mang theo khoảng (min, max)</text>
+    <line x1="340" y1="78" x2="180" y2="140" class="v-edge"/>
+    <line x1="340" y1="78" x2="500" y2="140" class="v-edge"/>
+    <line x1="180" y1="140" x2="280" y2="212" class="v-edge"/>
+    <circle cx="340" cy="60" r="24" class="v-node"/>
+    <text x="340" y="60" class="v-label">10</text>
+    <text x="340" y="102" class="v-bound">(null, null)</text>
+    <circle cx="180" cy="158" r="24" class="v-node"/>
+    <text x="180" y="158" class="v-label">5</text>
+    <text x="180" y="200" class="v-bound">(null, 10)</text>
+    <circle cx="500" cy="158" r="24" class="v-ok"/>
+    <text x="500" y="158" class="v-label">15</text>
+    <text x="500" y="200" class="v-bound">(10, null) ✓</text>
+    <circle cx="280" cy="230" r="24" class="v-bad"/>
+    <text x="280" y="230" class="v-label">12</text>
+    <text x="280" y="272" class="v-bound">(5, 10) → 12 ≥ 10 ✗</text>
+    <text x="340" y="315" class="v-cap" text-anchor="middle">12 &gt; 5 (cha) nhưng 12 ≥ cận trên 10 do tổ tiên 10 ấn định → false</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước DFS</th><th>Nút</th><th>(min, max) kế thừa</th><th>Kiểm tra</th><th>Kết quả</th></tr>
+    <tr><td>1</td><td>10</td><td>(null, null)</td><td>10 nằm trong khoảng</td><td>✓ tiếp tục</td></tr>
+    <tr><td>2</td><td>5</td><td>(null, 10)</td><td>5 &lt; 10</td><td>✓ tiếp tục</td></tr>
+    <tr><td>3</td><td>12</td><td>(5, 10)</td><td>12 &gt; 5 ✓ nhưng 12 ≥ 10 ✗</td><td>false → dừng</td></tr>
+    <tr><td>(nhánh phải)</td><td>15</td><td>(10, null)</td><td>15 &gt; 10</td><td>✓ (không được duyệt tới nếu short-circuit)</td></tr>
+  </table>
+  <div class="viz" data-viz="array" data-values="10,5,15,12" data-cursors="node:3" data-highlight="3" data-caption="Thứ tự preorder DFS; ô 12 là nút vi phạm khoảng kế thừa (5,10)"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — mỗi nút được <code>check()</code> đúng một lần, mỗi lần thực hiện O(1) so sánh + 2 lời gọi đệ quy; tổng phép tính = 2n + O(1). Không thể tốt hơn về tổng quát vì phải đọc toàn bộ n nút để chắc chắn không có nút nào vi phạm (một nút vi phạm duy nhất ở lá cũng quyết định đáp án).</li>
+    <li><strong>Space (optimized):</strong> O(h) — stack đệ quy sâu nhất bằng chiều cao cây. Balanced: h = ⌈log₂(n+1)⌉ → O(log n). Cây lệch (worst): h = n → O(n). Không dùng cấu trúc dữ liệu phụ nào khác (không bảng, không map).</li>
+    <li><strong>Best/Average/Worst:</strong> thời gian luôn O(n) — không phụ thuộc dữ liệu (luôn phải thăm hết, kể cả khi vi phạm sớm thì chỉ là may mắn short-circuit, không đổi worst case). Không gian best O(log n), worst O(n).</li>
+    <li><strong>Brute vì sao O(n²):</strong> với mỗi nút (n nút) quét subtree của nút đó; tổng kích thước subtree theo thứ tự duyệt = O(n²) ở cây lệch (1 + 2 + … + n) và Θ(n log n) ở cây cân bằng — worst O(n²).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét subtree/nút)</th><th>Optimized (kế thừa khoảng)</th></tr>
+    <tr><td>Time</td><td>O(n²) worst, Θ(n log n) balanced</td><td>O(n) mọi trường hợp</td></tr>
+    <tr><td>Space</td><td>O(h) stack (cộng stack hàm quét)</td><td>O(h) stack đệ quy</td></tr>
+    <tr><td>Số lần so sánh</td><td>mỗi quan hệ ancestor–descendant lặp O(depth) lần</td><td>mỗi nút 1 lần so với 2 cận</td></tr>
+    <tr><td>Tính biểu đạt</td><td>kiểm tra lại định nghĩa từng nút</td><td>tổng hợp ràng buộc thành giao khoảng</td></tr>
+    <tr><td>10<sup>4</sup> nút cây lệch</td><td>~5×10<sup>7</sup> lần quét nút</td><td>10<sup>4</sup> lần xử lý</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Quy nạp cấu trúc (structural induction) trên cây con, kết hợp <em>loop/recursion invariant</em> về khoảng kế thừa — phù hợp vì thuật toán đệ quy phân rã cây thành hai cây con độc lập.</p>
+  <p><strong>Giả thiết (Invariant):</strong> lời gọi <code>check(node, min, max)</code> chỉ nhận tham số sao cho <code>(min, max)</code> đúng bằng giao các ràng buộc của đường đi root → parent(node); nghĩa là "node hợp lệ với toàn bộ tổ tiên" ⇔ "node.val ∈ (min, max) và subtree(node) thỏa BST với khoảng được siết thêm tại node".</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>check(root, null, null)</code> — root không có tổ tiên, khoảng là (−∞, +∞), mọi giá trị <code>int</code> đều nằm trong đó. Invariant đúng ở gốc.</li>
+    <li><strong>Bước nhánh:</strong> giả sử invariant đúng tại <code>node</code>. Ta xác nhận <code>min &lt; node.val &lt; max</code> (so sánh nghiêm ngặt; bỏ qua khi cận là <code>null</code> = vô hạn). Với con trái, mọi tổ tiên của nó = tổ tiên của <code>node</code> ∪ {<code>node</code>}; giao mới = <code>(min, node.val)</code> — đúng chính là tham số truyền xuống. Tương tự con phải nhận <code>(node.val, max)</code>. Do đó invariant được bảo toàn cho hai lời gọi con.</li>
+    <li><strong>Bước kết thúc:</strong> <code>node == null</code> → trả <code>true</code>: cây con rỗng không vi phạm BST với bất kỳ khoảng nào (vô nghiệm, đúng).</li>
+    <li><strong>Kết luận (quy nạp):</strong> nếu cả hai lời gọi con trả <code>true</code> (cây con thỏa BST với khoảng được siết) và <code>node.val</code> nằm trong khoảng hiện tại (thỏa mọi tổ ancestor), thì subtree(node) là BST hợp lệ. Ngược lại, nếu <code>node.val</code> vi phạm, có ít nhất một tổ tiên (nếu min/max khác null) bị vi phạm → trả <code>false</code> là đúng. Vậy <code>isValidBST(root)</code> trả đúng ⇔ cây là BST. □</li>
+  </ul>
+  <p><em>Ghi chú nhanh về tính duy nhất của so sánh:</em> dùng <code>&lt;=</code>/<code>&gt;=</code> (thay vì <code>&lt;</code>/<code>&gt;</code>) khi so với cận là cố ý — hai nút trùng giá trị luôn sai, khớp định nghĩa BST yêu cầu giá trị duy nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ kiểm tra cha–con:</strong> viết <code>if (left != null &amp;&amp; left.val &gt;= root.val) return false;</code> rồi tin cây hợp lệ. Sai vì bỏ sót tổ tiên xa — cây <code>[10,5,15,null,12]</code> vượt qua mọi kiểm tra local nhưng vẫn sai. <em>Tại sao mắc:</em> định nghĩa BST thường được nhớ dạng "trái nhỏ phải lớn" mà quên "mọi nút trong subtree".</li>
+    <li><strong>So sánh không nghiêm ngặt:</strong> dùng <code>&lt;</code> thay vì <code>&lt;=</code> (hoặc bỏ nhánh bằng) → cây <code>[2,2,2]</code>, <code>[2,2]</code> bị báo <code>true</code> sai. <em>Tại sao mắc:</em> suy nghĩ "BST cho phép trùng giá trị" — thực tế LeetCode 98 đòi giá trị duy nhất, và cả so sánh với cận cũng phải loại bằng.</li>
+    <li><strong>Sentinel cực trị sai:</strong> khởi tạo <code>long min = Long.MIN_VALUE</code> rồi so <code>node.val &lt;= min</code>, hoặc <code>int min = Integer.MIN_VALUE</code> — khi nút thật mang đúng <code>Integer.MIN_VALUE</code>, phép so sánh trả kết quả sai (bị loại oan, hoặc không phân biệt được "chưa bị kẹp" vs "bằng cận"). <em>Tại sao mắc:</em> constraints cho phép giá trị chạm đúng hai đầu <code>int</code>; dùng <code>null</code> cho "vô hạn" là cách an toàn.</li>
+    <li><strong>Truyền nhầm tham số khi rẽ nhánh:</strong> truyền <code>(node.val, max)</code> cho con trái và <code>(min, node.val)</code> cho con phải (đảo ngược) → kết quả kiểm tra hoàn toàn sai. <em>Tại sao mắc:</em> nhớ "con trái nhỏ hơn" nhưng ghi nhầm phía nào là min/max — nên ghi comment rõ bên trái siết cận TRÊN, bên phải siết cận DƯỚI.</li>
+    <li><strong>Inorder không strictly increasing:</strong> viết duyệt inorder rồi so <code>node.val &gt;= prev</code> mà quên cập nhật <code>prev</code> sau mỗi nút, hoặc so với giá trị gốc của cây thay vì "giá trị inorder trước đó" → báo sai cả cây hợp lệ lẫn cây sai. <em>Tại sao mắc:</em> biến <code>prev</code> phải được gán <em>sau</em> khi kiểm tra, trước khi sang nhánh phải.</li>
+    <li><strong>Quên nút null / cây 1 nút:</strong> không xử lý <code>root == null</code> (theo constraints ít nhất 1 nút nhưng test riêng vẫn có) hoặc truy cập <code>node.left.val</code> khi <code>left == null</code> → NullPointerException. <em>Tại sao mắc:</em> viết đệ quy tree mà thiếu base case rỗng.</li>
+    <li><strong>Stack overflow trên cây lệch:</strong> recursion depth = chiều cao cây, worst 10<sup>4</sup> — thường vẫn qua trên LeetCode, nhưng nếu giới hạn stack chặt (test custom, JVM -Xss nhỏ) có thể crash. <em>Tại sao mắc:</em> mặc định đệ quy tree là an toàn mà không xét worst-case shape; hướng xử lý: iterative DFS/stack tường minh (xem follow-up).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (level-order)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[2,1,3]</td><td>true</td><td>BST 3 nút cơ bản</td></tr>
+    <tr><td>Normal</td><td>[5,4,6,null,null,3,7]</td><td>false</td><td>LC example: 3 &lt; 5 nhưng nằm bên phải</td></tr>
+    <tr><td>Deep violation</td><td>[10,5,15,null,12]</td><td>false</td><td>local cha–con đều đúng, vi phạm tổ tiên</td></tr>
+    <tr><td>Single element</td><td>[42]</td><td>true</td><td>1 nút luôn hợp lệ</td></tr>
+    <tr><td>Duplicates</td><td>[2,2,2]</td><td>false</td><td>giá trị trùng không hợp lệ</td></tr>
+    <tr><td>Boundary MIN</td><td>[Integer.MIN_VALUE]</td><td>true</td><td>cực trị int, không được loại oan</td></tr>
+    <tr><td>Boundary</td><td>[0, Integer.MIN_VALUE]</td><td>true</td><td>MIN_VALUE hợp lệ khi &lt; root</td></tr>
+    <tr><td>Boundary</td><td>[0,null,-1]</td><td>false</td><td>con phải &lt; root</td></tr>
+    <tr><td>Left-skewed valid</td><td>[5,4,null,3,null,2,null,1]</td><td>true</td><td>cây lệch trái giảm nghiêm ngặt</td></tr>
+    <tr><td>Large input</td><td>BST cân bằng 8191 nút giá trị 1..8191</td><td>true</td><td>kiểm tra không timeout, không stack overflow</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — dựng cây level-order, assert boolean
+class Harness {
+    // Dựng cây từ mảng level-order (null = nút vắng mặt)
+    static TreeNode buildTree(Integer[] vals) {
+        if (vals == null || vals.length == 0 || vals[0] == null) return null;
+        TreeNode root = new TreeNode(vals[0]);
+        java.util.Queue&lt;TreeNode&gt; queue = new java.util.LinkedList&lt;&gt;();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() &amp;&amp; i &lt; vals.length) {
+            TreeNode curr = queue.poll();
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                curr.left = new TreeNode(vals[i]);
+                queue.add(curr.left);
+            }
+            i++;
+            if (i &lt; vals.length &amp;&amp; vals[i] != null) {
+                curr.right = new TreeNode(vals[i]);
+                queue.add(curr.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        check(s.isValidBST(buildTree(new Integer[]{2, 1, 3})), true, "normal-valid");
+        check(s.isValidBST(buildTree(new Integer[]{5, 4, 6, null, null, 3, 7})), false, "lc-example");
+        check(s.isValidBST(buildTree(new Integer[]{10, 5, 15, null, 12})), false, "deep-violation");
+        check(s.isValidBST(buildTree(new Integer[]{42})), true, "single");
+        check(s.isValidBST(buildTree(new Integer[]{2, 2, 2})), false, "duplicates");
+        check(s.isValidBST(buildTree(new Integer[]{Integer.MIN_VALUE})), true, "min-value-root");
+        check(s.isValidBST(buildTree(new Integer[]{0, Integer.MIN_VALUE})), true, "min-value-left");
+        check(s.isValidBST(buildTree(new Integer[]{0, null, -1})), false, "right-smaller");
+        // Cây lệch TRÁI giảm dần: 5 -> 4 -> 3 -> 2 -> 1 (level-order có null xen giữa)
+        check(s.isValidBST(buildTree(new Integer[]{5, 4, null, 3, null, 2, null, 1})), true, "left-skewed");
+        check(s.isValidBST(null), true, "empty-tree");
+
+        // BST đầy đủ 1..(2^13-1) = 8191 nút (&lt; 10^4 theo constraints)
+        int levels = 13;
+        int n = (1 &lt;&lt; levels) - 1;
+        TreeNode bigRoot = buildBalanced(1, n);
+        check(s.isValidBST(bigRoot), true, "large-balanced-valid");
+
+        // Cây lớn nhưng VI phạm sâu: đổi 1 nút ở subtree phải thành giá trị &lt; root
+        // (root = buildBalanced(1,8191) → 4096; bigRoot.right.right là nút 7168)
+        bigRoot.right.right.val = 1; // 1 &lt; 4096 (root) nhưng nằm subtree phải → vi phạm tổ tiên
+        check(s.isValidBST(bigRoot), false, "large-deep-violation");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+
+    // Dựng BST hoàn hảo cân bằng từ đoạn giá trị [lo..hi]
+    static TreeNode buildBalanced(int lo, int hi) {
+        if (lo &gt; hi) return null;
+        int mid = lo + (hi - lo) / 2;
+        return new TreeNode(mid, buildBalanced(lo, mid - 1), buildBalanced(mid + 1, hi));
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Viết lại bằng inorder traversal không đệ quy (explicit stack) — vì sao inorder của BST phải tăng strictly?</strong> — Hướng suy luận: định nghĩa BST ⇒ thứ tự trái–gốc–phải cho dãy giá trị tăng; cần biến <code>prev</code> và so <code>node.val &gt; prev</code>. Câu hỏi sâu: Morris traversal có đạt O(1) auxiliary space không, trade-off là gì?</li>
+    <li><strong>Nếu cho phép giá trị trùng (≤ thay vì &lt;) thì sửa gì?</strong> — Hướng: đổi một từ so sánh; nhưng suy nghĩ thêm: tại sao "cho phép trùng" lại làm một số người viết dùng Sentinel sai nghiêm trọng hơn?</li>
+    <li><strong>Kiểm tra cây có phải Max-Heap (hoặc Binary Heap) thay vì BST — khác gì?</strong> — Hướng: Heap ràng buộc theo CẤU TRÚC (cha so với 2 con) chứ không theo đường đi root→leaf; vì sao với heap thì kiểm tra local cha–con lại ĐỦ, còn BST thì không? Đây là so sánh phản biện rất hay trong phỏng vấn.</li>
+    <li><strong>Trả về tập các nút vi phạm đầu tiên (kèm tổ tiên đã kẹp nó) thay vì chỉ boolean?</strong> — Hướng: vẫn giữ truyền khoảng, nhưng khi phát hiện vi phạm thì truy vết bằng cách mang theo "nút tổ tiên đã ấn định cận vi phạm"; suy nghĩ về cost bổ sung.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao chỉ kiểm tra <code>left.val &lt; root.val &lt; right.val</code> cho từng nút là KHÔNG đủ?</div>
+    <div class="fc-back">Vì BST ràng buộc mọi nút trong subtree với MỌI tổ tiên, không chỉ cha. Nút 12 (con phải của 5) có thể &gt;5 nhưng lại &gt;10 (tổ tiên rẽ trái) — kiểm tra local bỏ sót ràng buộc của tổ tiên xa.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant cốt lõi của lời giải truyền khoảng?</div>
+    <div class="fc-back">Khi vào <code>check(node, min, max)</code>: <code>(min,max)</code> = giao mọi ràng buộc của đường root→parent(node); node hợp lệ ⇔ nằm nghiêm ngặt trong (min,max) và truyền (min,node.val) cho trái, (node.val,max) cho phải.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao không dùng <code>Integer.MIN_VALUE</code>/<code>MAX_VALUE</code> làm cận mặc định?</div>
+    <div class="fc-back">Constraints cho phép node.val chạm đúng hai đầu int — nút thật bằng Sentinel sẽ bị so sánh sai (loại oan hoặc qua cửa). Dùng <code>null</code> = vô hạn để bỏ qua so sánh khi chưa bị kẹp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity optimized &amp; khi nào worst case xảy ra?</div>
+    <div class="fc-back">Time O(n) (mỗi nút 1 lần, O(1) work). Space O(h): O(log n) cây cân bằng, O(n) cây lệch (stack đệ quy = chiều cao).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài này + pattern?</div>
+    <div class="fc-back">Đề cho cây + "validate/kiệm tra BST" + ví dụ có nút vi phạm ở depth ≥ 2 → Tree DFS với range bounds propagation (hoặc inorder strictly increasing).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Cây <code>[10,5,15,null,12]</code> (12 là con phải của 5) là BST hợp lệ?</p>
+    <button type="button" class="quiz-option" data-opt="A">Có, vì 12 &gt; 5 và 5 &lt; 10, mọi kiểm tra local đều qua</button>
+    <button type="button" class="quiz-option" data-opt="B">Không, vì 12 nằm trong subtree trái của 10 nhưng lại lớn hơn 10</button>
+    <button type="button" class="quiz-option" data-opt="C">Không, vì 15 lớn hơn 10</button>
+    <button type="button" class="quiz-option" data-opt="D">Có, vì tất cả giá trị đều khác nhau</button>
+    <div class="quiz-explain">B đúng: 12 là hậu duệt của 10 qua nhánh trái nên phải &lt; 10, nhưng 12 &gt; 10 → vi phạm tổ tiên. A sai vì kiểm tra local không đủ; C sai vì 15 &gt; 10 là đúng (nó ở subtree phải); D sai vì khác nhau chưa đủ — còn phải đúng thứ tự.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong <code>check(node, min, max)</code>, khi rẽ xuống con TRÁI thì khoảng truyền xuống là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">(node.val, max)</button>
+    <button type="button" class="quiz-option" data-opt="B">(min, max) giữ nguyên</button>
+    <button type="button" class="quiz-option" data-opt="C">(min, node.val)</button>
+    <button type="button" class="quiz-option" data-opt="D">(node.val, node.val)</button>
+    <div class="quiz-explain">C đúng: mọi nút trong subtree trái phải &lt; node.val → cận trên siết thành node.val, cận dưới giữ nguyên. A là tham số cho con PHẢI; B sai vì không kế thừa ràng buộc mới; D làm khoảng rỗng (chỉ đúng nếu không còn gì).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao nên dùng <code>Integer</code> nullable thay vì <code>int min = Integer.MIN_VALUE</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì node.val có thể bằng đúng MIN_VALUE → so sánh với Sentinel tạo kết quả sai</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì dùng int sẽ gây ra stack overflow</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Integer nhanh hơn int trong đệ quy tree</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì LeetCode cấm dùng kiểu primitive</button>
+    <div class="quiz-explain">A đúng: constraints cho phép giá trị chạm hai đầu int; Sentinel không phân biệt được "chưa bị kẹp cận" với "bằng đúng giá trị cực trị". B, C, D vô lý — boxing chậm hơn một chút, primitive vẫn chạy được, LeetCode không cấm.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time/Space của optimized solution (worst case cây lệch 10<sup>4</sup> nút)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n), Space O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n²), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(n)</button>
+    <div class="quiz-explain">D đúng: mỗi nút xử lý 1 lần → O(n); stack đệ quy sâu bằng chiều cao = n ở cây lệch → O(n). A đúng với cây CÂN BÀNG (space O(log n)) chứ không phải worst case được hỏi; B là gần với brute force; C bỏ sót stack.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Câu nào ĐÚNG về mối quan hệ BST vs Max-Heap trong việc kiểm tra hợp lệ?</p>
+    <button type="button" class="quiz-option" data-opt="A">Cả hai đều chỉ cần kiểm tra cha–con là đủ</button>
+    <button type="button" class="quiz-option" data-opt="B">Heap kiểm tra local cha–con là đủ; BST thì phải kèm ràng buộc với mọi tổ tiên</button>
+    <button type="button" class="quiz-option" data-opt="C">BST chỉ cần kiểm tra với root, không cần với các tổ tiên trung gian</button>
+    <button type="button" class="quiz-option" data-opt="D">Heap còn nghiêm ngặt hơn BST nên khó kiểm tra hơn</button>
+    <div class="quiz-explain">B đúng: Heap ràng buộc theo cấu trúc cây (cha ≥ con) lan truyền xuống qua mỗi bước, nên local đủ. BST ràng buộc theo đường đi root→node với mọi tổ tiên — local không tổng hợp được. C sai (chưa đủ với tổ tiên trung gian); D sai về bản chất.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

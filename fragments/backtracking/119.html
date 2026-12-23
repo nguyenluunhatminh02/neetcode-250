@@ -1,0 +1,589 @@
+<article class="lesson" id="lesson-119"
+  data-global-index="119"
+  data-topic-slug="backtracking"
+  data-index-in-topic="10"
+  data-difficulty="Medium"
+  data-leetcode="79"
+  data-pattern="Backtracking"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array 2D; Recursion; DFS"
+  data-skills="Backtracking; In-place visited marking; DFS trên lưới">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/word-search/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">119. Word Search</h2>
+  <p class="lesson-summary">Cho một bảng chữ cái và một từ, xác định xem có thể nối các ô kề nhau (trên/xuống/trái/phải) thành đúng từ đó hay không — không được dùng lại một ô.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Word Search</td></tr>
+    <tr><td>LeetCode</td><td>#79</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking (DFS trên lưới + mark / unmark)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/word-search/">leetcode.com/problems/word-search</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2D; Recursion; DFS</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking; In-place visited marking; DFS trên lưới</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề (tóm tắt):</strong> Cho ma trận ký tự <code>board</code> kích thước m × n và một chuỗi <code>word</code>. Hãy trả về <code>true</code> nếu tồn tại một "con đường" bắt đầu từ bất kỳ ô nào, mỗi bước đi sang ô kề cạnh (4 hướng), đọc ra đúng <code>word</code>, và mỗi ô chỉ được dùng tối đa một lần trong cùng một con đường.</p>
+    <p><strong>Input:</strong> char[][] board (1 ≤ m, n ≤ 6), String word (1 ≤ word.length ≤ 15, gồm chữ cái tiếng Anh).</p>
+    <p><strong>Output:</strong> boolean — <code>true</code> nếu tìm thấy, ngược lại <code>false</code>.</p>
+    <p><strong>Constraints:</strong> mỗi ô chứa một chữ cái tiếng Anh; không được dùng lại ô trong cùng đường đi; 4 hướng kề cạnh, không đi chéo.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean exist(char[][] board, String word) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>board 3×4 chuẩn (A,B,C,E / S,F,C,S / A,D,E,E — xem Dry run mục F), word = "ABCCED"</td><td>true</td></tr>
+      <tr><td>normal</td><td>cùng board, word = "SEE"</td><td>true</td></tr>
+      <tr><td>negative</td><td>cùng board, word = "ABCB"</td><td>false</td></tr>
+      <tr><td>single</td><td>board = [["a"]], word = "a"</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Tóm tắt đề (lời mình):</strong> Bạn có một bảng gồm các chữ cái, như một mê cung nhỏ. Từ một ô bất kỳ, bạn có thể "đi bộ" sang ô bên trái/phải/trên/dưới (không đi chéo), nối các chữ cái lại theo thứ tự đi để tạo thành chuỗi <code>word</code>. Quy tắc nghiêm ngặt: trong một lần đi, mỗi ô chỉ được dẫm lên một lần — không quay lại ô đã đi. Chỉ cần tìm MỘT con đường hợp lệ là trả <code>true</code>; thử mọi ô xuất phát và mọi nhánh đi mà không thấy thì trả <code>false</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> ma trận ký tự <code>board</code> m × n và chuỗi <code>word</code>.</li>
+    <li><strong>Output:</strong> <code>boolean</code> — có đường đi đọc ra đúng word hay không (không cần trả về chính con đường).</li>
+    <li><strong>Constraints:</strong> 1 ≤ m, n ≤ 6 (bảng tối đa 36 ô), 1 ≤ word.length ≤ 15 — đủ nhỏ để thử mọi nhánh nhưng đủ lớn để "naive mọi thứ" vẫn có thể chậm.</li>
+    <li><strong>Edge cases:</strong> word dài 1 ký tự (chỉ cần ô nào trùng chữ); word.length &gt; m·n (tối đa chỉ có 36 ô dùng được → chắc chắn <code>false</code>); toàn bảng cùng một chữ cái (nhiều đường trùng giá trị); ô trùng chữ cái rải rác (dễ nhầm đường "dựng lại" chữ đã dùng).</li>
+    <li><strong>Điều khiến bài khó:</strong> bài không khó ở kỹ thuật — khó ở <em>quản lý trạng thái</em>: làm sao biết ô nào đang nằm trên đường đi hiện tại, làm sao "quay lui trả lại" trạng thái sạch cho nhánh tiếp theo, và làm sao không để một ô bị dùng hai lần khiến kết quả sai âm (tìm ra "đường ma" không tồn tại).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> board = [["A","B"],["C","D"]], word = "ACDB" → đi xuống (0,0)→(1,0) rồi sang phải (1,0)→(1,1) rồi lên (1,1)→(0,1) → đúng "ACDB" → <code>true</code>. Còn word = "ABCD" thì (0,0)→(0,1)→ sau đó không còn ô "C" kề với (0,1) — thử mọi xuất phát vẫn không được → <code>false</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Với mỗi ô trong bảng, đó có phải một "ứng cử viên" bắt đầu của word — và bạn kiểm tra điều đó bằng cách nào?</li>
+    <li>Khi đang đứng ở ô (r,c) và đã khớp đến ký tự thứ k của word, bạn có mấy lựa chọn đi tiếp, và điều kiện nào để một bước đi hợp lệ?</li>
+    <li>Nếu hai nhánh đi khác nhau cùng đi qua một ô, đó có phải vấn đề không — cái gì phân biệt "ô đã dùng trên đường hiện tại" với "ô từng dùng ở nhánh đã thử xong"?</li>
+    <li>Sau khi đệ quy con quay về, trạng thái nào phải được khôi phục để nhánh tiếp theo bắt đầu "sạch sẽ"?</li>
+    <li>Có tín hiệu nào cho thấy word chắc chắn không tồn tại ngay cả khi chưa DFS gì không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "tìm chuỗi ký tự theo đường đi kề nhau trong lưới / ma trận, mỗi ô dùng một lần", độ dài word ngắn (≤ 15), bảng nhỏ (≤ 6×6) → <strong>Backtracking trên lưới</strong>: mỗi ô là một nhánh, đi sâu khớp từng ký tự, quay lui khi kẹt. Đây là biến thể grid của Subsets/Permutations — cùng bộ choice → explore → unchoose, chỉ khác ở chỗ trạng thái được lưu ngay trên chính bảng.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy cố gắng khớp word "từng ký tự một": tìm mọi ô có chữ giống word.charAt(0), rồi từ đó cố gắng khớp word.charAt(1) ở một trong 4 ô kề, rồi word.charAt(2)… Đây chính là một DFS có tham số k = "đã khớp bao nhiêu ký tự".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Vấn đề trung tâm: đường đi không được dùng lại một ô. Bạn cần một cơ chế "đánh dấu ô đang nằm trên đường hiện tại" (visited) — và QUAN TRỌNG không kém: khi đệ quy con quay về, phải hủy dấu đó đi, nếu không nhánh kế tiếp sẽ bị chặn oan bởi một ô mà rốt cuộc không thuộc về nó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Bảng chỉ chứa chữ cái, nên bạn có thể dùng chính ô đó làm cờ visited: ghi một ký tự không phải chữ cái (vd '#') vào ô đang đi, và khôi phục ký tự gốc sau khi đệ quy xong — không cần mảng visited[][]. Thêm hai cắt cành cheap: word.length() &gt; m·n thì trả false ngay; khớp xong ký tự cuối thì trả true ngay, không đi thêm.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> Xuất phát thẳng từ định nghĩa: tồn tại đường đi đúng word ⟺ có ít nhất một ô xuất phát và một chuỗi 4 hướng sao cho khớp toàn bộ word. Cách trực tiếp nhất: với <em>mọi</em> ô (r,c) làm điểm bắt đầu, chạy DFS khớp word từng ký tự, dùng ma trận <code>visited[][]</code> nhớ các ô đã dẫm trên nhánh hiện tại, thử cả 4 hướng, quay lui khi kẹt. Nếu một xuất phát nào trả <code>true</code> thì cả bài <code>true</code>.</p>
+  <p><strong>Các bước:</strong> (1) duyệt mọi ô xuất phát (r,c); (2) DFS(r,c,k): nếu ô ngoài bảng / đã visited / sai ký tự → fail; nếu k là ký tự cuối → success; (3) đánh dấu visited, gọi DFS cho 4 ô kề với k+1; (4) nếu có nhánh nào true → true; (5) hủy visited (unchoose) rồi quay lui; (6) thử hết mọi xuất phát mà không thấy → false.</p>
+  <pre class="pseudo"><code>BRUTE(board, word):
+  m = rows, n = cols
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      visited = new boolean[m][n]        # bảng dấu mới cho mỗi xuất phát
+      if dfs(board, word, r, c, 0, visited):
+        return true
+  return false
+
+dfs(board, word, r, c, k, visited):
+  if r,c ngoài bảng: return false
+  if visited[r][c] or board[r][c] != word[k]: return false
+  if k == word.length - 1: return true
+  visited[r][c] = true
+  for each (nr,nc) in 4 neighbors:
+    if dfs(board, word, nr, nc, k+1, visited): return true
+  visited[r][c] = false                 # unchoose
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    private int rows;
+    private int cols;
+
+    public boolean exist(char[][] board, String word) {
+        rows = board.length;
+        cols = board[0].length;
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                // Mỗi xuất phát một bảng visited riêng — cách "thẳng từ định nghĩa"
+                boolean[][] visited = new boolean[rows][cols];
+                if (dfs(board, word, r, c, 0, visited)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // DFS khớp word từ vị trí (r,c), ký tự thứ k chưa khớp
+    private boolean dfs(char[][] board, String word,
+                        int r, int c, int k, boolean[][] visited) {
+        // Kiểm tra biên TRƯỚC khi đọc board[r][c] — tránh ArrayIndexOutOfBounds
+        if (r &lt; 0 || r &gt;= rows || c &lt; 0 || c &gt;= cols) {
+            return false;
+        }
+        // Ô đã dùng trên đường hiện tại, hoặc chữ không khớp → nhánh này chết
+        if (visited[r][c] || board[r][c] != word.charAt(k)) {
+            return false;
+        }
+        // Khớp xong ký tự cuối cùng của word → tìm thấy đường đi
+        if (k == word.length() - 1) {
+            return true;
+        }
+        visited[r][c] = true; // CHỌN: đánh dấu ô đang đứng
+        boolean found = dfs(board, word, r + 1, c, k + 1, visited)
+                     || dfs(board, word, r - 1, c, k + 1, visited)
+                     || dfs(board, word, r, c + 1, k + 1, visited)
+                     || dfs(board, word, r, c - 1, k + 1, visited);
+        visited[r][c] = false; // UNCHOOSE: trả ô về trạng thái sạch
+        return found;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> board 2×2 = [["A","B"],["C","D"]], word = "ACDB":</p>
+  <ul>
+    <li>xuất phát (0,0)=A khớp k=0 → mark visited[0][0] → thử k=1: (1,0)=C khớp → mark → k=2: từ (1,0) các ô kề (0,0) đã visited, (1,1)=D khớp k=2 → mark → k=3: từ (1,1) kề (0,1)=B khớp k=3 = ký tự cuối → <code>true</code>.</li>
+    <li>Nếu word = "ABCD": xuất phát (0,0)→(0,1) khớp "AB", tại (0,1) ký tự kế cần "C": các ô kề là (0,0) visited, (1,1)=D sai, còn lại ngoài bảng → nhánh chết; thử mọi xuất phát khác cũng chết → <code>false</code>.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(m·n · 4 · 3^(L-1)) với L = word.length — mỗi xuất phát mở cây DFS nhánh 4 (lần đầu) rồi ~3 (không quay lại ô visited), độ sâu L. <strong>Space (peak):</strong> O(m·n + L) — một visited m×n tại mỗi thời điểm, cộng stack đệ quy tối đa L khung.</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, dễ chứng minh, dễ viết đúng. <strong>Nhược điểm:</strong> (1) <code>new boolean[m][n]</code> cho <em>từng</em> xuất phát — m·n lần cấp phát, mỗi lần O(m·n) ô → tổng cộng O((m·n)²) thao tác cấp phát + zeroing (dù peak memory vẫn chỉ O(m·n) vì các bảng được GC thu hồi dần); (2) không có cắt cành nào — word.length &gt; m·n vẫn DFS vô ích; (3) dùng mảng phụ dù chính bảng đã có không gian để ghi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> không phải số đường đi thử (bắt buộc phải thử, đó là bản chất bài toán) — mà là <em>cấu trúc dữ liệu hỗ trợ</em>: mỗi lần bắt đầu một xuất phát lại <code>new boolean[m][n]</code> một ma trận mới, và trước mỗi xuất phát mới phải đảm bảo visited sạch. Với m·n ≤ 36 thì nó "chưa chết người", nhưng tổng lượng cấp phát + zeroing là O((m·n)²) (m·n lần mỗi lần reset m·n ô) — hoàn toàn có thể tránh — và tệ hơn: nếu viết sai thành "dùng chung visited không reset", kết quả sẽ sai âm (đường tốt bị coi là đã thử).</p>
+  <p><strong>Phép tính lặp lại / nhận ra cấu trúc trùng:</strong> visited[][] chỉ phân biệt hai trạng thái: ô <em>đang nằm trên đường đệ quy hiện tại</em> (các khung stack) và ô còn lại. Nhưng mọi ô khác đều đã được "trả tự do" khi backtrack — tức visited thực chất <em>chính là</em> tập các ô tổ tiên (các ô trên đường đi từ xuất phát tới khung hiện tại) trên stack, không cần một bảng song song. Nếu bảng song song sống ở heap còn stack sống ở runtime, hai bản sao phải luôn được cập nhật song song → dễ lệch.</p>
+  <p><strong>Cách lưu trung gian mới:</strong> bảng chỉ chứa chữ cái tiếng Anh → ký tự <code>'#'</code> không bao giờ trùng word.charAt(k). Ghi <code>'#'</code> vào ô đang đứng = đặt cờ visited <em>trên chính ô đó</em>; lưu ký tự gốc vào biến <code>saved</code> rồi ghi lại sau khi đệ quy xong = unchoose. Cờ và dữ liệu gộp thành một, không còn bản sao nào để đồng bộ.</p>
+  <p><strong>Chuỗi suy luận liên tục (không nhảy cóc):</strong> (1) Brute chứng minh được rằng visited[][] chỉ đúng khi luôn được mark/unmark cân đối theo từng nhánh. (2) Thay vì duy trì bảng bên ngoài, ta hỏi: "ô nào đang được mark?" — câu trả lời luôn đúng bằng "các ô trên đường từ xuất phát tới khung hiện tại", tức thông tin đã nằm sẵn trong recursion stack. (3) Ta cần một cách ghi thông tin đó vào dữ liệu — và bảng chữ cái cho phép: đổi chữ thành '#', vì '#' không thể là ký tự đích. (4) mark = ghi '#', unmark = ghi lại <code>saved</code> — hai thao tác O(1), không cấp phát. (5) Thêm cắt cành miễn phí: L &gt; m·n thì không đủ ô → false ngay; khớp ký tự cuối → true ngay (không khám phá thừa). (6) Invariant cần giữ: <em>bất kỳ lúc nào trong dfs, tập các ô mang '#' đúng bằng tập ô đang nằm trên đường đi từ xuất phát đến vị trí hiện tại; khi dfs trả về, bảng phải giống hệt trước khi gọi.</em></p>
+  <p><strong>Invariant (rõ ràng hơn):</strong> trước mỗi lần gọi <code>dfs(..., k, ...)</code>, các ký tự word[0..k-1] đã được "tiêu thụ" bởi đúng k ô distinct đang đánh dấu '#', và word[k] sẽ được so với ô đích; sau khi dfs trả về, mọi '#' do chính lời gọi đó tạo ra đã bị xóa, bảng như cũ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> DFS khớp word từng ký tự từ mọi ô xuất phát; dùng chính ô bảng làm cờ visited bằng cách ghi <code>'#'</code> khi đi sâu và khôi phục ký tự gốc khi quay lui — mark / explore / unchoose ngay trên dữ liệu.</p>
+  <p><strong>Key Observation:</strong> (1) '#' không thể xuất hiện trong word → ghi '#' vừa chặn trùng visited vừa giữ nguyên kiểm tra khớp chữ; (2) nếu word.length() &gt; m·n thì chắc chắn false — cắt cành O(1); (3) khớp xong ký tự cuối (k == L-1) thì trả true ngay, không cần đi tiếp; (4) short-circuit <code>||</code> vẫn an toàn vì <code>board[r][c] = saved</code> nằm sau <em>cả</em> biểu thức — mọi nhánh đã chạy đều được restore trước khi hàm trả về.</p>
+  <pre class="pseudo"><code>OPTIMIZED(board, word):
+  m = rows(board), n = cols(board)
+  if word.length &gt; m*n: return false        # cắt cành: thiếu ô để đi đủ
+  for r = 0 .. m-1:
+    for c = 0 .. n-1:
+      if dfs(board, word, r, c, 0): return true
+  return false
+
+dfs(board, word, r, c, k):
+  if r,c ngoài bảng: return false
+  if board[r][c] == '#': return false        # ô đang trên đường hiện tại
+  if board[r][c] != word[k]: return false
+  if k == word.length - 1: return true       # khớp ký tự cuối
+  saved = board[r][c]
+  board[r][c] = '#'                          # CHỌN: đánh dấu bằng chính ô
+  ok = dfs(r+1,c,k+1) or dfs(r-1,c,k+1)
+      or dfs(r,c+1,k+1) or dfs(r,c-1,k+1)
+  board[r][c] = saved                        # UNCHOOSE: khôi phục ký tự gốc
+  return ok</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean exist(char[][] board, String word) {
+        int rows = board.length;
+        int cols = board[0].length;
+        // Cắt cành O(1): không đủ ô để chứa word thì không thể tồn tại đường đi
+        if (word.length() &gt; rows * cols) {
+            return false;
+        }
+        // Thử mọi ô làm xuất phát — gặp true là dừng
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                if (dfs(board, word, r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Đệ quy: khớp word từ ký tự thứ k tại ô (r,c).
+     * Trả về true nếu tồn tại đường đi đọc ra word[k..] bắt đầu từ ô này.
+     * Sau khi hàm trả về, bảng board KHÔNG đổi (mọi '#' đã được khôi phục).
+     */
+    private boolean dfs(char[][] board, String word, int r, int c, int k) {
+        // Biên: kiểm tra trước khi đọc board[r][c]
+        if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length) {
+            return false;
+        }
+        // '#' nghĩa là ô này đang nằm trên đường đi hiện tại → không được dùng lại
+        if (board[r][c] == '#') {
+            return false;
+        }
+        // Chữ không khớp ký tự cần tìm → nhánh chết
+        if (board[r][c] != word.charAt(k)) {
+            return false;
+        }
+        // Vừa khớp ký tự cuối cùng → tìm thấy đường, thoát sớm
+        if (k == word.length() - 1) {
+            return true;
+        }
+        // CHỌN: lưu ký tự gốc, ghi '#' để đánh dấu "đang dùng ô này"
+        char saved = board[r][c];
+        board[r][c] = '#';
+        boolean found = dfs(board, word, r + 1, c, k + 1)
+                     || dfs(board, word, r - 1, c, k + 1)
+                     || dfs(board, word, r, c + 1, k + 1)
+                     || dfs(board, word, r, c - 1, k + 1);
+        // UNCHOOSE: trả ô về đúng ký tự gốc — invariant "bảng không đổi khi trả về"
+        board[r][c] = saved;
+        return found;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> board = [["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], word = "ABCCED":</p>
+  <ul>
+    <li>xuất phát (0,0)=A khớp k=0 → saved='A', ghi '#' → k=1 tại (0,1)=B khớp → mark → k=2 tại (0,2)=C khớp → mark → k=3: hướng (1,2)=C khớp → mark → k=4: hướng (2,2)=E khớp → mark → k=5: hướng (2,1)=D khớp, k = L-1 → <code>true</code>.</li>
+    <li>Con đường: (0,0)→(0,1)→(0,2)→(1,2)→(2,2)→(2,1) đọc "ABCCED" ✓. Các ô trên đường từng mang '#' nhưng được khôi phục dần khi stack unwind — bảng gốc không đổi khi hàm trả về.</li>
+    <li>word = "SEE": xuất phát (1,3)=S → (2,3)=E → (2,2)=E → khớp ký tự cuối → <code>true</code>.</li>
+    <li>word = "ABCB": A(0,0)→B(0,1)→C(0,2), ký tự kế cần B: ô kề của (0,2) là (0,1) đang '#', (0,3)=E, (1,2)=C — không có B tự do → backtrack, mọi xuất phát khác cũng fail → <code>false</code>.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> word dài 1 (k=0 == L-1 ngay khi khớp chữ đầu tiên); word.length &gt; m·n (false ngay, không DFS); toàn bảng một chữ cái (đường zigzag tối đa m·n ký tự); bảng 1×1; word chứa ký tự không có trong bảng (mọi xuất phát chết ngay ở phép so sánh chữ).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Con đường tìm được cho word = "ABCCED" trên bảng 3×4 — mỗi bước chỉ sang ô kề cạnh, mỗi ô dùng đúng một lần:</p>
+  <svg viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lưới 3x4 với đường đi ABCCED">
+    <defs>
+      <style>
+        .cell { fill: #1e293b; stroke: #64748b; stroke-width: 1.5; }
+        .cell-path { fill: #14532d; stroke: #22c55e; stroke-width: 2.5; }
+        .clabel { fill: #e2e8f0; font: 700 20px monospace; text-anchor: middle; }
+        .cnum { fill: #facc15; font: 700 11px sans-serif; text-anchor: middle; }
+        .pline { fill: none; stroke: #facc15; stroke-width: 3; stroke-dasharray: 6 4; }
+        .cap { fill: #94a3b8; font: 13px sans-serif; }
+      </style>
+    </defs>
+    <!-- ô grid: x = 40 + c*70, y = 40 + r*60, size 56 -->
+    <g>
+      <!-- hàng 0 -->
+      <rect class="cell-path" x="40" y="40" width="56" height="56" rx="6"/>
+      <text class="clabel" x="68" y="74">A</text>
+      <text class="cnum" x="68" y="52">1</text>
+      <rect class="cell-path" x="110" y="40" width="56" height="56" rx="6"/>
+      <text class="clabel" x="138" y="74">B</text>
+      <text class="cnum" x="138" y="52">2</text>
+      <rect class="cell-path" x="180" y="40" width="56" height="56" rx="6"/>
+      <text class="clabel" x="208" y="74">C</text>
+      <text class="cnum" x="208" y="52">3</text>
+      <rect class="cell" x="250" y="40" width="56" height="56" rx="6"/>
+      <text class="clabel" x="278" y="74">E</text>
+      <!-- hàng 1 -->
+      <rect class="cell" x="40" y="100" width="56" height="56" rx="6"/>
+      <text class="clabel" x="68" y="134">S</text>
+      <rect class="cell" x="110" y="100" width="56" height="56" rx="6"/>
+      <text class="clabel" x="138" y="134">F</text>
+      <rect class="cell-path" x="180" y="100" width="56" height="56" rx="6"/>
+      <text class="clabel" x="208" y="134">C</text>
+      <text class="cnum" x="208" y="112">4</text>
+      <rect class="cell" x="250" y="100" width="56" height="56" rx="6"/>
+      <text class="clabel" x="278" y="134">S</text>
+      <!-- hàng 2 -->
+      <rect class="cell" x="40" y="160" width="56" height="56" rx="6"/>
+      <text class="clabel" x="68" y="194">A</text>
+      <rect class="cell-path" x="110" y="160" width="56" height="56" rx="6"/>
+      <text class="clabel" x="138" y="194">D</text>
+      <text class="cnum" x="138" y="172">6</text>
+      <rect class="cell-path" x="180" y="160" width="56" height="56" rx="6"/>
+      <text class="clabel" x="208" y="194">E</text>
+      <text class="cnum" x="208" y="172">5</text>
+      <rect class="cell" x="250" y="160" width="56" height="56" rx="6"/>
+      <text class="clabel" x="278" y="194">E</text>
+      <!-- đường đi -->
+      <polyline class="pline" points="68,68 138,68 208,68 208,128 208,188 138,188"/>
+      <text class="cap" x="330" y="70">word = ABCCED</text>
+      <text class="cap" x="330" y="92">các ô xanh = trên đường</text>
+      <text class="cap" x="330" y="114">số vàng = thứ tự khớp</text>
+      <text class="cap" x="330" y="150">mỗi bước: lên/xuống</text>
+      <text class="cap" x="330" y="170">trái/phải, không chéo,</text>
+      <text class="cap" x="330" y="190">không dùng lại ô.</text>
+    </g>
+  </svg>
+  <p>Trạng thái bảng trong lúc DFS đang ở giữa đường (đang khớp "ABCC…"), các ô đã dùng mang cờ <code>#</code>:</p>
+  <div class="viz" data-viz="array" data-values="A,B,C,E,S,F,C,S,A,D,E,E" data-cursors="k:4" data-highlight="0,1,2,6" data-caption="Đánh dấu in-place: ô 0,1,2 và 6 (đang trên đường) mang '#' — các ô khác vẫn tự do cho nhánh khác"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Ô đứng</th><th>k</th><th>Bảng (các ô đánh dấu)</th></tr>
+    <tr><td>1</td><td>xuất phát (0,0), khớp A</td><td>(0,0)</td><td>0→1</td><td>#BCE / SFCS / ADEE</td></tr>
+    <tr><td>2</td><td>sang phải, khớp B</td><td>(0,1)</td><td>1→2</td><td>##CE / SFCS / ADEE</td></tr>
+    <tr><td>3</td><td>sang phải, khớp C</td><td>(0,2)</td><td>2→3</td><td>###E / SFCS / ADEE</td></tr>
+    <tr><td>4</td><td>xuống, khớp C</td><td>(1,2)</td><td>3→4</td><td>###E / SF#S / ADEE</td></tr>
+    <tr><td>5</td><td>xuống, khớp E</td><td>(2,2)</td><td>4→5</td><td>###E / SF#S / AD#E</td></tr>
+    <tr><td>6</td><td>trái, khớp D = ký tự cuối</td><td>(2,1)</td><td>5 = L-1</td><td>return true — bảng được khôi phục dần khi unwind</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(m·n · 4 · 3^(L-1)) — có m·n lựa chọn xuất phát; từ mỗi xuất phát, cây DFS có nhánh 4 ở bước đầu, ~3 ở các bước sau (không quay lại ô đã mark, không đi ngược chính bước vừa tới — trên lưới vô hướng, 4 hướng trừ hướng vừa đến), độ sâu tối đa L = word.length. Worst case xảy ra khi bảng tràn ngập cùng một chữ cái (mọi nhánh "có vẻ" khớp tới tận cùng). Best case: với cắt cành, word.length() &gt; m·n → O(1); nếu không, tìm thấy đường ngay từ xuất phát đầu tiên → O(L); còn mỗi xuất phát chết ngay ở chữ đầu → O(m·n) (đây là trường hợp "dễ" thường gặp, không phải best tuyệt đối).</li>
+    <li><strong>Space (auxiliary):</strong> optimized = O(L) cho stack đệ quy tối đa L khung (mỗi khung chỉ giữ vài biến + biến <code>saved</code>); bảng <em>không bị đếm là auxiliary</em> vì chỉ bị sửa tạm thời rồi khôi phục nguyên vẹn. Brute = O(m·n + L): một visited m×n cho mỗi xuất phát + cùng stack.</li>
+    <li><strong>Best/Average/Worst:</strong> worst Θ(m·n · 3^(L-1)) khi toàn bảng cùng chữ; average phụ thuộc mật độ trùng chữ giữa các ô kề; best O(1) với cắt cành L &gt; m·n, nếu không thì O(L) khi đường đi tìm thấy ngay từ xuất phát đầu tiên.</li>
+    <li><strong>Tại sao không thể tốt hơn (về mặt tổng quát):</strong> lời giải phải cân nhắc mọi xuất phát hợp lệ (m·n) và mọi đường đi có thể — không có công thức đóng để "bỏ qua" một nhánh mà chưa kiểm tra. Đó là lý do Big-O này mang tính "tốt nhất có thể cho backtracking", và tại sao Word Search II (nhiều từ) mới cần Trie để chia sẻ công việc.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (visited[][] mỗi xuất phát)</th><th>Optimized (in-place '#')</th></tr>
+    <tr><td>Time</td><td>O(m·n · 4 · 3^(L-1))</td><td>O(m·n · 4 · 3^(L-1)) — thêm 2 phép O(1): so L với m·n, so '#' </td></tr>
+    <tr><td>Space auxiliary</td><td>O(m·n + L)</td><td>O(L) — không còn bảng song song</td></tr>
+    <tr><td>Tổng thao tác cấp phát</td><td>m·n lần new boolean[m][n] = O((m·n)²) thao tác cấp phát + zeroing (peak memory vẫn O(m·n))</td><td>0 lần cấp phát mới</td></tr>
+    <tr><td>Cắt cành</td><td>không có</td><td>L &gt; m·n → false; khớp ký tự cuối → true sớm</td></tr>
+    <tr><td>Rủi ro trạng thái</td><td>lệch giữa visited và stack nếu reset sai</td><td>một nguồn sự thật duy nhất: chính giá trị ô</td></tr>
+    <tr><td>Ảnh hưởng tới input</td><td>không (bảng giữ nguyên)</td><td>sửa tạm rồi khôi phục — invariant: bảng nguyên trạng khi trả về</td></tr>
+  </table>
+  <p>Hai cách cùng bậc Time; optimized thắng rõ ở Space và tính "sạch" của trạng thái — đó chính là bài học chuyển tiếp từ Brute sang Optimized ở bài này.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Induction trên độ sâu khớp ký tự k + Loop Invariant cho việc khôi phục bảng</strong> (thuật toán đệ quy trên cây các đường đi — chứng minh bằng induction trên k, kết hợp invariant "bảng không đổi khi trả về" để đảm bảo các nhánh không nhiễu lẫn nhau).</p>
+  <p><strong>Khẳng định cần chứng minh:</strong> với mọi lời gọi <code>dfs(board, word, r, c, k)</code>:
+  (i) lời gọi trả về <code>true</code> ⟺ tồn tại một đường đi hợp lệ bắt đầu từ ô (r,c), không dùng lại ô, đọc ra đúng word[k..L-1];
+  (ii) sau khi lời gọi trả về (dù true hay false), <code>board</code> bằng đúng bảng trước khi gọi.</p>
+  <ul>
+    <li><strong>Khởi tạo (base case):</strong> khi k = L-1 (và ô khớp chữ cuối) hàm trả <code>true</code> mà không sửa bảng — tồn tại đường đi đúng 1 ký tự = chính ô (r,c); (ii) giữ vì không ghi gì. Khi ô ngoài bảng / '#' / sai chữ → trả <code>false</code>, không sửa bảng — không đường đi nào bắt đầu đúng (r,c) với tiền tố đã khớp được, (i)(ii) đúng.</li>
+    <li><strong>Giả định (induction hypothesis):</strong> giả sử mọi lời gọi dfs với k' &gt; k thỏa (i) và (ii).</li>
+    <li><strong>Bảo toàn (induction step):</strong> tại k &lt; L-1, sau khi khớp chữ, hàm lưu <code>saved</code>, ghi '#' rồi gọi đệ quy cho 4 hướng với k+1. Theo giả định, mỗi lời gọi con trả về đúng và <em>khôi phục bảng về đúng trạng thái ngay trước lời gọi con đó</em>. Vì '#' của ô cha vẫn còn khi các con chạy, tập '#' lúc đó = {các ô trên đường hiện tại} — đúng định nghĩa "đang dùng". Nhánh <code>||</code> short-circuit: nếu nhánh 1 true, các nhánh sau không chạy, nhưng <code>board[r][c] = saved</code> vẫn thực thi sau biểu thức → invariant (ii) luôn đúng khi hàm trả về. Kết quả true khi có ít nhất một hướng có đường (i) cho k+1..; false khi cả 4 hướng không — đúng (i) cho k..L-1.</li>
+    <li><strong>Không trùng giữa các nhánh:</strong> nhờ (ii), mỗi lời gọi bắt đầu với bảng nguyên trạng — '#' của nhánh này không rò rỉ sang nhánh kia. nhờ đó, mark/unmark cân đối tuyệt đối.</li>
+    <li><strong>Kết luận:</strong> vòng lặp xuất phát duyệt mọi ô; mỗi ô là lời gọi dfs(..., 0) đúng theo (i) → exist trả true đúng khi tồn tại ít nhất một xuất phát có đường đi hợp lệ. □</li>
+  </ul>
+  <p><strong>Vì sao "dùng lại ô" bị chặn chính xác:</strong> ô đang trên đường mang '#'; '#' ≠ word.charAt(k) (vì word chỉ chứa chữ cái) → kiểm tra <code>board[r][c] == '#'</code> hoặc phép so chữ đều fail — đúng nghĩa "đã dùng". Sau backtrack, '#' biến mất → ô được phép dùng lại bởi nhánh khác (điều này cần thiết: hai đường đi khác nhau hoàn toàn có thể dùng chung một ô).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên khôi phục ô sau đệ quy (không unchoose):</strong> ghi '#' rồi quên <code>board[r][c] = saved</code> → các nhánh sau bị chặn oan, kết quả sai âm (tìm không ra đường dù có thật); tệ hơn, bảng của <em>caller</em> bị sửa vĩnh viễn — bài test so sánh board sau khi gọi sẽ fail. Đây là lỗi số 1 của backtracking trên lưới.</li>
+    <li><strong>Không đánh dấu visited:</strong> cho phép đường đi quay lại ô vừa dùng → trên bảng 3×4 chuẩn, chuỗi "ABCB" trả true sai (đường A→B→C→B dùng ô B hai lần). Bài kiểm chứng phân biệt được: word = "ABA" trên board 2×2 [["A","B"],["C","D"]] — không visited thì A(0,0)→B(0,1)→A(0,0) khớp "ABA" → true sai; có visited thì từ (0,1) không quay lại được (0,0) → false đúng. (Cảnh báo: board 1×1 với word "AA" KHÔNG dùng được làm bài kiểm chứng — không có ô kề nào để dùng lại, cả code sai lẫn code đúng đều trả false.)</li>
+    <li><strong>Đọc board[r][c] trước khi kiểm tra biên:</strong> viết <code>if (board[r][c] != word.charAt(k)) return false;</code> ngay khi r = -1 → ArrayIndexOutOfBounds. Thứ tự đúng: biên → đã đánh dấu? → khớp chữ? → cuối cùng mới xử lý.</li>
+    <li><strong>Đảo thứ tự mark / đệ quy / unmark:</strong> viết <code>saved…; board='#'; board=saved; dfs(...)</code> (khôi phục trước khi đi sâu) → dfs con thấy ô không bị đánh dấu → cho dùng lại ô → sai. Hoặc <code>dfs(...); board='#';</code> → bảng không bao giờ được dọn. Thứ tự bắt buộc: mark → recurse → unmark.</li>
+    <li><strong>Dùng chung visited[][] không reset giữa các xuất phát:</strong> xuất phát thứ 2 vẫn thấy visited của xuất phát thứ 1 → ô tốt bị coi là đã đi → sai âm. (Brute nếu cấp phát mới mỗi lần thì tránh được lỗi này — đổi lại phải trả O((m·n)²) thao tác cấp phát + zeroing tổng cộng, trong khi optimized chỉ cần O(L) stack.)</li>
+    <li><strong>So ký tự cuối sai (off-by-one):</strong> kiểm <code>k == word.length()</code> nhưng chữ được so sánh ở nhánh gọi con với k+1 → hay kiểm <code>k == word.length() - 1</code> ở <em>trước</em> khi khớp chữ — làm vậy sẽ trả true cho ô sai. Thứ tự đúng: khớp chữ TRƯỚC, rồi mới kiểm "đây có phải ký tự cuối không".</li>
+    <li><strong>Quên cắt cành word.length() &gt; m·n:</strong> không sai kết quả (DFS vẫn trả false đúng) nhưng chạy thừa — và nếu ai đó nới constraints board lớn hơn thì đây là phòng thủ O(1) nên có.</li>
+    <li><strong>Trả về true ở mức cao quá sớm:</strong> viết <code>if (board[r][c] == word.charAt(k)) return true;</code> (chỉ khớp một chữ đã mừng) — phải đi hết word mới true. Khớp một chữ mới chỉ là điều kiện cần.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>3×4 board, word = "ABCCED"</td><td>true</td><td>đường zigzag hợp lệ</td></tr>
+    <tr><td>Normal</td><td>cùng board, word = "SEE"</td><td>true</td><td>xuất phát giữa bảng, không phải ô đầu</td></tr>
+    <tr><td>Negative</td><td>cùng board, word = "ABCB"</td><td>false</td><td>chỉ đạt false khi cấm dùng lại ô — nếu code trả true thì đang dùng lại ô</td></tr>
+    <tr><td>Single element</td><td>board = [["a"]], word = "a"</td><td>true</td><td>mảng 1×1, word dài 1</td></tr>
+    <tr><td>Single mismatch</td><td>board = [["a"]], word = "b"</td><td>false</td><td>1×1 nhưng sai chữ</td></tr>
+    <tr><td>Boundary L = 1</td><td>2×2 toàn "a", word = "a"</td><td>true</td><td>k = L-1 ngay lần khớp đầu</td></tr>
+    <tr><td>Word dài hơn bảng</td><td>2×2 toàn "a", word = "aaaaa" (5 &gt; 4)</td><td>false</td><td>cut L &gt; m·n</td></tr>
+    <tr><td>Duplicates</td><td>2×2 toàn "a", word = "aaaa"</td><td>true</td><td>4 ô khác nhau dùng 1 lần mỗi ô</td></tr>
+    <tr><td>Không dùng lại ô</td><td>board 2×2 [["A","B"],["C","D"]], word = "ABAB"</td><td>false</td><td>L = 4 ≤ 4 nên cắt cành không kích hoạt — chỉ khớp nếu dùng lại ô (A→B→A→B)</td></tr>
+    <tr><td>Large input (max)</td><td>6×6 (36 ô) toàn "a", word 15 ký tự "a"</td><td>true</td><td>m,n = 6, L = 15 theo constraints — không timeout</td></tr>
+    <tr><td>Letter vắng mặt</td><td>board chỉ có A..E, word chứa "Z"</td><td>false</td><td>mọi xuất phát chết ở so chữ</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: tự ghép với Solution (optimized) của bài — extract_java tự nối.
+// Chạy: javac --release 17 rồi java Harness → in "ALL TESTS PASSED".
+class Harness {
+    private static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Board chuẩn của đề (3×4)
+        char[][] board = {
+            {'A', 'B', 'C', 'E'},
+            {'S', 'F', 'C', 'S'},
+            {'A', 'D', 'E', 'E'}
+        };
+
+        // Normal: 3 ví dụ chính thức
+        check(s.exist(board, "ABCCED"), true, "normal-ABCCED");
+        check(s.exist(board, "SEE"), true, "normal-SEE");
+        check(s.exist(board, "ABCB"), false, "negative-ABCB"); // cấm dùng lại ô
+
+        // Single element 1×1
+        char[][] one = {{'a'}};
+        check(s.exist(one, "a"), true, "single-true");
+        check(s.exist(one, "b"), false, "single-false");
+
+        // Boundary: word dài 1
+        char[][] a2 = {
+            {'a', 'a'},
+            {'a', 'a'}
+        };
+        check(s.exist(a2, "a"), true, "L1");
+
+        // Word dài hơn số ô → cut O(1) phải trả false
+        check(s.exist(a2, "aaaaa"), false, "L-gt-cells");
+
+        // Duplicates: đúng 4 ô, word 4 ký tự → true
+        check(s.exist(a2, "aaaa"), true, "all-same-4");
+
+        // Không dùng lại ô: L = 4 ≤ 4 nên cắt cành không kích hoạt — nếu cho dùng
+        // lại ô thì A→B→A→B khớp "ABAB" → true sai; visited đúng → false
+        char[][] abcd = {
+            {'A', 'B'},
+            {'C', 'D'}
+        };
+        check(s.exist(abcd, "ABAB"), false, "no-cell-reuse");
+        check(s.exist(abcd, "ABA"), false, "no-cell-reuse-ABA");
+
+        // Large input: 6×6 toàn 'a', word 15 ký tự (max theo constraints)
+        char[][] big = new char[6][6];
+        for (int r = 0; r &lt; 6; r++) {
+            for (int c = 0; c &lt; 6; c++) {
+                big[r][c] = 'a';
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 15; i++) {
+            sb.append('a');
+        }
+        check(s.exist(big, sb.toString()), true, "large-15");
+
+        // Letter không có trong bảng
+        char[][] noZ = {
+            {'A', 'B'},
+            {'C', 'D'}
+        };
+        check(s.exist(noZ, "ABZ"), false, "missing-letter");
+
+        // Bảng không bị sửa sau khi gọi (in-place phải khôi phục)
+        char[][] touched = {
+            {'A', 'B'},
+            {'C', 'D'}
+        };
+        s.exist(touched, "ABCD");
+        char[][] expect = {
+            {'A', 'B'},
+            {'C', 'D'}
+        };
+        for (int r = 0; r &lt; 2; r++) {
+            for (int c = 0; c &lt; 2; c++) {
+                if (touched[r][c] != expect[r][c]) {
+                    throw new AssertionError("board modified: (" + r + "," + c + ") = " + touched[r][c]);
+                }
+            }
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về chính con đường (tập tọa độ) thay vì boolean:</strong> bạn sẽ lưu vào đâu trong lúc DFS, và làm sao dọn nó khi nhánh fail? — Hướng suy luận: một <code>List&lt;int[]&gt;</code> được push/pop đồng bộ với mark/unmark; khi return true, snapshot lại.</li>
+    <li><strong>Đếm TẤT CẢ số đường đi (không dừng ở true đầu tiên):</strong> bỏ điều kiện short-circuit, cộng dồn kết quả từ 4 nhánh — bạn dự đoán complexity thay đổi thế nào, và có cần visited "vĩnh viễn" (dùng xong không trả) không?</li>
+    <li><strong>Word Search II (LeetCode 212):</strong> cho hàng trăm từ trên cùng một bảng — làm sao không chạy lại DFS riêng cho từng từ? — Hướng suy luận: chia sẻ tiền tố giữa các từ bằng cấu trúc gì? Khi nào thì "cắt cành sớm theo tiền tố" tiết kiệm được nhiều?</li>
+    <li><strong>Bảng cho phép dùng lại ô (không giới hạn 1 lần):</strong> cấu trúc visited còn cần không, và bài còn thuộc backtracking không, hay chuyển sang BFS/DP trên trạng thái (vị trí, ký tự đã khớp)?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài Word Search / grid backtracking là gì?</div>
+    <div class="fc-back">Đề yêu cầu "tìm chuỗi theo đường đi kề nhau trong lưới/matrận, mỗi ô dùng tối đa một lần", word ngắn (≤ ~15), bảng nhỏ → DFS theo từng ký tự + mark/unchoose. Cùng gốc với Subsets/Permutations, chỉ khác "trạng thái sống trên chính bảng".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 bước choice → explore → unchoose trong Word Search cụ thể là gì?</div>
+    <div class="fc-back">CHOOSE: lưu ký tự gốc, ghi '#' vào ô đang đứng. EXPLORE: gọi dfs 4 hướng với k+1 (dùng || short-circuit). UNCHOOSE: ghi lại ký tự gốc — bắt buộc nằm SAU biểu thức ||, trước khi return.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao ghi '#' vào ô là an toàn thay cho mảng visited[][]?</div>
+    <div class="fc-back">Bảng chỉ chứa chữ cái tiếng Anh, word cũng chỉ chứa chữ cái → '#' không bao giờ trùng word.charAt(k), vừa đánh dấu "đang dùng" vừa chặn kiểm tra khớp chữ. Tiết kiệm O(m·n) auxiliary — không cần mỗi xuất phát một bảng boolean mới như cách viết visited[][].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải optimized?</div>
+    <div class="fc-back">Time O(m·n · 4 · 3^(L-1)) — m·n xuất phát, cây nhánh ~3 (chặn quay lại ô visited), độ sâu L. Space auxiliary O(L) cho stack; bảng không tính vì chỉ sửa tạm rồi khôi phục nguyên vẹn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant "bảng không đổi khi dfs trả về" dùng để làm gì?</div>
+    <div class="fc-back">Đảm bảo '#' của nhánh này không rò rỉ sang nhánh kia — mỗi lời gọi bắt đầu với bảng nguyên trạng, nhờ đó mark/unmark cân đối tuyệt đối và chứng minh bằng induction trên k mới đóng được.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Trong optimized solution, tại sao câu <code>board[r][c] = saved;</code> phải nằm SAU biểu thức <code>dfs(...) || dfs(...) || ...</code> mà không được đặt trước?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì đặt trước sẽ làm chậm hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì các lời gọi dfs con cần thấy ô đang mang '#' — khôi phục sớm thì con sẽ cho dùng lại ô, và short-circuit || cũng có thể bỏ qua phần khôi phục</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Java không cho gán biến trước khi gọi hàm</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì saved sẽ bị ghi đè nếu đặt trước</button>
+    <div class="quiz-explain">Đúng thứ tự: mark (ghi '#') → explore (4 lời gọi con, chúng thấy '#' nên không dùng lại ô) → unmark (khôi phục). Đặt khôi phục trước thì trạng thái sai; đặt bên trong một nhánh thì short-circuit || có thể nhảy qua phần khôi phục.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. board = [["A"]], word = "AB". Kết quả đúng là gì, và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">false — bảng chỉ có 1 ô, không đủ chỗ cho 2 ký tự</button>
+    <button type="button" class="quiz-option" data-opt="B">true — chữ A khớp ký tự đầu</button>
+    <button type="button" class="quiz-option" data-opt="C">false — vì chữ B không cùng chữ hoa với A</button>
+    <button type="button" class="quiz-option" data-opt="D">true — DFS luôn trả true ở ô đầu tiên khớp</button>
+    <div class="quiz-explain">word.length() = 2 &gt; m·n = 1 → cắt cành O(1) trả false ngay; kể cả không cắt, sau khi khớp 'A' không còn ô kề nào để khớp 'B' → false. Khớp một chữ chưa phải thành công.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Với word = "ABCB" trên board 3×4 chuẩn của bài, lời giải nào cho kết quả SAI (false positive)?</p>
+    <button type="button" class="quiz-option" data-opt="A">DFS có đánh dấu visited và khôi phục đúng</button>
+    <button type="button" class="quiz-option" data-opt="B">Cắt cành word.length() &gt; m·n</button>
+    <button type="button" class="quiz-option" data-opt="C">DFS không đánh dấu visited — cho phép quay lại ô B cũ</button>
+    <button type="button" class="quiz-option" data-opt="D">Kiểm tra biên trước khi đọc board[r][c]</button>
+    <div class="quiz-explain">Không visited thì đường A(0,0)→B(0,1)→C(0,2)→B(0,1) dùng lại ô (0,1) hai lần, khớp "ABCB" → trả true sai. Có visited: sau khi đánh dấu, từ C(0,2) mọi ô kề là (0,1) đã đánh dấu, (0,3)=E, (1,2)=C — không còn B tự do → false đúng. Cắt cành không kích hoạt (4 ≤ 12); các phương án còn lại đều cho kết quả đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time Complexity worst case của optimized solution là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(m·n·L) — mỗi ô thử đúng một lần với L ký tự</button>
+    <button type="button" class="quiz-option" data-opt="B">O((m·n)²) — vì duyệt mọi cặp xuất phát</button>
+    <button type="button" class="quiz-option" data-opt="C">O(4^(m·n)) — duyệt mọi ô như mọi bit</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m·n · 4 · 3^(L-1)) — m·n xuất phát, cây nhánh ~3, độ sâu L</button>
+    <div class="quiz-explain">Mỗi xuất phát mở cây DFS: nhánh 4 hướng lần đầu, các bước sau ~3 (chặn quay lại ô đã đánh dấu), độ sâu tối đa L = word.length. Worst case khi bảng tràn ngập cùng một chữ cái.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Sau khi optimized solution trả về (dù true hay false), trạng thái của board phải như thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Các ô đã đi vẫn giữ '#' để người gọi biết đường đi</button>
+    <button type="button" class="quiz-option" data-opt="B">Nguyên vẹn như ban đầu — mọi '#' đều đã được khôi phục</button>
+    <button type="button" class="quiz-option" data-opt="C">Toàn bảng bị đổi thành chữ thường</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ ô xuất phát được giữ nguyên, các ô còn lại là '#'</button>
+    <div class="quiz-explain">Invariant của chứng minh (ii): mỗi lời gọi dfs khôi phục bảng về đúng trạng thái trước khi gọi. Đề bài chỉ trả boolean, không quyền sửa input — và đây cũng là điều khiến các nhánh không nhiễu lẫn nhau.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

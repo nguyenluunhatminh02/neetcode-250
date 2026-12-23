@@ -1,0 +1,486 @@
+<article class="lesson" id="lesson-159"
+  data-global-index="159"
+  data-topic-slug="graphs"
+  data-index-in-topic="17"
+  data-difficulty="Medium"
+  data-leetcode="684"
+  data-pattern="Union Find"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; BFS/DFS cơ bản; Khái niệm đồ thị vô hướng"
+  data-skills="Union Find; Path compression; Union by rank; Cycle detection">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Union Find</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/redundant-connection/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">159. Redundant Connection</h2>
+  <p class="lesson-summary">Đồ thị n đỉnh n cạnh (một cây bị thêm đúng 1 cạnh thừa) — tìm cạnh nào gỡ ra là đồ thị trở lại cây, ưu tiên cạnh xuất hiện sau cùng trong input. Đây là bài kinh điển để luyện Union Find.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Redundant Connection</td></tr>
+    <tr><td>LeetCode</td><td>#684</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Union Find (Disjoint Set Union — phát hiện vòng trong đồ thị vô hướng)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/redundant-connection/">leetcode.com/problems/redundant-connection</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; BFS/DFS cơ bản; Khái niệm đồ thị vô hướng</td></tr>
+    <tr><td>Skills learned</td><td>Union Find; Path compression; Union by rank; Cycle detection</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> có n đỉnh đánh số 1..n và đúng n cạnh — tức "một cây n đỉnh (n−1 cạnh) bị thêm đúng một cạnh thừa", tạo ra đúng một vòng. Tìm cạnh có thể gỡ ra để đồ thị lại thành cây; nếu nhiều cạnh thỏa, trả cạnh xuất hiện <em>sau cùng</em> trong mảng input.</p>
+    <p><strong>Input:</strong> int[][] edges, edges.length = n, mỗi phần tử [u, v] với 1 ≤ u &lt; v ≤ n, không có cạnh trùng. <strong>Output:</strong> int[] — mảng 2 phần tử là cạnh thừa.</p>
+    <p><strong>Constraints:</strong> 3 ≤ n ≤ 1000. Đồ thị luôn liên thông (bắt đầu từ cây + 1 cạnh), luôn tồn tại đúng một đáp án.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] findRedundantConnection(int[][] edges) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (tam giác)</td><td>[[1,2],[1,3],[2,3]]</td><td>[2,3]</td></tr>
+      <tr><td>vòng + đuôi</td><td>[[1,2],[2,3],[3,4],[1,4],[1,5]]</td><td>[1,4]</td></tr>
+      <tr><td>n = 3 (nhỏ nhất)</td><td>[[1,2],[2,3],[1,3]]</td><td>[1,3]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài cho một danh sách <code>n</code> cạnh nối các đỉnh mang số từ 1 đến n (n = độ dài mảng cạnh). Quan trọng: đồ thị <strong>luôn liên thông</strong> và có <strong>đúng n cạnh trên n đỉnh</strong>. Một cây đúng nghĩa trên n đỉnh phải có đúng n−1 cạnh; vì có n cạnh nên đồ thị chứa <strong>đúng một vòng</strong> (nếu có 2 vòng riêng biệt thì phải có ít nhất n+1 cạnh). Nhiệm vụ: tìm một cạnh có thể bỏ ra để đồ thị còn lại là cây (liên thông, không vòng), và nếu có nhiều lựa chọn thì lấy cạnh đứng <strong>sau cùng</strong> trong input.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều edges, mỗi phần tử là một cạnh [u, v], không lặp lại, luôn liên thông.</li>
+    <li><strong>Output:</strong> mảng 2 phần tử [u, v] — cạnh thừa cần gỡ. Luôn có đáp án.</li>
+    <li><strong>Constraints:</strong> 3 ≤ n ≤ 1000; 1 ≤ u &lt; v ≤ n. n nhỏ nên O(n²) vẫn qua test, nhưng bài được dùng để luyện kỹ thuật O(n·α(n)) áp dụng được cho n lớn hơn.</li>
+    <li><strong>Edge cases:</strong> n = 3 (tam giác — vòng nhỏ nhất); vòng bao quanh toàn bộ chuỗi (cạnh đóng vòng ở cuối input); đỉnh có bậc cao (nhiều cạnh chụm một đỉnh); đáp án không phải là cạnh đầu tiên hay cuối cùng tùy trường hợp.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) phải nhận ra đề bài ngầm cho "cây + 1 cạnh" chứ không phải đồ thị tùy ý; (2) phải hiểu "cạnh thừa" = cạnh nằm trên vòng — nhưng không phải vòng nào cũng đóng ở cuối input; (3) cách trực tiếp "gỡ từng cạnh rồi kiểm tra liên thông" đúng nhưng chậm — cần một cấu trúc duy trì liên thông <em>tăng dần</em> khi thêm cạnh.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> edges = [[1,2],[1,3],[2,3]] — ba đỉnh ba cạnh, hình tam giác. Bỏ [2,3] còn lại 1–2 và 1–3: liên thông, không vòng → đáp án [2,3] (cũng là cạnh sau cùng). Ví dụ thứ hai: [[1,2],[2,3],[3,4],[1,4],[1,5]] — cạnh [1,4] đóng vòng 1-2-3-4; [1,5] là đuôi của cây, gỡ nó sẽ tách đỉnh 5 → không được. Đáp án [1,4].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>"Cây" và "đồ thị có vòng" phân biệt nhau bằng đại lượng nào?</strong> — Trên n đỉnh, cây cần bao nhiêu cạnh? Đồ thị liên thông có n cạnh thì quan hệ giữa số cạnh và số đỉnh nói lên điều gì về vòng?</li>
+    <li><strong>Cạnh nào có thể là "cạnh thừa"? Gỡ cạnh đó thì đồ thị còn gì?</strong> — Nếu gỡ một cạnh mà đồ thị vẫn liên thông thì cạnh đó nằm trên cấu trúc gì? Gỡ một cạnh cầu (bridge) thì xảy ra chuyện gì?</li>
+    <li><strong>Kiểm tra "gỡ cạnh e còn liên thông không" bằng cách nào, và tốn bao nhiêu?</strong> — Bạn xây lại đồ thị không có e rồi BFS/DFS — mỗi lần tốn bao nhiêu? Với n cạnh thì tổng cộng?</li>
+    <li><strong>Có cách nào thêm cạnh MỘT LÊN MỘT và phát hiện ngay khi vòng vừa hình thành không?</strong> — Khi bạn nối hai đỉnh mà trước đó chúng đã "cùng một nhóm" thì chuyện gì xảy ra với đồ thị?</li>
+    <li><strong>Bạn lưu "nhóm liên thông" của mỗi đỉnh bằng gì, và cập nhật nó ra sao khi thêm cạnh?</strong> — Nếu mỗi đỉnh biết "thành phần chứa mình", việc kiểm tra hai đỉnh có cùng thành phần tốn bao nhiêu?</li>
+    <li><strong>Vì sao quét input theo thứ tự lại trả về đúng "cạnh sau cùng"?</strong> — Vòng chỉ đóng lại vào đúng thời điểm nào khi bạn thêm cạnh theo thứ tự input?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài (1) nói về liên thông / gỡ cạnh / giữ cây, (2) cho n đỉnh n cạnh (cây + 1 thừa), (3) hỏi tìm cạnh "thừa" — đây là dấu hiệu kinh điển của <strong>Union Find</strong>: cần cấu trúc dữ liệu duy trì "ai liên thông với ai" khi các cạnh được thêm dần, thay vì kiểm tra liên thông lại từ đầu mỗi lần. BFS/DFS kiểm tra liên thông lặp lại cũng đúng nhưng lặp lại công việc — Union Find duy trì liên thông <em>tăng dần</em> với chi phí gần như O(1)/thao tác.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ theo chiều ngược lại: thay vì gỡ từng cạnh rồi kiểm tra, hãy <em>thêm</em> các cạnh theo thứ tự input và tự hỏi: tại thời điểm nào việc thêm một cạnh là "thừa"? Điều gì đúng về hai đỉnh của cạnh thừa so với các cạnh đã thêm trước đó?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cần một cấu trúc dữ liệu cho phép: (a) biết hai đỉnh có cùng thành phần liên thông không, (b) hợp nhất hai thành phần khi nối cạnh mới — với chi phí gần O(1). Cấu trúc đó là Union Find (Disjoint Set Union): mỗi đỉnh có một "cha", tìm gốc (find) và hợp nhất (union).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Duyệt edges theo đúng thứ tự: với mỗi cạnh [u,v], nếu find(u) ≠ find(v) thì union(u,v); nếu find(u) == find(v) thì hai đỉnh đã liên thông bằng các cạnh trước đó — cạnh [u,v] này đóng vòng và là đáp án, trả về luôn. Path compression (find) + union by rank giữ chi phí gần như tuyến tính tổng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bám đúng định nghĩa đề bài — "cạnh có thể gỡ ra mà đồ thị vẫn liên thông". Với mỗi cạnh e trong input, thử gỡ e (xây adjacency bỏ qua e), BFS/DFS từ đỉnh 1 xem còn chạm đủ n đỉnh không. Nếu còn liên thông thì e là ứng viên; quét <em>từ cuối về đầu</em> để gặp ứng viên đầu tiên = cạnh xuất hiện sau cùng → trả về. Đây là cách trực tiếp nhất, không cần nhận ra gì về cây hay vòng.</p>
+  <p><strong>Các bước:</strong> (1) với i từ n−1 xuống 0: (2) xây danh sách kề từ mọi cạnh khác cạnh i; (3) BFS từ đỉnh 1, đếm số đỉnh đã thăm; (4) nếu đếm = n → đồ thị vẫn liên thông khi gỡ cạnh i → trả edges[i]; (5) (phần chặn) không bao giờ tới nếu input hợp lệ.</p>
+  <pre class="pseudo"><code>BRUTE(edges):
+  n = edges.length
+  for i = n-1 downto 0:
+    if stillConnectedWithout(edges, skip = i):
+      return edges[i]          // ứng viên đầu tiên khi quét ngược = sau cùng input
+  return []
+
+stillConnectedWithout(edges, skip):
+  xây adjacency từ mọi cạnh j ≠ skip
+  BFS từ đỉnh 1, đếm visited
+  return (số đỉnh visited == n)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int[] findRedundantConnection(int[][] edges) {
+        int n = edges.length;
+        // Quét từ CUỐI về đầu: gỡ cạnh nào mà đồ thị vẫn liên thông
+        // thì đó là cạnh thừa; gặp đầu tiên khi quét ngược = cạnh
+        // xuất hiện sau cùng trong input (yêu cầu của đề bài).
+        for (int i = n - 1; i &gt;= 0; i--) {
+            if (stillConnectedWithout(edges, i, n)) {
+                return edges[i];
+            }
+        }
+        // Không xảy ra với input hợp lệ (luôn có đáp án)
+        return new int[]{};
+    }
+
+    // Kiểm tra n đỉnh có còn liên thông bằng BFS khi bỏ qua cạnh số skip
+    private boolean stillConnectedWithout(int[][] edges, int skip, int n) {
+        @SuppressWarnings("unchecked")
+        java.util.List&lt;Integer&gt;[] adj = new java.util.ArrayList[n + 1];
+        for (int v = 1; v &lt;= n; v++) {
+            adj[v] = new java.util.ArrayList&lt;&gt;();
+        }
+        for (int i = 0; i &lt; edges.length; i++) {
+            if (i == skip) continue;                 // bỏ cạnh bị thử gỡ
+            int a = edges[i][0], b = edges[i][1];
+            adj[a].add(b);
+            adj[b].add(a);
+        }
+        // BFS từ đỉnh 1 — đồ thị liên thông thì chạm đúng n đỉnh
+        boolean[] seen = new boolean[n + 1];
+        java.util.ArrayDeque&lt;Integer&gt; queue = new java.util.ArrayDeque&lt;&gt;();
+        queue.add(1);
+        seen[1] = true;
+        int visited = 0;
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            visited++;
+            for (int w : adj[u]) {
+                if (!seen[w]) {
+                    seen[w] = true;
+                    queue.add(w);
+                }
+            }
+        }
+        return visited == n;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> edges = [[1,2],[1,3],[2,3]], n = 3:</p>
+  <ul>
+    <li>i = 2, gỡ [2,3]: adjacency 1–2, 1–3. BFS từ 1 thăm 1,2,3 → visited = 3 = n → liên thông → trả [2,3] ✓.</li>
+    <li>(Nếu quét tiếp thì i = 1: gỡ [1,3] còn 1–2 và 2–3 vẫn liên thông — cũng là ứng viên, nhưng quét ngược nên ta đã dừng đúng ở cạnh sau cùng.)</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n) vòng ngoài × [O(n) dựng adjacency + O(n + m) BFS] với m = n → <strong>O(n²)</strong>. Lý do: mỗi lần thử gỡ một cạnh là một lần xây đồ thị và BFS đầy đủ, và làm điều đó n lần.</p>
+  <p><strong>Space Complexity:</strong> O(n + m) = O(n) cho adjacency + mảng seen + hàng đợi, tái tạo mỗi lần thử.</p>
+  <p><strong>Ưu điểm:</strong> trực diện, bám đúng định nghĩa, không cần biết trước gì về cấu trúc cây/vòng, dễ chứng minh đúng. <strong>Nhược điểm:</strong> (1) O(n²) — lặp lại toàn bộ BFS n lần, mỗi lần dựng lại adjacency gần như y hệt; (2) với n = 10⁵ (bài biến thể) sẽ TLE; (3) không tận dụng được thông tin tích lũy từ các lần kiểm tra trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force quét từng cạnh và mỗi lần đều <em>kiểm tra liên thông từ đầu</em>. Phép tính lặp lại: BFS lần i và BFS lần i+1 gần như giống nhau — chỉ khác đúng một cạnh; việc "các đỉnh nào liên thông với nhau" bị tính lại n lần dù thay đổi mỗi lần chỉ một chút.</p>
+  <p><strong>Chuỗi suy luận từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute hỏi: "gỡ e còn liên thông không?" — nghĩa là e có nằm trên vòng không. Thêm cạnh e vào đồ thị cây liên thông thì e đóng vòng; thêm cạnh giữa hai đỉnh <em>chưa</em> liên thông thì không. Vậy câu hỏi "e có thừa không" tương đương "hai đầu e đã liên thông bằng các cạnh trước đó chưa?".</li>
+    <li>Nhận xét này cho phép đổi thứ tự: thay vì gỡ rồi kiểm tra, hãy <em>thêm các cạnh theo thứ tự input</em> và dừng ngay tại cạnh đầu tiên mà hai đầu nó đã cùng thành phần. Cạnh đó chính là cạnh đóng vòng — và vì duyệt theo input, nó cũng là cạnh trên vòng xuất hiện muộn nhất trong input. (Trong input "cây + 1 cạnh" chỉ có đúng một vòng, nên cạnh đóng vòng duy nhất chính là đáp án.)</li>
+    <li>Để câu 2 chạy hiệu quả, cần cấu trúc duy trì tập hợp liên thông: với mỗi đỉnh, biết "thành phần đại diện" của nó; thao tác <code>find(x)</code> trả gốc thành phần, <code>union(a,b)</code> hợp nhất hai thành phần nếu khác nhau. Đây chính là <strong>Union Find</strong>.</li>
+    <li>Tính phí: nếu không tối ưu, find/union có thể thành chuỗi dài O(n) (đồ thị hình chuỗi). Hai kỹ thuật kinh điển: <em>path compression</em> (find nén đường về gốc) và <em>union by rank</em> (treo cây ngắn dưới cây cao) → chi phí amortized O(α(n)); với mọi n thực tế α(n) ≤ 4 nên coi như hằng số.</li>
+    <li>Kết quả: duyệt n cạnh, mỗi cạnh 2 find + có thể 1 union → <strong>O(n·α(n))</strong> thay vì O(n²), và không cần dựng adjacency hay BFS lần nào.</li>
+  </ol>
+  <p><strong>Invariant cần duy trì:</strong> sau khi xử lý xong k cạnh đầu tiên của input, mỗi đỉnh trỏ về gốc (gốc thành phần) đúng bằng thành phần liên thông của đồ thị gồm đúng k cạnh đó. Cạnh thứ k+1 có hai đầu cùng gốc ⇔ hai đầu đã liên thông bằng edges[0..k] trước đó ⇔ cạnh k+1 đóng vòng.</p>
+  <p><strong>Lưu trung gian:</strong> thay vì lưu adjacency đồ thị (phải dựng lại mỗi lần), lưu <code>parent[v]</code> — cha của v trong cây tập hợp — chỉ cập nhật khi union, không bao giờ dựng lại từ đầu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duyệt edges theo thứ tự; mỗi cạnh [u,v] — nếu u và v khác thành phần thì union (thêm cạnh hợp lệ), nếu cùng thành phần thì cạnh này là cạnh thừa → trả về ngay.</p>
+  <p><strong>Key Observation:</strong> input luôn là cây + 1 cạnh, nên đúng một cạnh (cạnh đóng vòng — tức cạnh trên vòng xuất hiện muộn nhất trong input) sẽ gặp tình trạng "cùng thành phần" khi duyệt — mọi cạnh khác đều nối hai thành phần khác nhau. Find/union với path compression + union by rank chạy gần O(1).</p>
+  <pre class="pseudo"><code>OPTIMIZED(edges):
+  n = edges.length
+  parent[1..n] = chính nó; rank[1..n] = 0
+  for each [u, v] in edges theo thứ tự:
+    if find(u) == find(v):
+      return [u, v]          // đã liên thông → cạnh này đóng vòng, là đáp án
+    union(u, v)              // hợp nhất hai thành phần
+  return []                  // không xảy ra với input hợp lệ
+
+find(x):                     // path compression
+  if parent[x] != x: parent[x] = find(parent[x])
+  return parent[x]
+
+union(a, b):                 // union by rank
+  ra = find(a); rb = find(b)
+  if ra == rb: return false
+  treo cây ngắn dưới cây cao; return true</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int[] findRedundantConnection(int[][] edges) {
+        int n = edges.length;
+        // parent[v] = cha của v trong cây tập hợp; rank[v] = cận độ cao (ước lượng)
+        int[] parent = new int[n + 1];
+        int[] rank = new int[n + 1];
+        for (int v = 1; v &lt;= n; v++) {
+            parent[v] = v;            // ban đầu mỗi đỉnh là thành phần riêng
+        }
+        for (int[] e : edges) {
+            // Nếu hai đầu đã cùng thành phần thì các cạnh trước đó
+            // đã nối chúng lại — e đóng vòng và là cạnh thừa cần trả.
+            if (!union(e[0], e[1], parent, rank)) {
+                return e;
+            }
+        }
+        // Input hợp lệ luôn trả lời trong vòng lặp trên
+        return new int[]{};
+    }
+
+    // Tìm gốc thành phần của x; path compression: nén đường về gốc
+    // để các lần find sau chạy O(1).
+    private int find(int x, int[] parent) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x], parent);
+        }
+        return parent[x];
+    }
+
+    // Gộp hai thành phần; trả false nếu đã cùng thành phần (nghĩa là
+    // cạnh nối hai đỉnh này sẽ tạo vòng). Union by rank: treo cây ngắn
+    // dưới cây cao để chiều cao cây tập hợp luôn nhỏ.
+    private boolean union(int a, int b, int[] parent, int[] rank) {
+        int rootA = find(a, parent);
+        int rootB = find(b, parent);
+        if (rootA == rootB) {
+            return false;             // đã liên thông → vòng được tạo
+        }
+        if (rank[rootA] &lt; rank[rootB]) {
+            parent[rootA] = rootB;
+        } else if (rank[rootA] &gt; rank[rootB]) {
+            parent[rootB] = rootA;
+        } else {
+            parent[rootB] = rootA;
+            rank[rootA]++;            // chiều cao tăng đúng 1 khi bằng nhau
+        }
+        return true;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Cạnh</th><th>find(u) vs find(v)</th><th>Thao tác</th><th>Thành phần sau bước</th></tr>
+    <tr><td>1</td><td>[1,2]</td><td>1 ≠ 2</td><td>union → {1,2}</td><td>{1,2}, {3}, {4}, {5}</td></tr>
+    <tr><td>2</td><td>[2,3]</td><td>1 ≠ 3</td><td>union → {1,2,3}</td><td>{1,2,3}, {4}, {5}</td></tr>
+    <tr><td>3</td><td>[3,4]</td><td>1 ≠ 4</td><td>union → {1,2,3,4}</td><td>{1,2,3,4}, {5}</td></tr>
+    <tr><td>4</td><td>[1,4]</td><td>1 == 1</td><td><strong>return [1,4]</strong></td><td>đúng: 1 và 4 đã cùng nhóm</td></tr>
+  </table>
+  <p><strong>Edge cases:</strong> n = 3 tam giác [[1,2],[1,3],[2,3]] → trả [2,3] (bước 3: 2 và 3 đã cùng {1,2,3}); vòng đóng sớm rồi có thêm cạnh đuôi phía sau (đuôi không được trả vì ta dừng đúng ở cạnh đóng vòng); đỉnh bậc cao (nhiều union về cùng gốc — rank giữ cây thấp); mọi cạnh theo thứ tự input — không cần sắp xếp lại.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa hai giai đoạn: đồ thị với vòng được đóng bởi cạnh [1,4] (màu đỏ), và bảng các thành phần (disjoint sets) tiến hóa khi duyệt theo thứ tự input — đúng những gì hàm <code>union</code> duy trì:</p>
+  <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị 5 đỉnh, cạnh 1-4 đóng vòng">
+    <!-- edges -->
+    <line x1="120" y1="60" x2="260" y2="60" stroke="#5b8def" stroke-width="2"/>
+    <line x1="260" y1="60" x2="400" y2="60" stroke="#5b8def" stroke-width="2"/>
+    <line x1="400" y1="60" x2="400" y2="160" stroke="#5b8def" stroke-width="2"/>
+    <line x1="400" y1="160" x2="120" y2="60" stroke="#e05252" stroke-width="3"/>
+    <line x1="120" y1="60" x2="260" y2="170" stroke="#5b8def" stroke-width="2"/>
+    <!-- nodes -->
+    <circle cx="120" cy="60" r="20" fill="#1e2a3a" stroke="#5b8def" stroke-width="2"/>
+    <text x="120" y="66" text-anchor="middle" fill="#e8eef7" font-size="16">1</text>
+    <circle cx="260" cy="60" r="20" fill="#1e2a3a" stroke="#5b8def" stroke-width="2"/>
+    <text x="260" y="66" text-anchor="middle" fill="#e8eef7" font-size="16">2</text>
+    <circle cx="400" cy="60" r="20" fill="#1e2a3a" stroke="#5b8def" stroke-width="2"/>
+    <text x="400" y="66" text-anchor="middle" fill="#e8eef7" font-size="16">3</text>
+    <circle cx="400" cy="160" r="20" fill="#1e2a3a" stroke="#5b8def" stroke-width="2"/>
+    <text x="400" y="166" text-anchor="middle" fill="#e8eef7" font-size="16">4</text>
+    <circle cx="260" cy="170" r="20" fill="#1e2a3a" stroke="#5b8def" stroke-width="2"/>
+    <text x="260" y="176" text-anchor="middle" fill="#e8eef7" font-size="16">5</text>
+    <text x="255" y="105" text-anchor="middle" fill="#e05252" font-size="13" font-weight="bold">[1,4] — đóng vòng, là đáp án</text>
+    <text x="30" y="215" fill="#9db2ce" font-size="12">Đỉnh 5 là "đuôi": nối với 1 qua [1,5], gỡ [1,5] sẽ tách 5 → không phải cạnh thừa.</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Sau bước</th><th>Cạnh vừa thêm</th><th>Thành phần (root = in đậm)</th></tr>
+    <tr><td>0</td><td>—</td><td>{1} {2} {3} {4} {5}</td></tr>
+    <tr><td>1</td><td>[1,2]</td><td><strong>{1,2}</strong> {3} {4} {5}</td></tr>
+    <tr><td>2</td><td>[2,3]</td><td><strong>{1,2,3}</strong> {4} {5}</td></tr>
+    <tr><td>3</td><td>[3,4]</td><td><strong>{1,2,3,4}</strong> {5}</td></tr>
+    <tr><td>4</td><td>[1,4]</td><td>find(1) == find(4) → <strong>trả [1,4]</strong>, dừng</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n·α(n)) — duyệt n cạnh; mỗi cạnh tốn 2 find + tối đa 1 union. α là inverse Ackermann, với mọi n ≤ 10¹² thì α(n) ≤ 4, nên thực tế coi như O(n). Path compression + union by rank là lý do chi phí find gần như hằng số chứ không O(n) theo chiều cao cây.</li>
+    <li><strong>Space (optimized):</strong> O(n) auxiliary cho hai mảng parent và rank (n+1 phần tử mỗi mảng); không dựng adjacency, không hàng đợi BFS.</li>
+    <li><strong>Best/Average/Worst:</strong> đều bị chặn trên bởi O(n·α(n)). Worst case duyệt đủ n cạnh khi đáp án là cạnh cuối input; best case dừng sớm hơn nếu vòng đóng sớm (số cạnh xử lý = vị trí cạnh đóng vòng trong input). Không phụ thuộc phân bố dữ liệu theo nghĩa xấu.</li>
+    <li><strong>Brute:</strong> Time O(n²) — n lần BFS, mỗi lần O(n+m)=O(n); Space O(n) tái tạo mỗi lần. Lý do kém: tính lại "các thành phần liên thông" hoàn toàn từ đầu ở mỗi lần thử gỡ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (gỡ từng cạnh + BFS)</th><th>Optimized (Union Find)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n·α(n)) ≈ O(n)</td></tr>
+    <tr><td>Space</td><td>O(n) mỗi lần thử</td><td>O(n) cố định (parent, rank)</td></tr>
+    <tr><td>Thao tác chính</td><td>dựng adjacency + BFS × n</td><td>find/union × n</td></tr>
+    <tr><td>Tận dụng thông tin cũ</td><td>không — BFS làm lại từ đầu</td><td>có — thành phần tích lũy qua từng cạnh</td></tr>
+    <tr><td>Extension (n = 10⁵)</td><td>TLE</td><td>chạy thoải mái</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> trên vòng duyệt edges của lời giải optimized — đây là phương pháp phù hợp vì lời giải là một vòng lặp duy trì tập hợp liên thông tăng dần, không phải bài toán con hay lựa chọn tham lam.</p>
+  <p><strong>Invariant P(k):</strong> sau khi xử lý xong k cạnh đầu tiên (k ≥ 0), với mọi đỉnh v, <code>find(v)</code> trả về đúng gốc đại diện của thành phần liên thông trong đồ thị G_k gồm đúng các cạnh edges[0..k−1].</p>
+  <ul>
+    <li><strong>Khởi tạo (k = 0):</strong> G_0 không có cạnh, mỗi đỉnh là thành phần riêng; parent[v] = v nên find(v) = v — đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử P(k) đúng. Xét cạnh e = edges[k] = [u, v]:
+      <ul>
+        <li>Nếu find(u) ≠ find(v): theo P(k), u và v ở hai thành phần khác nhau của G_k. Thêm e chỉ nối hai thành phần rời thành một — các thành phần khác giữ nguyên. <code>union</code> gộp đúng hai gốc đó → sau thao tác, find phản ánh đúng các thành phần của G_{k+1}. P(k+1) đúng.</li>
+        <li>Nếu find(u) = find(v): theo P(k), đã tồn tại đường đi từ u tới v trong G_k. Thêm e tạo đúng một vòng (đường cũ + e) và không thay đổi tập thành phần; hàm trả về e — nhưng invariant vẫn đúng cho mọi đỉnh (union không được gọi, trạng thái giữ nguyên).</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> input có n đỉnh n cạnh và liên thông ⇒ đúng một cạnh tạo vòng (nếu hai cạnh cùng tạo vòng thì có ≥ n+1 cạnh). Cạnh đầu tiên gặp find(u)=find(v) khi duyệt đúng theo thứ tự input chính là cạnh đóng vòng, tức cạnh nằm trên vòng và xuất hiện muộn nhất trong input trong số các cạnh của vòng — đúng yêu cầu đề bài. Mọi cạnh trước đó đều nối hai thành phần khác nên không thuộc "cạnh đóng vòng này".□</li>
+  </ul>
+  <p><strong>Chú ý về "sau cùng":</strong> trong đồ thị cây + 1 cạnh, tập cạnh trên vòng có thể có nhiều cạnh, nhưng chỉ <em>một</em> cạnh trong input là cạnh "đóng vòng" (cạnh khiến find(u)=find(v) tại thời điểm thêm nó) — đó chính là cạnh trên vòng xuất hiện muộn nhất trong input, đúng đáp án đề bài yêu cầu.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên find với path compression ghi nhớ (gán parent[x]):</strong> chỉ <code>return parent[x]</code> mà không gán lại → đúng kết quả nhưng cây không nén, chuỗi find có thể dài O(n) → chậm vô cùng với chuỗi đỉnh. Luôn gán <code>parent[x] = find(parent[x])</code>.</li>
+    <li><strong>Union sai chiều / không kiểm tra cùng gốc:</strong> ghi <code>parent[a] = b</code> lung tung mà không so root — có thể tạo "vòng" trong cây tập hợp (parent trỏ vòng) → find đệ quy stack overflow, hoặc hợp nhất sai. Luôn find hai gốc trước, so bằng nhau rồi mới treo.</li>
+    <li><strong>(Union Find) Trả về sai thứ tự:</strong> nếu duyệt input từ cuối lên (hoặc sắp xếp lại cạnh) rồi trả cạnh đầu tiên gặp → trả về cạnh <em>đầu tiên</em> trên vòng thay vì cạnh <em>cuối</em> — sai khi vòng có nhiều cạnh (vd [[1,2],[2,3],[3,4],[1,4],[1,5]] quét ngược sẽ ra [1,2] thay vì [1,4]). Đề bài đòi "xuất hiện sau cùng" — với lời giải Union Find, duyệt đúng thứ tự edges và trả ngay khi gặp là đủ (chỉ có một vòng). (Lưu ý: brute force quét ngược vẫn đúng vì dùng tiêu chí khác — gỡ cạnh rồi kiểm tra liên thông.)</li>
+    <li><strong>Sai off-by-one mảng đỉnh:</strong> đỉnh đánh số 1..n nhưng khai báo <code>parent[n]</code> (quên +1) → ArrayIndexOutOfBounds; hoặc dùng <code>parent[0]</code> thừa. Mảng size n+1, bỏ index 0.</li>
+    <li><strong>Nhầm "cạnh thừa = cạnh cuối mảng":</strong> cạnh cuối có thể là cạnh đuôi (như [1,5] trong ví dụ) — gỡ nó sẽ tách đồ thị. Phải phát hiện bằng liên thông, không được đoán theo vị trí.</li>
+    <li><strong>Xây adjacency rồi <code>edges[i]</code> bị sửa / tham chiếu sai:</strong> hoặc so sánh mảng bằng <code>==</code> trong Java (so sánh tham chiếu, không so nội dung) — khi assert kết quả dùng <code>Arrays.equals</code>.</li>
+    <li><strong>Quên n = edges.length chứ không phải đỉnh lớn nhất:</strong> với input chuẩn thì n = edges.length; nhưng nếu viết lại cho input có thể thiếu cạnh thì phải lấy max đỉnh — đọc kỹ constraints trước khi code.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (tam giác)</td><td>[[1,2],[1,3],[2,3]]</td><td>[2,3]</td><td>vòng nhỏ nhất, đáp án là cạnh cuối</td></tr>
+    <tr><td>Normal (vòng + đuôi)</td><td>[[1,2],[2,3],[3,4],[1,4],[1,5]]</td><td>[1,4]</td><td>cạnh cuối [1,5] KHÔNG phải đáp án</td></tr>
+    <tr><td>Vòng đóng sớm</td><td>[[1,2],[1,3],[2,3],[3,4]]</td><td>[2,3]</td><td>dừng ở bước 3, không đọc tiếp</td></tr>
+    <tr><td>Single / n nhỏ nhất</td><td>[[1,2],[1,3],[2,3]]</td><td>[2,3]</td><td>n = 3 theo constraints</td></tr>
+    <tr><td>Chuỗi dài + vòng cuối</td><td>chuỗi 1-2-…-500 + [1,500]</td><td>[1,500]</td><td>kiểm tra find nén chuỗi sâu</td></tr>
+    <tr><td>Large input</td><td>n = 1000 (chuỗi + 1 vòng)</td><td>cạnh đóng vòng</td><td>không timeout, đúng O(n·α(n))</td></tr>
+    <tr><td>Boundary</td><td>mỗi đỉnh bậc &gt; 2 (nhiều cạnh chụm)</td><td>cạnh đóng vòng</td><td>rank giữ cây thấp</td></tr>
+  </table>
+  <p>Test lớn tự sinh: chuỗi 1–2–…–n (n−1 cạnh) rồi thêm [1,n] — đáp án [1,n]; hoặc vòng tam giác ở đầu rồi chuỗi đuôi phía sau. Harness dưới chạy thật với các assert:</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                + " want " + java.util.Arrays.toString(want));
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Tam giác — vòng nhỏ nhất, đáp án là cạnh cuối input
+        check(s.findRedundantConnection(new int[][]{{1,2},{1,3},{2,3}}),
+              new int[]{2,3}, "triangle");
+        // Vòng đóng giữa, đuôi [1,5] không được chọn
+        check(s.findRedundantConnection(new int[][]{{1,2},{2,3},{3,4},{1,4},{1,5}}),
+              new int[]{1,4}, "cycle-then-tail");
+        // Vòng đóng sớm rồi còn cạnh đuôi sau — vẫn trả cạnh đóng vòng
+        check(s.findRedundantConnection(new int[][]{{1,2},{1,3},{2,3},{3,4},{4,5}}),
+              new int[]{2,3}, "early-cycle");
+        // Đỉnh bậc cao: nhiều cạnh chụm đỉnh 1
+        check(s.findRedundantConnection(new int[][]{{1,2},{1,3},{1,4},{1,5},{2,3}}),
+              new int[]{2,3}, "high-degree");
+        // n = 1000: chuỗi 1..1000 (999 cạnh) + vòng [1,1000]
+        int n = 1000;
+        int[][] big = new int[n][2];
+        for (int i = 0; i &lt; n - 1; i++) {
+            big[i][0] = i + 1;
+            big[i][1] = i + 2;
+        }
+        big[n - 1][0] = 1;
+        big[n - 1][1] = n;
+        check(s.findRedundantConnection(big), new int[]{1, n}, "large-chain");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu input có thể có nhiều hơn một vòng (mảng cạnh tùy ý, không guaranteed cây + 1)?</strong> — Hướng suy luận: Union Find vẫn chạy; khi find(u)==find(v) bạn có thể gom các cạnh thừa thay vì trả ngay. Số cạnh thừa = m − (n − số thành phần). Bạn sẽ đổi return thành collection như thế nào?</li>
+    <li><strong>Nếu cần trả về TẤT CẢ cạnh có thể gỡ mà đồ thị vẫn liên thông (tức mọi cạnh trên vòng)?</strong> — Hướng: vẫn một lần duyệt; cạnh "trên vòng" gồm cạnh đóng vòng và… bạn nghĩ cách nào để nhận diện tập này? (Gợi ý: so số cạnh với thành phần, hoặc DFS báo back-edge.)</li>
+    <li><strong>Phiên bản có trọng số: gỡ cạnh có tổng trọng số lớn nhất mà đồ thị vẫn liên thông?</strong> — Hướng: sắp xếp cạnh theo trọng số giảm dần rồi Union Find kiểu Kruskal ngược — bạn thấy liên hệ với bài Minimum Spanning Tree nào?</li>
+    <li><strong>Union Find làm sao để lưu thêm "kích thước thành phần" hoặc trả về số thành phần còn lại?</strong> — Hướng: sửa union để cập nhật size[root]; đếm số root sau khi xử lý — dùng cho follow-up 1.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao input "n đỉnh, n cạnh, liên thông" đảm bảo đúng một vòng?</div>
+    <div class="fc-back">Liên thông cần tối thiểu n−1 cạnh (cây); n cạnh nghĩa là dư đúng 1 cạnh so với cây → dư đó tạo đúng một vòng. Nếu 2 vòng riêng biệt phải có ≥ n+1 cạnh.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào một cạnh [u,v] là cạnh thừa khi duyệt theo thứ tự input?</div>
+    <div class="fc-back">Khi find(u) == find(v) — hai đầu đã liên thông bằng các cạnh thêm trước đó, nên [u,v] đóng vòng. Trả về ngay tại đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai kỹ thuật nào khiến Union Find gần O(1)/thao tác?</div>
+    <div class="fc-back">Path compression (nén đường find về thẳng gốc) + union by rank (treo cây ngắn dưới cây cao) → chi phí amortized O(α(n)).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Union Find cho bài này?</div>
+    <div class="fc-back">Time O(n·α(n)) ≈ O(n) — n cạnh, mỗi cạnh 2 find + 1 union; Space O(n) cho parent và rank.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao quét ngược mảng cạnh rồi BFS (brute) là O(n²) và cách Union Find tránh được gì?</div>
+    <div class="fc-back">Mỗi lần gỡ một cạnh là một BFS O(n) làm lại từ đầu → n lần = O(n²). Union Find tích lũy thông tin liên thông qua từng cạnh, không bao giờ tính lại.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với edges = [[1,2],[2,3],[3,4],[1,4],[1,5]], lời giải Union Find trả về kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,5]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1,4]</button>
+    <button type="button" class="quiz-option" data-opt="C">[3,4]</button>
+    <button type="button" class="quiz-option" data-opt="D">[1,2]</button>
+    <div class="quiz-explain">Bước 1–3 union thành {1,2,3,4}. Bước 4: find(1)==find(4) → trả [1,4]. [1,5] nối đỉnh 5 còn cô lập nên union thành công, không phải cạnh thừa.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Complexity chính của lời giải Union Find ở bài này là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n²) time, O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) time, O(n²) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n·α(n)) time, O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) time, O(1) space</button>
+    <div class="quiz-explain">Duyệt n cạnh, mỗi cạnh O(α(n)) cho find/union (α ≈ 1–4 thực tế) → O(n·α(n)); parent + rank mỗi cái n phần tử → O(n) space. O(1) space sai vì cần mảng parent.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về mối quan hệ find(u)==find(v) và cạnh thừa?</p>
+    <button type="button" class="quiz-option" data-opt="A">Nó nghĩa là u, v đã liên thông bằng các cạnh trước đó, nên [u,v] tạo vòng</button>
+    <button type="button" class="quiz-option" data-opt="B">Nó nghĩa là [u,v] là cạnh cầu, gỡ ra sẽ tách đồ thị</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ đúng khi [u,v] là cạnh cuối cùng trong input</button>
+    <button type="button" class="quiz-option" data-opt="D">Nó nghĩa là u và v là cùng một đỉnh</button>
+    <div class="quiz-explain">Cùng gốc ⇒ đã có đường đi trước đó; thêm [u,v] tạo đúng một vòng → cạnh thừa. Cạnh cầu thì find(u)≠find(v) mới được union. Không cần là cạnh cuối; u≠v theo constraints.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Vì sao cần path compression và union by rank?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để kết quả chính xác hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Để duyệt edges theo thứ tự đúng</button>
+    <button type="button" class="quiz-option" data-opt="C">Để không cần mảng parent</button>
+    <button type="button" class="quiz-option" data-opt="D">Để giữ chiều cao cây tập hợp nhỏ, find gần O(1) amortized</button>
+    <div class="quiz-explain">Hai kỹ thuật này không đổi kết quả — chúng chỉ nén cây (path compression) và treo cây ngắn dưới cao (union by rank) để find không phải đi xuống chuỗi dài; chi phí amortized O(α(n)).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Lời giải brute "gỡ từng cạnh rồi BFS" có độ phức tạp nào và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) — mỗi BFS chỉ quét n cạnh</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²) — n lần thử, mỗi lần dựng đồ thị + BFS O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n) — có sắp xếp cạnh</button>
+    <button type="button" class="quiz-option" data-opt="D">O(2ⁿ) — mọi tập con cạnh</button>
+    <div class="quiz-explain">Vòng ngoài n cạnh; mỗi lần xây adjacency O(n) + BFS O(n+m)=O(n) → tổng O(n²). Không có sắp xếp hay duyệt tập con nào.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,604 @@
+<article class="lesson" id="lesson-137"
+  data-global-index="137"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="1834"
+  data-pattern="Heap"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Sort; PriorityQueue (Heap)"
+  data-skills="Min-heap với custom comparator; Mô phỏng theo thời gian; Gắn index khi sort">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/single-threaded-cpu/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">137. Single Threaded CPU</h2>
+  <p class="lesson-summary">Mô phỏng một CPU đơn luồng chọn task theo đúng luật: processingTime ngắn nhất, tie-break theo index nhỏ nhất. Từ việc quét lại toàn bộ mỗi bước (O(n²)) ta xây pipeline sort + min-heap để còn O(n log n).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Single Threaded CPU</td></tr>
+    <tr><td>LeetCode</td><td>#1834</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (min-heap theo processingTime, tie-break theo index)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/single-threaded-cpu/">leetcode.com/problems/single-threaded-cpu</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Sort; PriorityQueue (Heap)</td></tr>
+    <tr><td>Skills learned</td><td>Min-heap với custom comparator; Mô phỏng theo thời gian; Gắn index khi sort</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> n task đánh số 0..n-1, task <code>i</code> đến hạn tại <code>enqueueTime[i]</code> và cần <code>processingTime[i]</code> để chạy xong. CPU đơn luồng: rảnh mà không có task nào đến hạn thì chờ; rảnh mà có task thì chọn task có processingTime ngắn nhất (nếu bằng nhau thì index nhỏ nhất); chạy hết task mới chuyển tiếp. Trả về thứ tự index mà CPU xử lý.</p>
+    <p><strong>Input:</strong> <code>int[][] tasks</code>, mỗi phần tử <code>[enqueueTime, processingTime]</code>. <strong>Output:</strong> <code>int[]</code> — thứ tự xử lý.</p>
+    <p><strong>Constraints:</strong> 1 ≤ tasks.length ≤ 10<sup>5</sup>; 1 ≤ enqueueTime, processingTime ≤ 10<sup>9</sup>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int[] getOrder(int[][] tasks) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[1,2],[2,4],[3,2],[4,1]]</td><td>[0,2,3,1]</td></tr>
+      <tr><td>same enqueue</td><td>[[7,10],[7,12],[7,5],[7,4],[7,2]]</td><td>[4,3,2,0,1]</td></tr>
+      <tr><td>single</td><td>[[5,3]]</td><td>[0]</td></tr>
+      <tr><td>tie pt</td><td>[[1,3],[1,3],[2,3]]</td><td>[0,1,2]</td></tr>
+      <tr><td>idle gap</td><td>[[1,5],[10,1]]</td><td>[0,1]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: có <code>n</code> task (đánh số 0 đến n-1), mỗi task biết hai thông số — <em>thời điểm đến hạn</em> (enqueueTime, lúc task "xuất hiện" trong hàng đợi) và <em>thời lượng xử lý</em> (processingTime, cần đúng từng đó đơn vị thời gian để chạy xong). Một CPU duy nhất xử lý tuần tự theo đúng bộ luật:</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>tasks</code>, mỗi dòng <code>[enqueueTime, processingTime]</code>; n tới 10<sup>5</sup>, mỗi giá trị thời gian tới 10<sup>9</sup>.</li>
+    <li><strong>Output:</strong> mảng <code>int[]</code> chứa <strong>index của task theo đúng thứ tự CPU xử lý</strong> — không phải thứ tự enqueue, càng không phải thứ tự processingTime.</li>
+    <li><strong>Luật chọn (điểm then chốt):</strong> khi CPU rảnh và có ≥1 task đã đến hạn, chọn task có <em>processingTime nhỏ nhất</em>; nếu nhiều task cùng processingTime nhỏ nhất thì chọn <em>index nhỏ nhất</em>. Task một khi đã bắt đầu thì chạy liên tục đến hết, không bị preemption. Xong task này có thể bắt task kế tiếp ngay tại cùng thời điểm.</li>
+    <li><strong>Edge cases:</strong> (1) CPU rảnh lúc đầu vì mọi task đều đến muộn → phải "nhảy" thời gian tới enqueueTime sớm nhất; (2) toàn bộ task cùng enqueueTime (xem ví dụ 2); (3) processingTime bằng nhau → tie-break theo index; (4) n = 1 (task duy nhất); (5) tổng processingTime vượt quá 2<sup>31</sup>-1 (xem mục Mistakes).</li>
+    <li><strong>Gì khiến bài khó:</strong> không khó về mặt "tìm ra công thức" — đề đã mô tả sẵn luật. Cái khó là <em>mô phỏng hiệu quả</em>: với n = 10<sup>5</sup>, cách mô phỏng trực tiếp quét lại toàn bộ mỗi bước sẽ là O(n²) ≈ 10<sup>10</sup> phép so sánh → TLE. Bài rèn kỹ năng chọn cấu trúc dữ liệu đúng cho thao tác lặp lại.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ (ví dụ 1 của đề):</strong> <code>[[1,2],[2,4],[3,2],[4,1]]</code> → <code>[0,2,3,1]</code>.</p>
+  <ul>
+    <li>t = 0: chưa task nào đến hạn → CPU chờ tới t = 1.</li>
+    <li>t = 1: chỉ task 0 đến hạn → chạy task 0 (2 đơn vị) → xong tại t = 3.</li>
+    <li>t = 3: task 1 (đến t=2, pt=4) và task 2 (đến t=3, pt=2) đều sẵn sàng → pt=2 &lt; 4 → chạy task 2 → xong t = 5.</li>
+    <li>t = 5: task 1 (pt=4) và task 3 (đến t=4, pt=1) sẵn sàng → pt=1 &lt; 4 → chạy task 3 → xong t = 6.</li>
+    <li>t = 6: chỉ còn task 1 → chạy → xong t = 10. Kết quả [0, 2, 3, 1].</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Trong một điểm thời gian mà CPU vừa rảnh, tập "ứng viên" để chọn gồm những task nào?</strong> — Đó là tập task đã đến hạn (enqueueTime ≤ thời điểm hiện tại) và chưa từng được xử lý. Tập này là dữ liệu bạn phải truy vấn mỗi vòng.</li>
+    <li><strong>Khi thời gian tiến về phía trước, tập ứng viên thay đổi theo hướng nào?</strong> — <code>now</code> chỉ tăng, không giảm: task mới chỉ <em>thêm vào</em> tập khi <code>now</code> vượt qua enqueueTime của nó, và tập chỉ <em>mất đúng một phần tử</em> (task vừa chọn). Không bao giờ có task "rời khỏi rồi quay lại".</li>
+    <li><strong>Bạn so sánh những gì để chọn được task đúng luật?</strong> — Hai khóa: processingTime tăng dần, rồi index tăng dần. Đây là một thứ tự <em>tổng quát (lexicographic)</em> trên cặp (pt, index), không phải so sánh đơn thuần theo một cột.</li>
+    <li><strong>Với n = 10<sup>5</sup>, mỗi lần quét hết mảng thì tổng số phép so sánh là bao nhiêu?</strong> — Khoảng n lần chọn × n phép so sánh ≈ 10<sup>10</sup>: vượt quá ngưỡng chấp nhận của OJ (thường ~10<sup>8</sup> phép/giây). Đây là dấu hiệu chắc chắn bạn phải cắt giảm số lần quét.</li>
+    <li><strong>Cấu trúc dữ liệu nào trả về "phần tử nhỏ nhất theo thứ tự của bạn" trong O(log n)?</strong> — Minh-heap (PriorityQueue trong Java). Và khi heap rỗng nghĩa là CPU idle: thời gian nên nhảy tới đâu để khỏi quét tìm min enqueueTime?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là một <em>mô phỏng theo thời gian</em> với câu "chọn task có processingTime ngắn nhất… tie-break theo index" lặp lại ở mỗi quyết định → bài thuộc họ <strong>Heap / Priority Queue</strong>: mỗi vòng cần "extract-min theo một thứ tự tùy ý bạn định nghĩa", và dữ liệu đến dần theo thời gian (đã sort theo enqueueTime thì quét bằng con trỏ). Không phải Greedy thuần vì bạn không chứng minh "chọn sớm nhất có lợi" — bạn <em>mô phỏng</em> một luật đã được định nghĩa sẵn.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy vẽ timeline cho ví dụ 1: đánh dấu các mốc CPU rảnh (t = 1, 3, 5, 6) và liệt kê tập task "đến hạn nhưng chưa xong" tại mỗi mốc. Bạn sẽ thấy thứ tự chọn [0,2,3,1] hoàn toàn được quyết định bởi những bảng tập con nhỏ này.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Ở mỗi mốc, bạn chỉ quan tâm tập task đã đến hạn mà chưa xử lý. Tập này chỉ <em>tăng</em> khi <code>now</code> tiến về trước và giảm đúng 1 phần tử mỗi khi chọn xong — nghĩa là bạn đang <em>tái tính lại từ đầu</em> một tập gần như không đổi. Hãy nghĩ cách giữ tập đó "sống" qua các vòng, và sort theo enqueueTime để biết task nào sắp "vào tập".</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Thao tác bạn cần trên tập ứng viên là: thêm nhanh, và lấy ra phần tử nhỏ nhất theo cặp (processingTime, index) — chính là min-heap với comparator 2 khóa. Khi heap rỗng (idle), thay vì quét tìm enqueueTime nhỏ nhất còn lại, hãy nhảy <code>now</code> thẳng tới enqueueTime của phần tử kế tiếp trong mảng đã sort theo enqueue — O(1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng — tại sao nghĩ ra cách này:</strong> đề bài đã mô tả luật chọn từng bước, nên cách trung thực nhất là <em>chạy đúng theo chữ đề</em>: mỗi khi CPU rảnh, quét toàn bộ mảng task để tìm ứng viên thỏa điều kiện (chưa xử lý, enqueueTime ≤ now, processingTime nhỏ nhất, index nhỏ nhất). Không cần cấu trúc dữ liệu nào ngoài mảng và cờ đánh dấu — đây là baseline đúng 100% theo đề.</p>
+  <p><strong>Các bước:</strong> (1) đánh dấu mọi task chưa xử lý; (2) với <code>now</code> hiện tại, quét tìm <code>best</code>; (3) nếu không có task nào đến hạn → nhảy <code>now</code> tới enqueueTime nhỏ nhất trong các task chưa xử lý rồi quét lại; (4) nếu có → xử lý <code>best</code>, cộng <code>processingTime</code> vào <code>now</code>, lặp cho tới khi xử lý hết n task.</p>
+  <pre class="pseudo"><code>BRUTE(tasks):
+  n = số task
+  done[0..n-1] = false
+  now = 0, cnt = 0, order = mảng kết quả
+  while cnt &lt; n:
+    best = -1
+    for j = 0 .. n-1:
+      if not done[j] và tasks[j].enqueue ≤ now:
+        if best == -1 hoặc (tasks[j].pt, j) &lt; (tasks[best].pt, best):
+          best = j
+    nếu best == -1:                 // CPU idle — chưa task nào đến hạn
+      now = min{ tasks[j].enqueue | not done[j] }
+      continue                      // quét lại với thời điểm mới
+    done[best] = true
+    order[cnt] = best; cnt++
+    now += tasks[best].pt           // chạy hết mới rảnh
+  return order</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int[] getOrder(int[][] tasks) {
+        int n = tasks.length;
+        boolean[] done = new boolean[n]; // task nào đã xử lý xong
+        int[] order = new int[n];        // kết quả: thứ tự index được xử lý
+        long now = 0;                    // CPU rảnh tại thời điểm nào (long vì tổng pt có thể &gt; 2^31)
+        int cnt = 0;
+        while (cnt &lt; n) {
+            // Quét toàn bộ: tìm task đã đến hạn, processingTime nhỏ nhất, tie → index nhỏ nhất
+            int best = -1;
+            for (int j = 0; j &lt; n; j++) {
+                if (done[j] || tasks[j][0] &gt; now) continue;
+                if (best == -1
+                        || tasks[j][1] &lt; tasks[best][1]
+                        || (tasks[j][1] == tasks[best][1] &amp;&amp; j &lt; best)) {
+                    best = j; // best = ứng viên tốt nhất thấy được tới hiện tại
+                }
+            }
+            if (best == -1) {
+                // Không task nào đến hạn → CPU idle, nhảy tới task sớm nhất chưa xử lý
+                long nextArrive = Long.MAX_VALUE;
+                for (int j = 0; j &lt; n; j++) {
+                    if (!done[j] &amp;&amp; tasks[j][0] &lt; nextArrive) {
+                        nextArrive = tasks[j][0];
+                    }
+                }
+                now = nextArrive;
+                continue; // quét lại với thời điểm mới
+            }
+            done[best] = true;
+            order[cnt++] = best;
+            now += tasks[best][1]; // xử lý hết task mới rảnh
+        }
+        return order;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>[[1,2],[2,4],[3,2],[4,1]]</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>now</th><th>Kết quả quét</th><th>Thao tác</th></tr>
+    <tr><td>1</td><td>0</td><td>best = -1 (chưa task nào đến hạn)</td><td>nhảy now = 1</td></tr>
+    <tr><td>2</td><td>1</td><td>chỉ task 0 đến hạn → best = 0</td><td>xử lý 0, now = 1+2 = 3, order=[0]</td></tr>
+    <tr><td>3</td><td>3</td><td>task 1 (pt=4) và task 2 (pt=2) → best = 2</td><td>xử lý 2, now = 3+2 = 5, order=[0,2]</td></tr>
+    <tr><td>4</td><td>5</td><td>task 1 (pt=4) và task 3 (pt=1) → best = 3</td><td>xử lý 3, now = 5+1 = 6, order=[0,2,3]</td></tr>
+    <tr><td>5</td><td>6</td><td>chỉ task 1 còn lại → best = 1</td><td>xử lý 1, now = 6+4 = 10, order=[0,2,3,1]</td></tr>
+  </table>
+  <p><strong>Time Complexity: O(n²).</strong> Lý do: mỗi lần chọn (tối đa n lần) quét mảng n phần tử; cộng thêm các lần nhảy thời gian idle (tối đa n lần, mỗi lần cũng quét n) → tổng ≈ 2n × n phép so sánh. Với n = 10<sup>5</sup> là ~2×10<sup>10</sup> → quá chậm.</p>
+  <p><strong>Space Complexity: O(n)</strong> auxiliary cho <code>done[]</code> và <code>order[]</code> (kết quả cũng bắt buộc O(n)).</p>
+  <p><strong>Ưu điểm:</strong> đúng luật đề bài "theo đúng chữ", dễ viết, dễ chứng minh, không cần hiểu sâu về heap. <strong>Nhược điểm:</strong> O(n²) không qua được n = 10<sup>5</sup>; mỗi vòng gần như lặp lại y nguyên phép tính của vòng trước — đó chính là điểm nghẽn cần khai thác.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng quét tìm <code>best</code>. Mỗi lần CPU chọn một task, code quét cả n phần tử để lọc "đến hạn + chưa xử lý + tốt nhất". Nhưng nhìn kỹ: ở lần quét kế tiếp, gần như toàn bộ kết quả của lần trước vẫn nguyên vẹn — chỉ có hai thay đổi thật sự.</p>
+  <p><strong>Phép tính lặp lại:</strong> việc lọc "task nào đã đến hạn nhưng chưa xử lý" được làm lại từ đầu mỗi vòng, dù <code>now</code> đơn điệu tăng. Tập ứng viên chỉ: (a) <em>thêm</em> task mới mỗi khi <code>now</code> vượt enqueueTime của nó, (b) <em>bớt đúng một</em> task khi vừa chọn. Bạn đang đốt O(n) để cập nhật O(1) thông tin.</p>
+  <p><strong>Cách lưu trữ trung gian — chuỗi suy luận liên tục:</strong></p>
+  <ol>
+    <li><em>Sort một lần theo enqueueTime.</em> Vì <code>now</code> không giảm, task nào "sắp đến hạn" luôn là dãy kế tiếp theo thứ tự đã sort → thay vì mỗi vòng hỏi "task nào đến hạn?", dùng <strong>một con trỏ</strong> quét mảng đã sort và đẩy mọi task có enqueueTime ≤ <code>now</code> vào tập ứng viên. Mỗi task được đẩy <strong>đúng một lần</strong> trong suốt thuật toán — tổng O(n) lần đẩy.</li>
+    <li><em>Tập ứng viên cần thao tác gì?</em> Thêm nhanh + lấy ra "nhất" theo cặp (processingTime, index). Đó chính là <strong>min-heap với comparator 2 khóa</strong>: mỗi push/pop O(log n).</li>
+    <li><em>Khởi tạo thứ tự so sánh:</em> heap phải so sánh processingTime trước, index sau — đúng luật tie-break của đề, và cũng là thứ tự <em>tổng quát</em> bạn đã thấy ở mục Think.</li>
+    <li><em>Xử lý idle không cần quét:</em> khi heap rỗng, mọi task còn lại chưa đến hạn; nhờ mảng đã sort, enqueueTime nhỏ nhất còn lại chính là <code>jobs[ptr][0]</code> — nhảy <code>now</code> tới đó bằng O(1), không vòng lặp tìm min.</li>
+    <li><em>Biến tích lũy:</em> giữ <code>now</code> là thời điểm CPU rảnh kế tiếp; sau mỗi lần poll, <code>now += processingTime</code> của task vừa chọn — đây là "bộ nhớ" duy nhất nối các vòng lặp với nhau.</li>
+  </ol>
+  <p><strong>Invariant (dẫn tới chứng minh ở mục Proof):</strong> ngay trước mỗi lần lấy phần tử khỏi heap, heap chứa <em>chính xác</em> tập task chưa xử lý có enqueueTime ≤ <code>now</code>; kết quả chứa đúng các task đã xử lý theo đúng luật. Với invariant này, mỗi vòng chỉ tốn O(log n) thay vì O(n).</p>
+  <p><strong>Kết quả chuyển tiếp:</strong> O(n²) [quét lại tập gần như cố định] → O(n log n) [sort một lần + mỗi task push/pop đúng 1 lần]. Không "nhảy cóc": từng bước trên đều giải quyết một điểm nghẽn cụ thể đã chỉ ra ở trên.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> sort task theo thời điểm đến, quét bằng con trỏ để nạp dần tập ứng viên vào <strong>min-heap theo (processingTime, index)</strong>; mỗi lần CPU rảnh thì nạp hết task đã đến hạn, lấy đỉnh heap, chạy, cộng thời gian. Heap rỗng thì nhảy <code>now</code> tới enqueueTime kế tiếp.</p>
+  <p><strong>Key Observation:</strong> thứ tự xử lý <em>không</em> phụ thuộc thứ tự enqueue tuyệt đối — nó phụ thuộc tập task "đã đến hạn tại thời điểm CPU rảnh". Tập này thay đổi đơn điệu theo thời gian, nên một con trỏ quét mảng sort theo enqueueTime cộng với heap là đủ để duy trì nó với tổng O(n log n). Tie-break bằng index nằm gọn trong comparator của heap.</p>
+  <pre class="pseudo"><code>OPTIMIZED(tasks):
+  jobs = mỗi task kèm index của nó
+  sort jobs theo enqueue tăng dần
+  heap = min-heap theo (processingTime, index)
+  ptr = 0, r = 0, now = 0
+  while r &lt; n:
+    while ptr &lt; n và jobs[ptr].enqueue ≤ now:
+      heap.push(jobs[ptr]); ptr++          // nạp task mới đến hạn
+    nếu heap rỗng:
+      now = jobs[ptr].enqueue              // CPU idle → nhảy thời gian
+      continue
+    cur = heap.pop()                       // pt nhỏ nhất, tie → index nhỏ nhất
+    result[r] = cur.index; r++
+    now += cur.pt                          // chạy hết mới rảnh
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Arrays;
+import java.util.PriorityQueue;
+
+class Solution {
+    public int[] getOrder(int[][] tasks) {
+        int n = tasks.length;
+        // Gắn index vào từng task: {enqueueTime, processingTime, index}
+        int[][] jobs = new int[n][3];
+        for (int i = 0; i &lt; n; i++) {
+            jobs[i][0] = tasks[i][0];
+            jobs[i][1] = tasks[i][1];
+            jobs[i][2] = i;
+        }
+        // Sort theo thời điểm đến: quét bằng 1 con trỏ, mỗi task push đúng 1 lần
+        Arrays.sort(jobs, (a, b) -&gt; Integer.compare(a[0], b[0]));
+
+        // Min-heap theo (processingTime, index) — đúng luật chọn của CPU
+        PriorityQueue&lt;int[]&gt; heap = new PriorityQueue&lt;&gt;((a, b) -&gt; {
+            if (a[1] != b[1]) return Integer.compare(a[1], b[1]);
+            return Integer.compare(a[2], b[2]); // tie-break: index nhỏ hơn được chọn trước
+        });
+
+        int[] result = new int[n];
+        int ptr = 0;   // con trỏ quét mảng jobs đã sort
+        int r = 0;     // số task đã xếp lịch
+        long now = 0;  // thời điểm CPU rảnh kế tiếp (long để tránh tràn int)
+
+        while (r &lt; n) {
+            // Đưa mọi task đã đến hạn vào heap — mỗi task đúng 1 lần trong cả thuật toán
+            while (ptr &lt; n &amp;&amp; jobs[ptr][0] &lt;= now) {
+                heap.offer(jobs[ptr]);
+                ptr++;
+            }
+            if (heap.isEmpty()) {
+                // Không task nào sẵn sàng: nhảy thẳng tới enqueueTime kế tiếp (O(1))
+                now = jobs[ptr][0];
+                continue;
+            }
+            int[] cur = heap.poll(); // đỉnh heap: processingTime nhỏ nhất, index nhỏ nhất
+            result[r++] = cur[2];
+            now += cur[1]; // xử lý xong mới rảnh
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> ví dụ 1 — <code>jobs</code> sau sort: (1,2,0), (2,4,1), (3,2,2), (4,1,3):</p>
+  <table class="dryrun-table">
+    <tr><th>now</th><th>Thao tác nạp</th><th>Heap (pt,idx)</th><th>poll()</th><th>now mới</th><th>result</th></tr>
+    <tr><td>0</td><td>không task nào ≤ 0</td><td>∅</td><td>idle → now = 1</td><td>1</td><td>[]</td></tr>
+    <tr><td>1</td><td>nạp (1,2,0)</td><td>{(2,0)}</td><td>(2,0)</td><td>3</td><td>[0]</td></tr>
+    <tr><td>3</td><td>nạp (2,4,1), (3,2,2)</td><td>{(4,1),(2,2)}</td><td>(2,2)</td><td>5</td><td>[0,2]</td></tr>
+    <tr><td>5</td><td>nạp (4,1,3)</td><td>{(4,1),(1,3)}</td><td>(1,3)</td><td>6</td><td>[0,2,3]</td></tr>
+    <tr><td>6</td><td>không nạp thêm</td><td>{(4,1)}</td><td>(4,1)</td><td>10</td><td>[0,2,3,1]</td></tr>
+  </table>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Task duy nhất</strong> <code>[[5,3]]</code>: now=0 → heap rỗng → now=5 → nạp → poll → [0].</li>
+    <li><strong>Toàn bộ cùng enqueueTime</strong> (ví dụ 2): sau khi nhảy now=7, cả 5 task vào heap một lần → heap tự sắp theo (pt, idx) → [4,3,2,0,1] đúng luật.</li>
+    <li><strong>Khoảng trống idle</strong> <code>[[1,5],[10,1]]</code>: sau task 0 (xong t=6) heap rỗng, ptr trỏ tới task 1 → now = jobs[ptr][0] = 10, không quét.</li>
+    <li><strong>Index bị mất sau sort:</strong> chính vì vậy mỗi job lưu kèm <code>jobs[i][2] = i</code> — trả về <code>cur[2]</code> chứ không trả về vị trí trong mảng sort.</li>
+    <li><strong>Tràn số:</strong> tổng processingTime ≤ 10<sup>5</sup> × 10<sup>9</sup> = 10<sup>14</sup> &gt; 2<sup>31</sup>-1 → <code>now</code> phải là <code>long</code>.</li>
+    <li><strong>An toàn khi heap rỗng mà <code>ptr == n</code>?</strong> Không thể xảy ra: nếu <code>r &lt; n</code> mà heap rỗng thì chắc chắn còn task chưa nạp → <code>ptr &lt; n</code>.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Timeline xử lý ví dụ 1: thanh ngang là trục thời gian, mỗi hàng là một task được CPU xếp vào một khoảng [bắt đầu, kết thúc]; các mốc tròn trên trục là những thời điểm CPU rảnh và tập ứng viên tại đó.</p>
+  <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline xử lý ví dụ 1: CPU idle 0-1, task0 chạy 1-3, task2 chạy 3-5, task3 chạy 5-6, task1 chạy 6-10" style="max-width:100%;height:auto;background:transparent">
+    <!-- trục thời gian -->
+    <line x1="60" y1="270" x2="700" y2="270" stroke="#9aa4b2" stroke-width="2"/>
+    <g fill="#9aa4b2" font-size="12" text-anchor="middle" font-family="monospace">
+      <text x="60" y="290">t=0</text>
+      <text x="124" y="290">1</text>
+      <text x="188" y="290">2</text>
+      <text x="252" y="290">3</text>
+      <text x="316" y="290">4</text>
+      <text x="380" y="290">5</text>
+      <text x="444" y="290">6</text>
+      <text x="508" y="290">7</text>
+      <text x="572" y="290">8</text>
+      <text x="636" y="290">9</text>
+      <text x="700" y="290">10</text>
+    </g>
+    <g stroke="#9aa4b2" stroke-width="1">
+      <line x1="124" y1="266" x2="124" y2="274"/><line x1="188" y1="266" x2="188" y2="274"/>
+      <line x1="252" y1="266" x2="252" y2="274"/><line x1="316" y1="266" x2="316" y2="274"/>
+      <line x1="380" y1="266" x2="380" y2="274"/><line x1="444" y1="266" x2="444" y2="274"/>
+      <line x1="508" y1="266" x2="508" y2="274"/><line x1="572" y1="266" x2="572" y2="274"/>
+      <line x1="636" y1="266" x2="636" y2="274"/><line x1="700" y1="266" x2="700" y2="274"/>
+    </g>
+    <!-- idle 0..1 -->
+    <rect x="60" y="40" width="64" height="26" rx="4" fill="#5b6577" opacity="0.55"/>
+    <text x="92" y="57" fill="#e6edf3" font-size="11" text-anchor="middle" font-family="monospace">idle</text>
+    <!-- task0: 1..3 (pt=2) -->
+    <rect x="124" y="80" width="128" height="26" rx="4" fill="#1f6feb"/>
+    <text x="188" y="97" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">task 0 (pt=2)</text>
+    <!-- task2: 3..5 (pt=2) -->
+    <rect x="252" y="120" width="128" height="26" rx="4" fill="#238636"/>
+    <text x="316" y="137" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">task 2 (pt=2)</text>
+    <!-- task3: 5..6 (pt=1) -->
+    <rect x="380" y="160" width="64" height="26" rx="4" fill="#d29922"/>
+    <text x="412" y="177" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">task 3</text>
+    <!-- task1: 6..10 (pt=4) -->
+    <rect x="444" y="200" width="256" height="26" rx="4" fill="#da3633"/>
+    <text x="572" y="217" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">task 1 (pt=4)</text>
+    <!-- nhãn hàng -->
+    <g fill="#9aa4b2" font-size="11" text-anchor="end" font-family="monospace">
+      <text x="54" y="97">CPU</text>
+      <text x="54" y="137">lần</text>
+      <text x="54" y="177">chọn</text>
+      <text x="54" y="217">thứ</text>
+    </g>
+    <!-- mốc quyết định -->
+    <g fill="#e6edf3" font-size="11" font-family="monospace">
+      <circle cx="124" cy="270" r="5" fill="#1f6feb"/>
+      <text x="124" y="316" text-anchor="middle">avail {0} → 0</text>
+      <circle cx="252" cy="270" r="5" fill="#238636"/>
+      <text x="252" y="316" text-anchor="middle">avail {1,2} → 2</text>
+      <circle cx="380" cy="270" r="5" fill="#d29922"/>
+      <text x="380" y="316" text-anchor="middle">avail {1,3} → 3</text>
+      <circle cx="444" cy="270" r="5" fill="#da3633"/>
+      <text x="464" y="252" text-anchor="middle">avail {1} → 1</text>
+    </g>
+    <text x="380" y="26" fill="#e6edf3" font-size="13" text-anchor="middle" font-family="monospace">Ví dụ 1: [1,2],[2,4],[3,2],[4,1] → [0,2,3,1]</text>
+    <text x="380" y="328" fill="#9aa4b2" font-size="11" text-anchor="middle" font-family="monospace">mỗi mốc: CPU rảnh, chọn pt nhỏ nhất trong avail (tie → index nhỏ)</text>
+  </svg>
+  <p>Bảng step-by-step tương ứng với hình — minh họa trạng thái của heap (tập avail) tại từng quyết định:</p>
+  <table class="dryrun-table">
+    <tr><th>Mốc</th><th>Avail (tập đến hạn chưa xong)</th><th>Chọn theo luật</th><th>Kết quả</th></tr>
+    <tr><td>t = 0</td><td>∅ → nhảy tới t = 1</td><td>chưa chọn</td><td>[]</td></tr>
+    <tr><td>t = 1</td><td>{0}</td><td>pt=2 duy nhất</td><td>[0]</td></tr>
+    <tr><td>t = 3</td><td>{1(pt=4), 2(pt=2)}</td><td>pt=2 &lt; 4 → 2</td><td>[0,2]</td></tr>
+    <tr><td>t = 5</td><td>{1(pt=4), 3(pt=1)}</td><td>pt=1 &lt; 4 → 3</td><td>[0,2,3]</td></tr>
+    <tr><td>t = 6</td><td>{1(pt=4)}</td><td>duy nhất → 1</td><td>[0,2,3,1]</td></tr>
+    <tr><td>t = 10</td><td>∅</td><td>xong</td><td>[0,2,3,1]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Optimized: O(n log n).</strong> Lý do: (1) gắn index cho n task: O(n); (2) <code>Arrays.sort</code> theo enqueueTime: O(n log n); (3) mỗi task được <code>offer</code> đúng 1 lần và <code>poll</code> đúng 1 lần, mỗi thao tác O(log n) trên heap tối đa n phần tử → tổng O(n log n); (4) các thao tác khác (con trỏ, cộng <code>now</code>) là O(1) mỗi vòng, tổng vòng lặp O(n) vì mỗi vòng hoặc nạp ≥1 task hoặc poll 1 task (khi nhảy time thì vòng kế tiếp chắc chắn nạp được ≥1 task). Tổng: O(n log n).</li>
+    <li><strong>Time — Brute: O(n²).</strong> Lý do: mỗi lần chọn quét n phần tử; số lần chọn + số lần nhảy idle ≤ 2n → Θ(n²). Với n = 10<sup>5</sup> ≈ 10<sup>10</sup> phép so sánh → TLE.</li>
+    <li><strong>Space — Optimized: O(n) auxiliary.</strong> Lý do: mảng <code>jobs</code> n×3 (O(n)), heap chứa tối đa n phần tử (O(n)), <code>result</code> n phần tử (bắt buộc theo đề, không tính cũng được). Không dùng cấu trúc đệ quy.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n log n) — sort và heap không phụ thuộc dữ liệu input; không có trường hợp best khác worst.</li>
+    <li><strong>Thực tế trên OJ:</strong> n log n ≈ 10<sup>5</sup> × 17 ≈ 1.7×10<sup>6</sup> thao tác heap — thoải mái trong giới hạn ~10<sup>8</sup> phép/giây.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét lại mỗi bước)</th><th>Optimized (sort + heap)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n log n)</td></tr>
+    <tr><td>Space</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Phép tính lặp</td><td>lọc "task đến hạn" lại từ đầu mỗi vòng</td><td>con trỏ quét 1 lần; mỗi task push/pop đúng 1 lần</td></tr>
+    <tr><td>Chọn min</td><td>quét n phần tử → O(n)</td><td>poll heap → O(log n)</td></tr>
+    <tr><td>Nhảy idle</td><td>quét tìm min enqueue → O(n)</td><td>đọc jobs[ptr] đã sort → O(1)</td></tr>
+    <tr><td>Với n = 10<sup>5</sup></td><td>~10<sup>10</sup> phép so sánh → TLE</td><td>~1.7×10<sup>6</sup> thao tác → AC</td></tr>
+  </table>
+  <p>Kết luận: điểm thắng không nằm ở việc "nhanh hơn từng phép tính" mà ở việc <strong>loại bỏ tính lặp</strong> — tập ứng viên được duy trì incrementally thay vì tái tính. Đây là bài toán kinh điển của pattern Heap kết hợp simulation theo thời gian.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Chọn phương pháp: Loop Invariant.</strong> Phù hợp vì đây là bài <em>mô phỏng</em>: luật chọn đã được định nghĩa sẵn trong đề, ta cần chứng minh vòng lặp duy trì đúng trạng thái "tập ứng viên" và mỗi bước chọn đúng theo luật — không cần greedy choice (không có mục tiêu tối ưu để tranh cãi) cũng không cần optimal substructure (không có con bài toán con).</p>
+  <p><strong>Invariant I:</strong> ngay trước mỗi lần <code>heap.poll()</code>, đúng ba điều sau đồng thời:</p>
+  <ul>
+    <li>(a) <code>now</code> là thời điểm CPU vừa rảnh: bằng thời điểm kết thúc của task xử lý trước đó (hoặc mốc enqueueTime mà CPU nhảy tới khi idle);</li>
+    <li>(b) mọi task <em>chưa xử lý</em> có enqueueTime ≤ <code>now</code> đều nằm trong heap — và không có task nào đã xử lý còn nằm trong heap;</li>
+    <li>(c) <code>result[0..r-1]</code> liệt kê đúng r task đã xử lý, theo đúng thứ tự CPU đã chọn, mỗi index đúng một lần.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp đầu tiên, inner-while đã nạp mọi task có enqueue ≤ 0 (theo constraints enqueue ≥ 1 nên heap rỗng — tập "chưa xử lý có enqueue ≤ 0" cũng rỗng → (b) đúng), <code>r = 0</code> → (c) đúng (vô nghiệm), <code>now = 0</code> là thời điểm ban đầu CPU rảnh → (a) đúng. (Nếu heap rỗng, nhảy <code>now</code> rồi <code>continue</code> chạy lại inner-while — invariant được thiết lập trước lần poll đầu tiên.)</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng tại một lần poll. Inner-while vừa đảm bảo mọi task chưa xử lý có enqueue ≤ <code>now</code> đã nằm trong heap (b). <code>poll()</code> trả về đỉnh theo thứ tự (processingTime, index) — chính là task mà luật đề bài bắt CPU phải chọn tại thời điểm <code>now</code> (vì heap = đúng tập ứng viên). Ghi <code>result[r] = cur.index</code> và <code>now += cur.pt</code>: (c) được mở rộng đúng một phần tử, (a) đúng cho lần sau; task vừa chọn bị loại khỏi heap, các phần tử khác giữ nguyên → ở đầu vòng kế tiếp, inner-while nạp nốt các task giờ đã đến hạn (enqueue ≤ <code>now</code> mới) → (b) được tái lập.</li>
+    <li><strong>Kết luận:</strong> vòng lặp dừng khi <code>r = n</code>. Theo (c), <code>result</code> chứa n index khác nhau theo đúng thứ tự từng bước chọn; mỗi bước chọn theo đúng luật (độ ngắn nhất, tie-break index) vì (b) khiến heap luôn đại diện đúng tập ứng viên; các thao tác nạp/nhảy time không bỏ sót task nào (mỗi task được push đúng 1 lần khi ptr vượt qua nó, và poll đúng 1 lần khi được chọn). Do đó <code>getOrder</code> trả về đúng thứ tự xử lý mà đề bài yêu cầu. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Khai báo <code>now</code> là <code>int</code> → tràn số:</strong> tổng processingTime có thể lên 10<sup>5</sup> × 10<sup>9</sup> = 10<sup>14</sup> ≫ 2<sup>31</sup>-1. <code>now</code> tràn thành số âm → điều kiện <code>jobs[ptr][0] &lt;= now</code> sai lệch → nạp thiếu task, rồi nhảy <code>now</code> "quay lại" giá trị enqueueTime nhỏ → mô phỏng sai timeline → chọn sai thứ tự xử lý. <em>Fix:</em> dùng <code>long now</code> — index vẫn là int nên kết quả không đổi kiểu.</li>
+    <li><strong>Comparator heap thiếu tie-break theo index:</strong> nếu chỉ so <code>processingTime</code>, hai task cùng pt sẽ "hòa" — Java PriorityQueue <em>không</em> giữ thứ tự ổn định với phần tử bằng nhau, thứ tự poll tùy thuộc cách heap được cất giữ → sai thứ tự ở test có ≥3 task cùng processingTime đến hạn cùng lúc (đã kiểm chứng: [[1,5],[1,5],[1,5]] cho [0,2,1] thay vì [0,1,2]). Lưu ý: test chỉ 2 task cùng pt như [[1,3],[1,3],[2,3]], hay ví dụ 2 (5 pt đều khác nhau), vẫn qua được dù thiếu tie-break. <em>Fix:</em> so sánh cặp (pt, index) đúng thứ tự lexicographic.</li>
+    <li><strong>Sort theo processingTime thay vì enqueueTime:</strong> bạn mất thông tin "task nào sắp đến hạn" — inner-while không còn quét đúng thứ tự thời gian, heap có thể chứa task chưa đến hạn (chạy trước luật) hoặc bỏ sót task đã đến hạn. <em>Fix:</em> sort theo enqueue; thứ tự chọn do heap quyết định, không phải do sort.</li>
+    <li><strong>Quên nhảy <code>now</code> khi heap rỗng (idle):</strong> có khoảng trống giữa hai nhóm task (vd [[1,5],[10,1]]) mà không cập nhật <code>now</code> → vòng lặp lặp vô hạn với heap rỗng, hoặc nạp nhầm bằng cách nới lỏng điều kiện. <em>Fix:</em> heap rỗng → <code>now = jobs[ptr][0]</code> rồi <code>continue</code>.</li>
+    <li><strong>Poll khi heap rỗng (quên <code>continue</code> sau khi nhảy time):</strong> heap rỗng mà vẫn rơi xuống <code>heap.poll()</code> → ném <code>NoElementException</code>; hoặc viết <code>while (heap.isEmpty()) now = jobs[ptr][0];</code> mà không nạp task → <code>now</code> nhảy về đúng giá trị cũ, lặp vô hạn. <em>Fix:</em> cấu trúc chuẩn: nạp → nếu rỗng thì nhảy <code>now</code> &amp; <code>continue</code> → poll.</li>
+    <li><strong>Dùng <code>while (i &lt; n &amp;&amp; jobs[i][0] &lt; now)</code> (bỏ <code>=</code>):</strong> task có enqueueTime <em>bằng đúng</em> thời điểm CPU rảnh bị bỏ qua dù theo đề "đến hạn tại enqueueTime". Hậu quả nặng hơn sai thứ tự: sau mỗi lần nhảy idle, <code>now</code> bằng đúng enqueueTime của task kế tiếp nên điều kiện <code>&lt;</code> không nạp được nó → heap rỗng lặp lại với cùng một giá trị <code>now</code> → vòng lặp vô hạn, treo mọi input ngay lần nhảy đầu tiên (đã kiểm chứng). <em>Fix:</em> điều kiện <code>&lt;= now</code>.</li>
+    <li><strong>Trả về index theo thứ tự sort thay vì index gốc:</strong> sau khi sort, vị trí trong <code>jobs</code> không còn bằng index của task — trả <code>ptr</code> hoặc <code>heap.indexOf</code> sẽ sai. <em>Fix:</em> gắn <code>jobs[i][2] = i</code> ngay từ đầu và trả về <code>cur[2]</code>.</li>
+    <li><strong>Trong brute force, bỏ qua bước "chọn best khi idle":</strong> viết <code>if (best == -1) break;</code> hoặc return rỗng thay vì nhảy thời gian → sai với mọi test có khoảng trống enqueue.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (ví dụ 1)</td><td>[[1,2],[2,4],[3,2],[4,1]]</td><td>[0,2,3,1]</td><td>nhiều mốc idle xen kẽ</td></tr>
+    <tr><td>Same enqueue (ví dụ 2)</td><td>[[7,10],[7,12],[7,5],[7,4],[7,2]]</td><td>[4,3,2,0,1]</td><td>toàn bộ đến cùng lúc, khác pt</td></tr>
+    <tr><td>Single element</td><td>[[5,3]]</td><td>[0]</td><td>n = 1, nhảy time rồi chạy</td></tr>
+    <tr><td>Duplicates (tie pt)</td><td>[[1,3],[1,3],[2,3]]</td><td>[0,1,2]</td><td>2 task cùng pt → tie-break index</td></tr>
+    <tr><td>Triple tie (3 task cùng pt)</td><td>[[1,5],[1,5],[1,5]]</td><td>[0,1,2]</td><td>bẫy comparator thiếu index: nếu thiếu sẽ ra [0,2,1]</td></tr>
+    <tr><td>Boundary (idle gap)</td><td>[[1,5],[10,1]]</td><td>[0,1]</td><td>khoảng trống 4 đơn vị CPU chờ</td></tr>
+    <tr><td>Same enqueue, pt tăng dần</td><td>[[1,1],[1,2],[1,3]]</td><td>[0,1,2]</td><td>đến cùng lúc, pt phân định thứ tự</td></tr>
+    <tr><td>Large input</td><td>5000 task ngẫu nhiên (seed 42)</td><td>một hoán vị hợp lệ</td><td>kiểm bằng checker độc lập từng luật</td></tr>
+  </table>
+  <p>Harness dưới đây: assert chính xác các ví dụ trên, rồi dùng một <em>checker độc lập</em> (viết lại luật đề bài bằng vòng quét — giống brute force) để kiểm thứ tự của 5000 task ngẫu nhiên từng bước. In <code>ALL TESTS PASSED</code> khi mọi assert qua.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want)) {
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                    + " want " + java.util.Arrays.toString(want));
+        }
+    }
+
+    // Kiểm tra độc lập: thứ tự `order` có đúng luật CPU của đề bài không?
+    static void verify(int[][] tasks, int[] order) {
+        int n = tasks.length;
+        if (order.length != n) throw new AssertionError("sai độ dài kết quả");
+        boolean[] used = new boolean[n];
+        long now = 0;
+        for (int chosen : order) {
+            if (chosen &lt; 0 || chosen &gt;= n || used[chosen]) {
+                throw new AssertionError("index không hợp lệ/trùng: " + chosen);
+            }
+            int best = -1;
+            for (int j = 0; j &lt; n; j++) {
+                if (used[j] || tasks[j][0] &gt; now) continue;
+                if (best == -1 || tasks[j][1] &lt; tasks[best][1]
+                        || (tasks[j][1] == tasks[best][1] &amp;&amp; j &lt; best)) {
+                    best = j;
+                }
+            }
+            if (best == -1) {
+                long next = Long.MAX_VALUE;
+                for (int j = 0; j &lt; n; j++) {
+                    if (!used[j] &amp;&amp; tasks[j][0] &lt; next) next = tasks[j][0];
+                }
+                now = next;
+                for (int j = 0; j &lt; n; j++) {
+                    if (used[j] || tasks[j][0] &gt; now) continue;
+                    if (best == -1 || tasks[j][1] &lt; tasks[best][1]
+                            || (tasks[j][1] == tasks[best][1] &amp;&amp; j &lt; best)) {
+                        best = j;
+                    }
+                }
+            }
+            if (best != chosen) {
+                throw new AssertionError("vi phạm luật CPU: tại " + chosen
+                        + " phải chọn " + best);
+            }
+            used[chosen] = true;
+            now += tasks[chosen][1];
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Ví dụ chính thức 1
+        eq(s.getOrder(new int[][]{{1, 2}, {2, 4}, {3, 2}, {4, 1}}),
+           new int[]{0, 2, 3, 1}, "example1");
+
+        // Ví dụ chính thức 2: mọi task cùng enqueueTime = 7
+        eq(s.getOrder(new int[][]{{7, 10}, {7, 12}, {7, 5}, {7, 4}, {7, 2}}),
+           new int[]{4, 3, 2, 0, 1}, "example2");
+
+        // Single task
+        eq(s.getOrder(new int[][]{{5, 3}}), new int[]{0}, "single");
+
+        // Tie processingTime → ưu tiên index nhỏ hơn
+        eq(s.getOrder(new int[][]{{1, 3}, {1, 3}, {2, 3}}),
+           new int[]{0, 1, 2}, "tie-by-index");
+
+        // 3 task cùng enqueue + cùng pt — comparator thiếu index sẽ cho [0,2,1]
+        eq(s.getOrder(new int[][]{{1, 5}, {1, 5}, {1, 5}}),
+           new int[]{0, 1, 2}, "triple-tie");
+
+        // Khoảng trống idle giữa hai nhóm task
+        eq(s.getOrder(new int[][]{{1, 5}, {10, 1}}),
+           new int[]{0, 1}, "idle-gap");
+
+        // Cùng enqueue, processingTime tăng dần
+        eq(s.getOrder(new int[][]{{1, 1}, {1, 2}, {1, 3}}),
+           new int[]{0, 1, 2}, "same-enqueue");
+
+        // Large input ngẫu nhiên: kiểm bằng checker độc lập
+        java.util.Random rnd = new java.util.Random(42);
+        int[][] big = new int[5000][2];
+        for (int i = 0; i &lt; big.length; i++) {
+            big[i][0] = 1 + rnd.nextInt(1000);
+            big[i][1] = 1 + rnd.nextInt(1000);
+        }
+        int[] bigOrder = s.getOrder(big);
+        verify(big, bigOrder);
+        int[] sorted = bigOrder.clone();
+        java.util.Arrays.sort(sorted);
+        for (int i = 0; i &lt; sorted.length; i++) {
+            if (sorted[i] != i) throw new AssertionError("thiếu/trùng index ở large");
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu CPU có k luồng (multi-threaded), lời giải thay đổi thế nào?</strong> — Hướng suy nghĩ: mỗi luồng vẫn extract-min từ cùng heap dùng chung, nhưng "thời điểm rảnh" của từng luồng là biến riêng; bạn cần cập nhật <code>now</code> như thế nào và heap có cần khóa không? Luật chọn có còn giữ nguyên từng luồng?</li>
+    <li><strong>Đề bài đổi thành: trả về cả thời điểm <em>kết thúc</em> của từng task (finishTime)?</strong> — Hướng suy nghĩ: bạn đã có <code>now</code> cộng dồn processingTime — chỉ cần ghi lại <code>now</code> sau khi poll, rồi sắp xếp lại theo index gốc. Cấu trúc nào chứa cặp (index, finishTime)?</li>
+    <li><strong>Tie-break đổi thành: processingTime ngắn nhất, rồi <em>enqueueTime</em> nhỏ hơn, rồi index?</strong> — Hướng suy nghĩ: comparator của heap thêm một khóa trung gian; bài toán sort ban đầu theo enqueue có còn cần thiết cho việc nạp không? (Vẫn cần — nó phục vụ mục đích "biết task nào đến hạn", không phục vụ tie-break.)</li>
+    <li><strong>Task đến theo stream thời gian thực, không đọc được trước toàn bộ mảng?</strong> — Hướng suy nghĩ: thay vì sort trước, dùng một cấu trúc hàng đợi theo enqueueTime (min-heap theo thời điểm đến) để "mở gói" task khi <code>now</code> chạm tới, rồi chuyển sang heap thứ hai theo (pt, idx) — bài này có tên gọi pattern gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Luật chọn task của CPU trong đề này là gì?</div>
+    <div class="fc-back">Khi CPU rảnh: chọn task processingTime ngắn nhất; nếu bằng nhau thì index nhỏ nhất. Task chạy không ngắt quãng; xong có thể bắt task kế tiếp ngay.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao sort theo enqueueTime rồi dùng con trỏ, thay vì quét tìm task "đến hạn" mỗi vòng?</div>
+    <div class="fc-back">Vì now đơn điệu tăng — tập task đến hạn chỉ tăng thêm theo đúng thứ tự enqueue. Con trỏ quét 1 lần, mỗi task push vào heap đúng 1 lần → loại bỏ O(n) lọc lặp lại mỗi vòng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Heap của optimized solution so sánh theo thứ tự nào?</div>
+    <div class="fc-back">Cặp (processingTime, index) theo thứ tự lexicographic: pt tăng dần, tie-break index tăng dần. Thiếu khóa index → PriorityQueue không ổn định với phần tử bằng nhau → sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi heap rỗng thì CPU làm gì và code xử lý ra sao?</div>
+    <div class="fc-back">CPU idle → nhảy now tới enqueueTime kế tiếp trong mảng đã sort: now = jobs[ptr][0]; continue. O(1), không cần quét tìm min.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao biến now phải là long chứ không phải int?</div>
+    <div class="fc-back">Tổng processingTime ≤ 10^5 × 10^9 = 10^14 &gt; 2^31-1. Dùng int sẽ tràn thành số âm, làm sập toàn bộ điều kiện so sánh thời gian.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Vì sao brute force là O(n²)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi lần chọn quét toàn bộ n task; tối đa ~2n lần chọn/nhảy idle</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì sort mảng task mất O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì mỗi task bị xử lý 2 lần</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đệ quy thăm mọi hoán vị n!</button>
+    <div class="quiz-explain">A đúng: vòng quét tìm best duyệt n phần tử và lặp tối đa ~2n lần (n lần chọn + ≤n lần nhảy idle) → Θ(n²). Brute không sort (B sai); mỗi task xử lý đúng 1 lần (C sai); không đệ quy (D sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong min-heap của lời giải tối ưu, khi hai task có processingTime bằng nhau thì so sánh tiếp theo tiêu chí nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">enqueueTime lớn hơn được chọn trước</button>
+    <button type="button" class="quiz-option" data-opt="B">Không so sánh thêm — PriorityQueue tự giữ thứ tự chèn</button>
+    <button type="button" class="quiz-option" data-opt="C">Index nhỏ hơn được chọn trước</button>
+    <button type="button" class="quiz-option" data-opt="D">Thứ tự nào cũng được vì pt đã bằng nhau</button>
+    <div class="quiz-explain">C đúng: đề bài yêu cầu tie-break theo index nhỏ nhất. B sai vì PriorityQueue Java KHÔNG ổn định với phần tử bằng nhau; A và D sai vì vi phạm luật đề bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Biến <code>now</code> (thời điểm CPU rảnh) nên có kiểu gì, vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">long — tổng processingTime có thể lên tới 10<sup>14</sup></button>
+    <button type="button" class="quiz-option" data-opt="B">int — mỗi giá trị thời gian ≤ 10<sup>9</sup> nên int đủ</button>
+    <button type="button" class="quiz-option" data-opt="C">long — vì index của task là long</button>
+    <button type="button" class="quiz-option" data-opt="D">int — để khớp kiểu mảng kết quả</button>
+    <div class="quiz-explain">A đúng: mỗi processingTime ≤ 10<sup>9</sup> nhưng cộng dồn n = 10<sup>5</sup> lần → 10<sup>14</sup> ≫ 2<sup>31</sup>-1 → tràn int. B nhầm vì giới hạn áp cho từng phần tử, không cho tổng. C, D sai: index vẫn là int.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với <code>tasks = [[7,10],[7,12],[7,5],[7,4],[7,2]]</code>, task nào CPU xử lý <em>đầu tiên</em>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Task 0 — đến sớm nhất (cùng t=7, index nhỏ)</button>
+    <button type="button" class="quiz-option" data-opt="B">Task 1 — processingTime lớn nhất nên làm trước</button>
+    <button type="button" class="quiz-option" data-opt="C">Task 2 — processingTime 5 là trung bình</button>
+    <button type="button" class="quiz-option" data-opt="D">Task 4 — processingTime 2 là nhỏ nhất</button>
+    <div class="quiz-explain">D đúng: tại t = 7 cả 5 task đều đến hạn; luật chọn processingTime nhỏ nhất → pt=2 của task 4. Index chỉ là tie-break khi pt bằng nhau (A sai vì chọn theo index là sai luật ở đây). Kết quả đầy đủ: [4,3,2,0,1].</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Điểm mấu chốt nào đưa lời giải từ O(n²) xuống O(n log n)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Dùng HashMap để tra task "đến hạn" theo enqueueTime</button>
+    <button type="button" class="quiz-option" data-opt="B">Sort theo enqueue + con trỏ quét + heap: mỗi task push/pop đúng 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="C">Bỏ qua các task processingTime lớn để tiết kiệm thời gian</button>
+    <button type="button" class="quiz-option" data-opt="D">Chạy brute force trên con trỏ hai đầu thay vì quét hết</button>
+    <div class="quiz-explain">B đúng: loại bỏ việc lọc "task đến hạn" lặp lại mỗi vòng (sort 1 lần + con trỏ) và thay quét min O(n) bằng poll heap O(log n). A: HashMap không hỗ trợ "min theo cặp (pt, idx)". C: vi phạm luật đề bài. D: two pointers không giải được tiêu chí chọn theo processingTime tùy ý.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

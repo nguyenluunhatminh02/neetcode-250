@@ -1,0 +1,527 @@
+<article class="lesson" id="lesson-050"
+  data-global-index="50"
+  data-topic-slug="stack"
+  data-index-in-topic="6"
+  data-difficulty="Medium"
+  data-leetcode="150"
+  data-pattern="Stack"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Loop; ArrayDeque"
+  data-skills="Stack (LIFO); Reverse Polish Notation; Operand order; Truncating integer division">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">50. Evaluate Reverse Polish Notation</h2>
+  <p class="lesson-summary">Tính giá trị biểu thức số học dạng hậu tố (toán tử nằm SAU operand) bằng Stack: đọc một lần trái sang phải, số thì push, gặp toán tử thì pop hai số tính lại — bài kinh điển chứng minh vì sao LIFO sinh ra từ chính cấu trúc của postfix.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Evaluate Reverse Polish Notation</td></tr>
+    <tr><td>LeetCode</td><td>#150</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack (LIFO evaluation)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/evaluate-reverse-polish-notation/">leetcode.com/problems/evaluate-reverse-polish-notation</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Loop; ArrayDeque</td></tr>
+    <tr><td>Skills learned</td><td>Stack (LIFO); Reverse Polish Notation; Operand order; Truncating integer division</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng chuỗi <code>tokens</code> biểu diễn biểu thức số học ở dạng <em>Hậu tố</em> (Reverse Polish Notation) — mỗi toán tử xuất hiện <strong>sau</strong> các operand của nó. Mỗi phần tử là một trong 4 toán tử <code>+</code> <code>-</code> <code>*</code> <code>/</code> hoặc một số nguyên 32-bit (kể cả số âm dạng chuỗi như <code>"-11"</code>). Trả về giá trị số nguyên của biểu thức; phép chia giữa hai số nguyên <strong>cắt về 0</strong>.</p>
+    <p><strong>Input:</strong> String[] tokens (1 ≤ tokens.length ≤ 10^4, tokens[i] là 1 trong 4 toán tử hoặc số nguyên 32-bit). <strong>Output:</strong> int — giá trị biểu thức.</p>
+    <p><strong>Constraints:</strong> biểu thức luôn hợp lệ (không chia cho 0); kết quả và mọi giá trị trung gian đều vừa 32-bit; độ dài tới 10^4 nên lời giải cần O(n) (O(n²) với n = 10^4 là ~10^8 thao tác, dễ TLE).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int evalRPN(String[] tokens) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>["2","1","+","3","*"]</td><td>9</td></tr>
+      <tr><td>division</td><td>["4","13","5","/","+"]</td><td>6</td></tr>
+      <tr><td>negative division</td><td>["-3","2","/"]</td><td>-1</td></tr>
+      <tr><td>single</td><td>["42"]</td><td>42</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: tính giá trị của một biểu thức số học được cho dưới dạng <strong>Reverse Polish Notation (RPN / hậu tố)</strong>. Trong định dạng này, mỗi toán tử xuất hiện <strong>sau đúng hai operand</strong> mà nó tác động lên, thay vì nằm giữa như cách viết trung tố quen thuộc <code>(2 + 1) * 3</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng chuỗi <code>tokens</code>, mỗi phần tử là <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code> hoặc một số nguyên viết dạng chuỗi (có thể có dấu âm như <code>"-11"</code>).</li>
+    <li><strong>Output:</strong> một <code>int</code> — giá trị của biểu thức.</li>
+    <li><strong>Constraints:</strong> 1 ≤ độ dài ≤ 10^4; biểu thức <em>luôn hợp lệ</em> theo đề (không bao giờ chia cho 0, không tràn 32-bit ở mọi giá trị trung gian).</li>
+    <li><strong>Quy ước phép chia:</strong> chia giữa hai số nguyên <strong>cắt về 0</strong> — <code>-7 / 2 = -3</code> (không phải -4).</li>
+    <li><strong>Edge cases:</strong> chỉ có 1 token (là một số, không có toán tử); số âm vừa là operand vừa dễ bị nhầm thành toán tử; biểu thức có nhiều phép chia/trừ số âm; giá trị kết quả âm; input chạm giới hạn 10^4 token.</li>
+    <li><strong>Điều khiến bài khó:</strong> bài không khó ở thuật toán "toán" mà khó ở <em>thứ tự dữ liệu</em> — bạn phải nhận ra rằng khi đọc từ trái sang phải, operand luôn đến trước operator, nên cần một cấu trúc giữ "các giá trị chưa ghép" theo đúng thứ tự mà operator sắp tới sẽ dùng; kèm theo hai cái bẫy nhỏ: phân biệt <code>"-"</code> (toán tử) với <code>"-5"</code> (số), và đúng quy tắc cắt về 0 khi chia số âm.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>["2","1","+","3","*"]</code> tương ứng biểu thức <code>(2 + 1) * 3</code>. Quá trình: đọc 2 → [2]; đọc 1 → [2,1]; gặp <code>+</code> → lấy 2 và 1 tính được 3 → [3]; đọc 3 → [3,3]; gặp <code>*</code> → 3 × 3 = 9 → [9]. Kết quả: <strong>9</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đọc biểu thức từ trái sang phải: khi gặp một toán tử, hai operand của nó đã xuất hiện chưa — và chúng nằm ở đâu trong phần bạn đã đọc?</strong></li>
+    <li><strong>Mỗi toán tử cần đúng hai operand "chưa ghép" gần nhất — tại sao một biến duy nhất (accumulator) không đủ, và bạn cần giữ bao nhiêu giá trị cùng lúc?</strong></li>
+    <li><strong>Trong phần "chờ ghép", giá trị nào sẽ được toán tử kế tiếp sử dụng trước — giá trị mới thêm vào hay giá trị cũ nhất? Cấu trúc nào truy cập đúng giá trị đó trong O(1)?</strong></li>
+    <li><strong>Với phép chia, giá trị nằm trên cùng stack khi pop là operand nào (trái hay phải)? Điều đó ảnh hưởng thế nào đến <code>left / right</code>?</strong></li>
+    <li><strong>Token <code>"-5"</code> là số hay toán tử? Bạn phân biệt bằng dấu hiệu gì để không parse nhầm?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài nhắc "Reverse Polish Notation", "postfix / hậu tố", "evaluate expression" và cho mảng chuỗi trộn số với 4 toán tử — đây là bài <strong>Stack</strong> kinh điển. Cấu trúc dữ liệu nên cân nhắc: <code>ArrayDeque&lt;Integer&gt;</code> (push/pop đầu hàng O(1), không dùng <code>ArrayList.remove(0)</code> vì O(n)). Điểm cần nhớ: postfix được thiết kế để đánh giá <em>chỉ một lần</em> quét, mọi thứ cần cho operator sắp tới đều nằm ngay "phía trước gần nhất".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Với <code>["2","1","+","3","*"]</code>, ghi ra giấy: khi gặp <code>+</code>, hai số cần ghép chính là hai token đứng ngay phía trước nó. Vậy bạn cần giữ một danh sách "các giá trị chưa ghép" — và danh sách đó phải trả về <em>giá trị mới nhất đưa vào</em> trước, vì operator luôn dùng operand gần nhất. Bạn sẽ giữ danh sách này bằng cấu trúc gì?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Dùng cấu trúc LIFO: gặp số → đẩy vào; gặp toán tử → lấy hai phần tử trên cùng ra tính, đẩy kết quả lại vào. Kết thúc biểu thức thì phần tử duy nhất còn lại chính là đáp án. Nhớ: phần tử <em>trên cùng</em> là operand xuất hiện sau (operand phải).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Hai bẫy cần né: (1) pop hai lần — lần đầu ra operand phải, lần hai ra operand trái, nên chia/trừ là <code>left op right</code> chứ không đảo; (2) Java đã cắt về 0 khi chia số âm (<code>-7/2 = -3</code>) — đúng yêu cầu đề, đừng đổi sang cách làm tròn xuống (floor) sẽ ra -4.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa hậu tố — biểu thức cho đến cuối cùng là một token duy nhất. Vậy hãy <em>giảm dần</em>: quét mảng, tìm toán tử đầu tiên, áp nó lên hai token đứng ngay trước (chính là hai operand của nó), gộp ba phần tử thành một kết quả; lặp lại cho đến khi chỉ còn một token.</p>
+  <p><strong>Tại sao nghĩ ra cách này?</strong> Vì bạn chưa có ý tưởng về cấu trúc lưu trữ — cách đơn giản nhất để "chứng minh mình hiểu đề" là mô phỏng đúng thao tác cấu trúc: mỗi lần xử lý một toán tử thì biểu thức ngắn đi 2 token.</p>
+  <p><strong>Các bước:</strong> (1) clone mảng tokens để không sửa input; (2) trong khi còn nhiều hơn 1 token: quét từ đầu để tìm vị trí i của toán tử đầu tiên; (3) lấy <code>arr[i-2]</code> (operand trái) và <code>arr[i-1]</code> (operand phải), tính kết quả; (4) ghi kết quả vào vị trí <code>i-2</code> rồi dịch trái phần đuôi; (5) độ dài giảm 2; (6) trả về token cuối cùng.</p>
+  <pre class="pseudo"><code>BRUTE(tokens):
+  arr = clone(tokens); n = arr.length
+  while n &gt; 1:
+    i = 0
+    while i &lt; n and arr[i] là số:      // tìm toán tử đầu tiên
+      i = i + 1
+    left  = parseInt(arr[i-2])
+    right = parseInt(arr[i-1])
+    val   = apply(arr[i], left, right)  // left op right
+    arr[i-2] = val                      // gộp 3 phần tử → 1
+    dịch trái arr[i+1 .. n-1] về i-1
+    n = n - 2
+  return parseInt(arr[0])</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int evalRPN(String[] tokens) {
+        // Làm việc trên bản sao để không sửa mảng của caller
+        String[] arr = tokens.clone();
+        int n = arr.length;
+        // Mỗi vòng lặp: gộp toán tử đầu tiên với 2 token đứng trước thành 1 token
+        while (n &gt; 1) {
+            int i = 0;
+            // Quét từ đầu tìm token toán tử đầu tiên (trong biểu thức hợp lệ,
+            // toán tử đầu tiên luôn nằm ở chỉ số &gt;= 2 nên i-2 an toàn)
+            while (i &lt; n &amp;&amp; isNumber(arr[i])) {
+                i++;
+            }
+            int left = Integer.parseInt(arr[i - 2]);  // operand trái (đứng trước)
+            int right = Integer.parseInt(arr[i - 1]); // operand phải (đứng sau)
+            int val = apply(arr[i], left, right);
+            // Ghi kết quả vào vị trí i-2 rồi dịch trái phần đuôi còn lại
+            arr[i - 2] = String.valueOf(val);
+            for (int j = i + 1; j &lt; n; j++) {
+                arr[j - 2] = arr[j];
+            }
+            n -= 2; // 3 token gộp thành 1 token
+        }
+        // Biểu thức hợp lệ luôn lẻ độ dài, kết thúc với đúng 1 token
+        return Integer.parseInt(arr[0]);
+    }
+
+    private boolean isNumber(String t) {
+        // Chỉ 4 chuỗi này là toán tử; mọi token khác là số, kể cả "-5"
+        return !t.equals("+") &amp;&amp; !t.equals("-") &amp;&amp; !t.equals("*") &amp;&amp; !t.equals("/");
+    }
+
+    private int apply(String op, int left, int right) {
+        switch (op) {
+            case "+": return left + right;
+            case "-": return left - right;
+            case "*": return left * right;
+            default:  return left / right; // Java cắt về 0 — đúng yêu cầu đề
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>["2","1","+","3","*"]</code>: n=5, quét ra i=2 là <code>"+"</code> → left=2, right=1 → val=3 → arr=[3,3,*], n=3; vòng sau i=2 là <code>"*"</code> → left=3, right=3 → val=9 → arr=[9], n=1 → trả <strong>9</strong> ✓. Tổng số vòng gộp: 2 (mỗi vòng giảm 2 phần tử).</p>
+  <p><strong>Time Complexity:</strong> O(n²) — mỗi vòng tốn O(n) cho hai việc: quét tìm toán tử đầu tiên và shift phần đuôi; số vòng bằng (n−1)/2 → tổng ~ n²/2 thao tác. <strong>Space Complexity:</strong> O(n) — bản sao mảng (không tính output là O(1)).</p>
+  <p><strong>Ưu điểm:</strong> đúng 100% theo định nghĩa đề, dễ kiểm chứng bằng tay, không cần dữ liệu cấu trúc nào. <strong>Nhược điểm:</strong> mỗi token bị quét lại nhiều lần và phải shift mảng — với n = 10^4 sẽ là ~10^8 thao tác, dễ TLE; đồng thời code dài, nhiều chỗ sai chỉ số.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute force:</strong> mỗi vòng giảm biểu thức, bạn làm hai việc nặng — (a) <em>quét lại từ đầu</em> mảng để tìm toán tử chưa xử lý, (b) <em>shift</em> toàn bộ phần đuôi sang trái. Cả hai đều O(n) và lặp lại ~(n/2) lần → O(n²). Trong khi đó mỗi token chỉ "đóng góp" đúng một lần vào kết quả cuối cùng.</p>
+  <p><strong>Phép tính lặp lại:</strong> việc "tìm toán tử đầu tiên chưa xử lý" lặp lại vô ích, vì khi bạn quét từ trái sang phải thì gặp token theo đúng thứ tự biểu thức — mọi operand cần cho một operator đều <em>đã nằm phía trước nó</em>. Postfix không bao giờ yêu cầu nhìn lại token đã xử lý. Vậy điểm nghẽn thật không phải bài toán số, mà là <strong>cách lưu trữ</strong>: brute force "quên" các giá trị chưa ghép rồi phải quét/shift mảng để tìm lại.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì một mảng bị shift liên tục, hãy giữ vùng "chờ ghép" bằng một cấu trúc riêng. Quan sát: khi gặp một operator, hai giá trị nó cần chính là <strong>hai giá trị chưa ghép gần nhất</strong> — tức giá trị mới nhất được thêm vào sẽ được dùng trước (LIFO). Cấu trúc LIFO đó chính là <strong>Stack</strong>: <code>ArrayDeque&lt;Integer&gt;</code> với <code>push</code>/<code>pop</code> amortized O(1).</p>
+  <p><strong>Chuỗi suy luận không nhảy cóc:</strong> quét lặp lại O(n²) → bỏ quét lặp bằng cách xử lý token đúng thứ tự xuất hiện (mỗi token đúng 1 lần) → nhưng xử lý đúng thứ tự thì phải nhớ "giá trị chưa ghép" → giá trị nào nhớ gần nhất được dùng trước → LIFO → Stack → mỗi token tốn O(1) amortized → tổng O(n).</p>
+  <p><strong>Invariant để tự tin:</strong> sau khi xử lý xong <code>tokens[0..i-1]</code>, stack chứa <em>đúng và chỉ</em> các giá trị trung gian chưa ghép của phần biểu thức đã đọc, theo đúng thứ tự mà các operator sau sẽ cần. Invariant này được chứng minh chi tiết ở mục I.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét <code>tokens</code> đúng một lần; số thì <code>push</code> vào stack; gặp toán tử thì <code>pop</code> hai phần tử (top = operand phải), tính <code>left op right</code>, <code>push</code> kết quả lại. Hết token → stack còn đúng một phần tử = đáp án.</p>
+  <p><strong>Key Observation:</strong> postfix đảm bảo tại thời điểm gặp operator, hai operand cần thiết luôn nằm trên cùng stack và đúng thứ tự — operand trái nằm dưới (push trước), operand phải nằm trên (push sau). Nhờ đó không cần parenthesis, không cần quét lại, không cần đệ quy.</p>
+  <pre class="pseudo"><code>OPTIMIZED(tokens):
+  stack = new ArrayDeque&lt;Integer&gt;()
+  for t in tokens:
+    if t là toán tử:
+      right = stack.pop()          // top: operand xuất hiện sau
+      left  = stack.pop()          // operand xuất hiện trước
+      res   = apply(t, left, right) // left op right
+      stack.push(res)
+    else:
+      stack.push(parseInt(t))
+  return stack.pop()               // phần tử duy nhất còn lại</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int evalRPN(String[] tokens) {
+        java.util.Deque&lt;Integer&gt; stack = new java.util.ArrayDeque&lt;&gt;();
+        for (String t : tokens) {
+            // Chỉ đúng 4 chuỗi này là toán tử; "-5" không equal "-" nên vẫn là số
+            if (t.equals("+") || t.equals("-") || t.equals("*") || t.equals("/")) {
+                int right = stack.pop(); // xuất hiện SAU trong postfix → nằm trên cùng
+                int left = stack.pop();  // xuất hiện TRƯỚC → nằm dưới
+                int res;
+                switch (t) {
+                    case "+": res = left + right; break;
+                    case "-": res = left - right; break;
+                    case "*": res = left * right; break;
+                    default:  res = left / right; break; // Java cắt về 0: -7/2 = -3
+                }
+                stack.push(res);
+            } else {
+                // Số nguyên (có thể âm) — Integer.parseInt tự xử lý dấu "-11"
+                stack.push(Integer.parseInt(t));
+            }
+        }
+        // Biểu thức luôn hợp lệ theo đề → còn đúng 1 phần tử
+        return stack.pop();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>["2","1","+","3","*"]</code>: push 2 → [2]; push 1 → [2,1]; <code>+</code>: right=1, left=2 → 3 → [3]; push 3 → [3,3]; <code>*</code>: right=3, left=3 → 9 → [9]; trả 9 ✓.</p>
+  <p><strong>Dry run chia số âm</strong> <code>["-3","2","/"]</code>: push -3 → [-3]; push 2 → [-3,2]; <code>/</code>: right=2, left=-3 → <code>-3/2 = -1</code> (cắt về 0) → [-1]; trả -1 ✓ — nếu đảo thứ tự sẽ được <code>2/-3 = 0</code>, sai.</p>
+  <p><strong>Edge cases:</strong> 1 token (<code>["42"]</code> → không có operator, vòng for chỉ push rồi pop → 42); token âm <code>"-7"</code> (parseInt OK, equals("-") false nên không nhầm operator); biểu thức toàn phép cộng dài 10^4 token (stack chỉ sâu vài phần tử vì kết quả luôn được ghép ngay); giá trị kết quả âm (<code>["100","200","-"]</code> → -100).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới mô phỏng từng bước của <code>["2","1","+","3","*"]</code>: stack (cột các ô) luôn giữ các giá trị <em>chưa ghép</em>; gặp toán tử thì pop hai ô trên cùng, tính, đẩy kết quả vào stack.</p>
+  <figure class="svg-figure">
+    <svg viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="Sơ đồ đánh giá RPN qua 5 bước: stack chứa 2, rồi 2 và 1, sau phép cộng còn 3, rồi 3 và 3, sau phép nhân còn 9">
+      <text x="24" y="15" font-size="13" font-weight="bold" fill="currentColor">tokens = ["2","1","+","3","*"] — quét 1 lần, stack giữ giá trị chưa ghép</text>
+
+      <!-- token boxes -->
+      <g font-family="monospace" font-size="16" text-anchor="middle">
+        <rect x="30" y="26" width="72" height="34" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="66" y="48" fill="#1e3a8a">2</text>
+        <rect x="138" y="26" width="72" height="34" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="174" y="48" fill="#1e3a8a">1</text>
+        <rect x="246" y="26" width="72" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="282" y="48" fill="#9a3412">+</text>
+        <rect x="354" y="26" width="72" height="34" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="390" y="48" fill="#1e3a8a">3</text>
+        <rect x="462" y="26" width="72" height="34" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="498" y="48" fill="#9a3412">*</text>
+      </g>
+
+      <!-- arrows token -> step -->
+      <g stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3">
+        <line x1="66" y1="60" x2="66" y2="86"/>
+        <line x1="174" y1="60" x2="174" y2="86"/>
+        <line x1="282" y1="60" x2="282" y2="86"/>
+        <line x1="390" y1="60" x2="390" y2="86"/>
+        <line x1="498" y1="60" x2="498" y2="86"/>
+      </g>
+      <g fill="#94a3b8">
+        <polygon points="66,92 62,84 70,84"/>
+        <polygon points="174,92 170,84 178,84"/>
+        <polygon points="282,92 278,84 286,84"/>
+        <polygon points="390,92 386,84 394,84"/>
+        <polygon points="498,92 494,84 502,84"/>
+      </g>
+
+      <g font-size="11" text-anchor="middle" fill="currentColor">
+        <text x="66" y="108">Bước 1</text>
+        <text x="174" y="108">Bước 2</text>
+        <text x="282" y="108">Bước 3</text>
+        <text x="390" y="108">Bước 4</text>
+        <text x="498" y="108">Bước 5</text>
+      </g>
+
+      <!-- floor line -->
+      <line x1="24" y1="322" x2="540" y2="322" stroke="#94a3b8" stroke-width="2"/>
+
+      <!-- stack states -->
+      <g font-family="monospace" font-size="15" text-anchor="middle">
+        <!-- step1: [2] -->
+        <rect x="36" y="292" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="66" y="312" fill="#14532d">2</text>
+        <!-- step2: [2,1] bottom 2 top 1 -->
+        <rect x="144" y="292" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="174" y="312" fill="#14532d">2</text>
+        <rect x="144" y="258" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="174" y="278" fill="#14532d">1</text>
+        <!-- step3: [3] -->
+        <rect x="252" y="292" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="282" y="312" fill="#14532d">3</text>
+        <!-- step4: [3,3] -->
+        <rect x="360" y="292" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="390" y="312" fill="#14532d">3</text>
+        <rect x="360" y="258" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="390" y="278" fill="#14532d">3</text>
+        <!-- step5: [9] -->
+        <rect x="468" y="292" width="60" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="498" y="312" fill="#14532d">9</text>
+      </g>
+
+      <!-- pop arrows -->
+      <g stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3">
+        <line x1="206" y1="273" x2="248" y2="273"/>
+        <line x1="422" y1="273" x2="464" y2="273"/>
+      </g>
+      <g fill="#dc2626">
+        <polygon points="252,273 244,269 244,277"/>
+        <polygon points="468,273 460,269 460,277"/>
+      </g>
+      <g font-size="10" fill="#dc2626" text-anchor="middle">
+        <text x="227" y="264">pop</text>
+        <text x="443" y="264">pop</text>
+      </g>
+
+      <!-- per-step notes -->
+      <g font-size="10.5" text-anchor="middle" fill="currentColor">
+        <text x="66" y="344">push 2</text>
+        <text x="174" y="344">push 1</text>
+        <text x="282" y="344">2 + 1 = 3 → push</text>
+        <text x="390" y="344">push 3</text>
+        <text x="498" y="344">3 × 3 = 9 → push</text>
+        <text x="66" y="368" text-anchor="start">Cuối biểu thức, stack còn đúng 1 phần tử = 9 → đáp án.</text>
+      </g>
+
+      <!-- legend / rules -->
+      <g font-size="12" fill="currentColor">
+        <text x="566" y="112" font-weight="bold">Nguyên tắc:</text>
+        <text x="566" y="136">1. Số → push vào stack</text>
+        <text x="566" y="160">2. Toán tử → pop 2 ô trên</text>
+        <text x="566" y="178">   cùng, tính, push lại</text>
+        <text x="566" y="202">3. Top = operand PHẢI,</text>
+        <text x="566" y="220">   dưới = operand TRÁI</text>
+        <text x="566" y="244">4. Hết token → còn 1 phần</text>
+        <text x="566" y="262">   tử = kết quả</text>
+        <text x="566" y="292" font-size="11" fill="#2563eb">■ xanh = số (operand)</text>
+        <text x="566" y="312" font-size="11" fill="#ea580c">■ cam = toán tử</text>
+        <text x="566" y="332" font-size="11" fill="#16a34a">■ lục = giá trị trong stack</text>
+      </g>
+    </svg>
+  </figure>
+  <p>Bảng steps tóm tắt cùng dữ liệu cho ai muốn đọc nhanh:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Token</th><th>Thao tác</th><th>Stack (đáy → trên)</th></tr>
+    <tr><td>1</td><td>"2"</td><td>push</td><td>[2]</td></tr>
+    <tr><td>2</td><td>"1"</td><td>push</td><td>[2, 1]</td></tr>
+    <tr><td>3</td><td>"+"</td><td>pop 1, 2 → 2+1=3 → push</td><td>[3]</td></tr>
+    <tr><td>4</td><td>"3"</td><td>push</td><td>[3, 3]</td></tr>
+    <tr><td>5</td><td>"*"</td><td>pop 3, 3 → 3×3=9 → push</td><td>[9]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n) — mỗi token trong mảng được xử lý đúng 1 lần; mỗi thao tác trên <code>ArrayDeque</code> (push/pop) là O(1) amortized. Không thể tốt hơn vì phải đọc toàn bộ n token ít nhất một lần.</li>
+    <li><strong>Space:</strong> O(n) auxiliary cho stack. Worst case đạt ~số operand khi biểu thức đẩy hết số rồi mới gặp toàn phép toán (ví dụ: 5000 số rồi 4999 phép <code>+</code>); best case chỉ 2 phần tử khi số và toán tử xen kẽ. Không tính output (một int).</li>
+    <li><strong>Best/Average/Worst:</strong> Time đều O(n) — không phụ thuộc dữ liệu; Space worst O(n), best O(1).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (giảm mảng lặp)</th><th>Optimized (Stack 1-pass)</th></tr>
+    <tr><td>Time</td><td>O(n²) — ~n/2 vòng × quét/shift O(n)</td><td>O(n) — mỗi token 1 lần, mỗi thao tác O(1)</td></tr>
+    <tr><td>Space</td><td>O(n) — bản sao mảng</td><td>O(n) — stack (worst); hằng số, ≤2 phần tử (best)</td></tr>
+    <tr><td>Số lần đọc mỗi token</td><td>nhiều lần (bị quét lại khi shift)</td><td>đúng 1 lần</td></tr>
+    <tr><td>Với n = 10^4</td><td>~10^8 thao tác → dễ TLE</td><td>~10^4 thao tác → thoải mái</td></tr>
+    <tr><td>Khó khăn code</td><td>nhiều chỉ số (i-2, shift) dễ off-by-one</td><td>2 dòng lõi, chỉ sai ở thứ tự pop</td></tr>
+  </table>
+  <p>Kết luận: cùng là O(n) auxiliary space, nhưng time bị hạ từ O(n²) xuống O(n) bằng cách bỏ hoàn toàn việc "quét lại vùng đã xử lý" — đúng tinh thần của bài: postfix sinh ra để đánh giá trong một lần quét.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Phương pháp phù hợp: <strong>Loop Invariant</strong> — vì thuật toán là một vòng lặp quét token, mỗi bước chỉ thay đổi stack.</p>
+  <p><strong>Invariant I(i):</strong> sau khi xử lý xong <code>tokens[0..i-1]</code>, stack (đọc từ đáy lên trên) chứa đúng và chỉ các <em>giá trị trung gian chưa ghép</em> — tức mỗi phần tử là kết quả của một biểu thức con hậu tố đầy đủ, và các phần tử đó sắp đúng theo thứ tự mà các operator còn lại của biểu thức sẽ tiêu thụ (operator kế tiếp luôn lấy hai phần tử trên cùng).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = 0, chưa xử lý token nào, stack rỗng — không có giá trị trung gian nào → invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại i, xét token thứ i:
+      <ul>
+        <li>Nếu đó là <strong>số</strong>: push giá trị vào — đây là một biểu thức con mới hoàn chỉnh (một operand), nằm đúng vị trí cần cho các operator sau → invariant giữ.</li>
+        <li>Nếu đó là <strong>toán tử</strong>: vì biểu thức hậu tố hợp lệ, hai token cần cho nó chính là hai biểu thức con chưa ghép gần nhất, tức hai phần tử trên cùng stack (toán tử luôn được đặt ngay sau operand — do đó operand mới nhất nằm trên). Pop ra <code>right</code> rồi <code>left</code>, tính <code>left op right</code> (phép toán nhị phân chuẩn, đúng thứ tự), push kết quả — kết quả vẫn là một biểu thức con đầy đủ và giữ nguyên vị trí tương đối → invariant giữ.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau vòng lặp i = n, invariant cho thấy stack chứa các biểu thức con chưa ghép cuối cùng. Vì biểu thức toàn phần hợp lệ và không còn token nào để ghép nữa, phải có đúng <strong>một</strong> biểu thức con duy nhất = toàn bộ biểu thức → stack có đúng 1 phần tử và giá trị đó chính là kết quả cần trả. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đảo thứ tự operand khi chia/trừ:</strong> pop ra <code>a</code> rồi <code>b</code> mà tính <code>a / b</code> hoặc <code>a - b</code>. Trong postfix, operand <em>trái</em> nằm dưới (push trước), operand <em>phải</em> nằm trên (push sau) — nên phép tính luôn là <code>left op right</code> với <code>left</code> pop thứ hai. Ví dụ <code>["100","200","-"]</code> phải ra -100, nếu đảo sẽ ra 100; <code>["-3","2","/"]</code> phải ra -1, đảo ra 0.</li>
+    <li><strong>Nhầm "-" là toán tử khi token là số âm:</strong> viết <code>if (t.charAt(0) == '-') // operator</code> thì <code>"-5"</code> bị coi là toán tử → parse lỗi. Phải so sánh bằng <code>equals</code> với đúng 4 chuỗi <code>"+", "-", "*", "/"</code>; mọi token còn lại là số (Java <code>parseInt</code> tự xử lý dấu âm).</li>
+    <li><strong>Làm tròn xuống thay vì cắt về 0:</strong> dùng <code>Math.floorDiv</code> hoặc tự viết chia lấy phần nguyên theo hướng floor sẽ cho <code>-7/2 = -4</code>, trong khi đề yêu cầu cắt về 0 (<code>-3</code>). May mắn là phép <code>/</code> của int trong Java <em>đã</em> cắt về 0 — đừng "sửa" nó. Nếu port sang Python thì <code>//</code> sai, phải dùng <code>int(a/b)</code> hoặc <code>math.trunc</code>.</li>
+    <li><strong>Dùng cấu trúc truy cập chậm:</strong> lưu pending values trong <code>ArrayList</code> rồi <code>remove(size-1)</code> được nhưng <code>remove(0)</code> / <code>add(0, …)</code> là O(n) mỗi lần → tổng quay về O(n²), mất hết ưu điểm. Dùng <code>ArrayDeque&lt;Integer&gt;</code> với <code>push/pop/peek</code> (O(1) amortized); đừng dùng <code>Stack</code> legacy (synchronized, chậm hơn) cũng đừng <code>LinkedList</code> nếu không cần.</li>
+    <li><strong>Quên trường hợp chỉ một token:</strong> brute force viết <code>while (n &gt; 1)</code> rồi return <code>arr[0]</code> thì OK, nhưng nếu viết <code>while (có toán tử)</code> với logic dò sai, hoặc solution ghi <code>return stack.pop()</code> mà trước đó chỉ push khi gặp operator sẽ fail với <code>["42"]</code>. Luôn test input độ dài 1.</li>
+    <li><strong>Tin tưởng "đề cho rồi" mà không tự kiểm chứng số trung gian:</strong> đề bài đảm bảo giá trị trung gian vừa 32-bit, nhưng nếu là follow-up cho số lớn hơn, <code>left * right</code> với <code>int</code> có thể tràn (kết quả âm oan). Khi mở rộng, nâng lên <code>long</code> cho tích/trung gian và chỉ ép về <code>int</code> ở cuối.</li>
+    <li><strong>Không phân biệt operator với số khi code helper <code>isNumber</code>:</strong> kiểm tra <code>t.length() &gt; 1</code> cho "là số" là sai với <code>"0"</code> và <code>"7"</code>; kiểm tra <code>!Character.isDigit(t.charAt(0))</code> sai với <code>"-5"</code>. Cách an toàn duy nhất: whitelist 4 toán tử bằng <code>equals</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (nhiều phép)</td><td>["2","1","+","3","*"]</td><td>9</td><td>(2+1)*3 — ví dụ đề</td></tr>
+    <tr><td>Normal (phép hỗn hợp)</td><td>["5","1","2","+","4","*","+","3","-"]</td><td>14</td><td>5+(1+2)*4-3</td></tr>
+    <tr><td>Division truncate</td><td>["4","13","5","/","+"]</td><td>6</td><td>13/5=2 rồi 4+2</td></tr>
+    <tr><td>Edge: chia số âm</td><td>["-3","2","/"]</td><td>-1</td><td>cắt về 0, không phải -2, không phải 0</td></tr>
+    <tr><td>Edge: thứ tự trừ</td><td>["100","200","-"]</td><td>-100</td><td>100-200, bắt lỗi đảo operand</td></tr>
+    <tr><td>Single element</td><td>["42"]</td><td>42</td><td>không có toán tử nào</td></tr>
+    <tr><td>Single âm</td><td>["-7"]</td><td>-7</td><td>parse số âm, không nhầm operator</td></tr>
+    <tr><td>Duplicates</td><td>["3","3","+","3","-"]</td><td>3</td><td>(3+3)-3, giá trị lặp lại</td></tr>
+    <tr><td>Operand âm</td><td>["2","-3","+","-2","*"]</td><td>2</td><td>(2+(-3))*(-2)</td></tr>
+    <tr><td>Kết quả âm</td><td>["100","200","-"]</td><td>-100</td><td>output có dấu</td></tr>
+    <tr><td>Large input</td><td>9999 token: 0+1+2+…+4999</td><td>12497500</td><td>gần chạm giới hạn 10^4, kiểm tra không TLE</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        check(s.evalRPN(new String[]{"2", "1", "+", "3", "*"}), 9, "normal-mul");
+        check(s.evalRPN(new String[]{"5", "1", "2", "+", "4", "*", "+", "3", "-"}),
+              14, "mixed-ops");
+        check(s.evalRPN(new String[]{"4", "13", "5", "/", "+"}), 6, "div-trunc");
+        check(s.evalRPN(new String[]{"-3", "2", "/"}), -1, "neg-div-trunc");
+        check(s.evalRPN(new String[]{"100", "200", "-"}), -100, "operand-order");
+        check(s.evalRPN(new String[]{"42"}), 42, "single");
+        check(s.evalRPN(new String[]{"-7"}), -7, "single-negative");
+        check(s.evalRPN(new String[]{"3", "3", "+", "3", "-"}), 3, "duplicate-values");
+        check(s.evalRPN(new String[]{"2", "-3", "+", "-2", "*"}), 2, "negative-operands");
+
+        // Large: 0+1+2+...+4999 = 12497500 với 9999 token (&lt;= 10^4 theo constraints)
+        java.util.ArrayList&lt;String&gt; toks = new java.util.ArrayList&lt;&gt;();
+        toks.add("0");
+        for (int i = 1; i &lt;= 4999; i++) {
+            toks.add(String.valueOf(i));
+            toks.add("+");
+        }
+        check(s.evalRPN(toks.toArray(new String[0])), 12497500, "large-9999-tokens");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề cho thêm toán tử lấy dư <code>%</code> và lũy thừa, lời giải thay đổi gì?</strong> — Hướng suy luận: cả hai đều là toán tử nhị phân nên khung pop-2-push vẫn chạy; điều cần làm rõ là <em>thứ tự operand</em> với lũy thừa (cơ số đứng trước hay sau trong postfix?) và quy ước dấu của % với số âm trong Java (% giữ dấu của bị chia).</li>
+    <li><strong>So sánh với cách dựng expression tree rồi duyệt hậu tố — lời nào tốt hơn?</strong> — Hướng: cùng O(n) thời gian, nhưng tree tốn O(n) node và nhiều code hơn; đổi lại tree hữu ích khi bạn phải tính <em>nhiều lần</em> trên cùng biểu thức hoặc cần hoán đổi toán tử. Hỏi lại interviewer: biểu thức đánh giá một lần hay nhiều lần?</li>
+    <li><strong>Tokens đến như một stream (không biết trước độ dài, đọc từng phần tử từ network) — lời giải stack có cần chỉnh gì?</strong> — Hướng: tin tốt là không cần biết n trước, vòng for trên mảng chỉ là minh họa; điều cần nghĩ là <em>điều kiện dừng</em> và khi nào có thể trả kết quả sớm (toàn bộ biểu thức kết thúc thì stack còn 1 phần tử).</li>
+    <li><strong>Đề bài đổi thành cho biết biểu thức luôn hợp lệ nhưng có thể rỗng (0 token) — xử lý sao?</strong> — Hướng: cần định nghĩa trước hành vi (throw IllegalArgumentException hay trả 0?) — trong phỏng vấn, luôn chủ động hỏi contract thay vì âm thầm pop trên stack rỗng và ném NoSuchElementException.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao đánh giá biểu thức hậu tố (RPN) lại dùng Stack?</div>
+    <div class="fc-back">Toán tử xuất hiện SAU operand, nên tại thời điểm gặp operator, hai giá trị cần chính là hai "giá trị chưa ghép" gần nhất — đúng tính chất LIFO. Push số, pop-2-push kết quả, cuối cùng stack còn 1 phần tử = đáp án.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi pop 2 phần tử cho toán tử chia/trừ, giá trị nào là số bị chia (left)?</div>
+    <div class="fc-back">Top stack = operand PHẢI (xuất sau trong postfix); phần dưới = operand TRÁI. Vậy tính left / right với left pop thứ hai. ["100","200","-"] → 100-200 = -100, không phải 100.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Java chia hai số nguyên cho nhau với số âm cho kết quả thế nào? Có khớp đề LC150 không?</div>
+    <div class="fc-back">Phép / của int cắt về 0: -7/2 = -3, 7/-2 = -3 — khớp yêu cầu "truncate toward zero". Đừng dùng Math.floorDiv (sẽ ra -4) và đừng đổi sang Python bằng // (sai với số âm).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của lời giải Stack một lần quét?</div>
+    <div class="fc-back">Time O(n): mỗi token xử lý đúng 1 lần, mỗi push/pop O(1) amortized. Space O(n): worst case độ sâu stack ≈ số operand (đẩy hết số rồi mới gặp toán tử); best case 2 phần tử.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Token "-5" là toán tử hay số? Làm sao phân biệt chắc chắn?</div>
+    <div class="fc-back">Là số. Chỉ đúng 4 chuỗi "+", "-", "*", "/" (so bằng equals) mới là toán tử; Character.isDigit hoặc kiểm tra ký tự đầu đều sẽ nhầm "-5". Integer.parseInt("-5") = -5.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với <code>tokens = ["4","13","5","/","+"]</code>, kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">6</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">21</button>
+    <div class="quiz-explain">Đọc từ trái: push 4, 13, 5; gặp "/" → 13/5 = 2 (cắt về 0); stack [4,2]; gặp "+" → 4+2 = 6. Đáp án B. D = 4+13+5+... là kiểu tính nhầm theo trung tố.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Stack đang <code>[..., -3, 2]</code> (2 ở trên cùng) và gặp toán tử <code>"/"</code>. Giá trị push vào stack là?</p>
+    <button type="button" class="quiz-option" data-opt="A">-3</button>
+    <button type="button" class="quiz-option" data-opt="B">-1</button>
+    <button type="button" class="quiz-option" data-opt="C">-2</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">Top = operand phải = 2, phần dưới = operand trái = -3 → tính -3/2. Java cắt về 0 nên kết quả -1 (không phải -2 là làm tròn xuống, cũng không phải 0 nếu đảo thứ tự 2/-3). Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Trong lời giải, <code>"-5"</code> được xử lý như thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">Là toán tử trừ</button>
+    <button type="button" class="quiz-option" data-opt="B">Là số âm, parseInt("-5")</button>
+    <button type="button" class="quiz-option" data-opt="C">Gây lỗi parse</button>
+    <button type="button" class="quiz-option" data-opt="D">Là toán tử một ngôi</button>
+    <div class="quiz-explain">Chỉ 4 chuỗi bằng equals "+", "-", "*", "/" mới là toán tử. "-5".equals("-") là false → vào nhánh số, Integer.parseInt trả -5. Đáp án B. (A sai vì kiểm tra ký tự đầu sẽ nhận nhầm; D sai vì đề không có toán tử một ngôi.)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Độ phức tạp của lời giải Stack một lần quét là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²), space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n log n), space O(n)</button>
+    <div class="quiz-explain">Mỗi token xử lý 1 lần, mỗi push/pop O(1) amortized → O(n). Không gian phụ là stack — worst case O(n) khi đẩy hết operand rồi mới gặp toán tử. Space O(1) (C) chỉ đúng cho best case 2 phần tử, không phải độ phức tạp tổng quát. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">5. Với n = 10^4 token, giải pháp nào ổn định và tại sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">ArrayDeque stack, O(n) — mỗi token xử lý 1 lần</button>
+    <button type="button" class="quiz-option" data-opt="B">ArrayList rồi remove(0) mỗi khi gặp toán tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Quét lặp giảm mảng như brute force</button>
+    <button type="button" class="quiz-option" data-opt="D">Sort tokens rồi quét</button>
+    <div class="quiz-explain">A đúng: push/pop O(1) amortized, tổng ~10^4 thao tác. B sai vì remove(0) là O(n) mỗi lần → O(n²). C chính là brute O(n²) ~10^8 thao tác dễ TLE. D sai vì sort phá vỡ thứ tự hậu tố (thứ tự là ngữ nghĩa của biểu thức).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

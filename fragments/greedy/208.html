@@ -1,0 +1,479 @@
+<article class="lesson" id="lesson-208"
+  data-global-index="208"
+  data-topic-slug="greedy"
+  data-index-in-topic="2"
+  data-difficulty="Medium"
+  data-leetcode="53"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Prefix sum (tốt hơn)"
+  data-skills="Kadane's Algorithm; Greedy choice; Loop invariant; Subarray tracking">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/maximum-subarray/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">208. Maximum Subarray</h2>
+  <p class="lesson-summary">Cho mảng số nguyên có thể chứa số âm, tìm dãy con liên tiếp có tổng lớn nhất và trả về tổng đó — bài kinh điển của Kadane's Algorithm: mỗi bước chỉ cần quyết định "kéo dài hay bắt đầu mới" bằng một biến duy nhất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Maximum Subarray</td></tr>
+    <tr><td>LeetCode</td><td>#53</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy / Kadane's Algorithm (quan hệ với 1-D DP)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/maximum-subarray/">leetcode.com/problems/maximum-subarray</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Prefix sum (tốt hơn)</td></tr>
+    <tr><td>Skills learned</td><td>Kadane's Algorithm; Greedy choice; Loop invariant; Subarray tracking</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng số nguyên <code>nums</code> (có thể âm, có thể dương), tìm dãy con <strong>liên tiếp</strong> (subarray — các phần tử kề nhau, giữ nguyên thứ tự) có tổng lớn nhất và trả về <strong>tổng đó</strong>. Dãy con luôn có ít nhất một phần tử.</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ nums.length ≤ 10⁵, −10⁴ ≤ nums[i] ≤ 10⁴). <strong>Output:</strong> <code>int</code> — tổng lớn nhất của mọi dãy con liên tiếp.</p>
+    <p><strong>Constraints quan trọng:</strong> mảng có thể <strong>toàn số âm</strong> (đáp án là phần tử lớn nhất — tức "âm nhỏ nhất" về độ lớn); <code>nums.length</code> lên tới 10⁵ nên O(n²) ≈ 10¹⁰ phép tính là quá chậm, bắt buộc O(n); giá trị tuyệt đối của tổng ≤ 10⁵ × 10⁴ = 10⁹ &lt; 2³¹−1 nên <code>int</code> an toàn.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxSubArray(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[-2,1,-3,4,-1,2,1,-5,4]</td><td>6</td></tr>
+      <tr><td>mostly positive</td><td>[5,4,-1,7,8]</td><td>23</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>all negative</td><td>[-3,-2,-1]</td><td>-1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng số nguyên <code>nums</code> (bắt buộc có ít nhất 1 phần tử), hãy xét <em>mọi</em> dãy con liên tiếp — tức mọi đoạn <code>nums[i..j]</code> với <code>0 ≤ i ≤ j &lt; n</code> — và trả về <strong>tổng lớn nhất</strong> trong số đó. Dãy con phải liên tiếp (không được nhảy phần tử) và không được rỗng.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums, 1 ≤ length ≤ 10⁵, mỗi phần tử trong [−10⁴, 10⁴] — có cả số âm lẫn số dương.</li>
+    <li><strong>Output:</strong> một <code>int</code> — tổng của dãy con liên tiếp tốt nhất; luôn tồn tại vì mảng không rỗng.</li>
+    <li><strong>Constraints:</strong> n ≤ 10⁵ bắt buộc giải O(n) (hoặc O(n log n)); O(n²) với 10¹⁰ phép tính sẽ TLE.</li>
+    <li><strong>Edge cases:</strong> mảng 1 phần tử (trả chính nó); toàn số âm (trả phần tử lớn nhất — ví dụ [−5,−3,−8] → −3, KHÔNG được trả 0 vì dãy rỗng bị cấm); toàn số dương (trả tổng toàn mảng); có số 0 xen giữa; phần tử lớn nhất nằm ở đầu/cuối/giữa.</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó ở kỹ thuật lập trình, mà ở việc nhận ra rằng với mỗi vị trí kết thúc <code>j</code>, chỉ có 2 ứng viên duy nhất cho "dãy con tốt nhất kết thúc tại j": <em>kéo dài</em> dãy tốt nhất kết thúc tại j−1, hoặc <em>bắt đầu mới</em> tại j — và ta chỉ cần giữ 2 biến.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>nums = [-2,1,-3,4,-1,2,1,-5,4]</code>. Dãy con <code>[4,-1,2,1]</code> có tổng 6 — đó là lớn nhất. Lưu ý dãy <code>[-2,1,-3]</code> có tổng −4, nhưng ta không bao giờ "kéo dài" từ nó sang chặng sau vì tổng âm làm hại tổng tích lũy.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Trước khi viết code, hãy tự hỏi: bạn sẽ xét những dãy con nào, theo thứ tự nào, và công việc nào bị lặp lại vô ích?</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Số lượng dãy con liên tiếp của mảng độ dài n là bao nhiêu? Liệt kê từng cái một thì tốn bao nhiêu thời gian, và n = 10⁵ thì con số đó có qua được giới hạn thời gian không?</strong></li>
+    <li><strong>Giả sử bạn đã biết "dãy con có tổng lớn nhất kết thúc tại vị trí j−1" — khi thêm nums[j] vào, bạn có thể tính tổng mới bằng bao nhiêu phép toán? Còn nếu nums[j] âm thì sao, dãy cũ còn đáng kéo dài không?</strong></li>
+    <li><strong>Với một vị trí j cố định, dãy con tốt nhất <em>kết thúc tại j</em> có thể bắt đầu ở đâu — mọi vị trí i ≤ j, hay chỉ có vài ứng viên "đáng ngờ"?</strong></li>
+    <li><strong>Bạn cần nhớ toàn lịch sử các dãy đã xét, hay chỉ cần một vài biến tích lũy? Nếu chỉ giữ 1–2 biến thì invariant của chúng là gì?</strong></li>
+    <li><strong>Khi mảng toàn số âm, tổng tích lũy luôn âm — quyết định "bắt đầu mới tại j" có nên được ưu tiên hơn "kéo dài" không? Điều đó gợi ý quy tắc greedy nào?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu cân nhắc:</strong> mảng nguyên + hai biến tích lũy (<code>currentSum</code> cho dãy đang mở, <code>best</code> cho kết quả tốt nhất) — không cần prefix sum array, không cần sorting, không cần HashMap.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "dãy con <em>liên tiếp</em> có tổng lớn nhất/nhỏ nhất" + constraints O(n) + mảng có số âm → nghĩ ngay đến <strong>Kadane's Algorithm</strong> (Greedy trên "dãy kết thúc tại i"), gắn chặt với 1-D DP. Nếu đề đổi thành "tổng lớn nhất của mọi dãy con <em>không liên tiếp</em>" thì đây là bài chọn phần tử (sorting/greedy khác hẳn) — ranh giới bạn phải nhận ra trước khi code.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy nghĩ về "dãy con tốt nhất <em>kết thúc tại vị trí j</em>" thay vì "dãy con tốt nhất toàn mảng". Nếu đã biết đáp án cho vị trí j−1, bạn có thể suy ra đáp án cho j bằng cách nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Nếu dãy tích lũy đang có tổng âm thì kéo dài tiếp chỉ làm tổng mới nhỏ hơn nums[j] — bạn nên "vứt bỏ" dãy cũ và bắt đầu mới tại j. Biến <code>currentSum</code> chỉ cần cập nhật: nếu currentSum &lt; 0 thì reset = 0 trước khi cộng nums[j].</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ <code>best = max(best, currentSum)</code> sau mỗi bước. Với mảng toàn số âm, currentSum luôn bị reset và best sẽ giữ đúng phần tử lớn nhất (âm) — đừng khởi tạo best = 0 vì dãy rỗng không hợp lệ.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ định nghĩa — liệt kê <em>mọi</em> dãy con liên tiếp, tính tổng mỗi dãy, giữ lại tổng lớn nhất. "Liệt kê mọi dãy con liên tiếp" = mọi cặp <code>(i, j)</code> với <code>0 ≤ i ≤ j &lt; n</code>, và với mỗi <code>i</code> ta cộng dồn sang phải.</p>
+  <p><strong>Các bước:</strong> (1) khởi tạo <code>best = −∞</code> (KHÔNG dùng 0 vì dãy rỗng bị cấm); (2) với mỗi vị trí bắt đầu <code>i</code>: reset <code>sum = 0</code>, rồi với <code>j</code> từ i đến n−1: <code>sum += nums[j]</code>, cập nhật <code>best = max(best, sum)</code>; (3) trả về best.</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = nums.length
+  best = −∞
+  for i = 0 .. n-1:
+    sum = 0
+    for j = i .. n-1:
+      sum += nums[j]            # cộng dồn O(1) thay vì tính lại từ đầu
+      best = max(best, sum)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int maxSubArray(int[] nums) {
+        int n = nums.length;
+        // Khởi tạo bằng MIN_VALUE, không phải 0 — dãy rỗng không hợp lệ,
+        // nên với mảng toàn số âm đáp án vẫn là số âm đúng.
+        int best = Integer.MIN_VALUE;
+        // Với mỗi vị trí bắt đầu i, cộng dồn sang phải và cập nhật best
+        for (int i = 0; i < n; i++) {
+            int sum = 0;
+            for (int j = i; j < n; j++) {
+                sum += nums[j];               // O(1): tái sử dụng tổng của dãy [i..j-1]
+                if (sum > best) {
+                    best = sum;
+                }
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[−2,1,−3,4,−1,2,1,−5,4], n=9 (tóm tắt các i quan trọng):</p>
+  <ul>
+    <li>i=0: sum = −2 → −1 → −4 → 0 → −1 → 1 → 2 → −3 → 1; best theo dõi max trong chuỗi: −2, −1, 0, 1, 2 → best=2.</li>
+    <li>i=1: sum = 1 → −2 → 2 → 1 → 3 → 4 → −1 → 3; best = max(2, 1, 2, 3, 4) = 4.</li>
+    <li>i=2: sum = −3 → 1 → 0 → 2 → 3 → −2 → 2; best vẫn 4.</li>
+    <li>i=3: sum = 4 → 3 → 5 → 6 → 1 → 5; best = 6 ← dãy [4,−1,2,1].</li>
+    <li>i=4..8: các sum không vượt 6 (i=4: −1,1,2,−3,1; i=5: 2,3,−2,2; i=6: 1,−4,0; i=7: −5,−1; i=8: 4) → best giữ 6.</li>
+    <li>Kết quả: <strong>6</strong> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) — hai vòng lặp lồng nhau, mỗi cặp (i, j) với i ≤ j được xét đúng một lần; tổng số cặp = n(n+1)/2 ≈ n²/2. Worst case xảy ra với mọi input (không có early break nào an toàn). Với n = 10⁵ thì ≈ 5×10⁹ phép tính — quá chậm để qua test lớn. <strong>Space Complexity:</strong> O(1) — chỉ dùng <code>best</code>, <code>sum</code>, hai biến vòng.</p>
+  <p><strong>Ưu điểm:</strong> dễ hiểu, dễ chứng minh đúng, không cần ý tưởng gì đặc biệt. <strong>Nhược điểm:</strong> mỗi dãy con được "mở rộng" nhiều lần từ các i khác nhau — công việc trùng lặp khổng lồ; và ta chỉ giữ được tổng tại thời điểm xét, không khai thác quan hệ giữa dãy kết thúc tại j−1 và dãy kết thúc tại j.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> không phải số cặp (i, j) — brute cần xét chúng — mà là <em>cách tổ chức tính toán</em>. Với mỗi <code>i</code> mới, vòng trong gần như cộng dồn lại từ đầu, dù dãy [i..j] chỉ khác dãy [i−1..j] ở <em>một phần tử</em> (nums[i−1] bị loại ra). Hơn nữa, brute không nhớ kết quả đã tính cho các dãy kết thúc tại vị trí trước đó.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>sum(i, j) = sum(i, j−1) + nums[j]</code> — mở rộng dãy về phải chỉ tốn O(1). Đây là prefix-sum idea, nhưng mới chỉ đưa ta về O(n²) nếu vẫn lặp mọi i.</p>
+  <p><strong>Cách lưu trung gian — đổi góc nhìn:</strong> thay vì cố định <code>i</code> rồi lan sang phải, hãy cố định <code>j</code> (vị trí kết thúc) và hỏi: <em>dãy con tốt nhất kết thúc tại j là gì?</em> Gọi <code>endingAt(j)</code> là tổng lớn nhất trong mọi dãy kết thúc đúng tại j (bắt buộc nums[j] nằm trong dãy). Mọi dãy con liên tiếp đều kết thúc tại đúng một j, nên đáp án cuối cùng = <code>max over j of endingAt(j)</code>.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), cấm nhảy cóc:</strong></p>
+  <ol>
+    <li>Brute: O(n²) vì tính lại sum cho mỗi cặp (i, j) — chấp nhận được về mặt "đúng", tốn kém về mặt "nhanh".</li>
+    <li>Bước 1 — cộng dồn O(1): với i cố định, sum(i, j) = sum(i, j−1) + nums[j] → mỗi vòng trong không tính lại từ đầu. Vẫn O(n²) vì còn vòng ngoài.</li>
+    <li>Bước 2 — đổi thứ tự quan sát: với j cố định, các dãy kết thúc tại j là [j..j], [j−1..j], …, [0..j]. Trong số đó, dãy tốt nhất có tính chất: nó mở rộng dãy tốt nhất kết thúc tại j−1 (nếu tổng đó còn "có lợi"), hoặc bắt đầu mới đúng tại j. Đây là <strong>greedy choice</strong> + <strong>optimal substructure</strong>: endingAt(j) phụ thuộc chỉ vào endingAt(j−1) và nums[j], KHÔNG phụ thuộc lịch sử xa hơn.</li>
+    <li>Bước 3 — nhận ra 2 ứng viên: endingAt(j) = max( nums[j] , endingAt(j−1) + nums[j] ). Tại sao chỉ 2? Vì nếu endingAt(j−1) + nums[j] &lt; nums[j] (tức endingAt(j−1) &lt; 0) thì mọi dãy mở rộng từ j−1 đều kém hơn việc bắt đầu tại j; ngược lại endingAt(j−1) ≥ 0 thì mở rộng luôn không tệ hơn — và dãy tốt nhất trước đó đã được tối ưu rồi (không cần xét i nhỏ hơn).</li>
+    <li>Bước 4 — lưu trung gian bằng O(1) biến: giữ <code>currentSum ≡ endingAt(j)</code> cập nhật mỗi bước, và <code>best = max(best, currentSum)</code>. Không cần mảng dp[] vì chỉ cần endingAt của bước trước.</li>
+    <li>Bước 5 — quy tắc greedy tương đương: nếu <code>currentSum &lt; 0</code> trước khi cộng nums[j] thì reset về 0 (vứt dãy âm), rồi cộng nums[j]. Hai cách viết trên đồng nhất — đây chính là Kadane's Algorithm, O(n) time, O(1) space.</li>
+  </ol>
+  <p><strong>Invariant:</strong> tại <em>đầu</em> mỗi lần lặp với vị trí j: <code>currentSum</code> = endingAt(j−1) — tổng lớn nhất của mọi dãy con kết thúc tại j−1 (nếu j=0 thì currentSum = 0, tức "chưa có dãy"); và <code>best</code> = tổng lớn nhất trong mọi dãy kết thúc tại các vị trí ≤ j−1 (đã xét xong).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea (Kadane's Algorithm):</strong> quét mảng một lần; với mỗi phần tử, quyết định greedy — <em>kéo dài</em> dãy đang mở nếu dãy đó còn tổng ≥ 0, ngược lại <em>bắt đầu mới</em> đúng tại phần tử này; đồng thời ghi nhận giá trị lớn nhất vào <code>best</code>.</p>
+  <p><strong>Key Observation:</strong> dãy con tốt nhất kết thúc tại j chỉ phụ thuộc vào endingAt(j−1): nếu endingAt(j−1) &lt; 0 thì endingAt(j) = nums[j]; nếu ≥ 0 thì endingAt(j) = endingAt(j−1) + nums[j]. Tức là <code>currentSum = max(nums[j], currentSum + nums[j])</code> — hoặc cách viết tương đương: reset currentSum = 0 khi âm, rồi cộng nums[j].</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  best = −∞
+  currentSum = 0
+  for j = 0 .. n-1:
+    if currentSum < 0:
+      currentSum = 0            # vứt dãy tích lũy âm — bắt đầu mới tại j
+    currentSum += nums[j]       # endingAt(j) = max(nums[j], endingAt(j-1)+nums[j])
+    best = max(best, currentSum)
+  return best</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int maxSubArray(int[] nums) {
+        // best: tổng lớn nhất mọi dãy con đã xét; MIN_VALUE để hỗ trợ toàn số âm
+        int best = Integer.MIN_VALUE;
+        // currentSum: tổng lớn nhất của dãy con KẾT THÚC tại vị trí hiện tại
+        int currentSum = 0;
+
+        for (int j = 0; j < nums.length; j++) {
+            // Nếu dãy đang mở có tổng âm thì nó chỉ làm hại — vứt bỏ, bắt đầu mới tại j.
+            // (Tương đương: currentSum = max(nums[j], currentSum + nums[j]))
+            if (currentSum < 0) {
+                currentSum = 0;
+            }
+            currentSum += nums[j];   // mở rộng dãy tốt nhất kết thúc tại j-1
+            if (currentSum > best) {
+                best = currentSum;   // ghi nhận dãy tốt nhất thấy được
+            }
+        }
+        // nums.length ≥ 1 nên best luôn được cập nhật ít nhất một lần
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[−2,1,−3,4,−1,2,1,−5,4] (best=−∞, currentSum=0):</p>
+  <ul>
+    <li>j=0 (−2): currentSum=0 &lt; 0? không (bằng 0) → currentSum += −2 = −2; best = −2.</li>
+    <li>j=1 (1): currentSum=−2 &lt; 0 → reset 0; += 1 → 1; best = 1.</li>
+    <li>j=2 (−3): currentSum=1 ≥ 0 → += −3 → −2; best = 1.</li>
+    <li>j=3 (4): currentSum=−2 &lt; 0 → reset 0; += 4 → 4; best = 4.</li>
+    <li>j=4 (−1): currentSum=4 ≥ 0 → += −1 → 3; best = 4.</li>
+    <li>j=5 (2): += 2 → 5; best = 5.</li>
+    <li>j=6 (1): += 1 → 6; best = 6 ← dãy [4,−1,2,1].</li>
+    <li>j=7 (−5): += −5 → 1; best = 6.</li>
+    <li>j=8 (4): += 4 → 5; best = 6. → trả <strong>6</strong> ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> mảng 1 phần tử ([5] → best=5 ngay vòng đầu); toàn số âm ([−3,−2,−1]: currentSum luôn bị reset trước khi cộng, best lần lượt −3 → −2 → −1, trả −1 — đúng vì dãy rỗng bị cấm); toàn số dương (currentSum không bao giờ reset, best = tổng toàn mảng); có 0 ([−2,0,−1]: j=0 best=−2; j=1 currentSum=−2&lt;0→0, +=0 →0, best=0; j=2 currentSum=0 không &lt;0, +=−1 →−1 → trả 0, đúng vì dãy [0] hợp lệ); phần tử lớn nhất âm nằm ở cuối; integer overflow: |tổng| ≤ 10⁹ &lt; 2³¹ nên <code>int</code> an toàn (nếu constraints lớn hơn phải đổi <code>long</code>).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đoạn SVG dưới đây mô tả quyết định greedy tại từng bước: <code>currentSum</code> (dãy đang mở) được cộng dồn khi còn ≥ 0, và bị reset khi âm — đồng thời <code>best</code> theo dõi giá trị lớn nhất đã thấy.</p>
+  <svg viewBox="0 0 780 340" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Kadane's Algorithm trên mảng -2,1,-3,4,-1,2,1,-5,4: currentSum và best theo từng bước">
+    <!-- Hàng giá trị mảng -->
+    <text x="16" y="26" font-size="13" font-weight="bold" fill="#2f6f4f">Mảng nums:</text>
+    <g font-family="monospace" font-size="13" text-anchor="middle">
+      <rect x="40" y="36" width="72" height="30" fill="#f1f1f1" stroke="#999"/>
+      <rect x="116" y="36" width="72" height="30" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="192" y="36" width="72" height="30" fill="#f1f1f1" stroke="#999"/>
+      <rect x="268" y="36" width="72" height="30" fill="#8fd0b0" stroke="#2f6f4f" stroke-width="2"/>
+      <rect x="344" y="36" width="72" height="30" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="420" y="36" width="72" height="30" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <rect x="496" y="36" width="72" height="30" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+      <rect x="572" y="36" width="72" height="30" fill="#f1f1f1" stroke="#999"/>
+      <rect x="648" y="36" width="72" height="30" fill="#cfe8dc" stroke="#2f6f4f"/>
+      <text x="76" y="56">-2</text><text x="152" y="56">1</text><text x="228" y="56">-3</text>
+      <text x="304" y="56">4</text><text x="380" y="56">-1</text><text x="456" y="56">2</text>
+      <text x="532" y="56">1</text><text x="608" y="56">-5</text><text x="684" y="56">4</text>
+      <text x="76" y="82" font-size="11">j=0</text><text x="152" y="82" font-size="11">j=1</text>
+      <text x="228" y="82" font-size="11">j=2</text><text x="304" y="82" font-size="11">j=3</text>
+      <text x="380" y="82" font-size="11">j=4</text><text x="456" y="82" font-size="11">j=5</text>
+      <text x="532" y="82" font-size="11">j=6</text><text x="608" y="82" font-size="11">j=7</text>
+      <text x="684" y="82" font-size="11">j=8</text>
+    </g>
+
+    <!-- currentSum theo bước -->
+    <text x="16" y="126" font-size="13" font-weight="bold" fill="#8a5a00">currentSum (dãy kết thúc tại j):</text>
+    <g font-family="monospace" font-size="13" text-anchor="middle">
+      <rect x="40" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="116" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="192" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="268" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="344" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="420" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="496" y="136" width="72" height="30" fill="#fbbf24" stroke="#8a5a00" stroke-width="2"/>
+      <rect x="572" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <rect x="648" y="136" width="72" height="30" fill="#fde68a" stroke="#8a5a00"/>
+      <text x="76" y="156">-2</text><text x="152" y="156">1</text><text x="228" y="156">-2</text>
+      <text x="304" y="156">4</text><text x="380" y="156">3</text><text x="456" y="156">5</text>
+      <text x="532" y="156">6</text><text x="608" y="156">1</text><text x="684" y="156">5</text>
+    </g>
+    <text x="730" y="156" font-size="11" fill="#8a5a00">max=6</text>
+
+    <!-- best theo bước -->
+    <text x="16" y="216" font-size="13" font-weight="bold" fill="#1d4ed8">best (max thấy được đến j):</text>
+    <g font-family="monospace" font-size="13" text-anchor="middle">
+      <rect x="40" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="116" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="192" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="268" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="344" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="420" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="496" y="226" width="72" height="30" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+      <rect x="572" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <rect x="648" y="226" width="72" height="30" fill="#dbeafe" stroke="#1d4ed8"/>
+      <text x="76" y="246">-2</text><text x="152" y="246">1</text><text x="228" y="246">1</text>
+      <text x="304" y="246">4</text><text x="380" y="246">4</text><text x="456" y="246">5</text>
+      <text x="532" y="246">6</text><text x="608" y="246">6</text><text x="684" y="246">6</text>
+    </g>
+
+    <!-- Ghi chú reset -->
+    <text x="16" y="296" font-size="12" fill="#333">Reset (currentSum &lt; 0 → 0) xảy ra tại j=1 (trước đó −2) và j=3 (trước đó −2) — dãy âm bị vứt, bắt đầu mới.</text>
+    <text x="16" y="318" font-size="12" fill="#333">Dãy tối ưu [4,−1,2,1] (j=3..6) được tích lũy liên tục vì currentSum ≥ 0 ở mọi bước trong đoạn đó; best chốt = 6.</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="-2,1,-3,4,-1,2,1,-5,4" data-cursors="j:6" data-highlight="3,4,5,6"
+       data-caption="Dãy con tối ưu [4,-1,2,1] (j=3..6): tổng 6 — con trỏ j đang ở phần tử kết thúc dãy tốt nhất"></div>
+  <div class="viz" data-viz="array" data-values="1,2,3,4" data-highlight="0,1,2,3"
+       data-caption="Trường hợp toàn số dương: currentSum không bao giờ reset, best = tổng toàn mảng"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — một vòng <code>for</code> duy nhất quét n phần tử, mỗi bước chỉ vài phép so sánh/cộng O(1). Không có vòng lặp lồng nhau. Đây cũng là lower bound Ω(n): phải đọc ít nhất từng phần tử của mảng để biết tổng dãy con nào lớn nhất — nên O(n) là tối ưu về mặt asymptotics.</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ <code>best</code> và <code>currentSum</code> (và biến vòng <code>j</code>). Không dùng mảng dp[], không prefix sum, không HashMap. (Mảng output không có — ta trả một <code>int</code>.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — thuật toán quét hết mảng trong mọi trường hợp, không phụ thuộc dữ liệu input.</li>
+    <li><strong>Tại sao brute là O(n²):</strong> hai vòng lặp lồng nhau, mỗi cặp (i, j) với i ≤ j một lần — ngay cả với cộng dồn O(1) vẫn còn Θ(n²) cặp; n = 10⁵ → ≈ 5×10⁹ phép tính, quá chậm.</li>
+    <li><strong>Tại sao không cần O(n) space cho DP:</strong> công thức DP <code>dp[j] = max(nums[j], dp[j-1] + nums[j])</code> chỉ phụ thuộc dp[j−1] — một lớp trước, nên cuộn lại thành biến scalar.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2 vòng lặp)</th><th>Optimized (Kadane's)</th></tr>
+    <tr><td>Time</td><td>O(n²) — mọi cặp (i,j)</td><td>O(n) — 1 vòng for</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Góc nhìn</td><td>liệt kê mọi dãy con</td><td>dãy tốt nhất kết thúc tại j</td></tr>
+    <tr><td>Số phép tính với n=10⁵</td><td>~5×10⁹ (TLE)</td><td>10⁵ (nhẹ)</td></tr>
+    <tr><td>Kỹ thuật chính</td><td>cộng dồn sum(i,j)</td><td>greedy reset khi currentSum &lt; 0</td></tr>
+    <tr><td>Quan hệ DP</td><td>—</td><td>1-D DP cuộn thành O(1) space</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> (phù hợp vì thuật toán là vòng lặp quét với hai biến tích lũy). Gọi <code>endingAt(j)</code> = tổng lớn nhất trong mọi dãy con liên tiếp <em>kết thúc đúng tại</em> j (luôn tồn tại vì [j..j] là một ứng viên). Đáp án đúng = <code>max_j endingAt(j)</code>.</p>
+  <p><strong>Invariant I</strong> — tại <em>đầu</em> mỗi lần lặp của vòng <code>for j</code> (j = 0, 1, …, n−1):</p>
+  <ul>
+    <li>(I1) <code>currentSum</code> = endingAt(j−1), với quy ước endingAt(−1) = 0 (chưa có dãy nào).</li>
+    <li>(I2) <code>best</code> = max{ endingAt(k) : 0 ≤ k ≤ j−1 } (tức max của mọi dãy đã "đóng" trước j), với max của tập rỗng = −∞ (đại diện bằng Integer.MIN_VALUE).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> j = 0: currentSum = 0 = endingAt(−1) ✓; best = Integer.MIN_VALUE = max của tập rỗng ✓. I1, I2 đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I1, I2 đúng ở đầu vòng với j = r ≥ 0. Xét thân vòng: nếu currentSum &lt; 0 thì gán currentSum = 0. Ta có endingAt(r−1) &lt; 0 ⇒ endingAt(r) = max(nums[r], endingAt(r−1)+nums[r]) = nums[r] (vì endingAt(r−1)+nums[r] &lt; nums[r]) = 0 + nums[r] — đúng là kết quả sau khi reset rồi cộng. Ngược lại endingAt(r−1) ≥ 0 thì lệnh if không kích hoạt, currentSum += nums[r] cho endingAt(r−1)+nums[r] = max(nums[r], endingAt(r−1)+nums[r]) = endingAt(r) — đúng. Sau đó best = max(best, currentSum) = max( max_{k&lt;r} endingAt(k), endingAt(r) ) = max_{k≤r} endingAt(k) → I2 đúng cho j = r+1. I1 cho j=r+1: currentSum giờ = endingAt(r) ✓. → I1, I2 giữ.</li>
+    <li><strong>Kết luận:</strong> sau vòng lặp (j = n), I2 cho biết best = max{ endingAt(k) : 0 ≤ k ≤ n−1 } = max của <em>mọi</em> dãy con liên tiếp của mảng (vì mỗi dãy kết thúc tại đúng một k). best chính là đáp án. Với mảng toàn số âm: endingAt(j) = nums[j] (kéo dài dãy âm chỉ làm tổng nhỏ hơn nên không bao giờ có lợi), reset liên tục, best = max phần tử — đúng vì dãy rỗng bị cấm. □</li>
+  </ul>
+  <p><em>Ghi chú:</em> chứng minh trên không yêu cầu nums[i] cùng dấu — đây là điểm mạnh của Kadane so với Sliding Window tính tổng (cần số dương).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Khởi tạo <code>best = 0</code> thay vì MIN_VALUE:</strong> với mảng toàn số âm ([-5,−3,−8]), mọi sum đều &lt; 0 nên best giữ 0 → trả 0, trong khi đáp án đúng là −3. 0 tương ứng dãy rỗng — đề bài cấm dãy rỗng. Phải init = Integer.MIN_VALUE.</li>
+    <li><strong>Quên reset currentSum khi âm (hoặc reset sai chỗ):</strong> nếu chỉ <code>currentSum += nums[j]</code> mãi không reset, currentSum thành prefix sum — với [1,−100,2] giá trị lần lượt là 1 → −99 → −97 nên best chỉ đạt 1 (max prefix), trong khi đáp án đúng là 2 (dãy [2] không được "bắt đầu mới" đúng cách); biến thể sai trả kết quả của "max prefix" chứ không phải max subarray. Phải kiểm tra currentSum &lt; 0 trước khi cộng (hoặc dùng max(nums[j], currentSum+nums[j]) — hai cách đồng đương).</li>
+    <li><strong>Trộn thứ tự: cộng trước, reset trước, cập nhật best sau:</strong> viết <code>currentSum += nums[j]; if (currentSum &lt; 0) currentSum = 0; best = max(best, currentSum);</code> — khi mảng toàn số âm, currentSum bị reset về 0 rồi best nhận 0 → trả sai (vd [-4] cho 0 thay vì −4). Thứ tự chuẩn: reset (nếu âm) → cộng nums[j] → cập nhật best; hoặc cộng → cập nhật best → reset cho vòng sau. Hiểu invariant để không phụ thuộc "thử cho đúng".</li>
+    <li><strong>Trả currentSum thay vì best:</strong> currentSum chỉ là endingAt(j) với j cuối cùng — với [-2,1,−3,4,−1,2,1,−5,4] endingAt(8) = 5, trong khi best = 6. Kết quả sai ngay với chính ví dụ đề bài.</li>
+    <li><strong>Áp dụng nhầm cho bài "không liên tiếp":</strong> nếu đề đổi thành "tổng lớn nhất của dãy con không liên tiếp (subsequence)" thì Kadane sai hoàn toàn — đó là bài chọn phần tử (giữ số dương, hoặc 1-D DP với skip/take). Nhận ra ranh giới liên tiếp/không liên tiếp quan trọng hơn thuộc code.</li>
+    <li><strong>Cho phép dãy rỗng bằng cách reset best cùng currentSum:</strong> một số biến thể <code>if (currentSum &lt; 0) { currentSum = 0; }</code> kết hợp best = max(best, currentSum) với currentSum có thể = 0 "ảo" (chưa cộng phần tử nào) → với [-1] có thể ghi 0 nếu cập nhật best sai thứ tự. Đảm bảo best chỉ nhận giá trị sau khi đã cộng nums[j].</li>
+    <li><strong>Overflow lo lắng sai hướng (hoặc bỏ qua khi constraints đổi):</strong> constraints chuẩn |tổng| ≤ 10⁹ &lt; 2³¹ an toàn với int; nhưng nếu nums[i] ±10⁹ và n lớn thì phải dùng long. Đọc constraints trước khi chọn kiểu dữ liệu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[-2,1,-3,4,-1,2,1,-5,4]</td><td>6</td><td>đề bài cho, dãy [4,-1,2,1]</td></tr>
+    <tr><td>Normal (toàn dương phần lớn)</td><td>[5,4,-1,7,8]</td><td>23</td><td>tổng toàn mảng</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>mảng 1 phần tử</td></tr>
+    <tr><td>Single negative</td><td>[-1]</td><td>-1</td><td>1 phần tử âm — không được trả 0</td></tr>
+    <tr><td>All negative</td><td>[-3,-2,-1]</td><td>-1</td><td>đáp án = phần tử lớn nhất</td></tr>
+    <tr><td>All negative (đầu lớn nhất)</td><td>[-1,-2,-3]</td><td>-1</td><td>phần tử lớn nhất nằm đầu</td></tr>
+    <tr><td>Duplicates</td><td>[2,2,-1,2]</td><td>5</td><td>[2,2,-1,2] = 5, [2,2] = 4</td></tr>
+    <tr><td>Boundary (số 0)</td><td>[-2,0,-1]</td><td>0</td><td>dãy [0] hợp lệ, không phải −1</td></tr>
+    <tr><td>Boundary (âm rồi dương lớn)</td><td>[-5,10]</td><td>10</td><td>reset rồi bắt đầu mới</td></tr>
+    <tr><td>Boundary (dương rồi âm)</td><td>[10,-5]</td><td>10</td><td>không kéo dài qua âm</td></tr>
+    <tr><td>Large input</td><td>100000 phần tử bằng 1</td><td>100000</td><td>kiểm tra không timeout, best = tổng toàn mảng</td></tr>
+    <tr><td>Large input (âm)</td><td>100000 phần tử bằng −1</td><td>-1</td><td>toàn âm lớn — reset liên tục, best = −1</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // Normal — ví dụ đề bài
+        check(s.maxSubArray(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}), 6, "normal");
+        // Toàn dương phần lớn — best = tổng toàn mảng
+        check(s.maxSubArray(new int[]{5, 4, -1, 7, 8}), 23, "mostly-positive");
+        // Mảng 1 phần tử
+        check(s.maxSubArray(new int[]{1}), 1, "single");
+        check(s.maxSubArray(new int[]{-1}), -1, "single-negative");
+        // Toàn số âm — đáp án là phần tử lớn nhất, KHÔNG phải 0
+        check(s.maxSubArray(new int[]{-3, -2, -1}), -1, "all-negative");
+        check(s.maxSubArray(new int[]{-1, -2, -3}), -1, "all-negative-head");
+        // Duplicates
+        check(s.maxSubArray(new int[]{2, 2, -1, 2}), 5, "duplicates");
+        // Boundary: số 0 hợp lệ (dãy [0])
+        check(s.maxSubArray(new int[]{-2, 0, -1}), 0, "zero-element");
+        // Boundary: reset rồi bắt đầu mới
+        check(s.maxSubArray(new int[]{-5, 10}), 10, "reset-then-positive");
+        check(s.maxSubArray(new int[]{10, -5}), 10, "positive-then-negative");
+        // Large input: 100k phần tử bằng 1 → best = 100000
+        int n = 100000;
+        int[] ones = new int[n];
+        java.util.Arrays.fill(ones, 1);
+        check(s.maxSubArray(ones), n, "large-all-ones");
+        // Large input: 100k phần tử bằng −1 → best = −1 (reset liên tục)
+        int[] negs = new int[n];
+        java.util.Arrays.fill(negs, -1);
+        check(s.maxSubArray(negs), -1, "large-all-negatives");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về cả dãy con [start, end] thay vì chỉ tổng?</strong> — Hướng suy luận: khi reset currentSum (hoặc khi currentSum &lt; 0 trước khi cộng), bạn vừa "mở" một dãy mới — ghi lại chỉ số bắt đầu; khi best được cập nhật, ghi lại end hiện tại. Cần giữ thêm 2 biến chỉ số, logic gần như miễn phí.</li>
+    <li><strong>Bài Maximum Product Subarray (LC 152) — tổng thay vì nhân?</strong> — Hướng: nhân có thể "lật dấu" (âm × âm = dương), nên chỉ giữ max là không đủ — bạn cần đồng thời theo dõi min kết thúc tại j (số âm nhỏ nhất × số âm lớn nhất có thể thành max). Mối quan hệ max/min tương tự bài này nhưng với 2 invariant.</li>
+    <li><strong>Nếu cho phép dãy con rỗng (tổng = 0)?</strong> — Hướng: với mảng toàn số âm, dãy rỗng thắng — bạn sẽ trả 0 thay vì phần tử lớn nhất; cần đổi quy ước best/init như thế nào, và invariant có còn đúng không?</li>
+    <li><strong>Mảng được chia thành 2 dãy (bài Maximum Sum Circular Subarray — LC 918)?</strong> — Hướng: dãy "quấn vòng" = tổng toàn mảng − dãy con có tổng <em>nhỏ nhất</em>; chạy Kadane max và Kadane min rồi kết hợp — nhớ xử lý riêng trường hợp toàn âm (không được chọn dãy rỗng khi trừ).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài cần Kadane's Algorithm?</div>
+    <div class="fc-back">Yêu cầu dãy con LIÊN TIẾP có tổng lớn nhất/nhỏ nhất + constraints O(n) + mảng có số âm → giữ currentSum (dãy kết thúc tại j) và best; reset khi currentSum &lt; 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai ứng viên cho "dãy tốt nhất kết thúc tại j" là gì?</div>
+    <div class="fc-back">endingAt(j) = max( nums[j] , endingAt(j−1) + nums[j] ) — hoặc bắt đầu mới tại j, hoặc kéo dài dãy tốt nhất kết thúc tại j−1. Không cần xét i &lt; j−1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao không được khởi tạo best = 0?</div>
+    <div class="fc-back">0 tương ứng dãy rỗng — đề bài cấm dãy rỗng. Với mảng toàn số âm, best = 0 sẽ trả sai (đáp án là phần tử lớn nhất, vẫn âm). Dùng Integer.MIN_VALUE.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Kadane, và mối quan hệ với 1-D DP?</div>
+    <div class="fc-back">O(n) time, O(1) space. Là DP dp[j] = max(nums[j], dp[j−1]+nums[j]) chỉ phụ thuộc lớp trước → cuộn thành biến scalar; greedy "reset khi âm" đồng đương.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào quan hệ Kadane với prefix sum / circular array?</div>
+    <div class="fc-back">Max subarray = max(prefix[j] − min(prefix[i]) với i &lt; j) — nhưng Kadane gọn hơn O(1) space. Circular: tổng toàn mảng − min subarray (cẩn thận toàn âm).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với nums = [-2,1,-3,4,-1,2,1,-5,4], đáp án là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">9</button>
+    <div class="quiz-explain">Dãy con [4,-1,2,1] (j=3..6) có tổng 6 — lớn nhất. [5] là endingAt cuối (j=8) nhưng best đã chốt 6 từ trước; không dãy nào vượt 6.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Mảng [-3,-2,-1] (toàn số âm) — vì sao best không được khởi tạo bằng 0?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì 0 gây overflow khi cộng số âm</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì 0 là tổng dãy rỗng, mà đề bài yêu cầu dãy con không rỗng — đáp án đúng là -1</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì Java không cho gán 0 cho biến int</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì dãy rỗng luôn lớn hơn mọi dãy âm</button>
+    <div class="quiz-explain">Dãy con phải có ít nhất 1 phần tử. Với [-3,-2,-1], mọi sum đều âm; nếu best=0 thì trả 0 (sai — đó là dãy rỗng). Đáp án đúng là -1 (phần tử lớn nhất). Dùng Integer.MIN_VALUE để mọi sum thật sự có thể thắng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. currentSum = endingAt(j−1). Khi endingAt(j−1) &lt; 0 thì endingAt(j) bằng gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">nums[j] — bắt đầu mới tại j, vứt dãy tích lũy âm</button>
+    <button type="button" class="quiz-option" data-opt="B">endingAt(j−1) + nums[j] — luôn kéo dài</button>
+    <button type="button" class="quiz-option" data-opt="C">0</button>
+    <button type="button" class="quiz-option" data-opt="D">best + nums[j]</button>
+    <div class="quiz-explain">Nếu endingAt(j−1) &lt; 0 thì endingAt(j−1)+nums[j] &lt; nums[j], nên max của 2 ứng viên là nums[j] — tức reset currentSum = 0 rồi cộng nums[j]. Đây chính là bước greedy của Kadane.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về thuật toán optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²) vì phải xét mọi cặp (i,j)</button>
+    <button type="button" class="quiz-option" data-opt="B">Cần mảng dp[n] để lưu endingAt cho mọi j</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ hoạt động đúng khi mọi nums[i] ≥ 0</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), space O(1) — chỉ cần currentSum và best, hoạt động cả với số âm</button>
+    <div class="quiz-explain">Một vòng for duy nhất, mỗi bước O(1) → O(n); dp[j] chỉ phụ thuộc dp[j−1] nên cuộn thành 2 biến → O(1) space. Kadane xử lý được cả số âm (reset khi currentSum &lt; 0) — khác Sliding Window tính tổng cần số dương.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Với nums = [-2,0,-1], đáp án là bao nhiêu và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">-1 — vì -1 là phần tử lớn nhất dương duy nhất</button>
+    <button type="button" class="quiz-option" data-opt="B">-2 — vì dãy bắt đầu từ đầu mảng</button>
+    <button type="button" class="quiz-option" data-opt="C">0 — vì dãy [0] hợp lệ và lớn hơn mọi dãy âm</button>
+    <button type="button" class="quiz-option" data-opt="D">-3 — vì tổng toàn mảng</button>
+    <div class="quiz-explain">Dãy [0] có tổng 0 &gt; -1 và &gt; -2. 0 là phần tử thật (không phải dãy rỗng) nên hợp lệ. best lần lượt: -2 → 0 (j=1) → giữ 0 (j=2: currentSum = 0 + (-1) = -1 &lt; 0).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

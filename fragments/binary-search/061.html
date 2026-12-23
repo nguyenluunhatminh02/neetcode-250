@@ -1,0 +1,484 @@
+<article class="lesson" id="lesson-061"
+  data-global-index="61"
+  data-topic-slug="binary-search"
+  data-index-in-topic="3"
+  data-difficulty="Easy"
+  data-leetcode="374"
+  data-pattern="Binary Search"
+  data-estimated-min="35"
+  data-prerequisites="Java cơ bản; Loop; Ý tưởng Binary Search"
+  data-skills="Binary Search; Loop Invariant; Interactive API (guess)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~35 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/guess-number-higher-or-lower/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">61. Guess Number Higher or Lower</h2>
+  <p class="lesson-summary">Tìm một số bí mật trong khoảng [1, n] chỉ bằng cách gọi API guess và mỗi lần đoán phải loại được càng nhiều ứng viên càng tốt — bài kinh điển biến Binary Search thành bài "interactive".</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Guess Number Higher or Lower</td></tr>
+    <tr><td>LeetCode</td><td>#374</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Search trên khoảng [1, n]</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/guess-number-higher-or-lower/">leetcode.com/problems/guess-number-higher-or-lower</a></td></tr>
+    <tr><td>Estimated time</td><td>~35 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Loop; Ý tưởng Binary Search</td></tr>
+    <tr><td>Skills learned</td><td>Binary Search; Loop Invariant; Interactive API (guess)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> máy chọn một số bí mật <code>pick</code> trong khoảng nguyên <code>[1, n]</code>. Bạn chỉ được hỏi máy qua API <code>guess(num)</code> — trả về <code>-1</code> nếu <code>num</code> lớn hơn số bí mật, <code>1</code> nếu <code>num</code> nhỏ hơn, <code>0</code> nếu trúng. Trả về <code>pick</code> bằng số lần gọi guess càng ít càng tốt.</p>
+    <p><strong>Input:</strong> int n (1 ≤ n ≤ 2³¹ − 1). <strong>Output:</strong> int — số bí mật pick ∈ [1, n].</p>
+    <p><strong>Constraints:</strong> n có thể lên tới ~2 tỷ — quét lần lượt 1, 2, 3, … là không thể chấp nhận được; yêu cầu ngầm là dùng O(log n) lần gọi.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+// Gọi guess(num) để dò: -1 = đoán lớn quá, 1 = đoán nhỏ quá, 0 = trúng
+class Solution extends GuessGame {
+    public int guessNumber(int n) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input n</th><th>pick (bí mật)</th><th>Expected output</th></tr>
+      <tr><td>normal</td><td>10</td><td>6</td><td>6</td></tr>
+      <tr><td>single</td><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>boundary</td><td>2</td><td>1</td><td>1</td></tr>
+      <tr><td>large</td><td>2147483647</td><td>2147483647</td><td>2147483647</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: tồn tại một số bí mật <code>pick</code> nằm trong khoảng nguyên liên tiếp <code>[1, n]</code> (máy đã chọn trước, bạn không được nhìn thấy). Bạn tương tác với máy duy nhất qua hàm <code>guess(num)</code>: kết quả <code>-1</code> nghĩa là <code>num</code> nằm <em>phía trên</em> số bí mật (đoán lớn quá), <code>1</code> nghĩa là <code>num</code> nằm <em>phía dưới</em> (đoán nhỏ quá), <code>0</code> nghĩa là trúng đích. Nhiệm vụ: trả về đúng giá trị <code>pick</code>.</p>
+  <ul>
+    <li><strong>Input:</strong> một số nguyên n (1 ≤ n ≤ 2³¹ − 1). Số bí mật là dữ liệu ẩn do "judge" giữ.</li>
+    <li><strong>Output:</strong> số nguyên pick — phải bằng đúng giá trị bí mật, không phải số lần đoán.</li>
+    <li><strong>Constraints:</strong> n tới ~2·10⁹ — mỗi lần gọi guess là một "đơn vị chi phí" đắt đỏ; O(n) lần gọi sẽ TLE, còn O(log n) thì chỉ ~31 lần cho n lớn nhất.</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ có 1 ứng viên, guess(1) là bắt buộc); pick = 1 (cạnh trái); pick = n (cạnh phải); n = 2 (khoảng nhỏ nhất còn lựa chọn).</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn không được phép nhìn dữ liệu — chỉ được hỏi. Bài kiểm tra khả năng "biến thông tin định hướng thành khoảng thu hẹp", tức Binary Search ở dạng interactive: mỗi câu trả lời của máy là một đơn vị thông tin định hướng (lớn hơn / nhỏ hơn / đúng) và bạn phải dùng nó để loại bỏ nhiều ứng viên nhất có thể.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> n = 10, số bí mật = 6. Đoán 5 → trả 1 (5 nhỏ quá, 6 nằm bên phải) → giờ chỉ còn [6,10]. Đoán 8 → trả −1 (8 lớn quá) → còn [6,7]. Đoán 6 → trả 0 → trả về 6. Chỉ 3 lần gọi, thay vì 6 lần nếu quét 1,2,3,4,5,6.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic (hãy tự trả lời trước khi đọc hint):</strong></p>
+  <ul class="socratic">
+    <li><strong>Mỗi lần gọi guess, bạn nhận được bao nhiêu bit thông tin — và thông tin đó nói gì về vị trí của pick?</strong></li>
+    <li><strong>Nếu quét lần lượt 1, 2, 3, … thì worst case bạn gọi guess bao nhiêu lần với n = 2 tỷ? Còn nếu chọn số đoán "đều đặn" trong khoảng thì sao?</strong></li>
+    <li><strong>Đoán giữa khoảng [lo, hi] thì kết quả −1 / 1 loại được bao nhiêu ứng viên khỏi khoảng?</strong></li>
+    <li><strong>Sau khi loại, khoảng mới còn lại — bạn cập nhật lo và hi như thế nào cho chính xác (cận inclusive)?</strong></li>
+    <li><strong>Điều kiện dừng là gì: khi lo &gt; hi hay khi guess trả 0? Loại nào chứng minh được là luôn đạt?</strong></li>
+    <li><strong>Tại sao tính mid bằng lo + (hi − lo)/2 thay vì (lo + hi)/2?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là "tìm một phần tử trong dãy SẮP XẾP (1, 2, …, n tự nhiên đã tăng dần) nhưng dữ liệu ẩn, chỉ hỏi được qua so sánh định hướng" → đây là Binary Search kinh điển dưới dạng interactive. Tên bài có "Higher or Lower" và API trả về −1/0/1 chính là chữ ký của pattern Binary Search — giống hệt cơ chế so sánh trong <code>Arrays.binarySearch</code> hay bài 59 (Binary Search) đã học, chỉ khác là so sánh xảy ra "phía máy" thay vì đọc mảng.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Ứng viên ban đầu là tất cả số 1..n. Mỗi câu trả lời của guess cho bạn biết pick nằm bên trái hay bên phải số bạn vừa đoán (hoặc chính nó). Hãy nghĩ: chọn số đoán thế nào để mỗi câu trả lời loại được nhiều ứng viên nhất có thể — thay vì loại 1 số như cách quét 1, 2, 3…?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giữ khoảng sống [lo, hi] (ban đầu lo = 1, hi = n) và luôn đoán mid = điểm giữa của khoảng. Nếu guess(mid) = 1 thì pick &gt; mid → nửa trái [lo, mid] chết, đặt lo = mid + 1. Nếu guess(mid) = −1 thì pick &lt; mid → nửa phải [mid, hi] chết, đặt hi = mid − 1. Nếu = 0 thì xong. Mỗi bước khoảng cắt gần đúng một nửa.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đây chính là Binary Search: while (lo &lt;= hi) { mid = lo + (hi − lo)/2; r = guess(mid); if (r == 0) return mid; if (r == 1) lo = mid + 1; else hi = mid − 1; }. Với n ≤ 2³¹ − 1 thì tối đa 31 lần gọi. Hai chi tiết dễ sai: dùng lo + (hi − lo)/2 để tránh tràn int, và cập nhật mid ± 1 (không phải mid) để khoảng luôn thu hẹp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng &amp; tại sao nghĩ ra:</strong> khi chưa biết gì về khoảng, cách an toàn nhất là thử lần lượt mọi ứng viên theo đúng thứ tự 1, 2, 3, …, n — đoán tới đâu trúng thì dừng. Đây là dịch trực tiếp của "tìm một phần tử trong [1, n] mà không dùng thêm thông tin nào", không cần sáng tạo, chỉ cần vòng lặp tuần tự.</p>
+  <p><strong>Các bước:</strong> (1) với candidate từ 1 tới n; (2) gọi r = guess(candidate); (3) nếu r = 0 thì trả về candidate (trúng); (4) nếu r = 1 thì candidate quá nhỏ, tiếp tục; (5) nếu r = −1 thì candidate quá lớn — nhưng vì đang quét tăng dần nên ta biết số bí mật &lt; candidate, trong thực tế có thể dừng sớm; version cơ bản vẫn quét hết cho đơn giản.</p>
+  <pre class="pseudo"><code>BRUTE(n):
+  for candidate = 1 .. n:
+    r = guess(candidate)
+    if r == 0:        // trúng
+      return candidate
+    if r == -1:       // candidate &gt; pick → pick &lt; candidate,
+      return -1       // nhưng theo quét tăng dần điều này
+                      // chỉ xảy ra nếu pick không tồn tại
+  return -1           // không xảy ra theo đề</code></pre>
+  <pre class="code-block" data-lang="java"><code>// LeetCode định nghĩa sẵn class GuessGame với API guess(int num).
+// Ở đây mô phỏng bằng trường pick để bài có thể tự kiểm chứng offline.
+class GuessGame {
+    int pick;   // số bí mật — judge chọn, mock này để test
+    int calls;  // đếm số lần gọi guess, dùng để kiểm chứng O(log n)
+    public int guess(int num) {
+        calls++;
+        if (num &gt; pick) return -1; // đoán lớn hơn số bí mật
+        if (num &lt; pick) return 1;  // đoán nhỏ hơn số bí mật
+        return 0;                  // trúng
+    }
+}
+
+// Brute force: quét tuyến tính 1, 2, 3, ..., n — O(n) lần gọi guess.
+class Solution extends GuessGame {
+    public int guessNumber(int n) {
+        for (int candidate = 1; candidate &lt;= n; candidate++) {
+            int r = guess(candidate);
+            if (r == 0) {
+                return candidate; // trúng thì dừng ngay
+            }
+            // r == 1: candidate quá nhỏ → tiếp tục.
+            // r == -1: candidate quá lớn → pick &lt; candidate,
+            // nhưng vì quét tăng dần thì trường hợp này
+            // chỉ xảy ra khi dữ liệu không hợp lệ (không xảy ra theo đề).
+        }
+        return -1; // không tới đây theo ràng buộc đề bài
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 10, pick = 6: guess(1) → 1; guess(2) → 1; guess(3) → 1; guess(4) → 1; guess(5) → 1; guess(6) → 0 → trả về 6. Tổng 6 lần gọi. Worst case với pick = n = 10 thì phải đoán cả 10 lần (1..10), tức đúng n lần.</p>
+  <p><strong>Time Complexity:</strong> O(n) lần gọi guess — mỗi bước gọi O(1), worst case duyệt hết n ứng viên. Với n = 2³¹ − 1 thì ~2 tỷ lần gọi → chắc chắn TLE. <strong>Space Complexity:</strong> O(1) — chỉ 1 biến candidate, không dùng cấu trúc dữ liệu nào.</p>
+  <p><strong>Ưu điểm:</strong> đúng ngay, dễ hiểu nhất, không cần chứng minh phức tạp (quét hết thì chắc chắn gặp). <strong>Nhược điểm:</strong> không khai thác thông tin −1/1 mà API cung cấp — mỗi lần đoán chỉ loại đúng 1 ứng viên trong khi thông tin định hướng cho phép loại gần một nửa; chi phí tăng tuyến tính với n.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute gọi guess O(n) lần vì mỗi lần chỉ "đóng dấu" một số: đoán 5 và được biết 5 quá nhỏ, nhưng code bỏ luôn thông tin đó và đoán tiếp 6, 7, 8… thay vì nhận ra rằng TẤT CẢ số &lt; 5 cũng đã chết theo. Nói cách khác, điểm nghẽn không phải vòng lặp quá chậm (mỗi lần gọi guess là O(1)), mà là <em>mỗi bit thông tin −1/1 bị vứt bỏ gần như hoàn toàn</em> — ta chỉ dùng nó để "tăng candidate lên 1" thay vì "cắt khoảng đi một nửa".</p>
+  <p><strong>Phép tính lặp lại:</strong> guess(candidate) trả về cùng một loại thông tin (lớn hơn / nhỏ hơn / đúng) ở mọi bước — đây là so sánh thứ tự với phần tử ẩn. Trong Binary Search, so sánh thứ tự với m[mid] chính là phép tính lặp: mỗi lần so sánh, không gian tìm kiếm bị cắt làm đôi. Bài này không có mảng để truy cập, nhưng có mảng ngầm 1, 2, 3, …, n và so sánh được thực hiện "phía máy".</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì lưu một "candidate kế tiếp", ta lưu <strong>khoảng sống [lo, hi]</strong> — tập tất cả ứng viên còn khả thi. Sau mỗi lần gọi guess(mid), khoảng được cập nhật thành một nửa của nó. Biến trung gian này chính là thứ brute không có: brute "nhớ" duy nhất vị trí đã tới, optimized "nhớ" tập ứng viên còn lại.</p>
+  <p><strong>Chuỗi suy luận LIÊN TỤC từ brute → optimized (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute quét candidate = 1, 2, 3, …; mỗi bước nhận một kết quả định hướng (−1/1) nhưng chỉ dùng để tăng candidate lên 1 → chi phí O(n).</li>
+    <li>Nhận ra: khi guess(x) trả 1 (x quá nhỏ) thì KHÔNG CHỈ x, mà mọi số ≤ x đều không phải pick — thông tin loại được cả một đoạn, không chỉ một điểm. Tương tự với −1.</li>
+    <li>Vậy trạng thái cần duy nhất không phải "candidate kế tiếp" mà là "[lo, hi] = tập ứng viên còn sống". Ban đầu [1, n].</li>
+    <li>Câu hỏi tiếp theo: trong [lo, hi], nên đoán số nào? Nếu đoán gần biên (ví dụ lo) thì câu trả lời có thể chỉ loại 1 số (khi pick = lo + 1). Đoán <strong>mid</strong> ở giữa thì câu trả lời nào cũng loại ít nhất ⌈khoảng/2⌉ số (xấp xỉ một nửa) — đây là lựa chọn tối ưu cho worst case, vì đoán gần biên có thể chỉ loại đúng 1 số (khi pick nằm ngay cạnh biên).</li>
+    <li>Sau khi biết nửa sống, cập nhật cận: guess(mid) = 1 → lo = mid + 1; guess(mid) = −1 → hi = mid − 1; guess(mid) = 0 → xong. Mỗi vòng lặp khoảng giảm ít nhất 1 phần tử (thường là ~nửa).</li>
+    <li>Vòng lặp dừng khi guess trả 0. Đây chính là Binary Search trên khoảng [1, n] — cùng template với bài 59, khác duy nhất là "mảng" bị ẩn và so sánh qua API.</li>
+  </ol>
+  <p><strong>Invariant (dùng cho phần Proof):</strong> tại đầu mỗi lần lặp, số bí mật pick luôn nằm trong khoảng sống [lo, hi] (và [lo, hi] ⊆ [1, n]).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary Search trên khoảng ứng viên [1, n]: mỗi bước đoán đúng giữa khoảng, dùng kết quả −1/1 để loại nửa đối diện, đoán 0 thì trả về mid. Mỗi lần gọi loại ~nửa số ứng viên còn lại.</p>
+  <p><strong>Key Observation:</strong> API guess chính là phép so sánh thứ tự với phần tử ẩn — kết quả −1/0/1 tương ứng "phải / trái / đúng", đúng hệt so sánh trong Binary Search trên mảng đã sắp xếp. Số 1, 2, …, n tự nhiên đã tăng dần, nên điều kiện "mảng sắp xếp" của Binary Search được thỏa mãn mặc định.</p>
+  <pre class="pseudo"><code>OPTIMIZED(n):
+  lo = 1, hi = n
+  while lo &lt;= hi:
+    mid = lo + (hi - lo) / 2     // tránh tràn khi lo + hi &gt; INT_MAX
+    r = guess(mid)
+    if r == 0:  return mid       // trúng
+    if r == 1:  lo = mid + 1     // mid quá nhỏ → bỏ nửa trái
+    else:       hi = mid - 1     // mid quá lớn → bỏ nửa phải
+  return -1                      // không xảy ra (pick luôn tồn tại)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode định nghĩa sẵn class GuessGame với API guess(int num).
+// Ở đây mô phỏng bằng trường pick để bài có thể tự kiểm chứng offline.
+class GuessGame {
+    int pick;   // số bí mật — judge chọn, mock này để test
+    int calls;  // đếm số lần gọi guess, dùng để kiểm chứng O(log n)
+    public int guess(int num) {
+        calls++;
+        if (num &gt; pick) return -1; // đoán lớn hơn số bí mật
+        if (num &lt; pick) return 1;  // đoán nhỏ hơn số bí mật
+        return 0;                  // trúng
+    }
+}
+
+// Optimized: Binary Search trên khoảng [1, n] — O(log n) lần gọi guess.
+class Solution extends GuessGame {
+    public int guessNumber(int n) {
+        int lo = 1;
+        int hi = n;
+        while (lo &lt;= hi) {
+            // lo + (hi - lo) / 2 an toàn tràn số;
+            // (lo + hi) / 2 có thể vượt Integer.MAX_VALUE khi n gần 2^31 - 1
+            int mid = lo + (hi - lo) / 2;
+            int r = guess(mid);
+            if (r == 0) {
+                return mid;      // trúng số bí mật
+            }
+            if (r == 1) {
+                lo = mid + 1;    // mid quá nhỏ → pick nằm [mid+1, hi]
+            } else {
+                hi = mid - 1;    // r == -1: mid quá lớn → pick nằm [lo, mid-1]
+            }
+        }
+        return -1; // không xảy ra: pick luôn nằm trong [lo, hi] tới khi trúng
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n = 10, pick = 6: lo=1, hi=10 → mid = 1+4 = 5, guess(5) = 1 → lo = 6. Khoảng [6,10] → mid = 6+2 = 8, guess(8) = −1 → hi = 7. Khoảng [6,7] → mid = 6+0 = 6, guess(6) = 0 → trả về 6. Tổng 3 lần gọi (brute cần 6 lần).</p>
+  <p><strong>Edge cases:</strong> n = 1 → lo = hi = 1, mid = 1, guess(1) = 0 → trả 1, đúng 1 lần gọi; pick = 1 với n lớn → mỗi bước lo giữ nguyên, hi = mid − 1, khoảng halve về phía 1; pick = n tương tự về phía phải; n = 2³¹ − 1 → mid = lo + (hi − lo)/2 không tràn int, worst case 31 lần gọi.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa 3 bước của Binary Search với n = 10, pick = 6: khoảng sống thu hẹp sau mỗi lần gọi guess, mốc mid (câu hỏi) luôn nằm giữa khoảng.</p>
+  <div class="viz" data-viz="search" data-values="1,2,3,4,5,6,7,8,9,10" data-lo="0" data-hi="9" data-mid="4" data-caption="Bước 1: lo=1, hi=10, mid=5 — guess(5)=1 (quá nhỏ) → bỏ [1,5]"></div>
+  <div class="viz" data-viz="search" data-values="1,2,3,4,5,6,7,8,9,10" data-lo="5" data-hi="9" data-mid="7" data-caption="Bước 2: lo=6, hi=10, mid=8 — guess(8)=-1 (quá lớn) → bỏ [8,10]"></div>
+  <div class="viz" data-viz="search" data-values="1,2,3,4,5,6,7,8,9,10" data-lo="5" data-hi="6" data-mid="5" data-caption="Bước 3: lo=6, hi=7, mid=6 — guess(6)=0 → trúng, trả về 6"></div>
+  <svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Khoảng sống thu hẹp qua 3 bước Binary Search với n=10 pick=6">
+    <defs>
+      <marker id="arr61" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+    <!-- Buoc 1 -->
+    <text x="16" y="28" font-size="13" fill="currentColor" font-weight="bold">Bước 1 — khoảng [1..10], mid = 5</text>
+    <g font-size="12" font-family="monospace" text-anchor="middle">
+      <rect x="16" y="38" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="40" y="58" fill="#fff">1</text>
+      <rect x="68" y="38" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="92" y="58" fill="#fff">2</text>
+      <rect x="120" y="38" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="144" y="58" fill="#fff">3</text>
+      <rect x="172" y="38" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="196" y="58" fill="#fff">4</text>
+      <rect x="224" y="38" width="48" height="30" fill="#f59e0b"></rect>
+      <text x="248" y="58" fill="#fff">5</text>
+      <rect x="276" y="38" width="48" height="30" fill="#2563eb"></rect>
+      <text x="300" y="58" fill="#fff">6</text>
+      <rect x="328" y="38" width="48" height="30" fill="#2563eb"></rect>
+      <text x="352" y="58" fill="#fff">7</text>
+      <rect x="380" y="38" width="48" height="30" fill="#2563eb"></rect>
+      <text x="404" y="58" fill="#fff">8</text>
+      <rect x="432" y="38" width="48" height="30" fill="#2563eb"></rect>
+      <text x="456" y="58" fill="#fff">9</text>
+      <rect x="484" y="38" width="48" height="30" fill="#2563eb"></rect>
+      <text x="508" y="58" fill="#fff">10</text>
+    </g>
+    <text x="248" y="88" font-size="12" fill="#f59e0b" text-anchor="middle" font-weight="bold">mid=5 → guess=1 (quá nhỏ)</text>
+    <text x="560" y="58" font-size="12" fill="currentColor">xám = đã chết</text>
+    <!-- Buoc 2 -->
+    <text x="16" y="122" font-size="13" fill="currentColor" font-weight="bold">Bước 2 — khoảng [6..10], mid = 8</text>
+    <g font-size="12" font-family="monospace" text-anchor="middle">
+      <rect x="276" y="132" width="48" height="30" fill="#2563eb"></rect>
+      <text x="300" y="152" fill="#fff">6</text>
+      <rect x="328" y="132" width="48" height="30" fill="#2563eb"></rect>
+      <text x="352" y="152" fill="#fff">7</text>
+      <rect x="380" y="132" width="48" height="30" fill="#f59e0b"></rect>
+      <text x="404" y="152" fill="#fff">8</text>
+      <rect x="432" y="132" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="456" y="152" fill="#fff">9</text>
+      <rect x="484" y="132" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="508" y="152" fill="#fff">10</text>
+    </g>
+    <text x="404" y="182" font-size="12" fill="#f59e0b" text-anchor="middle" font-weight="bold">mid=8 → guess=-1 (quá lớn)</text>
+    <!-- Buoc 3 -->
+    <text x="16" y="216" font-size="13" fill="currentColor" font-weight="bold">Bước 3 — khoảng [6..7], mid = 6</text>
+    <g font-size="12" font-family="monospace" text-anchor="middle">
+      <rect x="276" y="226" width="48" height="30" fill="#16a34a"></rect>
+      <text x="300" y="246" fill="#fff">6</text>
+      <rect x="328" y="226" width="48" height="30" fill="#94a3b8" opacity="0.55"></rect>
+      <text x="352" y="246" fill="#fff">7</text>
+    </g>
+    <text x="400" y="246" font-size="13" fill="#16a34a" font-weight="bold">mid=6 → guess=0 → trả về 6 ✓</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>lo</th><th>hi</th><th>mid</th><th>guess(mid)</th><th>Hành động</th><th>Khoảng sau bước</th></tr>
+    <tr><td>1</td><td>1</td><td>10</td><td>5</td><td>1 (quá nhỏ)</td><td>lo = 6</td><td>[6,10]</td></tr>
+    <tr><td>2</td><td>6</td><td>10</td><td>8</td><td>−1 (quá lớn)</td><td>hi = 7</td><td>[6,7]</td></tr>
+    <tr><td>3</td><td>6</td><td>7</td><td>6</td><td>0 (trúng)</td><td>return 6</td><td>—</td></tr>
+  </table>
+  <p>So sánh với brute trên cùng ví dụ: brute quét 1→2→3→4→5→6 (6 lần), optimized chỉ 3 lần; với n = 10⁹ thì brute cần tới 10⁹ lần còn optimized tối đa 30 lần.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (số lần gọi guess):</strong> O(log n) — mỗi vòng lặp gọi guess đúng 1 lần; với khoảng còn k ứng viên, đoán mid khiến mỗi câu trả lời loại đi ít nhất ⌈k/2⌉ ứng viên (còn lại nhiều nhất ⌈(k−1)/2⌉, với k ≥ 2). Khoảng bắt đầu size n nên worst case đúng ⌊log₂ n⌋ + 1 = ⌈log₂(n+1)⌉ ≤ 31 vòng với n ≤ 2³¹ − 1. <em>Lý do không thể tốt hơn về số lần gọi trong mô hình so sánh:</em> nhận ra pick trong n ứng viên cần ít nhất log₂ n bit thông tin; mỗi lần guess chỉ là một so sánh với duy nhất một số nên chỉ mang ≤ log₂ 3 bit (3 kết quả −1/0/1) → số lần gọi ≥ log₂ n / log₂ 3 = Ω(log n). Binary Search đạt đúng đẳng cấp này.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — chỉ 3 biến lo, hi, mid; không dùng mảng, stack, recursion. Không đếm output (output là 1 số).</li>
+    <li><strong>Best case:</strong> O(1) lần gọi — khi mid đầu tiên đã trúng (ví dụ n = 1, hoặc pick trùng mid đầu). <strong>Worst/Average:</strong> O(log n) — worst khi phải thu khoảng về tới khi lo = hi.</li>
+    <li><strong>Không gian tìm kiếm giảm:</strong> n → n/2 → n/4 → … → 1, tức sau k bước còn ~n/2^k ứng viên; dừng khi 1 → k ≈ log₂ n (chính xác: ⌊log₂ n⌋ + 1).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét 1..n)</th><th>Optimized (Binary Search)</th></tr>
+    <tr><td>Time (số lần guess)</td><td>O(n) — worst đúng n lần</td><td>O(log n) — worst ⌊log₂ n⌋ + 1 ≤ 31</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(1) — 1 biến</td><td>O(1) — 3 biến lo, hi, mid</td></tr>
+    <tr><td>Best case</td><td>O(1) nếu pick = 1</td><td>O(1) nếu mid đầu trúng</td></tr>
+    <tr><td>Khả năng với n = 2³¹−1</td><td>~2·10⁹ lần gọi → TLE</td><td>≤ 31 lần gọi → AC</td></tr>
+    <tr><td>Cách dùng thông tin guess</td><td>chỉ tăng candidate 1 bước</td><td>mỗi bit −1/1 cắt khoảng làm đôi</td></tr>
+    <tr><td>Pattern</td><td>Linear Search</td><td>Binary Search (interactive)</td></tr>
+  </table>
+  <p>Điểm mấu chốt: cả hai cùng O(1) auxiliary space, nhưng cách khai thác CÙNG một API guess hoàn toàn khác — đó là bài học về "mỗi phép so sánh đáng giá bao nhiêu" trong Binary Search.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (phù hợp — lời giải là một vòng lặp thu hẹp khoảng, ta chứng minh sau mỗi bước thì tập ứng viên khả thi vẫn chứa số bí mật). Induction trên số vòng lặp cũng được nhưng Loop Invariant diễn đạt trực tiếp hơn; Greedy Choice / Optimal Substructure không áp dụng (không có lựa chọn tham lam, không có bài toán con).</p>
+  <p><strong>Loop Invariant:</strong> tại đầu mỗi lần lặp của <code>while (lo &lt;= hi)</code>, số bí mật pick thỏa <code>lo ≤ pick ≤ hi</code> (tức pick luôn nằm trong khoảng sống), và [lo, hi] ⊆ [1, n].</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp, lo = 1, hi = n và theo đề bài pick ∈ [1, n] → 1 ≤ pick ≤ n. Invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng ở đầu vòng (lo ≤ pick ≤ hi, nên lo ≤ hi và mid = lo + (hi−lo)/2 ∈ [lo, hi]).
+      <ul>
+        <li>Nếu guess(mid) = 0: ta trả mid = pick — đúng, không cần giữ invariant nữa.</li>
+        <li>Nếu guess(mid) = 1: mid &lt; pick, kết hợp invariant cho pick ≤ hi ⇒ pick ∈ [mid+1, hi]. Đặt lo' = mid+1, hi' = hi ⇒ lo' ≤ pick ≤ hi' — invariant giữ.</li>
+        <li>Nếu guess(mid) = −1: mid &gt; pick, kết hợp invariant cho pick ≥ lo ⇒ pick ∈ [lo, mid−1]. Đặt lo' = lo, hi' = mid−1 ⇒ invariant giữ.</li>
+      </ul>
+      Trong cả hai nhánh cập nhật, khoảng mới không rỗng vì luôn chứa pick, và size khoảng giảm ít nhất 1 (mid bị loại khỏi cả hai nhánh).</li>
+    <li><strong>Kết luận (kết thúc):</strong> vòng lặp chỉ dừng khi guess trả 0 (trả về mid = pick — đúng) hoặc khi lo &gt; hi. Theo invariant, khi lo ≤ hi thì pick ∈ [lo, hi] ⇒ lo ≤ hi luôn đúng mỗi khi chưa trúng ⇒ nhánh lo &gt; hi không bao giờ đạt (return −1 là code chết). Khi lo = hi thì mid = lo = hi = pick, guess(mid) = 0 và trả về đúng. Vòng lặp phải dừng vì mỗi bước size khoảng giảm ≥ 1, bắt đầu hữu hạn. Vậy thuật toán luôn trả về đúng số bí mật. □</li>
+  </ul>
+  <p><strong>Định lý dừng:</strong> size = hi − lo + 1 giảm ít nhất 1 mỗi vòng (mid bị loại), size ban đầu = n ≥ 1 → tối đa n vòng (trên thực tế ~log₂ n vì mỗi bước loại ~nửa).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đảo nghĩa kết quả guess:</strong> −1 nghĩa là <em>num lớn hơn</em> pick (đoán quá cao) nên phải hạ hi, nhưng nhiều bạn ghi nhầm thành <code>lo = mid + 1</code> → loại nhầm nửa, có thể trả sai số. Ghi nhớ: −1 → "số bí mật ở dưới" → hi = mid − 1; 1 → "ở trên" → lo = mid + 1.</li>
+    <li><strong>Tràn số khi tính mid:</strong> viết <code>mid = (lo + hi) / 2</code> với n gần 2³¹ − 1 thì lo + hi vượt Integer.MAX_VALUE → mid âm → đoán vô nghĩa (và có thể infinite loop). Phải dùng <code>mid = lo + (hi - lo) / 2</code>.</li>
+    <li><strong>Không thu hẹp khoảng (infinite loop):</strong> cập nhật <code>lo = mid</code> / <code>hi = mid</code> mà không ±1 → khi lo + 1 = hi thì mid = lo không đổi → vòng lặp lặp vô hạn. Phải loại luôn mid đã đoán: lo = mid + 1 hoặc hi = mid − 1.</li>
+    <li><strong>Sai cận ban đầu:</strong> đặt lo = 0 trong khi số bí mật ≥ 1 (hoặc hi = n + 1 mà không cân nhắc) — với lo = 0 thì mid có thể = 0, guess(0) luôn trả 1 (0 &lt; pick) nên không chết người ngay nhưng chứng minh invariant sai và có thể đoán thừa. Cận đúng: lo = 1, hi = n.</li>
+    <li><strong>Điều kiện vòng lặp sai:</strong> viết <code>while (lo &lt; hi)</code> (thiếu =) → khi lo = hi thì thoát mà chưa đoán số cuối cùng — nếu pick chính là lo = hi đó thì trả về sai (hoặc return −1). Phải là <code>while (lo &lt;= hi)</code>, hoặc giữ <code>while (lo &lt; hi)</code> nhưng đoán lại lo trước khi thoát.</li>
+    <li><strong>Quên nhánh guess = 0:</strong> chỉ xử lý 1 và −1, không kiểm tra 0 → mid trúng rồi vẫn tiếp tục cập nhật khoảng → có thể mất số đúng. Luôn kiểm tra r == 0 đầu tiên.</li>
+    <li><strong>Đệ quy không dừng / quên base case:</strong> viết guessNumber gọi chính nó với mid mà không có nhánh r == 0 → StackOverflow. Binary Search iterative an toàn và ngắn hơn ở đây.</li>
+    <li><strong>Đoán lại số đã loại:</strong> sau khi hi = mid − 1 mà vẫn gọi guess(mid) ở vòng sau (do quên cập nhật) → lãng phí một lần gọi, vi phạm mục tiêu tối thiểu số lần guess.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input n</th><th>pick</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>10</td><td>6</td><td>6</td><td>giống dry run — 3 lần gọi</td></tr>
+    <tr><td>Single element</td><td>1</td><td>1</td><td>1</td><td>n = 1, chỉ 1 ứng viên</td></tr>
+    <tr><td>Boundary min</td><td>2</td><td>1</td><td>1</td><td>n nhỏ nhất &gt; 1, pick ở cạnh trái</td></tr>
+    <tr><td>Boundary min</td><td>2</td><td>2</td><td>2</td><td>pick ở cạnh phải</td></tr>
+    <tr><td>Boundary lo</td><td>100</td><td>1</td><td>1</td><td>pick = 1, dồn về trái</td></tr>
+    <tr><td>Boundary hi</td><td>100</td><td>100</td><td>100</td><td>pick = n, dồn về phải</td></tr>
+    <tr><td>Mid</td><td>1000</td><td>500</td><td>500</td><td>pick đúng giữa</td></tr>
+    <tr><td>Large input</td><td>2147483647</td><td>2147483647</td><td>2147483647</td><td>n max, kiểm tra tràn mid + ≤ 31 lần gọi</td></tr>
+    <tr><td>Large input</td><td>2147483647</td><td>1</td><td>1</td><td>n max, pick = 1</td></tr>
+    <tr><td>No duplicates</td><td>—</td><td>—</td><td>—</td><td>không áp dụng: pick là duy nhất trong [1,n]</td></tr>
+  </table>
+  <p>Không có trường hợp "empty input" vì n ≥ 1 theo constraints; không có "duplicates" vì không có mảng đầu vào — các case biên thay thế bằng pick tại 1, n và n tối đa.</p>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    // Tạo Solution mới với pick đã gán và reset bộ đếm guess
+    static Solution fresh(int pick) {
+        Solution s = new Solution();
+        s.pick = pick;
+        s.calls = 0;
+        return s;
+    }
+    // Kiểm tra: trả về đúng pick VÀ số lần gọi không vượt maxCalls
+    static void expect(int n, int pick, int maxCalls, String name) {
+        Solution s = fresh(pick);
+        int got = s.guessNumber(n);
+        if (got != pick) {
+            throw new AssertionError(name + ": n=" + n + " pick=" + pick
+                + " got=" + got + " want=" + pick);
+        }
+        if (s.calls &gt; maxCalls) {
+            throw new AssertionError(name + ": calls=" + s.calls
+                + " exceeds max " + maxCalls + " (O(log n) violated)");
+        }
+    }
+    public static void main(String[] args) {
+        // maxCalls = ceil(log2(n + 1)) — biên trên worst case Binary Search
+        expect(10, 6, 4, "normal");                    // dry run: 3 calls
+        expect(1, 1, 1, "single");                     // n = 1
+        expect(2, 1, 2, "min-lo");                     // n = 2, pick = 1
+        expect(2, 2, 2, "min-hi");                     // n = 2, pick = 2
+        expect(100, 1, 7, "lo-bound");                 // pick = 1
+        expect(100, 100, 7, "hi-bound");               // pick = n
+        expect(1000, 500, 10, "mid");                  // pick ở giữa
+        // n max: kiểm tra không tràn int khi tính mid, tối đa 31 lần gọi
+        expect(Integer.MAX_VALUE, Integer.MAX_VALUE, 31, "int-max-hi");
+        expect(Integer.MAX_VALUE, 1, 31, "int-max-lo");
+        expect(Integer.MAX_VALUE, 123456789, 31, "int-max-mid");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu API chỉ trả "lớn hơn" hay "không lớn hơn" (2 kết quả thay vì 3), bạn sửa template thế nào?</strong> — Hướng suy luận: nhánh nào gộp được, điều kiện vòng lặp còn <code>lo &lt;= hi</code> hay phải đổi, và khi nào đoán chính mid (vì "không lớn hơn" bao gồm cả "đúng").</li>
+    <li><strong>Worst case tối thiểu bao nhiêu lần gọi với n? Có cách nào chắc chắn đạt đúng ⌈log₂(n+1)⌉ không?</strong> — Hướng: liên hệ số bit thông tin (mỗi guess chỉ là một so sánh với 1 số → ≤ log₂ 3 bit), chứng minh cận dưới Ω(log n) rồi so với Binary Search.</li>
+    <li><strong>Nếu khoảng không phải [1, n] mà là [L, R] với L có thể âm hoặc L &gt; R (rỗng), bạn xử lý ra sao?</strong> — Hướng: cập nhật biến khởi tạo lo = L, hi = R và thêm nhánh kiểm tra khoảng rỗng trước vòng lặp; invariant chứng minh cần điều chỉnh thế nào?</li>
+    <li><strong>Bản đệ quy của Binary Search viết thế nào cho đúng, và tại sao iterative thường được ưu tiên?</strong> — Hướng: base case khi lo &gt; hi / khi trúng; so sánh depth = O(log n) (an toàn) nhưng iterative tránh overhead frame và dễ chứng minh invariant hơn.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">API guess(num) của LC 374 trả về 3 giá trị gì và ý nghĩa từng giá trị?</div>
+    <div class="fc-back">−1: num lớn hơn số bí mật (đoán quá cao → hạ hi); 1: num nhỏ hơn (đoán quá thấp → nâng lo); 0: trúng → trả về num.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao bài "Guess Number" là Binary Search chứ không phải Linear Search?</div>
+    <div class="fc-back">Ứng viên 1..n đã tăng dần (mảng sắp xếp ẩn), mỗi kết quả guess cho biết pick nằm bên trái hay phải mid — đúng cơ chế so sánh thứ tự để cắt khoảng làm đôi. Dấu hiệu: "higher or lower" + API −1/0/1.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Template cập nhật khoảng của Binary Search trên [1, n]?</div>
+    <div class="fc-back">while (lo &lt;= hi) { mid = lo + (hi − lo)/2; r = guess(mid); if (r == 0) return mid; if (r == 1) lo = mid + 1; else hi = mid − 1; }. Cận: lo = 1, hi = n.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao tính mid bằng lo + (hi − lo)/2 thay vì (lo + hi)/2?</div>
+    <div class="fc-back">Với n gần 2³¹ − 1, lo + hi có thể vượt Integer.MAX_VALUE → tràn số thành âm. lo + (hi − lo)/2 chỉ trừ rồi chia, luôn an toàn với int không âm.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Worst case số lần gọi guess và lý do không thể tốt hơn?</div>
+    <div class="fc-back">⌊log₂ n⌋ + 1 ≤ 31 với n ≤ 2³¹ − 1. Cận dưới: nhận ra pick trong n ứng viên cần ≥ log₂ n bit, mỗi guess là so sánh với 1 số (≤ log₂ 3 bit) → Ω(log n) lần gọi; Binary Search đạt đúng đẳng cấp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. guess(mid) trả về −1. Bạn nên cập nhật khoảng như thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">lo = mid + 1</button>
+    <button type="button" class="quiz-option" data-opt="B">hi = mid − 1</button>
+    <button type="button" class="quiz-option" data-opt="C">lo = mid</button>
+    <button type="button" class="quiz-option" data-opt="D">hi = mid</button>
+    <div class="quiz-explain">−1 nghĩa là mid lớn hơn số bí mật (đoán quá cao) → pick nằm phía dưới mid → khoảng sống còn [lo, mid−1], tức hi = mid − 1 (loại luôn mid đã đoán để khoảng luôn thu hẹp).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với n = 1000, worst case thuật toán optimized gọi guess tối đa bao nhiêu lần (gần đúng)?</p>
+    <button type="button" class="quiz-option" data-opt="A">1000</button>
+    <button type="button" class="quiz-option" data-opt="B">100</button>
+    <button type="button" class="quiz-option" data-opt="C">10</button>
+    <button type="button" class="quiz-option" data-opt="D">31</button>
+    <div class="quiz-explain">Worst case = ⌊log₂ 1000⌋ + 1 = 9 + 1 = 10 (vì 512 ≤ 1000 &lt; 1024). Brute force mới cần tới 1000 lần; 31 là bound cho n = 2³¹ − 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đo nào ĐÚNG về bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Mỗi lần guess −1/1 loại được khoảng một nửa ứng viên còn lại nếu đoán mid</button>
+    <button type="button" class="quiz-option" data-opt="B">Brute force quét 1..n là đủ tối ưu vì mỗi lần gọi guess đã O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Với n cố định, worst case số lần gọi thay đổi tùy theo giá trị pick</button>
+    <button type="button" class="quiz-option" data-opt="D">Cần mảng phụ O(n) để lưu các số đã đoán</button>
+    <div class="quiz-explain">A đúng: đoán giữa nên câu trả lời nào cũng loại ít nhất khoảng một nửa ứng viên còn lại. B sai: O(1)/lần gọi nhưng số lần gọi mới là chi phí — quét là O(n) lần. C sai: worst case là max trên mọi pick — với n cố định đó là hằng số ⌊log₂ n⌋ + 1, không đổi theo pick; pick chỉ khiến một lần chạy cụ thể dừng sớm hay muộn (best O(1) khi mid đầu trúng). D sai: auxiliary space O(1).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với n = 2³¹ − 1, tại sao viết mid = (lo + hi) / 2 là nguy hiểm?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì (lo + hi) / 2 luôn sai kết quả</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì Java không cho chia lấy dư số nguyên</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì mid có thể vượt quá n</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì lo + hi có thể tràn Integer.MAX_VALUE, khiến mid âm và vòng lặp sai/infinite</button>
+    <div class="quiz-explain">Khi lo và hi đều gần 2³¹ − 1 thì lo + hi &gt; 2³¹ − 1 → tràn int (giá trị âm). Dùng lo + (hi − lo) / 2 chỉ dùng phép trừ và chia, luôn an toàn. Mid vượt quá n không xảy ra khi cận đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Điều kiện vòng lặp nào là đúng với template trong bài?</p>
+    <button type="button" class="quiz-option" data-opt="A">while (lo &lt; hi)</button>
+    <button type="button" class="quiz-option" data-opt="B">while (lo &lt;= hi)</button>
+    <button type="button" class="quiz-option" data-opt="C">while (lo &gt; hi)</button>
+    <button type="button" class="quiz-option" data-opt="D">while (mid != 0)</button>
+    <div class="quiz-explain">Phải đoán cả khi lo == hi (khoảng còn đúng 1 ứng viên — nếu thoát sớm bằng lo &lt; hi thì có thể bỏ sót pick = lo = hi). Guess = 0 trả về từ bên trong vòng, không cần đặt vào điều kiện while.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

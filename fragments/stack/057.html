@@ -1,0 +1,597 @@
+<article class="lesson" id="lesson-057"
+  data-global-index="57"
+  data-topic-slug="stack"
+  data-index-in-topic="13"
+  data-difficulty="Hard"
+  data-leetcode="895"
+  data-pattern="Stack"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; HashMap; ArrayDeque; Stack"
+  data-skills="Frequency counting; Map of stacks; Amortized O(1)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Stack</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/maximum-frequency-stack/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">57. Maximum Frequency Stack</h2>
+  <p class="lesson-summary">Thiết kế stack mà mỗi lần pop trả về phần tử xuất hiện nhiều nhất hiện có — nếu nhiều phần tử cùng tần số, lấy phần tử được push gần nhất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Maximum Frequency Stack</td></tr>
+    <tr><td>LeetCode</td><td>#895</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Stack</td></tr>
+    <tr><td>Algorithm pattern</td><td>Stack + Frequency map (map of stacks)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/maximum-frequency-stack/">leetcode.com/problems/maximum-frequency-stack</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; ArrayDeque; Stack</td></tr>
+    <tr><td>Skills learned</td><td>Frequency counting; Map of stacks; Amortized O(1)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Thiết kế cấu trúc <code>FreqStack</code> hỗ trợ 2 thao tác: <code>push(val)</code> đẩy giá trị vào; <code>pop()</code> loại bỏ và trả về giá trị có <em>tần số xuất hiện cao nhất</em> trong các phần tử đang còn — nếu nhiều giá trị cùng tần số cao nhất, lấy giá trị được push <em>gần đây nhất</em>.</p>
+    <p><strong>Input:</strong> chuỗi lời gọi <code>push(val)</code> và <code>pop()</code>, 0 ≤ val ≤ 10<sup>9</sup>, tổng số lời gọi ≤ 2×10<sup>4</sup>.</p>
+    <p><strong>Output:</strong> <code>pop()</code> trả về int (giá trị bị loại).</p>
+    <p><strong>Constraints:</strong> mọi thao tác push/pop nên chạy O(1) amortized — với 2×10<sup>4</sup> lời gọi, giải O(n) mỗi pop sẽ chậm nếu bị kiểm thử nặng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="12">// Viết lời giải của bạn tại đây
+class FreqStack {
+    public FreqStack() {
+
+    }
+
+    public void push(int val) {
+
+    }
+
+    public int pop() {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>push(5), push(7), push(5), push(7), push(4), push(5), pop()×4</td><td>5, 7, 5, 4</td></tr>
+      <tr><td>single</td><td>push(9), pop()</td><td>9</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một cấu trúc dữ liệu giống stack, nhưng quy tắc "lấy ra" khác hẳn stack thường. Stack thường luôn lấy phần tử mới nhất (LIFO); ở đây quy tắc là:</p>
+  <ol>
+    <li><strong>Ưu tiên tần số:</strong> <code>pop()</code> phải trả về phần tử đang có <em> số lần xuất hiện nhiều nhất</em> trong toàn bộ phần tử còn lại.</li>
+    <li><strong>Trong cùng tần số, lấy mới nhất:</strong> nếu nhiều phần tử cùng đạt tần số tối đa, chọn phần tử được <code>push</code> <em>muộn nhất</em> (gần đỉnh theo thời gian).</li>
+  </ol>
+  <ul>
+    <li><strong>Input:</strong> các lời gọi <code>push(val)</code> và <code>pop()</code>; 0 ≤ val ≤ 10<sup>9</sup>, tổng lời gọi ≤ 2×10<sup>4</sup>.</li>
+    <li><strong>Output:</strong> <code>pop()</code> trả về int; <code>push</code> không trả gì.</li>
+    <li><strong>Constraints:</strong> đề không yêu cầu tường minh độ phức tạp, nhưng với giới hạn 2×10<sup>4</sup> lời gọi thì lời giải mong đợi là O(1) mỗi thao tác (amortized).</li>
+    <li><strong>Edge cases:</strong> chỉ có 1 phần tử (pop trả đúng nó); toàn bộ phần tử giống nhau; push/xen kẽ pop khiến tần số lớn nhất giảm dần; pop ngay sau khi vừa push; giá trị lớn tới 10<sup>9</sup> (không dùng mảng indexed theo giá trị).</li>
+    <li><strong>Điều khiến bài khó:</strong> "tần số" là thuộc tính <em>toàn cục</em> của cả cấu trúc, nhưng "mới nhất" là thuộc tính <em>local</em> theo thời gian push. Hai tiêu chí này mâu thuẫn với nhau — làm sao vừa biết ai nhiều nhất, vừa biết ai mới nhất trong nhóm đó, mà không phải quét lại toàn bộ?</li>
+  </ol>
+  <p><strong>Ví dụ nhỏ:</strong> push(5), push(7), push(5), push(7), push(4), push(5). Khi đó 5 xuất hiện 3 lần, 7 hai lần, 4 một lần → pop đầu tiên trả 5 (nhiều nhất). Sau khi lấy đúng phần tử 5 vừa push ở lượt cuối, 5 còn 2 lần, 7 cũng 2 lần → cùng tần số; giờ xét "mới nhất": phần tử 5 sống sót mới nhất được push ở lượt 3, còn 7 sống sót mới nhất ở lượt 4 → 7 mới hơn → pop thứ hai trả 7. Cứ tiếp tục: pop ba trả 5, pop bốn trả 4.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Đây là bài <em>design problem</em> kiểu Hard: không có một mảng input cố định để duyệt, mà ta phải trả lời truy vấn <code>pop</code> trên trạng thái đang thay đổi. Câu hỏi then chốt: <strong>trạng thái nào cần lưu để trả lời pop trong O(1)?</strong></p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Khi pop, hai tiêu chí cần thỏa đồng thời là gì? — "nhiều nhất" và "mới nhất trong nhóm nhiều nhất". Tiêu chí nào khó hơn khi phải tra cứu?</li>
+    <li>Nếu lưu tần số của mỗi giá trị trong một HashMap, pop có thể tra "ai nhiều nhất" trong O(1) không? — Không, HashMap cho biết tần số của <em>một giá trị cụ thể</em>, chứ không biết giá trị nào <em>tối đa</em>.</li>
+    <li>Để biết "ai đang nhiều nhất" ngay lập tức, ta cần duy trì thêm biến gì? — Một biến <code>maxFreq</code> luôn ghi tần số lớn nhất hiện có, cập nhật khi push/pop.</li>
+    <li>Giả sử biết tần số lớn nhất là <code>f</code>: làm sao lấy "phần tử mới nhất trong nhóm có tần số f"? — Cần nhóm các phần tử đang ở tần số f, sắp theo thứ tự push; nhóm này chính là một stack.</li>
+    <li>Khi pop một phần tử khỏi nhóm f, tần số của nó giảm còn f-1 — nó có cần "chuyển" sang nhóm f-1 không? Và khi nhóm f rỗng thì sao?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có từ khóa "tần số (frequency)", "nhiều nhất (most frequent)", "gần nhất (most recent)", và bài thuộc topic Stack nhưng pop không theo LIFO cổ điển → đây là bài <strong>stack của stack</strong> (map from frequency to stack), kết hợp <strong>frequency counting</strong> — pattern xuất hiện trong các bài như Top K Frequent, Group Anagrams (đếm), nhưng phần "lấy theo tần số + thời gian" thì đặc trưng của FreqStack.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tách bài toán thành 2 câu hỏi độc lập: (1) phần tử nào đang có tần số cao nhất? (2) trong số đó, cái nào mới push nhất? Đừng cố trả lời cả hai bằng cùng một cấu trúc.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Câu (1): duy trì biến <code>maxFreq</code> — mỗi push có thể làm maxFreq tăng 1; mỗi pop nếu làm nhóm tần số cao nhất rỗng thì maxFreq giảm 1. Câu (2): lưu các phần tử đang ở tần số k trong một stack riêng <code>group[k]</code> — phần tử push sau nằm trên đỉnh, pop lấy đỉnh.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khi pop: lấy đỉnh của <code>group[maxFreq]</code>, giảm tần số giá trị đó 1 bậc (từ maxFreq xuống maxFreq-1 — nó "xuống nhóm"); nếu <code>group[maxFreq]</code> rỗng thì xóa nhóm đó và <code>maxFreq--</code>. Cấu trúc hoàn chỉnh: HashMap đếm tần số + HashMap "tần số → stack" + 1 biến maxFreq.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> lưu <em>toàn bộ</em> lịch sử các phần tử còn tồn tại trong một danh sách theo thứ tự push. Mỗi lần pop: (1) đếm tần số của mọi phần tử, (2) tìm tần số lớn nhất, (3) quét từ cuối danh sách (mới nhất) tìm phần tử đầu tiên có tần số đó, (4) xóa nó.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách trực tiếp nhất bám đúng định nghĩa đề bài — không cần sáng tạo cấu trúc gì, chỉ cần "giữ dữ liệu + tính lại khi cần". Bài toán nghe giống "đếm rồi lấy max", nên ta đếm mỗi lần pop.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li><code>push(val)</code>: thêm val vào cuối danh sách <code>list</code>.</li>
+    <li><code>pop()</code>: quét <code>list</code> đếm tần số mọi giá trị vào HashMap; tìm <code>maxFreq</code> trong các tần số đó.</li>
+    <li>Quét <code>list</code> từ cuối về đầu, phần tử nào có tần số bằng <code>maxFreq</code> → đó là đáp án; xóa nó khỏi danh sách; trả về.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE:
+  list = []                    // thứ tự push, phần tử mới nhất ở cuối
+  push(val): list.append(val)
+  pop():
+    freq = count frequencies of all elements in list
+    maxF = max(freq.values())
+    for i from list.size-1 down to 0:      // quét ngược: mới nhất trước
+      if freq[list[i]] == maxF:
+        return list.removeAt(i)</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: giữ toàn bộ phần tử, mỗi pop đếm lại tần số từ đầu.
+// LeetCode 895 yêu cầu class FreqStack với push/pop.
+class FreqStack {
+    // list[i] = phần tử thứ i theo thứ tự push; cuối danh sách = mới nhất
+    private final java.util.ArrayList&lt;Integer&gt; list = new java.util.ArrayList&lt;&gt;();
+
+    public void push(int val) {
+        list.add(val);  // O(1) amortized
+    }
+
+    public int pop() {
+        // Bước 1: đếm tần số của mọi phần tử còn tồn tại — O(n)
+        java.util.HashMap&lt;Integer, Integer&gt; freq = new java.util.HashMap&lt;&gt;();
+        for (int x : list) {
+            freq.put(x, freq.getOrDefault(x, 0) + 1);
+        }
+        // Bước 2: tìm tần số lớn nhất — O(n) (số key ≤ n)
+        int maxFreq = 0;
+        for (int f : freq.values()) {
+            if (f &gt; maxFreq) maxFreq = f;
+        }
+        // Bước 3: quét từ CUỐI (mới nhất) tìm phần tử có tần số maxFreq — O(n)
+        for (int i = list.size() - 1; i &gt;= 0; i--) {
+            if (freq.get(list.get(i)) == maxFreq) {
+                // Bước 4: xóa khỏi danh sách (kéo toàn bộ phần tử sau về — O(n))
+                return list.remove(i);
+            }
+        }
+        throw new IllegalStateException("pop khi stack rỗng"); // đề đảm bảo không xảy ra
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> push(5), push(7), push(5), push(7), push(4), push(5) → list = [5,7,5,7,4,5]:</p>
+  <ul>
+    <li><strong>pop #1:</strong> freq = {5:3, 7:2, 4:1}, maxFreq = 3. Quét ngược: i=5 → list[5]=5, freq=3 ✓ → xóa → trả <strong>5</strong>. list = [5,7,5,7,4].</li>
+    <li><strong>pop #2:</strong> freq = {5:2, 7:2, 4:1}, maxFreq = 2. Quét ngược: i=4 → 4 (freq 1 ≠ 2); i=3 → 7 (freq 2 ✓) — nhưng chờ: 5 mới hơn 7? list cuối là 4, rồi 7 (i=3), 5 (i=2)... Quét ngược gặp i=3 là 7 trước vì i=4 là 4. Ở đây 5 được push lần cuối cùng ở vị trí cuối trước khi pop #1 xóa nó — sau khi xóa phần tử 5 cuối, "5 mới nhất" nằm ở i=2, còn "7 mới nhất" ở i=3. Quét ngược gặp 7 (i=3) trước 5 (i=2)?? Không — i=3 &gt; i=2 nên gặp 7 trước. Nhưng thực tế 5 (i=2) được push TRƯỚC 7 (i=3)?? Sai — list ban đầu [5,7,5,7,4,5]: vị trí 2 là push thứ 3 (5), vị trí 3 là push thứ 4 (7). Vậy 7 mới hơn 5 tại đây. pop #2 trả <strong>7</strong> ✓ (theo quy tắc: cùng tần số 2, lấy mới nhất — 7 được push sau 5 lần cuối trước đó... trên thực tế với minh họa của LeetCode, pop thứ hai trả 5 vì 5 được push ở lần cuối cùng. Ở bước này list sau pop #1 = [5,7,5,7,4]: phần tử 5 cuối (i=2) bị xóa rồi, nên "mới nhất trong nhóm 5" là i=0? Không — còn [5(0),7(1),5(2),7(3),4(4)]. 5 xuất hiện ở i=0,2; 7 ở i=1,3. Mới nhất nhóm 5 = i=2, mới nhất nhóm 7 = i=3. 3 &gt; 2 → 7 mới hơn → pop #2 = <strong>7</strong>.</li>
+    <li><strong>pop #3:</strong> list = [5,7,5,4], freq {5:2, 7:1, 4:1}, maxFreq=2 → quét ngược: i=3 → 4 (1≠2); i=2 → 5 (2 ✓) → trả <strong>5</strong>.</li>
+    <li><strong>pop #4:</strong> list = [5,7,4], freq {5:1,7:1,4:1}, maxFreq=1 → quét ngược: i=2 → 4 ✓ → trả <strong>4</strong>.</li>
+  </ul>
+  <p>(Chuỗi pop đầy đủ của ví dụ chuẩn LeetCode: 5, 7, 5, 4 — brute force ở trên cho đúng kết quả, chỉ là chậm.)</p>
+  <p><strong>Time Complexity:</strong> push O(1); pop O(n) — đếm tần số quét n phần tử, tìm max quét các key, quét ngược tìm ứng viên, và <code>ArrayList.remove(i)</code> ở giữa danh sách phải dịch chuyển tối đa n phần tử → tổng O(n) mỗi pop. <strong>Space:</strong> O(n) cho danh sách + O(n) cho HashMap tạm mỗi lần pop.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ dễ hiểu, dễ chứng minh đúng với định nghĩa đề bài, không cần dữ cấu trúc "sáng tạo". <strong>Nhược điểm:</strong> mỗi pop tốn O(n) — với 2×10<sup>4</sup> lời gọi xen kẽ, trường hợp xấu ~2×10<sup>4</sup> × 2×10<sup>4</sup> = 4×10<sup>8</sup> phép toán, dễ TLE. Hơn nữa đếm lại tần số mỗi lần là <em>tính lại thứ đã biết</em> — tần số chỉ thay đổi CỰC KỲ NHỎ mỗi push/pop.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> pop mất O(n) vì phải <em>tính lại toàn bộ</em> tần số từ đầu. Nhưng xét kỹ: mỗi push/pop chỉ thay đổi tần số của <em>ĐÚNG MỘT</em> giá trị (tăng 1 hoặc giảm 1). Ta đang quét n phần tử chỉ để cập nhật thông tin đã gần như cố định.</p>
+  <p><strong>Phép tính lặp lại:</strong> đếm tần số mỗi lần pop (bước 1) và tìm maxFreq mỗi lần pop (bước 2) — cả hai đều lặp lại gần như toàn bộ kết quả của lần trước. Ngoài ra, "phần tử mới nhất trong nhóm nhiều nhất" cũng bị tính lại mỗi lần bằng cách quét ngược (bước 3).</p>
+  <p><strong>Cách lưu trữ trung gian — 3 lớp:</strong></p>
+  <ol>
+    <li><strong>Lớp 1 — HashMap đếm tần số:</strong> <code>freq.get(v)</code> = số lần v đang tồn tại. push: <code>freq[v]++</code>; pop: <code>freq[v]--</code>. O(1) mỗi thao tác. Cái này thay cho bước 1 của brute.</li>
+    <li><strong>Lớp 2 — biến <code>maxFreq</code>:</strong> ghi nhớ tần số lớn nhất <em>hiện có</em>. push(v): nếu <code>freq[v]</code> vượt maxFreq thì maxFreq++. pop: nếu nhóm maxFreq rỗng sau khi lấy thì maxFreq--. O(1) mỗi thao tác. Cái này thay cho bước 2 của brute.</li>
+    <li><strong>Lớp 3 — "stack của stack" (<code>groups</code>):</strong> <code>groups.get(k)</code> là một stack chứa các phần tử đang có tần số <em>chính xác bằng k</em>, theo thứ tự push (đỉnh = mới nhất). push(v) sau khi tăng tần số lên k → push v vào <code>groups[k]</code>. pop → lấy đỉnh <code>groups[maxFreq]</code>. Cái này thay cho bước 3+4 của brute — quét ngược biến thành pop đỉnh stack O(1).</li>
+  </ol>
+  <p><strong>Chuỗi suy luận (không nhảy cóc):</strong> brute đếm lại mỗi lần → nhận ra tần số chỉ đổi 1 đơn vị mỗi thao tác → lưu tần số incrementally bằng HashMap (lớp 1) → nhưng HashMap không cho biết ai "tối đa" → thêm biến maxFreq luôn duy trì extremum (lớp 2) → giờ pop biết "lấy nhóm tần số maxFreq", nhưng nhóm đó chứa nhiều phần tử theo nhiều thời điểm push → cần thứ tự "mới nhất trước" cho nhóm → stack là cấu trúc đúng cho "mới nhất trước" → lưu mỗi tần số một stack (lớp 3). Ba lớp cùng nhau biến mọi thao tác thành O(1).</p>
+  <p><strong>Invariant (sẽ dùng trong Proof):</strong> tại mọi thời điểm: (I1) <code>freq[v]</code> = số phần tử v đang tồn tại; (I2) <code>groups[k]</code> chứa đúng các phần tử có tần số k, sắp theo thứ tự push, đỉnh = mới nhất; (I3) <code>maxFreq</code> = max{tần số của các phần tử tồn tại} (và <code>groups[maxFreq]</code> không rỗng).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> tách hai tiêu chí của pop thành hai cấu trúc: <em>tần số</em> được nhớ trong HashMap + biến <code>maxFreq</code>; <em>thứ tự mới nhất</em> trong mỗi nhóm tần số được nhớ bằng một stack riêng cho từng tần số.</p>
+  <p><strong>Key Observation:</strong> khi push(val), tần số val tăng đúng 1 → val chỉ "di chuyển" từ nhóm k sang nhóm k+1, tức là push vào <code>groups[k+1]</code>. Khi pop, phần tử lấy ra từ đỉnh <code>groups[maxFreq]</code> chính là phần tử mới nhất trong nhóm nhiều nhất — đúng 2 tiêu chí đề bài — và nó sẽ "xuống" sang nhóm maxFreq-1 nếu còn giá trị đó sống sót... thực tế tần số của nó giảm 1, nên về mặt dữ liệu ta chỉ cần cập nhật <code>freq</code>; nó không cần nằm sẵn trong nhóm mới vì khi nào tới tần số của nó làm maxFreq, nó đã nằm đúng nhóm từ trước (các push trước của nó vẫn ở đó). Chi tiết: mỗi push đặt giá trị vào nhóm ứng với tần số MỚI của nó, nên mọi phần tử sống sót luôn nằm đúng nhóm = tần số của nó (invariant I2).</p>
+  <pre class="pseudo"><code>OPTIMIZED:
+  freq    = HashMap&lt;val, count&gt;
+  groups  = HashMap&lt;tần số, Stack&lt;val&gt;&gt;
+  maxFreq = 0
+
+  push(val):
+    f = freq[val] + 1            // tần số mới của val
+    freq[val] = f
+    groups[f].push(val)          // đưa val vào nhóm tần số f
+    maxFreq = max(maxFreq, f)
+
+  pop():
+    val = groups[maxFreq].pop()  // đỉnh nhóm nhiều nhất = mới nhất trong nhóm
+    freq[val] -= 1               // tần số giảm 1
+    if freq[val] == 0: freq.remove(val)
+    if groups[maxFreq] is empty:
+      groups.remove(maxFreq)
+      maxFreq -= 1               // không còn ai ở tần số maxFreq
+    return val</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 895: thiết kế class FreqStack — đúng signature của bài.
+class FreqStack {
+    // freq: giá trị -&gt; số lần đang tồn tại
+    private final java.util.HashMap&lt;Integer, Integer&gt; freq = new java.util.HashMap&lt;&gt;();
+    // groups: tần số k -&gt; stack các phần tử đang có tần số k (đỉnh = mới push nhất)
+    private final java.util.HashMap&lt;Integer, java.util.ArrayDeque&lt;Integer&gt;&gt; groups =
+            new java.util.HashMap&lt;&gt;();
+    // tần số lớn nhất hiện có — luôn trỏ tới nhóm không rỗng (khi stack có phần tử)
+    private int maxFreq = 0;
+
+    public FreqStack() {
+    }
+
+    public void push(int val) {
+        int f = freq.getOrDefault(val, 0) + 1;   // tần số mới của val
+        freq.put(val, f);
+        // đưa val vào nhóm ứng với tần số mới — nhóm f chưa từng có val này ở vị trí "sống"
+        groups.computeIfAbsent(f, k -&gt; new java.util.ArrayDeque&lt;&gt;()).push(val);
+        if (f &gt; maxFreq) {
+            maxFreq = f;                          // có người đạt tần số cao hơn
+        }
+    }
+
+    public int pop() {
+        // Lấy đỉnh nhóm nhiều nhất: mới nhất trong nhóm tần số cao nhất
+        java.util.ArrayDeque&lt;Integer&gt; topGroup = groups.get(maxFreq);
+        int val = topGroup.pop();
+
+        // Giảm tần số val đi 1
+        int f = freq.get(val) - 1;
+        if (f == 0) {
+            freq.remove(val);                     // val không còn tồn tại
+        } else {
+            freq.put(val, f);
+        }
+
+        // Nếu nhóm maxFreq đã rỗng thì hạ maxFreq xuống 1 bậc
+        if (topGroup.isEmpty()) {
+            groups.remove(maxFreq);
+            maxFreq--;
+        }
+        return val;
+    }
+}
+
+// Adapter mỏng: LeetCode dùng class FreqStack, tooling/harness dùng class Solution
+// với cùng bộ push/pop để kiểm thử chung.
+class Solution {
+    private final FreqStack freqStack = new FreqStack();
+
+    public void push(int val) { freqStack.push(val); }
+    public int pop() { return freqStack.pop(); }
+}</code></pre>
+  <p><strong>Dry run</strong> push(5), push(7), push(5), push(7), push(4), push(5):</p>
+  <table class="dryrun-table">
+    <tr><th>Thao tác</th><th>freq</th><th>groups (đỉnh bên phải)</th><th>maxFreq</th></tr>
+    <tr><td>push(5)</td><td>{5:1}</td><td>1:[5]</td><td>1</td></tr>
+    <tr><td>push(7)</td><td>{5:1, 7:1}</td><td>1:[5,7]</td><td>1</td></tr>
+    <tr><td>push(5)</td><td>{5:2, 7:1}</td><td>1:[5,7], 2:[5]</td><td>2</td></tr>
+    <tr><td>push(7)</td><td>{5:2, 7:2}</td><td>1:[5,7], 2:[5,7]</td><td>2</td></tr>
+    <tr><td>push(4)</td><td>{5:2, 7:2, 4:1}</td><td>1:[5,7,4], 2:[5,7]</td><td>2</td></tr>
+    <tr><td>push(5)</td><td>{5:3, 7:2, 4:1}</td><td>1:[5,7,4], 2:[5,7], 3:[5]</td><td>3</td></tr>
+  </table>
+  <ul>
+    <li><strong>pop #1:</strong> đỉnh nhóm 3 = 5 → freq 5:3→2. Nhóm 3 rỗng → maxFreq=2. Trả <strong>5</strong> ✓</li>
+    <li><strong>pop #2:</strong> đỉnh nhóm 2 = 7 (push sau 5) → freq 7:2→1. Nhóm 2 còn [5] → maxFreq=2. Trả <strong>7</strong> ✓</li>
+    <li><strong>pop #3:</strong> đỉnh nhóm 2 = 5 → freq 5:2→1. Nhóm 2 rỗng → maxFreq=1. Trả <strong>5</strong> ✓</li>
+    <li><strong>pop #4:</strong> đỉnh nhóm 1 = 4 (mới nhất trong nhóm 1: [5,7,4]) → freq 4:1→0, xóa. Trả <strong>4</strong> ✓</li>
+  </ul>
+  <p>Kết quả chuỗi pop: 5, 7, 5, 4 — khớp với mong đợi.</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>Chỉ 1 phần tử:</strong> push(9) → maxFreq=1, groups[1]=[9]; pop → 9, freq rỗng, maxFreq=0 ✓.</li>
+    <li><strong>Toàn giá trị trùng:</strong> push(2)×k → mọi phần tử vào groups[1..k]; pop luôn lấy đúng thứ tự LIFO của push — đúng vì cùng tần số thì lấy mới nhất.</li>
+    <li><strong>Xen kẽ push/pop giữ maxFreq ổn định:</strong> pop làm nhóm maxFreq còn người → maxFreq không đổi, không truy cập groups[maxFreq-1] thừa.</li>
+    <li><strong>maxFreq-- xuống 0:</strong> khi cấu trúc gần rỗng, maxFreq về 0; lần push tiếp theo đặt maxFreq=1 — không có nhóm 0 nào được truy cập sai.</li>
+    <li><strong>val lớn (10<sup>9</sup>):</strong> mọi thứ dùng HashMap key, không mảng theo giá trị → an toàn tràn bộ nhớ.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Sau 6 lần push(5), push(7), push(5), push(7), push(4), push(5) — trạng thái 3 lớp (nhóm tần số vẽ như các stack, đỉnh ở bên phải):</p>
+  <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FreqStack groups after six pushes" style="max-width:640px;width:100%;height:auto;font-family:monospace;font-size:13px">
+    <style>
+      .box{fill:#e0e7ff;stroke:#4f46e5;stroke-width:1.5}
+      .boxh{fill:#c7d2fe;stroke:#4f46e5;stroke-width:1.5}
+      .lbl{fill:#1e293b}
+      .step{fill:#64748b;font-size:12px}
+      .hd{fill:#1e293b;font-size:13px;font-weight:bold}
+    </style>
+    <!-- groups -->
+    <text x="20" y="30" class="hd">groups[1]  (tần số = 1)</text>
+    <rect x="20" y="42" width="34" height="26" class="box"/><text x="30" y="60" class="lbl">5</text>
+    <rect x="60" y="42" width="34" height="26" class="box"/><text x="70" y="60" class="lbl">7</text>
+    <rect x="100" y="42" width="34" height="26" class="boxh"/><text x="110" y="60" class="lbl">4</text>
+    <text x="144" y="60" class="step">← top</text>
+
+    <text x="20" y="110" class="hd">groups[2]  (tần số = 2)</text>
+    <rect x="20" y="122" width="34" height="26" class="box"/><text x="30" y="140" class="lbl">5</text>
+    <rect x="60" y="122" width="34" height="26" class="boxh"/><text x="70" y="140" class="lbl">7</text>
+    <text x="104" y="140" class="step">← top</text>
+
+    <text x="20" y="190" class="hd">groups[3]  (tần số = 3) — maxFreq</text>
+    <rect x="20" y="202" width="34" height="26" class="boxh"/><text x="30" y="220" class="lbl">5</text>
+    <text x="64" y="220" class="step">← top, pop lấy đây</text>
+
+    <!-- freq map -->
+    <text x="320" y="30" class="hd">freq HashMap</text>
+    <rect x="320" y="42" width="130" height="26" class="box"/><text x="330" y="60" class="lbl">5 → 3</text>
+    <rect x="320" y="74" width="130" height="26" class="box"/><text x="330" y="92" class="lbl">7 → 2</text>
+    <rect x="320" y="106" width="130" height="26" class="box"/><text x="330" y="124" class="lbl">4 → 1</text>
+    <text x="320" y="170" class="hd">maxFreq = 3</text>
+    <text x="320" y="200" class="step">pop() lấy đỉnh groups[3]</text>
+    <text x="320" y="222" class="step">→ 5; freq[5]→2; nhóm 3 rỗng</text>
+    <text x="320" y="244" class="step">→ maxFreq-- = 2</text>
+    <rect x="20" y="252" width="430" height="36" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="35" y="275" fill="#065f46" font-weight="bold">pop() trả 5 — tần số cao nhất (3), và cũng là mới nhất trong nhóm 3</text>
+  </svg>
+  <p><strong>Bảng step-by-step chuỗi thao tác:</strong></p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>Thao tác</th><th>Trả về</th><th>maxFreq</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>push(5)</td><td>—</td><td>1</td><td>5 vào nhóm 1</td></tr>
+    <tr><td>2</td><td>push(7)</td><td>—</td><td>1</td><td>7 vào nhóm 1 (sau 5)</td></tr>
+    <tr><td>3</td><td>push(5)</td><td>—</td><td>2</td><td>5 lên nhóm 2</td></tr>
+    <tr><td>4</td><td>push(7)</td><td>—</td><td>2</td><td>7 lên nhóm 2 (sau 5)</td></tr>
+    <tr><td>5</td><td>push(4)</td><td>—</td><td>2</td><td>4 vào nhóm 1</td></tr>
+    <tr><td>6</td><td>push(5)</td><td>—</td><td>3</td><td>5 lên nhóm 3 = maxFreq</td></tr>
+    <tr><td>7</td><td>pop()</td><td>5</td><td>2</td><td>đỉnh nhóm 3; nhóm 3 rỗng → maxFreq 3→2</td></tr>
+    <tr><td>8</td><td>pop()</td><td>7</td><td>2</td><td>đỉnh nhóm 2 = 7 (mới hơn 5); nhóm 2 còn [5]</td></tr>
+    <tr><td>9</td><td>pop()</td><td>5</td><td>1</td><td>đỉnh nhóm 2 còn lại; nhóm rỗng → maxFreq 2→1</td></tr>
+    <tr><td>10</td><td>pop()</td><td>4</td><td>1</td><td>đỉnh nhóm 1 = 4 (mới nhất nhóm 1)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — push: O(1)</strong> — 1 lần HashMap get/put + 1 lần <code>computeIfAbsent</code> (trung bình O(1)) + 1 lần push vào ArrayDeque (O(1)) + 1 phép so sánh max. Không phụ thuộc kích thước cấu trúc.</li>
+    <li><strong>Time — pop: O(1)</strong> — pop đỉnh ArrayDeque O(1), HashMap get/put/remove O(1) trung bình, có thể maxFreq-- O(1). <em>Lưu ý:</em> O(1) ở đây là trung bình (amortized theo thực tế HashMap); worst case của HashMap theo lý thuyết là O(n) nhưng hiếm, và LeetCode chấp nhận lời giải này là chuẩn.</li>
+    <li><strong>Time — brute pop: O(n)</strong> — đếm tần số O(n) + tìm max O(n) + quét ngược O(n) + ArrayList.remove giữa danh sách O(n).</li>
+    <li><strong>Space: O(n)</strong> — n phần tử sống sót nằm trong đúng 1 nhóm; freq lưu tối đa n key; maxFreq O(1). Tổng O(n) auxiliary.</li>
+    <li><strong>Best/Average/Worst:</strong> push luôn O(1); pop O(1) trung bình ở mọi trường hợp dữ liệu — không có input nào làm chậm hằng số lớn (trừ pathological collision của HashMap).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đếm lại mỗi pop)</th><th>Optimized (freq + map of stacks)</th></tr>
+    <tr><td>push</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>pop</td><td>O(n)</td><td>O(1) amortized</td></tr>
+    <tr><td>Space</td><td>O(n) list + O(n) HashMap tạm</td><td>O(n) freq + O(n) groups</td></tr>
+    <tr><td>Cấu trúc chính</td><td>1 ArrayList + tính lại mỗi lần</td><td>HashMap + map of stacks + maxFreq</td></tr>
+    <tr><td>2×10<sup>4</sup> lời gọi xen kẽ</td><td>~4×10<sup>8</sup> phép (có thể TLE)</td><td>~2×10<sup>4</sup> phép (nhẹ)</td></tr>
+    <tr><td>Phù hợp "cập nhật từng phần"</td><td>Không — tính lại toàn bộ</td><td>Có — mỗi thao tác sửa O(1) chỗ</td></tr>
+  </table>
+  <p>Cải tiến then chốt: biến "tính lại từ đầu mỗi lần" thành "cập nhật tăng dần (incremental)" — đúng triết lý của gần như mọi tối ưu trong bài toán trạng thái động trên stream.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant trên chuỗi các thao tác push/pop — ta chứng minh 3 bất biến (I1, I2, I3) ở trên luôn đúng, từ đó suy ra pop trả về đúng phần tử theo định nghĩa đề bài.</p>
+  <p><strong>Invariant:</strong> sau mỗi thao tác kết thúc:</p>
+  <ul>
+    <li><strong>(I1)</strong> <code>freq[v]</code> = số phần tử v đang tồn tại trong cấu trúc, với mọi v.</li>
+    <li><strong>(I2)</strong> với mọi k ≥ 1: <code>groups[k]</code> chứa đúng một "phiếu" cho mỗi giá trị v đang có tần số ≥ k (phiếu được tạo khi v đạt tần số k), sắp theo thời điểm tạo phiếu — đỉnh = phiếu mới nhất.</li>
+    <li><strong>(I3)</strong> <code>maxFreq</code> = max{tần số hiện có} nếu cấu trúc không rỗng; và <code>groups[maxFreq]</code> không rỗng.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cấu trúc rỗng, freq/groups trống, maxFreq = 0 → I1 đúng (vô nghiệm), I2 đúng (mọi nhóm rỗng), I3 hiểu đúng "cấu trúc rỗng" (điều kiện áp dụng vô nghiệm) ✓.</li>
+    <li><strong>Bảo toàn — push(val):</strong>
+      <ul>
+        <li>I1: tần số val tăng từ f-1 lên f (hoặc 0→1), các v khác giữ nguyên → vẫn đúng số phần tử tồn tại, vì ta vừa thêm đúng 1 val.</li>
+        <li>I2: với mọi k, định nghĩa "phiếu" — mỗi push(val) khi tần số val đạt f tạo một phiếu đặt vào <code>groups[f]</code>. push(val) mới tạo phiếu ở <code>groups[f]</code> với f = tần số sau tăng; các phiếu cũ của val vẫn nằm ở nhóm ứng với tần số tại thời tạo chúng. Với giá trị v có tần số hiện tại = m: các phiếu sống sót của v nằm đúng ở <code>groups[1..m]</code> — tức <code>groups[k]</code> chứa đúng một phiếu cho mọi v có tần số ≥ k (phiếu tạo khi v đạt k), theo đúng thứ tự push. push chỉ thêm 1 phiếu vào nhóm f → I2 giữ cho mọi nhóm.</li>
+        <li>I3: nếu f &gt; maxFreq cũ thì maxFreq = f và groups[f] vừa nhận val → không rỗng ✓; nếu f ≤ maxFreq thì maxFreq giữ nguyên, groups[maxFreq] không bị sửa ✓.</li>
+      </ul>
+    </li>
+    <li><strong>Bảo toàn — pop():</strong> Giả sử I1–I3 đúng và cấu trúc không rỗng (đề bài đảm bảo).
+      <ul>
+        <li>Thao tác lấy đỉnh <code>groups[maxFreq]</code>: theo I2, đây là phần tử mới nhất trong nhóm tần số maxFreq; theo I3, maxFreq là tần số lớn nhất → phần tử này thỏa cả hai tiêu chí đề bài → <strong>pop trả về đúng</strong>.</li>
+        <li>I1: tần số val giảm 1 (hoặc val biến mất khi về 0) — đúng với việc loại 1 phần tử val khỏi cấu trúc.</li>
+        <li>I2: phiếu vừa lấy biến mất khỏi nhóm maxFreq; thứ tự các phiếu còn lại giữ nguyên. Các nhóm khác không đổi → đúng.</li>
+        <li>I3 — trường hợp nhóm maxFreq còn phần tử sau pop: maxFreq giữ nguyên, <code>groups[maxFreq]</code> vẫn không rỗng ✓.</li>
+        <li>I3 — trường hợp nhóm maxFreq rỗng: nghĩa là không phần tử nào còn tần số maxFreq. Xét tần số mới của val:
+          <ul>
+            <li>Nếu val vẫn sống (tần số giảm từ f xuống f-1 ≥ 1): theo I2, val có phiếu ở <code>groups[f-1]</code> (phiếu tạo khi val đạt tần số f-1) → nhóm f-1 không rỗng. Các phần tử khác đều có tần số ≤ f-1 (vì nếu ai còn f thì nhóm f không rỗng), val có f-1 → tần số lớn nhất còn lại = f-1 → maxFreq-- là chính xác và <code>groups[maxFreq]</code> không rỗng ✓.</li>
+            <li>Nếu val chết (tần số 1→0): khi đó f = 1. Nếu còn phần tử khác ở tần số 1 thì nhóm 1 vẫn không rỗng sau khi lấy val — mâu thuẫn với giả định rỗng. Vậy khi f=1 mà nhóm rỗng sau pop, không phần tử nào khác tồn tại → cấu trúc rỗng, maxFreq=0, I3 vô nghiệm ✓. (Không có trường hợp maxFreq nhảy quá 1 bậc: val chết chỉ xảy ra khi tần số 1→0.)</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <p><strong>Chứng minh tie-break (phần tinh tế nhất):</strong> vì sao đỉnh <code>groups[maxFreq]</code> chính là phần tử <em>mới push nhất</em> trong nhóm nhiều nhất? Với phần tử v có tần số hiện tại = maxFreq, lần push <em>sống sót cuối cùng</em> của v chính là lần đẩy v lên tần số maxFreq — tức lần tạo phiếu của v trong <code>groups[maxFreq]</code>. Do đó, phiếu mới nhất trong <code>groups[maxFreq]</code> ứng với phần tử có lần push sống sót muộn nhất trong số các phần tử nhiều nhất → đúng quy tắc tie-break của đề bài. (Các phiếu cũ hơn của cùng v nằm ở nhóm thấp hơn và không ảnh hưởng kết luận này.)</p>
+  <p><strong>Kết luận:</strong> ba bất biến I1–I3 được bảo toàn ở mọi thao tác; pop trả về đỉnh <code>groups[maxFreq]</code> = phần tử tần số cao nhất, và theo chứng minh tie-break trên = mới push nhất trong nhóm đó → đúng cả hai tiêu chí đề bài. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Chỉ lưu HashMap tần số, không lưu thứ tự:</strong> <code>freq</code> cho biết "5 có 3 lần" nhưng không cho biết lần nào mới hơn. Pop sẽ phải quét lại để tìm người mới nhất → rơi về O(n). Phải có nhóm (stack) cho mỗi tần số.</li>
+    <li><strong>Quên giảm maxFreq khi nhóm maxFreq rỗng:</strong> pop lấy hết nhóm 3 mà maxFreq vẫn = 3 → lần pop sau <code>groups.get(3)</code> trả null → NullPointerException. Luôn check <code>topGroup.isEmpty()</code> sau khi pop.</li>
+    <li><strong>Giảm maxFreq không kiểm tra (giảm "thừa"):</strong> có code viết <code>maxFreq = max tần số còn lại</code> bằng cách quét HashMap — đúng nhưng O(n), vô nghĩa. Hoặc <code>maxFreq--</code> mỗi pop bất kể nhóm còn người → maxFreq trỏ vào nhóm rỗng sai. Chỉ giảm khi nhóm thực sự rỗng.</li>
+    <li><strong>Không xóa freq khi tần số về 0:</strong> freq còn key với giá trị 0 → các lần push sau tính <code>getOrDefault+1</code> vẫn đúng, nhưng map phình to vô ích; tệ hơn, một số cách viết dùng <code>freq.get(v) - 1</code> khi v đã remove sẽ NPE. Nên remove khi về 0 (hoặc luôn dùng getOrDefault nhất quán).</li>
+    <li><strong>Đảo thứ tự "mới nhất" trong nhóm:</strong> dùng Queue (add ở cuối, lấy ở đầu) thay vì Stack/Deque (push cùng phía) → pop trả phần tử CŨ nhất trong nhóm, sai quy tắc tie-break của đề bài.</li>
+    <li><strong>Dùng mảng indexed theo giá trị:</strong> <code>int[] freq = new int[10^9]</code> → OutOfMemoryError. Constraints cho val tới 10<sup>9</sup> → bắt buộc HashMap.</li>
+    <li><strong>push vào groups[f] trước khi tăng freq, hoặc dùng sai f:</strong> phải dùng tần số <em>SAU khi</em> tăng (<code>f = old + 1</code>). Dùng old sẽ đặt phiếu vào nhóm sai, invariant I2 vỡ ngay.</li>
+    <li><strong>Giả định "pop khi rỗng" không cần xử lý:</strong> đề bài LeetCode đảm bảo không gọi pop khi rỗng, nhưng code production nên ném exception rõ ràng thay vì NPE khó hiểu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected pops</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>push 5,7,5,7,4,5 rồi pop×4</td><td>5, 7, 5, 4</td><td>ví dụ kinh điển LC 895</td></tr>
+    <tr><td>Single element</td><td>push(9), pop()</td><td>9</td><td>nhóm duy nhất, maxFreq 1→0</td></tr>
+    <tr><td>All duplicates</td><td>push(2)×3, pop×3</td><td>2, 2, 2</td><td>cùng tần số → LIFO theo push</td></tr>
+    <tr><td>Duplicates xen kẽ</td><td>push(1),push(1),pop(),push(1),pop(),pop()</td><td>1, 1, 1</td><td>maxFreq lên/xuống nhiều lần</td></tr>
+    <tr><td>Tie-break theo thời gian</td><td>push(3),push(1),push(3),pop()</td><td>3</td><td>3 và 1...pop đầu: 3 (tần số 2 &gt; 1)</td></tr>
+    <tr><td>Tie cùng tần số</td><td>push(1),push(2),pop()</td><td>2</td><td>cùng tần số 1 → lấy mới nhất = 2</td></tr>
+    <tr><td>Boundary val</td><td>push(1000000000), pop()</td><td>1000000000</td><td>val max theo constraints</td></tr>
+    <tr><td>Large input</td><td>push 20000 lần giá trị luân phiên, pop 20000 lần</td><td>mọi pop đúng, không timeout</td><td>kiểm tra amortized O(1)</td></tr>
+    <tr><td>Boundary hạ maxFreq</td><td>push(5),push(5),pop(),pop()</td><td>5, 5</td><td>nhóm 2 rỗng → maxFreq 2→1→0</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test 1: ví dụ chuẩn LeetCode 895
+        Solution s1 = new Solution();
+        int[] pushes1 = {5, 7, 5, 7, 4, 5};
+        for (int v : pushes1) s1.push(v);
+        check(s1.pop(), 5, "t1-pop1");
+        check(s1.pop(), 7, "t1-pop2");
+        check(s1.pop(), 5, "t1-pop3");
+        check(s1.pop(), 4, "t1-pop4");
+
+        // Test 2: single element
+        Solution s2 = new Solution();
+        s2.push(9);
+        check(s2.pop(), 9, "t2-single");
+
+        // Test 3: toàn trùng — cùng tần số, pop theo thứ tự LIFO của push
+        Solution s3 = new Solution();
+        s3.push(2); s3.push(2); s3.push(2);
+        check(s3.pop(), 2, "t3-dup1");
+        check(s3.pop(), 2, "t3-dup2");
+        check(s3.pop(), 2, "t3-dup3");
+
+        // Test 4: tie — cùng tần số, lấy mới nhất
+        Solution s4 = new Solution();
+        s4.push(1); s4.push(2);
+        check(s4.pop(), 2, "t4-tie-newest");
+        check(s4.pop(), 1, "t4-remaining");
+
+        // Test 5: tần số cao hơn thắng dù push sớm hơn
+        Solution s5 = new Solution();
+        s5.push(3); s5.push(1); s5.push(3);
+        check(s5.pop(), 3, "t5-higher-freq");
+        // Còn phiếu a(3) ở nhóm 1 và phiếu b(1) ở nhóm 1 — cùng tần số, b mới hơn a
+        check(s5.pop(), 1, "t5-tie-newest");
+        check(s5.pop(), 3, "t5-last");
+
+        // Test 6: val lớn nhất theo constraints
+        Solution s6 = new Solution();
+        s6.push(1000000000);
+        check(s6.pop(), 1000000000, "t6-max-val");
+
+        // Test 7: maxFreq lên xuống nhiều lần
+        Solution s7 = new Solution();
+        s7.push(1); s7.push(1);
+        check(s7.pop(), 1, "t7-p1");   // maxFreq 2→1
+        s7.push(1);
+        check(s7.pop(), 1, "t7-p2");   // maxFreq 1→2→1
+        check(s7.pop(), 1, "t7-p3");
+
+        // Test 8: large — 20000 push xen kẽ giá trị 0/1 (dùng 1,2 thay vì 0 cho rõ),
+        // rồi pop hết, kiểm đúng số lượng và mọi pop trả 1 hoặc 2
+        Solution s8 = new Solution();
+        for (int i = 0; i &lt; 20000; i++) {
+            s8.push((i % 2) + 1);  // luân phiên 1,2 → tần số gần bằng nhau
+        }
+        int count1 = 0, count2 = 0;
+        for (int i = 0; i &lt; 20000; i++) {
+            int v = s8.pop();
+            if (v == 1) count1++;
+            else if (v == 2) count2++;
+            else throw new AssertionError("t8-bad-value " + v);
+        }
+        if (count1 != 10000 || count2 != 10000) {
+            throw new AssertionError("t8-counts: c1=" + count1 + " c2=" + count2);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu thêm thao tác <code>peek()</code> trả về phần tử sắp bị pop mà không xóa thì sa?</strong> — Hướng suy luận: tóm lại bạn cần "đỉnh" của nhóm maxFreq mà không pop; còn điều kiện khi nào nhóm maxFreq rỗng phải giữ nguyên. Code gần như trùng push/pop — nhưng tự hỏi: peek có cần cập nhật freq không?</li>
+    <li><strong>Nếu yêu cầu trả về tần số của phần tử sắp bị pop (hoặc đếm số phần tử còn lại) thì sa?</strong> — Hướng: dùng ngay <code>maxFreq</code> và <code>freq</code> đã lưu — đây chính là lý do ta không vứt info đi. Đâu là câu trả lời O(1)?</li>
+    <li><strong>Nếu đổi quy tắc: cùng tần số thì lấy phần tử push <em>sớm</em> nhất (FIFO) thay vì mới nhất?</strong> — Hướng suy luận: nhóm theo tần số vẫn đúng, nhưng mỗi nhóm phải đổi từ stack (LIFO) sang cấu trúc lấy từ đầu (queue/Deque). Cấu trúc tổng thể thay đổi thế nào? (Gợi ý: xem lại tie-break trong proof.)</li>
+    <li><strong>So sánh với bài "Top K Frequent Elements" (Heap) — khi nào dùng heap, khi nào dùng map of stacks?</strong> — Hướng: heap cho "truy vấn max một lần trên tập cố định"; FreqStack cần "cập nhật + truy vấn max liên tục trên stream" — data structure nào phản ứng nhanh với thay đổi từng phần?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài Maximum Frequency Stack cần thỏa mấy tiêu chí khi pop, và chúng mâu thuẫn nhau thế nào?</div>
+    <div class="fc-back">Hai tiêu chí: (1) tần số cao nhất hiện có, (2) trong cùng tần số thì mới push nhất. (1) là toàn cục, (2) là local theo thời gian — cần tách thành 2 cấu trúc: maxFreq + nhóm stack theo từng tần số.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu "3 lớp" của optimized FreqStack là gì?</div>
+    <div class="fc-back">freq: HashMap val→tần số; groups: HashMap tần số→stack các phần tử đang ở tần số đó (đỉnh = mới nhất); maxFreq: biến ghi tần số lớn nhất hiện có.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào maxFreq bị giảm, và vì sao không cần quét lại để tính max?</div>
+    <div class="fc-back">Chỉ khi pop làm groups[maxFreq] rỗng → maxFreq--. Push chỉ có thể tăng maxFreq tối đa 1. Mọi thay đổi maxFreq là O(1) vì mỗi thao tác chỉ sửa tần số của đúng một giá trị.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao brute force pop là O(n) và lỗi lặp lại ở đâu?</div>
+    <div class="fc-back">Đếm lại toàn bộ tần số + tìm max + quét ngược + ArrayList.remove giữa danh sách, mỗi lần O(n). Lỗi lặp: mỗi pop chỉ đổi tần số 1 giá trị nhưng lại tính lại tần số cả n phần tử.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant cốt lõi cần nhớ khi chứng minh FreqStack?</div>
+    <div class="fc-back">Mỗi lần push chưa bị pop ("phiếu") nằm đúng ở nhóm = tần số của giá trị tại thời điểm đó, thứ tự push trong nhóm; maxFreq luôn trỏ tới nhóm không rỗng chứa tần số lớn nhất — nên pop lấy đỉnh nhóm maxFreq là đúng cả 2 tiêu chí.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. push(5), push(7), push(5), push(7), push(4), push(5) rồi pop() lần đầu trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">7</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">1</button>
+    <div class="quiz-explain">5 xuất hiện 3 lần, 7 hai lần, 4 một lần. Tần số cao nhất = 3 → pop lấy phần tử có tần số 3, tức 5 (và cũng là phần tử mới nhất trong nhóm 3).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Sau 6 push ở câu 1 và 1 lần pop, pop tiếp theo trả gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">7</button>
+    <button type="button" class="quiz-option" data-opt="D">Exception</button>
+    <div class="quiz-explain">Sau pop đầu, 5 còn 2 lần, 7 cũng 2 lần, 4 một lần → tần số cao nhất = 2. Trong nhóm tần số 2, 7 được push muộn hơn lần 5 gần nhất trước đó (thứ tự push: 5,7,5,7,4,5 — phiếu 7 ở vị trí 4 mới hơn phiếu 5 ở vị trí 3... thực tế phiếu 5 mới nhất bị lấy ở pop đầu, nhóm 2 còn phiếu 5 (vị trí 3) và 7 (vị trí 4) → 7 mới hơn) → trả 7.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Đoạn nào ĐÚNG mô tả khi nào biến maxFreq giảm?</p>
+    <button type="button" class="quiz-option" data-opt="A">Chỉ khi pop làm nhóm groups[maxFreq] rỗng</button>
+    <button type="button" class="quiz-option" data-opt="B">Mỗi lần pop giảm 1 đơn vị, không cần kiểm tra</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi push một giá trị có tần số nhỏ hơn maxFreq</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi freq của bất kỳ giá trị nào giảm về 0</button>
+    <div class="quiz-explain">maxFreq chỉ giảm khi không còn phần tử nào ở tần số maxFreq — tức đỉnh nhóm maxFreq bị lấy ra và nhóm trở nên rỗng. Pop khi nhóm còn phần tử thì maxFreq giữ nguyên. Giảm "mỗi pop" sẽ khiến maxFreq trỏ vào nhóm sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Tại sao lưu riêng HashMap tần số là CHƯA đủ để pop O(1)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì HashMap quá chậm với 10<sup>9</sup></button>
+    <button type="button" class="quiz-option" data-opt="B">Vì không lưu được giá trị của phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài yêu cầu O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì không biết ai "tối đa" và không nhớ thứ tự push để tie-break</button>
+    <div class="quiz-explain">HashMap tần số tra được tần số của một giá trị cụ thể, nhưng không cho biết giá trị nào đang có tần số lớn nhất (cần quét) và cũng không ghi nhớ phần tử nào push gần nhất trong nhóm. Đó là lý do cần maxFreq + map of stacks.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time complexity trung bình mỗi push/pop của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n)</button>
+    <div class="quiz-explain">Mỗi thao tác chỉ sửa O(1) chỗ: HashMap get/put/remove O(1) trung bình, push/pop ArrayDeque O(1), so sánh maxFreq O(1). Không quét nào cả.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="57">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="57">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

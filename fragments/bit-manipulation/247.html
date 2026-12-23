@@ -1,0 +1,506 @@
+<article class="lesson" id="lesson-247"
+  data-global-index="247"
+  data-topic-slug="bit-manipulation"
+  data-index-in-topic="7"
+  data-difficulty="Medium"
+  data-leetcode="371"
+  data-pattern="Bit Manipulation"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Bitwise operators; Two's complement"
+  data-skills="XOR; AND carry propagation; Left shift; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Bit Manipulation</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/sum-of-two-integers/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">247. Sum of Two Integers</h2>
+  <p class="lesson-summary">Cộng hai số nguyên mà bị cấm dùng đúng hai toán tử + và −: tái định nghĩa phép cộng bằng XOR, AND và dịch trái, lặp tới khi carry về 0.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Sum of Two Integers</td></tr>
+    <tr><td>LeetCode</td><td>#371</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Bit Manipulation</td></tr>
+    <tr><td>Algorithm pattern</td><td>Bit Manipulation — XOR + AND carry (phép cộng không dùng +/−)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/sum-of-two-integers/">leetcode.com/problems/sum-of-two-integers</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Bitwise operators; Two's complement</td></tr>
+    <tr><td>Skills learned</td><td>XOR; AND carry propagation; Left shift; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt:</strong> Cho hai số nguyên <code>a</code> và <code>b</code>. Trả về tổng của chúng nhưng <strong>không được dùng toán tử <code>+</code> và <code>−</code></strong> — mọi phép toán trên bit (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;&gt;</code>) vẫn dùng được.</p>
+    <p><strong>Input:</strong> int a, int b (−1000 ≤ a, b ≤ 1000). <strong>Output:</strong> int — giá trị a + b; đề bài đảm bảo kết quả luôn nằm trong 32-bit signed.</p>
+    <p><strong>Constraints:</strong> chỉ cấm <code>+</code> và <code>−</code>; số âm được biểu diễn bằng two's complement; không cần xử lý tràn ra ngoài <code>int</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây — KHÔNG dùng + và -
+class Solution {
+    public int getSum(int a, int b) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>a=1, b=2</td><td>3</td></tr>
+      <tr><td>normal</td><td>a=2, b=3</td><td>5</td></tr>
+      <tr><td>hủy nhau</td><td>a=−1, b=1</td><td>0</td></tr>
+      <tr><td>hai số âm</td><td>a=−12, b=−8</td><td>−20</td></tr>
+      <tr><td>biên giá trị</td><td>a=1000, b=1000</td><td>2000</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài (tóm tắt bằng lời mình):</strong> Bạn nhận hai số nguyên, mỗi số nằm trong [−1000, 1000]. Hãy trả về tổng của chúng — nhưng lệnh của bạn bị “khai tử” đúng hai toán tử: cộng (<code>+</code>) và trừ (<code>−</code>). Mọi thứ khác vẫn dùng được: so sánh, gán, và quan trọng nhất — các phép toán bit <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;&gt;</code>. Kết quả được đảm bảo nằm trong 32-bit signed, nên bạn không phải lo tràn số.</p>
+  <ul>
+    <li><strong>Input:</strong> hai <code>int</code> <code>a</code> và <code>b</code>, tuyệt đối không vượt 1000.</li>
+    <li><strong>Output:</strong> một <code>int</code> bằng đúng a + b (theo nghĩa toán học).</li>
+    <li><strong>Constraints:</strong> −1000 ≤ a, b ≤ 1000; kết quả luôn fit trong <code>int</code>; cấm <code>+</code> và <code>−</code> (kể cả dạng <code>+=</code>, <code>-=</code>).</li>
+    <li><strong>Edge cases:</strong>
+      <ul>
+        <li>a = 0 hoặc b = 0 — tổng bằng số còn lại;</li>
+        <li>a và b trái dấu, tổng về 0 (ví dụ −1 + 1) — “đáp án 0” phải được trả đúng, không phải “chưa gán”;</li>
+        <li>cùng âm (−12 và −8 → −20) — số âm hai's complement có bit dấu = 1;</li>
+        <li>biên ±1000 (tổng ±2000, vẫn trong <code>int</code>);</li>
+        <li>b = 0 ngay từ đầu — vòng lặp không được chạy lần nào.</li>
+      </ul>
+    </li>
+    <li><strong>Cái gì khiến bài “không dễ như nó có vẻ”:</strong> bạn không thiếu cách cộng — bạn bị cấm <em>đúng</em> hai cách duy nhất mà mọi người thường dùng. Bài này buộc bạn phải <em>tái định nghĩa lại phép cộng</em> từ những hòn gạch nhỏ nhất còn lại: các phép toán trên bit. Nó cũng là bài kiểm tra hiểu biết two's complement — máy tính không có “số âm”, chỉ có bit, và phép cộng trên bit hoạt động đồng nhất cho mọi giá trị.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> a = 1 (bản binary <code>01</code>), b = 2 (<code>10</code>). Cộng theo cột bit: <code>01 + 10 = 11</code> = 3. Không cột nào phải nhớ — nhưng với a = 3 (<code>11</code>) và b = 1 (<code>01</code>): cột phải 1 + 1 = 10 → ghi 0, nhớ 1 sang cột trái → kết quả <code>100</code> = 4. “Remember” (carry) chính là trung tâm của toàn bộ bài.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Bạn còn “vũ khí” nào sau khi bị lấy đi <code>+</code> và <code>−</code>?</strong> — Liệt kê tất cả phép toán Java còn lại: so sánh, gán, và các bitwise (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;&gt;</code>). Cái nào có thể mô phỏng “cộng”?</li>
+    <li><strong>Hồi tiểu học bạn cộng hai số bằng cách nào?</strong> — Bạn không cộng “cả hai số một lúc”; bạn cộng <em>từng cột</em>, rồi “nhớ” sang cột bên trái. Máy tính có 32 cột (bit) — bạn có thể làm y chang không?</li>
+    <li><strong>Trong một cột, khi cộng hai bit, kết quả và “nhớ” là gì?</strong> — Có 4 trường hợp (0+0, 0+1, 1+0, 1+1). Trường hợp nào sinh nhớ, và nhớ đó phải <em>đi đâu</em>?</li>
+    <li><strong>Số âm hoạt động thế nào trong two's complement — bạn có cần nhánh riêng cho số âm không?</strong> — Bit dấu có phải là “đặc biệt” đối với AND/XOR/shift, hay mọi bit đều xử lý như nhau?</li>
+    <li><strong>Nếu chỉ được cộng từng “1 đơn vị” mỗi lần, bạn viết vòng lặp ra sao và tốn bao nhiêu?</strong> — Với |b| = 1000, bạn gọi helper 1000 lần, mỗi lần quét tới 32 bit. Có cách nào làm <em>đúng một lượt</em> cho cả 32 cột không?</li>
+    <li><strong>“Carry” là thông tin gì, và vì sao sau mỗi vòng xử lý carry vẫn có thể sinh carry mới?</strong> — Think: tổng không nhớ của hai word có thể tạo nhớ mới ở cột mà cả hai đều có bit 1.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói “tính tổng nhưng <em>không được dùng <code>+</code> và <code>−</code></em>” → đây là bài <strong>Bit Manipulation / addition without arithmetic operators</strong>. Khi bị cấm đúng toán tử cộng, nghĩ ngay đến: mô phỏng phép cộng bằng <em>từng cột bit</em>, với XOR (tổng không nhớ) và AND (sinh nhớ) — “carry propagation”. Không cần mảng, không cần đệ quy sâu, không cần thư viện.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ “làm sao để cộng” — hãy nghĩ “phép cộng <em>là</em> gì”. Bạn từng cộng hai số bằng tay: từng cột một, nhớ sang cột sau. Máy tính cũng lưu số ở dạng bit (two's complement cho số âm) — hãy dịch bài toán sang “cộng từng cột bit”.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Trong một cột với hai bit x và y: tổng không nhớ là <code>x ^ y</code> (0+0=0, 0+1=1, 1+0=1, 1+1=0), nhớ là <code>x &amp; y</code> (chỉ cả hai cùng là 1). Nhớ ở cột i phải đóng góp vào cột i+1 → dịch trái 1: <code>&lt;&lt; 1</code>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Áp dụng cho toàn bộ word cùng lúc: <code>partial = a ^ b</code>, <code>carry = (a &amp; b) &lt;&lt; 1</code>. Tổng <code>partial + carry</code> bằng đúng a + b, nhưng partial và carry có thể sinh carry <em>mới</em> → lặp: <code>a = partial; b = carry;</code> tới khi <code>b == 0</code>.</div>
+  </div>
+</section>
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> khi chưa nghĩ ra cách cộng “toàn bộ” hai số, cách an toàn nhất là dịch bài về <em>định nghĩa gốc</em> của phép cộng: <code>a + b</code> nghĩa là “a tiến thêm 1 đơn vị, làm |b| lần” (nếu b &gt; 0) hoặc “a lùi 1 đơn vị, làm |b| lần” (nếu b &lt; 0). Vấn đề: ta cũng không được dùng <code>+</code>/<code>−</code> để tự tăng/giảm — nên ta tự viết hai helper <code>incOne</code> / <code>decOne</code> chỉ bằng bit.</p>
+  <p><strong>Tại sao nghĩ ra cách này:</strong> đây là cách “dịch đề 1–1 sang code” khi chưa nhận ra invariant nào sâu hơn — biến phép cộng trừu tượng thành chuỗi thao tác nguyên tử mà Java cho phép. Đúng, chậm, nhưng luôn đúng — đó là vai trò của một brute force.</p>
+  <p><strong>Các bước:</strong> (1) nếu b = 0 thì trả a; (2) nếu b &gt; 0: gọi <code>incOne(a)</code> và <code>decOne(b)</code> để a tiến 1, b lùi 1 về 0; (3) nếu b &lt; 0: gọi <code>decOne(a)</code> và <code>incOne(b)</code> để a lùi 1, b tiến 1 về 0; (4) lặp tới khi b = 0 → trả a.</p>
+  <p><strong>Cách <code>incOne(x)</code> hoạt động (bit-level):</strong> để tăng 1, ta lật dải bit 1 liên tiếp từ LSB thành 0, rồi lật bit 0 đầu tiên thành 1 — chính xác phép +1 trong two's complement. <code>decOne(x)</code> làm ngược lại: lật dải bit 0 liên tiếp thành 1, rồi lật bit 1 đầu tiên thành 0.</p>
+  <pre class="pseudo"><code>BRUTE(a, b):
+  while b != 0:
+    if b &gt; 0:
+      a = incOne(a)      // a += 1, không dùng +
+      b = decOne(b)      // b -= 1, không dùng −
+    else:
+      a = decOne(a)      // a -= 1
+      b = incOne(b)      // b += 1
+  return a
+
+incOne(x):               // x + 1 bằng cách lật bit
+  mask = 1
+  while (x &amp; mask) != 0: // dải bit 1 thấp nhất
+    x = x ^ mask         // lật 1 → 0
+    mask = mask &lt;&lt; 1
+  return x ^ mask        // lật bit 0 đầu tiên → 1
+
+decOne(x):               // x − 1 bằng cách lật bit
+  mask = 1
+  while mask != 0 và (x &amp; mask) == 0:  // dải bit 0 thấp nhất
+    x = x ^ mask         // lật 0 → 1
+    mask = mask &lt;&lt; 1
+  if mask == 0: return x // x = 0 ban đầu → giờ x = toàn bộ bit 1
+  return x ^ mask        // lật bit 1 đầu tiên → 0</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int getSum(int a, int b) {
+        // Mỗi vòng: a tiến 1 đơn vị, b lùi 1 đơn vị về 0 — không dùng + hay −
+        while (b != 0) {
+            if (b &gt; 0) {
+                a = incOne(a);   // a = a + 1
+                b = decOne(b);   // b = b - 1
+            } else {
+                a = decOne(a);   // a = a - 1
+                b = incOne(b);   // b = b + 1
+            }
+        }
+        return a; // b đã về 0 → a chính là tổng
+    }
+
+    // Tăng 1 đơn vị bằng cách lật bit: lật dải bit 1 thấp nhất thành 0,
+    // rồi lật bit 0 đầu tiên thành 1 (dùng phép +1 trong two's complement).
+    private static int incOne(int x) {
+        int mask = 1;
+        while ((x &amp; mask) != 0) {
+            x ^= mask;       // bit 1 → 0
+            mask &lt;&lt;= 1;      // dịch sang cột kế
+        }
+        return x ^ mask;     // bit 0 đầu tiên → 1
+    }
+
+    // Giảm 1 đơn vị: lật dải bit 0 thấp nhất thành 1,
+    // rồi lật bit 1 đầu tiên thành 0.
+    private static int decOne(int x) {
+        int mask = 1;
+        while (mask != 0 &amp;&amp; (x &amp; mask) == 0) {
+            x ^= mask;       // bit 0 → 1
+            mask &lt;&lt;= 1;
+        }
+        if (mask == 0) {
+            return x;        // x = 0 ban đầu: đã lật hết 32 bit → x = toàn bộ bit 1
+        }
+        return x ^ mask;     // bit 1 đầu tiên → 0
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> a = 5, b = 3:</p>
+  <ul>
+    <li>Vòng 1: b = 3 &gt; 0 → <code>incOne(5)</code>: mask=1, 5&amp;1 ≠ 0 → x = 5^1 = 4, mask=2; 4&amp;2 = 0 → dừng → 4^2 = 6. a = 6. <code>decOne(3)</code>: 3&amp;1 ≠ 0 → 3^1 = 2 → trả 2. b = 2.</li>
+    <li>Vòng 2: a = <code>incOne(6)</code> = 7, b = <code>decOne(2)</code> = 1.</li>
+    <li>Vòng 3: a = <code>incOne(7)</code> = 8, b = <code>decOne(1)</code> = 0.</li>
+    <li>b = 0 → <strong>return 8</strong> ✓ (5 + 3 = 8).</li>
+  </ul>
+  <p><strong>Dry run</strong> a = −12, b = −8: 8 vòng, mỗi vòng a lùi 1 (−12 → −13 → … → −20), b tiến 1 (−8 → −7 → … → 0) → return −20 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(|b| × 32) — đúng |b| vòng lặp, mỗi vòng hai helper, mỗi helper quét tối đa 32 bit (thực tế dừng sớm ở bit 1/0 đầu tiên). Với |b| = 1000 → tối đa ~64 000 thao tác bit (1000 vòng × 2 helper × 32 bit; thực tế thấp hơn nhiều vì mỗi helper dừng sớm ở bit đầu tiên). <strong>Space Complexity:</strong> O(1) auxiliary — chỉ <code>mask</code>, biến vòng lặp.</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp từ định nghĩa “cộng = tiến từng đơn vị”, dễ hiểu, luôn đúng (không cần invariant sâu). <strong>Nhược điểm:</strong> mỗi increment/decrement lại quét lại <em>cùng</em> dải bit thấp — công việc lặp lại O(|b|) lần; xử lý từng “1 đơn vị” trong khi input đã cho sẵn 32 bit của b.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> vòng lặp chạy đúng |b| lần — mỗi vòng chỉ “tiến/lùi 1 đơn vị”. Với |b| = 1000, ta gọi helper 1000 lần, mỗi lần quét vài bit — trong khi bản thân b đã chứa <em>hết</em> thông tin về 1000 đó dưới dạng 32 bit. Brute đang “đọc bit của b bằng cách đếm” thay vì “dùng bit của b để cộng”.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi <code>incOne</code>/<code>decOne</code> lại bắt đầu từ mask = 1 và quét dải bit thấp — dải bit 0–10 được xử lý lặp đi lặp lại |b| lần. Cụ thể với a = b = 1000: 1000 vòng helper, mỗi vòng vài thao tác → hàng nghìn phép bit, dù đúng câu trả lời chỉ cần “cộng hết 1000 vào a một lần”.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized, không nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Quan sát cấu trúc brute:</strong> ta đang tiến a từng đơn vị về phía “đúng tổng”. Mỗi bước ±1 thực chất là thao tác trên <em>dải bit thấp</em>. Vậy phép cộng thực chất là tập hợp các thao tác bit lặp lại — chỉ là ta làm quá nhiều lần.</li>
+    <li><strong>Định nghĩa lại “cộng b”:</strong> thay vì cộng b lần ±1, hãy cộng <em>từng cột bit của b vào a cùng lúc</em>. Cột bit k của b (giá trị 0 hoặc 1) đóng góp 0 hoặc 2^k — cộng toàn bộ 32 đóng góp này theo cột, giống hệt cách cộng tiểu học.</li>
+    <li><strong>Công thức cho MỘT cột:</strong> với hai bit x, y: tổng không nhớ = <code>x ^ y</code> (vì 1+1 = 10 → ghi 0), nhớ = <code>x &amp; y</code> (chỉ khi cả hai là 1). Nhớ ở cột k phải đóng góp vào cột k+1 → <code>&lt;&lt; 1</code>.</li>
+    <li><strong>Word-level (đây là bước then chốt):</strong> <code>^</code>, <code>&amp;</code>, <code>&lt;&lt;</code> trong Java hoạt động trên <em>toàn bộ 32 bit cùng lúc</em>. Áp dụng công thức một cột cho cả word: <code>partial = a ^ b</code> (32 cột song song), <code>carry = (a &amp; b) &lt;&lt; 1</code> (32 cột song song). Tổng <code>partial + carry</code> = đúng a + b.</li>
+    <li><strong>Vì sao cần lặp:</strong> sau một vòng, <code>partial</code> và <code>carry</code> có thể <em>sinh carry mới</em> — chỗ nào cả hai cùng có bit 1 thì ta lại phải nhớ tiếp. Bài toán “partial + carry” <em>cùng dạng</em> với “a + b” → lặp lại.</li>
+    <li><strong>Điều dừng:</strong> khi <code>carry = 0</code> → không còn nhớ nào → <code>partial</code> chính là tổng. Đây chính là việc Brute làm bằng |b| vòng ±1, nhưng mỗi vòng nay xử lý <em>tất cả các cột song song</em>.</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> sau mỗi vòng, giá trị <code>a + b</code> (mod 2³²) không đổi — vì <code>(a ^ b) + ((a &amp; b) &lt;&lt; 1) ≡ a + b</code>. Khi vòng dừng (b = 0), <code>a</code> giữ nguyên giá trị tổng.</p>
+  <p><strong>Variant (bảo đảm dừng):</strong> nếu <code>b ≠ 0</code> thì bit 1 thấp nhất của <code>b</code> mới bị đẩy lên ít nhất 1 cột mỗi vòng (<code>(a &amp; b) &lt;&lt; 1</code> luôn dịch trái) → sau tối đa 32 vòng, b = 0.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> mỗi vòng tách a + b thành “tổng không nhớ” (<code>a ^ b</code>) và “carry đã dịch cột” (<code>(a &amp; b) &lt;&lt; 1</code>), rồi gán lại a, b và lặp tới khi carry về 0.</p>
+  <p><strong>Key Observation:</strong> với hai bit: XOR cho tổng (không nhớ), AND cho nhớ; nhớ phải <code>&lt;&lt; 1</code> để sang cột kế. Áp dụng cho toàn bộ 32 bit cùng lúc → mỗi vòng xử lý song song mọi cột. Tổng <code>(a ^ b) + ((a &amp; b) &lt;&lt; 1)</code> luôn bằng a + b, nên invariant giữ được.</p>
+  <pre class="pseudo"><code>OPTIMIZED(a, b):
+  while b != 0:
+    carry = (a &amp; b) &lt;&lt; 1   // nhớ, đã dịch sang cột kế
+    a     = a ^ b           // tổng không nhớ
+    b     = carry           // carry trở thành b của vòng kế tiếp
+  return a                 // b = 0 → không còn nhớ → a là tổng</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int getSum(int a, int b) {
+        // Trong khi còn "carry" (b khác 0), tiếp tục gộp
+        while (b != 0) {
+            // carry = bit mà cả a và b đều có 1, dịch trái 1 cột (×2)
+            // (không dùng phép + nào ở đây)
+            int carry = (a &amp; b) &lt;&lt; 1;
+            // a ^ b = tổng từng cột KHÔNG nhớ
+            a = a ^ b;
+            // carry trở thành "b" của vòng kế tiếp
+            b = carry;
+        }
+        // b = 0 → không còn nhớ → a là tổng đúng
+        return a;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> a = 5 (0101), b = 6 (0110):</p>
+  <ul>
+    <li>Vòng 1: carry = (0101 &amp; 0110) &lt;&lt; 1 = 0100 &lt;&lt; 1 = 1000 (8); a = 0101 ^ 0110 = 0011 (3); b = 8.</li>
+    <li>Vòng 2: carry = (0011 &amp; 1000) &lt;&lt; 1 = 0; a = 0011 ^ 1000 = 1011 (11); b = 0.</li>
+    <li>b = 0 → <strong>return 11</strong> ✓ (5 + 6 = 11). Chỉ 2 vòng, thay vì 6 vòng ±1.</li>
+  </ul>
+  <p><strong>Dry run</strong> a = −12, b = −8 (two's complement, rút gọn hex):</p>
+  <ul>
+    <li>Vòng 1: a ^ b = 12; (a &amp; b) &lt;&lt; 1 = −32 → a = 12, b = −32 (tổng 12 + (−32) = −20, invariant giữ).</li>
+    <li>Vòng 2: a ^ b = −20; (a &amp; b) &lt;&lt; 1 = 0 → a = −20, b = 0 → <strong>return −20</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>b = 0 ngay: vòng lặp không chạy, trả a ✓;</li>
+    <li>a = 0: vòng 1 cho a = 0 ^ b = b, carry = 0 → trả b ✓;</li>
+    <li>a = −1, b = 1: carry dịch dần lên bit 31 rồi rơi khỏi word → sau 32 vòng b = 0, a = 0 ✓ (đúng vì −1 + 1 = 0);</li>
+    <li>hai số âm: AND/XOR xử lý bit dấu như mọi bit khác — không cần nhánh riêng;</li>
+    <li>biên ±1000: tổng ±2000 vẫn trong int; đề bài đảm bảo không tràn nên mọi vòng đều an toàn.</li>
+  </ul>
+</section>
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Sơ đồ dưới mô tả cách <code>getSum(5, 6)</code> tiến hóa qua 2 vòng: mỗi vòng, XOR cho “tổng không nhớ” và AND&lt;&lt;1 cho “carry đã dịch cột” — hai thao tác này chạy song song trên cả 4 bit (thực tế 32 bit) cùng lúc.</p>
+  <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ XOR và carry cho getSum 5 cộng 6">
+    <rect x="0" y="0" width="760" height="430" fill="#0f1420"/>
+    <text x="380" y="30" text-anchor="middle" fill="#e8edf7" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">getSum(5, 6): XOR + carry dịch cột, lặp tới khi carry = 0</text>
+    <!-- input row -->
+    <g font-family="Consolas, monospace" font-size="15">
+      <text x="60" y="72" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">a = 5</text>
+      <rect x="120" y="50" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="143" y="73" text-anchor="middle" fill="#7cc0ff">0</text>
+      <rect x="172" y="50" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="195" y="73" text-anchor="middle" fill="#7cc0ff">1</text>
+      <rect x="224" y="50" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="247" y="73" text-anchor="middle" fill="#7cc0ff">0</text>
+      <rect x="276" y="50" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="299" y="73" text-anchor="middle" fill="#7cc0ff">1</text>
+      <text x="60" y="122" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">b = 6</text>
+      <rect x="120" y="100" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="143" y="123" text-anchor="middle" fill="#7cc0ff">0</text>
+      <rect x="172" y="100" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="195" y="123" text-anchor="middle" fill="#7cc0ff">1</text>
+      <rect x="224" y="100" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="247" y="123" text-anchor="middle" fill="#7cc0ff">1</text>
+      <rect x="276" y="100" width="46" height="34" rx="5" fill="#1b2638" stroke="#3d8bfd"/>
+      <text x="299" y="123" text-anchor="middle" fill="#7cc0ff">0</text>
+      <!-- annotations -->
+      <text x="370" y="72" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">a ^ b  = 0011 (3)  — tổng không nhớ</text>
+      <text x="370" y="122" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">(a &amp; b) &lt;&lt; 1 = 1000 (8)  — nhớ dịch cột</text>
+    </g>
+    <!-- round 1 -->
+    <g font-family="Consolas, monospace" font-size="14">
+      <rect x="40" y="160" width="680" height="100" rx="8" fill="#152033" stroke="#3d8bfd"/>
+      <text x="60" y="188" fill="#7cc0ff" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600">Vòng 1</text>
+      <text x="60" y="216" fill="#e8edf7">a ← 0101 ^ 0110 = 0011 (3)</text>
+      <text x="60" y="244" fill="#e8edf7">b ← (0101 &amp; 0110) &lt;&lt; 1 = 1000 (8)</text>
+      <text x="470" y="216" fill="#f0a72e" font-family="Segoe UI, sans-serif" font-size="13">AND sinh carry ở cột 2</text>
+      <text x="470" y="244" fill="#f0a72e" font-family="Segoe UI, sans-serif" font-size="13">(bit 2 cả hai đều = 1)</text>
+    </g>
+    <!-- round 2 -->
+    <g font-family="Consolas, monospace" font-size="14">
+      <rect x="40" y="280" width="680" height="100" rx="8" fill="#152033" stroke="#7ec97e"/>
+      <text x="60" y="308" fill="#7ec97e" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600">Vòng 2</text>
+      <text x="60" y="336" fill="#e8edf7">a ← 0011 ^ 1000 = 1011 (11)</text>
+      <text x="60" y="364" fill="#e8edf7">b ← (0011 &amp; 1000) &lt;&lt; 1 = 0000 (0)  → dừng</text>
+      <text x="470" y="336" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">không còn cột nào cả hai</text>
+      <text x="470" y="364" fill="#8b94a7" font-family="Segoe UI, sans-serif" font-size="13">đều có bit 1 → carry = 0</text>
+    </g>
+    <text x="380" y="412" text-anchor="middle" fill="#7ec97e" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600">Kết quả: a = 11 (5 + 6 = 11) ✓ — invariant a + b = 11 giữ qua mọi vòng</text>
+  </svg>
+  <table class="dryrun-table" style="margin-top:1rem">
+    <tr><th>Vòng</th><th>a (trước)</th><th>b (trước)</th><th>a ^ b</th><th>(a &amp; b) &lt;&lt; 1</th><th>a (sau)</th><th>b (sau)</th></tr>
+    <tr><td>1</td><td>5 (0101)</td><td>6 (0110)</td><td>3 (0011)</td><td>8 (1000)</td><td>3</td><td>8</td></tr>
+    <tr><td>2</td><td>3 (0011)</td><td>8 (1000)</td><td>11 (1011)</td><td>0 (0000)</td><td><strong>11</strong></td><td>0 → dừng</td></tr>
+  </table>
+  <table class="dryrun-table" style="margin-top:0.8rem">
+    <tr><th>Vòng</th><th>a (trước)</th><th>b (trước)</th><th>a ^ b</th><th>(a &amp; b) &lt;&lt; 1</th><th>a (sau)</th><th>b (sau)</th></tr>
+    <tr><td>1</td><td>−12</td><td>−8</td><td>12</td><td>−32</td><td>12</td><td>−32</td></tr>
+    <tr><td>2</td><td>12</td><td>−32</td><td>−20</td><td>0</td><td><strong>−20</strong></td><td>0 → dừng</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> mỗi vòng O(1) — một <code>&amp;</code>, một <code>&lt;&lt;</code>, một <code>^</code>, hai phép gán. Số vòng ≤ 32 (variant: bit 1 thấp nhất của b tăng mỗi vòng) → O(1) với hằng số ≤ 32. Thực tế với |a|,|b| ≤ 1000: <strong>cùng dấu</strong> (kể cả 0) chỉ cần 0–11 vòng; <strong>trái dấu</strong> cần 1–32 vòng (không có trường hợp nào cần 12–22 vòng — carry "nhảy" qua dải này). Ví dụ: 5+6: 2 vòng; −1+1: 32 vòng (worst case). Best: 0 vòng (b = 0 ngay từ đầu). Worst: 32 vòng (carry dịch dần tới bit 31 rồi rơi khỏi word).</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ một biến <code>carry</code> tạm; input không bị sửa ngoài tham số.</li>
+    <li><strong>Time (brute):</strong> O(|b| × 32) — |b| vòng, mỗi vòng hai helper quét ≤ 32 bit. Với a = b = 1000: 1000 vòng helper vs optimized chỉ 2 vòng — chênh lệch ~500× về số vòng.</li>
+    <li><strong>Space (brute):</strong> O(1) auxiliary — <code>mask</code> và biến đếm vòng.</li>
+    <li><strong>Vì sao O(1) là “đủ”:</strong> đây là mô hình word-RAM với word cố định 32 bit — mọi phép toán bit là O(1); số vòng bị chặn bởi 32 (độ rộng word). Không thể có thuật toán “đọc n bit” kiểu mảng vì input đã là 2 word.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (±1 từng bước)</th><th>Optimized (XOR + carry)</th></tr>
+    <tr><td>Time</td><td>O(|b| × 32)</td><td><strong>O(1)</strong> — ≤ 32 vòng; cùng dấu thường 0–11, trái dấu có thể tới 32</td></tr>
+    <tr><td>Space auxiliary</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số vòng (a=b=1000)</td><td>1000 vòng helper</td><td><strong>2 vòng</strong></td></tr>
+    <tr><td>Số vòng (a=−1, b=1)</td><td>1 vòng</td><td>32 vòng (worst case)</td></tr>
+    <tr><td>Thao tác chính</td><td>lật dải bit lặp lại</td><td>AND / XOR / shift mỗi vòng</td></tr>
+    <tr><td>Phụ thuộc |b|?</td><td>có — linear theo |b|</td><td><strong>không</strong> — phụ thuộc độ rộng carry</td></tr>
+    <tr><td>Phù hợp phỏng vấn</td><td>làm nền, chứng minh định nghĩa</td><td>đáp án mong đợi</td></tr>
+  </table>
+  <p><strong>Điểm mấu chốt:</strong> brute tốn thời gian <em>tuyến tính theo |b|</em> vì xử lý từng đơn vị; optimized xử lý <em>tất cả 32 cột song song mỗi vòng</em> và chỉ lặp khi carry còn tồn đọng — đó là bản chất của “word-level parallelism” trong bit manipulation.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> (kết hợp với termination variant) — thuật toán là vòng lặp tích lũy, ta chứng minh (1) tổng được bảo toàn qua mỗi vòng, (2) vòng lặp luôn dừng.</p>
+  <p><strong>Lemma (bài tính theo cột):</strong> với mọi hai bit x, y: <code>(x ^ y) + 2·(x &amp; y) = x + y</code>.</p>
+  <ul>
+    <li>x=0,y=0: 0 + 0 = 0 ✓; x=0,y=1: 1 + 0 = 1 ✓; x=1,y=0: 1 + 0 = 1 ✓; x=1,y=1: 0 + 2 = 2 ✓.</li>
+    <li>Tính chất này áp dụng độc lập cho từng cột bit k, với trọng số 2^k; nhớ (x&amp;y) ở cột k chính là đóng góp 2·2^k = 2^{k+1} — đúng trọng số cột k+1. Cộng tổng các cột: <code>(a ^ b) + ((a &amp; b) &lt;&lt; 1) = a + b</code> (mod 2³²).</li>
+  </ul>
+  <p><strong>Loop Invariant:</strong> sau mỗi vòng lặp (trước khi kiểm tra <code>b != 0</code>),<br>
+  <code>a + b ≡ a₀ + b₀ (mod 2³²)</code> — trong đó a₀, b₀ là giá trị ban đầu.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng đầu, a + b = a₀ + b₀ — invariant đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại đầu vòng. Vòng gán <code>carry = (a &amp; b) &lt;&lt; 1</code>, <code>a' = a ^ b</code>, <code>b' = carry</code>. Theo Lemma: <code>a' + b' = (a ^ b) + ((a &amp; b) &lt;&lt; 1) = a + b</code> → <code>a' + b' ≡ a₀ + b₀</code>. Invariant giữ.</li>
+    <li><strong>Kết thúc:</strong> vòng dừng khi b = 0 → <code>a = a + b ≡ a₀ + b₀ (mod 2³²)</code>. Vì đề bài đảm bảo a₀ + b₀ fit trong int, giá trị modular bằng đúng giá trị toán học → a là tổng đúng.</li>
+  </ul>
+  <p><strong>Termination variant:</strong> giả sử b ≠ 0 tại đầu vòng. Các bit của <code>a &amp; b</code> là tập con của các bit của b; sau <code>&lt;&lt; 1</code>, mọi bit 1 của b mới bị đẩy lên ≥ 1 cột (bit 31 rơi khỏi word). Do đó <code>lowestSetBit(b') ≥ lowestSetBit(b) + 1</code> hoặc b' = 0. Vị trí bit 1 thấp nhất tăng chặt mỗi vòng → sau ≤ 32 vòng, b = 0. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng <code>while (b &gt; 0)</code> thay vì <code>while (b != 0)</code>:</strong> carry có thể là <em>số âm</em> khi a âm (bit dấu = 1) — ví dụ vòng 1 của (−12, −8) cho b = −32. Với <code>b &gt; 0</code>, vòng lặp dừng sớm và trả −12 thay vì −20. Điều kiện dừng phải là “không còn bit nào”, không phải “giá trị dương”.</li>
+    <li><strong>Quên <code>&lt;&lt; 1</code> cho carry:</strong> <code>(a &amp; b)</code> cho nhớ ở <em>cùng cột</em>, nhưng nhớ phải đóng góp vào cột kế (nhân 2). Bỏ <code>&lt;&lt; 1</code> → kết quả sai ngay với 5+6: AND = 0100 (4) thay vì 1000 (8) → tổng sai.</li>
+    <li><strong>Gán a trước rồi mới tính carry:</strong> viết <code>a = a ^ b;</code> rồi <code>carry = (a &amp; b) &lt;&lt; 1;</code> — lúc này a đã là giá trị <em>mới</em>, AND với b cho ra thứ vô nghĩa. Phải tính carry từ <em>a, b cũ</em> (dùng biến tạm) trước khi gán.</li>
+    <li><strong>Dùng <code>|</code> thay <code>^</code> cho tổng không nhớ:</strong> <code>a | b</code> giữ bit 1 ở cả hai số → chỗ cả hai cùng 1 vẫn ra 1 (thay vì 0) → sai. XOR mới là phép “cộng không nhớ”.</li>
+    <li><strong>Brute: helper <code>decOne(0)</code> lặp vô hạn:</strong> nếu không có guard <code>mask != 0</code>, với x = 0 (không có bit 1 nào để lật) mask dịch trái tràn ra ngoài 32 bit rồi quay về 0 → <code>(x &amp; 0) == 0</code> luôn đúng, vòng while không bao giờ thoát. Guard <code>mask == 0</code> xử lý riêng trường hợp x = 0 (kết quả = toàn bộ bit 1).</li>
+    <li><strong>Vô tình dùng <code>+</code>/<code>−</code> trong lời giải</strong> — kể cả <code>+=</code>, <code>i + 1</code>, hay đặt tên biến <code>sum = a + b</code> rồi “tạm thời test”. LeetCode kiểm tra cả biểu thức; mọi phép cộng phải đi qua helper bit hoặc vòng XOR/AND.</li>
+    <li><strong>Giả sử không bao giờ tràn:</strong> ngoài constraints (vd <code>Integer.MAX_VALUE + 1</code>), optimized vẫn “chạy” nhưng kết quả wrap-around hai's complement — đúng mô hình máy, sai nghĩa toán học. Đề bài đảm bảo fit int nên ta an toàn, nhưng khi generalize sang bài khác phải nhớ giới hạn này.</li>
+  </ol>
+</section>
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>a=1, b=2</td><td>3</td><td>đề bài cho, không carry</td></tr>
+    <tr><td>Normal</td><td>a=2, b=3</td><td>5</td><td>có carry qua 1 cột</td></tr>
+    <tr><td>Zero</td><td>a=0, b=0</td><td>0</td><td>vòng lặp không chạy</td></tr>
+    <tr><td>Single zero</td><td>a=0, b=7</td><td>7</td><td>b = 0 một phía</td></tr>
+    <tr><td>Cancel to zero</td><td>a=−1, b=1</td><td>0</td><td>worst case 32 vòng, trả 0 đúng</td></tr>
+    <tr><td>Hai số âm</td><td>a=−12, b=−8</td><td>−20</td><td>two's complement, carry âm</td></tr>
+    <tr><td>Trái dấu</td><td>a=−1000, b=1000</td><td>0</td><td>tổng về 0, không nhầm “chưa gán”</td></tr>
+    <tr><td>Boundary</td><td>a=1000, b=1000</td><td>2000</td><td>giới hạn trên, fit int</td></tr>
+    <tr><td>Boundary</td><td>a=−1000, b=−1000</td><td>−2000</td><td>giới hạn dưới</td></tr>
+    <tr><td>Carry cascade</td><td>a=5, b=6</td><td>11</td><td>2 vòng, minh họa optimal</td></tr>
+    <tr><td>Large (property)</td><td>10 000 cặp ngẫu nhiên ∈ [−1000,1000]</td><td>a + b</td><td>đối chiếu với phép + trong test (test được dùng +, chỉ Solution bị cấm)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.getSum(1, 2), 3, "normal-1");
+        check(s.getSum(2, 3), 5, "normal-2");
+        check(s.getSum(0, 0), 0, "both-zero");
+        check(s.getSum(0, 7), 7, "one-zero");
+        check(s.getSum(-1, 1), 0, "cancel-to-zero");
+        check(s.getSum(-12, -8), -20, "both-negative");
+        check(s.getSum(-1000, 1000), 0, "opposite-boundary");
+        check(s.getSum(1000, 1000), 2000, "max-sum");
+        check(s.getSum(-1000, -1000), -2000, "min-sum");
+        check(s.getSum(5, 6), 11, "carry-cascade");
+        check(s.getSum(7, -7), 0, "cancel-2");
+
+        // Kiểm thử thuộc tính: 10000 cặp ngẫu nhiên, đối chiếu với phép + (chỉ test được dùng +)
+        java.util.Random rnd = new java.util.Random(247);
+        for (int t = 0; t &lt; 10000; t++) {
+            int a = rnd.nextInt(2001) - 1000; // [-1000, 1000]
+            int b = rnd.nextInt(2001) - 1000;
+            check(s.getSum(a, b), a + b, "random a=" + a + " b=" + b);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nhân hai số không dùng <code>*</code>?</strong> — Hướng suy nghĩ: <code>a × b</code> = cộng a đúng b lần (hoặc b lần nếu b &gt; 0) — bạn đã có <code>getSum</code>; cách tốt hơn: phân tích b theo bit, nếu bit k = 1 thì cộng <code>a &lt;&lt; k</code>. Khi nào cách này tốt hơn?</li>
+    <li><strong>Chia hai số không dùng <code>/</code>?</strong> — Hướng: tìm lớn nhất q sao cho <code>q × divisor ≤ dividend</code> — dùng dịch trái để nhân nhanh, và… getSum của bạn cho bước trừ (nhưng trừ cũng bị cấm — bạn sẽ dùng bù hai's complement thế nào?).</li>
+    <li><strong>Nếu là 64-bit <code>long</code> thay vì <code>int</code>?</strong> — Hint: đổi gì trong vòng lặp? (Đáp án ngắn: có thể không đổi gì — chỉ điều kiện dừng theo độ rộng, và cẩn thận <code>&lt;&lt; 1</code> trên long.) Suy nghĩ: worst-case vòng lặp thay đổi ra sao?</li>
+    <li><strong>Chứng minh chặt worst-case 32 vòng, và tìm input đạt đúng 32 vòng trong constraints?</strong> — Hướng: variant “lowest set bit tăng mỗi vòng”; với a = −1, b = 1 thì carry đi từ 2⁰ tới 2³¹ rồi rơi khỏi word. Bạn có thể giải thích tại sao 32 là chặt (không thể 33) không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Mỗi vòng của optimized solution tính gì?</div>
+    <div class="fc-back">carry = (a &amp; b) &lt;&lt; 1 (nhớ đã dịch cột), rồi a = a ^ b (tổng không nhớ), b = carry. Lặp tới khi b = 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nhớ phải &lt;&lt; 1?</div>
+    <div class="fc-back">AND cho nhớ tại cùng cột, nhưng nhớ của cột k phải đóng góp vào cột k+1 (nhân 2) — dịch trái 1 chính là “sang cột kế”.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của vòng lặp optimized?</div>
+    <div class="fc-back">a + b (mod 2³²) không đổi mỗi vòng, vì (a ^ b) + ((a &amp; b) &lt;&lt; 1) = a + b. Khi b = 0 thì a = tổng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao vòng lặp luôn dừng, và tối đa mấy vòng?</div>
+    <div class="fc-back">Bit 1 thấp nhất của b bị đẩy lên ≥ 1 cột mỗi vòng ((a &amp; b) &lt;&lt; 1 luôn dịch trái) → sau ≤ 32 vòng, b = 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao điều kiện dừng phải là b != 0 chứ không b &gt; 0?</div>
+    <div class="fc-back">Carry có thể là số âm (bit dấu = 1) khi a âm — ví dụ vòng 1 của (−12, −8) cho b = −32. Dừng theo “giá trị dương” sẽ thoát sớm và sai.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">1. Với a = 5 (0101), b = 6 (0110), sau vòng 1 của optimized thì (a, b) bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">a = 3, b = 8</button>
+    <button type="button" class="quiz-option" data-opt="B">a = 7, b = 4</button>
+    <button type="button" class="quiz-option" data-opt="C">a = 11, b = 0</button>
+    <button type="button" class="quiz-option" data-opt="D">a = 1, b = 10</button>
+    <div class="quiz-explain">a ^ b = 0011 = 3; (a &amp; b) = 0100 = 4, &lt;&lt; 1 = 1000 = 8. Vậy (3, 8). Đáp án A.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. getSum(−12, −8) trả về kết quả nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">−20</button>
+    <button type="button" class="quiz-option" data-opt="B">−4</button>
+    <button type="button" class="quiz-option" data-opt="C">20</button>
+    <button type="button" class="quiz-option" data-opt="D">−52</button>
+    <div class="quiz-explain">Vòng 1: a ^ b = 12, carry = −32 (tổng 12 + (−32) = −20). Vòng 2: a ^ b = −20, carry = 0 → trả −20. AND/XOR xử lý bit dấu như bit thường. Đáp án A.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Điều kiện dừng nào ĐÚNG cho vòng lặp optimized?</p>
+    <button type="button" class="quiz-option" data-opt="A">while (b &gt; 0)</button>
+    <button type="button" class="quiz-option" data-opt="B">while (b != 0)</button>
+    <button type="button" class="quiz-option" data-opt="C">while (a != 0)</button>
+    <button type="button" class="quiz-option" data-opt="D">for 32 vòng luôn</button>
+    <div class="quiz-explain">Carry có thể âm (ví dụ b = −32 ở trên) nên b &gt; 0 thoát sớm. Dừng khi không còn bit nào: b != 0. Vòng for cứng 32 lần vẫn đúng nhưng thừa khi b = 0 ngay. Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Time / Space auxiliary của optimized solution là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(|b|) time, O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(1) time (≤ 32 vòng), O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(log |b|) time, O(|b|) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(32) space, O(1) time</button>
+    <div class="quiz-explain">Mỗi vòng O(1) word-ops; tối đa 32 vòng (variant lowest-set-bit) → O(1) trong mô hình word-RAM. Auxiliary chỉ 1 biến carry → O(1). Đáp án B.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">5. Nhận xét nào ĐÚNG về getSum(−1, 1)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vòng lặp không chạy vì b &gt; 0 nhưng a âm</button>
+    <button type="button" class="quiz-option" data-opt="B">Kết quả sai vì two's complement không hỗ trợ số âm</button>
+    <button type="button" class="quiz-option" data-opt="C">Cần nhánh riêng khi a và b trái dấu</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả 0 đúng; carry dịch dần từ 2⁰ tới 2³¹ rồi rơi khỏi word — 32 vòng (worst case trong constraints)</button>
+    <div class="quiz-explain">−1 + 1 = 0. Mỗi vòng b là một carry duy nhất dịch trái: 1, 2, 4, …, 2³¹, rồi 0 — đúng 32 vòng. AND/XOR xử lý bit dấu đồng nhất, không cần nhánh riêng. Đáp án D.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
+
+

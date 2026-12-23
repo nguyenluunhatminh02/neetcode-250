@@ -1,0 +1,513 @@
+<article class="lesson" id="lesson-076"
+  data-global-index="76"
+  data-topic-slug="linked-list"
+  data-index-in-topic="4"
+  data-difficulty="Medium"
+  data-leetcode="143"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="55"
+  data-prerequisites=" singly linked list; con trỏ slow/fast; đảo ngược linked list; merge hai list"
+  data-skills="Two Pointers trên linked list; Reverse sublist; In-place node rewiring">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~55 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reorder-list/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">76. Reorder List</h2>
+  <p class="lesson-summary">Cho linked list L0 → L1 → … → Ln-1 → Ln, sắp xếp lại thành L0 → Ln → L1 → Ln-1 → L2 → Ln-2 → … bằng cách thay đổi con trỏ node (không đổi giá trị).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reorder List</td></tr>
+    <tr><td>LeetCode</td><td>#143</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (slow/fast + reverse + merge)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reorder-list/">leetcode.com/problems/reorder-list</a></td></tr>
+    <tr><td>Estimated time</td><td>~55 phút</td></tr>
+    <tr><td>Prerequisites</td><td>singly linked list; con trỏ slow/fast; đảo ngược linked list; merge hai list</td></tr>
+    <tr><td>Skills learned</td><td>Two Pointers trên linked list; Reverse sublist; In-place node rewiring</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> head của singly linked list (1 ≤ số node ≤ 5·10⁴, 1 ≤ Node.val ≤ 1000). <strong>Output:</strong> void — sửa list tại chỗ theo thứ tự L0→Ln→L1→Ln-1…</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public void reorderList(ListNode head) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected (theo thứ tự node)</th></tr>
+      <tr><td>normal</td><td>[1,2,3,4]</td><td>[1,4,2,3]</td></tr>
+      <tr><td>normal</td><td>[1,2,3,4,5]</td><td>[1,5,2,4,3]</td></tr>
+      <tr><td>single</td><td>[1]</td><td>[1]</td></tr>
+      <tr><td>two</td><td>[1,2]</td><td>[1,2]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề yêu cầu: cho linked list <code>L0 → L1 → … → Ln-1 → Ln</code>, hãy <strong>thay đổi con trỏ</strong> (chứ KHÔNG phải chỉ đổi <code>val</code>) để thứ tự node trở thành <code>L0 → Ln → L1 → Ln-1 → L2 → Ln-2 → …</code>. Hàm trả về <code>void</code> — nghĩa là list được sửa in-place, head vẫn giữ nguyên.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>head</code> của singly linked list, độ dài từ 1 đến 5·10⁴.</li>
+    <li><strong>Output:</strong> không trả về gì — phải sửa các con trỏ <code>next</code> của các node hiện có.</li>
+    <li><strong>Constraints:</strong> không được cấp phát node mới; phải giữ nguyên bộ node cũ.</li>
+    <li><strong>Edge cases:</strong> list 1 node (không làm gì); 2 node (giữ nguyên); 3 node (L0→L2→L1); số node chẵn vs lẻ — ảnh hưởng đến cách chọn "nửa sau" khi tìm middle.</li>
+    <li><strong>Cái khiến bài khó:</strong> phải phối hợp 3 thao tác kinh điển (tìm giữa, đảo, merge) trên cùng một cấu trúc mà không dùng mảng phụ. Nếu chỉ đổi <code>val</code> thì dễ, nhưng đề cấm — bắt buộc rewiring.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> <code>1→2→3→4→5</code>. Sau khi reorder: <code>1→5→2→4→3</code>. Để ý node cuối (5) nhảy lên cạnh head (1), rồi node kế cuối (4) xen vào giữa 2 và 3.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu có <strong>mảng</strong> chứa các node, bạn sẽ xây dựng thứ tự mới như thế nào? (Gợi ý: hai con trỏ trái-phải.)</li>
+    <li>Đề cấm dùng mảng — vậy làm sao "truy cập node cuối" nhanh mà không duyệt lại từ head mỗi lần?</li>
+    <li>Nếu <strong>đảo ngược nửa sau</strong> của list, thứ tự node ở nửa sau sẽ trở thành gì? Và việc "lấy node cuối" bây giờ tương đương với việc gì?</li>
+    <li>Sau khi có hai list (nửa đầu giữ nguyên, nửa sau đã đảo), thao tác cuối cùng là gì? (Gợi ý: merge xen kẽ.)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề nói "reorder theo kiểu lấy xen kẽ đầu-cuối" + "phải sửa node, không đổi value" + "singly linked list" → bộ ba kinh điển: <em>find middle → reverse second half → merge alternately</em>. Đây là pattern xuất hiện lại ở nhiều bài Hard hơn (ví dụ palindrome linked list, reorder + check).</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Nếu được dùng mảng, bạn sẽ đặt 2 con trỏ <code>i=0</code>, <code>j=n-1</code> rồi lần lượt lấy <code>arr[i]</code>, <code>arr[j]</code>, <code>arr[i+1]</code>, <code>arr[j-1]</code>... — tức là "hai đầu gặp nhau ở giữa". Vấn đề là linked list không random access, nên ta phải mô phỏng ý tưởng này bằng cách khác.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chia list thành 2 nửa: nửa đầu <code>L0…Lmid</code> và nửa sau <code>Lmid+1…Ln</code>. Nếu <strong>đảo</strong> nửa sau, nó trở thành <code>Ln→Ln-1→…→Lmid+1</code> — đúng thứ tự ta cần "lấy từ cuối lên". Bây giờ bài toán trở thành: merge xen kẽ hai list.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Ba bước rõ ràng: (1) dùng slow/fast pointer tìm node cuối của nửa đầu (ngắt link tại đây); (2) đảo nửa sau bằng 3 con trỏ <code>prev/curr/next</code>; (3) merge hai list bằng cách luôn nối <code>a→b</code> rồi <code>b→a.next_cũ</code>, tiến cả hai con trỏ lên cho đến khi list thứ hai hết.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách ngây thơ nhất — mỗi bước tìm node cuối của list hiện tại, mang nó lên ngay sau head hiện tại, rồi lặp lại với phần còn lại. Đây đúng là mô phỏng trực tiếp định nghĩa "L0, Ln, L1, Ln-1…".</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Trong khi list còn ≥ 3 node chưa được đặt vào vị trí cuối cùng:</li>
+    <li>Duyệt từ head để tìm node kế cuối (<code>prevLast</code>) và node cuối (<code>last</code>).</li>
+    <li>Ngắt <code>prevLast.next = null</code> để tách <code>last</code> ra.</li>
+    <li>Chèn <code>last</code> vào ngay sau head hiện tại (cẩn thận kẻo mất phần còn lại).</li>
+    <li>head tiến lên 2 bước (bỏ qua node vừa chèn), lặp lại.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(head):
+  curr = head
+  while curr.next != null and curr.next.next != null:
+    # tìm node kế cuối và node cuối
+    prevLast = curr
+    while prevLast.next.next != null:
+      prevLast = prevLast.next
+    last = prevLast.next
+    prevLast.next = null            # ngắt last ra
+    # chèn last ngay sau curr
+    last.next = curr.next
+    curr.next = last
+    curr = last.next                # tiến 2 bước
+  return head</code></pre>
+  <pre class="code-block" data-lang="java"><code>class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int v) { val = v; }
+}
+
+class Solution {
+    public void reorderList(ListNode head) {
+        if (head == null || head.next == null) return;
+        ListNode curr = head;
+        // Mỗi vòng: tìm node cuối, mang lên sau curr
+        while (curr.next != null &amp;&amp; curr.next.next != null) {
+            ListNode prevLast = curr;
+            while (prevLast.next.next != null) {
+                prevLast = prevLast.next;
+            }
+            ListNode last = prevLast.next;
+            prevLast.next = null;        // tách last ra khỏi đuôi
+            last.next = curr.next;       // chèn last vào sau curr
+            curr.next = last;
+            curr = last.next;            // nhảy tới phần chưa xử lý
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>1→2→3→4</code>:</p>
+  <ul>
+    <li>Vòng 1: <code>curr=1</code>, tìm <code>prevLast=3, last=4</code>. Ngắt <code>3→null</code>. Chèn 4 sau 1: <code>1→4→2→3</code>. <code>curr = 4.next = 2</code>.</li>
+    <li>Vòng 2: <code>curr=2</code>, <code>curr.next=3</code>, <code>curr.next.next=null</code> → điều kiện <code>while</code> sai → dừng.</li>
+    <li>Kết quả: <code>1→4→2→3</code> ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n²) — mỗi vòng trong tìm node cuối tốn O(k) với k giảm dần từ n về 0, tổng là n + (n-2) + (n-4) + … = O(n²). <strong>Space:</strong> O(1) vì chỉ dùng vài con trỏ.</p>
+  <p><strong>Ưu điểm:</strong> dễ nghĩ ra, đúng tinh thần mô phỏng. <strong>Nhược điểm:</strong> quá chậm với n = 5·10⁴; duyệt đi duyệt lại cùng một đoạn list — điểm nghẽn rõ ràng là "tìm node cuối".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> mỗi lần cần "node cuối" ta phải duyệt từ đầu phần chưa xử lý. Đây chính là phép tính lặp lại — cùng một node được đi qua nhiều lần ở các vòng khác nhau.</p>
+  <p><strong>Phép tính lặp lại:</strong> việc "lấy node cuối" ở vòng k thực chất chỉ là lấy phần tử cuối của một danh sách — nếu ta <strong>đảo ngược</strong> danh sách đó một lần, việc "lấy cuối" trở thành "lấy đầu" (O(1)).</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì tìm node cuối mỗi vòng, ta chia list làm hai nửa <strong>một lần duy nhất</strong>, rồi đảo nửa sau. Nửa sau sau khi đảo sẽ có node "cuối cũ" nằm ở đầu — đúng thứ tự ta cần lấy xen kẽ.</p>
+  <p><strong>Invariant quan trọng:</strong> sau bước 1 (tìm middle) và bước 2 (đảo), ta có hai list độc lập: <code>A = L0→L1→…→Lmid</code> và <code>B = Ln→Ln-1→…→Lmid+1</code>. Việc còn lại chỉ là merge xen kẽ — một thao tác O(n) quen thuộc.</p>
+  <p><strong>Chuỗi suy luận liền mạch:</strong> brute O(n²) vì "tìm cuối" lặp lại → nếu đảo trước thì "cuối" thành "đầu" → chia list làm 2 bằng slow/fast (O(n)) → đảo nửa sau (O(n)) → merge xen kẽ (O(n)) → tổng O(n). Đây chính là pattern <em>"split → reverse → merge"</em> xuất hiện ở nhiều bài linked list medium/hard (palindrome, rotate, reordering variants).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> chia list thành nửa đầu và nửa sau, đảo nửa sau, rồi merge xen kẽ hai nửa.</p>
+  <p><strong>Key Observation:</strong> thứ tự đích <code>L0, Ln, L1, Ln-1, …</code> chính là <strong>merge xen kẽ</strong> của hai dãy: <code>(L0, L1, …, Lmid)</code> và <code>(Ln, Ln-1, …, Lmid+1)</code>. Dãy thứ hai chính là nửa sau <strong>đã đảo</strong>.</p>
+  <p><strong>Thuật toán 3 bước:</strong></p>
+  <ol>
+    <li><strong>Tìm nửa đầu:</strong> slow tiến 1, fast tiến 2. Khi fast chạm cuối, slow đứng ở node cuối của nửa đầu. Ngắt <code>slow.next = null</code> để tách hai list.</li>
+    <li><strong>Đảo nửa sau:</strong> dùng 3 con trỏ <code>prev/curr/next</code> — chuẩn template đảo linked list.</li>
+    <li><strong>Merge xen kẽ:</strong> với mỗi bước, nối <code>p1→p2→p1_next_cũ</code>, rồi tiến cả hai. Dừng khi <code>p2</code> (nửa sau đã đảo) hết.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED(head):
+  if head == null or head.next == null: return
+
+  # Bước 1: tìm cuối nửa đầu
+  slow = head, fast = head
+  while fast.next != null and fast.next.next != null:
+    slow = slow.next
+    fast = fast.next.next
+  second = slow.next
+  slow.next = null           # ngắt list thành 2
+
+  # Bước 2: đảo nửa sau
+  prev = null, curr = second
+  while curr != null:
+    nxt = curr.next
+    curr.next = prev
+    prev = curr
+    curr = nxt
+  second = prev              # head của nửa sau đã đảo
+
+  # Bước 3: merge xen kẽ
+  p1 = head, p2 = second
+  while p2 != null:
+    tmp1 = p1.next
+    tmp2 = p2.next
+    p1.next = p2
+    p2.next = tmp1
+    p1 = tmp1
+    p2 = tmp2</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class ListNode {
+    int val;
+    ListNode next;
+    ListNode(int v) { val = v; }
+}
+
+class Solution {
+    public void reorderList(ListNode head) {
+        if (head == null || head.next == null) return;
+
+        // Bước 1: tìm node cuối của nửa đầu bằng slow/fast
+        ListNode slow = head, fast = head;
+        while (fast.next != null &amp;&amp; fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        ListNode second = slow.next;  // đầu nửa sau
+        slow.next = null;             // ngắt link
+
+        // Bước 2: đảo nửa sau (template 3 con trỏ)
+        ListNode prev = null, curr = second;
+        while (curr != null) {
+            ListNode nxt = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = nxt;
+        }
+        second = prev;  // head của nửa sau đã đảo
+
+        // Bước 3: merge xen kẽ hai nửa
+        ListNode p1 = head, p2 = second;
+        while (p2 != null) {
+            ListNode tmp1 = p1.next;
+            ListNode tmp2 = p2.next;
+            p1.next = p2;
+            p2.next = tmp1;
+            p1 = tmp1;
+            p2 = tmp2;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>1→2→3→4→5</code>:</p>
+  <ul>
+    <li><em>Bước 1:</em> slow=1,fast=1 → slow=2,fast=3 → slow=3,fast=5 → fast.next=null, dừng. <code>second = 3.next = 4</code>. Ngắt: <code>1→2→3→null</code> và <code>4→5</code>.</li>
+    <li><em>Bước 2:</em> đảo <code>4→5</code> thành <code>5→4→null</code>. <code>second = 5</code>.</li>
+    <li><em>Bước 3:</em> merge <code>1→2→3</code> với <code>5→4</code>:
+      <ul>
+        <li>p1=1,p2=5: nối 1→5→2, tiến p1=2,p2=4</li>
+        <li>p1=2,p2=4: nối 2→4→3, tiến p1=3,p2=null</li>
+        <li>p2=null → dừng.</li>
+      </ul>
+    </li>
+    <li>Kết quả: <code>1→5→2→4→3</code> ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>1 node: hàm trả về sớm ở dòng đầu.</li>
+    <li>2 node <code>1→2</code>: slow=1, fast=1 (fast.next.next=null). <code>second=2</code>, ngắt <code>1→null</code>. Đảo <code>2</code> vẫn là <code>2</code>. Merge: <code>1→2</code> — giữ nguyên ✓.</li>
+    <li>3 node <code>1→2→3</code>: slow=2, fast=3. <code>second=3</code>, ngắt <code>1→2→null</code>. Đảo <code>3</code>. Merge: <code>1→3→2</code> ✓.</li>
+    <li>Số node chẵn vs lẻ: điều kiện <code>fast.next &amp;&amp; fast.next.next</code> đảm bảo với list lẻ, slow đứng chính giữa; với list chẵn, slow đứng ở node cuối của nửa đầu (ưu tiên nửa đầu dài bằng hoặc hơn 1) — cả hai đều đúng.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa 3 bước trên ví dụ <code>1→2→3→4→5</code>:</p>
+  <svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reorder List 3 bước" style="width:100%;max-width:600px;display:block;margin:8px auto;font-family:system-ui,sans-serif;font-size:12px">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    </defs>
+    <text x="10" y="20" font-weight="bold">Bước 1: slow/fast tìm giữa, ngắt tại slow</text>
+    <g transform="translate(10,30)">
+      <rect x="0" y="0" width="30" height="24" fill="#dbeafe" stroke="#1e40af"/><text x="15" y="16" text-anchor="middle">1</text>
+      <rect x="60" y="0" width="30" height="24" fill="#dbeafe" stroke="#1e40af"/><text x="75" y="16" text-anchor="middle">2</text>
+      <rect x="120" y="0" width="30" height="24" fill="#fecaca" stroke="#b91c1c"/><text x="135" y="16" text-anchor="middle">3</text>
+      <rect x="180" y="0" width="30" height="24" fill="#fef3c7" stroke="#b45309"/><text x="195" y="16" text-anchor="middle">4</text>
+      <rect x="240" y="0" width="30" height="24" fill="#fef3c7" stroke="#b45309"/><text x="255" y="16" text-anchor="middle">5</text>
+      <line x1="30" y1="12" x2="60" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <line x1="90" y1="12" x2="120" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <line x1="150" y1="12" x2="180" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <line x1="210" y1="12" x2="240" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <text x="135" y="44" text-anchor="middle" fill="#b91c1c">slow↑</text>
+      <text x="255" y="44" text-anchor="middle" fill="#b45309">fast↑</text>
+      <text x="300" y="16" fill="#64748b">→ ngắt tại slow.next</text>
+    </g>
+    <text x="10" y="110" font-weight="bold">Bước 2: đảo nửa sau (4→5 thành 5→4)</text>
+    <g transform="translate(10,120)">
+      <rect x="0" y="0" width="30" height="24" fill="#dbeafe" stroke="#1e40af"/><text x="15" y="16" text-anchor="middle">1</text>
+      <rect x="60" y="0" width="30" height="24" fill="#dbeafe" stroke="#1e40af"/><text x="75" y="16" text-anchor="middle">2</text>
+      <rect x="120" y="0" width="30" height="24" fill="#fecaca" stroke="#b91c1c"/><text x="135" y="16" text-anchor="middle">3</text>
+      <text x="160" y="16" fill="#64748b">→ null</text>
+      <rect x="240" y="0" width="30" height="24" fill="#fef3c7" stroke="#b45309"/><text x="255" y="16" text-anchor="middle">5</text>
+      <rect x="300" y="0" width="30" height="24" fill="#fef3c7" stroke="#b45309"/><text x="315" y="16" text-anchor="middle">4</text>
+      <line x1="30" y1="12" x2="60" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <line x1="90" y1="12" x2="120" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <line x1="270" y1="12" x2="300" y2="12" stroke="#475569" marker-end="url(#arr)"/>
+      <text x="255" y="44" text-anchor="middle" fill="#b45309">second↑</text>
+    </g>
+    <text x="10" y="200" font-weight="bold">Bước 3: merge xen kẽ</text>
+    <g transform="translate(10,210)">
+      <text x="0" y="10">1 → 5 → 2 → 4 → 3</text>
+      <text x="0" y="34" fill="#64748b">p1,p2 lần lượt tiến, nối p1→p2→p1.next_cũ</text>
+    </g>
+    <text x="10" y="290" font-weight="bold">Kết quả: 1→5→2→4→3 ✓</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> cho <code>1→2→3→4</code> (chẵn):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Trạng thái</th></tr>
+    <tr><td>Khởi đầu</td><td>1→2→3→4</td></tr>
+    <tr><td>Sau bước 1</td><td>A = 1→2, B = 3→4</td></tr>
+    <tr><td>Sau bước 2</td><td>A = 1→2, B' = 4→3</td></tr>
+    <tr><td>Sau bước 3</td><td>1→4→2→3</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time: O(n).</strong> Bước 1 (slow/fast) duyệt n/2 bước; bước 2 (đảo) duyệt n/2 bước; bước 3 (merge) duyệt n/2 bước. Tổng 3·(n/2) = O(n). Mỗi node được thăm hằng số lần.</li>
+    <li><strong>Space: O(1) auxiliary.</strong> Chỉ dùng các con trỏ <code>slow, fast, prev, curr, nxt, p1, p2, tmp1, tmp2</code> — không cấp phát node mới, không dùng mảng/stack. (Output là list đã sửa, không tính vào auxiliary.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — thuật toán luôn thực hiện đúng 3 pass, không phụ thuộc giá trị node.</li>
+    <li><strong>Tại sao không thể nhanh hơn?</strong> Phải thăm mỗi node ít nhất 1 lần để rewiring, nên Ω(n) là cận dưới. Thuật toán đạt cận dưới → optimal.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (mô phỏng)</th><th>Optimized (split-reverse-merge)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số lần duyệt list</td><td>n/2 lần, mỗi lần O(n)</td><td>3 pass, mỗi pass O(n)</td></tr>
+    <tr><td>Ý tưởng chính</td><td>tìm cuối mỗi vòng</td><td>đảo trước, merge sau</td></tr>
+    <tr><td>Chạy được với n=5·10⁴?</td><td>~10⁹ phép → TLE</td><td>~1.5·10⁵ phép → OK</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>loop invariant</strong> cho bước 3 (merge) — bước quyết định tính đúng của output.</p>
+  <p><strong>Invariant:</strong> trước mỗi lần lặp của vòng <code>while (p2 != null)</code>, list tính từ <code>head</code> đã được sắp xếp đúng theo mẫu <code>L0→Ln→L1→…</code> cho đến node hiện tại của <code>p1</code>, và <code>p1</code> đang trỏ vào node tiếp theo cần nhận một node từ nửa sau; <code>p2</code> đang trỏ vào node kế tiếp của nửa sau đã đảo cần được chèn vào.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng đầu, <code>p1 = head = L0</code>, <code>p2 = head của nửa sau đã đảo = Ln</code>. List tính đến <code>p1</code> chỉ có <code>L0</code> — đúng theo mẫu (vị trí thứ 0 là L0).</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại đầu vòng. Ta thực hiện: <code>tmp1 = p1.next</code> (Lk tiếp theo của nửa đầu), <code>tmp2 = p2.next</code> (node kế của nửa sau đã đảo). Nối <code>p1.next = p2</code> (chèn node cuối vào sau Lk), rồi <code>p2.next = tmp1</code> (nối tiếp về nửa đầu). Sau bước này, thứ tự từ head đến <code>tmp1</code> là <code>…→Lk→Ln-k→Lk+1</code> — đúng mẫu. Tiến <code>p1 = tmp1</code>, <code>p2 = tmp2</code> → invariant giữ cho vòng kế.</li>
+    <li><strong>Kết thúc:</strong> vòng dừng khi <code>p2 == null</code> — tức mọi node của nửa sau đã đảo được chèn hết. Với list chẵn (2m node), nửa đầu m node, nửa sau m node → merge đủ 2m node. Với list lẻ (2m+1 node), nửa đầu m+1 node, nửa sau m node → node cuối cùng của nửa đầu (chính giữa) tự động nằm ở cuối, đúng theo mẫu (vì mẫu với 2m+1 node kết thúc bằng Lm+1 = node giữa). □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Đổi <code>val</code> thay vì đổi <code>next</code>.</strong> Đề cấm: "You must do this in-place without modifying the nodes' values." Copy giá trị vào mảng rồi ghi lại sẽ bị reject.</li>
+    <li><strong>Slow/fast khởi tạo sai.</strong> Nếu <code>fast = head.next</code> thì với list <strong>lẻ</strong> (3, 5, 7 node), slow sẽ dừng quá sớm khiến nửa sau dài hơn nửa đầu → khi merge sẽ thiếu node ở cuối. Với <code>fast = head</code>, slow luôn dừng ở node <em>cuối</em> của nửa đầu, đảm bảo nửa đầu dài ≥ nửa sau.</li>
+    <li><strong>Quên ngắt <code>slow.next = null</code>.</strong> Nếu không ngắt, nửa đầu vẫn còn trỏ vào nửa sau cũ → khi merge sẽ tạo cycle, duyệt vô hạn.</li>
+    <li><strong>Thứ tự nối trong merge sai.</strong> Nếu viết <code>p1.next = p2; p1 = p1.next;</code> mà chưa lưu <code>tmp1 = p1.next</code> trước, bạn sẽ mất phần còn lại của nửa đầu. Luôn lưu <code>tmp1, tmp2</code> TRƯỚC khi ghi đè.</li>
+    <li><strong>Điều kiện vòng merge thừa thãi.</strong> Chỉ cần <code>p2 != null</code> vì nửa sau luôn ngắn hơn hoặc bằng nửa đầu — khi p2 hết thì nửa đầu (nếu còn) chính là phần đuôi cần giữ nguyên. Viết <code>p1 != null &amp;&amp; p2 != null</code> vẫn đúng trong mọi trường hợp (p1 không bao giờ hết trước p2), nhưng dễ gây nhầm lẫn khi bạn tin rằng “p1 có thể hết trước” và viết nhầm thành <code>p1 != null</code> — sẽ cắt mất đuôi nửa đầu.</li>
+    <li><strong>Không xử lý edge case n ≤ 2.</strong> Về mặt logic, với n=1 hoặc n=2 thuật toán vẫn chạy đúng (merge với list rỗng/lệnh 1 bước là no-op), nhưng việc trả về sớm là lớp bảo vệ: tránh thao tác thừa trên list ngắn và làm rõ ý định của code cho người đọc.</li>
+    <li><strong>Đảo nửa sau sai hướng.</strong> Quên <code>curr.next = prev</code> ở bước đầu khiến node đầu của nửa sau (sau đảo) vẫn trỏ về node giữa → cycle. Luôn khởi tạo <code>prev = null</code>.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected (theo val)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal chẵn</td><td>[1,2,3,4]</td><td>[1,4,2,3]</td><td>đề ví dụ</td></tr>
+    <tr><td>Normal lẻ</td><td>[1,2,3,4,5]</td><td>[1,5,2,4,3]</td><td>đề ví dụ</td></tr>
+    <tr><td>Single</td><td>[1]</td><td>[1]</td><td>edge nhỏ nhất</td></tr>
+    <tr><td>Two</td><td>[1,2]</td><td>[1,2]</td><td>không thay đổi</td></tr>
+    <tr><td>Three</td><td>[1,2,3]</td><td>[1,3,2]</td><td>lẻ nhỏ nhất có thay đổi</td></tr>
+    <tr><td>Duplicates</td><td>[7,7,7,7]</td><td>[7,7,7,7]</td><td>giá trị giống nhau — kiểm tra đúng vị trí node chứ không phải val</td></tr>
+    <tr><td>Boundary values</td><td>[1,500,1000]</td><td>[1,1000,500]</td><td>biên giá trị (min/max theo constraint)</td></tr>
+    <tr><td>Large</td><td>1..1000</td><td>1,1000,2,999,…</td><td>kiểm tra không cycle, đúng độ dài</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// ListNode đã có trong block Solution phía trên — không khai báo lại
+class Harness {
+    static ListNode build(int[] a) {
+        ListNode dummy = new ListNode(0);
+        ListNode cur = dummy;
+        for (int v : a) { cur.next = new ListNode(v); cur = cur.next; }
+        return dummy.next;
+    }
+    static int[] toArray(ListNode head, int maxLen) {
+        int[] out = new int[maxLen];
+        int i = 0;
+        java.util.HashSet&lt;ListNode&gt; seen = new java.util.HashSet&lt;&gt;();
+        for (ListNode c = head; c != null &amp;&amp; i &lt; maxLen; c = c.next) {
+            if (!seen.add(c)) throw new AssertionError("cycle detected at index " + i);
+            out[i++] = c.val;
+        }
+        return java.util.Arrays.copyOf(out, i);
+    }
+    static void check(int[] got, int[] want, String name) {
+        if (!java.util.Arrays.equals(got, want))
+            throw new AssertionError(name + ": got " + java.util.Arrays.toString(got)
+                + " want " + java.util.Arrays.toString(want));
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        ListNode h;
+        h = build(new int[]{1,2,3,4}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1,4,2,3}, "even-4");
+
+        h = build(new int[]{1,2,3,4,5}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1,5,2,4,3}, "odd-5");
+
+        h = build(new int[]{1}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1}, "single");
+
+        h = build(new int[]{1,2}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1,2}, "two");
+
+        h = build(new int[]{1,2,3}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1,3,2}, "three");
+
+        h = build(new int[]{7,7,7,7}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{7,7,7,7}, "dup");
+
+        h = build(new int[]{1,500,1000}); s.reorderList(h);
+        check(toArray(h, 10), new int[]{1,1000,500}, "boundary");
+
+        int[] big = new int[1000];
+        for (int i = 0; i &lt; 1000; i++) big[i] = i + 1;
+        h = build(big); s.reorderList(h);
+        int[] got = toArray(h, 2000);
+        if (got.length != 1000) throw new AssertionError("large length " + got.length);
+        // kiểm tra vài vị trí: got[0]=1, got[1]=1000, got[2]=2, got[3]=999
+        if (got[0]!=1 || got[1]!=1000 || got[2]!=2 || got[3]!=999)
+            throw new AssertionError("large pattern sai: " + got[0]+","+got[1]+","+got[2]+","+got[3]);
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu list là doubly linked list, bạn có thể làm nhanh hơn không?</strong> — Hướng suy luận: với con trỏ <code>prev</code>, ta có thể đi từ hai đầu vào giữa mà không cần đảo. Có thực sự giảm số phép nối không, hay chỉ giảm code?</li>
+    <li><strong>Nếu đề cho phép đổi <code>val</code> (không bắt buộc rewiring), bạn sẽ làm thế nào?</strong> — Gợi ý: copy vào mảng, rồi ghi lại theo thứ tự mong muốn. Trade-off giữa "đẹp" (in-place) và "nhanh về hằng số".</li>
+    <li><strong>Làm sao kiểm tra một linked list đã được reorder đúng mà không dùng mảng phụ?</strong> — Hint: kết hợp bài "Palindrome Linked List" — cùng một bộ ba split-reverse-compare.</li>
+    <li><strong>Nếu muốn reorder theo pattern khác, ví dụ L0→L2→L4→…→L1→L3→… (tách chẵn/lẻ), bạn thay đổi bước nào?</strong> — Hướng: chỉ cần bước merge khác, bước 1 và 2 giữ nguyên.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận biết bài "Reorder List" (hoặc biến thể)?</div>
+    <div class="fc-back">Đề yêu cầu sắp xếp lại node theo mẫu "xen kẽ đầu-cuối" + cấm đổi value + singly linked list → bộ ba: find middle → reverse second half → merge alternately.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao điều kiện slow/fast là <code>fast.next &amp;&amp; fast.next.next</code>?</div>
+    <div class="fc-back">Để slow dừng ở node CUỐI của nửa đầu (không phải node ĐẦU của nửa sau). Khi ngắt <code>slow.next = null</code> thì nửa đầu chứa node giữa (với list lẻ) — đảm bảo nửa đầu dài ≥ nửa sau, merge không bị thiếu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trong bước merge, tại sao phải lưu <code>tmp1, tmp2</code> trước khi nối?</div>
+    <div class="fc-back">Vì khi ghi <code>p1.next = p2</code>, ta mất tham chiếu đến node kế tiếp của nửa đầu. Nếu không lưu trước, không thể tiến p1 lên được → mất phần còn lại của list.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của thuật toán tối ưu?</div>
+    <div class="fc-back">Time O(n) — 3 pass, mỗi pass O(n/2). Space O(1) auxiliary — chỉ dùng con trỏ, không cấp phát node mới.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi nguy hiểm nhất khiến chương trình chạy vô hạn?</div>
+    <div class="fc-back">Quên ngắt <code>slow.next = null</code> sau bước tìm giữa → nửa đầu vẫn trỏ vào nửa sau cũ → khi merge tạo cycle, vòng lặp không bao giờ gặp null.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">1. Với input <code>1→2→3→4→5→6</code>, node ở vị trí thứ 3 (0-indexed) của list sau khi reorder là?</p>
+    <button type="button" class="quiz-option" data-opt="A">2</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">5</button>
+    <div class="quiz-explain">Reorder: 1→6→2→5→3→4 (mẫu L0,L6,L1,L5,L2,L4,L3 — ở đây Lk = k+1). Vị trí 0:1, 1:6, 2:2, 3:5. Vậy đáp án là 5 (D). Các đáp án khác sai vị trí: A=2 ở vị trí 2, B=3 ở vị trí 4, C=4 ở vị trí 5.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Sau bước 1 (tìm giữa + ngắt link) với input <code>1→2→3→4→5</code>, hai list nhận được là?</p>
+    <button type="button" class="quiz-option" data-opt="A">A = 1→2, B = 3→4→5</button>
+    <button type="button" class="quiz-option" data-opt="B">A = 1→2→3, B = 4→5</button>
+    <button type="button" class="quiz-option" data-opt="C">A = 1→2→3→4, B = 5</button>
+    <button type="button" class="quiz-option" data-opt="D">A = 1→2→3→4→5, B = rỗng</button>
+    <div class="quiz-explain">slow/fast dừng với slow ở node 3 (cuối nửa đầu), second = 4, ngắt 3→null → A = 1→2→3, B = 4→5 (B). Sai: A giữ list lẻ ở giữa nên phải chứa node giữa; A/B sai nếu không ngắt hoặc ngắt sai chỗ.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Câu nào ĐÚNG về thuật toán tối ưu?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²) vì có bước reverse</button>
+    <button type="button" class="quiz-option" data-opt="B">Space O(n) vì cần mảng phụ lưu node</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n), auxiliary space O(1) — 3 pass: split, reverse, merge</button>
+    <button type="button" class="quiz-option" data-opt="D">Bắt buộc dùng recursion để merge</button>
+    <div class="quiz-explain">Mỗi node được thăm hằng số lần trong 3 pass → O(n); chỉ dùng con trỏ → O(1) auxiliary (C). Reverse là O(n) không phải O(n²); không cấp phát mảng/stack; merge viết bằng vòng lặp, không bắt buộc recursion.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Nếu quên <code>slow.next = null</code> sau bước tìm giữa, điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Merge tạo cycle, vòng lặp không bao giờ gặp null</button>
+    <button type="button" class="quiz-option" data-opt="B">Hàm ném NullPointerException ngay</button>
+    <button type="button" class="quiz-option" data-opt="C">Kết quả vẫn đúng nhưng chậm hơn O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ mất 1 node ở cuối list</button>
+    <div class="quiz-explain">Không ngắt → nửa đầu vẫn trỏ vào nửa sau cũ; khi reverse + merge, con trỏ vòng quanh list → không bao giờ đạt null → infinite loop (A). Không có null nào để deref nên không NPE; kết quả sai chứ không chỉ chậm.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

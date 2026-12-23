@@ -1,0 +1,464 @@
+<article class="lesson" id="lesson-209"
+  data-global-index="209"
+  data-topic-slug="greedy"
+  data-index-in-topic="3"
+  data-difficulty="Medium"
+  data-leetcode="918"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Kadane's Algorithm (bài 208)"
+  data-skills="Kadane's Algorithm; Phân tích case; Subarray bù (complement); Circular array">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/maximum-sum-circular-subarray/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">209. Maximum Sum Circular Subarray</h2>
+  <p class="lesson-summary">Cho mảng vòng (cuối nối đầu), tìm tổng lớn nhất của một dải con liên tiếp — dải có thể quấn qua đầu mảng. Bài học mở rộng Kadane bằng một quan sát về dải bù.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Maximum Sum Circular Subarray</td></tr>
+    <tr><td>LeetCode</td><td>#918</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy / Kadane's Algorithm (mở rộng circular)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/maximum-sum-circular-subarray/">leetcode.com/problems/maximum-sum-circular-subarray</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Kadane's Algorithm (bài 208)</td></tr>
+    <tr><td>Skills learned</td><td>Kadane's Algorithm; Phân tích case; Subarray bù; Circular array</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> mảng <code>nums</code> dài n coi là vòng — sau <code>nums[n-1]</code> là <code>nums[0]</code>. Tìm tổng lớn nhất của một dải con liên tiếp <em>không rỗng</em>, mỗi phần tử dùng tối đa một lần; dải được phép quấn qua đầu mảng.</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ n ≤ 3·10⁴, −3·10⁴ ≤ nums[i] ≤ 3·10⁴).
+    <strong>Output:</strong> <code>int</code> — tổng lớn nhất tìm được.</p>
+    <p><strong>Constraints:</strong> n ≥ 1 (luôn có ít nhất 1 phần tử); giá trị có thể âm, toàn âm, hoặc bằng 0.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxSubarraySumCircular(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>lc-example-1</td><td>[1,-2,3,-2]</td><td>3</td></tr>
+      <tr><td>lc-example-2 (wrap)</td><td>[5,-3,5]</td><td>10</td></tr>
+      <tr><td>lc-example-3 (all negative)</td><td>[-3,-2,-3]</td><td>-2</td></tr>
+      <tr><td>single</td><td>[7]</td><td>7</td></tr>
+      <tr><td>wrap beats linear</td><td>[2,-1,2]</td><td>4</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng nguyên <code>nums</code> coi là <strong>vòng</strong> (phần tử kế tiếp của <code>nums[n-1]</code> là <code>nums[0]</code>), hãy tìm <strong>tổng lớn nhất</strong> của một <strong>dải con liên tiếp không rỗng</strong>. Dải con là một chuỗi phần tử đứng cạnh nhau theo thứ tự mảng; vì mảng là vòng nên dải được phép bắt đầu ở gần cuối và quấn sang đầu. Mỗi phần tử gốc chỉ được dùng tối đa một lần — tức dải không được "đi vòng hai vòng" hay lặp lại phần tử.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>nums</code> độ dài n ≥ 1; có phần tử âm, dương, bằng 0.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng lớn nhất trong tất cả dải con hợp lệ.</li>
+    <li><strong>Constraints:</strong> n ≤ 3·10⁴ và |nums[i]| ≤ 3·10⁴ → tổng lớn nhất khoảng 9·10⁸, vẫn nằm trong <code>int</code> (2³¹−1 ≈ 2,1·10⁹).</li>
+    <li><strong>Edge cases:</strong> n = 1 (kết quả chính là phần tử đó, kể cả khi âm); toàn bộ phần tử âm (kết quả là phần tử âm lớn nhất, KHÔNG phải 0); có phần tử 0; dải quấn thắng dải thẳng; dải thẳng thắng dải quấn.</li>
+    <li><strong>Điều khiến bài khó:</strong> bài "Maximum Subarray" kinh điển (Kadane) chỉ xét dải thẳng. Khi thêm chiều quấn, số dải con tăng từ ~n²/2 lên ~n² (khoảng gấp đôi — mỗi (điểm bắt đầu, chiều dài) là một dải), và trực giác "tổng bao giờ cũng quấn cho lớn hơn" là <em>SAI</em> — có input mà dải thẳng thắng, cũng có input mà dải quấn thắng. Cần chứng minh quan hệ giữa hai loại dải thay vì đoán.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>nums = [5,-3,5]</code>. Dải thẳng lớn nhất = [5,-3,5] (tổng 7). Dải quấn [5 … 5] lấy phần tử đầu và cuối = 10. Đáp án: <strong>10</strong>.</p>
+  <p><strong>Ví dụ loại trừ:</strong> <code>nums = [1,-2,3,-2]</code>. Liệt kê hết mọi dải quấn (phải chứa cả nums[0]=1 lẫn nums[3]=−2, tức là bỏ đúng một dải ở giữa): bỏ [3] → [−2,1,−2] = −3; bỏ [−2,3] → [−2,1] = −1; bỏ [−2] → [3,−2,1] = 2 → tốt nhất chỉ = 2; trong khi dải thẳng [3] = 3 thắng. Đáp án: <strong>3</strong> — quấn không phải lúc nào cũng tốt hơn (khớp công thức: total(0) − minSum(−2) = 2 &lt; 3).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu bài chỉ là "tổng dải con lớn nhất" không quấn, bạn đã biết thuật toán nào?</strong> — đó là nền tảng, hãy chắc chắn bạn nhớ được cả ý nghĩa từng biến trước khi mở rộng.</li>
+    <li><strong>Một dải quấn có thể được mô tả bằng mảng gốc theo cách nào?</strong> — hãy cố hình dung nó gồm những phần nào của mảng, và phần nào bị "bỏ sót" ở giữa.</li>
+    <li><strong>Nếu biết chính xác dải bị bỏ sót ở giữa, tổng dải quấn tính ra bao nhiêu?</strong> — mối quan hệ "cả mảng trừ phần giữa" có đúng với mọi dải quấn không?</li>
+    <li><strong>Dải quấn có thể trùng với dải thẳng nào đó không?</strong> — hai loại dải có chồng lấn, vậy đáp án cuối nên là hàm của những đại lượng nào?</li>
+    <li><strong>Trường hợp nào khiến "cả mảng trừ phần giữa" cho ra con số không tương ứng với dải con nào?</strong> — hãy nghĩ về dải "rỗng" và điều kiện nào loại bỏ nó.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài dùng từ "circular array", "quấn qua đầu", cộng thêm từ khoá "maximum subarray" → nghi ngờ Kadane được mở rộng. Khi có hai loại lời giải (quấn / không quấn), hãy luôn tự hỏi: <em>tôi có đang tính đủ cả hai case không, và case nào có thể cho kết quả "giả" (không tồn tại dải thật)?</em>.</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> không cần mảng phụ — các đại lượng tổng, dải kết thúc tại i, dải bắt đầu tại i đều chạy được trên mảng gốc bằng con trỏ duy nhất. Tránh cách "nhân đôi mảng" (concatenate) vì tốn O(n) space và dễ khiến ta quên giới hạn "mỗi phần tử tối đa một lần".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Bắt đầu từ bài Maximum Subarray (Kadane) không quấn: bạn còn nhớ biến nào cần duy trì trong vòng lặp và ý nghĩa của nó không? Hãy viết lại đoạn đó trước — mọi mở rộng circular sẽ dựng trên nó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Hãy vẽ một dải quấn trên mảng vòng: nó gồm đuôi mảng + đầu mảng, và bị tách khỏi phần còn lại bởi đúng MỘT dải con liên tiếp nằm "ở giữa". Vậy tổng dải quấn = tổng cả mảng − tổng dải ở giữa. Tối đa hóa phía trái tương đương tối thiểu hóa phía phải.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Vòng lặp Kadane có thể chạy HAI lần trong cùng một pass: một lần giữ tổng dải kết thúc tại i lớn nhất, một lần giữ nhỏ nhất (đổi max thành min). Đáp án cuối = max(dải thẳng lớn nhất, tổng cả mảng − dải thẳng nhỏ nhất) — nhưng đừng quên kiểm tra trường hợp toàn phần tử âm, khi đó "tổng cả mảng − dải nhỏ nhất" có thể bằng 0 (tức dải rỗng — không hợp lệ).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ định nghĩa — cứ liệt kê <em>mọi</em> dải con hợp lệ rồi lấy tổng lớn nhất. Với mảng vòng, mỗi dải được xác định bởi (điểm bắt đầu, chiều dài): bắt đầu tại mọi vị trí i ∈ [0, n) và kéo dài len ∈ [1, n] (tối đa n phần tử vì mỗi phần tử chỉ dùng một lần), phần tử thứ k của dải là <code>nums[(i+k) % n]</code>.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là "ground truth" — khi định nghĩa lời giải tối ưu còn mơ hồ, brute force cho đáp án đúng để mình kiểm tra. Mọi bài array nên có một phương án liệt kê để làm mỏ neo kiểm chứng.</p>
+  <p><strong>Các bước:</strong> (1) biến <code>best</code> = MIN_VALUE; (2) với mỗi start từ 0 đến n−1: cộng dồn <code>sum</code> qua len = 1..n bằng phép modulo; (3) cập nhật <code>best</code>; (4) trả <code>best</code>.</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = nums.length
+  best = -∞
+  for start = 0 .. n-1:
+    sum = 0
+    for len = 1 .. n:
+      sum = sum + nums[(start + len - 1) % n]
+      best = max(best, sum)
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int maxSubarraySumCircular(int[] nums) {
+        int n = nums.length;
+        int best = Integer.MIN_VALUE;
+        // Liệt kê mọi (start, len): mỗi dải được liệt kê đúng một lần
+        for (int start = 0; start &lt; n; start++) {
+            int sum = 0;
+            for (int len = 1; len &lt;= n; len++) {
+                // % n mô phỏnh chiều quấn: cuối mảng nối về đầu
+                sum += nums[(start + len - 1) % n];
+                if (sum &gt; best) {
+                    best = sum;
+                }
+            }
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> với <code>nums = [5,-3,5]</code>, n = 3:</p>
+  <ul>
+    <li>start = 0: len1 → sum=5, best=5; len2 → sum=2, best=5; len3 → sum=7, best=7.</li>
+    <li>start = 1: len1 → sum=−3; len2 → sum=2; len3 → sum=7 (−3+5+5, chính là cả mảng). best vẫn 7.</li>
+    <li>start = 2: len1 → sum=5; len2 → sum=10 (5+5 — chính là dải quấn!); len3 → sum=7. best=10.</li>
+    <li>Kết quả: <strong>10</strong> ✓ — khớp với trực quan [5 … 5].</li>
+  </ul>
+  <p><strong>Time Complexity: O(n²)</strong> — có n điểm bắt đầu, mỗi điểm quét n phần tử; mỗi bước tốn O(1) nên tổng là n·n. Với n = 3·10⁴ thì n² ≈ 9·10⁸ phép tính — quá chậm so với giới hạn 1 giây của LeetCode.</p>
+  <p><strong>Space Complexity: O(1)</strong> auxiliary — chỉ dùng <code>best</code>, <code>sum</code>, <code>start</code>, <code>len</code>; không cấp phát mảng nào thêm.</p>
+  <p><strong>Ưu điểm:</strong> đúng với mọi input (dễ kiểm chứng với đáp án đã biết), không cần tư duy case, code ngắn.</p>
+  <p><strong>Nhược điểm:</strong> O(n²) — chậm; mỗi dải được tính lại từ đầu (không tái sử dụng tổng của dải ngắn hơn), đó chính là điểm nghẽn phải phá.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>1. Điểm nghẽn brute force:</strong> với mỗi start, tổng của dải (start, len) được cộng dồn từ (start, len−1) — brute code đã khai thác quan hệ <code>sum(start, len) = sum(start, len−1) + nums[start+len−1]</code> để mỗi bước tốn O(1). Nhưng tổng quát hơn, số dải con của mảng vòng là Θ(n²), nên <em>bất kỳ</em> thuật toán liệt kê từng dải cũng Ω(n²). Muốn xuống O(n) phải <strong>không liệt kê từng dải</strong> — chỉ được phép quét mảng một vài lần.</p>
+  <p><strong>2. Phân loại — không phải mọi dải đều "độc lạ":</strong> mỗi dải con của mảng vòng rơi vào đúng một trong hai loại:</p>
+  <ul>
+    <li><strong>Loại A — dải thẳng (không quấn):</strong> nằm gọn trong [0, n). Số lượng vẫn Θ(n²) — nhưng đây chính là bài Maximum Subarray kinh điển, đã có lời giải O(n) bằng Kadane.</li>
+    <li><strong>Loại B — dải quấn:</strong> gồm đuôi mảng + đầu mảng. Quan sát then chốt: một dải quấn <em>luôn</em> là <strong>tổng cả mảng trừ đi đúng một dải con liên tiếp nằm ở giữa</strong> (phần bị bỏ qua). Ví dụ [5,-3,5] quấn lấy đầu+cuối, bỏ qua phần giữa [−3] → 7 − (−3) = 10.</li>
+  </ul>
+  <p><strong>3. Chuyển mục tiêu tối ưu hóa:</strong> với loại B, tổng dải quấn = <code>total − sum(middle)</code>. Vì <code>total</code> là hằng số, <em>tối đa hóa</em> tổng quấn ⇔ <em>tối thiểu hóa</em> tổng dải ở giữa. "Dải ở giữa có tổng nhỏ nhất" lại là bài Kadane — chỉ đổi max thành min! Nghĩa là: hai loại dải, hai bài Kadane, chạy trong CÙNG một vòng lặp duy nhất trên mảng gốc.</p>
+  <p><strong>4. Invariant (Kadane):</strong> tại thời điểm đã quét đến phần tử i, ta duy trì <code>maxEnding</code> = tổng lớn nhất của dải kết thúc <em>chính xác tại i</em>. Cách duy trì: hoặc dải chỉ gồm nums[i] (bắt đầu mới), hoặc nối nums[i] vào dải tốt nhất kết thúc tại i−1 — chọn cái nào lớn hơn. Biến <code>maxSum</code> ghi nhớ max qua mọi i. Bản min cho <code>minEnding</code> y hệt, chỉ đổi max ↔ min.</p>
+  <p><strong>5. Hai ứng viên &amp; bẫy "dải rỗng":</strong> đáp án cuối = <code>max(maxSum, total − minSum)</code>. Nhưng khi <em>mọi</em> phần tử đều âm, <code>minSum = total</code> (dải giữa = cả mảng) nên <code>total − minSum = 0</code> — con số 0 tương ứng dải RỖNG, không hợp lệ (đề bài yêu cầu dải không rỗng). May mắn: khi toàn âm thì <code>maxSum &lt; 0</code>, và đáp án thật chính là <code>maxSum</code> (phần tử âm lớn nhất). Vậy chuỗi suy luận hoàn chỉnh: (a) quét một pass tính <code>total</code>, <code>maxSum</code>, <code>minSum</code> (cùng hai biến ending); (b) nếu <code>maxSum &lt; 0</code> → trả <code>maxSum</code>; (c) ngược lại → <code>max(maxSum, total − minSum)</code>. Không nhảy cóc: từng bước trên đều suy ra từ bottleneck ở mục 1 và quan sát ở mục 2–3.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét mảng đúng MỘT lần, duy trì đồng thời dải kết thúc tại i lớn nhất và nhỏ nhất (Kadane kép), cộng dồn <code>total</code>; đáp án là lớn nhất trong hai ứng viên: dải thẳng lớn nhất và <code>total − dải thẳng nhỏ nhất</code>, với rào cản riêng cho trường hợp toàn âm.</p>
+  <p><strong>Key Observation:</strong> mọi dải quấn = cả mảng − dải giữa, nên max quấn = total − min dải giữa; và dải giữa có tổng nhỏ nhất được tìm bằng đúng kỹ thuật Kadane (chỉ đảo chiều so sánh). Hai loại dải (thẳng / quấn) được bao phủ bởi hai biến cùng một vòng lặp.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  total = 0
+  maxEnding = 0, maxSum = -∞
+  minEnding = 0, minSum = +∞
+  for x in nums:
+    total += x
+    maxEnding = max(x, maxEnding + x)   // Kadane: bắt đầu mới hay nối tiếp
+    maxSum    = max(maxSum, maxEnding)
+    minEnding = min(x, minEnding + x)   // Kadane đảo: dải nhỏ nhất kết thúc tại i
+    minSum    = min(minSum, minEnding)
+  if maxSum &lt; 0:        // toàn âm: total - minSum = 0 là dải rỗng, không hợp lệ
+    return maxSum
+  return max(maxSum, total - minSum)</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int maxSubarraySumCircular(int[] nums) {
+        int total = 0;
+        // maxEnding: tổng dải lớn nhất kết thúc TẠI phần tử hiện tại
+        int maxEnding = 0, maxSum = Integer.MIN_VALUE;
+        // minEnding: tổng dải nhỏ nhất kết thúc tại phần tử hiện tại
+        int minEnding = 0, minSum = Integer.MAX_VALUE;
+
+        for (int x : nums) {
+            total += x;
+            // Kadane chuẩn: hoặc mở dải mới tại x, hoặc nối x vào dải trước
+            maxEnding = Math.max(x, maxEnding + x);
+            maxSum = Math.max(maxSum, maxEnding);
+            // Kadane đảo chiều: cùng invariant nhưng tìm MIN thay vì MAX
+            minEnding = Math.min(x, minEnding + x);
+            minSum = Math.min(minSum, minEnding);
+        }
+
+        // Toàn bộ phần tử âm: maxSum &lt; 0. Khi đó total - minSum = 0
+        // (dải "giữa" bằng cả mảng -> dải quấn rỗng, không hợp lệ).
+        // Đáp án thật là maxSum — dải không rỗng tốt nhất vẫn là một phần tử âm.
+        if (maxSum &lt; 0) {
+            return maxSum;
+        }
+        // Ứng viên 1: dải thẳng (maxSum).
+        // Ứng viên 2: dải quấn = cả mảng trừ dải giữa nhỏ nhất (total - minSum).
+        return Math.max(maxSum, total - minSum);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> <code>nums = [5,-3,5]</code>:</p>
+  <ul>
+    <li>x=5: total=5; maxEnding=5, maxSum=5; minEnding=5, minSum=5.</li>
+    <li>x=−3: total=2; maxEnding=max(−3, 5−3=2)=2, maxSum=5; minEnding=min(−3, 2)=−3, minSum=−3.</li>
+    <li>x=5: total=7; maxEnding=max(5, 2+5=7)=7, maxSum=7; minEnding=min(5, −3+5=2)=2, minSum=−3.</li>
+    <li>maxSum=7 ≥ 0 → trả max(7, 7−(−3)=10) = <strong>10</strong> ✓.</li>
+  </ul>
+  <p><strong>Dry run</strong> <code>nums = [1,-2,3,-2]</code>: total=0; maxSum=3 (dải [3]); minSum=−2; max(3, 0−(−2)=2) = <strong>3</strong> ✓ — dải thẳng thắng, đúng như ví dụ đề bài.</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><strong>n = 1, [7]:</strong> maxSum=7, total=7, minSum=7 → max(7, 0)=7 ✓ (total−minSum=0 không thắng vì maxSum lớn hơn).</li>
+    <li><strong>n = 1, [−100]:</strong> maxSum=−100 &lt; 0 → trả −100 ✓ (không rơi vào bẫy 0).</li>
+    <li><strong>Toàn âm [−3,−2,−3]:</strong> maxSum=−2 &lt; 0 → trả −2 ✓ — chính là ví dụ 3 của đề bài.</li>
+    <li><strong>Có 0, [0,−1,0]:</strong> maxSum=0, không &lt; 0 → max(0, −1−(−1)=0)=0 ✓.</li>
+    <li><strong>Tràn số:</strong> |total| ≤ 3·10⁴ · 3·10⁴ = 9·10⁸ &lt; 2³¹−1 → <code>int</code> an toàn với constraints hiện tại; nếu n hoặc |nums[i]| lớn hơn gấp ~2 lần thì nên chuyển <code>long</code>.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình 1 — dải quấn trên mảng vòng <code>[5,-3,5]</code>: tổng cả mảng = 7, dải giữa bị bỏ qua = [−3], nên dải quấn = 7 − (−3) = 10:</p>
+  <svg viewBox="0 0 660 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mảng vòng 5,-3,5 với dải quấn đầu cuối">
+    <defs>
+      <marker id="arr209" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#e0af68"/>
+      </marker>
+    </defs>
+    <rect x="60" y="70" width="140" height="64" rx="8" fill="#2e3440" stroke="#88c0d0" stroke-width="2"/>
+    <text x="130" y="110" text-anchor="middle" fill="#eceff4" font-size="26" font-family="monospace">5</text>
+    <rect x="260" y="70" width="140" height="64" rx="8" fill="#2e3440" stroke="#bf616a" stroke-width="2"/>
+    <text x="330" y="110" text-anchor="middle" fill="#eceff4" font-size="26" font-family="monospace">-3</text>
+    <rect x="460" y="70" width="140" height="64" rx="8" fill="#2e3440" stroke="#88c0d0" stroke-width="2"/>
+    <text x="530" y="110" text-anchor="middle" fill="#eceff4" font-size="26" font-family="monospace">5</text>
+    <text x="130" y="55" text-anchor="middle" fill="#88c0d0" font-size="13">index 0</text>
+    <text x="330" y="55" text-anchor="middle" fill="#bf616a" font-size="13">index 1 (bị bỏ qua)</text>
+    <text x="530" y="55" text-anchor="middle" fill="#88c0d0" font-size="13">index 2</text>
+    <path d="M 530 140 C 530 205, 130 205, 130 145" fill="none" stroke="#e0af68" stroke-width="3" marker-end="url(#arr209)"/>
+    <text x="330" y="228" text-anchor="middle" fill="#e0af68" font-size="15">dải quấn: 5 + 5 = 10  ⇔  total(7) − middle(−3)</text>
+    <text x="330" y="250" text-anchor="middle" fill="#a3b18a" font-size="13">dải thẳng lớn nhất chỉ = 7 ([5,-3,5]) → quấn thắng</text>
+  </svg>
+  <p>Hình 2 — tại sao <em>không phải lúc nào quấn cũng thắng</em>, với <code>[1,-2,3,-2]</code> (total = 0):</p>
+  <svg viewBox="0 0 660 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mảng 1,-2,3,-2: dải thẳng 3 thắng dải quấn 2">
+    <rect x="40" y="50" width="130" height="56" rx="8" fill="#2e3440" stroke="#88c0d0" stroke-width="2"/>
+    <rect x="190" y="50" width="130" height="56" rx="8" fill="#2e3440" stroke="#bf616a" stroke-width="2"/>
+    <rect x="340" y="50" width="130" height="56" rx="8" fill="#a3be8c" stroke-width="3" stroke="#a3be8c"/>
+    <rect x="490" y="50" width="130" height="56" rx="8" fill="#2e3440" stroke="#bf616a" stroke-width="2"/>
+    <text x="105" y="85" text-anchor="middle" fill="#eceff4" font-size="22" font-family="monospace">1</text>
+    <text x="255" y="85" text-anchor="middle" fill="#eceff4" font-size="22" font-family="monospace">-2</text>
+    <text x="405" y="85" text-anchor="middle" fill="#2e3440" font-size="22" font-family="monospace">3</text>
+    <text x="555" y="85" text-anchor="middle" fill="#eceff4" font-size="22" font-family="monospace">-2</text>
+    <text x="405" y="40" text-anchor="middle" fill="#a3be8c" font-size="14">dải thẳng [3] = 3</text>
+    <path d="M 555 115 C 555 165, 105 165, 105 120" fill="none" stroke="#e0af68" stroke-width="2.5"/>
+    <text x="330" y="190" text-anchor="middle" fill="#e0af68" font-size="14">dải quấn tốt nhất = total(0) − min(−2) = 2 &lt; 3 → thẳng thắng</text>
+  </svg>
+  <p>Bảng step-by-step — Kadane kép trên <code>[5,-3,5]</code> (biến sau khi xử lý xong mỗi x):</p>
+  <table class="dryrun-table">
+    <tr><th>x</th><th>total</th><th>maxEnding</th><th>maxSum</th><th>minEnding</th><th>minSum</th></tr>
+    <tr><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+    <tr><td>−3</td><td>2</td><td>2</td><td>5</td><td>−3</td><td>−3</td></tr>
+    <tr><td>5</td><td>7</td><td>7</td><td>7</td><td>2</td><td>−3</td></tr>
+  </table>
+  <p>Kết luận: maxSum = 7, total − minSum = 7 − (−3) = 10 → đáp án 10.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n):</strong> đúng một vòng <code>for (int x : nums)</code>; mỗi phần tử thực hiện O(1) phép toán (+, max, min, gán). Không có vòng lặp lồng nhau, không đệ quy. Ω(n) cũng là cận dưới thông tin: phải đọc ít nhất một lần mọi phần tử vì phần tử lớn nhất có thể ở bất kỳ đâu.</li>
+    <li><strong>Space — O(1) auxiliary:</strong> chỉ 5 biến <code>total, maxEnding, maxSum, minEnding, minSum</code>; không cấp mảng, không stack đệ quy. (Không tính input/output theo quy ước.)</li>
+    <li><strong>Best / Average / Worst:</strong> đều O(n) — số bước không phụ thuộc dữ liệu (khác với quicksort). Có chăng chỉ là hằng số: nhánh <code>if (maxSum &lt; 0)</code> chạy O(1).</li>
+    <li><strong>So với brute:</strong> từ n² ≈ 9·10⁸ phép tính (n=3·10⁴) xuống 3·10⁴ — khoảng 30.000 lần nhanh hơn, chuyển từ TLE sang AC.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute force (liệt kê start×len)</th><th>Optimized (Kadane kép 1 pass)</th></tr>
+    <tr><td>Time</td><td>O(n²) — n start × n len</td><td>O(n) — 1 vòng lặp, mỗi phần tử O(1)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Cách bao phủ dải quấn</td><td>modular liệt kê từng dải</td><td>total − minSum (dải bù) + rào cản toàn âm</td></tr>
+    <tr><td>Cách bao phủ dải thẳng</td><td>cùng vòng lặp liệt kê</td><td>Kadane max trong cùng pass</td></tr>
+    <tr><td>n = 3·10⁴ (worst)</td><td>~9·10⁸ phép tính → TLE</td><td>3·10⁴ phép tính → ~vài ms</td></tr>
+    <tr><td>Khả năng kiểm chứng</td><td>dễ — đúng theo định nghĩa</td><td>cần chứng minh 2 case + bẫy rỗng (mục I)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> (1) Loop Invariant cho Kadane — chứng minh hai biến <code>maxEnding/maxSum</code> và <code>minEnding/minSum</code> đúng; (2) Phân tích case (case analysis) cho mệnh đề "dải quấn = total − dải giữa" — đây là phần đặc thù của circular, không thể gộp vào invariant.</p>
+  <p><strong>Phần 1 — Loop Invariant (Kadane):</strong> trước mỗi bước xử lý phần tử thứ i (0-indexed), invariant là:</p>
+  <ul>
+    <li><strong>I1:</strong> <code>maxEnding</code> = tổng lớn nhất trong mọi dải con liên tiếp <em>kết thúc chính xác tại i−1</em> (chưa xử lý i).</li>
+    <li><strong>I2:</strong> <code>maxSum</code> = tổng lớn nhất trong mọi dải kết thúc tại bất kỳ j &lt; i.</li>
+    <li><strong>I3, I4:</strong> tương tự cho <code>minEnding/minSum</code> với giá trị nhỏ nhất.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước phần tử đầu tiên (i = 0), đặt <code>maxEnding = 0, maxSum = −∞</code>. Không có dải kết thúc "trước 0" nên I1 đúng theo convention; I2 đúng vì maxSum = −∞ là cận dưới trung tính. Tương tự minEnding = 0, minSum = +∞.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I1–I4 đúng tại đầu bước i, xét x = nums[i]. Mọi dải kết thúc tại i là: (a) dải chỉ gồm [x], tổng x; hoặc (b) dải kết thúc tại i−1 mở rộng bằng x, tổng <code>maxEnding + x</code>. Hai trường hợp bao phủ tất cả (dải liên tiếp kết thúc tại i nhất định gồm x, và phần trước nó kết thúc tại i−1 hoặc rỗng — rỗng ứng với (a) khi coi maxEnding "vô nghiệm"… thực tế (a) xử lý triệt để việc bắt đầu mới). <code>maxEnding' = max(x, maxEnding + x)</code> đúng theo định nghĩa. <code>maxSum' = max(maxSum, maxEnding')</code> đúng vì dải tốt nhất đến i là dải tốt nhất đến i−1 hoặc dải vừa tìm được kết thúc tại i. Tương tự đúng cho nhánh min với phép min.</li>
+    <li><strong>Kết luận invariant:</strong> sau vòng lặp (i = n), <code>maxSum</code> = tổng lớn nhất mọi dải thẳng, <code>minSum</code> = tổng nhỏ nhất mọi dải thẳng. □</li>
+  </ul>
+  <p><strong>Phần 2 — Case analysis cho circular:</strong></p>
+  <ul>
+    <li><strong>Phân loại (hoàn hảo &amp; loại trừ):</strong> mọi dải con của mảng vòng là hoặc (A) không quấn — nằm trong [0,n), hoặc (B) quấn — gồm đoạn đuôi [k, n) ∪ đoạn đầu [0, m). Với dải (B), phần bị bỏ qua là dải giữa (m, k) (mod n), liên tiếp và không rỗng vì dải (B) không lấy toàn bộ mảng (nếu lấy toàn bộ thì đó chính là dải (A) với len = n). Do đó <strong>sum(B) = total − sum(middle)</strong> với middle chạy qua tập dải thẳng không rỗng có phần bù không rỗng.</li>
+    <li><strong>Ứng viên 2 ≤ tổng quấn đúng:</strong> với mọi dải quấn B: sum(B) = total − sum(middle) ≤ total − minSum (vì minSum ≤ sum(middle) với mọi middle — minSum là min trên TẤT cả dải thẳng, tập lớn hơn). Vậy <code>total − minSum</code> là cận trên của mọi dải quấn.</li>
+    <li><strong>Đạt được khi maxSum ≥ 0:</strong> nếu dải đạt minSum không phải cả mảng (phần bù không rỗng) thì phần bù của nó là một dải con hợp lệ (liên tiếp theo mảng vòng) có tổng đúng = total − minSum → ứng viên đạt bởi một dải thật. Nếu minSum = total (dải đạt minSum chính là cả mảng): với mọi dải quấn B, sum(B) = total − sum(middle) ≤ total − minSum = 0, trong khi maxSum ≥ 0 (giả thiết) → ứng viên 0 không bao giờ thắng maxSum; thuật toán trả max(maxSum, 0) = maxSum — đúng, vì maxSum là dải thẳng tốt nhất và mọi dải quấn đều ≤ 0 ≤ maxSum. (Lưu ý: khi minSum = total chưa chắc đã tồn tại phần tử 0 — ví dụ [−10,5,−10] có minSum = total = −15 nhưng không phần tử nào bằng 0; song kết luận vẫn đúng theo lập luận bất đẳng thức trên.)</li>
+    <li><strong>Trường hợp toàn âm (maxSum &lt; 0):</strong> khi đó mọi phần tử &lt; 0 nên thêm phần tử nào cũng giảm tổng — dải cả mảng là dải con có tổng nhỏ nhất, tức minSum = total. Mọi dải quấn = total − sum(middle) với middle ≠ cả mảng → sum(middle) &gt; total → tổng quấn &lt; 0. Mọi dải thẳng cũng &lt; 0, và dải thẳng tốt nhất chính là maxSum (Kadane). Thuật toán trả maxSum — đúng. (Đây chính là lý do rào cản <code>if (maxSum &lt; 0)</code> tồn tại: loại bỏ ứng viên "dải rỗng" giá trị 0.)</li>
+    <li><strong>Kết luận:</strong> đáp án <code>maxSum &lt; 0 ? maxSum : max(maxSum, total − minSum)</code> bằng đúng max trên tập mọi dải hợp lệ. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên trường hợp toàn âm → trả về 0.</strong> Viết thẳng <code>return Math.max(maxSum, total - minSum)</code> không rào cản: với [−3,−2,−3], total − minSum = −8 − (−8) = 0, trong khi 0 không phải tổng của dải nào (đề bài cấm dải rỗng). Đáp án thật −2. <em>Tại sao mắc:</em> test case của người viết thường chứa số dương, nên nhánh "giả" không lộ ra — luôn tự test [−5,−1,−3].</li>
+    <li><strong>Chỉ làm Kadane max, bỏ qua entirely chiều quấn.</strong> Với [5,-3,5] chỉ trả 7 thay vì 10. <em>Tại sao mắc:</em> nhận ra bài "có vẻ như Maximum Subarray" rồi dừng lại quá sớm — đó chính là lý do section Think yêu cầu liệt kê MỌI loại dải trước khi code.</li>
+    <li><strong>Tin rằng "quấn luôn thắng" → trả luôn total − minSum.</strong> Với [1,-2,3,-2]: total − minSum = 0 − (−2) = 2 nhưng đáp án là 3 (dải thẳng). <em>Tại sao mắc:</em> ví dụ minh họa phổ biến của bài lại là [5,-3,5] nơi quấn thắng — một ví dụ duy nhất không phải quy luật. Phải luôn max() cả hai ứng viên.</li>
+    <li><strong>Tính minSum sai — dùng min prefix thay vì dải kết thúc tại i.</strong> <code>minEnding = min(minEnding + x, x)</code> KHÔNG được thay bằng biến min toàn cục chạy trước x, vì dải phải liên tiếp. <em>Tại sao mắc:</em> nhầm "tổng nhỏ nhất đến i" với "dải nhỏ nhất kết thúc tại i" — invariant I1/I3 trong mục Proof chính là để dập tắt nhầm lẫn này.</li>
+    <li><strong>Khởi tạo maxSum = 0 thay vì MIN_VALUE.</strong> Với input toàn âm, <code>max(maxSum, …)</code> với maxSum=0 sẽ luôn trả ≥ 0 → sai. Tương tự minSum = 0 cũng sai. <em>Tại sao mắc:</em> quen khởi tạo biến tích lũy bằng 0; với bài có số âm, 0 không phải giá trị trung tính của max — MIN_VALUE mới là.</li>
+    <li><strong>Đặt câu sai: "dải quấn = concatenate mảng hai lần rồi Kadane với giới hạn len ≤ n".</strong> Cách này O(n) space, code dài, và cẩn thận thừa: nó vẫn chạy được nhưng dễ vi phạm "mỗi phần tử tối đa một lần" nếu quên chặn len. <em>Tại sao mắc:</em> muốn nhìn thấy dải quấn "trực quan" — nhưng quan sát dải bù (total − middle) vừa ngắn vừa O(1) space hơn.</li>
+    <li><strong>Overflow với dữ liệu lớn hơn constraints.</strong> Với n và |nums[i]| cùng cỡ 10⁵ thì |total| ~ 10¹⁰ vượt int. <em>Tại sao mắc:</em> tin rằng "đề bài cho int thì kết quả chắc int" — luôn ước lượng cận trên |total| = n · max|nums[i]| trước khi chọn kiểu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC ex.1)</td><td>[1,-2,3,-2]</td><td>3</td><td>đề bài; dải thẳng thắng, quấn chỉ được 2</td></tr>
+    <tr><td>Wrap thắng (LC ex.2)</td><td>[5,-3,5]</td><td>10</td><td>[5 … 5] quấn qua lõi −3</td></tr>
+    <tr><td>All negative (LC ex.3)</td><td>[-3,-2,-3]</td><td>-2</td><td>bẫy "trả 0" — rào cản maxSum &lt; 0</td></tr>
+    <tr><td>Single element</td><td>[7]</td><td>7</td><td>n = 1 nhỏ nhất</td></tr>
+    <tr><td>Single negative</td><td>[-100]</td><td>-100</td><td>n = 1 + âm → không được trả 0</td></tr>
+    <tr><td>Duplicates</td><td>[2,2,2]</td><td>6</td><td>dải thẳng cả mảng = 6 thắng (total − minSum = 4)</td></tr>
+    <tr><td>Wrap beats linear</td><td>[2,-1,2]</td><td>4</td><td>2+2 quấn &gt; 2−1+2=3</td></tr>
+    <tr><td>Zero values</td><td>[0,-1,0]</td><td>0</td><td>đáp án bằng 0 thật (dải [0]), không phải dải rỗng</td></tr>
+    <tr><td>All positive</td><td>[1,2,3]</td><td>6</td><td>quấn = cả mảng không tốt hơn dải thẳng</td></tr>
+    <tr><td>Large input</td><td>30000 phần tử = 100</td><td>3000000</td><td>n max theo constraints, không TLE/overflow</td></tr>
+    <tr><td>Large + dip</td><td>30000×50, giữa = −30000</td><td>1499950</td><td>quấn = total − lõi âm lớn nhất</td></tr>
+    <tr><td>Large all negative</td><td>30000×(−7)</td><td>−7</td><td>large + bẫy rỗng cùng lúc</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // 3 ví dụ chính thức của đề bài
+        eq(s.maxSubarraySumCircular(new int[]{1, -2, 3, -2}), 3, "lc-ex1");
+        eq(s.maxSubarraySumCircular(new int[]{5, -3, 5}), 10, "lc-ex2");
+        eq(s.maxSubarraySumCircular(new int[]{-3, -2, -3}), -2, "lc-ex3");
+        // Edge: n = 1 (dương và âm)
+        eq(s.maxSubarraySumCircular(new int[]{7}), 7, "single");
+        eq(s.maxSubarraySumCircular(new int[]{-100}), -100, "single-neg");
+        // Duplicates / zero / so sánh hai ứng viên
+        eq(s.maxSubarraySumCircular(new int[]{2, 2, 2}), 6, "dups");
+        eq(s.maxSubarraySumCircular(new int[]{2, -1, 2}), 4, "wrap-beats-linear");
+        eq(s.maxSubarraySumCircular(new int[]{0, -1, 0}), 0, "zero");
+        eq(s.maxSubarraySumCircular(new int[]{1, 2, 3}), 6, "all-positive");
+        eq(s.maxSubarraySumCircular(new int[]{-1, -5, -3}), -1, "all-negative");
+        // Large: n = 30000 bằng nhau
+        int[] big = new int[30000];
+        java.util.Arrays.fill(big, 100);
+        eq(s.maxSubarraySumCircular(big), 3000000, "large-uniform");
+        // Large có lõi âm lớn ở giữa
+        int[] dip = new int[30000];
+        java.util.Arrays.fill(dip, 50);
+        dip[15000] = -30000;
+        eq(s.maxSubarraySumCircular(dip), 1499950, "large-dip");
+        // Large toàn âm
+        int[] neg = new int[30000];
+        java.util.Arrays.fill(neg, -7);
+        eq(s.maxSubarraySumCircular(neg), -7, "large-negative");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Minimum Sum Circular Subarray</strong> — tìm tổng nhỏ nhất của dải con (vẫn không rỗng). <em>Hướng suy luận:</em> nếu bạn chứng minh được "max quấn = total − min dải giữa", hãy tự hỏi "min quấn = total − ???". Case nào cần rào cản riêng?</li>
+    <li><strong>Trả về dải (chỉ số start/end) thay vì chỉ tổng</strong> — bạn cần lưu lại vị trí khi <code>maxEnding</code> "bắt đầu mới", và cả vị trí dải đạt minSum. <em>Hướng:</em> biến phụ ghi nhận index; case quấn thì xuất ra start &gt; end (hoặc 2 đoạn).</li>
+    <li><strong>Maximum Product Circular Subarray</strong> — tích thay vì tổng. <em>Hướng:</em> tích có thể đổi dấu, một pass "max ending" không đủ — cần theo song song cả max và min ending (vì nhân số âm lớn nhất với số âm có thể ra số dương lớn). Chưa hết: tổng có phép "trừ bù" total − middle, còn tích không có tương đương — hãy tự nghĩ xem quan sát nào thay thế được.</li>
+    <li><strong>Đề bài đổi thành: dải dài đúng k (fixed window)</strong> — <em>Hướng:</em> Kadane biến mất, thay bằng sliding window + thao tác trừ trên mảng vòng (index % n); complexity còn O(n) được không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tổng của một dải quấn trên mảng vòng được biểu diễn bằng gì?</div>
+    <div class="fc-back">sum(wrap) = total (tổng cả mảng) − sum(middle) — dải bị bỏ qua ở giữa, liên tiếp và không rỗng. Tối đa hóa wrap ⇔ tối thiểu hóa middle.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao không thể luôn trả total − minSum?</div>
+    <div class="fc-back">Khi mọi phần tử âm, minSum = total nên total − minSum = 0 — ứng viên tương ứng dải RỖNG (không hợp lệ). Khi đó maxSum &lt; 0 và đáp án thật chính là maxSum.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Hai ứng viên của đáp án cuối và khi nào chọn cái nào?</div>
+    <div class="fc-back">Ứng viên A = maxSum (dải thẳng, Kadane max); ứng viên B = total − minSum (dải quấn, Kadane min). Trả max(A, B), trừ khi maxSum &lt; 0 (toàn âm) → trả maxSum.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của Kadane (bản max) phát biểu thế nào?</div>
+    <div class="fc-back">Sau khi xử lý đến i: maxEnding = tổng dải lớn nhất kết thúc CHÍNH XÁC tại i (chọn max giữa "bắt đầu mới tại i" và "nối vào dải trước"); maxSum = max qua mọi vị trí đã xét.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity lời giải tối ưu?</div>
+    <div class="fc-back">Time O(n) — một vòng lặp duy nhất, mỗi phần tử O(1); Space O(1) auxiliary — 5 biến tích lũy, không mảng phụ.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums = [5,-3,5], đáp án là bao nhiêu và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">7 — tổng cả mảng</button>
+    <button type="button" class="quiz-option" data-opt="B">10 — dải quấn [5 … 5]</button>
+    <button type="button" class="quiz-option" data-opt="C">5 — dải thẳng [5]</button>
+    <button type="button" class="quiz-option" data-opt="D">8 — 5 + 5 − 2</button>
+    <div class="quiz-explain">B đúng: dải quấn lấy phần tử đầu và cuối = 5+5 = 10 = total(7) − middle(−3). A là tổng cả mảng nhưng [5,-3,5] chỉ = 7 và chưa phải max; C bỏ quên chiều quấn; D không tương ứng dải con nào.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Với nums = [-3,-2,-3] (toàn âm), lời giải đúng cần làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Trả total − minSum = 0 vì 0 ≥ mọi số âm</button>
+    <button type="button" class="quiz-option" data-opt="B">Trả minSum = −8 (tổng cả mảng)</button>
+    <button type="button" class="quiz-option" data-opt="C">Nhận ra maxSum &lt; 0 và trả maxSum = −2</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả 0 vì dải rỗng có tổng 0</button>
+    <div class="quiz-explain">C đúng: total − minSum = 0 ứng với dải rỗng — bị đề bài cấm. Khi toàn âm, dải hợp lệ tốt nhất là phần tử lớn nhất nhất = −2. A và D vi phạm "dải không rỗng"; B là tổng cả mảng, có tổng nhỏ hơn −2.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về quan hệ hai ứng viên maxSum và total − minSum?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đáp án = max của cả hai (khi maxSum ≥ 0), vì mỗi ứng viên bao phủ một loại dải</button>
+    <button type="button" class="quiz-option" data-opt="B">total − minSum luôn lớn hơn hoặc bằng maxSum</button>
+    <button type="button" class="quiz-option" data-opt="C">maxSum luôn lớn hơn hoặc bằng total − minSum</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ cần tính total − minSum, maxSum dùng để trang trí</button>
+    <div class="quiz-explain">A đúng: maxSum bao phủ dải thẳng, total − minSum bao phủ dải quấn — bài [1,-2,3,-2] cho maxSum=3 &gt; total−minSum=2 (chứng minh B sai), bài [5,-3,5] cho 10 &gt; 7 (chứng minh C sai). Vậy phải max() cả hai; D sai vì loại bỏ một loại dải.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time và Space Complexity của lời giải tối ưu là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n log n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(1)</button>
+    <div class="quiz-explain">D đúng: một vòng lặp duy nhất quét n phần tử, mỗi bước O(1) → O(n); chỉ dùng 5 biến tích lũy, không mảng phụ → O(1) auxiliary. A là brute force; B thừa mảng (không cần concatenate); C không có bước sắp xếp hay chia để trị nào.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

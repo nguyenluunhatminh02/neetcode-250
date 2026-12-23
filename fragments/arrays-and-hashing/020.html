@@ -1,0 +1,550 @@
+<article class="lesson" id="lesson-020"
+  data-global-index="20"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="20"
+  data-difficulty="Medium"
+  data-leetcode="229"
+  data-pattern="Boyer–Moore Voting"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Array; Loop; HashMap"
+  data-skills="Voting algorithm; At-most-k-candidates argument; Verification pass">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Boyer–Moore Voting</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/majority-element-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">20. Majority Element II</h2>
+  <p class="lesson-summary">Tìm mọi phần tử xuất hiện nhiều hơn ⌊n/3⌋ lần — số phần tử thỏa điều kiện này tối đa chỉ 2, và ta chỉ cần giữ 2 ứng viên trong một lần quét.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Majority Element II</td></tr>
+    <tr><td>LeetCode</td><td>#229</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Boyer–Moore Voting (at-most-k candidates)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/majority-element-ii/">leetcode.com/problems/majority-element-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; HashMap</td></tr>
+    <tr><td>Skills learned</td><td>Voting algorithm; At-most-k-candidates argument; Verification pass</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho mảng số nguyên <code>nums</code> độ dài n, tìm MỌI giá trị xuất hiện nhiều hơn ⌊n/3⌋ lần, trả về dưới dạng danh sách (thứ tự tùy ý).</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ n ≤ 5·10⁴, −10⁹ ≤ nums[i] ≤ 10⁹). <strong>Output:</strong> <code>List&lt;Integer&gt;</code> chứa các phần tử thỏa mãn; không có thì danh sách rỗng.</p>
+    <p><strong>Constraints ý nghĩa:</strong> n lên tới 50 000 nên O(n²) chạy khoảng 2,5·10⁹ phép so sánh — quá chậm; mảng không được sắp xếp trước; giá trị âm và trùng lặp đều được.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;Integer&gt; majorityElement(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (đề)</td><td>[3,2,3]</td><td>[3]</td></tr>
+      <tr><td>normal (đề)</td><td>[1]</td><td>[1]</td></tr>
+      <tr><td>two majorities</td><td>[1,1,1,3,3,2,2,2]</td><td>[1,2]</td></tr>
+      <tr><td>không ai đạt</td><td>[1,2,3,4,5]</td><td>[]</td></tr>
+      <tr><td>chính xác bằng ngưỡng</td><td>[1,1,2,2,3,4]</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: duyệt mảng nguyên <code>nums</code> độ dài n, trả về tập hợp mọi giá trị có số lần xuất hiện <strong>lớn hơn</strong> ⌊n/3⌋ (chia lấy nguyên, làm tròn xuống — ví dụ n=6 thì ngưỡng là 2, phải xuất hiện ≥ 3 lần mới đạt).</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums không rỗng (n ≥ 1 theo constraints), giá trị có âm, có trùng.</li>
+    <li><strong>Output:</strong> <code>List&lt;Integer&gt;</code>, thứ tự tùy ý; nếu không ai đạt ngưỡng thì danh sách rỗng (KHÔNG null).</li>
+    <li><strong>Constraints:</strong> n ≤ 50 000, |nums[i]| ≤ 10⁹ — chấp nhận O(n), không chấp nhận O(n²).</li>
+    <li><strong>Edge cases:</strong> n = 1 (phần tử duy nhất luôn đạt vì ⌊1/3⌋ = 0); toàn mảng giống nhau; không ai đạt ngưỡng; giá trị âm; phần tử đạt ngưỡng nằm ở cuối mảng.</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) phải trả về TẤT CẢ ứng viên chứ không chỉ một (phần lớn bạn nhớ nhầm Majority Element I); (2) mảng KHÔNG sắp xếp nên không thể đếm gộp theo nhóm; (3) cần chứng minh được rằng tối đa chỉ có 2 ứng viên — nếu không, ta sẽ loay hoay giữ danh sách vô hạn.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,1,1,3,3,2,2,2], n = 8 → ngưỡng ⌊8/3⌋ = 2, cần &gt; 2 tức ≥ 3 lần. Đếm: 1×3 ✓, 3×2 ✗, 2×3 ✓ → kết quả [1,2] (thứ tự tùy ý).</p>
+  <p><strong>Bài toán cha:</strong> Majority Element I (LC 169) là trường hợp k = 2 (ngưỡng &gt; n/2, tối đa 1 ứng viên) — bài này tổng quát hóa lên k = 3 (ngưỡng &gt; n/3, tối đa 2 ứng viên).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu một phần tử chiếm &gt; n/3 số ô, thì hai phần tử cùng chiếm &gt; n/3 có thể tồn tại không? Còn ba?</strong> — Hãy cộng số lần xuất hiện của chúng lại và so với n.</li>
+    <li><strong>Bạn cần đếm XÁC XÁNG số lần của từng giá trị, hay chỉ cần biết "giá trị nào CÓ THỂ vượt ngưỡng"?</strong> — Hai mục tiêu này dẫn tới hai cấu trúc dữ liệu rất khác nhau.</li>
+    <li><strong>Giả sử bạn đang giữ 2 ứng viên và con trỏ gặp một giá trị mới — giá trị nào nên bị loại trước, và tại sao?</strong></li>
+    <li><strong>Điều gì xảy ra với số lượng ứng viên mỗi khi bạn "hủy" một lượt hai giá trị khác ứng viên?</strong> — Liệu số ứng viên có bao giờ vượt quá 2 không?</li>
+    <li><strong>Sau khi quét hết mảng, 2 ứng viên còn lại có chắc chắn đúng không? Bạn cần bước nào để xác nhận?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu "xuất hiện nhiều hơn n/k lần" với k cố định (ở đây k = 3) → <em>at-most-k-candidates argument</em> + voting/Boyer–Moore. Nếu đề bài nói "nhiều hơn một nửa" thì k = 2 (Majority Element I). Nếu đề bài yêu cầu "xuất hiện chính xác m lần" thì dùng HashMap đếm — khác pattern.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy thử "cân" mảng: mỗi phần tử ứng viên "ăn" một số lượng ô tương ứng. Nếu bạn có 3 ứng viên cùng vượt n/3 thì tổng số ô họ chiếm sẽ là bao nhiêu so với n? Từ đó suy ra số ứng viên TỐI ĐA có thể tồn tại.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Mỗi phần tử giá trị v có thể ghi "phiếu" cho ứng viên v (nếu v đang là ứng viên) hoặc "hủy phiếu" của 1–2 ứng viên đang giữ. Khi một phần tử khác cả hai ứng viên mà cả hai counter đều &gt; 0, nó làm giảm cả hai counter — hãy thử suy ra: khi nào một phần tử mới được ghi vào chỗ trống, và phần tử "hủy phiếu" đó có được giữ lại hay không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Boyer–Moore tổng quát k=3: giữ (candidate1, count1) và (candidate2, count2). Với mỗi phần tử num: nếu num trùng ứng viên → tăng counter; ngược lại nếu counter nào = 0 → ghi num vào ứng viên đó; nếu cả hai counter &gt; 0 → giảm CẢ HAI counter (hủy phiếu). Quét xong, QUÉT LẠI lần 2 để đếm xác thực — voting chỉ đưa ra ứng viên, không đảm bảo đúng.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> với MỖI phần tử duy nhất trong mảng, quét toàn bộ mảng để đếm số lần xuất hiện, so với ngưỡng ⌊n/3⌋. Đây là cách trực tiếp nhất — biến "tìm phần tử nhiều hơn n/3" thành "đếm tần suất rồi so sánh", xuất phát từ chính định nghĩa.</p>
+  <p><strong>Các bước:</strong> (1) tính ngưỡng = n/3 (chia nguyên); (2) duyệt i từ 0 đến n−1; (3) nếu nums[i] chưa từng được kiểm tra, quét j từ 0 đến n−1 đếm số lần bằng nums[i]; (4) nếu count &gt; ngưỡng, thêm vào kết quả; (5) tránh đếm trùng bằng cách kiểm tra nums[i] đã xuất hiện trước đó chưa (so sánh với các phần tử trước i).</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = nums.length
+  threshold = n / 3          // chia nguyên (floor)
+  result = []
+  for i = 0 .. n-1:
+    // bỏ qua nếu nums[i] đã được xử lý ở vòng trước
+    if EXISTS j &lt; i such that nums[j] == nums[i]:
+      continue
+    count = 0
+    for j = 0 .. n-1:
+      if nums[j] == nums[i]:
+        count = count + 1
+    if count &gt; threshold:
+      result.add(nums[i])
+  return result</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+class SolutionBrute {
+    // Brute force: với mỗi phần tử duy nhất, quét lại toàn mảng để đếm.
+    public List&lt;Integer&gt; majorityElement(int[] nums) {
+        int n = nums.length;
+        int threshold = n / 3; // chia nguyên = floor
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            // Bỏ qua nếu nums[i] đã xuất hiện trước vị trí i
+            // (tránh thêm trùng kết quả)
+            boolean seenBefore = false;
+            for (int j = 0; j &lt; i; j++) {
+                if (nums[j] == nums[i]) {
+                    seenBefore = true;
+                    break;
+                }
+            }
+            if (seenBefore) {
+                continue;
+            }
+            // Đếm xác thực số lần xuất hiện của nums[i]
+            int count = countOf(nums, nums[i]);
+            if (count &gt; threshold) {
+                result.add(nums[i]);
+            }
+        }
+        return result;
+    }
+
+    // Helper: đếm số lần value xuất hiện trong nums — O(n), gọi từ majorityElement
+    public int countOf(int[] nums, int value) {
+        int count = 0;
+        for (int v : nums) {
+            if (v == value) {
+                count++;
+            }
+        }
+        return count;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,1,1,3,3,2,2,2], n = 8, ngưỡng = 2:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>i</th><th>nums[i]</th><th>Đã thấy trước?</th><th>count (quét j=0..7)</th><th>&gt; 2?</th><th>result</th></tr>
+    <tr><td>1</td><td>0</td><td>1</td><td>chưa</td><td>3</td><td>✓</td><td>[1]</td></tr>
+    <tr><td>2</td><td>1,2</td><td>1</td><td>có (j=0)</td><td>—</td><td>bỏ qua</td><td>[1]</td></tr>
+    <tr><td>3</td><td>3</td><td>3</td><td>chưa</td><td>2</td><td>✗</td><td>[1]</td></tr>
+    <tr><td>4</td><td>4</td><td>3</td><td>có (j=3)</td><td>—</td><td>bỏ qua</td><td>[1]</td></tr>
+    <tr><td>5</td><td>5</td><td>2</td><td>chưa</td><td>3</td><td>✓</td><td>[1,2]</td></tr>
+    <tr><td>6</td><td>6,7</td><td>2</td><td>có (j=5)</td><td>—</td><td>bỏ qua</td><td>[1,2]</td></tr>
+  </table>
+  <p><strong>Time Complexity:</strong> O(n²) — phần tử khác nhau tối đa n, mỗi phần tử quét O(n) để đếm + O(n) để kiểm tra "đã thấy"; tổng O(n²). Với n = 50 000 → khoảng 2,5·10⁹ phép so sánh, quá chậm. <strong>Space Complexity:</strong> O(k) auxiliary cho kết quả, k ≤ 2 (không dùng cấu trúc dữ liệu đếm).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, không cần ý tưởng sáng tạo. <strong>Nhược điểm:</strong> đếm lại cùng một giá trị nhiều lần — mỗi giá trị bị "đo" bằng toàn bộ mảng, dù ta đã gặp nó ở lần đầu.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp trong của brute force đếm lại nums[i] từ đầu mỗi lần — giá trị 1 ở ví dụ trên bị so sánh với cả 8 phần tử, rồi 2 lần nữa cho các vị trí 1,2 (nhưng bị bỏ qua nhờ seenBefore — thực chất bước seenBefore cũng tốn O(n)). Tức là MỖI VỊ TRÍ i đều phải quét O(n) chỉ để quyết định "có nên đếm tiếp không" và "đếm bao nhiêu". Tổng công việc O(n²) với 2 vòng lặp lồng nhau.</p>
+  <p><strong>Bước 1 — lưu trung gian bằng HashMap:</strong> thay vì đếm lại, ta đếm ĐÚNG MỘT LẦN cho mọi giá trị bằng cách quét mảng một lần và tăng <code>map.merge(nums[i], 1, Integer::sum)</code>. Sau đó chỉ cần duyệt map, phần tử nào count &gt; n/3 thì thêm vào kết quả. Time O(n) (mỗi phần tử 1 lần cập nhật map, trung bình O(1)), Space O(d) với d = số giá trị khác nhau ≤ n. Đây đã là lời giải O(n) và thường được chấp nhận — nhưng tốn O(n) bộ nhớ cho map.</p>
+  <p><strong>Bước 2 — tự hỏi: mình CẦN đếm XÁC XÁNG không?</strong> Mục tiêu chỉ là "giá trị nào vượt ngưỡng" — ta có thể "hy sinh" các giá trị không vượt ngưỡng để đổi lấy việc chỉ giữ lại rất ít ứng viên. Giá trị xuất hiện nhiều sẽ "sống sót" qua nhiều lần hủy; giá trị hiếm sẽ bị hủy nhanh.</p>
+  <p><strong>Bước 3 — at-most-2 argument (chìa khóa):</strong> nếu tồn tại 3 giá trị a, b, c mỗi cái xuất hiện &gt; n/3 lần thì tổng số lần xuất hiện ≥ 3·(⌊n/3⌋+1) &gt; n — mâu thuẫn với việc mảng chỉ có n phần tử. Suy ra: <em>tối đa 2 giá trị có thể vượt ngưỡng</em>. Do đó ta chỉ cần giữ TỐI ĐA 2 ứng viên — HashMap lưu cả d giá trị là thừa, ta chỉ cần 2 cặp (candidate, counter).</p>
+  <p><strong>Bước 4 — quy tắc voting:</strong> mỗi phần tử num là một "phiếu bầu". Nếu num trùng ứng viên → tăng counter của ứng viên đó. Nếu num khác cả hai ứng viên: nếu có counter đang bằng 0 thì ghi num vào chỗ trống; nếu cả hai counter &gt; 0 thì giảm cả hai (mỗi phần tử "hủy" 1 phiếu của từng ứng viên — tổng counter giảm 2, phản ánh việc 2 giá trị khác nhau vừa xuất hiện). Quy tắc này giữ invariant: <em>tổng counter ≤ số phần tử đã duyệt, và mọi ứng viên có counter &gt; 0 đều là ứng viên "sống sót" qua phần đầu mảng</em>.</p>
+  <p><strong>Bước 5 — voting chỉ là ứng viên, cần xác thực:</strong> counter = 0 không có nghĩa ứng viên đã bị loại vĩnh viễn (nó có thể quay lại), và cuối vòng lặp ứng viên có counter &gt; 0 vẫn CHƯA chắc vượt ngưỡng (ví dụ [1,2,3]: cuối cùng có ứng viên nhưng không ai &gt; 1). Do đó quét lại MỘT LẦN để đếm xác thực — O(n) vẫn chấp nhận được.</p>
+  <p><strong>Invariant của optimized:</strong> sau khi xử lý xong j phần tử đầu: (1) tổng counter1 + counter2 ≤ j; (2) mọi ứng viên khác hai ứng viên hiện tại đều đã bị "đốt" đủ phiếu để không thể vượt ngưỡng trong phần còn lại — đây là cốt lõi của Boyer–Moore; (3) nếu một ứng viên có counter &gt; 0 thì nó "đáng nghi" nhưng chưa chắc đúng → phải verify.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét mảng MỘT LẦN, duy trì tối đa 2 ứng viên (candidate1, count1) và (candidate2, count2) theo quy tắc voting; quét LẠI lần 2 để đếm xác thực 2 ứng viên đó vượt ⌊n/3⌋ hay không.</p>
+  <p><strong>Key Observation:</strong> tối đa chỉ 2 giá trị có thể xuất hiện &gt; n/3 lần (bằng chứng tính tổng), nên 2 ứng viên là ĐỦ; mỗi phần tử chỉ cần O(1) thao tác — không cần HashMap.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  n = nums.length
+  c1 = null, cnt1 = 0
+  c2 = null, cnt2 = 0
+  // Pass 1: voting
+  for num in nums:
+    if c1 != null and num == c1:      cnt1++
+    else if c2 != null and num == c2:  cnt2++
+    else if cnt1 == 0:  c1 = num; cnt1 = 1
+    else if cnt2 == 0:  c2 = num; cnt2 = 1
+    else:               cnt1--; cnt2--
+  // Pass 2: verify
+  cnt1 = 0; cnt2 = 0
+  for num in nums:
+    if c1 != null and num == c1: cnt1++
+    if c2 != null and num == c2: cnt2++
+  result = []
+  if cnt1 &gt; n/3: result.add(c1)
+  if c2 != null and c2 != c1 and cnt2 &gt; n/3: result.add(c2)
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    // Boyer–Moore Voting tổng quát cho ngưỡng &gt; n/3 (tối đa 2 ứng viên).
+    // Pass 1: tìm ứng viên "đáng nghi"; Pass 2: đếm xác thực.
+    public List&lt;Integer&gt; majorityElement(int[] nums) {
+        int n = nums.length;
+        Integer candidate1 = null;
+        Integer candidate2 = null;
+        int count1 = 0;
+        int count2 = 0;
+
+        // ===== Pass 1: voting =====
+        for (int num : nums) {
+            if (candidate1 != null &amp;&amp; num == candidate1) {
+                count1++;
+            } else if (candidate2 != null &amp;&amp; num == candidate2) {
+                count2++;
+            } else if (count1 == 0) {
+                // Chỗ trống thứ nhất: ghi num làm ứng viên
+                candidate1 = num;
+                count1 = 1;
+            } else if (count2 == 0) {
+                // Chỗ trống thứ hai: ghi num làm ứng viên
+                candidate2 = num;
+                count2 = 1;
+            } else {
+                // Cả hai ứng viên đều có phiếu: num "hủy" 1 phiếu mỗi bên
+                count1--;
+                count2--;
+            }
+        }
+
+        // ===== Pass 2: verify — voting không đảm bảo đúng =====
+        count1 = 0;
+        count2 = 0;
+        for (int num : nums) {
+            if (candidate1 != null &amp;&amp; num == candidate1) {
+                count1++;
+            }
+            if (candidate2 != null &amp;&amp; num == candidate2) {
+                count2++;
+            }
+        }
+
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        if (count1 &gt; n / 3) {
+            result.add(candidate1);
+        }
+        // candidate2 khác candidate1 theo cách thuật toán chọn,
+        // nhưng vẫn kiểm tra tường minh cho an toàn
+        if (candidate2 != null &amp;&amp; candidate2 != candidate1 &amp;&amp; count2 &gt; n / 3) {
+            result.add(candidate2);
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,1,1,3,3,2,2,2], n = 8, ngưỡng = 2:</p>
+  <table class="dryrun-table">
+    <tr><th>num</th><th>c1 / cnt1</th><th>c2 / cnt2</th><th>Thao tác</th></tr>
+    <tr><td>1</td><td>null / 0 → <strong>1 / 1</strong></td><td>null / 0</td><td>cnt1 = 0 → ghi c1</td></tr>
+    <tr><td>1</td><td>1 / 2</td><td>null / 0</td><td>trùng c1 → +1</td></tr>
+    <tr><td>1</td><td>1 / 3</td><td>null / 0</td><td>trùng c1 → +1</td></tr>
+    <tr><td>3</td><td>1 / 3</td><td><strong>3 / 1</strong></td><td>cnt2 = 0 → ghi c2</td></tr>
+    <tr><td>3</td><td>1 / 3</td><td>3 / 2</td><td>trùng c2 → +1</td></tr>
+    <tr><td>2</td><td>1 / 2</td><td>3 / 1</td><td>khác cả hai, cả cnt &gt; 0 → hủy cả hai</td></tr>
+    <tr><td>2</td><td>1 / 1</td><td>3 / 0</td><td>khác cả hai → hủy cả hai</td></tr>
+    <tr><td>2</td><td>1 / 1</td><td><strong>2 / 1</strong></td><td>cnt2 = 0 → ghi c2 = 2</td></tr>
+  </table>
+  <p>Pass 2: đếm 1 → 3 &gt; 2 ✓; đếm 3 → 2 không &gt; 2 ✗; đếm 2 → 3 &gt; 2 ✓ → kết quả [1,2] ✓.</p>
+  <p><strong>Edge cases:</strong> n = 1 → c1 = nums[0], verify count = 1 &gt; 0 ✓; không ai vượt ngưỡng → cả hai verify fail → trả []; giá trị âm và Integer.MIN_VALUE → so sánh <code>num == candidate1</code> với num là int primitive nên candidate1 (Integer) được tự động unbox → so sánh GIÁ TRỊ, không phải reference — an toàn; toàn mảng giống nhau → chỉ c1 sống, c2 null.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đoạn này minh họa Pass 1 (voting) bằng SVG tĩnh — mỗi bước thể hiện trạng thái hai ứng viên và counter trên mảng [1,1,1,3,3,2,2,2].</p>
+  <div class="viz" data-viz="array" data-values="1,1,1,3,3,2,2,2" data-cursors="i:0" data-highlight="0,1,2" data-caption="Mảng nums — 3 ô đầu là ứng viên 1, phần tử 3 và 2 lần lượt vào tranh"></div>
+  <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Boyer-Moore voting pass 1 tren mang [1,1,1,3,3,2,2,2]">
+    <rect x="0" y="0" width="720" height="420" fill="#0f172a" rx="8"/>
+    <text x="20" y="30" fill="#e2e8f0" font-family="monospace" font-size="16" font-weight="bold">Pass 1 — Voting trên [1,1,1,3,3,2,2,2]</text>
+    <text x="20" y="56" fill="#94a3b8" font-family="monospace" font-size="13">Quy tắc: trùng ứng viên → +1 · counter trống → ghi ứng viên · khác cả hai &amp; cả counter &gt; 0 → hủy cả hai</text>
+    <!-- header row -->
+    <g font-family="monospace" font-size="13" fill="#cbd5e1">
+      <text x="30" y="96">Bước</text>
+      <text x="120" y="96">num</text>
+      <text x="210" y="96">c1/cnt1</text>
+      <text x="360" y="96">c2/cnt2</text>
+      <text x="510" y="96">Thao tác</text>
+    </g>
+    <!-- rows -->
+    <g font-family="monospace" font-size="13">
+      <text x="30" y="126" fill="#64748b">0</text><text x="120" y="126" fill="#e2e8f0">1</text>
+      <text x="210" y="126" fill="#4ade80">1/1</text><text x="360" y="126" fill="#64748b">-/0</text>
+      <text x="510" y="126" fill="#94a3b8">cnt1=0 → ghi c1</text>
+
+      <text x="30" y="156" fill="#64748b">1</text><text x="120" y="156" fill="#e2e8f0">1</text>
+      <text x="210" y="156" fill="#4ade80">1/2</text><text x="360" y="156" fill="#64748b">-/0</text>
+      <text x="510" y="156" fill="#94a3b8">trùng c1 → cnt1++</text>
+
+      <text x="30" y="186" fill="#64748b">2</text><text x="120" y="186" fill="#e2e8f0">1</text>
+      <text x="210" y="186" fill="#4ade80">1/3</text><text x="360" y="186" fill="#64748b">-/0</text>
+      <text x="510" y="186" fill="#94a3b8">trùng c1 → cnt1++</text>
+
+      <text x="30" y="216" fill="#64748b">3</text><text x="120" y="216" fill="#e2e8f0">3</text>
+      <text x="210" y="216" fill="#4ade80">1/3</text><text x="360" y="216" fill="#fbbf24">3/1</text>
+      <text x="510" y="216" fill="#94a3b8">cnt2=0 → ghi c2</text>
+
+      <text x="30" y="246" fill="#64748b">4</text><text x="120" y="246" fill="#e2e8f0">3</text>
+      <text x="210" y="246" fill="#4ade80">1/3</text><text x="360" y="246" fill="#fbbf24">3/2</text>
+      <text x="510" y="246" fill="#94a3b8">trùng c2 → cnt2++</text>
+
+      <text x="30" y="276" fill="#64748b">5</text><text x="120" y="276" fill="#e2e8f0">2</text>
+      <text x="210" y="276" fill="#4ade80">1/2</text><text x="360" y="276" fill="#fbbf24">3/1</text>
+      <text x="510" y="276" fill="#f87171">hủy cả hai (cnt&gt;0)</text>
+
+      <text x="30" y="306" fill="#64748b">6</text><text x="120" y="306" fill="#e2e8f0">2</text>
+      <text x="210" y="306" fill="#4ade80">1/1</text><text x="360" y="306" fill="#fbbf24">3/0</text>
+      <text x="510" y="306" fill="#f87171">hủy cả hai → cnt2=0</text>
+
+      <text x="30" y="336" fill="#64748b">7</text><text x="120" y="336" fill="#e2e8f0">2</text>
+      <text x="210" y="336" fill="#4ade80">1/1</text><text x="360" y="336" fill="#fbbf24">2/1</text>
+      <text x="510" y="336" fill="#94a3b8">cnt2=0 → ghi c2=2</text>
+    </g>
+    <!-- final state -->
+    <rect x="20" y="360" width="680" height="44" fill="#1e293b" rx="6"/>
+    <text x="36" y="388" fill="#4ade80" font-family="monospace" font-size="14">Cuối Pass 1: ứng viên = {1, 2}  (3 đã bị loại). Pass 2 đếm xác thực: 1→3✓, 2→3✓, 3→2✗ → kết quả [1, 2]</text>
+  </svg>
+  <p><strong>Ý nghĩa trực quan:</strong> mỗi khi gặp giá trị khác ứng viên và cả hai counter &gt; 0, ta "đốt" 1 phiếu mỗi ứng viên — tương đương việc gộp 2 giá trị khác nhau vào nhau để loại cả hai. Giá trị 1 sống sót vì nó xuất hiện dày đặc đầu mảng (counter lớn); giá trị 3 bị loại khi bị 2 lần "đốt" liên tiếp; giá trị 2 giành lại chỗ trống ở bước cuối.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — Pass 1 quét n phần tử, mỗi phần tử O(1) thao tác (so sánh + tăng/giảm counter); Pass 2 quét n phần tử, mỗi phần tử O(1). Tổng 2n = O(n). Không thể tốt hơn về asymptotics vì phải đọc ít nhất 1 phần tử mỗi ô (mỗi phần tử đều có thể là đáp án).</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ 4 biến (2 Integer + 2 int) + List kết quả (output, không tính auxiliary). Không dùng HashMap, không dùng mảng phụ.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — thuật toán luôn quét đủ 2 pass, không phụ thuộc dữ liệu input (khác Binary Search có best-case O(1)).</li>
+    <li><strong>Đối chiếu brute:</strong> brute O(n²) time + O(1) auxiliary (nhưng TỐI ĐA 2 phần tử kết quả); HashMap đếm O(n) time + O(d) space, d ≤ n.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đếm lồng nhau)</th><th>HashMap đếm</th><th>Optimized (Boyer–Moore)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n) trung bình</td><td>O(n) luôn</td></tr>
+    <tr><td>Space auxiliary</td><td>O(k), k ≤ 2</td><td>O(d), d ≤ n</td><td>O(1)</td></tr>
+    <tr><td>Số lần quét mảng</td><td>O(n) mỗi phần tử</td><td>1</td><td>2</td></tr>
+    <tr><td>Cần đếm xác thực?</td><td>đếm sẵn</td><td>đếm sẵn</td><td>Pass 2 riêng</td></tr>
+    <tr><td>n = 50 000</td><td>~2,5·10⁹ so sánh (quá chậm)</td><td>map 50 000 entry</td><td>~100 000 thao tác O(1)</td></tr>
+  </table>
+  <p>Bài này là điển hình "O(n) với O(n) space → O(n) với O(1) space": cùng Time nhưng tiết kiệm bộ nhớ — kỹ thuật at-most-k-candidates rất hay gặp trong phỏng vấn (LC 169, 229, và các biến thể "nhiều hơn n/k").</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant + At-most-k argument</strong> (không phải Greedy Choice — voting không đưa ra lựa chọn tối ưu từng bước mà bảo toàn tính chất qua vòng lặp; cũng không phải Optimal Substructure vì không có bài toán con con lại).</p>
+  <p><strong>Phần 1 — At-most-2 (vì sao 2 ứng viên là đủ):</strong> Giả sử tồn tại 3 giá trị khác nhau a, b, c mỗi cái xuất hiện &gt; ⌊n/3⌋ lần, tức mỗi cái xuất hiện ≥ ⌊n/3⌋ + 1 lần. Khi đó tổng số lần xuất hiện ≥ 3·(⌊n/3⌋ + 1). Vì tính chất floor cho ⌊n/3⌋ &gt; n/3 − 1 với mọi n nên ⌊n/3⌋ + 1 &gt; n/3, suy ra tổng &gt; 3·(n/3) = n — mâu thuẫn với việc mảng chỉ có n phần tử. ∎</p>
+  <p><strong>Phần 2 — Loop Invariant của Pass 1:</strong> Trước mỗi bước xử lý phần tử thứ i (đã xử lý xong i phần tử đầu), invariant:</p>
+  <ul>
+    <li><strong>(I1)</strong> counter1 + counter2 ≤ i (tổng phiếu không vượt số phần tử đã duyệt).</li>
+    <li><strong>(I2)</strong> mọi giá trị KHÔNG nằm trong {c1, c2} (khi cả hai counter &gt; 0) đều đã bị "đốt" ít nhất bằng số lần nó xuất hiện trong i phần tử đầu, trừ số lần nó được ghi vào ứng viên — nghĩa là nếu giá trị v chưa từng là ứng viên, số lần bị hủy của v ≥ số lần xuất hiện của v trong phần đã duyệt, nên v không thể trở thành majority trong phần còn lại mà không từng là ứng viên.</li>
+    <li><strong>(I3)</strong> nếu counter1 &gt; 0 thì c1 là ứng viên "sống sót"; tương tự c2.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = 0, counter1 = counter2 = 0, cả hai ứng viên null → I1 (0 ≤ 0), I2 (vô nghiệm), I3 (không counter nào &gt; 0) đều đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng tại bước i, xét phần tử num = nums[i]:
+      <ul>
+        <li>Trường hợp num = c1: counter1++ → I1 đúng (tổng tăng 1 = số phần tử mới); c1, c2 giữ nguyên → I2, I3 giữ.</li>
+        <li>Trường hợp num = c2: tương tự.</li>
+        <li>Trường hợp counter1 = 0: ghi c1 = num, counter1 = 1 → tổng mới = 1 + counter2 ≤ 1 + i (từ I1 cũ counter1=0 nên counter2 ≤ i) = i+1 ✓. num giờ là ứng viên nên I2 đổi phạm vi nhưng vẫn đúng theo cách định nghĩa lại.</li>
+        <li>Trường hợp counter2 = 0: tương tự.</li>
+        <li>Trường hợp còn lại (cả counter &gt; 0, num khác cả hai): counter1−−, counter2−− → tổng giảm 1, nhưng i tăng 1 → tổng mới = (counter1+counter2) − 1 ≤ i − 1 &lt; i + 1 ✓. num khác cả hai ứng viên và bị "đốt" → I2 giữ cho v = num.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận Pass 1:</strong> sau n phần tử, invariant giữ. Từ I1, tổng counter ≤ n. Từ Part 1, mọi giá trị vượt ngưỡng phải từng "sống" ở một trong hai ô ứng viên ở cuối vòng (vì giá trị vượt ngưỡng xuất hiện &gt; n/3 lần, nhiều hơn số lần nó có thể bị hủy hoàn toàn mà không giữ counter — chi tiết: majority thật có số lần xuất hiện > n/3 ≥ mọi giá trị bị loại sớm, nên luôn chiếm lại chỗ khi counter trống). Do đó tập {c1, c2} (loại null) CHỨA mọi majority element.</li>
+  </ul>
+  <p><strong>Phần 3 — Pass 2 xác thực:</strong> voting chỉ đảm bảo majority nằm trong {c1, c2}, KHÔNG đảm bảo {c1, c2} đều là majority (ví dụ [1,2,3]: cuối Pass 1 có ứng viên nhưng không ai &gt; 1). Đếm lại số lần của c1, c2 trong toàn mảng rồi so &gt; n/3 → chính xác tuyệt đối vì đếm là định nghĩa. Kết quả = {c1 nếu count1 &gt; n/3} ∪ {c2 nếu count2 &gt; n/3} = đúng tập majority. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên Pass 2 (verify):</strong> tin rằng ứng viên cuối Pass 1 luôn đúng. Thực tế [1,2,3] (n=3, ngưỡng 1): Pass 1 kết thúc với ứng viên 1 và 2 nhưng cả hai counter đều = 0, mỗi giá trị chỉ xuất hiện 1 lần, không ai &gt; 1 — nếu bỏ Pass 2 mà trả thẳng ứng viên sẽ ra [1,2] sai (đúng phải []). <em>Vì sao mắc:</em> nhớ nhầm Majority Element I (ngưỡng &gt; n/2) có chứng minh mạnh hơn, hoặc tin "ứng viên cuối pass = đáp án".</li>
+    <li><strong>Hủy sai khi num trùng MỘT ứng viên:</strong> viết <code>else { count1--; count2--; }</code> không kiểm tra trùng trước → khi num = c1 mà vẫn hủy cả hai → c1 bị mất phiếu oan. <em>Vì sao mắc:</em> trộn thứ tự điều kiện if/else-if — PHẢI kiểm tra "trùng ứng viên" TRƯỚC khi kiểm tra "counter = 0".</li>
+    <li><strong>Kiểu so sánh Integer sai:</strong> dùng <code>candidate1.equals(num)</code> khi candidate1 có thể null → NullPointerException; hoặc so sánh HAI đối tượng Integer bằng <code>==</code> (ví dụ <code>candidate1 == candidate2</code>) — với giá trị ngoài [-128, 127] Java có thể trả về reference khác nhau dù cùng giá trị. <em>Cách đúng:</em> kiểm tra null trước, rồi so <code>num == candidate1</code> (num là int primitive → JVM tự unbox candidate1, so sánh GIÁ TRỊ — an toàn); khi so Integer với Integer thì dùng <code>.equals()</code>.</li>
+    <li><strong>Ghi ứng viên vào ô đang có counter &gt; 0:</strong> bỏ qua điều kiện <code>else if (count1 == 0)</code> và ghi đè c1 bất kỳ khi nào num khác → làm mất ứng viên thật đang sống. <em>Vì sao mắc:</em> không hiểu "counter = 0 là điều kiện CẦN (đủ chỗ trống), không phải chỉ là chi tiết code".</li>
+    <li><strong>Thêm duplicate vào kết quả:</strong> nếu đổi cách viết làm c1 có thể trùng c2, hoặc verify nhầm → trả [1,1]. <em>Vì sao mắc:</em> không kiểm tra distinct trước khi add; với thuật toán chuẩn c1 ≠ c2 luôn được giữ (gán c2 chỉ khi num đã khác c1 ở nhánh trên), nhưng guard tường minh <code>c2 != c1</code> vẫn nên giữ để an toàn.</li>
+    <li><strong>Dùng <code>&gt;=</code> thay vì <code>&gt;</code>:</strong> đề bài nói "nhiều HƠN ⌊n/3⌋" — với n = 6, ngưỡng = 2, phần tử xuất hiện đúng 2 lần KHÔNG đạt. Dùng >= sẽ thêm sai đáp án. <em>Vì sao mắc:</em> quen bài "majority ≥ half" hoặc đọc nhanh đề.</li>
+    <li><strong>Trả về null thay vì danh sách rỗng:</strong> khi không có majority, một số bạn return null → caller NPE. Java convention: trả <code>new ArrayList&lt;&gt;()</code> rỗng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề)</td><td>[3,2,3]</td><td>[3]</td><td>3 xuất hiện 2 &gt; 1 lần</td></tr>
+    <tr><td>Normal (đề)</td><td>[1]</td><td>[1]</td><td>n=1, ngưỡng 0, phần tử duy nhất luôn đạt</td></tr>
+    <tr><td>Two majorities</td><td>[1,1,1,3,3,2,2,2]</td><td>[1,2]</td><td>hai ứng viên cùng vượt ngưỡng</td></tr>
+    <tr><td>Không ai đạt</td><td>[1,2,3,4,5]</td><td>[]</td><td>mỗi giá trị 1 lần, ngưỡng 1</td></tr>
+    <tr><td>Boundary: đúng bằng ngưỡng</td><td>[1,1,2,2,3,4]</td><td>[]</td><td>1 và 2 mỗi cái đúng 2 lần = ngưỡng, phải là []</td></tr>
+    <tr><td>Duplicates toàn phần tử</td><td>[7,7,7]</td><td>[7]</td><td>toàn giống nhau</td></tr>
+    <tr><td>Giá trị âm &amp; MIN_VALUE</td><td>[-1,-1,-1,Integer.MIN_VALUE,Integer.MIN_VALUE]</td><td>[-1, Integer.MIN_VALUE]</td><td>n=5, ngưỡng=1: -1 (3 lần) và MIN_VALUE (2 lần) đều đạt — kiểm tra boxing/so sánh giá trị</td></tr>
+    <tr><td>Large input</td><td>50 000 phần tử: 20 000 lần 9, còn lại distinct</td><td>[9]</td><td>20 000 &gt; 16 666; kiểm tra không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(java.util.List&lt;Integer&gt; got, java.util.List&lt;Integer&gt; want, String name) {
+        java.util.List&lt;Integer&gt; g = new java.util.ArrayList&lt;&gt;(got);
+        java.util.List&lt;Integer&gt; w = new java.util.ArrayList&lt;&gt;(want);
+        java.util.Collections.sort(g);
+        java.util.Collections.sort(w);
+        if (!g.equals(w)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — ví dụ đề bài
+        check(s.majorityElement(new int[]{3, 2, 3}),
+              java.util.Arrays.asList(3), "LC-1");
+        check(s.majorityElement(new int[]{1}),
+              java.util.Arrays.asList(1), "LC-2");
+
+        // Hai majority
+        check(s.majorityElement(new int[]{1, 1, 1, 3, 3, 2, 2, 2}),
+              java.util.Arrays.asList(1, 2), "two-major");
+
+        // Không ai đạt ngưỡng
+        check(s.majorityElement(new int[]{1, 2, 3, 4, 5}),
+              java.util.Arrays.asList(), "none");
+
+        // Boundary: xuất hiện ĐÚNG bằng ngưỡng (2 = ⌊6/3⌋) → không đạt
+        check(s.majorityElement(new int[]{1, 1, 2, 2, 3, 4}),
+              java.util.Arrays.asList(), "boundary-eq");
+
+        // Toàn trùng
+        check(s.majorityElement(new int[]{7, 7, 7}),
+              java.util.Arrays.asList(7), "all-dup");
+
+        // Giá trị âm và MIN_VALUE: n=5, ngưỡng=1 → -1 (3 lần) và MIN_VALUE (2 lần) đều đạt
+        check(s.majorityElement(new int[]{-1, -1, -1,
+                                          Integer.MIN_VALUE, Integer.MIN_VALUE}),
+              java.util.Arrays.asList(-1, Integer.MIN_VALUE), "negative");
+
+        // Large input: 20000 lần giá trị 9, 30000 phần tử distinct (20001..50000)
+        int[] big = new int[50000];
+        for (int i = 0; i &lt; 20000; i++) {
+            big[i] = 9;
+        }
+        for (int i = 20000; i &lt; 50000; i++) {
+            big[i] = 20001 + (i - 20000); // distinct, không trùng 9
+        }
+        // ⌊50000/3⌋ = 16666 → 9 (20000 lần) đạt; các giá trị distinct chỉ 1 lần
+        check(s.majorityElement(big), java.util.Arrays.asList(9), "large");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Tổng quát: tìm phần tử xuất hiện nhiều hơn ⌊n/k⌋ lần với k bất kỳ.</strong> — Hướng suy luận: at-most-k argument nói gì về số ứng viên tối đa (k−1)? Quy tắc voting cần thay đổi thế nào khi có k−1 chỗ trống thay vì 2? (Giữ k−1 cặp candidate/counter, khi tất cả counter &gt; 0 thì giảm tất cả.)</li>
+    <li><strong>Nếu đề bài yêu cầu trả về ĐÚNG m lần xuất hiện cho mọi giá trị có count ≥ m?</strong> — Suy nghĩ: voting có còn phù hợp không, hay cần cấu trúc đếm (HashMap / sort)? Khi nào O(n) space là "đáng giá"?</li>
+    <li><strong>Mảng được stream từng phần tử một, không lưu được toàn bộ (n không biết trước).</strong> — Voting Pass 1 có chạy được không? Bạn sẽ xử lý verify (Pass 2) như thế nào khi không còn dữ liệu? (Gợi ý: cần xem lại yêu cầu xác định output.)</li>
+    <li><strong>Ứng dụng thực tế: tìm "từ khóa bất biến" trong luồng dữ liệu — giá trị lặp lại chi phối.</strong> — Bạn sẽ điều chỉnh ngưỡng và số ứng viên như thế cho bài toán chống spam (giá trị xuất hiện &gt; 10% luồng)?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao tối đa chỉ có 2 phần tử xuất hiện nhiều hơn ⌊n/3⌋ lần?</div>
+    <div class="fc-back">Nếu có 3 giá trị khác nhau mỗi cái &gt; n/3 lần thì tổng số lần xuất hiện &gt; n — vượt quá độ dài mảng (mâu thuẫn). Generalize: tối đa k−1 phần tử vượt ⌊n/k⌋.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Quy tắc cập nhật trong Boyer–Moore Pass 1 (k=3) với mỗi phần tử num?</div>
+    <div class="fc-back">Trùng c1 → cnt1++; trùng c2 → cnt2++; cnt1 = 0 → ghi c1 = num; cnt2 = 0 → ghi c2 = num; ngược lại → cnt1-- và cnt2--. Kiểm tra trùng TRƯỚC khi kiểm tra counter trống.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao PHẢI có Pass 2 (verify) trong Majority Element II?</div>
+    <div class="fc-back">Voting chỉ đảm bảo majority nằm trong tập ứng viên, không đảm bảo ứng viên nào cũng là majority (vd [1,2,3] vẫn sinh ứng viên). Phải đếm lại số lần rồi so &gt; n/3 mới chắc chắn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Boyer–Moore cho Majority Element II?</div>
+    <div class="fc-back">Time O(2n) = O(n) — hai pass; Space O(1) auxiliary — chỉ 4 biến ứng viên/counter, không HashMap.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">So sánh điều kiện ngưỡng: "nhiều hơn ⌊n/3⌋" vs "nhiều hơn một nửa"?</div>
+    <div class="fc-back">&gt; n/3 → tối đa 2 ứng viên (LC 229); &gt; n/2 → tối đa 1 ứng viên (LC 169). Dùng &gt; chứ không phải &gt;= — xuất hiện ĐÚNG bằng ngưỡng không đạt.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với nums = [1,1,1,3,3,2,2,2] (n = 8), đáp án là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1,3]</button>
+    <button type="button" class="quiz-option" data-opt="B">[1,2,3]</button>
+    <button type="button" class="quiz-option" data-opt="C">[1,2]</button>
+    <button type="button" class="quiz-option" data-opt="D">[2]</button>
+    <div class="quiz-explain">Ngưỡng ⌊8/3⌋ = 2, cần &gt; 2 tức ≥ 3 lần. 1×3 ✓, 2×3 ✓, 3×2 ✗ (đúng bằng ngưỡng, không đạt). → [1,2].</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Sau khi kết thúc Pass 1 (voting), điều nào ĐÚNG?</p>
+    <button type="button" class="quiz-option" data-opt="A">Các ứng viên còn lại chắc chắn đều là majority</button>
+    <button type="button" class="quiz-option" data-opt="B">Majority element (nếu có) chắc chắn nằm trong tập ứng viên, nhưng ứng viên chưa chắc là majority</button>
+    <button type="button" class="quiz-option" data-opt="C">Không có giá trị nào bị loại vĩnh viễn, nên có thể có hơn 2 ứng viên</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ cần đếm counter cuối cùng là biết đúng/sai</button>
+    <div class="quiz-explain">Voting đảm bảo "majority nằm trong ứng viên" (do at-most-2 argument + invariant), nhưng ứng viên cuối pass không chắc là majority — ví dụ [1,2,3] sinh ứng viên 1 và 2 (counter đều 0) dù không ai xuất hiện &gt; 1 lần. Do đó bắt buộc Pass 2 đếm xác thực.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Phần tử xuất hiện ĐÚNG ⌊n/3⌋ lần có được đưa vào kết quả không?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không — đề bài yêu cầu "nhiều hơn" nên phải &gt; n/3</button>
+    <button type="button" class="quiz-option" data-opt="B">Có — bằng ngưỡng cũng được coi là majority</button>
+    <button type="button" class="quiz-option" data-opt="C">Chỉ có khi n chia hết cho 3</button>
+    <button type="button" class="quiz-option" data-opt="D">Tùy cách viết code, cả hai đều đúng</button>
+    <div class="quiz-explain">Ràng buộc là count &gt; ⌊n/3⌋ (strict). Với n = 6, ngưỡng = 2, phần tử xuất hiện đúng 2 lần KHÔNG đạt. Dùng &gt;= sẽ sai đáp án (xem test boundary-eq).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time/Space của Boyer–Moore cho bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) time, O(n) space (cần HashMap đếm)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²) time, O(1) space</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n) time, O(n) space (cần sort)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n) time, O(1) space auxiliary</button>
+    <div class="quiz-explain">Hai pass mỗi pass O(n) → O(n) time. Chỉ dùng 2 cặp (candidate, counter) → O(1) auxiliary (List kết quả là output, không tính).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

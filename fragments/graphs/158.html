@@ -1,0 +1,549 @@
+<article class="lesson" id="lesson-158"
+  data-global-index="158"
+  data-topic-slug="graphs"
+  data-index-in-topic="16"
+  data-difficulty="Medium"
+  data-leetcode="323"
+  data-pattern="Union Find"
+  data-estimated-min="50"
+  data-prerequisites="Java cơ bản; Graph basics; BFS/DFS; Array"
+  data-skills="Union Find; Path compression; Union by rank; Connected components">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Union Find</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">158. Number of Connected Components in an Undirected Graph</h2>
+  <p class="lesson-summary">Cho n đỉnh và danh sách cạnh vô hướng, đếm có bao nhiêu thành phần liên thông — bài kinh điển để học Union Find (Disjoint Set Union).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Number of Connected Components in an Undirected Graph</td></tr>
+    <tr><td>LeetCode</td><td>#323</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Union Find (Disjoint Set Union)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/">leetcode.com/problems/number-of-connected-components-in-an-undirected-graph</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Graph basics; BFS/DFS; Array</td></tr>
+    <tr><td>Skills learned</td><td>Union Find; Path compression; Union by rank; Connected components</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>int n</code> (số đỉnh, đánh số 0..n−1) và <code>int[][] edges</code> — mỗi phần tử <code>[a, b]</code> là một cạnh vô hướng nối a với b.</p>
+    <p><strong>Output:</strong> <code>int</code> — số thành phần liên thông của đồ thị.</p>
+    <p><strong>Constraints:</strong> 1 ≤ n ≤ 2000; 1 ≤ edges.length ≤ 5000; 0 ≤ a, b &lt; n; a ≠ b; không có cạnh trùng.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int countComponents(int n, int[][] edges) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>n=5, [[0,1],[1,2],[3,4]]</td><td>2</td></tr>
+      <tr><td>all connected</td><td>n=4, [[0,1],[1,2],[2,3]]</td><td>1</td></tr>
+      <tr><td>disjoint pairs</td><td>n=4, [[0,1],[2,3]]</td><td>2</td></tr>
+      <tr><td>chord</td><td>n=3, [[0,1],[1,2],[0,2]]</td><td>1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Bạn có <code>n</code> đỉnh đánh số từ 0 đến n−1 và một danh sách cạnh <strong>vô hướng</strong> — mỗi cặp <code>[a, b]</code> nghĩa là a và b "kết nối trực tiếp", và kết nối lan truyền: nếu a nối b và b nối c thì a, c cùng ở một nhóm. Một <em>thành phần liên thông</em> (connected component) là tập các đỉnh mà bất kỳ cặp nào trong đó đều có đường đi qua lại được. Đề bài yêu cầu trả về <strong>tổng số tập như vậy</strong> trong đồ thị — đồ thị có thể rời rạc (nhiều thành phần), có đỉnh lẻ không nối ai.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>n</code> (1 ≤ n ≤ 2000) và mảng <code>edges</code> (1 ≤ edges.length ≤ 5000), mỗi phần tử là cặp đỉnh khác nhau, không trùng lặp.</li>
+    <li><strong>Output:</strong> một số nguyên — số thành phần liên thông.</li>
+    <li><strong>Constraints:</strong> đồ thị VÔ HƯỚNG (cạnh [a,b] và [b,a] như nhau); có thể có đỉnh cô lập (không cạnh nào đụng tới); max 2000 đỉnh, 5000 cạnh — vừa sức O(V+E) hoặc O(E·α(V)).</li>
+    <li><strong>Edge cases:</strong> n=1 (một đỉnh, luôn 1 thành phần — nhưng theo constraints edges.length ≥ 1 nên n=1 đi kèm cạnh nào đó sẽ mâu thuẫn a≠b, thực tế test n=1 với edges rỗng là case phòng thủ); mọi cạnh nối thành một chuỗi duy nhất (1 thành phần); nhiều cặp đỉnh rời nhau (mỗi cặp 1 thành phần); cạnh "chord" — nối hai đỉnh ĐÃ cùng thành phần (không làm số thành phần đổi); đỉnh hoàn toàn cô lập (không có cạnh nào chứa nó).</li>
+    <li><strong>Điều khiến bài khó:</strong> không khó về kỹ thuật BFS/DFS — mà ở chỗ bạn phải nhận ra <em>cách đếm trực tiếp dễ đếm thừa</em>: BFS từ mỗi đỉnh rồi cộng dồn sẽ đếm cùng một thành phần nhiều lần. Cái khó thật sự là tìm cấu trúc duy trì được "ai đang ở nhóm nào" khi các cạnh đến dần — và đó chính là Union Find.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> n = 5, edges = [[0,1],[1,2],[3,4]] → đỉnh 0-1-2 nối với nhau thành một nhóm, đỉnh 3-4 thành nhóm thứ hai, không có cạnh nào giữa hai nhóm → <strong>2</strong> thành phần. Vẽ ra:</p>
+  <pre class="pseudo">  0 — 1 — 2      3 — 4
+  (nhóm A)        (nhóm B)   → 2 thành phần</pre>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Hãy vẽ 2 thành phần rời nhau rồi thêm một cạnh "trong" một thành phần — số thành phần có đổi không? Thêm cạnh "kết nối" 2 thành phần thì sao?</strong> (Mỗi cạnh chỉ có thể giữ nguyên hoặc GIẢM số thành phần đi đúng 1 — bạn đã tin điều này chưa? Vì sao không thể tăng?)</li>
+    <li><strong>Nếu bạn xử lý cạnh theo từng cái một, tại mỗi bước bạn cần biết điều gì về hai đầu cạnh — và làm sao biết nhanh mà không BFS lại toàn bộ đồ thị?</strong></li>
+    <li><strong>"Đỉnh u đang ở nhóm nào?" — cấu trúc dữ liệu nào cho phép trả lời find(u) và gộp hai nhóm union(u,v) với chi phí gần như O(1)?</strong></li>
+    <li><strong>Với n=2000 đỉnh, bạn BFS từ MỖI đỉnh một lần — tổng chi phí bao nhiêu? Thông tin nào bị lãng phí khi BFS cùng một thành phần hàng trăm lần?</strong></li>
+    <li><strong>Nếu các cạnh đến như một stream (từng cái một) và sau mỗi cạnh phải trả lời "hiện tại có mấy thành phần?", giải pháp BFS nào phù hợp — và giải pháp nào sinh ra để cho đúng mô hình đó?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đếm số thành phần liên thông / số nhóm / số cụm" trên đồ thị vô hướng, ĐẶC BIỆT khi các cạnh được xử lý tuần tự hoặc khi bạn cần truy vấn "u, v có cùng nhóm không?" nhiều lần → <strong>Union Find (Disjoint Set Union)</strong>. Các bài anh em cùng pattern: Graph Valid Tree (261), Redundant Connection (684), Accounts Merge (721). Nếu đề là "liên thông theo hướng" (strongly connected) thì Union Find KHÔNG dùng trực tiếp — đó là Tarjan/Kosaraju.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Vẽ đồ thị có 2 thành phần. Thêm một cạnh nằm gọn bên trong một thành phần — số thành phần đổi không? Thêm một cạnh chụm hai thành phần vào nhau thì sao? Từ hai quan sát đó, mỗi cạnh khi xét xong có thể làm số thành phần thay đổi tối đa bao nhiêu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Để quyết định "gộp hay không gộp" cho cạnh [u,v], bạn cần trả lời nhanh: "u và v đã cùng nhóm chưa?". Thay vì BFS tìm đường đi mỗi lần, hãy duy trì cho MỖI đỉnh một "nhóm" hiện tại. Bạn cần 2 thao tác: <code>find(x)</code> — trả về nhóm (đại diện) của x; và <code>union(x, y)</code> — gộp hai nhóm. Cấu trúc nào hỗ trợ đúng 2 thao tác này?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Union Find: mảng <code>parent[]</code> — mỗi đỉnh trỏ về cha trong cây nhóm, đỉnh đại diện (root) trỏ về chính nó. find(u) đi ngược parent tới root; union(u,v) gắn root này vào root kia. Hai trick để find ~ O(1): <strong>path compression</strong> (trong find, cho mọi nút trên đường đi trỏ thẳng về root) và <strong>union by rank</strong> (gắn cây thấp vào cây cao). Số thành phần ban đầu = n; mỗi union THÀNH CÔNG (2 root khác nhau) thì giảm 1.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đi theo đúng định nghĩa — thành phần liên thông của đỉnh i chính là tập đỉnh BFS từ i thăm được. Vậy với MỖI đỉnh i, chạy BFS riêng để tìm thành phần chứa i, rồi đếm sao cho mỗi thành phần chỉ bị tính MỘT lần. Cách đếm không trùng: một thành phần được đại diện bởi đỉnh <strong>nhỏ nhất</strong> trong nó — chỉ đỉnh nhỏ nhất mới được phép cộng 1.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> khi đọc "đếm thành phần liên thông", phản xạ đầu tiên là "BFS/DFS từ mỗi đỉnh tìm thành phần của nó" — đây là cách trung thành với định nghĩa nhất, chưa cần phát minh gì. Vấn đề trùng lặp cũng xuất hiện ngay: nếu cộng dồn mỗi đỉnh một lần thì thành phần 3 đỉnh bị đếm 3 lần — phải có tiêu chí "đại diện".</p>
+  <p><strong>Các bước:</strong> (1) xây adjacency list từ edges (vô hướng: thêm cả hai chiều); (2) với mỗi đỉnh i từ 0 đến n−1: chạy BFS với mảng <code>visited</code> CHỈ DÀNH CHO LẦN NÀY, thu được thành phần của i; (3) quét các đỉnh j &lt; i — nếu có j nào đã visited thì i không phải đại diện; (4) nếu không có đỉnh nhỏ hơn nào cùng thành phần → i là đỉnh nhỏ nhất → count++.</p>
+  <pre class="pseudo"><code>BRUTE(n, edges):
+  graph = adjacency list vô hướng từ edges
+  count = 0
+  for i = 0 .. n-1:
+    visited = new boolean[n]          // cục bộ cho mỗi lần BFS
+    BFS từ i trên graph, đánh dấu visited
+    hasSmaller = false
+    for j = 0 .. i-1:
+      if visited[j]: hasSmaller = true
+    if not hasSmaller:                // i là đỉnh nhỏ nhất thành phần
+      count += 1
+  return count</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public int countComponents(int n, int[][] edges) {
+        // adjacency list vô hướng: mỗi cạnh thêm cả hai chiều
+        List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;(n);
+        for (int i = 0; i &lt; n; i++) graph.add(new ArrayList&lt;&gt;());
+        for (int[] e : edges) {
+            graph.get(e[0]).add(e[1]);
+            graph.get(e[1]).add(e[0]);
+        }
+        int components = 0;
+        for (int i = 0; i &lt; n; i++) {
+            // BFS cục bộ — visited TẠO MỚI mỗi vòng, tìm thành phần chứa i
+            boolean[] visited = new boolean[n];
+            Queue&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+            visited[i] = true;
+            queue.add(i);
+            while (!queue.isEmpty()) {
+                int u = queue.poll();
+                for (int v : graph.get(u)) {
+                    if (!visited[v]) {
+                        visited[v] = true;
+                        queue.add(v);
+                    }
+                }
+            }
+            // i được đếm đúng khi là đỉnh NHỎ NHẤT trong thành phần:
+            // không có j &lt; i nào cùng thành phần với i
+            boolean hasSmaller = false;
+            for (int j = 0; j &lt; i; j++) {
+                if (visited[j]) { hasSmaller = true; break; }
+            }
+            if (!hasSmaller) components++;
+        }
+        return components;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n=5, edges=[[0,1],[1,2],[3,4]] (đồ thị: 0—1—2 và 3—4):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>i</th><th>BFS từ i (visited)</th><th>Có j &lt; i cùng thành phần?</th><th>count</th></tr>
+    <tr><td>1</td><td>0</td><td>{0,1,2}</td><td>không (chưa có j &lt; 0)</td><td>1</td></tr>
+    <tr><td>2</td><td>1</td><td>{0,1,2}</td><td>có — j=0</td><td>1</td></tr>
+    <tr><td>3</td><td>2</td><td>{0,1,2}</td><td>có — j=0</td><td>1</td></tr>
+    <tr><td>4</td><td>3</td><td>{3,4}</td><td>không (0,1,2 không visited)</td><td>2</td></tr>
+    <tr><td>5</td><td>4</td><td>{3,4}</td><td>có — j=3</td><td>2</td></tr>
+  </table>
+  <p>Kết quả = <strong>2</strong> ✓ — mỗi thành phần đúng 1 lần, đếm tại đỉnh nhỏ nhất (0 và 3).</p>
+  <p><strong>Time Complexity:</strong> O(V × (V + E)) — có V đỉnh, mỗi đỉnh chạy một BFS riêng tốn O(V+E) (mỗi đỉnh/cạnh trong thành phần được duyệt một lần mỗi BFS), cộng quét j &lt; i là O(V). Với V=2000, E=5000: worst ~2000 × 7000 ≈ 14 triệu phép — chạy được nhưng lãng phí vì BFS cùng một thành phần lặp lại y hệt nhau.</p>
+  <p><strong>Space Complexity:</strong> O(V + E) cho adjacency list; O(V) cho mảng visited tạo lại mỗi vòng (không cộng dồn vì hàm kết thúc mỗi iteration).</p>
+  <p><strong>Ưu điểm:</strong> trung thành với định nghĩa, dễ hiểu, dễ chứng minh đúng, không cần nhớ cấu trúc mới. <strong>Nhược điểm:</strong> tính lại y hệt nhau — nếu thành phần A có 500 đỉnh thì BFS từ từng đỉnh trong A đi hết 500 đỉnh/cạnh 500 lần; thông tin "các đỉnh này đã cùng thành phần" không được lưu lại sau khi BFS kết thúc. Đây chính là điểm nghẽn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> O(V × (V+E)) — V lần BFS, mỗi lần duyệt O(V+E). Nhìn kỹ hơn: BFS từ 0, từ 1, từ 2 trên cùng thành phần {0,1,2} cho ra CÙNG một tập kết quả ba lần. Toàn bộ công việc lặp lại vô nghĩa.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi BFS thăm đỉnh nào thì ghi nhớ visited — nhưng mảng visited bị vứt bỏ ngay khi vòng lặp i kết thúc. Thông tin quý giá nhất ("đỉnh nào đã thuộc thành phần nào") lại là thứ không được mang đi đâu.</p>
+  <p><strong>Bước sửa nhỏ ngay lập tức (chưa phải đích):</strong> dùng MỘT mảng <code>visited</code> chung cho mọi BFS — đỉnh đã thăm ở lần trước thì BFS lần sau bỏ qua. Giờ mỗi đỉnh/cạnh chỉ được xử lý đúng một lần → còn O(V+E). Đây chính là lời giải BFS/DFS chuẩn của bài. Nhưng nó vẫn có hai hạn chế: (a) phải xây dựng adjacency list đầy đủ trước (O(V+E) bộ nhớ), (b) nếu các cạnh đến theo từng cái một (streaming) thì sau mỗi cạnh bạn phải chạy lại DFS/BFS trên toàn đồ thị để cập nhật số thành phần — không hiệu quả.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute BFS từ mỗi đỉnh → đếm trùng lặp vì trạng thái không được giữ lại → O(V(V+E)).</li>
+    <li>Giữ visited chung → mỗi đỉnh/cạnh xử lý 1 lần → O(V+E). Bài xong với dữ liệu batch, nhưng vẫn cần đồ thị đầy đủ và phải "chạy lại" khi có cạnh mới.</li>
+    <li>Đổi góc nhìn: hãy xử lý theo CẠNH thay vì theo đỉnh. Với cạnh [u,v] đến, bạn chỉ cần đúng một câu hỏi: <em>"u và v đã cùng nhóm chưa?"</em> — nếu chưa, gộp hai nhóm; nếu rồi, bỏ qua. Không cần nhớ hình dạng đồ thị, chỉ cần nhớ <strong>phân hoạch</strong> "nhóm hiện tại của từng đỉnh".</li>
+    <li>Cấu trúc cho phân hoạch rời rạc với 2 thao tác <code>find(x)</code> (nhóm của x) và <code>union(x,y)</code> (gộp nhóm) chính là <strong>Union Find</strong>: mảng <code>parent[]</code>, mỗi nhóm là một cây, đỉnh root là đại diện.</li>
+    <li>Đếm: ban đầu n đỉnh = n nhóm; mỗi lần union THÀNH CÔNG (hai root khác nhau) → đúng 2 nhóm thành 1 → giảm 1; union mà hai đỉnh đã cùng root (cạnh "chord" trong sẵn thành phần) → không đổi. Cuối cùng trả về số nhóm còn lại.</li>
+    <li>Tối ưu chi phí find: cây có thể biến thành chuỗi dài (O(V) mỗi find) → thêm <strong>union by rank</strong> (gắn cây thấp vào cây cao) và <strong>path compression</strong> (trong find, cho nút trên đường đi trỏ thẳng về root) → chi phí find amortized O(α(n)) — α là inverse Ackermann, với V ≤ 2000 thì α ≤ 4, effectively O(1).</li>
+  </ol>
+  <p><strong>Invariant (sẽ dùng ở mục Proof):</strong> tại mọi thời điểm, sau khi đã xử lý xong k cạnh đầu tiên, hai đỉnh có cùng root ⇔ tồn tại đường đi nối chúng chỉ dùng các cạnh trong tập k cạnh đó. Union Find duy trì đúng quan hệ "cùng thành phần tính đến hiện tại".</p>
+  <p><strong>Tại sao không nhảy cóc sang Union Find ngay:</strong> visited chung đã giải quyết điểm nghẽn thứ nhất; Union Find giải quyết điểm nghẽn thứ hai — tính linh hoạt theo luồng cạnh và loại bỏ nhu cầu lưu đồ thị. Hiểu hai bước, bạn sẽ biết KHI NÀO Union Find cần thiết (streaming / truy vấn lặp) và khi nào BFS là đủ (dữ liệu batch, một lần hỏi).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duy trì n nhóm rời rạc bằng Union Find. Với mỗi cạnh [u,v]: nếu find(u) ≠ find(v) thì union và giảm biến đếm; nếu bằng nhau thì cạnh không làm gì (nó nằm trong sẵn một thành phần). Kết quả = số nhóm còn lại.</p>
+  <p><strong>Key Observation:</strong> mỗi cạnh có thể GIẢM số thành phần tối đa đúng 1 (khi chụm 2 nhóm) hoặc 0 (khi 2 đầu đã cùng nhóm) — không bao giờ tăng. Nhờ đó biến đếm <code>components</code> cập nhật O(1) mỗi cạnh, và find(u) == find(v) chính là câu trả lời cho "u, v cùng thành phần chưa" mà không cần BFS.</p>
+  <pre class="pseudo"><code>OPTIMIZED(n, edges):
+  parent = [0, 1, ..., n-1]        // mỗi đỉnh tự là nhóm của mình
+  rank   = [0, 0, ..., 0]
+  components = n                    // ban đầu n đỉnh = n nhóm
+  for each [u, v] in edges:
+    ru = find(u); rv = find(v)
+    if ru != rv:
+      union(ru, rv)                 // gộp 2 nhóm
+      components -= 1               // 2 nhóm → 1 nhóm
+    // ru == rv: cạnh nằm trong thành phần sẵn → không đổi
+  return components
+
+find(x):
+  while parent[x] != x:
+    parent[x] = parent[parent[x]]   // path compression (nén nửa bước)
+    x = parent[x]
+  return x
+
+union(ra, rb):                      // theo rank, cây thấp gắn vào cây cao
+  if rank[ra] &lt; rank[rb]: parent[ra] = rb
+  else if rank[ra] &gt; rank[rb]: parent[rb] = ra
+  else: parent[rb] = ra; rank[ra] += 1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int countComponents(int n, int[][] edges) {
+        int[] parent = new int[n]; // parent[i] = cha của i trong cây nhóm; root tự trỏ mình
+        int[] rank = new int[n];   // chiều cao xấp xỉ cây — để union cân bằng
+        for (int i = 0; i &lt; n; i++) parent[i] = i; // ban đầu: n nhóm đơn lẻ
+
+        int components = n;
+        for (int[] e : edges) {
+            int rootA = find(e[0], parent);
+            int rootB = find(e[1], parent);
+            if (rootA != rootB) {
+                // 2 đỉnh khác nhóm → gộp, số thành phần giảm đúng 1
+                unionByRank(rootA, rootB, parent, rank);
+                components--;
+            }
+            // rootA == rootB: cạnh nối 2 đỉnh ĐÃ cùng thành phần (chord) → không đổi
+        }
+        return components;
+    }
+
+    // find với path compression: mọi nút trên đường đi trỏ thẳng về root
+    private int find(int x, int[] parent) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]]; // nén nửa bước — cây phẳng dần sau mỗi find
+            x = parent[x];
+        }
+        return x;
+    }
+
+    // union by rank: gắn cây thấp hơn vào cây cao hơn để cây không biến thành chuỗi
+    private void unionByRank(int rootA, int rootB, int[] parent, int[] rank) {
+        if (rank[rootA] &lt; rank[rootB]) {
+            parent[rootA] = rootB;         // A thấp hơn → treo A dưới B
+        } else if (rank[rootA] &gt; rank[rootB]) {
+            parent[rootB] = rootA;         // B thấp hơn → treo B dưới A
+        } else {
+            parent[rootB] = rootA;         // cùng rank → treo B dưới A
+            rank[rootA]++;                 // cây mới cao hơn 1
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> n=5, edges=[[0,1],[1,2],[3,4]]:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Cạnh</th><th>find 2 đầu</th><th>Hành động</th><th>parent[] (sau)</th><th>components</th></tr>
+    <tr><td>0 (khởi tạo)</td><td>—</td><td>—</td><td>—</td><td>[0,1,2,3,4]</td><td>5</td></tr>
+    <tr><td>1</td><td>[0,1]</td><td>0 ≠ 1</td><td>union, −1</td><td>[0,0,2,3,4]</td><td>4</td></tr>
+    <tr><td>2</td><td>[1,2]</td><td>0 ≠ 2</td><td>union, −1</td><td>[0,0,0,3,4]</td><td>3</td></tr>
+    <tr><td>3</td><td>[3,4]</td><td>3 ≠ 4</td><td>union, −1</td><td>[0,0,0,3,3]</td><td>2</td></tr>
+  </table>
+  <p>Trả về <strong>2</strong> ✓. Kiểm chứng bằng cách đếm root: đỉnh 0 và đỉnh 3 tự trỏ mình (parent[0]=0, parent[3]=3) → 2 root → 2 thành phần.</p>
+  <p><strong>Dry run chord</strong> n=3, edges=[[0,1],[1,2],[0,2]]: bước 1 → groups {0,1},{2}, count=2; bước 2 → {0,1,2}, count=1; bước 3: find(0)=find(2)=0 → <em>không</em> giảm → count giữ 1 ✓. Đây là test bắt lỗi "union mù quáng" — nếu luôn components-- thì kết quả 0, sai.</p>
+  <p><strong>Edge cases:</strong> đỉnh cô lập (không cạnh nào đụng) — parent[self]=self suốt → vẫn là 1 root riêng; n=2000 chuỗi 1999 cạnh — union by rank giữ cây cân bằng, find không thành chuỗi O(V); cạnh nối 2 đỉnh cùng nhóm (chord) — root bằng nhau, không decrement; edges theo thứ tự nào cũng cho cùng kết quả (Union Find không phụ thuộc thứ tự — mỗi cạnh xử lý 1 lần).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình 1 — đồ thị mẫu n=5, edges=[[0,1],[1,2],[3,4]]: hai thành phần, 0—1—2 và 3—4:</p>
+  <svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị 5 đỉnh với 2 thành phần liên thông">
+    <rect x="0" y="0" width="460" height="150" fill="transparent"/>
+    <!-- cạnh thành phần A -->
+    <line x1="70" y1="70" x2="150" y2="70" stroke="#3b82f6" stroke-width="3"/>
+    <line x1="150" y1="70" x2="230" y2="70" stroke="#3b82f6" stroke-width="3"/>
+    <!-- cạnh thành phần B -->
+    <line x1="320" y1="70" x2="400" y2="70" stroke="#22c55e" stroke-width="3"/>
+    <!-- đỉnh 0 -->
+    <circle cx="70" cy="70" r="20" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="70" y="76" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">0</text>
+    <!-- đỉnh 1 -->
+    <circle cx="150" cy="70" r="20" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="150" y="76" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">1</text>
+    <!-- đỉnh 2 -->
+    <circle cx="230" cy="70" r="20" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="230" y="76" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">2</text>
+    <!-- đỉnh 3 -->
+    <circle cx="320" cy="70" r="20" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <text x="320" y="76" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">3</text>
+    <!-- đỉnh 4 -->
+    <circle cx="400" cy="70" r="20" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <text x="400" y="76" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">4</text>
+    <!-- nhãn nhóm -->
+    <text x="150" y="125" text-anchor="middle" fill="#3b82f6" font-size="13" font-weight="bold">Thành phần A (đại diện 0)</text>
+    <text x="360" y="125" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="bold">Thành phần B (đại diện 3)</text>
+    <text x="230" y="28" text-anchor="middle" fill="currentColor" font-size="12">Không có cạnh nào giữa A và B → 2 thành phần</text>
+  </svg>
+  <p>Hình 2 — trạng thái cây Union Find sau khi xử lý hết 3 cạnh: mỗi thành phần là một cây có đúng một root (parent[root] = root):</p>
+  <svg viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây Union Find với root 0 cho nhóm 0-1-2 và root 3 cho nhóm 3-4">
+    <rect x="0" y="0" width="460" height="210" fill="transparent"/>
+    <!-- cây A: 1→0, 2→0 (sau path compression) -->
+    <line x1="70" y1="60" x2="150" y2="130" stroke="#64748b" stroke-width="2"/>
+    <line x1="70" y1="60" x2="230" y2="130" stroke="#64748b" stroke-width="2"/>
+    <!-- cây B: 4→3 -->
+    <line x1="320" y1="60" x2="400" y2="130" stroke="#64748b" stroke-width="2"/>
+    <!-- root 0 -->
+    <circle cx="70" cy="60" r="20" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="70" y="66" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">0</text>
+    <text x="70" y="30" text-anchor="middle" fill="#3b82f6" font-size="11">root (parent[0]=0)</text>
+    <!-- node 1 -->
+    <circle cx="150" cy="130" r="18" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="150" y="136" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">1</text>
+    <!-- node 2 -->
+    <circle cx="230" cy="130" r="18" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="230" y="136" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">2</text>
+    <!-- root 3 -->
+    <circle cx="320" cy="60" r="20" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+    <text x="320" y="66" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">3</text>
+    <text x="320" y="30" text-anchor="middle" fill="#22c55e" font-size="11">root (parent[3]=3)</text>
+    <!-- node 4 -->
+    <circle cx="400" cy="130" r="18" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+    <text x="400" y="136" text-anchor="middle" fill="#14532d" font-size="14" font-weight="bold">4</text>
+    <!-- chú thích -->
+    <text x="150" y="185" text-anchor="middle" fill="currentColor" font-size="12">Mũi tên: child → root (find về 0)</text>
+    <text x="360" y="185" text-anchor="middle" fill="currentColor" font-size="12">find(4) → 3</text>
+    <text x="230" y="205" text-anchor="middle" fill="currentColor" font-size="12">2 root = 2 thành phần — đếm số i có parent[i]==i</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> — tiến trình duy trì <code>components</code>:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Cạnh xét</th><th>Cùng nhóm?</th><th>Thao tác</th><th>Số nhóm</th></tr>
+    <tr><td>Khởi tạo</td><td>—</td><td>—</td><td>n nhóm đơn lẻ [0|1|2|3|4]</td><td>5</td></tr>
+    <tr><td>1</td><td>[0,1]</td><td>không (0≠1)</td><td>union → 1 trỏ về 0</td><td>4</td></tr>
+    <tr><td>2</td><td>[1,2]</td><td>không (root 0≠2)</td><td>union → 2 trỏ về 0</td><td>3</td></tr>
+    <tr><td>3</td><td>[3,4]</td><td>không (3≠4)</td><td>union → 4 trỏ về 3</td><td>2</td></tr>
+    <tr><td>(thêm) [0,2]</td><td>[0,2]</td><td>ĐÃ cùng (root 0)</td><td>không làm gì</td><td>2 (giữ)</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (brute):</strong> O(V × (V + E)) — V đỉnh, mỗi đỉnh một BFS riêng O(V+E) (mỗi đỉnh/cạnh trong thành phần được duyệt mỗi lần BFS) cộng quét j &lt; i là O(V). Lý do: không có bộ nhớ dùng lại giữa các BFS nên mọi việc lặp lại.</li>
+    <li><strong>Time (optimized):</strong> O(E · α(V)) — mỗi cạnh xử lý đúng 1 lần, mỗi lần gồm 2 find + có thể 1 union. find với path compression + union by rank có chi phí amortized O(α(V)) (inverse Ackermann; với V ≤ 2000 thì α(V) ≤ 4, effectively hằng số). Không cần duyệt lại đồ thị. Đây là ~O(E) thực tế.</li>
+    <li><strong>Space (brute):</strong> O(V + E) adjacency list + O(V) visited (tạo lại mỗi vòng, không cộng dồn).</li>
+    <li><strong>Space (optimized):</strong> O(V) — chỉ 2 mảng parent và rank. KHÔNG cần adjacency list vì không bao giờ duyệt theo láng giềng — đây là lợi thế so cả BFS O(V+E) nữa.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(E·α(V)) — mỗi cạnh luôn phải xét đúng một lần, không phụ thuộc dữ liệu (khác brute: worst xảy ra khi đồ thị có thành phần lớn).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (BFS mỗi đỉnh)</th><th>BFS visited chung (giữa)</th><th>Optimized (Union Find)</th></tr>
+    <tr><td>Time</td><td>O(V × (V+E)) — duyệt lại V lần</td><td>O(V+E) — mỗi đỉnh/cạnh 1 lần</td><td>O(E · α(V)) ≈ O(E) mỗi cạnh 1 lần</td></tr>
+    <tr><td>Space</td><td>O(V+E) đồ thị + O(V) visited</td><td>O(V+E) đồ thị + O(V) visited</td><td>O(V) — chỉ parent + rank, KHÔNG đồ thị</td></tr>
+    <tr><td>Xử lý cạnh streaming</td><td>không — phải build đồ thị rồi BFS lại</td><td>không — mỗi cạnh mới là 1 lượt duyệt</td><td>có — O(α) mỗi cạnh, cập nhật tức thì</td></tr>
+    <tr><td>Truy vấn "u,v cùng nhóm?"</td><td>BFS lại O(V+E)</td><td>BFS lại O(V+E)</td><td>find(u)==find(v), O(α(V))</td></tr>
+    <tr><td>Tái sử dụng trạng thái</td><td>không — visited vứt mỗi vòng</td><td>có — visited chung</td><td>có — phân hoạch được duy trì vĩnh viễn</td></tr>
+    <tr><td>Với V=2000, E=5000</td><td>~14 triệu phép (V×(V+E))</td><td>~7 nghìn phép (V+E)</td><td>~5000 find/union (E·α)</td></tr>
+  </table>
+  <p>Kết luận: so với brute, Union Find loại bỏ hoàn toàn việc duyệt lại (14 triệu → ~5 nghìn phép). So với BFS visited-chung, Union Find tốn cùng mặt độ phức tạp nhưng <strong>tiết kiệm bộ nhớ đồ thị</strong> và cho phép xử lý cạnh theo luồng + truy vấn liên thông O(α) — chính là khả năng mà các bài Redundant Connection, Graph Valid Tree cần. Đây là lý do Union Find được chọn làm lời giải "optimized" của bài.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chọn phương pháp <strong>Loop Invariant</strong> — phù hợp vì thuật toán là vòng lặp while/for tích lũy trạng thái (phân hoạch nhóm) theo từng cạnh; không chọn Induction (không có đệ quy cần chứng minh quy luân) và không chọn Greedy Choice (không có "lựa chọn tối ưu cục bộ" — mỗi bước union là bước duy nhất đúng).</p>
+  <p><strong>Định nghĩa:</strong> tại thời điểm xét xong k cạnh đầu tiên (k từ 0 đến E), gọi <code>same_k(u, v)</code> là "find(u) == find(v)" khi đó. Gọi <code>path_k(u, v)</code> là "tồn tại đường đi từ u đến v chỉ dùng các cạnh trong tập k cạnh đầu tiên".</p>
+  <p><strong>Invariant I(k):</strong> với mọi cặp đỉnh u, v: <code>same_k(u, v) ⇔ path_k(u, v)</code>. Tức hai đỉnh cùng root trong Union Find đúng khi và chỉ khi chúng nối nhau bằng các cạnh đã xét.</p>
+  <ul>
+    <li><strong>Khởi tạo (k = 0):</strong> chưa xét cạnh nào; mỗi đỉnh là root của chính nó. same_0(u,v) đúng ⇔ u = v (chỉ đỉnh tự với mình cùng root). path_0(u,v) đúng ⇔ u = v (không có cạnh nào để đi — đường đi không cạnh chỉ tồn tại khi u=v). Hai phía đồng đẳng ⇔ I(0) đúng. (Vô nghiệm với cặp khác nhau — đúng.)</li>
+    <li><strong>Bảo toàn:</strong> giả sử I(k−1) đúng, chứng minh I(k). Cạnh thứ k là [a, b].
+      <ul>
+        <li><em>Trường hợp 1: find(a) ≠ find(b) trước khi union.</em> Theo I(k−1), a, b KHÔNG có đường đi qua k−1 cạnh trước. Algorithm gộp hai nhóm: mọi đỉnh trong nhóm của a nay cùng root với mọi đỉnh trong nhóm của b. Với x, y bất kỳ: sau union, same_k(x,y) đúng ⇔ (trước đó same_{k−1}(x,y)) hoặc (x cùng nhóm a và y cùng nhóm b) hoặc (x cùng nhóm b và y cùng nhóm a). Trong nhánh mới, đường đi qua k cạnh = đường đi đến a (trong nhóm a) + cạnh [a,b] + đường đi từ b (trong nhóm b) — tồn tại đúng khi hai đỉnh ở hai nhóm được nối qua cạnh k. Các cặp từng khác nhóm mà không qua hai nhóm này vẫn khác root (union không đụng tới). Vậy same_k ⇔ path_k. ✓</li>
+        <li><em>Trường hợp 2: find(a) == find(b) trước khi union.</em> Theo I(k−1) có path_{k−1}(a,b); thêm cạnh [a,b] vào thì mọi path_{k−1}(x,y) vẫn là path_k(x,y) (tập đường đi chỉ mở rộng); và cặp nào từng không có đường qua k−1 thì đường mới chỉ nối a với b — mà a, b đã cùng nhóm nên không tạo đường mới cho cặp nào khác (a, b đã có sẵn đường). Algorithm không đổi parent, same_k = same_{k−1}. Vậy I(k) giữ. ✓</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận (k = E):</strong> sau khi xét hết cạnh, invariant cho với mọi u, v: cùng root ⇔ có đường đi trên toàn đồ thị ⇔ u, v cùng thành phần liên thông. Do đó mỗi cây trong cấu trúc Union Find ứng với đúng MỘT thành phần liên thông (phủ lẫn nhau: hai đỉnh cùng thành phần ⇔ cùng cây; hai đỉnh cùng cây ⇔ cùng thành phần). Algorithm trả về <code>components = n − (số union thành công)</code>: mỗi union thành công gộp đúng 2 cây thành 1 (giảm đúng 1 số cây), không union thành công nào làm tăng số cây — nên components luôn đúng bằng số cây = số thành phần liên thông. □</li>
+  </ul>
+  <p><strong>Ghi chú về tính đúng của đếm:</strong> biến <code>components</code> khởi tạo = n (số cây ban đầu) và chỉ bị decrement khi union thật sự gộp 2 root khác nhau — invariant "components = số root tại mọi thời điểm" được bảo toàn song song với I(k), nên kết quả trả về chính xác.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Luôn <code>components--</code> kể cả khi 2 root đã bằng nhau:</strong> với cạnh "chord" như [0,2] trong đồ thị [[0,1],[1,2],[0,2]], find(0)==find(2) — gộp chẳng thêm gì nhưng vẫn giảm biến đếm → kết quả 0 thay vì 1 (thậm chí âm với nhiều chord). Nguyên nhân: quên kiểm tra <code>rootA != rootB</code> trước khi union/đếm. Đây là lỗi phổ biến nhất vì test với chuỗi/dạng cây không bao giờ bắt được (mọi cạnh đều gộp thật).</li>
+    <li><strong>Quên giảm biến đếm khi union thành công (hoặc đếm root bằng cách khác sai):</strong> gộp nhóm nhưng để nguyên <code>components = n</code> → luôn trả về n. Hai cách đúng: (a) decrement mỗi lần union khác root; (b) cuối vòng lặp quét <code>for i: if parent[i]==i</code> — nhưng cách (b) PHẢI chạy sau khi xử lý hết edges và phải qua find đầy đủ, vì sau union cây có thể chưa nén, chỉ root mới tự trỏ mình.</li>
+    <li><strong>Union sai cấu trúc — gộp theo thứ tự đỉnh thay vì theo rank, hoặc gộp root vào lá:</strong> viết <code>parent[find(a)] = b</code> (cho b là root thay vì find(b)) làm cây mọc lung tung; hoặc luôn <code>parent[ra] = rb</code> không kiểm tra rank → với chuỗi dài 2000 đỉnh (union lần lượt [0,1],[1,2],…) cây biến thành chuỗi 2000 nút, mỗi find tốn O(V) → tổng O(V·E) mất ưu thế. Fix: union by rank (hoặc union by size) + path compression.</li>
+    <li><strong>Đệ quy <code>find</code> sai base case:</strong> viết <code>if (parent[x] != x) return find(parent[x]); return parent[x];</code> — nhánh cuối trả về parent[x] (vốn bằng x) thì ổn, nhưng biến thể <code>return find(parent[x])</code> vô điều kiện khi parent[x]==x → gọi find(x) lặp vô hạn → StackOverflow. Base case phải trả về CHÍNH x (root).</li>
+    <li><strong>Brute BFS chỉ thêm cạnh MỘT chiều:</strong> <code>graph.get(e[0]).add(e[1])</code> mà quên <code>graph.get(e[1]).add(e[0])</code> — đồ thị vô hướng bị xử lý như có hướng → BFS từ đỉnh "bị quên chiều" không thăm hết thành phần → đếm thừa thành phần. Luôn nhớ: cạnh vô hướng = 2 cạnh có hướng.</li>
+    <li><strong>Brute đếm MỖI đỉnh thay vì đỉnh đại diện:</strong> cộng <code>components++</code> cho mọi i sau BFS mà không kiểm tra "i có phải đỉnh nhỏ nhất thành phần" → thành phần 3 đỉnh bị đếm 3 lần. (Hoặc dùng visited chung để skip — nhưng khi đó bạn đã rời khỏi "brute" thuần rồi.)</li>
+    <li><strong>Brute DFS đệ quy với chuỗi 2000 đỉnh:</strong> đệ quy sâu 2000 cấp có thể stack overflow tùy môi trường — dùng BFS/DFS iterative (ArrayDeque) như code mẫu để an toàn với n ≤ 2000.</li>
+    <li><strong>Xử lý đỉnh cô lập sai:</strong> đỉnh không xuất hiện trong cạnh nào — nếu code chỉ "đi qua các đỉnh có cạnh" (ví dụ duyệt từ edges thay vì từ 0..n−1) thì đỉnh cô lập bị bỏ sót, kết quả thiếu. Union Find tránh được điều này vì khởi tạo parent cho MỌI đỉnh 0..n−1; brute phải for i = 0..n−1.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài mẫu)</td><td>n=5, [[0,1],[1,2],[3,4]]</td><td>2</td><td>hai thành phần {0,1,2} và {3,4}</td></tr>
+    <tr><td>All connected</td><td>n=4, [[0,1],[1,2],[2,3]]</td><td>1</td><td>chuỗi 4 đỉnh — 1 thành phần</td></tr>
+    <tr><td>Disjoint pairs</td><td>n=4, [[0,1],[2,3]]</td><td>2</td><td>2 cặp độc lập, không cạnh giữa chúng</td></tr>
+    <tr><td>Chord (edge trong nhóm)</td><td>n=3, [[0,1],[1,2],[0,2]]</td><td>1</td><td>cạnh thứ 3 cùng root → KHÔNG decrement; bắt lỗi #1</td></tr>
+    <tr><td>Star</td><td>n=5, [[0,1],[0,2],[0,3],[0,4]]</td><td>1</td><td>tâm 0 nối mọi lá — cây star, test union by rank</td></tr>
+    <tr><td>Single node (robustness)</td><td>n=1, []</td><td>1</td><td>ngoài constraints (edges.length ≥ 1) nhưng code phải trả 1, không crash</td></tr>
+    <tr><td>No edges (robustness)</td><td>n=5, []</td><td>5</td><td>mỗi đỉnh một thành phần — kiểm tra khởi tạo n nhóm</td></tr>
+    <tr><td>Large input — chain</td><td>n=2000, [[0,1],[1,2],…,[1998,1999]]</td><td>1</td><td>1999 cạnh, chuỗi dài nhất — không stack overflow, find không O(V) nhờ rank</td></tr>
+    <tr><td>Large input — 1000 pairs</td><td>n=2000, [[0,1],[2,3],…,[1998,1999]]</td><td>1000</td><td>1000 cạnh, mỗi cặp 1 thành phần — đếm ở quy mô lớn</td></tr>
+    <tr><td>Boundary — max edges</td><td>n=2000, 5000 cạnh hỗn hợp</td><td>đúng theo mô hình</td><td>edges.length = 5000 = giới hạn trên</td></tr>
+    <tr><td>Duplicates</td><td>—</td><td>—</td><td>constraints: không có cạnh trùng — không cần xử lý (nhưng code vẫn an toàn nếu trùng: cùng root → không decrement)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal (đề bài mẫu): 2 thành phần {0,1,2} và {3,4}
+        check(s.countComponents(5, new int[][]{{0,1},{1,2},{3,4}}), 2, "normal");
+
+        // All connected: chuỗi 4 đỉnh
+        check(s.countComponents(4, new int[][]{{0,1},{1,2},{2,3}}), 1, "chain4");
+
+        // Disjoint pairs: 2 cặp rời nhau
+        check(s.countComponents(4, new int[][]{{0,1},{2,3}}), 2, "two-pairs");
+
+        // Chord: cạnh thứ 3 nối 2 đỉnh ĐÃ cùng nhóm → vẫn 1 (không decrement)
+        check(s.countComponents(3, new int[][]{{0,1},{1,2},{0,2}}), 1, "triangle-chord");
+
+        // Star: tâm 0 nối 4 lá → 1 thành phần
+        check(s.countComponents(5, new int[][]{{0,1},{0,2},{0,3},{0,4}}), 1, "star5");
+
+        // Single node, no edges (robustness ngoài constraints)
+        check(s.countComponents(1, new int[][]{}), 1, "single-node");
+
+        // No edges: n đỉnh → n thành phần (robustness)
+        check(s.countComponents(5, new int[][]{}), 5, "no-edges");
+
+        // Large chain: 2000 đỉnh nối tiếp → 1 thành phần, không stack overflow
+        int[][] chain = new int[1999][2];
+        for (int i = 0; i &lt; 1999; i++) {
+            chain[i][0] = i;
+            chain[i][1] = i + 1;
+        }
+        check(s.countComponents(2000, chain), 1, "chain2000");
+
+        // 1000 cặp đỉnh độc lập → 1000 thành phần
+        int[][] pairs = new int[1000][2];
+        for (int i = 0; i &lt; 1000; i++) {
+            pairs[i][0] = 2 * i;
+            pairs[i][1] = 2 * i + 1;
+        }
+        check(s.countComponents(2000, pairs), 1000, "pairs1000");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p>Ghi chú: test <em>triangle-chord</em> bắt lỗi decrement sai; test <em>chain2000</em> bắt lỗi stack overflow (nếu dùng DFS đệ quy) và cây degenerate (nếu thiếu union by rank — find chuỗi 2000 vẫn chạy đúng nhưng chậm, test không timeout nên chủ yếu bắt đúng/sai); test <em>no-edges</em> bắt lỗi quên đỉnh cô lập / khởi tạo nhóm.</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Graph Valid Tree (LC 261): n đỉnh, đúng n−1 cạnh — khi nào nó là cây?</strong> — Hướng suy luận: cây của n đỉnh phải có đúng n−1 cạnh VÀ không có chu trình. Với Union Find: duyệt từng cạnh, nếu 2 đầu đã cùng root → có chu trình → false; nếu duyệt hết mà không ai trùng root → đúng n−1 cạnh không chu trình → true. Bạn còn cách nào đếm số chu trình bằng biến đếm nhóm không?</li>
+    <li><strong>Redundant Connection (LC 684): trả về cạnh "thừa" đầu tiên — cạnh nào thừa?</strong> — Hướng: edge thừa = cạnh đầu tiên mà 2 đầu ĐÃ cùng root trước khi union (nó tạo chu trình). Duyệt edges theo thứ tự, union; lần đầu gặp find(u)==find(v) → trả về [u,v]. Khác biệt với bài này ở chỗ: ở đây bạn chỉ đếm, ở đó bạn phải GHI NHỚ cạnh.</li>
+    <li><strong>Nếu các cạnh đến stream (từng cái một) và sau mỗi cạnh phải trả lời "hiện tại có mấy thành phần?", lời giải nào phù hợp?</strong> — Hướng: Union Find sinh ra cho mô hình này — mỗi cạnh O(α) cập nhật, biến đếm luôn sẵn. BFS sẽ phải chạy lại O(V+E) mỗi cạnh → tổng O(E(V+E)). Bạn có thể tối ưu BFS bằng cách nào đó không?</li>
+    <li><strong>Nếu đồ thị có HƯỚNG, "số thành phần" (weakly/strongly connected) — Union Find còn dùng được không?</strong> — Hướng: Union Find gộp theo cạnh là quan hệ bắc cầu "nối qua lại được" — áp cho liên thông YẾU (bỏ hướng) thì được (thêm cả 2 chiều trước khi union). Nhưng liên thông MẠNH (SCC) thì không — 2 đỉnh có thể "đi tới nhau" mà không phải cùng nhóm gộp cạnh; cần DFS tính thời gian vào/ra (Tarjan, Kosaraju). Vì sao quan hệ SCC không gộp được chỉ bằng union từng cạnh?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Union Find (DSU) dùng khi nào? 2 thao tác cốt lõi là gì?</div>
+    <div class="fc-back">Dùng khi cần duy trì tập hợp các phần tử rời rạc với thao tác gộp theo luồng: <code>find(x)</code> trả về nhóm (đại diện/root) của x, <code>union(x,y)</code> gộp 2 nhóm. Đặc biệt mạnh cho bài đếm thành phần liên thông, kiểm tra chu trình, truy vấn "u,v cùng nhóm?" — khi cạnh đến dần hoặc truy vấn lặp lại nhiều lần.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của Union Find khi duyệt edges là gì?</div>
+    <div class="fc-back">Sau khi xử lý xong k cạnh đầu tiên: <code>find(u) == find(v)</code> ⇔ tồn tại đường đi nối u, v chỉ dùng các cạnh trong tập k cạnh đó. Nghĩa là trạng thái root luôn đúng phản ánh "cùng thành phần tính đến hiện tại".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao cần path compression + union by rank?</div>
+    <div class="fc-back">Không có chúng, chuỗi union theo thứ tự [0,1],[1,2],… tạo cây thành chuỗi dài → mỗi find tốn O(V) → tổng O(V·E). Union by rank gắn cây thấp vào cây cao (giữ chiều cao ~ log n); path compression cho mọi nút trên đường find trỏ thẳng về root → find amortized O(α(V)) ≈ O(1) (α ≤ 4 với V ≤ 2000).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Union Find cho LC 323?</div>
+    <div class="fc-back">Time O(E · α(V)): mỗi cạnh đúng 1 find-pair + có thể 1 union, find amortized α(V). Space O(V): chỉ 2 mảng parent và rank — KHÔNG cần adjacency list (khác BFS O(V+E) cả về time batch lẫn space đồ thị).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cách đếm số thành phần sau khi union hết edges?</div>
+    <div class="fc-back">2 cách: (1) biến đếm — khởi tạo components = n, mỗi union thành công (2 root khác nhau) thì components--; (2) quét cuối: đếm số i sao cho find(i) == i (số root). Cách 1 ưu hơn vì luôn O(1) mỗi cạnh, không cần quét lại.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. n=6, edges=[[0,1],[2,3],[4,5]]. Kết quả countComponents là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">2</button>
+    <button type="button" class="quiz-option" data-opt="C">3</button>
+    <button type="button" class="quiz-option" data-opt="D">6</button>
+    <div class="quiz-explain">Mỗi cạnh gộp đúng 2 đỉnh thành 1 nhóm: ban đầu 6 nhóm; [0,1] → 5; [2,3] → 4; [4,5] → 3. Ba cặp rời nhau, không có cạnh nào nối giữa chúng → 3 thành phần {0,1}, {2,3}, {4,5}. A sai vì không có cạnh nối các cặp; B sai vì quên một cặp; D sai vì coi mỗi đỉnh một nhóm dù đã union.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Đang chạy lời giải Union Find trên n=3, edges=[[0,1],[1,2],[0,2]]. Khi xét cạnh thứ 3 [0,2], điều gì xảy ra với biến components?</p>
+    <button type="button" class="quiz-option" data-opt="A">Giảm thêm 1 — mỗi cạnh đều giảm số thành phần</button>
+    <button type="button" class="quiz-option" data-opt="B">Không đổi — find(0) == find(2) vì 0,2 đã cùng nhóm</button>
+    <button type="button" class="quiz-option" data-opt="C">Tăng 1 — cạnh tạo thành phần mới</button>
+    <button type="button" class="quiz-option" data-opt="D">Đặt lại về 3 — union làm nhóm tách ra</button>
+    <div class="quiz-explain">Sau 2 cạnh đầu, 0-1-2 đã cùng nhóm (root chung). Cạnh [0,2] là "chord" — 2 đầu cùng root → không union, không decrement → components giữ 1. A sai vì cạnh trong cùng nhóm không gộp gì thêm (nếu decrement sẽ ra 0, sai); C sai vì cạnh không bao giờ tạo thành phần; D sai vì union chỉ gộp, không tách.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về Complexity của lời giải Union Find so với brute BFS từng đỉnh?</p>
+    <button type="button" class="quiz-option" data-opt="A">Union Find: O(E·α(V)) time, O(V) space; Brute: O(V(V+E)) time, O(V+E) space</button>
+    <button type="button" class="quiz-option" data-opt="B">Union Find: O(V+E) time, O(V+E) space; Brute: O(V) time</button>
+    <button type="button" class="quiz-option" data-opt="C">Cùng O(V(V+E)) vì đều duyệt mọi cạnh</button>
+    <button type="button" class="quiz-option" data-opt="D">Union Find tốn O(V²) space cho ma trận cha</button>
+    <div class="quiz-explain">Brute BFS từ mỗi đỉnh: V lần × O(V+E) = O(V(V+E)), thêm adjacency list O(V+E). Union Find: mỗi cạnh 1 find-pair/union amortized α(V) → O(E·α(V)), space chỉ parent+rank = O(V), không adjacency list. B sai vì O(V+E) là BFS visited-chung (giữa), không phải Union Find; C sai vì Union Find không duyệt lại; D sai vì DSU chỉ dùng 2 mảng 1 chiều O(V).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Sau khi xử lý xong tất cả edges, làm sao ĐÚNG để đếm số thành phần từ mảng parent?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đếm số i có parent[i] != i</button>
+    <button type="button" class="quiz-option" data-opt="B">Đếm số i có rank[i] &gt; 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Lấy parent[n-1] làm kết quả</button>
+    <button type="button" class="quiz-option" data-opt="D">Đếm số i sao cho find(i) == i (hoặc dùng biến đếm giảm mỗi union thành công)</button>
+    <div class="quiz-explain">Root là đỉnh tự trỏ mình (sau find đầy đủ) — mỗi cây ứng với 1 thành phần → đếm số root. A sai (đếm nhầm nốt); B sai vì rank > 0 chỉ là cây cao ≥1, có root rank=0 (nhóm đơn lẻ) bị bỏ sót; C sai vì n-1 chỉ là một đỉnh cụ thể. D đúng — hoặc biến đếm components = n − số union thành công, cách ưu tiên trong code.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. Khi nào bài "đếm thành phần liên thông" nên chọn Union Find thay vì BFS/DFS?</p>
+    <button type="button" class="quiz-option" data-opt="A">Luôn luôn — Union Find nhanh hơn BFS trong mọi trường hợp</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ khi đồ thị có hướng</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi cạnh đến dần (streaming) hoặc cần truy vấn "u,v cùng nhóm?" lặp lại — và khi muốn O(V) space, không lưu đồ thị</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ khi n &gt; 100000</button>
+    <div class="quiz-explain">Với dữ liệu batch, BFS visited-chung cũng O(V+E) — cả hai đều ổn; điểm Union Find vượt trội là xử lý incremental (mỗi cạnh O(α)), truy vấn find O(α), space O(V) không cần adjacency list. A sai vì BFS cùng độ phức tạp thực tế với batch; B sai vì Union Find dùng cho đồ thị VÔ hướng (có hướng là Tarjan/Kosaraju); D sai vì Union Find hiệu quả ở mọi quy mô, và BFS vẫn chạy được với n=2000 của đề.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,325 @@
+<div class="topic-page" data-topic-slug="1d-dynamic-programming">
+  <header class="topic-header" data-tsec="hero">
+    <h1>1-D Dynamic Programming</h1>
+    <p class="topic-lead">
+      Dynamic Programming (DP) là kỹ thuật giải bài toán bằng cách chia vấn đề lớn thành các bài con trùng lặp, giải từng bài con một lần rồi ghi nhớ kết quả để tái sử dụng. 1-D DP nghĩa là trạng thái được biểu diễn bằng một mảng một chiều <code>dp[0..n]</code>, nơi <code>dp[i]</code> trả lời câu hỏi "với dữ liệu đến vị trí/i thứ i, kết quả tốt nhất là gì?". Topic này gồm 17 bài từ Climbing Stairs đến Stone Game III, rèn cho bạn tư duy xây dựng recurrence — công thức truy hồi — biến lời giải đệ quy exponential thành O(n) hoặc O(n²) qua việc lưu trữ đúng thứ cần lưu.
+    </p>
+  </header>
+
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>1-D DP xuất hiện khi bài toán có cấu trúc <strong>chuỗi quyết định theo thứ tự</strong> (đi từ trái sang phải, bước1, bước 2, …) và kết quả tại mỗi bước phụ thuộc vào các bước trước đó. Các dạng bài cụ thể trong topic:</p>
+    <ul>
+      <li><strong>Đếm số đường đi / tính toán truy hồi tuyến tính:</strong> "Climbing Stairs" (bài 1) — mỗi bước leo 1 hoặc 2 bậc, đếm số cách lên đỉnh n (dính Fibonacci); "N-th Tribonacci Number" (bài 3) — mỗi số là tổng 3 số trước; "Decode Ways" (bài 8) — đếm cách giải mã chuỗi số thành chữ cái, lựa chọn tại ký tự i phụ thuộc kết quả tại i−1 và i−2.</li>
+      <li><strong>Chọn tập con không kề / tối ưu hóa chuỗi:</strong> "House Robber" (bài 4) — chọn nhà để cướp sao cho không 2 nhà kề nhau, tại nhà i chỉ có 2 lựa chọn: cướp (bỏ qua i−1) hoặc không cướp (lấy tối ưu đến i−1); "House Robber II" (bài 5) — vòng tròn, phải chia thành 2 bài con là đoạn thẳng; "Maximum Product Subarray" (bài 10) — theo dõi cả max và min nhân vì số âm đảo dấu.</li>
+      <li><strong>Tối ưu hóa chuỗi con / chuỗi đối xứng:</strong> "Longest Palindromic Substring" (bài 6) và "Palindromic Substrings" (bài 7) — DP 1-D ở đây là mảng 2 chiều được tối ưu thành center-expansion, hoặc <code>dp[i]</code> lưu chiều dài/độ dài palindrome kết thúc tại i.</li>
+      <li><strong>Bài toán balo / tổng tiền tố (knapsack-style trên 1-D):</strong> "Coin Change" (bài 9) — số đồng xu ít nhất tạo ra số tiền s; "Partition Equal Subset Sum" (bài 13) — chia mảng thành 2 nửa bằng nhau (subset-sum, mảng boolean <code>dp</code>); "Perfect Squares" (bài 15) — số bình phương ít nhất tạo nên n; "Combination Sum IV" (bài 14) — đếm số cách cộng các số trong nums thành target (bài "unbounded knapsack đếm cách").</li>
+      <li><strong>Phân hoạch chuỗi / chuỗi con tăng dần / game DP:</strong> "Word Break" (bài 11) — <code>dp[i]</code> = chuỗi đến i có tách được thành từ trong dict; "Longest Increasing Subsequence" (bài 12) — LIS O(n²) hoặc O(n log n); "Integer Break" (bài 16) — chia n thành tổng các số sao cho tích lớn nhất; "Stone Game III" (bài 17, Hard) — minimax DP, <code>dp[i]</code> = chênh lệch điểm tối đa người chơi hiện tại đạt được khi bắt đầu ở đáy i.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <p><strong>Trong phỏng vấn:</strong> Dynamic Programming là 1 trong 17 pattern cốt lõi của NeetCode 250 và là chủ đề xuất hiện nhiều nhất trong phỏng vấn coding tại FAANG. "House Robber", "Coin Change", "Word Break" là câu hỏi phổ biến ở vòng cơ bản; "Stone Game III" và "Longest Increasing Subsequence" kiểm tra khả năng nâng cấp từ brute force đệ quy lên DP. Người phỏng vấn không chỉ muốn đáp án — họ muốn thấy bạn <em>tự tìm ra</em> recurrence: trạng thái là gì, lựa chọn là gì, công thức truy hồi từ đâu ra.</p>
+    <p><strong>Trong thực tế:</strong></p>
+    <ul>
+      <li><strong>Phân bổ tài nguyên / lập kế hoạch:</strong> knapsack-style DP (Coin Change, Partition Equal Subset Sum) mô hình hóa bài toán chọn cấu hình tối ưu với ràng buộc ngân sách — dùng trong logistics, tài chính, scheduling.</li>
+      <li><strong>Xử lý chuỗi và ngôn ngữ:</strong> Decode Ways mô hình hóa giải mã dữ liệu (như mã hóa tiền tố không dấu phân cách), Word Break là nền tảng của tokenizer, LIS xuất hiện trong phân tích chuỗi thời gian (chuỗi giá trị tăng dần).</li>
+      <li><strong>Tính toán tài chính & game theory:</strong> Maximum Product Subarray liên quan đến chuỗi lợi nhuận có số âm (lãi/lỗ); Stone Game III là nền tảng của minimax trong game AI và đàm phán.</li>
+      <li><strong>Optimization engines:</strong> nhiều hệ thống thật (giá vé máy bay, ghép lịch, chia dữ liệu) dùng DP khi không gian trạng thái nhỏ (n ≤ few nghìn) và optimal substructure rõ ràng.</li>
+    </ul>
+    <p><strong>Tư duy kỹ thuật:</strong> DP dạy bạn 3 câu hỏi có tính chuyển đổi: <strong>trạng thái là gì?</strong> (dp[i] trả lời câu hỏi gì), <strong>lựa chọn là gì?</strong> (tại mỗi bước có mấy nhánh quyết định), và <strong>liệu lời giải tối ưu có được dựng từ lời giải tối ưu của bài con?</strong> (optimal substructure). Bộ não này chuyển sang mọi bài tối ưu sau này — kể cả 2-D DP (topic 14) và Greedy (topic 15) — vì Greedy thực chất là DP khi bạn chứng minh được không cần lưu trạng thái.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <ul>
+      <li><strong>Arrays & Hashing (topic 1):</strong> Thao tác mảng, duyệt tuyến tính, dùng HashMap để memoization (vd. memo theo index khi đệ quy). Hiểu tại sao truy cập mảng O(1) là nền tảng cho việc "lưu kết quả bài con".</li>
+      <li><strong>Recursion (nền tảng, đi qua Backtracking topic 8):</strong> Trước khi viết DP, bạn phải viết được đệ quy brute force đúng — dp chính là đệ quy + ghi nhớ. Với "Climbing Stairs", đệ quy <code>f(n) = f(n−1) + f(n−2)</code> là điểm xuất phát.</li>
+      <li><strong>Two Pointers (topic 2):</strong> Nhiều bài DP 1-D quét mảng bằng con trỏ (House Robber, Maximum Product Subarray) — tư duy "duyệt từ trái sang phải, duy trì state tại i" giống hệt sliding với 2 biến.</li>
+      <li><strong>Sliding Window (topic 3):</strong> Khi state tại i chỉ phụ thuộc cửa sổ cố định các phần tử trước (vd. phụ thuộc i−1, i−2), bạn đang gặp "window cố định" — chính là công thức truy hồi.</li>
+      <li><strong>Binary Search (topic 5):</strong> Bài "Longest Increasing Subsequence" có cách O(n log n) dùng binary search trên mảng tail — nên học sau khi đã hiểu LIS O(n²).</li>
+      <li><strong>Java cơ bản:</strong> Mảng 1-D và 2-D (<code>int[] dp</code>, <code>boolean[] dp</code>), vòng lặp for, ghi nhớ giá trị ±∞ (<code>Integer.MAX_VALUE</code>, <code>Arrays.fill</code>).</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <ul>
+      <li><strong>Mảng 1-D <code>int[] dp</code> (cốt lõi):</strong> <code>dp[i]</code> lưu lời giải bài con thứ i — số cách, chi phí tối thiểu, độ dài tối đa… <strong>Tại sao hợp:</strong> trạng thái bài 1-D DP có chỉ số tuyến tính (vị trí trong chuỗi, số tiền, chỉ số phần tử), truy cập O(1), duyệt theo thứ tự tính được trước nên mỗi phần tử chỉ ghi 1 lần.</li>
+      <li><strong>Mảng <code>boolean[] dp</code>:</strong> Dùng khi bài hỏi "có được hay không" thay vì "tối ưu bao nhiêu" — vd. "Partition Equal Subset Sum": <code>dp[s]</code> = có tập con nào tổng bằng s. <strong>Tại sao hợp:</strong> mệnh đề đúng/sai gom trạng thái thành hữu hạn, ghi đè thay vì so sánh max — đơn giản hơn và vẫn đủ thông tin.</li>
+      <li><strong>Hai biến trượt (rolling variables):</strong> Khi <code>dp[i]</code> chỉ phụ thuộc <code>dp[i−1]</code>, <code>dp[i−2]</code> (Climbing Stairs, House Robber), không cần mảng — chỉ cần 2–3 biến. <strong>Tại sao hợp:</strong> giảm Space O(n) xuống O(1) — kỹ năng "nén dp" phỏng vấn viên hay yêu cầu follow-up.</li>
+      <li><strong>Mảng 2-D <code>int[][] dp</code> cho palindrome:</strong> "Longest Palindromic Substring" dùng <code>dp[i][j]</code> = s[i..j] có phải palindrome. <strong>Tại sao hợp:</strong> trạng thái cần 2 tham số (đầu và cuối đoạn) — đây là cầu nối tự nhiên sang topic 14 (2-D DP); nhiều bài trong topic này có thể tối ưu về center-expansion để không cần ma trận.</li>
+      <li><strong>HashMap memoization:</strong> Dùng trong đệ quy có trạng thái phức tạp (index + số dư, vd Coin Change với recursive approach) khi kích thước trạng thái không liên tục. <strong>Tại sao hợp:</strong> chỉ ghi nhớ các trạng thái thật sự chạm tới, tránh mảng rỗng to.</li>
+      <li><strong>Deque / multiset cho LIS O(n log n):</strong> Mảng <code>tail[]</code> giữ phần tử kết thúc nhỏ nhất của LIS có độ dài k. <strong>Tại sao hợp:</strong> binary search trên mảng đã sort một phần cho O(log n) mỗi phần tử — thấy được sự kết hợp Binary Search + DP.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+    <div class="pattern-block">
+      <h3>Linear Recurrence (fib-style)</h3>
+      <p><strong>Dấu hiệu:</strong> Đếm số cách làm việc với "mỗi bước đi 1 hoặc 2 đơn vị", "phụ thuộc 2–3 phần tử trước đó".</p>
+      <p><strong>Cách làm:</strong> Nhận diện công thức truy hồi từ đề (vd. <code>dp[i] = dp[i−1] + dp[i−2]</code>), khởi tạo base case (<code>dp[0]</code>, <code>dp[1]</code>), quét i tăng dần đến n. Sau khi đúng, nếu dp[i] chỉ phụ thuộc hằng số biến trước → nén thành biến. Time O(n), Space O(1).</p>
+      <p><strong>Ví dụ:</strong> "Climbing Stairs" (bài 1), "N-th Tribonacci Number" (bài 3), "Min Cost Climbing Stairs" (bài 2 — biến thể chi phí: <code>dp[i] = min(dp[i−1] + cost[i−1], dp[i−2] + cost[i−2])</code>).</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Decision DP (chọn / không chọn)</h3>
+      <p><strong>Dấu hiệu:</strong> Mỗi phần tử có 2 lựa chọn "lấy hoặc không lấy", "cướp hoặc bỏ qua", ràng buộc là 2 phần tử kề không được cùng lấy.</p>
+      <p><strong>Cách làm:</strong> Định nghĩa <code>dp[i]</code> = tối ưu đến (và bao gồm) phần tử i. Tại i: hoặc lấy i (cộng giá trị i, bỏ qua bài con bị cấm) hoặc không lấy i (kế thừa tối ưu trước). Luôn viết cả 2 nhánh rồi chọn max/min. <strong>Invariant:</strong> sau khi xử lý i, dp chứa lời giải tối ưu cho tiền tố [0..i].</p>
+      <p><strong>Ví dụ:</strong> "House Robber" (bài 4) — <code>dp[i] = max(dp[i−1], dp[i−2] + nums[i])</code>; "House Robber II" (bài 5) — chạy Decision DP 2 lần trên đoạn [0..n−2] và [1..n−1] vì vòng tròn kề nhau; "Maximum Product Subarray" (bài 10) — 2 biến max/min tại i vì nhân số âm đảo dấu.</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Knapsack-style DP (tổng / số cách)</h3>
+      <p><strong>Dấu hiệu:</strong> "Số đồng xu ít nhất để tạo ra số tiền", "có thể chia thành 2 nửa bằng nhau không", "có bao nhiêu cách cộng thành target".</p>
+      <p><strong>Cách làm:</strong> Trạng thái là bài toán con theo "chỉ số tiền/target". Với mỗi "vật phẩm" (đồng xu, số trong nums), cập nhật mảng dp theo thứ tự phù hợp: bài <em>tối thiểu</em> (Coin Change) quét target tăng dần cho phép dùng lại; bài <em>đếm cách</em> (Combination Sum IV) quét target tăng dần để thứ tự quan trọng; bài <em>có/không</em> (Partition Equal Subset Sum) quét giảm dần để mỗi phần tử chỉ dùng 1 lần. <strong>Chính thứ tự quét là dấu hiệu phân biệt 3 biến thể.</strong></p>
+      <p><strong>Ví dụ:</strong> "Coin Change" (bài 9) — <code>dp[amount] = min over coin of dp[amount−coin] + 1</code>; "Partition Equal Subset Sum" (bài 13) — <code>boolean[] dp</code>, duyệt phần tử ngoài, target giảm dần; "Combination Sum IV" (bài 14) — <code>dp[0]=1</code>, cộng dồn <code>dp[t] += dp[t−num]</code>; "Perfect Squares" (bài 15) — <code>dp[i] = 1 + min(dp[i−k²])</code>.</p>
+    </div>
+    <div class="pattern-block">
+      <h3>String / Segment DP (phân hoạch chuỗi)</h3>
+      <p><strong>Dấu hiệu:</strong> Câu hỏi về "chuỗi có tách được không", "đoạn s[i..j] có tính chất gì", "đếm cách cắt chuỗi".</p>
+      <p><strong>Cách làm:</strong> <code>dp[i]</code> (hoặc <code>dp[i][j]</code>) trả lời tính chất của tiền tố/đoạn. Duyệt theo độ dài hoặc theo vị trí kết thúc, mỗi trạng thái thử mọi "điểm cắt" hoặc "điểm đối xứng" hợp lệ. Với palindrome: <code>dp[i][j]</code> = s[i]==s[j] && dp[i+1][j−1] (đi theo độ dài tăng dần); hoặc tối ưu thành center expansion O(n²) không cần ma trận.</p>
+      <p><strong>Ví dụ:</strong> "Word Break" (bài 11) — <code>dp[i]</code> = s[0..i) tách được, thử mọi j &lt; i sao cho dp[j] đúng và s[j..i) ∈ dict; "Decode Ways" (bài 8) — <code>dp[i] = dp[i−1] (nếu s[i] ≠ '0') + dp[i−2] (nếu 10 ≤ 2 ký tự ≤ 26)</code>; "Longest Palindromic Substring" (bài 6) và "Palindromic Substrings" (bài 7).</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Sequence DP (LIS / phân hoạch mảng)</h3>
+      <p><strong>Dấu hiệu:</strong> "Chuỗi con tăng dần dài nhất", "chia mảng thành… sao cho…", "chia n thành các phần sao cho tích/hiệu tối ưu".</p>
+      <p><strong>Cách làm:</strong> <code>dp[i]</code> = lời giải tối ưu kết thúc tại (hoặc gồm) phần tử i; với mỗi i, thử mọi j &lt; i thỏa điều kiện để chuyển trạng thái — O(n²). Nâng cấp bằng binary search trên mảng auxiliary (LIS O(n log n)) hoặc quét đúng thứ tự cho knapsack. "Integer Break": <code>dp[i]</code> = tích tối ưu khi chia i, thử mọi chia đầu tiên j vì optimal substructure bảo đảm phần còn lại cũng tối ưu.</p>
+      <p><strong>Ví dụ:</strong> "Longest Increasing Subsequence" (bài 12), "Partition Equal Subset Sum" (bài 13), "Integer Break" (bài 16).</p>
+    </div>
+    <div class="pattern-block">
+      <h3>Game DP (minimax trên chuỗi)</h3>
+      <p><strong>Dấu hiệu:</strong> 2 người chơi luân phiên chọn từ 2 đầu của cấu trúc (chuỗi, mảng, đống đá), mỗi người chơi tối ưu hóa điểm của chính mình.</p>
+      <p><strong>Cách làm:</strong> <code>dp[i]</code> = chênh lệch (điểm người chơi hiện tại − điểm đối thủ) tối đa khi bắt đầu từ trạng thái i. Người hiện tại chọn lấy đầu trái hoặc phải, điểm nhận được = giá trị lấy + (tổng phần còn lại − dp của trạng thái sau) — vì phần sau đối thủ sẽ tối ưu hóa điểm <em>của đối thủ</em>, tức là tối thiểu hóa chênh lệch của ta. <strong>Không nhầm: đây không phải greedy chọn đầu lớn nhất.</strong></p>
+      <p><strong>Ví dụ:</strong> "Stone Game III" (bài 17, Hard) — <code>dp[i] = max(stones[i] − dp[i+1], stones[i] + stones[i+1] − dp[i+2], stones[i] + stones[i+1] + stones[i+2] − dp[i+3])</code>, quét i giảm dần.</p>
+    </div>
+  </section>
+
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table class="signals-table">
+      <thead>
+        <tr><th>Câu chữ trong đề</th><th>Nghĩ đến</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"number of ways to climb/steps, each step 1 or 2"</td><td>Linear Recurrence — <code>dp[i] = dp[i−1] + dp[i−2]</code></td></tr>
+        <tr><td>"minimum cost / minimum number of … to reach"</td><td>Min-cost linear DP — <code>dp[i]</code> = chi phí tối thiểu đến i</td></tr>
+        <tr><td>"cannot rob two adjacent houses / no two adjacent"</td><td>Decision DP — lấy/không lấy, <code>max(dp[i−1], dp[i−2] + x)</code></td></tr>
+        <tr><td>"arranged in a circle / first and last adjacent"</td><td>Decision DP + chia 2 bài con đoạn thẳng (bỏ đầu hoặc bỏ cuối)</td></tr>
+        <tr><td>"longest palindromic substring / count palindromic substrings"</td><td>String DP <code>dp[i][j]</code> hoặc center expansion</td></tr>
+        <tr><td>"number of ways to decode / decode digits to letters"</td><td>Linear DP 2 nhánh: 1 ký tự (≠'0') và 2 ký tự (10–26)</td></tr>
+        <tr><td>"fewest coins / fewest squares to make amount n"</td><td>Unbounded knapsack tối thiểu — quét target tăng dần</td></tr>
+        <tr><td>"can partition into two equal subsets / subset sum"</td><td>boolean knapsack — duyệt phần tử ngoài, target giảm dần</td></tr>
+        <tr><td>"number of combinations that sum to target" (thứ tự quan trọng)</td><td>Counting knapsack — <code>dp[t] += dp[t−num]</code>, quét tăng dần</td></tr>
+        <tr><td>"can string be segmented into dictionary words"</td><td>Word-break DP — <code>dp[i]</code> = tiền tố i tách được</td></tr>
+        <tr><td>"longest increasing subsequence"</td><td>Sequence DP O(n²) → nâng cấp binary search O(n log n)</td></tr>
+        <tr><td>"maximum product subarray" / giá trị âm, min/max</td><td>Track cả max và min tại mỗi i (số âm đảo dấu)</td></tr>
+        <tr><td>"two players alternate picking from ends of array"</td><td>Game DP minimax — dp = chênh lệch điểm, quét giảm dần</td></tr>
+        <tr><td>"divide n into k parts to maximize the product/…"</td><td>Integer Break DP — optimal substructure, thử mọi chia đầu tiên</td></tr>
+        <tr><td>Đề cho n lớn (10³–10⁵) và hỏi tối ưu + cấu trúc con/chuỗi</td><td>DP O(n) hoặc O(n²) — nếu n ≤ 10³ thì O(n²) với dp 2 chiều vẫn qua</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ul>
+      <li><strong>Sai thứ tự duyệt (đặc biệt với knapsack):</strong> Coin Change quét target <em>tăng</em> để đồng xu được dùng lại; Partition Equal Subset Sum quét target <em>giảm</em> để mỗi phần tử chỉ dùng 1 lần. Đảo 2 thứ tự này → kết quả sai ngay (Coin Change ra thừa, Subset Sum ra nhiều cách hơn thực tế). <strong>Nhớ:</strong> "dùng lại được → tăng dần, dùng 1 lần → giảm dần".</li>
+      <li><strong>Khởi tạo base case sai / thiếu:</strong> "Climbing Stairs" với n=1, n=2 phải trả về đúng nếu <code>dp[0]</code>, <code>dp[1]</code> đặt sai; Coin Change nếu khởi tạo dp[0]=0 nhưng phần còn lại = 0 thì <code>min</code> luôn lấy 0 → toàn bộ kết quả 0. Phải khởi tạo phần còn lại là giá trị vô cực (<code>amount + 1</code> hoặc <code>Integer.MAX_VALUE</code>) và kiểm tra <code>dp[amount]</code> còn vô cực thì trả −1.</li>
+      <li><strong>Quên kiểm tra giá trị "không đạt được":</strong> Decode Ways với chuỗi chứa '0' không hợp lệ ('0' một mình không giải mã được, "30" không phải 30 trong bảng 1–26) phải cho dp[i]=0; nếu quên, đếm thừa các cách giải mã sai.</li>
+      <li><strong>Nhầm chỗ cộng/trừ trong House Robber II (vòng tròn):</strong> Vì nhà đầu và nhà cuối kề nhau, không thể lấy cả 2. Phải chạy House Robber trên đoạn [0..n−2] và [1..n−1] rồi lấy max — chỉ chạy 1 đoạn là sai khi đáp án optimal nằm ở rìa.</li>
+      <li><strong>Chỉ track max, quên track min ở bài có số âm:</strong> "Maximum Product Subarray" — nhân với số âm biến max lớn nhất thành min. Phải duy trì cặp (maxEndingHere, minEndingHere) tại mỗi i và swap khi nhân số âm. Chỉ giữ max → đáp án sai khi chuỗi có số âm.</li>
+      <li><strong>Greedy bừa khi chưa chứng minh được optimal substructure:</strong> "Stone Game III" — chọn đầu lớn nhất nhất quán không tối ưu (đối thủ sẽ phản lại). Phải dùng minimax DP; "Integer Break" — chia đều không phải luôn đúng với mọi ràng buộc (cần dp chứng minh). DP an toàn hơn greedy khi chưa chứng minh được greedy choice property.</li>
+      <li><strong>Confusion giữa "đếm cách" và "tối ưu":</strong> "Combination Sum IV" là đếm cách với thứ tự quan trọng (quét tăng dần), còn bài đếm tập con (thứ tự không quan trọng) lại cần cách khác. Dùng nhầm công thức → sai count.</li>
+      <li><strong>Space không tối ưu khi phỏng vấn yêu cầu follow-up:</strong> Luôn tự hỏi "dp[i] phụ thuộc bao nhiêu bước trước?" — nếu ≤ 2 thì nén thành biến. Nhiều ứng viên chấp nhận O(n) và bị hỏi "reduce space được không?" mà không chuẩn bị sẵn.</li>
+      <li><strong>Quên edge case n=0 / chuỗi rỗng / target=0:</strong> Word Break với chuỗi rỗng (định nghĩa: chuỗi rỗng tách được → true), Partition Equal Subset Sum với tổng lẻ (trả false ngay, không cần dp), Decode Ways với chuỗi bắt đầu bằng '0'.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước — Arrays & Hashing (topic 1), Two Pointers (topic 2), Sliding Window (topic 3):</strong> DP 1-D là bước tự nhiên từ "duyệt mảng với biến state" — sliding window có state trong cửa sổ cố định, DP có state trong mảng ghi nhớ. House Robber dùng chính tư duy quét trái–phải với 2 biến.</li>
+      <li><strong>Trước — Backtracking (topic 8):</strong> Backtracking liệt kê mọi cách (exponential); DP ghi nhớ trạng thái trùng lặp để cắt nhánh. Coin Change có thể viết đệ quy + memo (backtracking có memo) rồi mới viết bottom-up — hai cách cùng recurrence.</li>
+      <li><strong>Trước — Binary Search (topic 5):</strong> LIS O(n log n) dùng binary search trên mảng tail. Đây là cầu nối "DP + Binary Search" — pattern lặp lại ở nhiều bài Hard.</li>
+      <li><strong>Sau — 2-D Dynamic Programming (topic 14):</strong> Direct pipeline. Palindrome (<code>dp[i][j]</code>), Partition Equal Subset Sum (bảng 2 chiều nhưng nén được thành 1-D) chính là cầu nối. Làm tốt 1-D sẽ làm 2-D dễ hơn vì cùng bộ câu hỏi: trạng thái / lựa chọn / recurrence.</li>
+      <li><strong>Sau — Greedy (topic 15):</strong> Greedy chọn locally optimal; DP lưu toàn bộ trạng thái. Nhiều bài Greedy có thể giải bằng DP (rồi chứng minh DP collapse về greedy). So sánh 2 cách giúp hiểu tại sao greedy cần chứng minh riêng.</li>
+      <li><strong>Sau — Intervals (topic 16) & Graphs (topic 11):</strong> Interval scheduling có biến thể DP theo sort theo end time (<code>dp[i]</code> = tối ưu đến interval i); shortest path trên DAG thực chất là DP theo topological order — liên hệ với topic 11.</li>
+      <li><strong>Nhịp với topic 17 (Math & Geometry) và 18 (Bit Manipulation):</strong> Integer Break liên quan tối ưu hóa số học; trạng thái subset có thể biểu diễn bằng bitmask (n nhỏ) — giao thoa với Bit Manipulation.</li>
+    </ul>
+  </section>
+
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Topic này có 17 bài, chia thành 2 trang (01-10.html và 11-17.html). Danh sách dưới đây được app.js tự động điền từ NC250 theo tiến độ của bạn:</p>
+    <ul class="lesson-list" data-lesson-list="1d-dynamic-programming"></ul>
+    <p><strong>Hướng dẫn đọc:</strong> Mỗi bài có badge difficulty (Easy/Medium/Hard) và badge pattern. Bài đã hoàn thành có dấu ✓. Click vào tên bài để mở lesson page với đầy đủ: Problem Overview → Brute Force → chuỗi suy luận đến Optimized → Visual (bảng DP) → Complexity → Proof → Common Mistakes → Quiz. Gợi ý: với mỗi bài, tự viết recurrence trên giấy <em>trước</em> khi mở section Optimized.</p>
+  </section>
+
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <div class="roadmap-grid">
+      <div class="roadmap-level">
+        <h3>Beginner (Easy — 3 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Hiểu quy trình 3 bước của 1-D DP: (1) viết đệ quy brute force, (2) xác định trạng thái <code>dp[i]</code>, (3) biến đệ quy thành vòng lặp bottom-up. Nắm linear recurrence và kỹ năng nén space.</p>
+        <ul>
+          <li><strong>Bài 1 (indexInTopic=1):</strong> Climbing Stairs — entry point kinh điển, <code>dp[i] = dp[i−1] + dp[i−2]</code>, làm quen base case và Fibonacci.</li>
+          <li><strong>Bài 2 (indexInTopic=2):</strong> Min Cost Climbing Stairs — biến thể min-cost, thêm cost array, practice chọn đúng base case.</li>
+          <li><strong>Bài 3 (indexInTopic=3):</strong> N-th Tribonacci Number — mở rộng lên 3 nhánh truy hồi, chắc chắn cách generalize.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn viết được dp[i] từ recurrence, chọn đúng thứ tự duyệt, và nén dp xuống O(1) biến.</p>
+      </div>
+      <div class="roadmap-level">
+        <h3>Intermediate (Medium — 13 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Thành thạo 4 pattern lớn: Decision DP, Knapsack-style, String/Segment DP, Sequence DP. Biết phân biệt bài "tối thiểu / đếm cách / có-không" và chọn đúng thứ tự quét; xử lý edge case chuỗi/số âm; follow-up nén space.</p>
+        <ul>
+          <li><strong>Bài 4 (indexInTopic=4):</strong> House Robber — Decision DP (lấy/không lấy), bài template cho cả nhóm.</li>
+          <li><strong>Bài 5 (indexInTopic=5):</strong> House Robber II — mở rộng vòng tròn, chia 2 bài con đoạn thẳng.</li>
+          <li><strong>Bài 6 (indexInTopic=6):</strong> Longest Palindromic Substring — string DP 2 chiều / center expansion.</li>
+          <li><strong>Bài 7 (indexInTopic=7):</strong> Palindromic Substrings — biến thể đếm, luyện center expansion.</li>
+          <li><strong>Bài 8 (indexInTopic=8):</strong> Decode Ways — linear DP 2 nhánh, cẩn thận '0' và giới hạn 26.</li>
+          <li><strong>Bài 9 (indexInTopic=9):</strong> Coin Change — unbounded knapsack tối thiểu, template quét tăng dần.</li>
+          <li><strong>Bài 10 (indexInTopic=10):</strong> Maximum Product Subarray — track max/min, bài kinh điển về state "đảo dấu".</li>
+          <li><strong>Bài 11 (indexInTopic=11):</strong> Word Break — phân hoạch chuỗi với dictionary, O(n²) kiểm tra từng đoạn.</li>
+          <li><strong>Bài 12 (indexInTopic=12):</strong> Longest Increasing Subsequence — sequence DP O(n²) rồi nâng cấp O(n log n) bằng binary search.</li>
+          <li><strong>Bài 13 (indexInTopic=13):</strong> Partition Equal Subset Sum — boolean knapsack, thứ tự quét giảm dần.</li>
+          <li><strong>Bài 14 (indexInTopic=14):</strong> Combination Sum IV — counting knapsack, thứ tự quan trọng, quét tăng dần.</li>
+          <li><strong>Bài 15 (indexInTopic=15):</strong> Perfect Squares — "số ít nhất" với tập bình phương, tối thiểu hóa.</li>
+          <li><strong>Bài 16 (indexInTopic=16):</strong> Integer Break — optimal substructure rõ ràng, thử mọi chia đầu tiên.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn nhận diện được pattern chỉ từ câu chữ đề, viết đúng thứ tự quét, và giải được hầu hết bài DP Medium trong phỏng vấn 45 phút.</p>
+      </div>
+      <div class="roadmap-level">
+        <h3>Advanced (Hard — 1 bài)</h3>
+        <p><strong>Mục tiêu:</strong> Game DP / minimax — trạng thái là chênh lệch điểm thay vì tuyệt đối; suy luận "đối thủ cũng tối ưu" và viết recurrence đảo nhánh.</p>
+        <ul>
+          <li><strong>Bài 17 (indexInTopic=17):</strong> Stone Game III — 2 người chơi lấy từ đầu mảng, dp[i] = chênh lệch tối đa khi bắt đầu tại i, quét giảm dần, 3 nhánh lựa chọn.</li>
+        </ul>
+        <p><strong>Sau khi xong:</strong> Bạn có đủ bộ công cụ 1-D DP (linear, decision, knapsack, string, sequence, game) và sẵn sàng sang 2-D Dynamic Programming (topic 14) — nơi trạng thái chỉ thêm một chiều.</p>
+      </div>
+    </div>
+    <p><strong>Phân bổ theo difficulty:</strong> Easy (bài 1–3) → Beginner, Medium (bài 4–16) → Intermediate, Hard (bài 17) → Advanced. Lý do: Easy chỉ cần nhận diện truy hồi tuyến tính; Medium đòi hỏi chọn đúng variant knapsack/string và xử lý edge case; Hard (Stone Game III) yêu cầu suy luận minimax 2 người chơi — mức cao nhất của tư duy trạng thái trong 1-D DP.</p>
+  </section>
+
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 820 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ liên kết tri thức 1-D Dynamic Programming">
+      <defs>
+        <marker id="arrow1d" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#718096"/>
+        </marker>
+        <marker id="arrow1d-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#63b3ed"/>
+        </marker>
+        <marker id="arrow1d-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#d6bcfa"/>
+        </marker>
+      </defs>
+
+      <rect width="820" height="640" fill="var(--bg-secondary, #1a1a2e)" rx="8"/>
+
+      <!-- Prerequisites (top) -->
+      <g class="prereq-group">
+        <rect x="40" y="26" width="170" height="52" fill="#4a5568" rx="6"/>
+        <text x="125" y="47" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Recursion + Memo</text>
+        <text x="125" y="65" text-anchor="middle" fill="#cbd5e0" font-size="11">topic 8 · đệ quy ghi nhớ</text>
+
+        <rect x="230" y="26" width="170" height="52" fill="#4a5568" rx="6"/>
+        <text x="315" y="47" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Arrays &amp; Two Pointers</text>
+        <text x="315" y="65" text-anchor="middle" fill="#cbd5e0" font-size="11">topic 1 · 2 · quét tuyến tính</text>
+
+        <rect x="420" y="26" width="170" height="52" fill="#4a5568" rx="6"/>
+        <text x="505" y="47" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Sliding Window</text>
+        <text x="505" y="65" text-anchor="middle" fill="#cbd5e0" font-size="11">topic 3 · state cố định</text>
+
+        <rect x="610" y="26" width="170" height="52" fill="#4a5568" rx="6"/>
+        <text x="695" y="47" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Binary Search</text>
+        <text x="695" y="65" text-anchor="middle" fill="#cbd5e0" font-size="11">topic 5 · LIS O(n log n)</text>
+      </g>
+
+      <!-- Arrows prereq -> core -->
+      <line x1="125" y1="78" x2="300" y2="130" stroke="#718096" stroke-width="2" marker-end="url(#arrow1d)"/>
+      <line x1="315" y1="78" x2="360" y2="130" stroke="#718096" stroke-width="2" marker-end="url(#arrow1d)"/>
+      <line x1="505" y1="78" x2="440" y2="130" stroke="#718096" stroke-width="2" marker-end="url(#arrow1d)"/>
+      <line x1="695" y1="78" x2="500" y2="130" stroke="#718096" stroke-width="2" marker-end="url(#arrow1d)"/>
+
+      <!-- Core concept -->
+      <rect x="230" y="130" width="360" height="72" fill="#2d3748" stroke="#63b3ed" stroke-width="3" rx="8"/>
+      <text x="410" y="158" text-anchor="middle" fill="#63b3ed" font-size="16" font-weight="bold">1-D DP: dp[0..n]</text>
+      <text x="410" y="182" text-anchor="middle" fill="white" font-size="12">Trạng thái · Lựa chọn · Recurrence · Base case</text>
+
+      <!-- Arrows core -> patterns -->
+      <line x1="300" y1="202" x2="110" y2="256" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow1d-blue)"/>
+      <line x1="360" y1="202" x2="270" y2="256" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow1d-blue)"/>
+      <line x1="440" y1="202" x2="450" y2="256" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow1d-blue)"/>
+      <line x1="500" y1="202" x2="630" y2="256" stroke="#63b3ed" stroke-width="2" marker-end="url(#arrow1d-blue)"/>
+
+      <!-- Patterns (row 1) -->
+      <g class="patterns">
+        <rect x="30" y="256" width="165" height="64" fill="#553c9a" rx="6"/>
+        <text x="112" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Linear Recurrence</text>
+        <text x="112" y="302" text-anchor="middle" fill="#d6bcfa" font-size="10">bài 1, 2, 3, 8</text>
+
+        <rect x="205" y="256" width="165" height="64" fill="#553c9a" rx="6"/>
+        <text x="287" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Decision DP</text>
+        <text x="287" y="302" text-anchor="middle" fill="#d6bcfa" font-size="10">bài 4, 5, 10</text>
+
+        <rect x="380" y="256" width="165" height="64" fill="#553c9a" rx="6"/>
+        <text x="462" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Knapsack-style</text>
+        <text x="462" y="302" text-anchor="middle" fill="#d6bcfa" font-size="10">bài 9, 13, 14, 15</text>
+
+        <rect x="555" y="256" width="165" height="64" fill="#553c9a" rx="6"/>
+        <text x="637" y="280" text-anchor="middle" fill="white" font-size="12" font-weight="bold">String / Sequence</text>
+        <text x="637" y="302" text-anchor="middle" fill="#d6bcfa" font-size="10">bài 6, 7, 11, 12, 16</text>
+      </g>
+
+      <!-- Arrows patterns -> problems -->
+      <line x1="112" y1="320" x2="112" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow1d-purple)"/>
+      <line x1="287" y1="320" x2="290" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow1d-purple)"/>
+      <line x1="462" y1="320" x2="470" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow1d-purple)"/>
+      <line x1="637" y1="320" x2="650" y2="380" stroke="#d6bcfa" stroke-width="2" marker-end="url(#arrow1d-purple)"/>
+
+      <!-- Problems by difficulty -->
+      <g class="problems">
+        <rect x="40" y="380" width="200" height="56" fill="#38a169" rx="6"/>
+        <text x="140" y="402" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Beginner · Easy (3 bài)</text>
+        <text x="140" y="422" text-anchor="middle" fill="#c6f6d5" font-size="10">bài 1, 2, 3</text>
+
+        <rect x="265" y="380" width="300" height="56" fill="#d69e2e" rx="6"/>
+        <text x="415" y="402" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Intermediate · Medium (13 bài)</text>
+        <text x="415" y="422" text-anchor="middle" fill="#fefcbf" font-size="10">bài 4 → 16</text>
+
+        <rect x="590" y="380" width="190" height="56" fill="#e53e3e" rx="6"/>
+        <text x="685" y="402" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Advanced · Hard (1 bài)</text>
+        <text x="685" y="422" text-anchor="middle" fill="#fed7d7" font-size="10">bài 17 · Stone Game III</text>
+      </g>
+
+      <!-- Game DP special note arrow -->
+      <line x1="415" y1="436" x2="660" y2="466" stroke="#718096" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow1d)"/>
+      <text x="530" y="462" text-anchor="middle" fill="#a0aec0" font-size="10">Game DP (minimax) mở rộng từ Decision DP</text>
+
+      <!-- Next topics -->
+      <g class="next-topics">
+        <rect x="60" y="530" width="200" height="56" fill="#2c5282" rx="6"/>
+        <text x="160" y="552" text-anchor="middle" fill="white" font-size="13" font-weight="bold">2-D DP (topic 14)</text>
+        <text x="160" y="572" text-anchor="middle" fill="#bee3f8" font-size="10">thêm 1 chiều vào trạng thái</text>
+
+        <rect x="310" y="530" width="200" height="56" fill="#2c5282" rx="6"/>
+        <text x="410" y="552" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Greedy (topic 15)</text>
+        <text x="410" y="572" text-anchor="middle" fill="#bee3f8" font-size="10">DP không cần trạng thái?</text>
+
+        <rect x="560" y="530" width="200" height="56" fill="#2c5282" rx="6"/>
+        <text x="660" y="552" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Intervals &amp; Graphs (16, 11)</text>
+        <text x="660" y="572" text-anchor="middle" fill="#bee3f8" font-size="10">DP theo end-time / DAG</text>
+      </g>
+
+      <!-- Arrows problems -> next -->
+      <line x1="140" y1="436" x2="160" y2="530" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow1d)"/>
+      <line x1="415" y1="436" x2="410" y2="530" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow1d)"/>
+      <line x1="685" y1="436" x2="660" y2="530" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow1d)"/>
+
+      <!-- Footer label -->
+      <text x="410" y="618" text-anchor="middle" fill="#a0aec0" font-size="11">1-D Dynamic Programming · 17 bài · 6 pattern · Java 17</text>
+    </svg>
+    <figcaption>Sơ đồ liên kết tri thức 1-D Dynamic Programming: Kiến thức nền (Recursion+Memo, Arrays/Two Pointers, Sliding Window, Binary Search) → khái niệm cốt lõi dp[0..n] (trạng thái · lựa chọn · recurrence) → 6 pattern (Linear Recurrence, Decision, Knapsack, String/Sequence, Game DP) → 17 bài tập phân theo difficulty (3 Easy / 13 Medium / 1 Hard) → topic tiếp theo (2-D DP, Greedy, Intervals &amp; Graphs).</figcaption>
+  </figure>
+</div>

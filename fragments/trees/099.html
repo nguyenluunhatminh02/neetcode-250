@@ -1,0 +1,534 @@
+<article class="lesson" id="lesson-099"
+  data-global-index="99"
+  data-topic-slug="trees"
+  data-index-in-topic="13"
+  data-difficulty="Medium"
+  data-leetcode="102"
+  data-pattern="Tree BFS"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Binary Tree; TreeNode; Queue/Deque"
+  data-skills="Tree BFS; Level grouping; Queue snapshot; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Tree BFS</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">99. Binary Tree Level Order Traversal</h2>
+  <p class="lesson-summary">Cho gốc cây nhị phân, trả về giá trị các node theo từng tầng — tầng 0 (góc) trước, mỗi tầng từ trái sang phải — bằng BFS dùng hàng đợi và "snapshot" kích thước hàng đợi để biết khi nào một tầng kết thúc.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Binary Tree Level Order Traversal</td></tr>
+    <tr><td>LeetCode</td><td>#102</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree BFS (duyệt theo tầng, hàng đợi + snapshot kích thước)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/binary-tree-level-order-traversal/">leetcode.com/problems/binary-tree-level-order-traversal</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Binary Tree; TreeNode; Queue/Deque</td></tr>
+    <tr><td>Skills learned</td><td>Tree BFS; Level grouping; Queue snapshot; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề ngắn:</strong> Cho gốc <code>root</code> của một cây nhị phân, trả về danh sách giá trị node <em>theo từng tầng</em>: tầng chứa gốc đứng đầu, mỗi tầng là một danh sách con, các node trong cùng tầng xếp theo thứ tự từ trái sang phải. Cây rỗng → danh sách rỗng.</p>
+    <p><strong>Input:</strong> <code>TreeNode root</code> (0 ≤ số node ≤ 2000, giá trị node trong [-1000, 1000]). <strong>Output:</strong> <code>List&lt;List&lt;Integer&gt;&gt;</code> — mỗi phần tử con là một tầng. <strong>Constraints:</strong> không giới hạn chiều cao, cây có thể lệch hoàn toàn.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+import java.util.*;
+
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (định dạng LeetCode)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[3,9,20,null,null,15,7]</td><td>[[3],[9,20],[15,7]]</td></tr>
+      <tr><td>single</td><td>[1]</td><td>[[1]]</td></tr>
+      <tr><td>empty</td><td>[] (root = null)</td><td>[]</td></tr>
+      <tr><td>full</td><td>[1,2,3,4,5,6,7]</td><td>[[1],[2,3],[4,5,6,7]]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: duyệt cây nhị phân theo <strong>thứ tự tầng (level order)</strong> — "level" nghĩa là nhóm các node có cùng khoảng cách từ gốc (gốc ở tầng 0, con của gốc ở tầng 1, v.v.). Kết quả không phải một dãy phẳng mà là <em>một danh sách của các danh sách</em>: mỗi danh sách con chứa giá trị của đúng một tầng, và các tầng xếp theo thứ tự từ trên xuống. Trong một tầng, thứ tự là <strong>từ trái sang phải</strong> theo cấu trúc cây (node bên trái của cùng cha xuất hiện trước node bên phải).</p>
+  <ul>
+    <li><strong>Input:</strong> <code>TreeNode root</code> — có thể là <code>null</code> (cây rỗng, 0 node).</li>
+    <li><strong>Output:</strong> <code>List&lt;List&lt;Integer&gt;&gt;</code> — mỗi phần tử con là một tầng; cây rỗng → danh sách <em>rỗng</em> (không phải <code>null</code>).</li>
+    <li><strong>Constraints:</strong> 0 ≤ số node ≤ 2000; giá trị node trong [-1000, 1000]; chiều cao không bị giới hạn — cây có thể là một "xích" lệch hoàn toàn (h = n = 2000).</li>
+    <li><strong>Edge cases:</strong> <code>root == null</code> → trả về danh sách rỗng; đúng 1 node → [[val]]; cây lệch hoàn toàn (mỗi tầng đúng 1 node); cây đầy (mỗi tầng nhiều node nhất ở tầng cuối); giá trị trùng nhau và giá trị âm — vẫn phải gom đúng tầng, không deduplicate.</li>
+    <li><strong>Điều khiến bài khó:</strong> duyệt một mình DFS hay BFS thì dễ, nhưng cái khó là <em>biết khi nào một tầng kết thúc</em> để bắt đầu danh sách con mới, và giữ đúng thứ tự trái–phải bên trong từng tầng. Sai một chỗ "snapshot" là các tầng bị trộn vào nhau.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> cây <code>[3,9,20,null,null,15,7]</code> — gốc 3 ở tầng 0; hai con 9 (trái) và 20 (phải) ở tầng 1; 15 và 7 là con của 20, ở tầng 2. Kết quả: <code>[[3],[9,20],[15,7]]</code>. Lưu ý 15,7 đứng SAU 9,20 (tầng 2 sau tầng 1), nhưng 15 đứng TRƯỚC 7 (cùng cha 20, trái trước phải).</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic (hãy tự trả lời trước khi mở hint):</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu bạn phải "xếp hàng" các node theo tầng, cấu trúc dữ liệu nào giữ được thứ tự vào hàng (FIFO) để node nào được phát hiện trước thì được xử lý trước?</strong></li>
+    <li><strong>Khi còn đang xử lý tầng k, tập node nào nên nằm trong hàng đợi — chỉ những node tầng k, hay cả node tầng k+1 đã "lòi" ra?</strong></li>
+    <li><strong>Làm sao phân biệt "đang xử lý node cuối của tầng k" với "node đầu của tầng k+1" mà không cần lưu chiều cao của từng node?</strong></li>
+    <li><strong>DFS đệ quy mang theo tham số depth cũng gom được node theo tầng — nhưng thứ tự node trong cùng một tầng có được đảm bảo là trái-sang-phải không, và bạn có biết tầng nào "xong" ngay tại thời điểm đang duyệt không?</strong></li>
+    <li><strong>Cây xích lệch hoàn toàn (mỗi tầng 1 node) và cây đầy (tầng cuối nhiều node nhất) — hàng đợi của bạn lớn tối đa bằng bao nhiêu node, và điều đó nói gì về Space Complexity?</strong></li>
+  </ul>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> hàng đợi FIFO (<code>ArrayDeque</code> trong Java — dùng <code>offer/poll</code>) để khám phá node theo đúng thứ tự từng tầng; một <code>List&lt;List&lt;Integer&gt;&gt;</code> ngoài để gom kết quả; một biến <code>size</code> "snapshot" kích thước hàng đợi tại đầu mỗi tầng. Không cần HashMap, không cần stack, không cần chiều cao tính trước.</p>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "theo từng tầng / level order / từng lớp", kết quả gom theo nhóm tầng, và yêu cầu thứ tự trái–phải trong tầng → pattern <strong>Tree BFS</strong>. Đây là bài kinh điển nhất của BFS trên cây: mọi bài "in theo tầng", "in zigzag theo tầng", "chiều sâu nhỏ nhất"… đều là biến thể của template này.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy hình dung hàng đợi chứa "những node chờ được ghi vào kết quả". Bắt đầu bằng việc đẩy gốc vào. Khi bạn pop một node, bạn ghi giá trị nó vào tầng nào — và bạn đẩy gì vào hàng đợi để tầng kế tiếp được khám phá đúng thứ tự?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Vấn đề "khi nào tầng kết thúc": tại thời điểm bắt đầu xử lý tầng k, hàng đợi chỉ chứa node tầng k (cùng cha mẹ đã kiểm chứng — hãy thử chứng minh bằng suy luận). Vậy hãy <em>đo</em> số phần tử đang có trong hàng đợi (<code>int levelSize = queue.size()</code>) rồi pop đúng <code>levelSize</code> phần tử — đó chính là toàn bộ tầng k.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Pseudocode cốt lõi: nếu root null → []; queue.offer(root); while queue không rỗng: levelSize = queue.size(); tạo list rỗng cho tầng hiện tại; lặp levelSize lần: node = queue.poll(); thêm node.val vào list; nếu node.left != null → offer trái, nếu node.right != null → offer phải; sau vòng lặp levelSize, thêm list vào kết quả. Điểm then chốt: snapshot size phải lấy TRƯỚC khi pop, và hai con phải được offer SAU khi đã ghi giá trị node hiện tại.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng &amp; tại sao nghĩ ra:</strong> cách "nguyên thủy" nhất xuất phát từ chính định nghĩa: tầng k = tập node cách gốc đúng k bước. Vậy với mỗi k = 0, 1, 2, … ta <em>quét lại toàn bộ cây một lần</em> để nhặt ra node có độ sâu đúng k; dừng khi một lượt quét không nhặt được gì (hết cây). Đây là cách dịch nghĩa đen của đề thành code — không cần cấu trúc dữ liệu thông minh, chỉ cần DFS có tham số độ sâu.</p>
+  <p><strong>Các bước:</strong> (1) tạo kết quả rỗng; (2) với depth = 0, 1, 2, …: chạy DFS gom mọi node có độ sâu bằng depth vào một list tạm; (3) nếu list tạm rỗng → hết cây, dừng; (4) nếu không, thêm list tạm vào kết quả rồi depth++.</p>
+  <pre class="pseudo"><code>BRUTE(root):
+  result = empty list
+  depth = 0
+  while true:
+    level = empty list
+    collectAtDepth(root, 0, depth, level)
+    if level is empty: break        // không còn node nào sâu hơn
+    result.append(level)
+    depth += 1
+  return result
+
+collectAtDepth(node, cur, target, out):
+  if node == null: return
+  if cur == target: out.append(node.val); return   // đúng tầng cần nhặt
+  collectAtDepth(node.left,  cur+1, target, out)
+  collectAtDepth(node.right, cur+1, target, out)</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge thường cung cấp sẵn; tự khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Brute: với MỖI tầng, DFS lại toàn bộ cây để nhặt node đúng độ sâu đó — O(n·h)
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        int depth = 0;
+        while (true) {
+            List&lt;Integer&gt; level = new ArrayList&lt;&gt;();
+            collectAtDepth(root, 0, depth, level);
+            if (level.isEmpty()) break;   // hết cây: không còn tầng nào
+            result.add(level);
+            depth++;
+        }
+        return result;
+    }
+
+    // Quét cây, ghi vào out mọi node có độ sâu == target
+    private void collectAtDepth(TreeNode node, int cur, int target, List&lt;Integer&gt; out) {
+        if (node == null) return;
+        if (cur == target) {
+            out.add(node.val);           // đúng tầng cần nhặt — dừng quét sâu hơn
+            return;
+        }
+        collectAtDepth(node.left, cur + 1, target, out);
+        collectAtDepth(node.right, cur + 1, target, out);
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[3,9,20,null,null,15,7]</code>:</p>
+  <ul>
+    <li>depth=0: collectAtDepth nhặt 3 → level=[3] → kết quả [[3]]</li>
+    <li>depth=1: DFS thăm 3 (cur=0≠1, xuống hai con), nhặt 9 rồi 20 → level=[9,20] → [[3],[9,20]]</li>
+    <li>depth=2: DFS thăm 3→9 (hết, hai con null), 3→20→15, 3→20→7 → level=[15,7] → [[3],[9,20],[15,7]]</li>
+    <li>depth=3: DFS không nhặt được gì → level rỗng → dừng ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n·h) — có h tầng (h = chiều cao), mỗi tầng lại duyệt <em>cả cây</em> n node (các node nông bị quét lại mỗi tầng). Cụ thể: tầng 0 quét n node, tầng 1 quét n node, … tổng ≈ n·h. Cây lệch h = n → O(n²).</p>
+  <p><strong>Space Complexity:</strong> O(h) cho stack đệ quy (depth-first sâu tối đa = chiều cao) cộng O(w) cho list tạm tầng đang gom; cộng O(n) cho kết quả (bắt buộc). Không dùng hàng đợi nào.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ trực giác — dịch nguyên định nghĩa "tầng k = node cách gốc k bước" thành code, không cần hiểu BFS. <strong>Nhược điểm:</strong> lãng phí nghiêm trọng — mỗi node ở tầng i bị "thăm lại" ở mọi tầng j ≥ i; với cây lệch 2000 node thì ~2000·2000/2 lần thăm; code dài (vòng while + hàm đệ quy phụ), và không cho ta cấu trúc để mở rộng sang các biến thể BFS (zigzag, chiều sâu nhỏ nhất…).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải việc nhặt node theo độ sâu — mà là <em>quét lại toàn bộ cây cho mỗi tầng</em>. Vòng while chạy h lần, mỗi lần <code>collectAtDepth</code> thăm đủ n node để chứng minh "node này có đúng độ sâu k không" — trong khi thông tin độ sâu của một node <em>đã được biết ngay khi ta đi qua nó lần đầu tiên</em>.</p>
+  <p><strong>Phép tính lặp lại:</strong> phép tính "node này nằm ở tầng nào" bị lặp lại h lần cho mỗi node. Node gốc được thử ở mọi tầng 0..h-1; node ở tầng 0 được thử ở mọi tầng… — tổng chi phí trùng lặp đúng là cái mà O(n·h) đo được.</p>
+  <p><strong>Cách lưu trung gian — bước 1 (gộp việc tính độ sâu):</strong> thay vì quét cây h lần, ta có thể quét <em>một lần duy nhất</em>, vừa đi vừa mang theo độ sâu hiện tại (<code>cur</code>), và ghi node vào đúng list kết quả theo chỉ số <code>cur</code>. Mỗi node được xử lý đúng một lần → O(n). Nhưng cách này còn hai vấn đề: (a) thứ tự node trong cùng tầng có được đảm bảo là trái-sang-phải hay không còn phụ thuộc vào thứ tự DFS bạn chọn — rất dễ sai âm thầm; (b) bạn chỉ biết "tầng nào đã xong" <em>cuối cùng</em> khi đã duyệt hết — không có ranh giới tầng rõ ràng trong lúc chạy, nên không tiện cho các biến thể (in khi đang duyệt, zigzag…).</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li>Brute nói: "muốn node tầng k thì phải biết độ sâu của nó" → nên gom node <em>ngay khi đang đi qua nó</em>, không cần quét lại. → O(n) nếu mang theo depth.</li>
+    <li>Nhưng DFS mang depth lại giấu hai điểm yếu: thứ tự trong tầng phụ thuộc kỹ thuật duyệt, và ranh giới tầng không rõ ràng. Ta cần một thứ tự duyệt mà <em>bản chất</em> đã đi theo tầng.</li>
+    <li>Hỏi lại: theo định nghĩa, tầng k+1 chỉ chứa con của node tầng k. Vậy <em>node tầng k phải được xử lý xong trước khi chạm vào node tầng k+1</em> — đây chính là thứ tự FIFO: node nào được "khám phá" trước thì nên được ghi trước.</li>
+    <li>Cấu trúc FIFO = hàng đợi. Khởi đầu: đẩy gốc (tầng 0) vào. Mỗi lần pop một node, ta ghi nó vào tầng <em>hiện tại</em> và đẩy hai con (tầng kế tiếp) vào <strong>sau cùng</strong> — nhờ vậy hàng đợi luôn giữ đúng thứ tự trái-sang-phải theo tầng.</li>
+    <li>Còn ranh giới tầng? Tại thời điểm bắt đầu xử lý tầng k, hàng đợi chứa <em>đúng</em> node tầng k (xem invariant bên dưới) — vậy <code>queue.size()</code> lúc đó chính là kích thước tầng k. Snapshot con số này rồi pop đúng từng đó phần tử: hết snapshot = hết tầng, bắt đầu list mới. Không cần lưu depth của bất kỳ node nào.</li>
+    <li>Kết quả: một vòng <code>while</code> quét đúng mỗi node một lần (O(n)), mỗi tầng là một list con được đóng lại đúng lúc bằng snapshot — đây là template Tree BFS chuẩn.</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> tại <strong>đầu</strong> mỗi lần vào vòng <code>while</code> (tức sau khi xử lý xong tầng trước), hàng đợi chứa <em>đúng và chỉ</em> các node của tầng kế tiếp, theo đúng thứ tự từ trái sang phải; mọi node của các tầng sâu hơn chưa được khám phá, mọi node các tầng đã xử lý đã rời hàng đợi.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> BFS bằng hàng đợi — mỗi vòng lặp của <code>while</code> xử lý đúng <em>một</em> tầng: snapshot <code>queue.size()</code> làm số node của tầng, pop đúng từng đó phần tử vào một list con, mỗi lần pop lại đẩy hai con vào hàng đợi cho tầng sau.</p>
+  <p><strong>Key Observation:</strong> tại đầu mỗi tầng, hàng đợi chứa đúng node tầng đó (theo invariant) — nên <code>size()</code> là "đoạn văn phân cách" giữa hai tầng. Và vì hàng đợi FIFO, node được offer trước (trái) được poll trước → thứ tự trong tầng tự động đúng trái-sang-phải.</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  result = empty list
+  if root == null: return result       // cây rỗng → list rỗng
+  queue = new queue
+  queue.offer(root)
+  while queue not empty:
+    levelSize = queue.size()           // SNAPSHOT: số node của tầng hiện tại
+    level = empty list
+    repeat levelSize times:
+      node = queue.poll()              // lấy node tầng hiện tại (FIFO → đúng thứ tự)
+      level.append(node.val)           // ghi TRƯỚC khi đẩy con
+      if node.left  != null: queue.offer(node.left)
+      if node.right != null: queue.offer(node.right)
+    result.append(level)               // đóng tầng
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge thường cung cấp sẵn; tự khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+// Optimized: Tree BFS — snapshot queue.size() để cắt ranh giới tầng
+class Solution {
+    public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+        List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+        if (root == null) return result;      // cây rỗng: danh sách rỗng, không null
+        Deque&lt;TreeNode&gt; queue = new ArrayDeque&lt;&gt;();
+        queue.offer(root);                    // tầng 0 chỉ có gốc
+        while (!queue.isEmpty()) {
+            int levelSize = queue.size();     // SNAPSHOT trước khi pop — đây là kích thước tầng hiện tại
+            List&lt;Integer&gt; level = new ArrayList&lt;&gt;(levelSize);
+            for (int i = 0; i &lt; levelSize; i++) {
+                TreeNode node = queue.poll(); // FIFO: đúng thứ tự trái-sang-phải trong tầng
+                level.add(node.val);          // ghi giá trị TRƯỚC khi đẩy con xuống tầng sau
+                if (node.left != null) queue.offer(node.left);   // ArrayDeque offer null sẽ NPE
+                if (node.right != null) queue.offer(node.right);
+            }
+            result.add(level);                // hết snapshot = hết tầng → đóng list con
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây <code>[3,9,20,null,null,15,7]</code> — hàng đợi ghi từ đầu (trái) sang cuối (phải):</p>
+  <ul>
+    <li>Init: queue = [3], result = []</li>
+    <li>Vòng 1: levelSize = 1 → poll 3 → level = [3]; offer 9, offer 20 → queue = [9, 20]; đóng tầng → result = [[3]]</li>
+    <li>Vòng 2: levelSize = 2 → poll 9 → level = [9] (hai con null, không offer); poll 20 → level = [9,20]; offer 15, offer 7 → queue = [15, 7]; đóng tầng → [[3],[9,20]]</li>
+    <li>Vòng 3: levelSize = 2 → poll 15 → [15]; poll 7 → [15,7]; không offer gì → queue rỗng; đóng tầng → [[3],[9,20],[15,7]]</li>
+    <li>queue rỗng → thoát, trả kết quả ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>root == null</code> → return ngay danh sách rỗng (không vào vòng, không NPE) ✓; 1 node → levelSize=1, ghi [val], không có con → [[val]] ✓; cây xích 2000 node → mỗi vòng levelSize=1, queue luôn ≤ 1 phần tử, 2000 vòng, không stack overflow (không đệ quy) ✓; giá trị trùng/âm không ảnh hưởng vì chỉ đọc <code>node.val</code>; cây đầy → tầng cuối cùng có nhiều node nhất, queue lớn tối đa ≈ n/2.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa tĩnh: cây <code>[3,9,20,null,null,15,7]</code> với ba dải màu theo tầng, và bảng trạng thái hàng đợi cho thấy snapshot <code>levelSize</code> đóng vai trò "đoạn văn phân cách" giữa các tầng:</p>
+  <svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây nhị phân ba tầng với màu phân biệt theo tầng">
+    <!-- Dải tầng -->
+    <rect x="30" y="14" width="660" height="86" rx="10" fill="#1d4ed8" fill-opacity="0.14"/>
+    <rect x="30" y="108" width="660" height="86" rx="10" fill="#059669" fill-opacity="0.14"/>
+    <rect x="30" y="202" width="660" height="90" rx="10" fill="#d97706" fill-opacity="0.14"/>
+    <text x="52" y="36" font-size="13" fill="#93c5fd" font-family="sans-serif" font-weight="bold">Tầng 0 — levelSize = 1</text>
+    <text x="52" y="130" font-size="13" fill="#6ee7b7" font-family="sans-serif" font-weight="bold">Tầng 1 — levelSize = 2</text>
+    <text x="52" y="224" font-size="13" fill="#fcd34d" font-family="sans-serif" font-weight="bold">Tầng 2 — levelSize = 2</text>
+    <!-- Cạnh -->
+    <g stroke="#94a3b8" stroke-width="2">
+      <line x1="360" y1="72" x2="230" y2="152"/>
+      <line x1="360" y1="72" x2="490" y2="152"/>
+      <line x1="230" y1="176" x2="170" y2="250"/>
+      <line x1="230" y1="176" x2="290" y2="250"/>
+      <line x1="490" y1="176" x2="430" y2="250"/>
+      <line x1="490" y1="176" x2="550" y2="250"/>
+    </g>
+    <!-- Node tầng 0 -->
+    <circle cx="360" cy="64" r="24" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+    <text x="360" y="70" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="monospace">3</text>
+    <!-- Node tầng 1 -->
+    <circle cx="230" cy="164" r="24" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="230" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="monospace">9</text>
+    <circle cx="490" cy="164" r="24" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="490" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="monospace">20</text>
+    <!-- Node tầng 2 -->
+    <circle cx="170" cy="258" r="24" fill="#d97706" stroke="#fcd34d" stroke-width="2"/>
+    <text x="170" y="264" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="monospace">15</text>
+    <circle cx="290" cy="258" r="24" fill="#d97706" stroke="#fcd34d" stroke-width="2"/>
+    <text x="290" y="264" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="monospace">7</text>
+    <!-- Chú thích -->
+    <text x="360" y="316" text-anchor="middle" font-size="13" fill="#cbd5e1" font-family="sans-serif">Mỗi dải màu = một list con; offer con SAU khi ghi node hiện tại → queue giữ đúng thứ tự trái-sang-phải</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="15,7" data-cursors="head:0" data-highlight="0,1" data-caption="Queue đúng lúc bắt đầu tầng 2: snapshot levelSize = 2, poll 15 trước (offer từ trái), rồi 7"></div>
+  <p><strong>Bảng step-by-step</strong> (cùng ví dụ — cột Queue ghi từ đầu đến cuối):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>levelSize</th><th>poll → level</th><th>offer con</th><th>Queue (sau vòng)</th><th>result</th></tr>
+    <tr><td>init</td><td>—</td><td>—</td><td>offer 3</td><td>[3]</td><td>[]</td></tr>
+    <tr><td>vòng 1</td><td>1</td><td>3 → [3]</td><td>9, 20</td><td>[9, 20]</td><td>[[3]]</td></tr>
+    <tr><td>vòng 2 (i=0)</td><td>2</td><td>9 → [9]</td><td>—</td><td>[20]</td><td>[[3]]</td></tr>
+    <tr><td>vòng 2 (i=1)</td><td>2</td><td>20 → [9,20]</td><td>15, 7</td><td>[15, 7]</td><td>[[3],[9,20]]</td></tr>
+    <tr><td>vòng 3 (i=0)</td><td>2</td><td>15 → [15]</td><td>—</td><td>[7]</td><td>[[3],[9,20]]</td></tr>
+    <tr><td>vòng 3 (i=1)</td><td>2</td><td>7 → [15,7]</td><td>—</td><td>[] → thoát</td><td>[[3],[9,20],[15,7]]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — mỗi node được offer vào hàng đợi đúng một lần và poll đúng một lần; mỗi thao tác offer/poll/add là O(1). Tổng = 2n thao tác. Không thể tốt hơn vì kết quả chứa giá trị của cả n node nên phải chạm mọi node ít nhất một lần.</li>
+    <li><strong>Space (optimized):</strong> O(n) auxiliary — worst case hàng đợi chứa tầng nhiều node nhất; cây đầy thì tầng cuối ≈ n/2 → O(n); cây lệch thì queue chỉ 1 phần tử → O(1). Cộng O(n) cho kết quả (bắt buộc, không tính auxiliary). Không đệ quy nên không có stack O(h).</li>
+    <li><strong>Brute:</strong> Time O(n·h) — mỗi tầng quét lại toàn cây; Space O(h) stack đệ quy + O(w) list tạm — nhưng time thua xa, cây lệch 2000 node → ~4 triệu lần thăm so với 2000 của BFS.</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> time đều O(n) — không phụ thuộc hình dạng cây. Space best O(1) auxiliary (cây lệch), worst O(n) (cây đầy, tầng cuối n/2 node).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS per level)</th><th>Optimized (BFS + snapshot)</th></tr>
+    <tr><td>Time</td><td>O(n·h) — mỗi tầng quét lại toàn cây; lệch h=n → O(n²)</td><td>O(n) — mỗi node 1 offer + 1 poll, mỗi thao tác O(1)</td></tr>
+    <tr><td>Space auxiliary</td><td>O(h) stack đệ quy + O(w) list tạm</td><td>O(width) hàng đợi — worst O(n), best O(1)</td></tr>
+    <tr><td>Stack hệ thống</td><td>có — cây lệch 2000 → depth 2000, dễ StackOverflow</td><td>không — hoàn toàn iterative</td></tr>
+    <tr><td>Ranh giới tầng</td><td>hiểu qua biến depth, quét lại để xác nhận</td><td>snapshot queue.size() — rõ ràng, dùng được khi đang duyệt</td></tr>
+    <tr><td>Thứ tự trái-phải</td><td>phụ thuộc kỹ thuật DFS (dễ sai âm thầm)</td><td>tự nhiên nhờ FIFO — offer trái trước</td></tr>
+    <tr><td>Mở rộng (zigzag, depth,…)</td><td>phải viết lại gần như toàn bộ</td><td>chỉ đổi vài dòng trong cùng template</td></tr>
+  </table>
+  <p>Bài này là điển hình cho việc <strong>chuyển cấu trúc duyệt</strong> để loại bỏ tính lặp: O(n·h) → O(n) không đến từ việc "thông minh hơn" từng phép tính, mà từ việc mỗi node chỉ được xử lý đúng một lần, và ranh giới tầng lấy từ kích thước hàng đợi thay vì quét lại.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp cho vòng <code>while</code> + <code>for</code> lồng của BFS; đây không phải bài greedy hay optimal substructure.</p>
+  <p><strong>Invariant I:</strong> tại <strong>đầu</strong> mỗi lần vào vòng <code>while</code>, hàng đợi chứa đúng và chỉ các node của tầng kế tiếp cần xử lý, sắp theo đúng thứ tự từ trái sang phải; <code>result</code> chứa đúng các tầng đã xử lý xong, theo thứ tự tăng dần.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> trước vòng lặp: nếu <code>root == null</code> ta đã return đúng (cây rỗng → []). Nếu không: hàng đợi = [root] — đúng tập node tầng 0, đúng thứ tự (chỉ một node); result = [] là kết quả đúng cho "đã xử lý 0 tầng". I đúng.</li>
+    <li><strong>Bảo toàn — giả sử I đúng ở đầu vòng:</strong> Gọi <code>levelSize = queue.size()</code> — theo I, đây đúng là số node của tầng k. Vòng <code>for</code> chạy đúng <code>levelSize</code> lần:
+      <ol>
+        <li>Mỗi lần <code>poll()</code> lấy node đầu hàng đợi — theo I, node này thuộc tầng k và đúng thứ tự trái-sang-phải → <code>level</code> thu được đúng toàn bộ giá trị tầng k theo đúng thứ tự.</li>
+        <li>Khi poll node tầng k, ta offer hai con (thuộc tầng k+1) vào <em>cuối</em> hàng đợi. Vì FIFO, các con được xếp sau mọi node còn lại của tầng k (chúng sẽ bị poll hết trong đúng <code>levelSize</code> lần) và theo thứ tự: cha nào được poll trước thì con trái của cha đó được offer trước con phải, và trước mọi con của cha được poll sau → đúng thứ tự trái-sang-phải của tầng k+1.</li>
+        <li>Sau đúng <code>levelSize</code> lần poll: mọi node tầng k đã rời hàng đợi; hàng đợi giờ chứa đúng tập node tầng k+1 (chưa có tầng k+2 vì chỉ node tầng k mới bị poll và offer con), đúng thứ tự. <code>result.add(level)</code> → result chứa các tầng 0..k đúng thứ tự.</li>
+      </ol>
+      Vậy I đúng ở đầu vòng kế tiếp.
+    </li>
+    <li><strong>Kết thúc:</strong> vòng thoát khi hàng đợi rỗng. Theo I, hàng đợi rỗng nghĩa là không còn tầng nào chưa xử lý — mọi node đã được thăm (mỗi node chỉ tồn tại hữu hạn trên cây, đều từng được offer khi cha được poll, và hàng đợi rỗng chứng tỏ đã poll hết). Theo I, result chứa mọi tầng theo đúng thứ tự. Trả result là đúng. □</li>
+  </ul>
+  <p><strong>Ghi chú về thứ tự trong tầng:</strong> bước 2 ở trên chính là lời chứng minh nhỏ cho "FIFO ⇒ trái-trước-phải" — đây là lý do ta offer con trái <em>trước</em> con phải (nếu đảo chiều, các tầng vẫn đúng nhưng thứ tự trong tầng thành phải-trước-trái).</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Lấy <code>queue.size()</code> SAU khi đã poll vài phần tử (hoặc đặt snapshot sai chỗ):</strong> nếu viết <code>for (int i = 0; i &lt; queue.size(); i++)</code> mà <code>size()</code> được đánh giá lại mỗi lần lặp, thì số lần lặp bị hụt (queue co dần) → tầng bị cắt cụt, node rơi sang tầng sau. Snapshot phải là một biến <code>int</code> lấy <em>trước</em> vòng for.</li>
+    <li><strong>Offer hai con TRƯỚC khi ghi <code>node.val</code> (hoặc offer con vào giữa việc ghi level):</strong> khiến thứ tự trong tầng sai — giá trị con có thể bị trộn vào list tầng hiện tại theo kiểu "ghi theo lúc offer". Luôn: poll → ghi → offer con.</li>
+    <li><strong>Offer <code>null</code> vào ArrayDeque:</strong> <code>queue.offer(node.left)</code> khi <code>node.left == null</code> ném NullPointerException (ArrayDeque không nhận phần tử null, khác <code>LinkedList</code>). Phải check <code>!= null</code> trước — đây là lỗi compile/runtime kinh điển với bài này.</li>
+    <li><strong>Trả về <code>null</code> thay vì danh sách rỗng với cây rỗng:</strong> <code>root == null</code> mà không return sớm → vào vòng với queue rỗng, trả <code>[]</code> thì ổn; nhưng nếu viết <code>if (root == null) return null;</code> → judge reject vì yêu cầu <code>List&lt;List&lt;Integer&gt;&gt;</code> rỗng. Luôn trả <code>new ArrayList&lt;&gt;()</code>.</li>
+    <li><strong>Đảo thứ tự offer (phải trước trái):</strong> các tầng vẫn đúng, nhưng trong tầng các node con của cùng cha bị đảo → [[3],[20,9],…] sai "trái sang phải" — lỗi âm thầm vì test với cây đầy (nhiều giá trị khác nhau) sẽ bắt, nhưng test với cây 2 node cùng giá trị có thể qua.</li>
+    <li><strong>Dùng DFS đệ quy mang depth rồi cho là xong:</strong> thứ tự node trong cùng tầng phụ thuộc thứ tự thăm (preorder/inorder khác nhau → khác thứ tự trong tầng), và không có ranh giới tầng khi đang chạy — dễ viết sai khi mở rộng sang zigzag. BFS là cách có chứng minh invariant rõ ràng.</li>
+    <li><strong>Sai signature:</strong> trả <code>int[]</code> hoặc <code>void</code> in ra console thay vì <code>List&lt;List&lt;Integer&gt;&gt;</code> — judge không chấp nhận dù logic đúng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[3,9,20,null,null,15,7]</td><td>[[3],[9,20],[15,7]]</td><td>3 tầng, cây không cân</td></tr>
+    <tr><td>Normal (full tree)</td><td>[1,2,3,4,5,6,7]</td><td>[[1],[2,3],[4,5,6,7]]</td><td>tầng cuối đầy, kiểm thứ tự trái-phải</td></tr>
+    <tr><td>Empty</td><td>null</td><td>[]</td><td>0 node — edge case quan trọng nhất</td></tr>
+    <tr><td>Single element</td><td>[42]</td><td>[[42]]</td><td>1 node — chỉ 1 tầng</td></tr>
+    <tr><td>Duplicates</td><td>[1,1,1,1]</td><td>[[1],[1,1],[1]]</td><td>giá trị trùng — vẫn gom đúng tầng, không dedup</td></tr>
+    <tr><td>Boundary giá trị</td><td>[-1000,-1000,-1000]</td><td>[[-1000],[-1000,-1000]]</td><td>giá trị min theo constraints</td></tr>
+    <tr><td>Left-skew (mỗi tầng 1 node)</td><td>xích 100 node lệch trái</td><td>100 list, mỗi list 1 phần tử</td><td>worst-case height, queue size luôn 1</td></tr>
+    <tr><td>Large input</td><td>cây đầy 3 tầng (1+2+4+8 node)</td><td>4 tầng đúng thứ tự</td><td>kiểm tra snapshot với levelSize tăng dần</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) bởi extract_java — có main, in ALL TESTS PASSED
+class Harness {
+    // Dựng cây từ mảng level-order kiểu LeetCode (null = không có node)
+    static TreeNode build(Integer[] a) {
+        if (a == null || a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        java.util.ArrayDeque&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() &amp;&amp; i &lt; a.length) {
+            TreeNode n = q.poll();
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.left = new TreeNode(a[i]); q.add(n.left); }
+            i++;
+            if (i &lt; a.length &amp;&amp; a[i] != null) { n.right = new TreeNode(a[i]); q.add(n.right); }
+            i++;
+        }
+        return root;
+    }
+
+    public void check(List&lt;List&lt;Integer&gt;&gt; got, List&lt;List&lt;Integer&gt;&gt; want, String name) {
+        if (!got.equals(want)) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Harness h = new Harness();
+        Solution s = new Solution();
+        // Normal — ví dụ đề bài
+        h.check(s.levelOrder(build(new Integer[]{3, 9, 20, null, null, 15, 7})),
+              List.of(List.of(3), List.of(9, 20), List.of(15, 7)), "lc-example");
+        // Full tree 3 tầng — kiểm thứ tự trái-sang-phải từng tầng
+        h.check(s.levelOrder(build(new Integer[]{1, 2, 3, 4, 5, 6, 7})),
+              List.of(List.of(1), List.of(2, 3), List.of(4, 5, 6, 7)), "full-tree");
+        // Empty — root null phải trả [] chứ không phải null
+        List&lt;List&lt;Integer&gt;&gt; empty = s.levelOrder(null);
+        if (empty == null || !empty.isEmpty()) throw new AssertionError("empty: " + empty);
+        // Single element
+        h.check(s.levelOrder(new TreeNode(42)), List.of(List.of(42)), "single");
+        // Duplicates — vẫn gom đúng tầng, không deduplicate
+        // [1,1,1,1] = gốc 1, con trái 1, con phải 1, con-trái-của-trái 1 → tầng 2 chỉ có 1 node
+        h.check(s.levelOrder(build(new Integer[]{1, 1, 1, 1})),
+              List.of(List.of(1), List.of(1, 1), List.of(1)), "duplicates");
+        // Boundary giá trị min
+        h.check(s.levelOrder(build(new Integer[]{-1000, -1000, -1000})),
+              List.of(List.of(-1000), List.of(-1000, -1000)), "min-values");
+        // Left-skew 100 node: mỗi tầng đúng 1 node — worst-case height, queue luôn ≤ 1
+        TreeNode skew = null;
+        for (int i = 100; i &gt;= 1; i--) skew = new TreeNode(i, skew, null);
+        List&lt;List&lt;Integer&gt;&gt; gotSkew = s.levelOrder(skew);
+        if (gotSkew.size() != 100) {
+            throw new AssertionError("skew levels: " + gotSkew.size() + " want 100");
+        }
+        for (int i = 0; i &lt; 100; i++) {
+            List&lt;Integer&gt; lv = gotSkew.get(i);
+            if (lv.size() != 1 || lv.get(0) != i + 1) {
+                throw new AssertionError("skew level " + i + ": " + lv);
+            }
+        }
+        // Large: cây đầy tới tầng 5 (31 node) — levelSize tăng 1→2→4→8→16
+        Integer[] full = new Integer[31];
+        for (int i = 0; i &lt; 31; i++) full[i] = i + 1;
+        List&lt;List&lt;Integer&gt;&gt; gotFull = s.levelOrder(build(full));
+        if (gotFull.size() != 5) throw new AssertionError("full depth: " + gotFull.size());
+        if (!gotFull.get(4).equals(List.of(16, 17, 18, 19, 20, 21, 22, 23,
+                                           24, 25, 26, 27, 28, 29, 30, 31))) {
+            throw new AssertionError("full last level: " + gotFull.get(4));
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Binary Tree Zigzag Level Order Traversal (LC 103):</strong> — Suy nghĩ: giữ nguyên template BFS, nhưng đảo list của tầng lẻ (hoặc offer con phải trước con trái ở tầng lẻ) — bạn chọn cách nào và tại sao cách đảo list an toàn hơn cách đổi thứ tự offer?</li>
+    <li><strong>Minimum Depth of Binary Tree (LC 111):</strong> — Hướng: BFS dừng ở node lá đầu tiên — vì sao BFS cho "cận dưới" còn DFS phải so sánh mọi đường? Bạn cần thêm biến gì trong vòng while?</li>
+    <li><strong>Invert Binary Tree / Populating Next Right Pointers:</strong> — Suy nghĩ: cùng template, khác mỗi chỗ "xử lý node khi poll" — hãy liệt kê 3 bài chỉ khác một vài dòng so với levelOrder.</li>
+    <li><strong>Không dùng hàng đợi (O(1) auxiliary ngoài kết quả):</strong> — Hint: nếu chỉ cần in ra chứ không cần list-of-lists, bạn có thể "đánh dấu ranh giới tầng" bằng một sentinel node, hoặc dùng DFS với biến theo dõi độ sâu và so sánh — trade-off giữa O(width) FIFO và O(h) đệ quy là gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "in theo từng tầng của cây" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Kết quả gom theo nhóm tầng (list of lists), yêu cầu trái-sang-phải trong tầng, chữ "level order / theo từng tầng" → Tree BFS với hàng đợi + snapshot queue.size().</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Làm sao biết khi nào một tầng kết thúc trong BFS?</div>
+    <div class="fc-back">Lấy <code>int levelSize = queue.size()</code> TRƯỚC khi pop, rồi pop đúng levelSize phần tử. Hết snapshot = hết tầng. Không được đánh giá lại <code>size()</code> mỗi lần lặp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự trong tầng (trái-sang-phải) được đảm bảo bằng cách nào?</div>
+    <div class="fc-back">FIFO của hàng đợi: node cha được poll theo thứ tự tầng trước, offer con trái TRƯỚC con phải vào cuối queue → con trái luôn được poll trước con phải của cùng cha.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của BFS level order và điều kiện worst case?</div>
+    <div class="fc-back">Time O(n) — mỗi node 1 offer + 1 poll, mỗi thao tác O(1). Space auxiliary O(width) hàng đợi — best O(1) cây lệch, worst O(n) cây đầy (tầng cuối ≈ n/2).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Brute force "DFS lại cây cho mỗi tầng" tốn bao nhiêu, và vì sao?</div>
+    <div class="fc-back">O(n·h): có h tầng, mỗi tầng quét lại toàn bộ n node — node nông bị thăm lại ở mọi tầng sâu hơn. Cây lệch h=n → O(n²). BFS gộp lại thành O(n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Cây [3,9,20,null,null,15,7] cho kết quả level order nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">[3,9,20,15,7]</button>
+    <button type="button" class="quiz-option" data-opt="B">[[3],[9,20],[15,7]]</button>
+    <button type="button" class="quiz-option" data-opt="C">[[3],[20,9],[7,15]]</button>
+    <button type="button" class="quiz-option" data-opt="D">[[3],[9,20,15,7]]</button>
+    <div class="quiz-explain">Tầng 0 = [3]; tầng 1 = [9,20] (trái trước phải); tầng 2 = [15,7] (cùng cha 20). A là dãy phẳng (không gom theo tầng); C đảo thứ tự trong tầng; D gộp nhầm tầng 1 và 2.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong template BFS, tại sao phải chụp <code>int levelSize = queue.size()</code> vào một biến trước vòng for, thay vì viết <code>i &lt; queue.size()</code> trực tiếp?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để tiết kiệm một phép gán</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì Java không cho dùng queue.size() trong điều kiện vòng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì queue.size() thay đổi sau mỗi lần poll — đánh giá lại mỗi lần lặp sẽ cắt cụt tầng</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì size() chỉ gọi được đúng một lần cho mỗi queue</button>
+    <div class="quiz-explain">Trong vòng for, mỗi lần poll làm queue giảm 1 phần tử. Nếu điều kiện <code>i &lt; queue.size()</code> được tính lại, số lần lặp sẽ ít hơn levelSize → một số node bị bỏ qua và trôi sang "tầng" sau. Snapshot vào biến int cố định số lần lặp đúng bằng kích thước tầng tại đầu vòng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Thứ tự "trái-sang-phải" trong từng tầng được đảm bảo bởi gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">FIFO của hàng đợi + offer con trái trước con phải</button>
+    <button type="button" class="quiz-option" data-opt="B">Việc sắp xếp mảng kết quả sau mỗi tầng</button>
+    <button type="button" class="quiz-option" data-opt="C">Đệ quy preorder thăm trái trước phải</button>
+    <button type="button" class="quiz-option" data-opt="D">Hàng đợi sắp theo giá trị node tăng dần</button>
+    <div class="quiz-explain">Hàng đợi giữ đúng thứ tự node được khám phá: cha nào poll trước thì con của cha đó được offer trước, và offer trái trước phải. Không có sort nào cả — giá trị node không ảnh hưởng thứ tự (C là DFS, không phải BFS; D sai vì không sort).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với <code>root == null</code>, lời giải chuẩn phải trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">null</button>
+    <button type="button" class="quiz-option" data-opt="B">Ném NullPointerException</button>
+    <button type="button" class="quiz-option" data-opt="C">Danh sách chứa một list rỗng [[]]</button>
+    <button type="button" class="quiz-option" data-opt="D">Danh sách rỗng []</button>
+    <div class="quiz-explain">Cây rỗng không có tầng nào → kết quả là list rỗng, không phải null (judge reject) và không phải [[]] (một tầng trống là sai — không tồn tại tầng nào). Code chuẩn: <code>if (root == null) return result;</code> với result đã khởi tạo rỗng.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Time và Space auxiliary của BFS level order (n = số node, w = số node tầng nhiều nhất) lần lượt là?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) time, O(h) space</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n) time, O(w) space — worst O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n·h) time, O(n) space</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log n) time, O(w) space</button>
+    <div class="quiz-explain">Mỗi node đúng 1 offer + 1 poll, mỗi thao tác O(1) → O(n) time. Hàng đợi chỉ chứa tối đa một tầng đang chờ xử lý + con của tầng đó, lớn nhất bằng w (tầng nhiều node nhất) — cây đầy thì w ≈ n/2 → worst O(n); cây lệch thì w=1. O(n·h) là của brute force, không phải BFS.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,459 @@
+<article class="lesson" id="lesson-019"
+  data-global-index="19"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="19"
+  data-difficulty="Medium"
+  data-leetcode="122"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; tư duy Greedy"
+  data-skills="Greedy; State machine (hold/not-hold); Sum of deltas; Optimal substructure">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">19. Best Time to Buy and Sell Stock II</h2>
+  <p class="lesson-summary">Cho mảng giá cổ phiếu theo ngày, mua/bán không giới hạn số lần (mỗi ngày tối đa một giao dịch, phải bán trước khi mua lại) để tối đa hóa lợi nhuận — lời giải Greedy O(n) chỉ cộng mọi đoạn giá tăng.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Best Time to Buy and Sell Stock II</td></tr>
+    <tr><td>LeetCode</td><td>#122</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy (cộng mọi delta dương)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/">leetcode.com/problems/best-time-to-buy-and-sell-stock-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; tư duy Greedy</td></tr>
+    <tr><td>Skills learned</td><td>Greedy; State machine (hold/not-hold); Sum of deltas; Optimal substructure</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> <code>prices[i]</code> là giá cổ phiếu ngày thứ i. Bạn có thể mua/bán nhiều lần, nhưng mỗi ngày chỉ được thực hiện tối đa một giao dịch và phải bán cổ phiếu đang giữ trước khi mua lại. Trả về lợi nhuận tối đa có thể đạt được.</p>
+    <p><strong>Input:</strong> <code>int[] prices</code> (1 ≤ prices.length ≤ 3·10⁴, 0 ≤ prices[i] ≤ 10⁴). <strong>Output:</strong> <code>int</code> — lợi nhuận tối đa (0 nếu không có giao dịch có lãi).</p>
+    <p><strong>Constraints:</strong> mảng không rỗng; giá không âm; không phí giao dịch; không giới hạn số giao dịch; chỉ được giữ tối đa 1 cổ phiếu tại một thời điểm.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxProfit(int[] prices) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[7,1,5,3,6,4]</td><td>7</td></tr>
+      <tr><td>monotonic up</td><td>[1,2,3,4,5]</td><td>4</td></tr>
+      <tr><td>monotonic down</td><td>[7,6,4,3,1]</td><td>0</td></tr>
+      <tr><td>single day</td><td>[3]</td><td>0</td></tr>
+      <tr><td>flat</td><td>[5,5,5]</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với mảng giá <code>prices</code> (giá cổ phiếu mỗi ngày), bạn được phép mua và bán <strong>nhiều lần</strong>, tuân thủ hai quy tắc: (1) đang giữ cổ phiếu thì phải bán đi rồi mới được mua tiếp; (2) mỗi ngày chỉ thực hiện tối đa một giao dịch (mua <em>hoặc</em> bán, không cả hai trong cùng ngày). Mục tiêu là thu về <strong>tổng lợi nhuận lớn nhất</strong> — lợi nhuận của một lệnh bán trừ đi giá mua tương ứng.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng int <code>prices</code>, độ dài từ 1 đến 30.000, mỗi giá trong [0, 10000].</li>
+    <li><strong>Output:</strong> một số int — lợi nhuận tối đa. Có thể là 0 (không giao dịch nào có lãi).</li>
+    <li><strong>Constraints:</strong> mảng KHÔNG bao giờ rỗng (nên không cần xử lý null/empty theo đề); giá có thể bằng 0; số ngày lớn (3·10⁴) nên lời giải O(n²) sẽ chậm, O(n) là đích.</li>
+    <li><strong>Edge cases:</strong> chỉ 1 ngày (không thể bán → 0); giá giảm liên tục (không nên mua → 0); giá bằng nhau toàn bộ (0); giá tăng đều (lãi = giá cuối − giá đầu); có đoạn tăng rồi giảm (phải "bắt" từng đoạn tăng, không được nắm giữ xuyên qua đỉnh).</li>
+    <li><strong>Cái gì khiến bài khó:</strong> không khó về kỹ thuật — cái khó là <em>nhận ra</em> rằng với unlimited transactions, mọi đoạn giá tăng đều nên được thu về đầy đủ, và chứng minh việc "bán rồi mua lại ngay" không làm mất tiền. Bài này là bản "nới lỏng" của LC121 (chỉ 1 giao dịch) — sai lầm kinh điển là copy lời giải LC121 sang đây.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> prices = [7,1,5,3,6,4]. Ngày 2 mua giá 1, ngày 3 bán giá 5 (lãi 4); ngày 4 mua giá 3, ngày 5 bán giá 6 (lãi 3). Tổng = 7. Không có cách nào tốt hơn vì mọi bước tăng trong dãy đã được gom hết.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Với unlimited transactions và không phí giao dịch, việc "bán ngày i rồi mua lại ngay ngày i" (hoặc giữ xuyên qua) cho cùng kết quả — điều này thay đổi cách bạn nhìn một đoạn giá tăng liên tục như thế nào?</strong></li>
+    <li><strong>Nếu giá đi từ 1 → 3 → 5, bạn lãi 4 bằng một lệnh, hay bằng hai lệnh mua 1 bán 3 + mua 3 bán 5? Vậy "lợi nhuận của một ngày" nên được tính bằng phép toán gì?</strong></li>
+    <li><strong>Đâu là quyết định tại mỗi ngày: mua, bán, hay đứng ngoài — bạn cần biết điều gì về "hiện tại" để ra quyết định (đang giữ cổ phiếu hay không, giá hôm nay so với hôm qua)?</strong></li>
+    <li><strong>Bằng chứng nào cho thấy "có mặt" trong mọi khoảng giá tăng (giá hôm nay &gt; giá hôm qua) không bao giờ làm giảm tổng lãi tối đa, kể cả khi sau đó giá lại rơi?</strong></li>
+    <li><strong>Nếu phải quay lại tìm "đáy trước đỉnh" cho từng đoạn tăng, độ phức tạp là bao nhiêu — và có cách nào tránh hoàn toàn việc tìm kiếm không?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài cho mảng giá theo thời gian + "mua/bán nhiều lần, tối đa lợi nhuận" + không phí → nghĩ ngay đến <strong>Greedy cộng delta dương</strong> (hoặc state machine 2 trạng thái). Nếu đề giới hạn "mua 1 lần" → LC121 (min-so-far); nếu giới hạn "tối đa 2 giao dịch" → LC123 (DP 5 trạng thái). Câu chữ nói về việc "bạn được mua/bán bao nhiêu lần" (unlimited) là red flag → Greedy.</p>
+  <p><strong>Cấu trúc dữ liệu nên cân nhắc:</strong> chỉ cần một vòng lặp quét mảng và một biến tích lũy — không cần HashMap, không cần mảng phụ. Nếu làm theo hướng DP thì 2 biến (đang giữ / không giữ) là đủ, không cần bảng 2D.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy tách bài ra từng ngày: với mỗi cặp ngày liền kề (i−1, i), giá trị bạn có thể "bắt" được từ bước nhảy này là bao nhiêu nếu giá hôm nay lớn hơn giá hôm qua? Còn nếu giá hôm nay không lớn hơn thì sao?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Một đoạn giá tăng a → b → c (a &lt; b &lt; c): mua a bán c cho lãi (c−a), mà (c−a) = (b−a) + (c−b). Vậy giữ xuyên cả đoạn = bán ở mọi đỉnh giữa chừng rồi mua lại. Không phí giao dịch nên hai cách bằng nhau hoàn toàn.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Tổng lợi nhuận tối đa = Σ max(0, prices[i] − prices[i−1]) cho mọi i từ 1 đến n−1. Bạn có thể viết nó trong một vòng for duy nhất, biến tích lũy ban đầu 0 — đây chính là lời giải O(n)/O(1) cần chứng minh là tối ưu.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát từ chính mô hình quyết định của đề — tại mỗi ngày, nếu đang giữ cổ phiếu thì hoặc <em>giữ tiếp</em>, hoặc <em>bán hôm nay</em>; nếu chưa giữ thì hoặc <em>đứng ngoài</em>, hoặc <em>mua hôm nay</em>. Đi đệ quy qua mọi nhánh quyết định, ngày cuối cùng cộng giá trị trạng thái còn lại, lấy max. Đây là cách trực tiếp nhất để "không bỏ sót" chuỗi giao dịch nào — không cần sáng suốt, chỉ cần liệt kê hết.</p>
+  <p><strong>Các bước:</strong> (1) hàm <code>explore(day, holding)</code> trả về lợi nhuận tối đa từ ngày <code>day</code> trở đi; (2) nếu hết ngày → trả 0; (3) đang giữ: max(giữ tiếp, bán hôm nay); (4) chưa giữ: max(đứng ngoài, mua hôm nay); (5) gọi <code>explore(0, false)</code>.</p>
+  <pre class="pseudo"><code>BRUTE(prices):
+  return EXPLORE(day=0, holding=false)
+
+EXPLORE(day, holding):
+  if day == n: return 0
+  if holding:
+    keep    = EXPLORE(day+1, true)
+    sell    = prices[day] + EXPLORE(day+1, false)
+    return max(keep, sell)
+  else:
+    skip    = EXPLORE(day+1, false)
+    buy     = -prices[day] + EXPLORE(day+1, true)
+    return max(skip, buy)</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force — liệt kê mọi chuỗi quyết định mua/bán bằng đệ quy.
+// Mỗi ngày có 2 lựa chọn → tối đa 2^n đường đi. Rõ ràng nhưng chậm.
+class BruteForce {
+    static int maxProfit(int[] prices) {
+        return explore(prices, 0, false);
+    }
+
+    // Trạng thái: đang xét ngày `day`, `holding` = có đang giữ cổ phiếu hay không.
+    // Trả về lợi nhuận TỐI ĐA thu được từ ngày `day` đến hết.
+    static int explore(int[] prices, int day, boolean holding) {
+        if (day == prices.length) {
+            return 0; // hết lịch: không còn giao dịch nào để thực hiện
+        }
+        if (holding) {
+            // Hai lựa chọn: giữ nguyên cổ phiếu, hoặc bán hôm nay
+            // (cộng giá bán rồi chuyển sang trạng thái không giữ)
+            int keep = explore(prices, day + 1, true);
+            int sell = prices[day] + explore(prices, day + 1, false);
+            return Math.max(keep, sell);
+        } else {
+            // Hai lựa chọn: đứng ngoài, hoặc mua hôm nay
+            // (trừ giá mua rồi chuyển sang trạng thái đang giữ)
+            int skip = explore(prices, day + 1, false);
+            int buy  = -prices[day] + explore(prices, day + 1, true);
+            return Math.max(skip, buy);
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> prices=[1,2] (n=2): explore(0,false) → max(skip=explore(1,false), buy=−1+explore(1,true)). explore(1,false)=max(explore(2,false)=0, −2+explore(2,true)=−2)=0. explore(1,true)=max(explore(2,true)=0, 2+explore(2,false)=2)=2. Nên explore(0,false)=max(0, −1+2)=1 ✓ (mua 1 bán 2).</p>
+  <p><strong>Dry run</strong> prices=[7,1,5]: nhánh tốt nhất là skip ngày 0 (không mua giá 7), mua ngày 1 (giá 1), bán ngày 2 (giá 5) → −1+5 = 4 ✓. Đệ quy đã thử cả nhánh mua giá 7 rồi bán giá 1 (lỗ 6) nhưng max loại bỏ.</p>
+  <p><strong>Time Complexity:</strong> O(2ⁿ) — mỗi ngày nhân đôi số nhánh, không có memoization nên các trạng thái (day, holding) bị tính lại hàng chục lần trên các đường đi khác nhau. <strong>Space:</strong> O(n) cho chiều sâu stack đệ quy (không tính input).</p>
+  <p><strong>Ưu điểm:</strong> mô hình hóa đúng vấn đề, dễ chứng minh đúng bằng việc liệt kê hết, là nền cho DP/branch-and-bound. <strong>Nhược điểm:</strong> n ≤ 30.000 mà O(2ⁿ) là không tưởng — ngay n = 40 đã không chạy được; điểm nghẽn là tính lặp lại trạng thái.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> hàm <code>explore(day, holding)</code> chỉ có 2·n trạng thái khác nhau (n ngày × 2 trạng thái giữ/không giữ), nhưng cây đệ quy có 2ⁿ lá — tức mỗi trạng thái được tính lại rất nhiều lần trên các nhánh khác nhau. Vấn đề không nằm ở "quyết định có phức tạp không" mà ở "<em>những câu hỏi cũ được hỏi lại</em>".</p>
+  <p><strong>Bước 1 — lưu trung gian (DP/memoization):</strong> ghi nhớ kết quả <code>best[day][holding]</code> ngay lần tính đầu tiên. Số trạng thái = 2n, mỗi trạng thái xử lý O(1) → tổng O(n) time, O(n) space (thu được thành O(1) space bằng 2 biến vì <code>best[day]</code> chỉ phụ thuộc <code>best[day+1]</code>). Đây là bước "đúng đắn nhưng chưa tinh tế": chạy được n=30.000, nhưng vẫn là tối ưu hóa cấu trúc brute, chưa thấy bản chất.</p>
+  <pre class="pseudo"><code>DP-forward (O(n) time, O(1) space):
+  hold = -prices[0]      # lợi nhuận ròng nếu đang giữ cổ phiếu
+  cash = 0               # lợi nhuận ròng nếu đang không giữ gì
+  for i = 1 .. n-1:
+    prev_hold = hold; prev_cash = cash
+    cash = max(prev_cash, prev_hold + prices[i])   # hôm nay: đứng ngoài hay bán
+    hold = max(prev_hold, prev_cash - prices[i])   # hôm nay: giữ hay mua
+  return cash</code></pre>
+  <p><strong>Bước 2 — nhìn vào cấu trúc của lời giải optimal:</strong> với state machine trên, xét ngày mà <code>prices[i] &gt; prices[i−1]</code>. Tại sao optimal policy luôn "tham gia" vào bước tăng này? Vì không có phí giao dịch: bán tại i−1 rồi mua lại tại i−1 (hoặc giữ xuyên qua) cho cùng một kết quả tài chính. Suy ra: <strong>mỗi đơn vị tăng giá giữa hai ngày liền kề đều có thể thu về 100% nếu ta "có mặt"</strong>, và ta luôn có thể có mặt mà không mất gì — nghĩa là tối ưu bằng cách có mặt trong MỌI bước tăng.</p>
+  <p><strong>Bước 3 — phép tính lặp lại cuối cùng:</strong> lời giải DP vẫn phải "suy nghĩ" 2 lựa chọn mỗi ngày. Nhưng nếu mỗi bước tăng đều được gom hết, thì lợi nhuận = tổng các delta dương. Delta <code>prices[i] − prices[i−1]</code> tính được ngay khi quét — không cần DP, không cần trạng thái:</p>
+  <pre class="pseudo"><code>profit = 0
+for i = 1 .. n-1:
+  delta = prices[i] - prices[i-1]
+  if delta &gt; 0: profit += delta
+return profit</code></pre>
+  <p><strong>Chuỗi suy luận liên tục (không nhảy cóc):</strong> brute liệt kê 2ⁿ nhánh → nút nghẽn là tính lặp trạng thái (2n trạng thái) → memoize thành DP O(n) → đọc kỹ policy optimal của DP: giao dịch không phí nên "bán + mua lại cùng ngày" ≡ "giữ qua" → mọi delta dương đều gom được → tổng delta dương chính là DP rút gọn còn lại một biến tích lũy. Mỗi bước đều là hệ quả trực tiếp của bước trước.</p>
+  <p><strong>Invariant của greedy:</strong> sau khi quét xong ngày 0..i, biến <code>profit</code> = lợi nhuận tối đa thu được từ đoạn [0..i] (với unlimited transactions); dãy bài toán con trên [i..n−1] có cùng định dạng với bài gốc — optimal substructure giữ trọn.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét mảng một lần, mỗi ngày so giá với ngày liền trước — nếu giá hôm nay cao hơn thì cộng đúng phần chênh lệch vào tổng lãi.</p>
+  <p><strong>Key Observation:</strong> vì không phí giao dịch và unlimited transactions, một đoạn tăng a→b→c cho lãi (c−a) = (b−a)+(c−b) — bằng nhau tuyệt đối. Vậy "gom mọi delta dương" không hề thua bất kỳ chiến lược nào kể cả nắm giữ xuyên đỉnh (mà còn bắt đúng từng đỉnh giữa chừng).</p>
+  <pre class="pseudo"><code>OPTIMIZED(prices):
+  n = prices.length
+  profit = 0
+  for i = 1 .. n-1:
+    if prices[i] &gt; prices[i-1]:
+      profit += prices[i] - prices[i-1]
+  return profit</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int maxProfit(int[] prices) {
+        int profit = 0;
+        // Quét mọi cặp ngày liền kề: mỗi bước tăng giá đều là lợi nhuận
+        // chắc chắn có thể thu về (vì không phí giao dịch).
+        for (int i = 1; i &lt; prices.length; i++) {
+            int delta = prices[i] - prices[i - 1];
+            if (delta &gt; 0) {
+                profit += delta;
+            }
+        }
+        return profit;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> prices=[7,1,5,3,6,4]: deltas = −6, +4, −2, +3, −2 → profit = 4+3 = 7 ✓. Chú ý: ta "bỏ qua" mua giá 7 (delta âm), mua 1 bán 5 (4), bỏ qua 5→3, mua 3 bán 6 (3), bỏ qua 6→4.</p>
+  <p><strong>Dry run</strong> prices=[1,2,3,4,5]: deltas = +1,+1,+1,+1 → profit = 4 = 5−1 ✓ (giữ xuyên bằng tách 4 lệnh).</p>
+  <p><strong>Edge cases:</strong> n=1 → vòng lặp không chạy, profit=0 ✓; giá giảm liên tục [7,6,4,3,1] → không delta nào dương → 0 ✓; toàn bộ bằng nhau → 0 ✓; giá bằng 0 (prices[i]=0) vẫn đúng vì delta tính bằng trừ thông thường; tổng lãi lớn nhất = (n−1)·10⁴ ≈ 3·10⁸ (với n=3·10⁴, tăng liên tục từ 0 → 29999·10000 = 299.990.000) — vẫn trong range int (2³¹−1 ≈ 2.1·10⁹), không tràn.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Biểu đồ giá [7,1,5,3,6,4] — đoạn xanh dương là bước tăng được Greedy thu về (cộng delta), đoạn đỏ là bước giảm bị bỏ qua:</p>
+  <figure class="lesson-figure">
+    <svg viewBox="0 0 470 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ giá cổ phiếu 7,1,5,3,6,4 với các bước tăng được highlight">
+      <rect x="0" y="0" width="470" height="220" fill="transparent"/>
+      <!-- lưới ngang: thang y = 190 − 20·giá -->
+      <line x1="40" y1="50" x2="440" y2="50" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="90" x2="440" y2="90" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="130" x2="440" y2="130" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="170" x2="440" y2="170" stroke="#8884" stroke-width="1"/>
+      <line x1="40" y1="190" x2="440" y2="190" stroke="#8884" stroke-width="1"/>
+      <text x="14" y="54" font-size="11" fill="#888">7</text>
+      <text x="14" y="94" font-size="11" fill="#888">5</text>
+      <text x="14" y="134" font-size="11" fill="#888">3</text>
+      <text x="14" y="174" font-size="11" fill="#888">1</text>
+      <text x="14" y="194" font-size="11" fill="#888">0</text>
+      <!-- các đoạn: đỏ = giảm (bỏ qua), xanh = tăng (cộng delta) -->
+      <line x1="60" y1="50" x2="130" y2="170" stroke="#e5484d" stroke-width="3"/>
+      <line x1="130" y1="170" x2="200" y2="90" stroke="#30a46c" stroke-width="3"/>
+      <line x1="200" y1="90" x2="270" y2="130" stroke="#e5484d" stroke-width="3"/>
+      <line x1="270" y1="130" x2="340" y2="70" stroke="#30a46c" stroke-width="3"/>
+      <line x1="340" y1="70" x2="410" y2="110" stroke="#e5484d" stroke-width="3"/>
+      <!-- điểm giá -->
+      <circle cx="60" cy="50" r="5" fill="#e5484d"/>
+      <circle cx="130" cy="170" r="5" fill="#e5484d"/>
+      <circle cx="200" cy="90" r="5" fill="#30a46c"/>
+      <circle cx="270" cy="130" r="5" fill="#e5484d"/>
+      <circle cx="340" cy="70" r="5" fill="#30a46c"/>
+      <circle cx="410" cy="110" r="5" fill="#e5484d"/>
+      <!-- nhãn giá -->
+      <text x="52" y="40" font-size="12" font-weight="bold" fill="#c9d1d9">7</text>
+      <text x="122" y="188" font-size="12" font-weight="bold" fill="#c9d1d9">1</text>
+      <text x="192" y="80" font-size="12" font-weight="bold" fill="#c9d1d9">5</text>
+      <text x="262" y="150" font-size="12" font-weight="bold" fill="#c9d1d9">3</text>
+      <text x="332" y="60" font-size="12" font-weight="bold" fill="#c9d1d9">6</text>
+      <text x="402" y="130" font-size="12" font-weight="bold" fill="#c9d1d9">4</text>
+      <!-- nhãn delta -->
+      <text x="152" y="128" font-size="12" fill="#30a46c" font-weight="bold">+4</text>
+      <text x="293" y="98" font-size="12" fill="#30a46c" font-weight="bold">+3</text>
+      <!-- nhãn trục ngày -->
+      <text x="52" y="210" font-size="11" fill="#888">d0</text>
+      <text x="122" y="210" font-size="11" fill="#888">d1</text>
+      <text x="192" y="210" font-size="11" fill="#888">d2</text>
+      <text x="262" y="210" font-size="11" fill="#888">d3</text>
+      <text x="332" y="210" font-size="11" fill="#888">d4</text>
+      <text x="402" y="210" font-size="11" fill="#888">d5</text>
+    </svg>
+    <figcaption>Đoạn xanh: Greedy cộng (+4)+(+3)=7; đoạn đỏ: delta âm bị bỏ qua.</figcaption>
+  </figure>
+  <div class="viz" data-viz="array" data-values="-6,4,-2,3,-2" data-highlight="1,3" data-caption="Deltas prices[i]−prices[i−1]: chỉ ô xanh (+4 tại i=2, +3 tại i=4) được cộng vào profit"></div>
+  <p><strong>Cách đọc:</strong> mỗi "bậc thang đi lên" trên biểu đồ chính là một delta dương. Greedy không cần biết đâu là đỉnh tương lai — nó chỉ cần biết hôm nay có cao hơn hôm qua không. Khi giá đổi chiều giảm, delta âm bị lọc bằng <code>if (delta &gt; 0)</code> — đó chính là toàn bộ "sự thông minh" của lời giải.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — đúng một vòng for quét n−1 phần tử, mỗi bước O(1) (trừ, so sánh, cộng). Không thể tốt hơn asymptotically vì phải đọc toàn bộ mảng giá (giá cuối cùng có thể tạo ra lợi nhuận).</li>
+    <li><strong>Space (optimized):</strong> O(1) auxiliary — chỉ 2 biến <code>profit</code> và <code>i</code>; không dùng mảng phụ, không đệ quy. (Không tính input/output theo quy ước cộng đồng.)</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n) — vòng lặp luôn chạy đủ n−1 bước bất kể dữ liệu (khác binary search). Hằng số rất nhỏ: tối đa 1 phép trừ + 1 so sánh + có thể 1 phép cộng mỗi ngày.</li>
+    <li><strong>Brute:</strong> O(2ⁿ) time vì cây đệ quy 2 nhánh/ngày, O(n) space cho stack. DP trung gian: O(n) time, O(n) → O(1) space.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy liệt kê)</th><th>DP state-machine (bước trung)</th><th>Greedy delta (optimized)</th></tr>
+    <tr><td>Time</td><td>O(2ⁿ)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Space</td><td>O(n) stack</td><td>O(n) → O(1) với 2 biến</td><td>O(1)</td></tr>
+    <tr><td>Số trạng thái theo dõi</td><td>2ⁿ đường đi</td><td>2 (hold / cash)</td><td>1 biến tích lũy</td></tr>
+    <tr><td>Cách ra quyết định</td><td>max mọi nhánh</td><td>max 2 lựa chọn mỗi ngày</td><td>cộng delta &gt; 0</td></tr>
+    <tr><td>Chạy được n=30.000?</td><td>Không (2³⁰⁰⁰⁰)</td><td>Có</td><td>Có, nhanh nhất</td></tr>
+  </table>
+  <p>Điểm mấu chốt: hai lời giải O(n) (DP và Greedy) cho CÙNG đáp án, nhưng Greedy thắng ở không gian và độ đơn giản — nó tồn tại nhờ quan sát "không phí giao dịch ⇒ tách/ghép giao dịch bất biến" đã phát hiện ở bước optimize.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Greedy Choice + Upper Bound</strong> — với bài "gom mọi delta dương", cách chứng minh sạch nhất là: (A) chứng minh mọi chiến lược hợp lệ đều không vượt được Σ max(0, Δi); (B) chứng minh Greedy đạt đúng đúng tổng đó. Từ (A)+(B) suy ra Greedy tối ưu. Bài có optimal substructure: lợi nhuận phân rã đúng theo từng bước nhảy giá giữa hai ngày liền kề.</p>
+  <p><strong>Bước phân rã:</strong> đặt Δi = prices[i] − prices[i−1]. Bất kỳ chiến lược hợp lệ nào cũng là chuỗi các cặp (mua ngày b, bán ngày s) với b &lt; s. Vì quy tắc "bắt buộc bán trước khi mua lại" nên các đoạn chỉ số (b, s] của các cặp khác nhau <em>rời nhau</em>. Tổng lợi nhuận của chiến lược = Σ<sub>cặp</sub> Σ<sub>i=b+1..s</sub> Δi — tức mỗi bước nhảy mà chiến lược "giữ cổ phiếu xuyên qua" đóng góp đúng Δi, các bước nhảy còn lại đóng góp 0.</p>
+  <p><strong>(A) Upper bound:</strong> với mỗi bước nhảy i, đóng góp mà bất kỳ chiến lược nào lấy được từ bước này là Δi (nếu giữ xuyên) hoặc 0 (nếu không giữ) — trong cả hai trường hợp đều ≤ max(0, Δi). Cộng bất đẳng thức trên mọi i ∈ [1, n−1]: <em>mọi chiến lược thu ≤ Σ max(0, Δi)</em>.</p>
+  <p><strong>(B) Greedy đạt đúng bound:</strong> lời giải quét toàn bộ mảng và cộng đúng max(0, Δi) tại mỗi i → tổng thu được = Σ max(0, Δi), chạm đúng giá trị upper bound ở (A).</p>
+  <p><strong>Kết luận:</strong> (A) cho thấy không chiến lược nào tốt hơn Σ max(0, Δi); (B) cho thấy Greedy đạt chính giá trị đó ⇒ Greedy là tối ưu toàn bài. □</p>
+  <p><strong>Invariant khi quét (tính củng cố từng bước):</strong> sau khi xử lý xong ngày 0..i, biến <code>profit</code> = Σ max(0, Δj) với mọi j ≤ i — đúng định nghĩa của Greedy trên prefix [0..i]; đoạn còn lại [i..n−1] có cùng định dạng bài gốc (optimal substructure) nên việc tích lũy từng ngày không bỏ sót phương án nào ở phần sau.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Copy lời giải LC121 (mua 1 lần):</strong> dùng <code>minSoFar</code> + max 1 lệnh — với [1,2,3,4,5] trả về 4 (vẫn đúng!) vì tăng đều nên 1 lệnh đã tối ưu; bài test lộ lỗi là [3,2,6,5,0,3]: LC121 cho 6−2 = 4, còn unlimited cho (6−2)+(3−0) = 7. Nguyên nhân: đọc nhầm tên bài "buy and sell stock" quen thuộc mà quên rằng đề cho phép mua/bán nhiều lần, không giới hạn số giao dịch.</li>
+    <li><strong>So sai cặp delta:</strong> so <code>prices[i]</code> với <code>profit</code> hoặc so <code>prices[i]</code> với <code>minPrice</code> trong code Greedy — delta phải luôn là <code>prices[i] − prices[i−1]</code> (hai ngày liền kề), không phải giá với tổng lãi.</li>
+    <li><strong>Dùng ≥ thay vì &gt;:</strong> <code>if (delta ≥ 0) profit += delta</code> cho cùng kết quả (cộng 0) nhưng che dấu hiểu sai "chỉ thu khi giá TĂNG thật sự"; sửa code khác (ví dụ ghi log giao dịch) sẽ sinh ra các lệnh bán vô nghĩa. Nên dùng <code>&gt;</code> để phản ánh đúng ý nghĩa kinh tế.</li>
+    <li><strong>Sai thứ tự mua/bán trong state machine:</strong> viết <code>cash = max(cash, cash - prices[i])</code> (mua bằng đúng số tiền đang có mà không chuyển trạng thái) hoặc cho phép mua và bán cùng một vòng lặp trước khi cập nhật xong biến cũ — kết quả là "mua bằng tiền vừa bán cùng ngày" sai quy tắc, hoặc dùng giá trị đã bị ghi đè (phải lưu <code>prev</code> nếu cập nhật tại chỗ).</li>
+    <li><strong>Nghĩ cần trả về cả danh sách ngày mua/bán:</strong> đề bài chỉ trả về lợi nhuận (int) — nhiều bạn code phức tạp hóa bằng ArrayList giao dịch, dễ off-by-one và vượt quá phạm vi đề; chỉ khi follow-up "return the transactions" mới cần.</li>
+    <li><strong>O(n²) tìm "đáy kế tiếp của đỉnh":</strong> quét tìm min/max cho từng đoạn — đúng kết quả nhưng TLE với n=30.000; dấu hiệu nhận ra là đề cho unlimited transactions + không phí → không cần "tìm đỉnh/đáy", chỉ cần delta dương.</li>
+    <li><strong>Lo ngại tràn int sai chỗ:</strong> tổng lãi lớn nhất ≈ (n−1)·maxPrice ≤ 3·10⁴·10⁴ = 3·10⁸ &lt; 2³¹−1 ≈ 2.1·10⁹ — int an toàn tuyệt đối; ngược lại, nếu ai đó nhân nhầm (ví dụ n·n·max) mới cần lo. Biết bound giúp trả lời phỏng vấn tự tin.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[7,1,5,3,6,4]</td><td>7</td><td>đề bài cho — 2 đoạn tăng</td></tr>
+    <tr><td>Normal</td><td>[1,2,3,4,5]</td><td>4</td><td>tăng đều = giá cuối − giá đầu</td></tr>
+    <tr><td>Normal</td><td>[2,4,1]</td><td>2</td><td>một đỉnh giữa chừng</td></tr>
+    <tr><td>Edge: giảm liên tục</td><td>[7,6,4,3,1]</td><td>0</td><td>không nên mua gì</td></tr>
+    <tr><td>Edge: single element</td><td>[3]</td><td>0</td><td>n=1, không có cặp để so</td></tr>
+    <tr><td>Edge: duplicates</td><td>[5,5,5,5]</td><td>0</td><td>delta = 0, không tăng</td></tr>
+    <tr><td>Edge: giá 0</td><td>[0,1,0,2]</td><td>3</td><td>giá bằng 0 vẫn giao dịch được</td></tr>
+    <tr><td>Boundary: 2 ngày tăng</td><td>[1,2]</td><td>1</td><td>n=2 nhỏ nhất có giao dịch</td></tr>
+    <tr><td>Boundary: 2 ngày giảm</td><td>[2,1]</td><td>0</td><td>n=2 nhưng lỗ</td></tr>
+    <tr><td>Large input</td><td>30000 ngày, prices[i]=i%10000</td><td>29997</td><td>3 dải tăng, không TLE, khớp DP tham chiếu</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — đề bài mẫu
+        check(s.maxProfit(new int[]{7, 1, 5, 3, 6, 4}), 7, "normal-1");
+        check(s.maxProfit(new int[]{1, 2, 3, 4, 5}), 4, "monotonic-up");
+        check(s.maxProfit(new int[]{2, 4, 1}), 2, "single-peak");
+
+        // Edge cases
+        check(s.maxProfit(new int[]{7, 6, 4, 3, 1}), 0, "monotonic-down");
+        check(s.maxProfit(new int[]{3}), 0, "single-element");
+        check(s.maxProfit(new int[]{5, 5, 5, 5}), 0, "duplicates");
+        check(s.maxProfit(new int[]{0, 1, 0, 2}), 3, "zero-price");
+
+        // Boundary n = 2
+        check(s.maxProfit(new int[]{1, 2}), 1, "min-up");
+        check(s.maxProfit(new int[]{2, 1}), 0, "min-down");
+
+        // Case làm lộ lỗi LC121-copy: unlimited cho nhiều hơn 1 lệnh
+        check(s.maxProfit(new int[]{3, 2, 6, 5, 0, 3}), 7, "two-cycles");
+        check(s.maxProfit(new int[]{1, 2, 1, 2, 1, 2}), 3, "zigzag");
+
+        // Large input: n = 30000, tăng liên tục 0,1,2,... — profit = 29999
+        int n = 30000;
+        int[] big = new int[n];
+        for (int i = 0; i < n; i++) big[i] = i % 10000; // vẫn tăng dần trong 1 dải lớn
+        // Tăng đều 0..9999 rồi lặp: 3 dải tăng, mỗi dải đóng góp 9999
+        // Expected tính độc lập (không dùng lại công thức của Solution):
+        long expect = 3L * 9999; // = 29997
+        int bigGot = s.maxProfit(big);
+        if (bigGot != (int) expect) {
+            throw new AssertionError("large: got " + bigGot + " want " + expect);
+        }
+
+        // Stress: giá ngẫu nhiên cố định seed, so sánh với lời giải DP tham chiếu
+        java.util.Random rnd = new java.util.Random(42);
+        for (int t = 0; t &lt; 200; t++) {
+            int len = 1 + rnd.nextInt(50);
+            int[] p = new int[len];
+            for (int i = 0; i &lt; len; i++) p[i] = rnd.nextInt(20);
+            // Tham chiếu: state machine DP
+            int hold = -p[0], cash = 0;
+            for (int i = 1; i &lt; len; i++) {
+                int ph = hold, pc = cash;
+                cash = Math.max(pc, ph + p[i]);
+                hold = Math.max(ph, pc - p[i]);
+            }
+            check(s.maxProfit(p), cash, "random-" + t);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+  <p><strong>Ý nghĩa các nhóm test:</strong> nhóm normal đúng đề; nhóm edge (giảm/duy nhất/phẳng) kiểm tra nhánh <code>if (delta &gt; 0)</code; nhóm <code>two-cycles</code>/<code>zigzag</code> cố ý làm lộ lời giải LC121; nhóm large + random 200 lần so với DP tham chiếu chứng minh Greedy ≡ DP trên mọi input nhỏ, loại trừ "test xanh vì cùng bug".</p>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu bị giới hạn tối đa 2 giao dịch (LC123) thì sao?</strong> — Hướng suy luận: state machine của bạn hiện có 2 trạng thái; giờ mỗi "vòng mua→ bán" là một transaction, bạn cần bao nhiêu trạng thái để đếm số giao dịch đã dùng? DP O(n) với hằng số trạng thái nhỏ — nhưng Greedy "cộng delta" còn có trực tiếp không, vì sao?</li>
+    <li><strong>Nếu mỗi giao dịch bị trừ phí (LC714, fee) thì sao?</strong> — Hướng: giữ nguyên 2 trạng thái, sửa một trong hai nhánh transitions bằng cách trừ fee; khi nào Greedy delta vẫn hoạt động, khi nào phải dùng DP?</li>
+    <li><strong>Nếu sau khi bán phải nghỉ 1 ngày (cooldown, LC309)?</strong> — Hướng: trạng thái "vừa bán xong" có cần thêm một tầng riêng không? Delta dương còn tự giải quyết được không — hãy thử counter-example [1,2,3] với cooldown.</li>
+    <li><strong>Trả về danh sách (ngày mua, ngày bán) đạt lợi nhuận đó?</strong> — Hướng: quét delta như hiện tại, nhưng mỗi lần delta dương đầu tiên sau chuỗi âm thì mở lệnh, delta âm đầu tiên sau chuỗi dương thì đóng lệnh — bạn cần giữ thêm "trạng thái trong lệnh" không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "Buy and Sell Stock unlimited lần" (LC122) nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề nói mua/bán nhiều lần (không giới hạn), không phí giao dịch, chỉ cần lợi nhuận lớn nhất → Greedy cộng max(0, prices[i]−prices[i−1]). Nếu giới hạn 1 lệnh → LC121; 2 lệnh → LC123.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức 1 dòng của lời giải O(n)/O(1) là gì?</div>
+    <div class="fc-back">profit = Σ max(0, prices[i] − prices[i−1]) với i từ 1 đến n−1 — quét một vòng, cộng mọi delta dương.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao "bán đỉnh giữa rồi mua lại" không làm mất tiền?</div>
+    <div class="fc-back">Vì không phí giao dịch: đoạn a→b→c (a&lt;b&lt;c) cho (c−a) = (b−a)+(c−b) — tách giao dịch bất biến với lợi nhuận, nên Greedy gom từng delta không thua chiến lược giữ xuyên.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity Greedy vs Brute đệ quy vs DP state-machine?</div>
+    <div class="fc-back">Greedy: O(n) time, O(1) space. Brute: O(2ⁿ) time, O(n) stack. DP 2 trạng thái: O(n) time, O(1) space (với 2 biến) — cùng đáp án với Greedy.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Test nào chắc chắn lộ code copy từ LC121?</div>
+    <div class="fc-back">[3,2,6,5,0,3]: LC121 (1 lệnh) = 6−2 = 4, còn unlimited = (6−2)+(3−0) = 7. Đáp án 7 chứng minh dùng nhiều giao dịch.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với prices = [7,1,5,3,6,4], lời giải tối ưu trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">7</button>
+    <button type="button" class="quiz-option" data-opt="C">12</button>
+    <button type="button" class="quiz-option" data-opt="D">4</button>
+    <div class="quiz-explain">Các delta dương: (5−1)=4 và (6−3)=3 → 4+3=7. A (5) là max−min sai cách; C (12) là 7+5 sai; D (4) chỉ tính được một lệnh.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Lời giải Greedy chính xác nhất được phát biểu bằng công thức nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">max(prices) − min(prices)</button>
+    <button type="button" class="quiz-option" data-opt="B">Tổng mọi (prices[i] − prices[i−1]), kể cả delta âm</button>
+    <button type="button" class="quiz-option" data-opt="C">Σ max(0, prices[i] − prices[i−1]) với i = 1..n−1</button>
+    <button type="button" class="quiz-option" data-opt="D">Giá cuối cùng trừ giá đầu tiên</button>
+    <div class="quiz-explain">C đúng. A chỉ đúng cho bài 1 lệnh khi min trước max; B cộng cả delta âm sẽ cho sai (tổng = giá cuối − giá đầu, bỏ qua đỉnh giữa); D sai với [2,4,1] (được 2, không phải −1).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Câu nào ĐÚNG về mối quan hệ giữa lời giải brute, DP và Greedy của bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">DP O(n) và Greedy O(n) cho cùng đáp án; Greedy phát hiện nhờ quan sát không phí giao dịch nên tách/ghép lệnh bất biến</button>
+    <button type="button" class="quiz-option" data-opt="B">Greedy cho kết quả nhỏ hơn brute vì không xét hết các nhánh</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute O(2ⁿ) là lời giải duy nhất chứng minh được tính đúng đắn</button>
+    <button type="button" class="quiz-option" data-opt="D">DP O(n) luôn nhanh hơn Greedy O(n) vì xét đủ trạng thái</button>
+    <div class="quiz-explain">A đúng: hai cách O(n) tương đương về đáp án, khác nhau ở cách chứng minh/độ sâu hiểu. B sai — Greedy đạt đúng optimum (chứng minh bằng induction + upper bound). C sai — có thể chứng minh Greedy bằng quy nạp. D sai — cùng Big-O, Greedy còn nhẹ hơn về hằng số và space.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">4. Với prices = [3,2,6,5,0,3], kết quả nào ĐÚNG và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">4 — vì mỗi ngày chỉ được giao dịch một lần nên chỉ bắt được một đỉnh</button>
+    <button type="button" class="quiz-option" data-opt="B">7 — deltas âm bị bỏ qua: (6−2)=4 và (3−0)=3, tổng 7</button>
+    <button type="button" class="quiz-option" data-opt="C">9 — vì cộng đủ mọi delta kể cả âm rồi bù trừ</button>
+    <button type="button" class="quiz-option" data-opt="D">6 — vì mua 2 bán 6 là lệnh duy nhất có lãi</button>
+    <div class="quiz-explain">Deltas các cặp liền kề: −1, +4, −1, −5, +3 → chỉ cộng phần dương: 4+3 = 7 (mua 2 bán 6, rồi mua 0 bán 3). A=4 là đáp án của LC121 (giới hạn 1 lệnh) — chính là test làm lộ code copy; C=9 sai vì cộng cả delta âm (tổng có dấu = giá cuối − giá đầu = 0); D=6 sai vì bỏ qua lệnh thứ hai.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,424 @@
+<article class="lesson" id="lesson-123"
+  data-global-index="123"
+  data-topic-slug="backtracking"
+  data-index-in-topic="14"
+  data-difficulty="Medium"
+  data-leetcode="698"
+  data-pattern="Backtracking"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; Array; Recursion; Backtracking cơ bản"
+  data-skills="Backtracking với pruning; Bitmask; Subset sum">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Backtracking</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">123. Partition to K Equal Sum Subsets</h2>
+  <p class="lesson-summary">Chia mảng nguyên thành k tập con có tổng bằng nhau — bài toán NP-hard kinh điển cần backtracking thông minh.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Partition to K Equal Sum Subsets</td></tr>
+    <tr><td>LeetCode</td><td>#698</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Backtracking</td></tr>
+    <tr><td>Algorithm pattern</td><td>Backtracking với pruning</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/">leetcode.com/problems/partition-to-k-equal-sum-subsets</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Recursion; Backtracking cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>Backtracking với pruning; Bitmask; Subset sum</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ nums.length ≤ 16, 1 ≤ nums[i] ≤ 10000), int k (1 ≤ k ≤ nums.length). <strong>Output:</strong> boolean — có thể chia thành k tập con có tổng bằng nhau không?</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>nums=[4,3,2,3,5,2,1], k=4</td><td>true</td></tr>
+      <tr><td>impossible</td><td>nums=[1,2,3,4], k=3</td><td>false</td></tr>
+      <tr><td>edge</td><td>nums=[1,1,1,1], k=4</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng <code>nums</code> gồm n số nguyên dương và số nguyên <code>k</code>, xác định xem có thể chia mảng thành <code>k</code> tập con không rỗng sao cho mỗi tập có tổng bằng nhau hay không.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums (1 ≤ n ≤ 16), số k (1 ≤ k ≤ n).</li>
+    <li><strong>Output:</strong> boolean true/false.</li>
+    <li><strong>Constraints:</strong> n ≤ 16 — nhỏ, gợi ý exponential algorithm có pruning; nums[i] ≤ 10000 — tổng có thể đến 160000, vừa sức int.</li>
+    <li><strong>Edge cases:</strong> tổng không chia hết cho k → false ngay; phần tử lớn nhất > target → false; k = n → mỗi phần tử một tập (luôn true nếu tất cả bằng nhau); k = 1 → luôn true.</li>
+    <li><strong>Điều khiến bài khó:</strong> đây là bài toán NP-hard (tổng quát của Subset Sum). Không có thuật toán đa thức, phải dùng backtracking. Cái khó là <em>pruning</em> — cắt nhánh sớm để tránh timeout.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums=[4,3,2,3,5,2,1], k=4. Tổng = 20, target mỗi tập = 5. Chia được: {5}, {4,1}, {3,2}, {3,2} → true.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Tổng các phần tử có chia hết cho k không? Nếu không thì sao?</li>
+    <li>Mỗi tập con cần có tổng bằng bao nhiêu?</li>
+    <li>Nếu có phần tử lớn hơn target, có thể chia được không?</li>
+    <li>Khi nào thì biết đã chia xong?</li>
+    <li>Làm sao tránh thử lại các tổ hợp đã thử (trùng lặp)?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "chia thành k tập con", "tổng bằng nhau" → backtracking với pruning. Không phải DP vì n nhỏ (≤16) và cần tìm cách chia cụ thể.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Tính tổng trước. Nếu tổng % k ≠ 0 → false. Target = tổng / k. Nếu max(nums) > target → false.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Duyệt từng phần tử, thử đặt vào mỗi tập con. Nếu tập nào đạt target → chuyển sang tập tiếp theo. Dùng bitmask hoặc boolean[] để đánh dấu phần tử đã dùng.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Pruning: (1) Sắp xếp nums giảm dần — đặt phần tử lớn trước, cắt nhánh sớm. (2) Khi currentSum == 0 (tập trống): phần tử chưa dùng đầu tiên (index nhỏ nhất) bắt buộc phải vào một trong các tập trống; các tập trống tương đương → WLOG đặt vào tập hiện tại; nếu fail → break, không thử phần tử khác làm phần tử đầu. (3) Dùng memoization với bitmask nếu cần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> thử mọi cách chia n phần tử vào k tập. Với mỗi phần tử, có k lựa chọn (đặt vào tập 0, 1, ..., k-1). Tổng số cách = k^n. Kiểm tra từng cách xem có thỏa không.</p>
+  <p><strong>Các bước:</strong> (1) Tính tổng, kiểm tra chia hết; (2) Đệ quy: với phần tử thứ i, thử đặt vào mỗi tập j từ 0 đến k-1; (3) Nếu tập j chưa đạt target, thêm nums[i] vào, gọi đệ quy với i+1; (4) Nếu tất cả phần tử đã đặt và k tập đều đạt target → true.</p>
+  <pre class="pseudo"><code>BRUTE(nums, k):
+  total = sum(nums)
+  if total % k ≠ 0: return false
+  target = total / k
+  subsets = array k zeros
+  return backtrack(0, subsets)
+
+backtrack(index, subsets):
+  if index == nums.length:
+    return all subsets == target
+  for j = 0 to k-1:
+    if subsets[j] + nums[index] ≤ target:
+      subsets[j] += nums[index]
+      if backtrack(index + 1, subsets): return true
+      subsets[j] -= nums[index]
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int total = 0;
+        for (int num : nums) total += num;
+        if (total % k != 0) return false;
+        int target = total / k;
+        int[] subsets = new int[k];
+        return backtrack(0, nums, subsets, target);
+    }
+
+    private boolean backtrack(int index, int[] nums, int[] subsets, int target) {
+        if (index == nums.length) {
+            // Kiểm tra tất cả tập đều đạt target
+            for (int sum : subsets) {
+                if (sum != target) return false;
+            }
+            return true;
+        }
+
+        // Thử đặt nums[index] vào mỗi tập
+        for (int j = 0; j &lt; subsets.length; j++) {
+            if (subsets[j] + nums[index] &lt;= target) {
+                subsets[j] += nums[index];
+                if (backtrack(index + 1, nums, subsets, target)) {
+                    return true;
+                }
+                subsets[j] -= nums[index]; // backtrack
+            }
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,3,2,3,5,2,1], k=4, target=5: Thử đặt 4 vào tập 0 (sum=4), 3 vào tập 0 (sum=7 > 5, fail), 3 vào tập 1 (sum=3), ... Cuối cùng tìm được cách chia {5}, {4,1}, {3,2}, {3,2}.</p>
+  <p><strong>Time Complexity:</strong> O(k^n) — mỗi phần tử có k lựa chọn. Với n=16, k=16 → 16^16 ≈ 1.8 × 10^19, KHÔNG THỂ chạy. <strong>Space:</strong> O(k) cho subsets + O(n) cho recursion stack.</p>
+  <p><strong>Ưu điểm:</strong> đơn giản, dễ hiểu. <strong>Nhược điểm:</strong> quá chậm, cần pruning mạnh.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force thử mọi hoán vị, nhưng nhiều nhánh chắc chắn fail (ví dụ: phần tử lớn > target, hoặc tập hiện tại đang trống mà phần tử đầu tiên đã fail → không cần thử phần tử khác làm phần tử đầu của tập trống này).</p>
+  <p><strong>Phép tính lặp lại:</strong> cùng một bitmask (tập hợp phần tử đã dùng) có thể được thử lại nhiều lần với các cách chia tập khác nhau.</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> memoization với bitmask — nếu đã thử bitmask này và fail, không thử lại.</p>
+  <p><strong>Chuỗi suy luận:</strong> (1) Sắp xếp nums giảm dần → đặt phần tử lớn trước, cắt nhánh sớm vì phần tử lớn khó đặt hơn. (2) Pruning element-centric: khi currentSum == 0 (tập hiện tại đang trống), phần tử đầu tiên chưa được dùng (nums[index]) <em>bắt buộc phải vào một trong các tập trống còn lại</em>. Vì các tập trống đều tương đương nhau (WLOG — Without Loss of Generality), ta có thể gán nó vào tập hiện tại. Nếu việc này dẫn đến fail, nghĩa là <em>không có cách nào</em> đặt phần tử này vào bất kỳ tập trống nào mà thành công → break, không thử các phần tử khác làm phần tử đầu tiên của tập trống hiện tại. (3) Memoization: dùng HashMap<Integer, Boolean> với key là bitmask của phần tử đã dùng.</p>
+  <p><strong>Invariant:</strong> tại mỗi bước đệ quy, bitmask đại diện cho tập hợp phần tử đã được đặt vào các tập con. Nếu cùng bitmask đã được duyệt và fail, mọi đường dẫn tiếp theo từ bitmask này cũng fail.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> backtracking với 3 pruning: (1) sắp xếp giảm dần, (2) break khi tập trống fail, (3) memoization bitmask.</p>
+  <p><strong>Key Observation:</strong> phần tử lớn khó đặt hơn → đặt trước để cắt nhánh sớm. Khi currentSum == 0, phần tử chưa dùng đầu tiên (index nhỏ nhất) bắt buộc phải vào một trong các tập trống — các tập trống tương đương → WLOG đặt vào tập hiện tại; nếu fail thì không có cách chia → break, không thử phần tử khác làm phần tử đầu.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums, k):
+  total = sum(nums)
+  if total % k ≠ 0: return false
+  target = total / k
+  sort nums descending
+  if nums[0] > target: return false
+  memo = HashMap()
+  return backtrack(0, 0, 0)
+
+backtrack(index, mask, currentSum):
+  if k-1 subsets completed: return true
+  if currentSum == target:
+    return backtrack(0, mask, 0) // bắt đầu tập mới
+  if memo.containsKey(mask): return memo.get(mask)
+
+  for i = index to nums.length-1:
+    if (mask &amp; (1 &lt;&lt; i)) == 0 and currentSum + nums[i] &lt;= target:
+      if backtrack(i+1, mask | (1&lt;&lt;i), currentSum + nums[i]):
+        memo.put(mask, true)
+        return true
+      if currentSum == 0: break // pruning: phần tử đầu WLOG; fail ⇒ không có cách chia
+
+  memo.put(mask, false)
+  return false</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean canPartitionKSubsets(int[] nums, int k) {
+        int total = 0;
+        for (int num : nums) total += num;
+        if (total % k != 0) return false;
+        int target = total / k;
+
+        // Sắp xếp giảm dần - đặt phần tử lớn trước
+        java.util.Arrays.sort(nums);
+        for (int i = 0, j = nums.length - 1; i &lt; j; i++, j--) {
+            int temp = nums[i];
+            nums[i] = nums[j];
+            nums[j] = temp;
+        }
+
+        if (nums[0] &gt; target) return false;
+
+        java.util.Map&lt;Integer, Boolean&gt; memo = new java.util.HashMap&lt;&gt;();
+        return backtrack(0, 0, 0, nums, k, target, memo);
+    }
+
+    private boolean backtrack(int index, int mask, int currentSum, int[] nums, int k, int target, java.util.Map&lt;Integer, Boolean&gt; memo) {
+        // Nếu đã chia được k-1 tập, tập cuối cùng tự động đúng
+        if (k == 1) return true;
+
+        // Hoàn thành một tập, bắt đầu tập mới
+        if (currentSum == target) {
+            return backtrack(0, mask, 0, nums, k - 1, target, memo);
+        }
+
+        // Memoization
+        if (memo.containsKey(mask)) {
+            return memo.get(mask);
+        }
+
+        // Thử đặt từng phần tử chưa dùng vào tập hiện tại
+        for (int i = index; i &lt; nums.length; i++) {
+            // Kiểm tra phần tử chưa được dùng và không vượt target
+            if ((mask &amp; (1 &lt;&lt; i)) == 0 &amp;&amp; currentSum + nums[i] &lt;= target) {
+                if (backtrack(i + 1, mask | (1 &lt;&lt; i), currentSum + nums[i], nums, k, target, memo)) {
+                    memo.put(mask, true);
+                    return true;
+                }
+                // Pruning element-centric: khi currentSum == 0, nums[i] (phần tử
+                // đầu tiên chưa dùng) bắt buộc phải vào một tập trống; các tập
+                // trống tương đương → WLOG đặt vào tập hiện tại. Nếu fail thì
+                // không có cách chia → break, không thử phần tử khác làm phần tử đầu
+                if (currentSum == 0) {
+                    break;
+                }
+            }
+        }
+
+        memo.put(mask, false);
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,3,2,3,5,2,1], k=4, target=5 (sau khi sort: [5,4,3,3,2,2,1]): Đặt 5 vào tập 0 (sum=5, hoàn thành), đặt 4 vào tập 1, thử 3 (sum=7 > 5, fail), thử 2 (sum=6 > 5, fail), thử 1 (sum=5, hoàn thành), ... Cuối cùng tìm được cách chia.</p>
+  <p><strong>Edge cases:</strong> (1) tổng không chia hết cho k → false ngay. (2) Phần tử lớn nhất > target → false. (3) k = n → mỗi phần tử một tập, chỉ đúng nếu tất cả bằng nhau. (4) k = 1 → luôn true. (5) Tất cả phần tử bằng nhau → true nếu n % k == 0.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Bài này khó minh họa bằng SVG tĩnh vì không gian trạng thái lớn. Thay vào đó, bảng step-by-step sau mô tả quá trình backtracking với pruning:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Mask (bit)</th><th>Tập hiện tại</th><th>Hành động</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>0000000</td><td>[]</td><td>Đặt 5 (index 0)</td><td>sum=5=target, hoàn thành tập 0</td></tr>
+    <tr><td>2</td><td>0000001</td><td>[]</td><td>Đặt 4 (index 1)</td><td>sum=4</td></tr>
+    <tr><td>3</td><td>0000011</td><td>[4]</td><td>Thử 3 (index 2)</td><td>sum=7 > 5, fail</td></tr>
+    <tr><td>4</td><td>0000011</td><td>[4]</td><td>Thử 2 (index 4)</td><td>sum=6 > 5, fail</td></tr>
+    <tr><td>5</td><td>0000011</td><td>[4]</td><td>Thử 1 (index 6)</td><td>sum=5=target, hoàn thành tập 1</td></tr>
+    <tr><td>6</td><td>1000011</td><td>[]</td><td>Đặt 3 (index 2)</td><td>sum=3</td></tr>
+    <tr><td>7</td><td>1000111</td><td>[3]</td><td>Đặt 2 (index 4)</td><td>sum=5=target, hoàn thành tập 2</td></tr>
+    <tr><td>8</td><td>1010111</td><td>[]</td><td>Còn lại: 3,2</td><td>sum=5=target, hoàn thành tập 3</td></tr>
+  </table>
+  <p><strong>Pruning hiệu quả:</strong> nhờ sắp xếp giảm dần và break khi tập trống fail, số nhánh giảm từ k^n xuống còn vài trăm.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n · 2^n) worst case với memoization — có tối đa 2^n bitmask khác nhau, mỗi bitmask được xử lý đúng 1 lần (đã có trong memo) và mỗi lần quét vòng for qua tối đa n phần tử → mỗi mask tốn O(n). Sắp xếp thêm O(n log n) — không đổi bậc. Với pruning thực tế thường chạy nhanh hơn nhiều; n ≤ 16 → 16 × 2^16 ≈ 10^6 thao tác.</li>
+    <li><strong>Space:</strong> O(2^n) cho memoization + O(n) cho recursion stack.</li>
+    <li><strong>Best case:</strong> O(n log n) cho sắp xếp + O(n) nếu chia được ngay.</li>
+    <li><strong>Worst case:</strong> O(n · 2^n) khi không chia được và phải duyệt mọi bitmask (mỗi mask xử lý 1 lần × mỗi lần ≤ n phần tử).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute Force</th><th>Optimized (Backtracking + Pruning)</th></tr>
+    <tr><td>Time</td><td>O(k^n)</td><td>O(n · 2^n) worst case</td></tr>
+    <tr><td>Space</td><td>O(k + n)</td><td>O(2^n + n)</td></tr>
+    <tr><td>Số trạng thái</td><td>k^n tổ hợp đặt</td><td>≤ 2^n mask (mỗi mask xử lý 1 lần)</td></tr>
+    <tr><td>Thực tế với n=16</td><td>Không chạy được</td><td>Chạy được trong vài ms</td></tr>
+  </table>
+  <p>Pruning là chìa khóa: sắp xếp giảm dần + break khi tập trống fail giảm không gian tìm kiếm từ exponential xuống còn manageable.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Proof by induction trên số phần tử đã đặt.</p>
+  <ul>
+    <li><strong>Base case:</strong> mask = 0 (chưa đặt phần tử nào) → đúng, chưa có gì sai.</li>
+    <li><strong>Inductive step:</strong> Giả sử với mọi mask đã duyệt, hàm backtrack trả về đúng. Xét mask mới: (a) Nếu currentSum == target, gọi đệ quy với mask hiện tại và currentSum=0, k-1 — theo giả thiết quy nạp, trả về đúng. (b) Nếu currentSum < target, thử mọi phần tử chưa dùng. Nếu có cách đặt dẫn đến true, trả về true. Nếu mọi cách đều fail, trả về false. (c) Memoization đảm bảo cùng mask không thử lại.</li>
+    <li><strong>Pruning đúng (element-centric):</strong> Giả sử currentSum == 0 (tập hiện tại đang trống). Vòng lặp xét phần tử nums[i] với i = index đầu tiên (phần tử chưa dùng có index nhỏ nhất). Trong bất kỳ cách chia hợp lệ nào, nums[i] <em>bắt buộc phải nằm trong một trong các tập trống</em> (tập hiện tại hoặc một tập chưa bắt đầu). Vì tất cả các tập trống đều tương đương, ta có thể WLOG gán nums[i] vào tập hiện tại mà không mất tính tổng quát. Nếu gán nums[i] vào tập hiện tại này mà fail, thì gán nums[i] vào bất kỳ tập trống nào khác cũng fail (do tính tương đương) — suy ra không tồn tại cách chia hợp lệ từ trạng thái này. Do đó break là đúng: không cần thử nums[i+1], nums[i+2], … làm phần tử đầu tiên của tập trống này, vì nếu nums[i] không thể mở một tập trống thành công thì không phần tử nào khác có thể (chúng đều phải cạnh tranh cùng một vị trí "phần tử đầu" của các tập trống).</li>
+    <li><strong>Kết luận:</strong> Hàm backtrack trả về true khi và chỉ khi tồn tại cách chia k tập con có tổng bằng nhau. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kiểm tra tổng chia hết:</strong> không kiểm tra total % k == 0 → chạy backtracking vô ích.</li>
+    <li><strong>Không sắp xếp giảm dần:</strong> đặt phần tử nhỏ trước → nhánh fail muộn, tốn thời gian.</li>
+    <li><strong>Quên pruning tập trống:</strong> không break khi currentSum == 0 mà phần tử đầu tiên đã fail → tiếp tục thử các phần tử chưa dùng khác làm phần tử đầu của tập trống một cách vô ích (đã biết không có cách chia), tăng số nhánh.</li>
+    <li><strong>Sai bitmask:</strong> dùng <code>(mask &amp; (1 &lt;&lt; i)) == 0</code> thay vì <code>(mask &amp; (1 &lt;&lt; i)) != 0</code> để kiểm tra phần tử chưa dùng.</li>
+    <li><strong>Quên memoization:</strong> không dùng HashMap → cùng mask thử lại nhiều lần, timeout.</li>
+    <li><strong>Off-by-one ở điều kiện dừng:</strong> kiểm tra <code>k == 0</code> thay vì <code>k == 1</code> → sai vì khi k-1 tập hoàn thành, tập cuối tự động đúng.</li>
+    <li><strong>Sửa mảng input:</strong> sắp xếp nums nhưng quên rằng điều này ảnh hưởng đến caller — trong LeetCode thì OK, nhưng trong thực tế cần copy.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>nums=[4,3,2,3,5,2,1], k=4</td><td>true</td><td>đề bài cho</td></tr>
+    <tr><td>Impossible</td><td>nums=[1,2,3,4], k=3</td><td>false</td><td>tổng=10, không chia hết cho 3</td></tr>
+    <tr><td>Edge (k=n)</td><td>nums=[1,1,1,1], k=4</td><td>true</td><td>mỗi phần tử một tập</td></tr>
+    <tr><td>Edge (k=1)</td><td>nums=[2,3,5], k=1</td><td>true</td><td>luôn true</td></tr>
+    <tr><td>Large element</td><td>nums=[10,1,1,1,1], k=2</td><td>false</td><td>10 > target=7</td></tr>
+    <tr><td>Duplicates</td><td>nums=[2,2,2,2,2,2], k=3</td><td>true</td><td>tổng=12, target=4, chia được</td></tr>
+    <tr><td>Max input</td><td>nums=[16 phần tử 10000], k=2</td><td>true</td><td>kiểm tra không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.canPartitionKSubsets(new int[]{4,3,2,3,5,2,1}, 4), true, "normal");
+        check(s.canPartitionKSubsets(new int[]{1,2,3,4}, 3), false, "impossible");
+        check(s.canPartitionKSubsets(new int[]{1,1,1,1}, 4), true, "k=n");
+        check(s.canPartitionKSubsets(new int[]{2,3,5}, 1), true, "k=1");
+        check(s.canPartitionKSubsets(new int[]{10,1,1,1,1}, 2), false, "large-element");
+        check(s.canPartitionKSubsets(new int[]{2,2,2,2,2,2}, 3), true, "duplicates");
+        int[] big = new int[16];
+        java.util.Arrays.fill(big, 10000);
+        check(s.canPartitionKSubsets(big, 2), true, "max-input");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>What if nums có số âm?</strong> — Suy nghĩ: target có thể âm, pruning thế nào? Có cần thay đổi điều kiện dừng không?</li>
+    <li><strong>Can you solve with DP instead of backtracking?</strong> — Hint: bitmask DP, state là mask của phần tử đã dùng, value là số tập đã hoàn thành.</li>
+    <li><strong>What if k rất lớn (k > n)?</strong> — Suy nghĩ: điều kiện cần là n ≥ k, nếu không thì false.</li>
+    <li><strong>How to find the actual partition (not just true/false)?</strong> — Hướng: thay vì trả về boolean, trả về List<List<Integer>> — cần lưu vết trong backtracking.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "chia k tập con có tổng bằng nhau"?</div>
+    <div class="fc-back">Đề nói "partition into k subsets", "equal sum" → backtracking với pruning. NP-hard, không có thuật toán đa thức.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">3 pruning quan trọng nhất?</div>
+    <div class="fc-back">(1) Sắp xếp giảm dần, (2) Break khi tập trống fail, (3) Memoization bitmask.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện cần để có thể chia được?</div>
+    <div class="fc-back">Tổng chia hết cho k VÀ phần tử lớn nhất ≤ target (= tổng / k).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao sắp xếp giảm dần lại hiệu quả?</div>
+    <div class="fc-back">Phần tử lớn khó đặt hơn → đặt trước để cắt nhánh sớm. Nếu phần tử lớn fail, không cần thử các phần tử nhỏ hơn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(n · 2^n) worst case (≤ 2^n mask, mỗi mask xử lý 1 lần và quét ≤ n phần tử), Space O(2^n) cho memoization. Thực tế nhanh hơn nhiều nhờ pruning.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với nums=[4,3,2,3,5,2,1], k=4, target mỗi tập là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">5</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">7</button>
+    <div class="quiz-explain">Tổng = 20, k = 4 → target = 20 / 4 = 5.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Câu nào ĐÚNG về pruning "break khi tập trống fail"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Áp dụng khi currentSum > 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Áp dụng khi đã đặt được 1 phần tử</button>
+    <button type="button" class="quiz-option" data-opt="C">Áp dụng khi currentSum == 0 và đặt phần tử vào vẫn fail</button>
+    <button type="button" class="quiz-option" data-opt="D">Không bao giờ áp dụng</button>
+    <div class="quiz-explain">Khi currentSum == 0, tập hiện tại trống. Phần tử chưa dùng đầu tiên (nums[index], index nhỏ nhất) bắt buộc phải vào một trong các tập trống; các tập trống tương đương → WLOG đặt vào tập hiện tại. Nếu fail thì không có cách chia → break, không thử các phần tử khác làm phần tử đầu tiên của tập trống này.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Tại sao sắp xếp nums giảm dần lại hiệu quả?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đặt phần tử lớn trước, cắt nhánh sớm</button>
+    <button type="button" class="quiz-option" data-opt="B">Giảm space complexity</button>
+    <button type="button" class="quiz-option" data-opt="C">Tăng số nhánh để tìm được đáp án nhanh hơn</button>
+    <button type="button" class="quiz-option" data-opt="D">Không ảnh hưởng gì</button>
+    <div class="quiz-explain">Phần tử lớn khó đặt hơn (dễ vượt target). Đặt trước để nếu fail thì cắt nhánh ngay, không cần thử các phần tử nhỏ hơn.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với nums=[10,1,1,1,1], k=2, kết quả là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true</button>
+    <button type="button" class="quiz-option" data-opt="B">false vì tổng lẻ</button>
+    <button type="button" class="quiz-option" data-opt="C">false vì k > n</button>
+    <button type="button" class="quiz-option" data-opt="D">false vì 10 > target</button>
+    <div class="quiz-explain">Tổng = 14, target = 7. Nhưng 10 > 7 → không thể đặt vào tập nào → false.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="123">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="123">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

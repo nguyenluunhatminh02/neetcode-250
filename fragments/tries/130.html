@@ -1,0 +1,709 @@
+<article class="lesson" id="lesson-130"
+  data-global-index="130"
+  data-topic-slug="tries"
+  data-index-in-topic="4"
+  data-difficulty="Hard"
+  data-leetcode="212"
+  data-pattern="Trie + DFS"
+  data-estimated-min="60"
+  data-prerequisites="Word Search I (LC 79); Trie cơ bản (LC 208); DFS trên lưới"
+  data-skills="Xây Trie từ danh sách từ; DFS đồng thời trên lưới và Trie; Pruning; Đánh dấu ô tại chỗ">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Trie + DFS</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/word-search-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">130. Word Search II</h2>
+  <p class="lesson-summary">Cho một lưới ký tự và một danh sách từ, tìm mọi từ có thể đánh vần bằng cách đi qua các ô kề nhau — bài kinh điển ghép <strong>Trie</strong> với <strong>DFS trên lưới</strong>, nơi Trie đóng vai trò "la bàn" để cắt gần như toàn bộ nhánh vô nghĩa.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Word Search II</td></tr>
+    <tr><td>LeetCode</td><td>#212</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Tries</td></tr>
+    <tr><td>Algorithm pattern</td><td>Trie + DFS (Backtracking trên lưới, dẫn hướng bằng Trie)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/word-search-ii/">leetcode.com/problems/word-search-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Word Search I (LC 79); Trie cơ bản (LC 208); DFS trên lưới</td></tr>
+    <tr><td>Skills learned</td><td>Xây Trie từ danh sách từ; DFS đồng thời trên lưới và Trie; Pruning; Đánh dấu ô tại chỗ</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> trên lưới ký tự m×n, đi từ ô này sang ô kề (trên/xuống/trái/phải), mỗi ô chỉ dùng tối đa một lần trong một từ. Tìm mọi từ trong danh sách <code>words</code> đánh vần được theo cách đó.</p>
+    <p><strong>Input:</strong> <code>char[][] board</code> (1 ≤ m, n ≤ 12, toàn chữ cái thường), <code>String[] words</code> (1 ≤ words.length ≤ 3·10⁴, mỗi từ 1–10 ký tự, tất cả duy nhất). <strong>Output:</strong> <code>List&lt;String&gt;</code> chứa các từ tìm được (thứ tự tùy ý, không trùng).</p>
+    <p><strong>Constraints:</strong> m·n ≤ 144; tổng độ dài mọi từ ≤ 3·10⁵; từ dài tối đa 10 ký tự. Lưới nhỏ nhưng danh sách từ lớn — đó chính là "cạm bẫy" của bài.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;String&gt; findWords(char[][] board, String[] words) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>board 4×4 (xem ví dụ), words=["oath","pea","eat","rain"]</td><td>["eat","oath"] (thứ tự tùy ý)</td></tr>
+      <tr><td>no match</td><td>board=[["a","b"],["c","d"]], words=["abcb"]</td><td>[]</td></tr>
+      <tr><td>single cell</td><td>board=[["a"]], words=["a"]</td><td>["a"]</td></tr>
+      <tr><td>no reuse</td><td>board=[["a"]], words=["aa"]</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có một bảng chữ cái (lưới 2 chiều) và một danh sách các từ. Hãy tìm <strong>tất cả</strong> từ trong danh sách mà tồn tại trên bảng, theo luật chơi: bắt đầu ở bất kỳ ô nào có ký tự trùng chữ đầu tiên, rồi mỗi bước nhảy sang ô kề ngang/dọc (không chéo) mang đúng chữ kế tiếp của từ; <strong>mỗi ô chỉ được dùng một lần trong một từ</strong> (nhưng một ô có thể tham gia nhiều từ khác nhau).</p>
+  <ul>
+    <li><strong>Input:</strong> lưới <code>board</code> m×n (m, n ≤ 12, chữ cái thường), mảng <code>words</code> (tối đa 3·10⁴ từ, mỗi từ tối đa 10 chữ, tất cả khác nhau).</li>
+    <li><strong>Output:</strong> danh sách các từ tìm được — mỗi từ xuất hiện <strong>đúng một lần</strong> dù có thể đi được bằng nhiều đường khác nhau; thứ tự tùy ý.</li>
+    <li><strong>Constraints đáng chú ý:</strong> lưới chỉ 12×12 = 144 ô (nhỏ!), nhưng danh sách từ rất dài (30.000). Nghĩa là "công việc" chính không nằm ở lưới — nằm ở <em>cách ta hỏi lưới quá nhiều lần</em>.</li>
+    <li><strong>Edge cases:</strong> (1) lưới 1 ô; (2) không từ nào khớp → trả []; (3) một từ đi được bằng nhiều đường → chỉ trả 1 lần; (4) từ có chữ lặp (vd "aa") trên lưới có một chữ "a" → không được (dùng lại ô); (5) một từ là tiền tố của từ khác ("oat" và "oath") → cả hai phải được trả; (6) ký tự trên lưới không nằm trong từ nào → nhánh đó phải bị bỏ qua ngay.</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải luật đi lại (bạn đã làm Word Search I), mà là <em>30.000 từ × DFS toàn bảng</em> — nếu chạy độc lập từng từ sẽ TLE. Cái khó là làm sao một lần quét bảng trả lời được <em>tất cả</em> các từ cùng lúc, và cắt được những đường đi không dẫn tới từ nào.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> lưới 2×2 [["a","b"],["c","d"]], từ "abcb": bắt đầu "a" ở (0,0) → (0,1)="b" → cần "c" nhưng ô kề hợp lệ chỉ còn (1,1)="d" → chết; các ô xuất phát khác cũng không đủ → kết quả []. Còn với lưới 4×4 (xem ví dụ đề bài), "oath" đi được: o(0,0) → a(0,1) → t(1,1) → h(2,1); "eat" đi được; "pea" và "rain" thì không.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu chạy Word Search I cho từng từ một, tổng số lần duyệt lưới là bao nhiêu theo W = số từ? Đây có phải "công việc trùng lặp" không — trùng ở điểm nào?</strong></li>
+    <li><strong>Hai từ "oath" và "oat" có gì chung? Khi DFS tìm "oath" trên lưới, ta đã đi qua đoạn nào mà việc tìm "oat" cũng cần đi qua?</strong></li>
+    <li><strong>Trong lúc DFS trên lưới, ở thời điểm ta đã đi được 2 chữ ("oa…"), làm sao biết đoạn còn lại <em>có thể</em> dẫn tới từ nào trong danh sách — mà không phải tra danh sách 30.000 từ?</strong></li>
+    <li><strong>Có cấu trúc dữ liệu nào trả lời câu "chuỗi này có phải tiền tố của ít nhất một từ cần tìm?" theo O(1) mỗi ký tự không?</strong></li>
+    <li><strong>Khi nhánh hiện tại đã chắc chắn không phải tiền tố của từ nào, ta nên làm gì — tiếp tục đào hay dừng lại? Dừng sớm thay đổi được bao nhiêu trong thực tế?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (a) một <em>danh sách nhiều từ</em> cần tìm đồng thời, (b) mỗi từ được "duyệt tuần tự ký tự theo ký tự", (c) ràng buộc "không dùng lại ô" kiểu Word Search — kết hợp (a)+(b) là dấu hiệu kinh điển của <strong>Trie + DFS</strong>, pattern nhận diện quan trọng nhất của topic Tries. Cách cụ thể để gộp các lượt DFS và cắt nhánh sớm thế nào — chưa tiết lộ ở đây; hãy tự thử với 3 gợi ý bên dưới trước.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ ngay đến cấu trúc dữ liệu mới. Trước hết hãy đếm: lời giải "mỗi từ một lượt DFS" mất bao nhiêu lần chạm vào lưới, và số lần đó có phụ thuộc vào điều gì? Nhiều từ trong danh sách có <em>chung chữ đầu</em> và <em>chung tiền tố</em> — liệu mỗi từ có thật sự cần một lượt DFS riêng biệt?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Giả sử có một cấu trúc cho phép tra câu hỏi "đoạn chữ ta vừa đi trên lưới có phải tiền tố của từ nào trong danh sách?" chỉ bằng O(1) mỗi bước. Khi đó DFS sẽ biết ngay khi nào nên <em>dừng</em> (không từ nào có tiền tố này) và khi nào nên <em>báo tìm thấy</em> (đoạn vừa đi trùng một từ đầy đủ). Bạn biết cấu trúc đó không — và nó được xây từ đâu?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Đó là <strong>Trie</strong>: insert toàn bộ <code>words</code> vào Trie một lần (chia sẻ tiền tố giữa các từ). DFS trên lưới mang theo "vị trí hiện tại trong Trie": mỗi ô đi tới = một bước di chuyển trên Trie. Ba điểm then chốt: (1) nút Trie tương ứng null → cắt nhánh ngay; (2) nút có <code>word</code> ≠ null → tìm thấy một từ, thêm vào kết quả và xóa <code>word</code> để khỏi trả trùng; (3) sau khi quay lui, nếu nút không còn gì dưới đây thì gỡ nút khỏi cha (cắt tỉa Trie).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> đây chính là cách trực tiếp nhất — "từ nào không biết thì tự mình tìm". Với mỗi từ trong danh sách, chạy lại đúng thuật toán <strong>Word Search I (LC 79)</strong>: thử mọi ô làm ô xuất phát, DFS 4 hướng, đánh dấu ô đã dùng, dừng khi khớp hết từ.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề bài là Word Search mở rộng — phần "đi trên lưới" bạn đã biết giải. Phần mới chỉ là "danh sách nhiều từ", và cách ngẫu nhiên nhất để xử lý danh sách là vòng lặp <code>for</code> bên ngoài. Đây là phản xạ đầu tiên của hầu hết mọi người, và nó <em>đúng</em> — chỉ là chậm.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Kết quả = danh sách rỗng.</li>
+    <li>Với mỗi từ <code>w</code> trong <code>words</code>: gọi <code>exists(board, w)</code>.</li>
+    <li><code>exists</code>: tạo mảng <code>used[m][n]</code>; với mọi ô (i,j): nếu <code>dfs(i, j, 0)</code> trả true → <code>w</code> tồn tại, thêm vào kết quả, dừng tìm <code>w</code>.</li>
+    <li><code>dfs(r, c, k)</code>: ngoài biên → false; <code>used[r][c]</code> hoặc <code>board[r][c] ≠ w[k]</code> → false; <code>k</code> là chữ cuối → true; đánh dấu dùng, thử 4 hướng với <code>k+1</code>, quay lui bỏ đánh dấu.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(board, words):
+  result = []
+  for each w in words:
+    used = m x n false
+    found = false
+    for r = 0 .. m-1, c = 0 .. n-1:
+      if dfs(board, w, 0, r, c, used): found = true; break
+    if found: result.add(w)
+  return result
+
+DFS(board, w, k, r, c, used):
+  if r,c ngoài biên: return false
+  if used[r][c] or board[r][c] != w[k]: return false
+  if k == w.length-1: return true
+  used[r][c] = true
+  for each 4 hướng (nr, nc):
+    if DFS(board, w, k+1, nr, nc, used): return true
+  used[r][c] = false      // backtrack
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    public List&lt;String&gt; findWords(char[][] board, String[] words) {
+        List&lt;String&gt; result = new ArrayList&lt;&gt;();
+        // Brute force: mỗi từ một lượt DFS toàn bộ bảng (Word Search I lặp W lần)
+        for (String w : words) {
+            if (existsOnBoard(board, w)) {
+                result.add(w);
+            }
+        }
+        return result;
+    }
+
+    // Kiểm tra một từ có đánh vần được trên bảng hay không (LC 79)
+    private boolean existsOnBoard(char[][] board, String word) {
+        int m = board.length, n = board[0].length;
+        boolean[][] used = new boolean[m][n];
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                if (dfs(board, word, 0, r, c, used)) {
+                    return true; // tìm thấy là đủ, không cần thử ô khác
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean dfs(char[][] board, String word, int k, int r, int c,
+                        boolean[][] used) {
+        // 1) Ngoài biên → không đi tiếp được
+        if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length) {
+            return false;
+        }
+        // 2) Ô đã dùng trên đường đi hiện tại, hoặc ký tự không khớp
+        if (used[r][c] || board[r][c] != word.charAt(k)) {
+            return false;
+        }
+        // 3) Đã khớp hết từ
+        if (k == word.length() - 1) {
+            return true;
+        }
+        // Đánh dấu trước khi sang ô kề, gỡ đánh dấu khi quay lui
+        used[r][c] = true;
+        int[] dr = {1, -1, 0, 0};
+        int[] dc = {0, 0, 1, -1};
+        for (int d = 0; d &lt; 4; d++) {
+            if (dfs(board, word, k + 1, r + dr[d], c + dc[d], used)) {
+                return true;
+            }
+        }
+        used[r][c] = false; // backtrack: trả ô lại cho các đường đi khác
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> board = [["a","b"],["c","d"]], words = ["abcb"]:</p>
+  <ul>
+    <li>w = "abcb": used = 2×2 toàn false.</li>
+    <li>Xuất phát (0,0)='a' = w[0] ✓ → đánh dấu, k=1 cần 'b': (1,0)='c' ✗, (0,1)='b' ✓ → k=2 cần 'c': từ (0,1) thử (0,0) đã dùng, (1,1)='d' ✗, còn lại ngoài biên → chết, backtrack.</li>
+    <li>Các ô xuất phát (0,1)='b', (1,0)='c', (1,1)='d' đều ≠ 'a' → false ngay. Kết quả: từ không tồn tại → không thêm.</li>
+    <li>Tổng: duyệt cả bảng 4 ô × DFS tối đa 4⁴ = 256 đường cho MỘT từ. Với 30.000 từ → hàng trăm triệu bước.</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(Σ<sub>w</sub> (m·n·4<sup>|w|</sup>)) — với mỗi từ: thử m·n vị trí xuất phát, mỗi DFS đi tối đa |w| bước với tối đa 4 nhánh. Nói gọn O(W·m·n·4<sup>L</sup>) với W = số từ, L = từ dài nhất (≤ 10). Đây là lý do TLE: 30.000 × 144 × 4<sup>10</sup> là con số khổng lồ.</p>
+  <p><strong>Space Complexity:</strong> O(m·n) cho mảng <code>used</code> (tái sử dụng cho từng từ) + O(L) cho stack đệ quy. Không gian phụ thực tế là O(m·n + L).</p>
+  <p><strong>Ưu điểm:</strong> code ngắn, đúng luật chơi, dễ kiểm chứng vì từng câu đã có ở LC 79. <strong>Nhược điểm:</strong> (1) quét lại bảng W lần — không chia sẻ bất kỳ công việc nào giữa các từ; (2) không biết dừng sớm khi đoạn đi chưa từng xuất hiện trong từ nào; (3) chắc chắn TLE với constraints của bài.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute force:</strong> không nằm ở DFS (DFS cho một từ là đã optimal rồi — bạn không thể tìm nhanh hơn việc đi từng bước), mà nằm ở <em>W lần lặp độc lập</em>. Mỗi từ tự quét cả bảng, tự thử mọi ô xuất phát, tự đi những đường mà từ khác cũng đi. Với 30.000 từ, tổng chi phí nhân lên 30.000 lần dù bảng chỉ 144 ô.</p>
+  <p><strong>Phép tính lặp lại:</strong> xét "oa…" — khi DFS tìm "oath" đi qua ô a kề ô o, và khi DFS tìm "oat" cũng đi qua đúng đoạn đó. Hàng nghìn từ chia sẻ tiền tố ("oa…", "ea…", "pe…") khiến mỗi lượt DFS lại đi lại những nhánh <em>hoàn toàn giống nhau</em>. Thêm nữa, nhiều đường đi trên bảng không khớp <em>bất kỳ</em> từ nào — brute force vẫn khám phá chúng tới tận cùng trước khi biết là vô dụng (biết chỉ khi ký tự sai, nhưng với bảng nhiều chữ lặp thì nhánh sâu mới chết).</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> thay vì để mỗi từ tự trả lời "đoạn này có khớp tôi không?", ta tập trung <em>câu hỏi chung</em> vào một cấu trúc duy nhất: <strong>Trie của toàn bộ words</strong>. Trie gộp tất cả tiền tố trùng nhau — 30.000 từ biến thành một cây ≤ 3·10⁵ nút, và trả lời "chuỗi này có phải tiền tố của từ nào?" chỉ bằng cách đi nút theo ký tự, O(1) mỗi bước.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute force chạy W DFS rời rạc → điểm nghẽn là <em>không chia sẻ</em> giữa các từ.</li>
+    <li>Nguồn chia sẻ lớn nhất là <em>tiền tố</em>: hai từ cùng tiền tố cần cùng một đoạn đường đầu tiên trên bảng.</li>
+    <li>→ Tập trung tra cứu tiền tố: xây Trie từ tất cả words (một lần, O(tổng_độ_dài)).</li>
+    <li>→ DFS trên bảng chỉ còn MỘT vòng thay vì W vòng: đi tới ô nào, ta cũng "đi tiếp một nút trên Trie" tương ứng.</li>
+    <li>Giờ ta có thông tin để <em>chặn sớm</em>: nút Trie tiếp theo = null nghĩa là đoạn vừa đi không phải tiền tố của từ nào → dừng ngay, không cần đào tiếp. Đây là pruning mà brute force không bao giờ có được vì nó không biết gì về "tập từ".</li>
+    <li>Khi chạm nút có <code>word</code> ≠ null → vừa đi hết một từ thật; thêm vào kết quả. Nhưng một từ có thể đi được nhiều đường (lưới đầy chữ lặp) → phải "đánh dấu đã lấy" (<code>word = null</code>) để không trả trùng.</li>
+    <li>Pruning thứ hai (không bắt buộc nhưng mạnh): sau khi quay lui, nếu nút không còn từ nào dưới đây (không có word, không còn con sống) → gỡ nút khỏi cha. Các DFS sau sẽ không còn mất công đi vào nhánh đã chết — Trie tự "teo lại" trong lúc dò.</li>
+  </ol>
+  <p><strong>Invariant (để đoạn sau chứng minh):</strong> tại thời điểm <code>dfs(r, c, parent)</code> được gọi, đường đi từ ô xuất phát đến ô đứng <em>ngay trước</em> (r,c) đánh vần đúng chuỗi đại diện bởi nút <code>parent</code>, và mọi ô trên đường đó đang được đánh dấu đã dùng. Nhờ invariant này, mỗi bước di chuyển trên bảng = đúng một bước di chuyển trên Trie, không bao giờ "lạc" giữa hai cấu trúc.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> một DFS duy nhất trên bảng, mỗi bước "vừa tiến ô — vừa tiến nút Trie". Trie đóng vai trò bảng tra hướng: cho biết bước tiếp theo có nên đi không, và khi nào ta đã tới đích.</p>
+  <p><strong>Key Observation:</strong></p>
+  <ul>
+    <li>Điều kiện <em>duy nhất</em> cần kiểm mỗi bước: <code>parent.children[board[r][c]]</code> có tồn tại không. Không cần so sánh với từng từ, không cần danh sách.</li>
+    <li>Nút có <code>word != null</code> ⇔ đường đi hiện tại đánh vần đúng một từ cần tìm (vì Trie chỉ chứa các từ cần tìm, và invariant đường đi đảm bảo đúng chữ).</li>
+    <li>Đánh dấu ô bằng <code>'#'</code> (input chỉ có chữ cái thường nên ký tự này an toàn) thay vì mảng <code>used</code> riêng — auxiliary space giảm còn O(L) cho stack.</li>
+  </ul>
+  <p><strong>Algorithm:</strong></p>
+  <ol>
+    <li>Build Trie: insert lần lượt mọi từ trong <code>words</code>; mỗi nút ghi thêm cờ <code>liveChildren</code> (số con còn sống) để cắt tỉa.</li>
+    <li>Với mỗi ô (r,c) của bảng: <code>dfs(r, c, root)</code>.</li>
+    <li><code>dfs(r, c, parent)</code>: kiểm biên → kiểm ô đã đánh dấu → <code>node = parent.children[ch]</code>; null thì thoát (cắt nhánh). Nếu <code>node.word != null</code> → thêm vào kết quả, đặt <code>node.word = null</code>. Đánh dấu ô, đệ quy 4 hướng với <code>node</code> làm cha mới, bỏ đánh dấu. Cuối cùng: nếu nút đã chết (<code>word == null &amp;&amp; liveChildren == 0</code>) → gỡ khỏi cha.</li>
+  </ol>
+  <pre class="pseudo"><code>OPTIMIZED(board, words):
+  root = new TrieNode
+  for w in words: insert(root, w)
+  result = []
+  for r, c trên board: dfs(board, r, c, root, result)
+  return result
+
+DFS(board, r, c, parent, result):
+  if (r, c) ngoài biên: return
+  ch = board[r][c]
+  if ch == '#': return                 // ô đã dùng trên đường này
+  node = parent.children[ch]
+  if node == null: return              // không từ nào có tiền tố này → cắt
+  if node.word != null:
+    result.add(node.word)
+    node.word = null                   // đã lấy, tránh trả trùng
+  board[r][c] = '#'                    // đánh dấu
+  for 4 hướng (nr, nc): DFS(board, nr, nc, node, result)
+  board[r][c] = ch                     // backtrack
+  if node.word == null and node.liveChildren == 0:
+    parent.children[ch] = null         // cắt tỉa: nhánh này đã chết
+    parent.liveChildren -= 1</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+class Solution {
+    // Nút Trie: 26 con cho a–z. word != null nghĩa là nút kết thúc một từ cần tìm.
+    static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        String word = null;
+        int liveChildren = 0; // số con còn sống — dùng để cắt tỉa khi nhánh chết
+    }
+
+    public List&lt;String&gt; findWords(char[][] board, String[] words) {
+        // Bước 1: xây Trie một lần duy nhất cho TẤT CẢ các từ (chia sẻ tiền tố)
+        TrieNode root = new TrieNode();
+        for (String w : words) {
+            TrieNode node = root;
+            for (int i = 0; i &lt; w.length(); i++) {
+                int idx = w.charAt(i) - 'a';
+                if (node.children[idx] == null) {
+                    node.children[idx] = new TrieNode();
+                    node.liveChildren++;
+                }
+                node = node.children[idx];
+            }
+            node.word = w; // đánh dấu: đây là kết thúc của một từ cần tìm
+        }
+
+        // Bước 2: MỘT DFS duy nhất trên bảng, đi song song trên Trie
+        List&lt;String&gt; result = new ArrayList&lt;&gt;();
+        int m = board.length, n = board[0].length;
+        for (int r = 0; r &lt; m; r++) {
+            for (int c = 0; c &lt; n; c++) {
+                dfs(board, r, c, root, result);
+            }
+        }
+        return result;
+    }
+
+    // parent là nút Trie ĐỨNG TRƯỚC ô (r,c): đường đi tới đây đã đánh vần
+    // đúng chuỗi root → parent. Bước tới (r,c) = thêm board[r][c] vào chuỗi.
+    private void dfs(char[][] board, int r, int c, TrieNode parent,
+                     List&lt;String&gt; result) {
+        if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length) {
+            return; // ngoài biên
+        }
+        char ch = board[r][c];
+        if (ch == '#') return; // ô đã dùng trên đường đi hiện tại
+
+        TrieNode node = parent.children[ch - 'a'];
+        if (node == null) return; // không từ nào có tiền tố này → cắt nhánh NGAY
+
+        if (node.word != null) {
+            result.add(node.word);
+            node.word = null; // đã lấy — tránh trả cùng từ nhiều đường khác nhau
+        }
+
+        board[r][c] = '#'; // đánh dấu trước khi sang ô kề (mỗi ô 1 lần/từ)
+        int[] dr = {1, -1, 0, 0};
+        int[] dc = {0, 0, 1, -1};
+        for (int d = 0; d &lt; 4; d++) {
+            dfs(board, r + dr[d], c + dc[d], node, result);
+        }
+        board[r][c] = ch; // backtrack: trả ký tự gốc lại cho các đường đi khác
+
+        // Cắt tỉa Trie: nút không còn gì dưới đây → gỡ khỏi cha,
+        // để những DFS sau không phải đi vào nhánh đã chết này nữa.
+        if (node.word == null &amp;&amp; node.liveChildren == 0) {
+            parent.children[ch - 'a'] = null;
+            parent.liveChildren--;
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> board 4×4 (dòng 0: o a a n / dòng 1: e t a e / dòng 2: i h k r / dòng 3: i f l v), words = ["oath","pea","eat","rain"]:</p>
+  <ul>
+    <li>Build Trie: root → {o→a→t→h("oath"), e→a→t("eat"), p→e→a("pea"), r→a→i→n("rain")} — "oa…" và "oat" gộp chung nhánh với "oath".</li>
+    <li>DFS xuất phát (0,0)='o': node O tồn tại → đi tiếp. (1,0)='e': O.children['e'] = null → <em>chết ngay 1 nhánh</em>. (0,1)='a' → OA → (1,1)='t' → OAT (tại đây: OAT.word? không — "oat" không nằm trong words nên không có cờ) → (2,1)='h' → OATH → <strong>word="oath"!</strong> → thêm, xóa cờ. Nhánh xong → cắt tỉa dần khi quay lui.</li>
+    <li>DFS (0,1)='a': root.children['a'] = null → thoát ngay (chỉ 1 phép kiểm!). Tương tự mọi ô không phải chữ đầu của từ nào.</li>
+    <li>DFS (1,0)='e' → nút E có thật, nhưng láng giềng của nó là (0,0)='o', (2,0)='i', (1,1)='t' — không ô nào bằng 'a' (chữ kế của "eat") → chết ngay. Đến DFS (1,3)='e' → E: (2,3)='r' và (0,3)='n' chết, còn (1,2)='a' → EA → (1,1)='t' → EAT → <strong>word="eat"</strong> → thêm, xóa cờ. Quay lui: EA/EAT không còn gì dưới → cắt dần.</li>
+    <li>DFS (2,3)='r' → nút R có thật nhưng cần 'a' ở bước kế; láng giềng của r là (1,3)='e', (3,3)='v', (2,2)='k' — không ô nào bằng 'a' → chết ngay ở bước đầu, chưa từng tới RA. "rain" không tìm thấy (đúng: trên lưới này, 'a' và 'i' đều không kề 'r').</li>
+    <li>"pea": không ô nào bằng 'p' → không bao giờ bắt đầu. Kết quả: ["oath","eat"] (hoặc ["eat","oath"]) ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>Lưới 1 ô [["a"]], words ["a"] → dfs(0,0,root): node A có word → thêm ✓. Words ["aa"] → node A không word, sau đó ô kề không có → [] ✓ (không dùng lại ô).</li>
+    <li>Không khớp nào → mọi dfs đều thoát ở <code>node == null</code> hoặc ô ≠ chữ đầu → [] nhanh chóng.</li>
+    <li>Một từ đi được nhiều đường (bảng 2×2 toàn "a", từ "aa"): đường đầu tìm thấy, <code>word = null</code>; các đường sau vào node đó không thêm nữa → đúng 1 lần ✓.</li>
+    <li>Từ là tiền tố của từ khác ("oat" ⊂ "oath" nếu có trong words): khi tới nút "oat" ta thêm "oat" rồi <em>vẫn</em> đi tiếp xuống "oath" (vì nút còn con) → cả hai được trả ✓.</li>
+    <li>Tổng từ lớn (3·10⁴): build Trie O(tổng_độ_dài) — chỉ làm một lần; các dfs dùng chung Trie đó.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình bên trái: lưới 4×4, đường vàng là DFS tìm "oath" — o(0,0) → a(0,1) → t(1,1) → h(2,1). Hình bên phải: Trie của 4 từ, cùng đường vàng — <em>hai đường đi này luôn song song</em>: mỗi bước trên lưới tương ứng đúng một bước trên Trie. Các nhánh xám là nhánh không thuộc đường vàng: có nhánh bị cắt sớm khi ô kế không khớp chữ nào, có nhánh (như e→a→t) vẫn được DFS khác tìm ra từ riêng (★ eat).</p>
+  <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;font-size:12px">
+    <style>
+      .cell{fill:#1e293b;stroke:#334155;stroke-width:1.5}
+      .cellpath{fill:#3b2f0b;stroke:#fbbf24;stroke-width:2.5}
+      .cl{fill:#e2e8f0;font-size:16px;font-weight:600;text-anchor:middle}
+      .clp{fill:#fbbf24;font-size:16px;font-weight:700;text-anchor:middle}
+      .tn{fill:#1e293b;stroke:#38bdf8;stroke-width:1.5}
+      .tnend{fill:#064e3b;stroke:#10b981;stroke-width:2}
+      .tnpath{fill:#3b2f0b;stroke:#fbbf24;stroke-width:2.5}
+      .tl{fill:#e2e8f0;font-size:13px;font-weight:700;text-anchor:middle}
+      .tlp{fill:#fbbf24;font-size:13px;font-weight:700;text-anchor:middle}
+      .we{fill:#10b981;font-size:11px;font-weight:700;text-anchor:middle}
+      .edge{stroke:#475569;stroke-width:1.3;fill:none}
+      .edgep{stroke:#fbbf24;stroke-width:2.2;fill:none}
+      .note{fill:#94a3b8;font-size:11px}
+      .cap{fill:#cbd5e1;font-size:12px;font-weight:600}
+    </style>
+
+    <!-- ===== LEFT: board ===== -->
+    <text class="cap" x="140" y="34" text-anchor="middle">Lưới 4×4 — đường đi "oath"</text>
+    <!-- row 0 -->
+    <rect class="cellpath" x="47" y="50" width="46" height="46" rx="5"/>
+    <text class="clp" x="70" y="79">o</text>
+    <rect class="cellpath" x="95" y="50" width="46" height="46" rx="5"/>
+    <text class="clp" x="118" y="79">a</text>
+    <rect class="cell" x="143" y="50" width="46" height="46" rx="5"/>
+    <text class="cl" x="166" y="79">a</text>
+    <rect class="cell" x="191" y="50" width="46" height="46" rx="5"/>
+    <text class="cl" x="214" y="79">n</text>
+    <!-- row 1 -->
+    <rect class="cell" x="47" y="98" width="46" height="46" rx="5"/>
+    <text class="cl" x="70" y="127">e</text>
+    <rect class="cellpath" x="95" y="98" width="46" height="46" rx="5"/>
+    <text class="clp" x="118" y="127">t</text>
+    <rect class="cell" x="143" y="98" width="46" height="46" rx="5"/>
+    <text class="cl" x="166" y="127">a</text>
+    <rect class="cell" x="191" y="98" width="46" height="46" rx="5"/>
+    <text class="cl" x="214" y="127">e</text>
+    <!-- row 2 -->
+    <rect class="cell" x="47" y="146" width="46" height="46" rx="5"/>
+    <text class="cl" x="70" y="175">i</text>
+    <rect class="cellpath" x="95" y="146" width="46" height="46" rx="5"/>
+    <text class="clp" x="118" y="175">h</text>
+    <rect class="cell" x="143" y="146" width="46" height="46" rx="5"/>
+    <text class="cl" x="166" y="175">k</text>
+    <rect class="cell" x="191" y="146" width="46" height="46" rx="5"/>
+    <text class="cl" x="214" y="175">r</text>
+    <!-- row 3 -->
+    <rect class="cell" x="47" y="194" width="46" height="46" rx="5"/>
+    <text class="cl" x="70" y="223">i</text>
+    <rect class="cell" x="95" y="194" width="46" height="46" rx="5"/>
+    <text class="cl" x="118" y="223">f</text>
+    <rect class="cell" x="143" y="194" width="46" height="46" rx="5"/>
+    <text class="cl" x="166" y="223">l</text>
+    <rect class="cell" x="191" y="194" width="46" height="46" rx="5"/>
+    <text class="cl" x="214" y="223">v</text>
+    <!-- path arrows on board -->
+    <path class="edgep" d="M 93 73 L 95 73" marker-end=""/>
+    <path class="edgep" d="M 118 96 L 118 98"/>
+    <path class="edgep" d="M 118 144 L 118 146"/>
+    <text class="note" x="47" y="266">ô đã đánh dấu '#' khi DFS đi qua, gỡ ra khi quay lui</text>
+    <text class="note" x="47" y="284">ô (1,0)='e': Trie-node kế là null → cắt ngay, không thăm</text>
+
+    <!-- ===== RIGHT: trie ===== -->
+    <text class="cap" x="530" y="34" text-anchor="middle">Trie của ["oath","eat","pea","rain"]</text>
+    <!-- root -->
+    <circle class="tn" cx="530" cy="58" r="16"/>
+    <text class="tl" x="530" y="63">∅</text>
+    <!-- level1 edges -->
+    <path class="edgep" d="M 522 72 L 396 116"/>
+    <path class="edge" d="M 536 72 L 536 116"/>
+    <path class="edge" d="M 538 72 L 664 116"/>
+    <path class="edge" d="M 542 72 L 726 116"/>
+    <!-- level1 nodes -->
+    <circle class="tnpath" cx="390" cy="132" r="15"/>
+    <text class="tlp" x="390" y="137">o</text>
+    <circle class="tn" cx="536" cy="132" r="15"/>
+    <text class="tl" x="536" y="137">e</text>
+    <circle class="tn" cx="670" cy="132" r="15"/>
+    <text class="tl" x="670" y="137">p</text>
+    <circle class="tn" cx="740" cy="132" r="15"/>
+    <text class="tl" x="740" y="137">r</text>
+    <!-- branch o-a-t-h (path) -->
+    <path class="edgep" d="M 390 147 L 390 176"/>
+    <circle class="tnpath" cx="390" cy="192" r="15"/>
+    <text class="tlp" x="390" y="197">a</text>
+    <path class="edgep" d="M 390 207 L 390 236"/>
+    <circle class="tnpath" cx="390" cy="252" r="15"/>
+    <text class="tlp" x="390" y="257">t</text>
+    <path class="edgep" d="M 390 267 L 390 296"/>
+    <circle class="tnend" cx="390" cy="312" r="15"/>
+    <text class="tlp" x="390" y="317">h</text>
+    <text class="we" x="390" y="340">★ oath</text>
+    <!-- branch e-a-t (eat) -->
+    <path class="edge" d="M 536 147 L 536 176"/>
+    <circle class="tn" cx="536" cy="192" r="15"/>
+    <text class="tl" x="536" y="197">a</text>
+    <path class="edge" d="M 536 207 L 536 236"/>
+    <circle class="tnend" cx="536" cy="252" r="15"/>
+    <text class="tl" x="536" y="257">t</text>
+    <text class="we" x="536" y="278">★ eat</text>
+    <!-- branch p-e-a (pea) -->
+    <path class="edge" d="M 670 147 L 670 176"/>
+    <circle class="tn" cx="670" cy="192" r="15"/>
+    <text class="tl" x="670" y="197">e</text>
+    <path class="edge" d="M 670 207 L 670 236"/>
+    <circle class="tnend" cx="670" cy="252" r="15"/>
+    <text class="tl" x="670" y="257">a</text>
+    <text class="we" x="670" y="278">★ pea</text>
+    <!-- branch r-a-i-n (rain) -->
+    <path class="edge" d="M 740 147 L 740 176"/>
+    <circle class="tn" cx="740" cy="192" r="15"/>
+    <text class="tl" x="740" y="197">a</text>
+    <path class="edge" d="M 740 207 L 740 236"/>
+    <circle class="tn" cx="740" cy="252" r="15"/>
+    <text class="tl" x="740" y="257">i</text>
+    <path class="edge" d="M 740 267 L 740 296"/>
+    <circle class="tnend" cx="740" cy="312" r="15"/>
+    <text class="tl" x="740" y="317">n</text>
+    <text class="we" x="740" y="340">★ rain</text>
+
+    <!-- notes -->
+    <text class="note" x="330" y="372">• Đường vàng: mỗi ô trên lưới = một nút trên Trie — hai cấu trúc di chuyển song song</text>
+    <text class="note" x="330" y="390">• Tới ô 'e' kề ô 'o': nút o không có con 'e' → null → cắt nhánh ngay (brute force vẫn đào tiếp)</text>
+    <text class="note" x="330" y="408">• ★ nút có word: thêm vào kết quả rồi xóa cờ — các đường khác tới cùng nút không trả trùng</text>
+    <text class="note" x="330" y="426">• Sau khi quay lui, nút không còn con sống &amp; không có word → gỡ khỏi cha (Trie tự teo lại)</text>
+  </svg>
+
+  <p><strong>Bảng step-by-step</strong> cho DFS xuất phát tại (0,0) tìm "oath":</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Ô trên lưới</th><th>Ký tự</th><th>Nút Trie</th><th>Thao tác</th></tr>
+    <tr><td>1</td><td>(0,0)</td><td>o</td><td>root → o</td><td>o có trong Trie → đi tiếp; đánh dấu ô</td></tr>
+    <tr><td>2</td><td>(1,0)</td><td>e</td><td>o → ?</td><td>o.children['e'] = null → cắt, quay lại</td></tr>
+    <tr><td>3</td><td>(0,1)</td><td>a</td><td>o → a</td><td>khớp → đi tiếp; đánh dấu ô</td></tr>
+    <tr><td>4</td><td>(1,1)</td><td>t</td><td>o→a→t</td><td>khớp → đi tiếp; đánh dấu ô</td></tr>
+    <tr><td>5</td><td>(2,1)</td><td>h</td><td>o→a→t→h</td><td>node.word = "oath" → THÊM kết quả, xóa cờ</td></tr>
+    <tr><td>6</td><td>quay lui</td><td>—</td><td>—</td><td>gỡ dấu từng ô; nút h không còn gì → cắt khỏi t; dần dần cắt cả nhánh</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — Build Trie:</strong> O(S) với S = tổng độ dài mọi từ (mỗi ký tự của mỗi từ đi đúng một bước khi insert). S ≤ 3·10⁴ × 10 = 3·10⁵.</li>
+    <li><strong>Time — DFS:</strong> mỗi ô xuất phát tối đa 4<sup>L</sup> đường đi (L = từ dài nhất = 10, mỗi bước ≤ 4 hướng), tổng O(m·n·4<sup>L</sup>) trong <em>worst case</em> (lý thuyết). Nhưng prune mạnh: chỉ đi những đường đúng là tiền tố của từ nào đó, và Trie cắt ngay khi hết tiền tố — thực tế số bước gần bằng số (đường đi hợp lệ) trên bảng. Còn worst case chặt hơn theo Trie: mỗi bước DFS ứng với một nút Trie, nên tổng số lần vào dfs ≤ (số ô) × (số lần mỗi nút được "đạt tới" từ các đường khác nhau) — với bảng 12×12 và L=10 là vừa sức qua judge.</li>
+    <li><strong>Space:</strong> Trie O(S) — cấu trúc phụ lớn nhất; stack đệ quy O(L) (độ sâu ≤ 10); đánh dấu ô làm <em>trên chính board</em> (sửa tại chỗ rồi restore) nên không cần mảng used O(m·n). Auxiliary = O(S + L).</li>
+    <li><strong>Best / Worst:</strong> best — nhiều ô không phải chữ đầu của từ nào, mọi dfs thoát ngay sau O(1): tổng ~ O(S + m·n). Worst — bảng nhiều chữ lặp (vd toàn 'a') và words chứa nhiều chuỗi 'a' khác nhau: gần như mọi đường đi ≤10 bước đều là tiền tố hợp lệ → tiệm cận O(m·n·4<sup>L</sup>).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (W lần DFS)</th><th>Optimized (Trie + 1 DFS)</th></tr>
+    <tr><td>Time</td><td>O(Σ<sub>w</sub> m·n·4<sup>|w|</sup>) ≈ O(W·m·n·4<sup>L</sup>)</td><td>O(S) build + O(m·n·4<sup>L</sup>) worst (thực tế prune mạnh)</td></tr>
+    <tr><td>Không gian phụ</td><td>O(m·n) mảng used + O(L) stack</td><td>O(S) Trie + O(L) stack (đánh dấu tại chỗ)</td></tr>
+    <tr><td>Quét bảng</td><td>W lần (30.000 lần)</td><td>1 lần — mọi từ dùng chung</td></tr>
+    <tr><td>Chia sẻ tiền tố</td><td>Không — mỗi từ tự đi lại</td><td>Có — insert chung vào Trie</td></tr>
+    <tr><td>Dừng sớm</td><td>Chỉ khi ký tự sai / hết hướng</td><td>Ngay khi nút Trie kế = null (không từ nào có tiền tố)</td></tr>
+    <tr><td>Khử trùng kết quả</td><td>Tự nhiên (1 từ 1 lượt)</td><td>Cần chủ động: node.word = null sau khi lấy</td></tr>
+  </table>
+  <p><strong>Vì sao brute không thể "chỉ đổi hằng số"?</strong>: W = 30.000 là hằng số lớn cố định theo input, và mỗi hệ số còn mang 4<sup>L</sup> — không có cách nào gộp các lượt DFS độc lập lại nếu không mang thông tin "tập từ" vào trong quá trình duyệt. Trie chính là thông tin đó, biến W lượt thành 1 lượt. Đây là bài học pattern: <em>khi phải trả lời cùng một truy vấn ("có khớp từ nào không?") cho nhiều đầu vào, hãy gộp truy vấn vào cấu trúc dữ liệu thay vì lặp lại nó.</em></p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Path Invariant + Quy nạp theo độ sâu đệ quy (hợp với bản chất đệ quy của DFS). Cần chứng minh hai hướng: <em>đúng đắn</em> (mọi phần tử trả về đều hợp lệ) và <em>đầy đủ</em> (mọi từ tồn tại đều được trả về, mỗi từ đúng một lần).</p>
+  <p><strong>Phát biểu invariant I:</strong> khi <code>dfs(r, c, parent)</code> bắt đầu thực thi, ta có:</p>
+  <ul>
+    <li>(a) Chuỗi ký tự của đường đi từ ô xuất phát đến ô <em>liền trước</em> (r,c) trên stack (nếu có) bằng đúng chuỗi đại diện bởi nút <code>parent</code> (chuỗi root → parent);</li>
+    <li>(b) Mọi ô trên đường đi đó đang được đánh dấu <code>'#'</code>, và các ô còn lại không bị đánh dấu sai.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> lời gọi ngoài cùng <code>dfs(r, c, root)</code> — đường đi rỗng, chuỗi root = chuỗi rỗng. (a)(b) đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng tại <code>dfs(r, c, parent)</code>. Gọi <code>node = parent.children[ch]</code>. Nếu node ≠ null, chuỗi mới = chuỗi(parent) + ch = chuỗi(root → node) — đúng theo định nghĩa nút Trie. Đánh dấu (r,c) rồi gọi <code>dfs</code> cho ô kề với <code>node</code> → (a)(b) đúng cho lời gọi con. Khi quay lui, trả <code>board[r][c] = ch</code> → (b) được khôi phục trước khi lời gọi cha tiếp tục. Vậy I được bảo toàn cho mọi lời gọi.</li>
+    <li><strong>Kết luận (đúng đắn):</strong> kết quả chỉ được thêm khi <code>node.word ≠ null</code>. Theo I(a), đường đi hiện tại đánh vần đúng chuỗi root → node, mà <code>node.word</code> chỉ được gán bằng một phần tử của <code>words</code> khi insert. Theo I(b), mọi ô trên đường là ô <em>khác nhau</em> (đều đang đánh dấu) → đường đi thoả đúng luật chơi. Vậy mọi từ trả về đều hợp lệ.</li>
+    <li><strong>Đầy đủ:</strong> xét từ <code>w</code> tồn tại trên bảng theo đường đi hợp lệ p₀, p₁, …, p<sub>k-1</sub> (k = |w|). Quy nạp theo i: </li>
+  </ul>
+  <p style="margin-left:1.5em">• <em>Cơ sở i=0:</em> dfs gọi tại p₀ với parent = root. Vì w ∈ words nên root.children[w₀] tồn tại → node ≠ null, DFS đi tiếp. </p>
+  <p style="margin-left:1.5em">• <em>Giả thiết:</em> DFS đã tới pᵢ với node = nút chuỗi w₀…wᵢ (tồn tại vì đây là tiền tố của w, mọi tiền tố của w đều nằm trong Trie). Ở pᵢ, ô kề p<sub>i+1</sub> mang ký tự w<sub>i+1</sub> và node.children[w<sub>i+1</sub>] ≠ null (vì w₀…w<sub>i+1</sub> là tiền tố của w) → DFS đi tiếp đúng hướng đó. (Trường hợp p<sub>i+1</sub> đã đánh dấu trên đường này — không thể, vì đường đi hợp lệ không dùng lại ô; các đường khác không ảnh hưởng vì dấu được restore khi quay lui.)</p>
+  <p style="margin-left:1.5em">• <em>Kết luận:</em> tới p<sub>k-1</sub>, node = nút w đầy đủ, <code>node.word = w</code> → w được thêm (hoặc <code>node.word</code> đã null vì một đường đi khác tìm thấy trước — khi đó w vẫn nằm trong kết quả). </p>
+  <p>→ Mọi từ tìm được đều đúng, mọi từ có trên bảng đều được trả về đúng một lần (do <code>word = null</code> sau lần lấy đầu tiên). □</p>
+  <p><strong>Ghi chú về cắt tỉa:</strong> thao tác gỡ nút chết khỏi cha không ảnh hưởng chứng minh — ta chỉ gỡ khi <code>word == null &amp;&amp; liveChildren == 0</code>, tức dưới nút không còn (và chưa từng còn) từ nào; mọi từ cần tìm đều đi qua nút sống nên không bị bỏ sót.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Không đánh dấu ô đã dùng:</strong> DFS sang ô kề rồi nhảy lại chính ô đó → dùng lại ô, vi phạm "mỗi ô một lần mỗi từ" → kết quả sai (vd tìm được "aa" trên lưới chỉ có một chữ "a"). Đây là lỗi gốc của mọi bài word search — cẩn thận cả khi code brute lẫn optimized.</li>
+    <li><strong>Quên khôi phục (backtrack) ô sau khi đệ quy:</strong> gán <code>board[r][c] = '#'</code> nhưng không gán lại <code>board[r][c] = ch</code> khi quay lui → các đường đi <em>khác</em> mất vĩnh viễn ô đó → sót kết quả. Dấu hiệu: chạy lại cùng input cho kết quả khác nhau tùy thứ tự duyệt.</li>
+    <li><strong>Thêm vào result nhiều lần khi một từ đi được nhiều đường:</strong> lưới đầy chữ lặp thì một từ (vd "aa") đi được hàng chục đường; nếu không đặt <code>node.word = null</code> ngay khi lấy, kết quả có trùng lặp — sai đề bài ("mỗi từ đúng một lần"). Một số bạn dùng <code>HashSet</code> để lọc — đúng nhưng tăng không gian không cần thiết; cờ trên Trie đã đủ.</li>
+    <li><strong>Vẫn so sánh <code>board[r][c] == word.charAt(k)</code> kiểu Word Search I:</strong> trong bản gộp nhiều từ, ta <em>không còn</em> một "từ hiện tại" để so — mũi tên phải là <code>parent.children[ch]</code>. Giữ code LC 79 nguyên xi rồi chỉ đổi vòng lặp ngoài sẽ cho kết quả sai hoặc chậm không kém gì brute.</li>
+    <li><strong>Đọc <code>board[r][c]</code> trước khi kiểm biên:</strong> đệ quy gọi <code>dfs(r+1, c, …)</code> rồi mới kiểm <code>r &lt; m</code> là tràn mảng. Thứ tự đúng: kiểm biên → lấy ký tự → kiểm '#' → tra Trie.</li>
+    <li><strong>Cắt tỉa Trie sai thời điểm — cắt khi còn từ ở dưới:</strong> gỡ nút ngay sau khi <code>word != null</code> mà quên nút có thể còn con (word là tiền tố của từ khác, vd "oat"/"oath") → mất từ dài hơn. Điều kiện cắt an toàn duy nhất: <code>word == null &amp;&amp; liveChildren == 0</code>. Tương tự, đếm <code>liveChildren</code> sai (quên tăng khi tạo con mới, hoặc giảm hai lần) làm cắt nhầm nhánh sống.</li>
+    <li><strong>Chọn sai marker cho ô đã dùng:</strong> input LC 212 chỉ có chữ cái thường nên <code>'#'</code> an toàn; nhưng nếu input có thể chứa chính ký tự marker (bài biến thể có tường '#') → DFS sẽ tưởng ô thường là ô đã dùng. Khi đổi đề, đổi luôn marker (vd '\0' hoặc mảng visited riêng).</li>
+    <li><strong>Không xử lý việc một từ nằm trong words nhưng không có ký tự đầu nào trên lưới:</strong> không phải lỗi crash mà là điểm tối ưu bị bỏ sót — nếu không dfs từ ô không phải chữ đầu, code vẫn đúng nhưng chậm; cũng nên cân nhắc lọc words theo chữ cái xuất hiện trên lưới ngay từ đầu.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>board 4×4, words=["oath","pea","eat","rain"]</td><td>["eat","oath"]</td><td>2 từ có, 2 từ không</td></tr>
+    <tr><td>Normal (chung tiền tố)</td><td>cùng board, words=["oath","oat","pea"]</td><td>["oath","oat"]</td><td>"oat" là tiền tố của "oath" — cả hai phải có</td></tr>
+    <tr><td>No match</td><td>[["a","b"],["c","d"]], ["abcb"]</td><td>[]</td><td>đi mãi không đủ chữ</td></tr>
+    <tr><td>Single element</td><td>[["a"]], ["a"]</td><td>["a"]</td><td>lưới 1 ô, khớp ngay</td></tr>
+    <tr><td>Single + miss</td><td>[["a"]], ["b"]</td><td>[]</td><td>chữ không có trên lưới</td></tr>
+    <tr><td>Không được dùng lại ô</td><td>[["a"]], ["aa"]</td><td>[]</td><td>kiểm tra đánh dấu ô</td></tr>
+    <tr><td>Đi được nhiều đường</td><td>2×2 toàn "a", ["aa"]</td><td>["aa"] (1 lần)</td><td>kiểm tra không trả trùng</td></tr>
+    <tr><td>Large input</td><td>12×12 toàn "a", words = "a","aa",…,"aaaaaaaaaa" (10 từ)</td><td>đủ 10 từ</td><td>kiểm tra perf + cắt tỉa không làm sót</td></tr>
+    <tr><td>Boundary từ dài nhất</td><td>words có từ độ dài 10 khớp thật trên lưới</td><td>từ đó có mặt</td><td>L = 10 = giới hạn đề</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Được ghép sau Solution optimized (Solution đã import java.util.*)
+class Harness {
+    // Sắp xếp rồi so sánh — đề cho thứ tự tùy ý
+    public void check(List&lt;String&gt; got, String[] want, String name) {
+        List&lt;String&gt; g = new ArrayList&lt;&gt;(got);
+        java.util.Collections.sort(g);
+        List&lt;String&gt; w = new ArrayList&lt;&gt;(java.util.Arrays.asList(want));
+        java.util.Collections.sort(w);
+        if (!g.equals(w)) {
+            throw new AssertionError(name + ": got " + g + " want " + w);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        Harness h = new Harness();
+
+        // Ví dụ 1 của đề bài
+        char[][] b1 = {
+            {'o','a','a','n'},
+            {'e','t','a','e'},
+            {'i','h','k','r'},
+            {'i','f','l','v'}
+        };
+        h.check(s.findWords(b1, new String[]{"oath","pea","eat","rain"}),
+                new String[]{"eat","oath"}, "example1");
+
+        // Cùng bảng, thêm từ "oat" là tiền tố của "oath" — cả hai phải xuất hiện
+        h.check(s.findWords(b1, new String[]{"oath","oat","pea"}),
+                new String[]{"oath","oat"}, "shared-prefix");
+
+        // Ví dụ 2: không tìm được từ nào
+        char[][] b2 = {{'a','b'},{'c','d'}};
+        h.check(s.findWords(b2, new String[]{"abcb"}), new String[]{}, "example2");
+
+        // Lưới 1 ô
+        char[][] b3 = {{'a'}};
+        h.check(s.findWords(b3, new String[]{"a"}), new String[]{"a"}, "single-cell");
+        h.check(s.findWords(b3, new String[]{"b"}), new String[]{}, "single-miss");
+        h.check(s.findWords(b3, new String[]{"aa"}), new String[]{}, "no-cell-reuse");
+
+        // Nhiều đường đi tới cùng một từ → chỉ trả 1 lần
+        char[][] b4 = {{'a','a'},{'a','a'}};
+        h.check(s.findWords(b4, new String[]{"aa"}), new String[]{"aa"}, "dup-paths-once");
+        h.check(s.findWords(b4, new String[]{"aaaa","aa","a"}),
+                new String[]{"a","aa","aaaa"}, "nested-words");
+
+        // Large: 12x12 toàn 'a', các từ "a".."aaaaaaaaaa" đều đi được
+        char[][] big = new char[12][12];
+        for (int i = 0; i &lt; 12; i++) {
+            java.util.Arrays.fill(big[i], 'a');
+        }
+        String[] many = new String[10];
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 10; i++) {
+            sb.append('a');
+            many[i] = sb.toString();
+        }
+        List&lt;String&gt; got = s.findWords(big, many);
+        if (got.size() != 10) {
+            throw new AssertionError("large: size " + got.size() + " want 10 -> " + got);
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu words.length lên tới 10⁶ còn bảng vẫn 12×12, bạn tối ưu phía nào trước?</strong> — Hướng suy nghĩ: build Trie là O(tổng_độ_dài) — nó có còn là bottleneck không? Có thể lọc bớt words ngay từ đầu theo thông tin nào đó đọc được từ bảng (mỗi từ bắt buộc có chữ đầu nằm trên bảng)? Nếu lọc thì cấu trúc nào để check nhanh?</li>
+    <li><strong>Thay vì trả danh sách, hãy trả từ DÀI NHẤT tồn tại trên bảng.</strong> — Hướng suy nghĩ: ta đã chạm mọi nút word trong lúc DFS — làm sao theo dõi maximum? Có cần BFS theo tầng Trie thay vì DFS để gặp độ dài lớn trước không? Độ phức tạp thay đổi thế nào?</li>
+    <li><strong>Đề biến thể: mỗi ô được dùng TỐI ĐA K lần trong một từ (K &gt; 1).</strong> — Hướng suy nghĩ: <code>'#'</code> (dùng 1 lần) phải thay bằng gì? Mảng đếm dùng ô thay vì cờ boolean — invariant và việc restore có gì khác? K = 1 có phải trường hợp đặc biệt của K bất kỳ?</li>
+    <li><strong>Bảng có ô bị chặn (tường), và bạn phải trả về SỐ LƯỢNG đường đi hợp lệ cho mỗi từ thay vì chỉ có/không.</strong> — Hướng suy nghĩ: khi nào thì "tìm thấy rồi dừng" (bài gốc) phải đổi thành "tìm thấy rồi TRẢ VỀ KẾT QUẢ và TIẾP TỤC"? Đánh dấu ô vẫn dùng được hay cần gỡ ngay? (Gợi ý: đây chính là ranh giới giữa "set membership" và "counting paths".)</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điểm nghẽn của lời giải "mỗi từ một lượt DFS" (brute) trong Word Search II?</div>
+    <div class="fc-back">Quét lại toàn bộ bảng W lần (W ≤ 3·10⁴) và không chia sẻ gì giữa các từ — đặc biệt là các đoạn tiền tố trùng nhau ("oath"/"oat"). Mỗi từ còn khám phá đường đi không khớp từ nào. → TLE.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc gộp W tìm kiếm độc lập thành 1 DFS duy nhất, và vai trò của nó?</div>
+    <div class="fc-back">Trie xây từ TẤT CẢ words. DFS trên bảng mang theo nút Trie: mỗi ô đi tới = một bước trên Trie. Trie trả lời O(1)/bước câu "đoạn này có phải tiền tố của từ nào?" và cho phép cắt nhánh sớm.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ba "cửa" xử lý trong dfs khi tra Trie — mỗi cửa xử lý việc gì?</div>
+    <div class="fc-back">(1) node == null → không từ nào có tiền tố này → thoát ngay (pruning). (2) node.word != null → tìm thấy: thêm kết quả, đặt word = null (tránh trả trùng nhiều đường). (3) sau quay lui: word == null &amp;&amp; liveChildren == 0 → gỡ nút khỏi cha (cắt tỉa Trie).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao optimized không cần mảng used[m][n] mà vẫn đúng luật "mỗi ô một lần"?</div>
+    <div class="fc-back">Đánh dấu trực tiếp trên board: gán board[r][c] = '#' trước khi sang ô kề, gỡ (board[r][c] = ch) khi quay lui. Input chỉ có chữ cái thường nên '#' không trùng ký tự thật. Auxiliary vì thế chỉ O(S + L).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution và lý do từng mục?</div>
+    <div class="fc-back">Time: O(S) build Trie (mỗi ký tự 1 bước insert) + DFS worst O(m·n·4<sup>L</sup>) nhưng prune mạnh. Space: O(S) Trie + O(L) stack; đánh dấu tại chỗ nên không tốn O(m·n).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Vì sao lời giải brute force (DFS riêng cho từng từ) bị TLE với constraints của bài?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì DFS trên lưới luôn là O(m·n·4<sup>L</sup>) cho mọi input, không cách nào nhanh hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì quét lại toàn bộ bảng cho mỗi một trong 30.000 từ, không chia sẻ công việc (đặc biệt các đoạn tiền tố trùng) giữa các từ</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì phải sort danh sách words trước khi tìm</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đệ quy vượt quá độ sâu cho phép của Java</button>
+    <div class="quiz-explain">Đáp án B: hằng số W = 3·10⁴ nhân vào mỗi lượt duyệt bảng, và từng lượt còn đi lại những nhánh giống nhau. DFS một từ là đã hợp lý; vấn đề là nó chạy W lần một cách độc lập. A sai vì nhanh hơn được nhờ prune; C/D không phải nguyên nhân.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong dfs của optimized, khi <code>node = parent.children[ch]</code> bằng null thì nên làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tiếp tục thử 4 hướng kề vì biết đâu có từ phù hợp ở xa hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Quay lại root và bắt đầu tra từ đầu danh sách words</button>
+    <button type="button" class="quiz-option" data-opt="C">Thoát ngay khỏi nhánh này — không từ nào trong danh sách có tiền tố vừa đi</button>
+    <button type="button" class="quiz-option" data-opt="D">Thêm nút mới vào Trie rồi đi tiếp</button>
+    <div class="quiz-explain">Đáp án C: Trie chứa đủ mọi từ cần tìm; nút kế null nghĩa là chuỗi đường đi không phải tiền tố của từ nào → mọi tiếp diễn đều vô ích. Đây chính là pruning đưa DFS từ 4<sup>L</sup> xuống thực tế. A trái invariant, B sai (không cần tra words), D làm hỏng Trie.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Sau khi <code>result.add(node.word)</code>, tại sao phải đặt <code>node.word = null</code>?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tránh trả cùng một từ nhiều lần khi từ đó đi được bằng nhiều đường khác nhau trên lưới</button>
+    <button type="button" class="quiz-option" data-opt="B">Để giải phóng bộ nhớ của Trie ngay lập tức</button>
+    <button type="button" class="quiz-option" data-opt="C">Để dfs phải bắt đầu lại từ root cho các ô kế tiếp</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu kết quả theo thứ tự tăng dần</button>
+    <div class="quiz-explain">Đáp án A: một từ như "aa" trên lưới 2×2 toàn "a" đi được 8 đường — nếu không tắt cờ, result bị trùng (sai đề bài: mỗi từ đúng 1 lần). Cờ null vẫn giữ nguyên khả năng đi tiếp xuống các nút con (word là tiền tố của từ khác), nên B/D/C đều không phải lý do.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Mục đích của việc gán <code>board[r][c] = '#'</code> trước khi đệ quy 4 hướng là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đếm số ô đã đi qua trên đường hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="B">Đánh dấu một từ đã được tìm thấy ở ô này</button>
+    <button type="button" class="quiz-option" data-opt="C">Ngăn dfs đi ra ngoài biên của bảng</button>
+    <button type="button" class="quiz-option" data-opt="D">Ngăn dùng lại cùng một ô trên cùng một đường đi — theo đề bài mỗi ô chỉ dùng tối đa một lần cho một từ</button>
+    <div class="quiz-explain">Đáp án D: chính là luật "không dùng lại ô" của đề. Ký tự '#' được check ngay đầu dfs → ô đã dùng bị loại. Biên được kiểm bằng if riêng (A sai), cờ tìm thấy nằm trên Trie node (B sai). '#' an toàn vì input chỉ có chữ cái thường.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Auxiliary space (không tính kết quả) của optimized solution là bao nhiêu, và gồm những gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(m·n) cho mảng visited + O(W) cho danh sách words</button>
+    <button type="button" class="quiz-option" data-opt="B">O(S) cho Trie (S = tổng độ dài các từ) + O(L) cho stack đệ quy — đánh dấu ô làm trên chính board nên không tốn thêm</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1) vì không dùng cấu trúc dữ liệu nào</button>
+    <button type="button" class="quiz-option" data-opt="D">O(m·n·4<sup>L</sup>) — bằng số đường đi DFS khám phá</button>
+    <div class="quiz-explain">Đáp án B: Trie là cấu trúc phụ chính (≤ 3·10⁵ nút), stack đệ quy tối đa L = 10 tầng. Đánh dấu '#' ghi đè lên board rồi khôi phục nên không cần visited O(m·n). A mô tả brute force; C bỏ sót Trie; D là giới hạn thời gian, không phải không gian.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,508 @@
+<article class="lesson" id="lesson-193"
+  data-global-index="193"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="3"
+  data-difficulty="Medium"
+  data-leetcode="64"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array 2 chiều; Loop lồng; Dynamic Programming 1 chiều"
+  data-skills="DP 2 chiều; Quy hoạch động trên lưới; Invariant của mảng cuộn; Cắt không gian O(mn) → O(n)">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/minimum-path-sum/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">193. Minimum Path Sum</h2>
+  <p class="lesson-summary">Tìm đường đi từ góc trên-trái sang góc dưới-phải của lưới (chỉ sang phải hoặc xuống dưới) sao cho tổng giá trị ô là nhỏ nhất — bài "chào sân" kinh điển của 2-D Dynamic Programming.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Minimum Path Sum</td></tr>
+    <tr><td>LeetCode</td><td>#64</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (DP trên lưới) + Space Optimization</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/minimum-path-sum/">leetcode.com/problems/minimum-path-sum</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array 2 chiều; Loop lồng; Dynamic Programming 1 chiều</td></tr>
+    <tr><td>Skills learned</td><td>DP 2 chiều; Quy hoạch động trên lưới; Invariant của mảng cuộn; Cắt không gian O(mn) → O(n)</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[][] grid (1 ≤ m, n ≤ 200, 0 ≤ grid[i][j] ≤ 100) — ma trận chi phí không âm. <strong>Output:</strong> int — tổng nhỏ nhất của một đường đi từ ô (0,0) đến ô (m−1, n−1), mỗi bước chỉ được sang <em>phải</em> hoặc xuống <em>dưới</em>. <strong>Constraints:</strong> m = số hàng, n = số cột; luôn tồn tại ít nhất một ô; mọi giá trị ô ≥ 0 nên đáp án không âm.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int minPathSum(int[][] grid) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[1,3,1],[1,5,1],[4,2,1]]</td><td>7</td></tr>
+      <tr><td>normal</td><td>[[1,2,3],[4,5,6]]</td><td>12</td></tr>
+      <tr><td>single cell</td><td>[[5]]</td><td>5</td></tr>
+      <tr><td>single row</td><td>[[1,2,3]]</td><td>6</td></tr>
+      <tr><td>all zeros</td><td>[[0,0],[0,0]]</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một lưới 2 chiều <code>grid</code> gồm m hàng × n cột, mỗi ô chứa một số nguyên không âm (chi phí khi đi qua ô đó). Hãy tìm đường đi từ ô góc trên-trái <code>(0,0)</code> đến ô góc dưới-phải <code>(m−1, n−1)</code> sao cho <strong>tổng chi phí các ô đi qua (kể cả hai đầu) là nhỏ nhất</strong>. Mỗi bước di chuyển chỉ được đi sang <em>phải</em> hoặc xuống <em>dưới</em> — không được đi ngược lại, không được chéo.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều grid, m ≥ 1, n ≥ 1, giá trị ô ∈ [0, 100].</li>
+    <li><strong>Output:</strong> một số nguyên — tổng chi phí nhỏ nhất; KHÔNG cần trả về chính đường đi.</li>
+    <li><strong>Constraints:</strong> m, n ≤ 200 → số ô ≤ 40 000, vừa sức O(mn); giá trị không âm nên dp luôn ≥ 0, không lo số âm "đè" min.</li>
+    <li><strong>Edge cases:</strong> lưới 1 ô (đáp án = chính ô đó); lưới 1 hàng hoặc 1 cột (chỉ có đúng MỘT đường đi — tổng toàn dải); toàn ô bằng 0 (đáp án 0); lưới có "bẫy" chi phí lớn ở giữa (phải né bằng đường vòng).</li>
+    <li><strong>Điều khiến bài khó:</strong> số đường đi từ (0,0) đến (m−1,n−1) bằng tổ hợp C(m+n−2, m−1) — với lưới 3×3 đã là 6 đường, với 200×200 là con số khoảng 10¹¹⁸. Liệt kê là bất khả thi; cái khó là nhận ra <em>cùng một ô bị tính lại hàng tỷ lần</em> và thay bằng DP.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> grid = [[1,3,1],[1,5,1],[4,2,1]]. Một vài đường: 1→3→1→1→1 = 7; 1→1→5→1→1 = 9; 1→1→4→2→1 = 9. Đường tốt nhất tổng = <strong>7</strong> (phải, phải, xuống, xuống — đúng 4 bước: (0,0)→(0,1)→(0,2)→(1,2)→(2,2)). Lưu ý đường "trông" đi qua ô 5 lớn vẫn có thể tốt nếu nó tránh được các ô lớn khác — không thể quyết bằng mắt.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Để <strong>đến được ô (i,j)</strong>, bước cuối cùng của đường đi luôn phải đến từ hướng nào — và tại sao không có hướng thứ ba?</li>
+    <li>Nếu bạn đã biết <strong>tổng nhỏ nhất để đến từng ô lân cận</strong>, tổng nhỏ nhất để đến ô (i,j) được tính từ những đại lượng nào?</li>
+    <li>Số đường đi đến (i,j) là C(i+j, i) — vậy cùng một câu "tổng nhỏ nhất đến (i,j)" bị hỏi lại bao nhiêu lần trong đệ quy liệt kê? Bạn có thể <em>trả lời trước</em> và cất câu trả lời lại không?</li>
+    <li>Hai ô đầu tiên của hàng 0 và cột 0 có bao nhiêu cách để đến? Vậy công thức min có áp dụng cho chúng không, hay cần công thức riêng?</li>
+    <li>dp[i][j] cần thông tin từ dp[i−1][j] và dp[i][j−1] — bạn có thật sự cần <em>cả bảng</em> trong bộ nhớ, hay chỉ cần "vòng quanh" vài hàng?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "đường đi + tổng (hoặc số) + chỉ đi một chiều (phải/dưới)" trên lưới 2 chiều → nghi ngờ <strong>DP trên lưới</strong>. Dấu hiệu nhận biết bài DP thay vì graph/BFS thuần: mọi trọng số không âm, đồ thị là DAG theo thứ tự (i+j) tăng dần, không có chu trình — tức là "topological order" tự nhiên chính là quét từng ô. Dấu hiệu nhận ra bài này còn cắt được không gian: khi bạn thấy dp[i][j] chỉ phụ thuộc đúng 2 ô của hàng/cột trước.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ "đường đi" như một chuỗi ký tự — nghĩ theo <em>đích đến</em>. Mọi đường đi hợp lệ đến ô (i,j) đều phải thực hiện đúng một bước cuối: xuống từ (i−1,j) hoặc phải từ (i,j−1). Vậy nếu biết tổng nhỏ nhất tới (i−1,j) và tới (i,j−1), bạn còn cần biết gì nữa để có tổng nhỏ nhất tới (i,j)?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Định nghĩa trạng thái: dp[i][j] = tổng nhỏ nhất của mọi đường đi từ (0,0) đến (i,j). Công thức chuyển tiếp: dp[i][j] = grid[i][j] + min(dp[i−1][j], dp[i][j−1]). Cơ sở: dp[0][0] = grid[0][0]; hàng 0 và cột 0 không có lựa chọn nào khác nên là <em>tổng dồn</em> của chính dải đó. Đáp án = dp[m−1][n−1]. Giờ hãy tự hỏi: mình có thể tính các ô theo thứ tự nào để luôn có dữ liệu khi cần?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Thứ tự tính: mọi (i,j) chỉ cần hàng i−1 và cùng hàng i (cột j−1) → quét i tăng dần, j tăng dần là đủ. Cắt không gian: tại thời điểm đang tính ô (i,j) trong mảng 1 chiều dp[j], giá trị dp[j] cũ là "hàng i−1, cột j" (chưa đụng tới) và dp[j−1] đã là "hàng i, cột j−1" (vừa cập nhật) — đúng hai phụ thuộc cần thiết, nên mảng cỡ n là đủ. Invariant của mảng cuộn cần phát biểu kỹ trong mục Proof.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát thẳng từ định nghĩa — "đường đi" là một chuỗi bước phải/xuống. Từ mỗi ô, thử cả hai hướng (nếu còn ô); khi chạm đến ô đích thì trả về tổng dọc theo đường đó; giữ lại tổng nhỏ nhất trong mọi đường tìm được. Đây là cách nghĩ ra ngay mà không cần kỹ thuật nào — và đó chính là lý do nó là brute force.</p>
+  <p><strong>Các bước:</strong> (1) dfs(i, j) trả về tổng nhỏ nhất từ (i,j) đến đích; (2) nếu (i,j) đã là đích → trả grid[i][j]; (3) nhánh xuống: dfs(i+1, j) nếu i+1 &lt; m; (4) nhánh phải: dfs(i, j+1) nếu j+1 &lt; n; (5) trả grid[i][j] + min(hai nhánh).</p>
+  <pre class="pseudo"><code>BRUTE(grid):
+  return DFS(0, 0)
+
+DFS(i, j):
+  if i == m-1 and j == n-1: return grid[i][j]
+  best = +∞
+  if i+1 &lt; m: best = min(best, DFS(i+1, j))   // bước xuống
+  if j+1 &lt; n: best = min(best, DFS(i, j+1))   // bước phải
+  return grid[i][j] + best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: DFS đệ quy liệt kê MỌI đường đi từ (0,0) đến (m-1,n-1),
+    // mỗi vị trí có tối đa 2 nhánh (xuống / phải) nên độ sâu ≤ m+n-1.
+    public int minPathSum(int[][] grid) {
+        return dfs(grid, 0, 0);
+    }
+
+    // Trả về tổng nhỏ nhất trên mọi đường đi từ (i,j) đến ô đích.
+    private int dfs(int[][] grid, int i, int j) {
+        int m = grid.length, n = grid[0].length;
+        // Đích: đường đi duy nhất "còn lại" là đứng yên tại ô này
+        if (i == m - 1 &amp;&amp; j == n - 1) {
+            return grid[i][j];
+        }
+        int best = Integer.MAX_VALUE;
+        // Nhánh xuống (nếu còn hàng)
+        if (i + 1 &lt; m) {
+            best = Math.min(best, dfs(grid, i + 1, j));
+        }
+        // Nhánh phải (nếu còn cột)
+        if (j + 1 &lt; n) {
+            best = Math.min(best, dfs(grid, i, j + 1));
+        }
+        // Chi phí ô hiện tại + đường tốt nhất từ ô kế tiếp
+        return grid[i][j] + best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> grid = [[1,3,1],[1,5,1],[4,2,1]] (m = n = 3): dfs(0,0) gọi hai nhánh dfs(1,0) và dfs(0,1). Các ô biên tính trước: dfs(1,2) chỉ còn bước xuống → đích trả 1, nên dfs(1,2) = 1 + 1 = 2; dfs(0,2) = 1 + 2 = 3; dfs(2,1) chỉ còn bước phải → đích trả 1, nên dfs(2,1) = 2 + 1 = 3. Tiếp theo: dfs(1,1) = 5 + min(dfs(2,1)=3, dfs(1,2)=2) = 7; dfs(0,1) = 3 + min(dfs(1,1)=7, dfs(0,2)=3) = 6; dfs(2,0) = 4 + dfs(2,1) = 7 (đã ở hàng cuối nên chỉ đi phải: 4→2→1); dfs(1,0) = 1 + min(dfs(2,0)=7, dfs(1,1)=7) = 8. Kết: dfs(0,0) = 1 + min(dfs(1,0)=8, dfs(0,1)=6) = 1 + 6 = <strong>7</strong> ✓. Tổng cộng 19 lời gọi dfs cho chỉ 9 ô duy nhất — dfs(2,2) bị gọi 6 lần, dfs(1,2) 3 lần — minh họa việc tính lại mà không ghi nhớ (memoization sẽ loại bỏ hoàn toàn sự lặp này).</p>
+  <p><strong>Time Complexity:</strong> O(C(m+n−2, m−1) · (m+n)) — số đường đi bằng tổ hợp C(m+n−2, m−1) (mỗi đường dài m+n−1 ô, mỗi ô tính O(1)); với lưới 3×3 đã 6 đường, lưới 200×200 khoảng 10¹¹⁸ đường — không tưởng. <strong>Space:</strong> O(m+n) chiều sâu stack đệ quy (không tính tham số).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, ngắn, không cần sáng tạo. <strong>Nhược điểm:</strong> phình tổ khủng khiếp — cùng một câu "tổng nhỏ nhất đến (i,j)" bị hỏi lại C(i+j, i) lần; kể cả lưới 10×10 cũng đã chậm rõ rệt. Phải bỏ.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> O(C(m+n−2, m−1)) không phải vì có quá nhiều <em>đáp án</em>, mà vì cùng một "tình huống" — "tổng nhỏ nhất đến ô (i,j)" — bị tính lại hàng tỷ lần ở các nhánh khác nhau. dfs(2,1) trong ví dụ trên được gọi từ nhiều đường cha khác nhau, mỗi lần tính lại từ đầu toàn bộ cây con bên dưới. Cây đệ quy đốt thời gian để phát hiện ra các bài con trùng lặp.</p>
+  <p><strong>Bước 1 — lưu trung gian bằng memoization:</strong> đổi góc nhìn từ "liệt kê đường" sang "trả lời theo đích". Gọi f(i,j) = tổng nhỏ nhất từ (0,0) đến (i,j). Khi đó f(i,j) = grid[i][j] + min(f(i−1,j), f(i,j−1)) với cơ sở f(0,0) = grid[0][0], f(0,j) = f(0,j−1) + grid[0][j], f(i,0) = f(i−1,0) + grid[i][0]. Cất f(i,j) vào memo ngay lần tính đầu → mỗi ô trong ≤ m·n ô được tính đúng một lần → <strong>O(mn) thời gian</strong>. Đây là lời giải ĐÚNG đầu tiên, hết điểm nghẽn exponential. Không gian: memo O(mn) + stack O(m+n).</p>
+  <p><strong>Bước 2 — điểm nghẽn còn lại của O(mn) extra space:</strong> nhìn kỹ thứ tự dữ liệu mà recurrence cần: f(i,j) chỉ đọc f(i−1,j) (hàng trên) và f(i,j−1) (cùng hàng, cột trái). Khi quét theo thứ tự i tăng dần rồi j tăng dần, tại thời điểm tính (i,j): giá trị của f(i−1,·) là <em>hàng cũ</em>, f(i,0..j−1) là <em>hàng mới vừa ghi</em>. Vậy toàn bộ các hàng khác — và cả phần bên phải của hàng hiện tại — chưa bao giờ được đọc lại sau khi bị vượt qua. Giữ cả bảng mn ô là <em>lưu trữ thừa</em>.</p>
+  <p><strong>Bước 3 — cách lưu trung gian gọn hơn:</strong> thay bảng 2 chiều bằng mảng 1 chiều dp có n phần tử. Với mỗi ô (i,j): dp[j] (chưa sửa trong lần quét này) chính là f(i−1,j); dp[j−1] (vừa sửa) chính là f(i,j−1). Cập nhật đúng một chỗ: dp[j] = grid[i][j] + min(dp[j], dp[j−1]) — với hai nhánh cơ sở riêng cho hàng 0 và cột 0. Không gian auxiliary còn <strong>O(n)</strong> (thậm chí O(min(m,n)) nếu chọn quét theo chiều ngắn).</p>
+  <p><strong>Invariant để khai thác:</strong> trong lúc quét hàng i tại cột j, mảng dp thỏa: dp[k] = f(i,k) với mọi k &lt; j (đã cập nhật hàng mới) và dp[k] = f(i−1,k) với mọi k ≥ j (còn giữ hàng cũ). Hai phụ thuộc của công thức chuyển tiếp nằm đúng ở hai nhóm này → luôn đọc được giá trị đúng.</p>
+  <p><strong>Chuỗi suy luận liên tục:</strong> liệt kê mọi đường O(2^(m+n)) (tính lại cùng bài con) → định nghĩa trạng thái theo đích f(i,j) + memo → O(mn) time, O(mn) space (đúng, nhưng bảng đầy đủ là thừa) → nhận ra recurrence chỉ đụng 2 ô của 2 hàng liên tiếp → mảng cuộn 1 chiều dp[j] với invariant rõ ràng → <strong>O(mn) time, O(n) space</strong>. Không có bước nhảy cóc: mỗi bước chỉ trả lời đúng một điểm nghẽn của bước trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duyệt lưới theo thứ tự top-left → bottom-right (i tăng dần, j tăng dần), duy trì mảng <code>dp</code> cỡ n trong đó <code>dp[j]</code> luôn là "tổng nhỏ nhất đến ô của hàng hiện tại cột j" (hoặc hàng trước nếu chưa cập nhật cột này).</p>
+  <p><strong>Key Observation:</strong> mọi đường đến (i,j) phải đi qua đúng một trong hai ô (i−1,j) hay (i,j−1) ở bước trước → f(i,j) = grid[i][j] + min(f(i−1,j), f(i,j−1)). Hai giá trị này, tại thời điểm cập nhật, nằm đúng trong mảng cuộn: dp[j] cũ = f(i−1,j), dp[j−1] mới = f(i,j−1). Hàng 0 và cột 0 không có lựa chọn → cộng dồn thuần túy.</p>
+  <pre class="pseudo"><code>OPTIMIZED(grid):
+  m = rows, n = cols
+  dp = new int[n]
+  for i = 0 .. m-1:
+    for j = 0 .. n-1:
+      if i == 0 and j == 0: dp[j] = grid[0][0]
+      else if i == 0:       dp[j] = dp[j-1] + grid[0][j]   // hàng đầu: chỉ đi phải
+      else if j == 0:       dp[j] = dp[j]   + grid[i][0]   // cột đầu: chỉ đi xuống
+      else:                 dp[j] = min(dp[j], dp[j-1]) + grid[i][j]
+  return dp[n-1]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // O(mn) time, O(n) space — DP 2 chiều cắt thành mảng cuộn 1 chiều.
+    // dp[j] tại thời điểm tính ô (i,j): chưa ghi = tổng nhỏ nhất tới (i-1,j);
+    // đã ghi (khi j &lt; n-1 ở hàng hiện tại) = tổng nhỏ nhất tới (i, j).
+    public int minPathSum(int[][] grid) {
+        int m = grid.length;
+        int n = grid[0].length;
+        int[] dp = new int[n]; // chỉ giữ 1 hàng "cuộn"
+
+        for (int i = 0; i &lt; m; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (i == 0 &amp;&amp; j == 0) {
+                    dp[j] = grid[0][0]; // xuất phát: đúng chi phí ô đầu
+                } else if (i == 0) {
+                    // Hàng đầu: chỉ có một đường (đi phải hết), không có min
+                    dp[j] = dp[j - 1] + grid[0][j];
+                } else if (j == 0) {
+                    // Cột đầu: chỉ có một đường (đi xuống hết)
+                    // dp[j] lúc này vẫn là giá trị của hàng i-1 (chưa đụng tới)
+                    dp[j] = dp[j] + grid[i][0];
+                } else {
+                    // dp[j]  = f(i-1,j)  (hàng trên, chưa cập nhật)
+                    // dp[j-1]= f(i,j-1)  (cùng hàng, vừa cập nhật)
+                    dp[j] = Math.min(dp[j], dp[j - 1]) + grid[i][j];
+                }
+            }
+        }
+        return dp[n - 1]; // ô đích (m-1, n-1)
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> grid = [[1,3,1],[1,5,1],[4,2,1]]:
+    <br>Hàng 0: dp[0]=1; dp[1]=1+3=4; dp[2]=4+1=5 → dp=[1,4,5];
+    <br>Hàng 1: j=0 → dp[0]=1+1=2; j=1 → min(dp[1]=4, dp[0]=2)+5=7; j=2 → min(dp[2]=5, dp[1]=7)+1=6 → dp=[2,7,6];
+    <br>Hàng 2: j=0 → 2+4=6; j=1 → min(7,6)+2=8; j=2 → min(6,8)+1=7 → dp=[6,8,7].
+    Trả <strong>7</strong> ✓ — khớp với ví dụ đề bài và với brute force ở trên.</p>
+  <p><strong>Edge cases:</strong> m = n = 1 → vòng chạy một nhánh đầu, trả grid[0][0] ✓; 1 hàng [[1,2,3]] → nhánh i==0 cộng dồn → 6 ✓; 1 cột [[1],[2],[3]] → nhánh j==0 cộng dồn từ dp[0] cũ → 6 ✓; toàn 0 → mọi min + 0 = 0 ✓; giá trị max 100 với 200×200 → đáp án ≤ 399·100 = 39 900, xa xa giới hạn int (2·10⁹) → không tràn; lưới có ô lớn ở giữa (vd ô 5) vẫn đúng vì min tự chọn đường vòng.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình 1 — lưới chi phí [[1,3,1],[1,5,1],[4,2,1]] và bảng dp tương ứng (mỗi ô ghi tổng nhỏ nhất <em>đến chính ô đó</em>). Ô nền xanh = ô thuộc đường đi tối ưu (số = tổng nhỏ nhất <em>đến ô đó</em>), ô xám = ô ngoài đường đi; mũi tên đỏ = 4 bước di chuyển của đường tối ưu; viền đậm = ô đích (tổng = 7):</p>
+  <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lưới input 3x3 với bảng dp và đường đi tối ưu tổng 7">
+    <rect x="0" y="0" width="720" height="320" fill="transparent"></rect>
+    <g font-family="monospace" font-size="15" text-anchor="middle">
+      <!-- input grid -->
+      <text x="120" y="24" font-size="13" fill="#9ca3af">Input grid</text>
+      <rect x="40"  y="34" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="105" y="34" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="170" y="34" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="40"  y="83" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="105" y="83" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="170" y="83" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="40"  y="132" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="105" y="132" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="170" y="132" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <text x="70"  y="62" fill="#e5e7eb">1</text>
+      <text x="135" y="62" fill="#e5e7eb">3</text>
+      <text x="200" y="62" fill="#e5e7eb">1</text>
+      <text x="70"  y="111" fill="#e5e7eb">1</text>
+      <text x="135" y="111" fill="#e5e7eb">5</text>
+      <text x="200" y="111" fill="#e5e7eb">1</text>
+      <text x="70"  y="160" fill="#e5e7eb">4</text>
+      <text x="135" y="160" fill="#e5e7eb">2</text>
+      <text x="200" y="160" fill="#e5e7eb">1</text>
+
+      <!-- dp grid -->
+      <text x="380" y="24" font-size="13" fill="#9ca3af">Bảng dp (tổng nhỏ nhất ĐẾN ô)</text>
+      <rect x="300" y="34" width="60" height="44" rx="4" fill="#1f6f4a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="365" y="34" width="60" height="44" rx="4" fill="#2d4a3a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="430" y="34" width="60" height="44" rx="4" fill="#2d4a3a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="300" y="83" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="365" y="83" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="430" y="83" width="60" height="44" rx="4" fill="#2d4a3a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="300" y="132" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="365" y="132" width="60" height="44" rx="4" fill="#3a3f4b" stroke="#6b7280"></rect>
+      <rect x="430" y="132" width="60" height="44" rx="4" fill="#1f6f4a" stroke="#34d399" stroke-width="3"></rect>
+      <text x="330" y="62" fill="#ffffff">1</text>
+      <text x="395" y="62" fill="#ffffff">4</text>
+      <text x="460" y="62" fill="#ffffff">5</text>
+      <text x="330" y="111" fill="#ffffff">2</text>
+      <text x="395" y="111" fill="#ffffff">7</text>
+      <text x="460" y="111" fill="#ffffff">6</text>
+      <text x="330" y="160" fill="#ffffff">6</text>
+      <text x="395" y="160" fill="#ffffff">8</text>
+      <text x="460" y="160" fill="#ffffff">7</text>
+
+      <!-- optimal path arrows on dp -->
+      <path d="M 360 56 L 365 56" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr)"></path>
+      <path d="M 425 56 L 430 56" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr)"></path>
+      <path d="M 460 78 L 460 83" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr)"></path>
+      <path d="M 460 127 L 460 132" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arr)"></path>
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+          <path d="M 0 0 L 8 4 L 0 8 z" fill="#ef4444"></path>
+        </marker>
+      </defs>
+      <text x="120" y="210" font-size="13" fill="#9ca3af">Đường tối ưu: (0,0)→(0,1)→(0,2)→(1,2)→(2,2)</text>
+      <text x="380" y="210" font-size="13" fill="#9ca3af">Tổng: 1+3+1+1+1 = 7</text>
+
+      <!-- rolling array illustration -->
+      <text x="360" y="250" font-size="13" fill="#9ca3af">Mảng cuộn dp qua 3 hàng:</text>
+      <rect x="60"  y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399"></rect>
+      <rect x="125" y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399"></rect>
+      <rect x="190" y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399"></rect>
+      <text x="90"  y="284" fill="#fff">1</text>
+      <text x="155" y="284" fill="#fff">4</text>
+      <text x="220" y="284" fill="#fff">5</text>
+      <text x="265" y="284" fill="#9ca3af">→</text>
+      <rect x="290" y="262" width="60" height="34" rx="4" fill="#2d4a3a" stroke="#34d399"></rect>
+      <rect x="355" y="262" width="60" height="34" rx="4" fill="#2d4a3a" stroke="#34d399"></rect>
+      <rect x="420" y="262" width="60" height="34" rx="4" fill="#2d4a3a" stroke="#34d399"></rect>
+      <text x="320" y="284" fill="#fff">2</text>
+      <text x="385" y="284" fill="#fff">7</text>
+      <text x="450" y="284" fill="#fff">6</text>
+      <text x="495" y="284" fill="#9ca3af">→</text>
+      <rect x="520" y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="585" y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399" stroke-width="2"></rect>
+      <rect x="650" y="262" width="60" height="34" rx="4" fill="#1f6f4a" stroke="#34d399" stroke-width="3"></rect>
+      <text x="550" y="284" fill="#fff">6</text>
+      <text x="615" y="284" fill="#fff">8</text>
+      <text x="680" y="284" fill="#fff">7</text>
+    </g>
+  </svg>
+  <p>Hình 2 — tiến trình mảng cuộn <code>dp</code> (mỗi dòng là trạng thái sau khi quét xong một hàng; ô đích luôn là phần tử cuối):</p>
+  <div class="viz" data-viz="array" data-values="6,8,7" data-cursors="j:2" data-highlight="2" data-caption="dp sau hàng cuối — dp[2] = 7 là đáp án tại ô (m−1, n−1)"></div>
+  <table class="dryrun-table">
+    <tr><th>Sau hàng</th><th>dp[0]</th><th>dp[1]</th><th>dp[2]</th><th>Cách tính</th></tr>
+    <tr><td>hàng 0</td><td>1</td><td>4</td><td>5</td><td>cộng dồn: 1, 1+3, 4+1</td></tr>
+    <tr><td>hàng 1</td><td>2</td><td>7</td><td>6</td><td>1+1; min(4,2)+5; min(5,7)+1</td></tr>
+    <tr><td>hàng 2</td><td>6</td><td>8</td><td><strong>7</strong></td><td>2+4; min(7,6)+2; min(6,8)+1</td></tr>
+  </table>
+  <p>Bằng mắt thấy được: tại mọi ô trung tâm, giá trị dp mới = ô trên hoặc ô trái (cái nhỏ hơn) + chi phí ô hiện tại — đúng hình chiếu trực quan của recurrence, và mảng cuộn chỉ sống sót đúng 3 con số cho lưới 3 cột.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Brute (DFS liệt kê):</strong> Time O(C(m+n−2, m−1) · (m+n)) — mỗi đường đi một lần DFS độ sâu m+n−1, số đường bằng tổ hợp; với200×200 là ~10¹¹⁸ → không khả thi. Space O(m+n) chiều sâu stack.</li>
+    <li><strong>Memoization (từ bước 1):</strong> Time O(mn) — mỗi ô (i,j) tính đúng một lần, mỗi lần O(1) so sánh; số ô = m·n. Space O(mn) cho memo + O(m+n) stack — đúng nhưng còn thừa.</li>
+    <li><strong>Optimized (mảng cuộn):</strong> Time O(mn) — hai vòng lặp duyệt đúng m·n ô, mỗi ô O(1) (một Math.min và vài phép cộng). Space O(n) auxiliary cho mảng dp (không tính input); với cách quét theo hàng này, mỗi hàng cần "nhớ" n giá trị của hàng trước nên O(n) là thừa số tối thiểu của chính cách đó (nếu m &lt; n, quét theo cột còn xuống O(min(m,n)) — xem mục E). Best/average/worst đều O(mn) — không phụ thuộc dữ liệu (không có nhánh phụ thuộc giá trị).</li>
+    <li><strong>Tại sao không tốt hơn O(mn):</strong> phải đọc ít nhất một lần mỗi ô của input (m·n số cần đưa vào phép tính) → Ω(mn) hạ bờ; DP đạt đúng đẳng cấp hạ bờ.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (DFS liệt kê)</th><th>Memoization</th><th>Optimized (mảng cuộn)</th></tr>
+    <tr><td>Time</td><td>O(C(m+n−2, m−1)·(m+n)) — exponential</td><td>O(mn)</td><td>O(mn)</td></tr>
+    <tr><td>Space</td><td>O(m+n) (stack)</td><td>O(mn) (memo) + O(m+n)</td><td><strong>O(n)</strong> (dp[]) + O(1)</td></tr>
+    <tr><td>Lưới 3×3</td><td>6 đường — chạy được</td><td>9 ô</td><td>9 ô, 3 số trong bộ nhớ</td></tr>
+    <tr><td>Lưới 200×200</td><td>~10¹¹⁸ đường — chết</td><td>40 000 ô, ~160 KB dp</td><td>40 000 phép tính, 800 B dp</td></tr>
+    <tr><td>Tính chất khai thác</td><td>liệt kê mọi đường</td><td>bài con trùng lặp → ghi nhớ</td><td>recurrence chỉ đụng 2 hàng liên tiếp</td></tr>
+    <tr><td>Khó nằm ở đâu</td><td>hiển nhiên nhưng chậm</td><td>định nghĩa trạng thái f(i,j)</td><td>phát biểu invariant của mảng cuộn</td></tr>
+  </table>
+  <p><strong>Đọc bảng:</strong> cả ba trả cùng một đáp án — khác biệt nằm ở <em>thông tin bị vứt đi</em>. Brute giữ mọi đường đi; memo giữ một số cho mỗi ô; optimized chỉ giữ đúng n số của "hàng gần nhất" — và chính việc vứt đi có chứng minh (mục I) là điểm sáng của bài. Trong phỏng vấn, O(mn)/O(n) là câu trả lời hoàn chỉnh; nói thêm được bước từ O(mn) space xuống O(n) là điểm cộng.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant trên mảng cuộn — phù hợp vì thuật toán là hai vòng lặp duyệt tuần tự với một phép ghi mỗi ô, và giá trị đúng cần chứng minh "sống" qua từng lần ghi. Chứng minh theo ba tầng: (1) invariant của mảng cuộn, (2) công thức chuyển tiếp đúng với định nghĩa f, (3) suy ra đáp án.</p>
+  <p><strong>Định nghĩa:</strong> f(i,j) = tổng nhỏ nhất của mọi đường đi hợp lệ từ (0,0) đến (i,j) (theo đề bài). Ta sẽ chứng minh thuật toán trả về f(m−1, n−1).</p>
+  <p><strong>Invariant I</strong> — tại thời điểm vòng ngoài đang ở hàng i, trước khi xử lý cột j (0 ≤ j ≤ n):</p>
+  <ul>
+    <li><strong>(a)</strong> dp[k] = f(i, k) với mọi k &lt; j (các cột đã cập nhật của hàng hiện tại);</li>
+    <li><strong>(b)</strong> dp[k] = f(i−1, k) với mọi k ≥ j (các cột chưa đụng tới vẫn giữ hàng trước — với i = 0 thì coi f(−1,·) không tồn tại, (a) chiếm toàn bộ khi j tiến);</li>
+    <li><strong>(c)</strong> các giá trị f(·,·) đã ghi vào dp không bao giờ bị thay bằng giá trị sai (mọi lần ghi đều dùng đúng công thức).</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo (i = 0, j = 0):</strong> dp toàn 0. Trước ô đầu tiên, (a) rỗng đúng (vô nghiệm), (b): k ≥ 0 nhưng i = 0 nên ta xử lý theo nhánh riêng — invariant được thiết lập ngay sau khi ghi dp[0] = grid[0][0] = f(0,0) (đúng vì đường duy nhất đến (0,0) là đứng yên). (c) đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng tại (i,j), xét lần ghi dp[j]:
+      <br>• <em>Trường hợp i = 0, j &gt; 0:</em> theo (a), dp[j−1] = f(0,j−1). Đường đến (0,j) bắt buộc đi phải hết (không có hàng trên) → f(0,j) = f(0,j−1) + grid[0][j] — thuật toán ghi đúng dp[j] = dp[j−1] + grid[0][j]. (b) cho dp[j] cũ = f(−1,j) không tồn tại — không đọc nó. Sau khi ghi: (a) mở rộng thêm j, (b) thu hẹp — I giữ.
+      <br>• <em>Trường hợp j = 0, i &gt; 0:</em> theo (b), dp[0] = f(i−1,0). Đường đến (i,0) bắt buộc đi xuống hết → f(i,0) = f(i−1,0) + grid[i][0] — thuật toán ghi dp[0] = dp[0] + grid[i][0], đúng. (a) mở rộng (k=0 &lt; 1), I giữ.
+      <br>• <em>Trường hợp i &gt; 0 và j &gt; 0:</em> theo (b), dp[j] = f(i−1,j); theo (a), dp[j−1] = f(i,j−1). Mọi đường đến (i,j) phải đi qua (i−1,j) hoặc (i,j−1) ở bước cuối (chỉ có 2 hướng vào) → f(i,j) = grid[i][j] + min(f(i−1,j), f(i,j−1)) = grid[i][j] + min(dp[j], dp[j−1]) — đúng biểu thức đang ghi. (a) mở rộng, (b) thu hẹp, I giữ.
+    </li>
+    <li><strong>Kết luận:</strong> sau khi vòng trong của hàng cuối (i = m−1) chạy hết j = n, (a) áp dụng cho mọi k &lt; n → dp[k] = f(m−1, k). Đặc biệt dp[n−1] = f(m−1, n−1) = đáp án. Thuật toán <code>return dp[n - 1]</code> đúng. □</li>
+  </ul>
+  <p><strong>Ghi chú tính đúng đắn của f(i,j) = grid[i][j] + min(...):</strong> đây là "principle of optimality" của DP — nếu tồn tại đường tối ưu đến (i,j) đi qua (i−1,j) ở bước cuối, đoạn đường từ (0,0) đến (i−1,j) của nó cũng phải là đường tối ưu tới (i−1,j) (nếu không, thay đoạn đó bằng đoạn tốt hơn sẽ cho đường tổng nhỏ hơn — mâu thuẫn). Do đó lấy min qua hai "cửa ngõ" cuối là đủ, không cần xét toàn bộ đường.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Áp dụng min cho hàng 0 / cột 0:</strong> viết dp[j] = min(dp[j], dp[j−1]) + grid[0][j] cho cả hàng đầu → dp[−1] tràn mảng (ArrayIndexOutOfBounds) hoặc nếu "sửa" bằng cách để dp[j] = min(0-thứ-gì-đó...) thì kết quả sai. Hàng 0 chỉ có MỘT đường đi (đi phải hết) nên là cộng dồn thuần, không có lựa chọn — tương tự cột 0. Đây là lỗi biên cổ điển nhất của DP lưới.</li>
+    <li><strong>Quên ô (0,0) — ranh giới của hai nhánh biên:</strong> công thức min chỉ đúng khi i &gt; 0 và j &gt; 0; hàng 0 và cột 0 dùng cộng dồn riêng. Nếu viết các nhánh với điều kiện chặt (vd if (i&gt;0 &amp;&amp; j&gt;0) … else if (i==0 &amp;&amp; j&gt;0) … else if (j==0 &amp;&amp; i&gt;0)) mà không có nhánh cho (0,0), ô đầu rơi vào kẽ hở: dp[0] giữ nguyên 0 → toàn bảng sai ngay từ ô xuất phát. Ngược lại, nếu (0,0) rơi vào nhánh dùng dp[j−1] thì dp[−1] tràn mảng (ArrayIndexOutOfBounds). An toàn: xử lý (0,0) trước như code trên, hoặc khởi tạo dp[0] = grid[0][0] ngoài vòng lặp.</li>
+    <li><strong>Nhập nhằng thứ tự cập nhật trong mảng cuộn:</strong> quét j từ phải sang trái (hoặc ghi dp[j] rồi mới đọc nó làm "hàng trên") khiến dp[j−1]/dp[j] không còn đúng hàng cần thiết — với lưới 3×3, hàng 1 sẽ ra [2,6,5] thay vì đúng [2,7,6] (bắt đầu từ dp=[1,4,5]: j=2 → min(5,4)+1=5; j=1 → min(4,1)+5=6; j=0 → 1+1=2). Quy tắc: đọc dp[j] (cũ = hàng trên) và dp[j−1] (mới = trái) trong cùng một biểu thức rồi mới ghi; j tăng dần là bắt buộc với mảng 1 chiều.</li>
+    <li><strong>Dùng max thay vì min (hoặc quên + grid[i][j]):</strong> đề bài là tổng <em>nhỏ nhất</em> nên chuyển tiếp là min; viết max sẽ trả đường "đắt nhất". Hoặc viết dp[j] = min(dp[j], dp[j−1]) mà quên cộng grid[i][j] → kết quả chỉ là min của các đường trước, không phải tổng đường đi qua ô hiện tại — test [[1,2],[3,4]] sẽ lộ ngay (kết quả phải 7, không phải 1+…).</li>
+    <li><strong>Giả định "đi phải trước rồi xuống dưới" (hoặc mọi thứ tự khác) là tối ưu:</strong> nhiều bạn code nhánh: đi hết sang phải rồi đi xuống — với [[1,3,1],[1,5,1],[4,2,1]] cho 1+3+1+1+1=7 đúng một cách tình cờ, nhưng với [[1,100],[1,1]] sẽ trả 102 thay vì 3. Greedy theo một hướng không đúng — DP phải so sánh CẢ hai cửa ngõ tại mỗi ô.</li>
+    <li><strong>Trả sai phần tử của mảng cuộn:</strong> với mảng cuộn, đáp án luôn là dp[n−1] SAU khi vòng ngoài kết thúc. Return sớm trong vòng ngoài hoặc return dp[0] (nhầm cột đầu) đều sai: với [[1,2,3],[4,5,6]] đáp án là 12 — return sau hàng 0 sẽ trả 6 (dp[2] của hàng đầu), return dp[0] ở cuối sẽ trả 5 (1+4) — cả hai đều lệch.</li>
+    <li><strong>Đọc đề sai: tưởng được đi chéo / đi ngược / đếm số đường:</strong> ràng buộc chỉ cho phải/xuống — thêm nhánh chéo sẽ cho đáp án nhỏ hơn thực tế (sai đề). Ngược lại, một số bạn trả về <em>số</em> đường đi (C(m+n−2,m−1)) thay vì <em>tổng</em> — luôn đối chiếu lại với ví dụ 3×3: số đường = 6, tổng tối ưu = 7.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[[1,3,1],[1,5,1],[4,2,1]]</td><td>7</td><td>đường 1-3-1-1-1, né ô 5</td></tr>
+    <tr><td>Normal</td><td>[[1,2,3],[4,5,6]]</td><td>12</td><td>đi hết hàng 0 rồi xuống: 1+2+3+6</td></tr>
+    <tr><td>Single element</td><td>[[5]]</td><td>5</td><td>m = n = 1, ô xuất phát = ô đích</td></tr>
+    <tr><td>Single row</td><td>[[1,2,3]]</td><td>6</td><td>chỉ 1 đường đi, không có min</td></tr>
+    <tr><td>Single column</td><td>[[1],[2],[3]]</td><td>6</td><td>tương tự, chỉ đi xuống</td></tr>
+    <tr><td>Boundary (all zero)</td><td>[[0,0],[0,0]]</td><td>0</td><td>đáp án 0 — kiểm tra không âm được giữ</td></tr>
+    <tr><td>Duplicates</td><td>[[2,2,2],[2,2,2]]</td><td>8</td><td>đường nào cũng đi 2+3−1 = 4 ô × 2 = 8</td></tr>
+    <tr><td>Trap (né ô lớn)</td><td>[[1,100],[1,1]]</td><td>3</td><td>1+1+1, không phải đi qua 100</td></tr>
+    <tr><td>Greedy sai hướng</td><td>[[1,2],[100,1]]</td><td>4</td><td>1+2+1 = 4, không phải 1+100+1</td></tr>
+    <tr><td>Large input</td><td>200×200 toàn 1</td><td>399</td><td>đường dài 399 ô, mỗi ô 1 — kiểm tra không timeout, không tràn</td></tr>
+    <tr><td>Boundary max value</td><td>200×200 toàn 100</td><td>39900</td><td>đáp án 39 900 ≪ 2·10⁹ — an toàn int</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — hai ví dụ chính thức của đề
+        check(s.minPathSum(new int[][]{{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}), 7, "example1");
+        check(s.minPathSum(new int[][]{{1, 2, 3}, {4, 5, 6}}), 12, "example2");
+
+        // Single element / single row / single column
+        check(s.minPathSum(new int[][]{{5}}), 5, "single-cell");
+        check(s.minPathSum(new int[][]{{1, 2, 3}}), 6, "single-row");
+        check(s.minPathSum(new int[][]{{1}, {2}, {3}}), 6, "single-col");
+
+        // Boundary: all zeros
+        check(s.minPathSum(new int[][]{{0, 0}, {0, 0}}), 0, "all-zero");
+
+        // Duplicates: 2x3 toàn 2 → mọi đường đi qua 2+3-1 = 4 ô → 8
+        check(s.minPathSum(new int[][]{{2, 2, 2}, {2, 2, 2}}), 8, "duplicates");
+
+        // Trap: phải né ô 100 — greedy "đi phải trước" sẽ sai
+        check(s.minPathSum(new int[][]{{1, 100}, {1, 1}}), 3, "trap-avoid");
+        check(s.minPathSum(new int[][]{{1, 2}, {100, 1}}), 4, "greedy-wrong");
+
+        // Large input: 200x200 toàn 1 → mọi đường dài 399 ô → 399
+        int[][] big = new int[200][200];
+        for (int i = 0; i &lt; 200; i++) {
+            java.util.Arrays.fill(big[i], 1);
+        }
+        check(s.minPathSum(big), 399, "large-all-ones");
+
+        // Large input: 200x200 toàn 100 → 399 * 100 = 39900
+        int[][] big100 = new int[200][200];
+        for (int i = 0; i &lt; 200; i++) {
+            java.util.Arrays.fill(big100[i], 100);
+        }
+        check(s.minPathSum(big100), 39900, "large-all-hundreds");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về chính đường đi (chuỗi "RRDD"…):</strong> — Hướng suy luận: bạn đã có dp; hãy tự hỏi mỗi ô dp[i][j] được "kế thừa" từ trên hay từ trái bằng cách nào (so dp[i][j]−grid[i][j] với dp[i−1][j], dp[i][j−1]) rồi truy ngược từ đích. O(mn) extra để ghi parent, hoặc dựng ngược trực tiếp nếu chỉ cần chuỗi.</li>
+    <li><strong>Lưới có ô cấm đi (obstacle, giống bài Unique Paths II):</strong> — Hướng suy luận: obstacle làm f(i,j) "không tồn tại" — cách nhánh min của bạn thay đổi thế nào? Giá trị nào nên đặt cho ô cấm để công thức vẫn chạy trơn?</li>
+    <li><strong>Được đi 4 hướng (lên/xuống/trái/phải) thì sao?</strong> — Hướng suy luận: đồ thị không còn là DAG theo (i+j) → thứ tự quét top-left còn đúng không? Bạn cần BFS 0-1 / Dijkstra vì trọng số xuất hiện trên đỉnh? Đây chính là câu hỏi phân biệt "DP trên lưới" với "shortest path trên grid".</li>
+    <li><strong>Thay min bằng max (Maximum Path Sum) hoặc thêm điều kiện chi phí âm?</strong> — Hướng suy luận: với min + chi phí không âm, mọi thứ ổn; nếu chi phí âm, có chu trình âm không (điều kiện để Dijkstra/BFS hoạt động)? Còn max thì invariant có đổi gì?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa trạng thái và công thức chuyển tiếp cho Minimum Path Sum?</div>
+    <div class="fc-back">f(i,j) = tổng nhỏ nhất từ (0,0) đến (i,j). f(i,j) = grid[i][j] + min(f(i−1,j), f(i,j−1)); f(0,0) = grid[0][0]; hàng 0 và cột 0 là cộng dồn thuần (chỉ 1 đường đi). Đáp án = f(m−1, n−1).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao hàng 0 và cột 0 KHÔNG dùng min?</div>
+    <div class="fc-back">Đến ô (0,j) với j &gt; 0 chỉ có một cách: đi phải hết từ (0,0) — không có "hàng trên" để so. Tương tự cột 0 chỉ đi xuống hết. Min chỉ có nghĩa khi CẢ hai cửa ngõ (trên và trái) cùng tồn tại (i &gt; 0 và j &gt; 0).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Invariant của mảng cuộn dp[j] khi đang quét hàng i tại cột j?</div>
+    <div class="fc-back">dp[k] = f(i,k) với k &lt; j (hàng mới đã ghi) và dp[k] = f(i−1,k) với k ≥ j (hàng cũ còn nguyên). Hai phụ thuộc của recurrence nằm đúng ở hai nhóm này → đọc-đúng-rồi-ghi an toàn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity brute / memo / optimized của bài này?</div>
+    <div class="fc-back">Brute DFS: O(C(m+n−2, m−1)·(m+n)) time, O(m+n) stack — exponential. Memo: O(mn) time, O(mn) space. Optimized (mảng cuộn): O(mn) time, O(n) space — đạt hạ bờ Ω(mn).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Test case nào bắt ngay lỗi "greedy đi phải trước"?</div>
+    <div class="fc-back">[[1,100],[1,1]] → đúng = 3 (1+1+1), greedy phải-trước trả 102. Và [[1,2],[100,1]] → đúng = 4, greedy xuống-trước trả 102. Luôn test lưới có "bẫy" lớn ở một nhánh.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với grid = [[1,3,1],[1,5,1],[4,2,1]], giá trị dp[1][1] (tổng nhỏ nhất đến ô trung tâm) bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">5</button>
+    <button type="button" class="quiz-option" data-opt="B">7</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">9</button>
+    <div class="quiz-explain">B đúng: dp[1][1] = grid[1][1] + min(dp[0][1], dp[1][0]) = 5 + min(4, 2) = 7. A (5) là chi phí ô chứ không phải tổng đường; C (6) là dp[1][2] — nhầm ô khác cùng bảng (dp[0][2] = 5); D (9) là tổng một đường khác (1+1+5+1+1, không phải min).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Khi dùng mảng cuộn 1 chiều, tại thời điểm tính ô (i, j) với i &gt; 0, j &gt; 0, giá trị dp[j] (chưa ghi trong lượt này) đại diện cho gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">f(i, j−1) — ô bên trái của hàng hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="B">f(i, j) — tổng nhỏ nhất tới chính ô hiện tại</button>
+    <button type="button" class="quiz-option" data-opt="C">f(i−1, j) — ô phía trên ở hàng trước</button>
+    <button type="button" class="quiz-option" data-opt="D">f(i−1, j−1) — ô chéo trên-trái</button>
+    <div class="quiz-explain">C đúng — dp[j] chưa bị ghi nên còn giữ giá trị hàng i−1 (được ghi ở vòng lặp trước). dp[j−1] mới chính là f(i,j−1) (vừa cập nhật). Chính sự phân công "cũ = trên, mới = trái" này làm mảng cuộn hoạt động; nếu bạn ghi dp[j] trước khi đọc thì mất f(i−1,j).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với grid = [[1,100],[1,1]], đáp án đúng là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3 — đi xuống rồi phải: 1+1+1</button>
+    <button type="button" class="quiz-option" data-opt="B">102 — đi phải rồi xuống: 1+100+1</button>
+    <button type="button" class="quiz-option" data-opt="C">101 — vì luôn đi qua ít nhất một ô lớn</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — vì chỉ đếm số bước qua ô khác 0</button>
+    <div class="quiz-explain">A đúng: min(1+100+1, 1+1+1) = 3. Đây là test kinh điển bắt lỗi greedy "đi hết một hướng rồi hướng kia" — B là kết quả của greedy sai; C sai vì có đường tránh hoàn toàn ô 100; D sai vì đề bài là TỔNG giá trị, không phải số bước.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Câu nào ĐÚNG về độ phức tạp lời giải optimized (mảng cuộn)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(mn), Space O(mn) vì lưu cả bảng dp</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(2^(m+n)) nếu dùng đệ quy</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O((m+n)·C(m+n,m)) — bằng brute force</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(mn), Space O(n) auxiliary — mỗi ô xử lý O(1)</button>
+    <div class="quiz-explain">D đúng: hai vòng lặp duyệt đúng m·n ô, mỗi ô một Math.min + phép cộng; mảng dp chỉ cỡ n. A là memoization/full-table (đúng nhưng thừa không gian); B là đệ quy không ghi nhớ; C là brute force liệt kê đường.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Vì sao DP trên lưới này không cần Dijkstra/BFS dù bài hỏi "đường đi ngắn nhất"?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì mọi giá trị ô đều bằng nhau</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì đồ thị theo chỉ cho phải/xuống là DAG theo (i+j) tăng dần — thứ tự quét tự nhiên nên DP tính được, không có chu trình để lo</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài giới hạn n ≤ 200 nên BFS đủ nhanh hơn DP</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì Dijkstra không hoạt động với trọng số trên đỉnh</button>
+    <div class="quiz-explain">B đúng — mọi cạnh đi theo hướng tăng (i+j) nên không có chu trình; quét top-left → bottom-right là topological order, DP tính mọi đỉnh đúng một lần. A sai (giá trị có thể khác nhau); C đảo ngược lý do (chính vì DAG nên DP O(mn) đủ); D sai — Dijkstra vẫn dùng được (thậm chí thừa), nhưng không cần khi đồ thị đã là DAG.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

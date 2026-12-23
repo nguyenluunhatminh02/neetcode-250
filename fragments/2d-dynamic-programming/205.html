@@ -1,0 +1,450 @@
+<article class="lesson" id="lesson-205"
+  data-global-index="205"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="15"
+  data-difficulty="Hard"
+  data-leetcode="312"
+  data-pattern="Dynamic Programming (Interval DP)"
+  data-estimated-min="75"
+  data-prerequisites="2-D DP (Unique Paths); Recursion + Memoization; Đệ quy theo khoảng"
+  data-skills="Interval DP; Optimal substructure; Sentinel boundary trick; Backtracking">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dynamic Programming (Interval DP)</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/burst-balloons/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">205. Burst Balloons</h2>
+  <p class="lesson-summary">Bắn n quả bóng bay theo thứ tự tuỳ ý, mỗi quả cho coins = láng-giềng-trái × giá-trị × láng-giềng-phải; tìm thứ tự bắn cho tổng coins lớn nhất — bài kinh điển của Interval DP.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Burst Balloons</td></tr>
+    <tr><td>LeetCode</td><td>#312</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (Interval DP / Burst Last)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/burst-balloons/">leetcode.com/problems/burst-balloons</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>2-D DP (Unique Paths); Recursion + Memoization; Đệ quy theo khoảng</td></tr>
+    <tr><td>Skills learned</td><td>Interval DP; Optimal substructure; Sentinel boundary trick; Backtracking</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums (1 ≤ n ≤ 300, 0 ≤ nums[i] ≤ 100) — giá trị ghi trên n quả bóng bay xếp thành hàng. <strong>Output:</strong> int — tổng coins lớn nhất có thể đạt được sau khi bắn hết n quả. <strong>Constraints:</strong> mỗi lần bắn 1 quả đang còn sống; coins nhận được = giá trị láng-giềng trái × giá trị quả đang bắn × giá trị láng-giềng phải (hai đầu hàng coi như có quả giá trị 1); sau khi bắn, hai láng-giềng kề nhau ngay.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int maxCoins(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal (đề bài)</td><td>[3,1,5,8]</td><td>167</td></tr>
+      <tr><td>single</td><td>[1]</td><td>1</td></tr>
+      <tr><td>single</td><td>[3]</td><td>3</td></tr>
+      <tr><td>zero value</td><td>[0]</td><td>0</td></tr>
+      <tr><td>two balloons</td><td>[1,5]</td><td>10</td></tr>
+      <tr><td>three</td><td>[1,2,3]</td><td>12</td></tr>
+      <tr><td>duplicates</td><td>[2,2,2]</td><td>14</td></tr>
+      <tr><td>with zero inside</td><td>[1,2,0,3,2]</td><td>20</td></tr>
+      <tr><td>large (n = 300)</td><td>300 phần tử bằng 100</td><td>298010100</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho một hàng <code>n</code> quả bóng bay, mỗi quả ghi một số nguyên (có thể bằng 0). Bạn bắn lần lượt từng quả — cứ mỗi lần chọn <em>một</em> quả đang còn sống, bắn nó đi, nhận về số coins bằng <strong>giá trị quả bên trái × giá trị quả đang bắn × giá trị quả bên phải</strong> tại đúng thời điểm bắn. Hai đầu hàng luôn coi như có một "quả ảo" giá trị 1. Sau khi một quả biến mất, hai quả hai bên nó trở thành láng giềng mới. Bắn hết n quả, tổng coins tích luỹ phải là <strong>lớn nhất có thể</strong> — vì thứ tự bắn ảnh hưởng trực tiếp tới láng giềng, và do đó ảnh hưởng tới coins.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>nums</code> độ dài n (1 ≤ n ≤ 300), mỗi phần tử 0..100.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng coins lớn nhất qua mọi thứ tự bắn khả thi.</li>
+    <li><strong>Constraints:</strong> n ≤ 300 — đủ nhỏ cho O(n³) ≈ 2.7×10⁷ phép tính, nhưng KHÔNG đủ cho O(n!) hay O(2ⁿ).</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ 1 quả, coins = 1 × v × 1 = v); có quả bằng 0 (đóng góp 0 ở thời điểm bắn, nhưng có thể làm láng-giềng cho quả khác); toàn bộ giá trị giống nhau; quả 0 nằm ở giữa hàng.</li>
+    <li><strong>Điều khiến bài khó:</strong> bạn không thể tối ưu từng bước một (không có greedy ổn định — bắn quả lớn nhất trước không phải lúc nào cũng tốt), và "đề bài con" sau khi bắn một quả là một mảng <em>khác</em> — làm memoization theo kiểu "bắn quả này trước" không xác định được trạng thái (xem section Think). Bài đòi hỏi một cách định nghĩa lại trạng thái hoàn toàn: <strong>đảo sang góc nhìn "quả nào bắn CUỐI"</strong>.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [3,1,5,8]. Một thứ tự tốt: bắn 1 → 3×1×5 = 15 (hàng còn [3,5,8]); bắn 5 → 3×5×8 = 120 (còn [3,8]); bắn 3 → 1×3×8 = 24 (còn [8]); bắn 8 → 1×8×1 = 8. Tổng = 15+120+24+8 = <strong>167</strong> (đúng là đáp án tối ưu). Thử so với việc bắn 8 trước: chỉ được 5×8×1 = 40 rồi tiếp… tổng chỉ 67 — thấy chưa, greedy "lớn trước" thua đậm.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Số coins nhận được khi bắn một quả phụ thuộc vào <em>gì</em> tại thời điểm bắn — vị trí gốc của nó trong mảng, hay giá trị hai quả còn sống đang kề bên nó?</li>
+    <li>Nếu bạn biết <strong>quả cuối cùng</strong> được bắn trong một đoạn xác định, thì tại thời điểm nó nổ, hai láng giềng của nó là ai — và điều đó có cố định không?</li>
+    <li>Với đệ quy "bắn quả đầu tiên": sau khi bắn, trạng thái còn lại là gì? Có bao nhiêu trạng thái khác nhau có thể xảy ra — bạn có thể ghi nhớ hết không?</li>
+    <li>Nếu định nghĩa <code>dp[i][j]</code> theo đoạn, bạn nên đặt <code>i</code> và <code>j</code> là các quả <em>sẽ bị bắn</em> hay các quả <em>giữ lại làm ranh giới</em>? Tại sao lựa chọn đó quyết định độ chính xác của công thức?</li>
+    <li>Bạn sẽ duyệt các đoạn theo thứ tự nào để khi tính <code>dp[i][j]</code>, mọi giá trị con cần dùng đã sẵn sàng?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (1) thứ tự thao tác quan trọng, (2) "phần thưởng" của mỗi bước chỉ phụ thuộc vào <em>hàng xóm tại thời điểm đó</em>, (3) n ≤ 300 (quá nhỏ cho exponential, vừa sức O(n³)), và (4) bài toán con trên một <em>đoạn</em> của hàng độc lập với đoạn khác khi có "tường" ngăn giữa → nghĩ ngay <strong>Interval DP</strong> với câu hỏi then chốt "quả nào bắn cuối trong đoạn này?". Đây là pattern "bảng DP theo khoảng" cùng họ với các bài đếm chuỗi con, matrix chain multiplication.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy ghi lại cẩn thận láng giềng của mỗi quả <em>tại đúng thời điểm nó bị bắn</em> trên ví dụ [3,1,5,8]. Bạn sẽ thấy số coins không phụ thuộc vị trí gốc — mà phụ thuộc hai quả còn sống kề bên lúc đó. Bài toán vì vậy "trôi" theo thứ tự, và mọi tính toán theo vị trí gốc sẽ sai.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Đảo góc nhìn: thay vì hỏi "bắn quả nào <em>trước</em>", hãy hỏi "quả nào được bắn <em>cuối cùng</em> trong đoạn (i, j)?" — khi nó nổ, mọi quả khác trong đoạn đã biến mất hết, nên hai láng giềng của nó chính là <code>i</code> và <code>j</code> (hoặc ranh giới ảo của đoạn). Cố định được "kẻ cuối cùng" nghĩa là tách được bài toán con.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Định nghĩa <code>dp[i][j]</code> = tổng coins lớn nhất khi bắn <em>hết</em> mọi quả nằm ngoài khoảng đoạn mở (i, j), với i và j không bắn (pad thêm sentinel 1 ở hai đầu mảng). Nếu <code>k</code> là quả bắn cuối: coins của nó = <code>a[i]·a[k]·a[j]</code>, hai bên tách thành (i,k) và (k,j) độc lập → <code>dp[i][j] = max_k dp[i][k] + dp[k][j] + a[i]·a[k]·a[j]</code>, duyệt theo chiều dài đoạn tăng dần.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> liệt kê <em>mọi thứ tự bắn</em> — mỗi bước chọn một quả đang còn sống, bắn nó (tính coins theo láng giềng lúc đó), rồi đệ quy tiếp trên hàng đã rút ngắn. Đây là cách trực tiếp nhất bám đúng mô tả đề bài: "mỗi lần bắn một quả" ⇒ thử tất cả n! hoán vị, lấy tổng lớn nhất.</p>
+  <p><strong>Các bước:</strong> (1) nếu hàng rỗng → trả 0; (2) với mỗi vị trí i đang có quả: đọc láng-giềng-trái (1 nếu i = 0), láng-giềng-phải (1 nếu cuối hàng); (3) coins = trái × giá trị × phải; (4) tạo hàng mới bằng cách xoá quả i; (5) best = max(best, coins + dfs(hàng_mới)).</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  balloons = list(nums)
+  return DFS(balloons)
+
+DFS(balloons):
+  if balloons is empty: return 0
+  best = 0
+  for i = 0 .. balloons.size()-1:
+    left  = (i == 0) ? 1 : balloons[i-1]
+    right = (i == last) ? 1 : balloons[i+1]
+    coins = left * balloons[i] * right
+    next = balloons with element i removed
+    best = max(best, coins + DFS(next))
+  return best</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: thử MỌI thứ tự bắn bằng đệ quy quay lui.
+    // n quả ⇒ n! hoán vị; mỗi bước sao chép list O(n) ⇒ O(n! * n).
+    public int maxCoins(int[] nums) {
+        java.util.List<Integer> balloons = new java.util.ArrayList<>();
+        for (int x : nums) balloons.add(x);
+        return dfs(balloons);
+    }
+
+    // Trả về tổng coins lớn nhất khi bắn hết mọi quả còn trong list
+    private int dfs(java.util.List<Integer> balloons) {
+        if (balloons.isEmpty()) return 0;
+        int best = 0;
+        for (int i = 0; i < balloons.size(); i++) {
+            // Láng giềng TẠI THỜI ĐIỂM bắn: đầu hàng coi như có quả giá trị 1
+            int left  = (i == 0) ? 1 : balloons.get(i - 1);
+            int right = (i == balloons.size() - 1) ? 1 : balloons.get(i + 1);
+            int coins = left * balloons.get(i) * right;
+            // Hàng mới sau khi bắn quả i
+            java.util.List<Integer> next = new java.util.ArrayList<>(balloons);
+            next.remove(i);
+            best = Math.max(best, coins + dfs(next));
+        }
+        return best;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [1,2,3]: dfs([1,2,3]) thử i=0 (bắn 1): left=1,right=2 → 1×1×2=2, còn [2,3] → dfs([2,3]): bắn 2 → 1×2×3=6, còn [3] → dfs([3])=1×3×1=3 → con này = 9; tổng nhánh = 2+9 = 11. Thử i=1 (bắn 2 trước): left=1,right=3 → 1×2×3=6, còn [1,3]: bắn 1 → 1×1×3=3, còn [3] → 3 → 6+3+3 = 12. Vậy best = 12 ✓ (bắn 2 ở giữa trước là tối ưu).</p>
+  <p><strong>Time Complexity:</strong> O(n! · n) — có đúng n! hoán vị, mỗi bước duyệt n phần tử và sao chép list O(n). <strong>Space:</strong> O(n²) — stack đệ quy sâu n, mỗi frame giữ một list sao chép kích thước ≤ n.</p>
+  <p><strong>Ưu điểm:</strong> bám đúng định nghĩa đề bài, không cần sáng tạo — dễ tin là đúng, dễ viết. <strong>Nhược điểm:</strong> với n = 300 thì n! vượt xa số nguyên tử của vũ trụ — không chạy được dù chỉ n = 12–13; và <em>không có chỗ nào để ghi nhớ</em>: trạng thái "các quả còn lại" là một tập con ⇒ 2ⁿ trạng thái, mỗi trạng thái một mảng láng giềng khác nhau.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute duyệt n! thứ tự — mỗi thứ tự là một dãy n quyết định "bắn quả nào", và ta đang coi mọi dãy là độc lập. Nhưng nhìn kỹ ví dụ [3,1,5,8]: nhiều hoán vị khác nhau lại đi qua <em>cùng một tình huống con</em> — cùng một hàng còn lại, cùng các láng giềng. Vấn đề là ta không biết "tình huống con" đó là gì dưới dạng <em>trạng thái ngắn gọn</em>: sau khi bắn vài quả, các quả còn lại nằm rải rác ở các vị trí gốc khác nhau — "tập con còn sống" thì có 2ⁿ khả năng, không memo được.</p>
+  <p><strong>Phép tính lặp lại:</strong> khi bắn một quả, coins chỉ = trái × giữa × phải. Đảo lại câu hỏi: nếu ta <em>biết trước</em> quả nào sẽ là <strong>cuối cùng</strong> được bắn trong đoạn (i, j), thì tại thời điểm nó nổ, mọi quả khác trong đoạn đã biến mất hết — hai láng giềng của nó <em>chính xác</em> là i và j, không phụ thuộc vào thứ tự đã bắn bên trong. coins = a[i]·a[k]·a[j] — một biểu thức chỉ phụ thuộc (i, k, j), <em>không phụ thuộc lịch sử</em>! Đây chính là "phép tính lặp" có thể gom lại.</p>
+  <p><strong>Cách lưu trung gian:</strong> định nghĩa <code>dp[i][j]</code> = tổng coins lớn nhất thu được khi bắn <em>hết</em> mọi quả nằm ngoài khoảng đoạn mở (i, j), với quả i và quả j <em>giữ lại làm tường</em> (không bắn trong đoạn này). Khi k bắn cuối trong đoạn, hai đề bài con (i, k) và (k, j) <em>hoàn toàn độc lập</em>: quả k còn sống làm tường phải cho bên trái và tường trái cho bên phải cho đến tận cuối, nên các quả bên trái không bao giờ thấy láng giềng từ bên phải qua k. Tổng = dp[i][k] + dp[k][j] + a[i]·a[k]·a[j].</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong> (1) brute cần ghi nhớ "hàng còn lại" — quá lớn; (2) nhận ra thứ tự chỉ quan hệ qua láng giềng lúc bắn; (3) đổi câu hỏi từ "bắn trước" sang "bắn cuối" — "kẻ cuối" có láng giềng cố định = hai đầu đoạn, biểu thức coins độc lập lịch sử; (4) "kẻ cuối" tách đoạn thành hai bài con độc lập ⇒ optimal substructure; (5) lưu dp[i][j] theo đoạn + duyệt theo chiều dài tăng dần ⇒ O(n³).</p>
+  <p><strong>Invariant:</strong> sau khi xử lý xong mọi đoạn có độ dài &lt; L, mọi <code>dp[i][j]</code> với j − i &lt; L đã bằng đáp án tối ưu cho đoạn đó. Khi tính đoạn dài L, các dp[i][k], dp[k][j] (đều ngắn hơn L) đã sẵn sàng.</p>
+  <p><strong>Tricky phải xử lý:</strong> đoạn "rỗng" (không có quả nào giữa i và j) thì dp = 0; bài toán gốc là dp[0][n+1] trên mảng đã pad sentinel 1 ở hai đầu — để mọi boundary đều thống nhất một công thức.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Interval DP — <code>dp[i][j]</code> = coins tối ưu khi bắn hết mọi quả trong đoạn mở (i, j); xét mỗi k làm <em>quả bắn cuối cùng</em> của đoạn.</p>
+  <p><strong>Key Observation:</strong> khi k bắn cuối trong đoạn (i, j), láng giềng của k tại thời điểm đó chính là i và j (mọi thứ khác đã biến mất) — nên contribution <code>a[i]·a[k]·a[j]</code> <em>không phụ thuộc thứ tự bắn bên trong</em>, và hai bên (i,k), (k,j) tách rời hoàn toàn. Nhờ đó trạng thái (i, j) đóng kín — memoization hợp lệ.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  n = nums.length
+  a = [1] + nums + [1]            # sentinel 1 ở hai đầu, dài n+2
+  dp = mảng (n+2) x (n+2), khởi tạo 0
+  # Duyệt theo chiều dài đoạn TĂNG DẦN: 2 .. n+1
+  for len = 2 .. n+1:
+    for i = 0 .. n+1-len:
+      j = i + len
+      best = 0
+      for k = i+1 .. j-1:        # k bắn CUỐI CÙNG trong (i,j)
+        coins = dp[i][k] + dp[k][j] + a[i]*a[k]*a[j]
+        best = max(best, coins)
+      dp[i][j] = best
+  return dp[0][n+1]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Interval DP: dp[i][j] = max coins khi bắn hết quả trong đoạn mở (i, j)
+    // Quả k bắn CUỐI ⇒ láng giềng của nó là i và j ⇒ contribution cố định
+    public int maxCoins(int[] nums) {
+        int n = nums.length;
+        // Sentinel: pad 1 ở hai đầu để "láng giềng ngoài cùng = 1" và index thống nhất
+        int[] a = new int[n + 2];
+        a[0] = 1;
+        a[n + 1] = 1;
+        for (int i = 0; i < n; i++) a[i + 1] = nums[i];
+
+        // dp[i][j]: max coins từ việc bắn MỌI quả nằm giữa i và j (i, j không bắn)
+        int[][] dp = new int[n + 2][n + 2];
+
+        // Duyệt theo chiều dài đoạn tăng dần để bài con nhỏ đã được tính trước
+        for (int len = 2; len &lt;= n + 1; len++) {
+            for (int i = 0; i + len &lt;= n + 1; i++) {
+                int j = i + len;
+                int best = 0;
+                // Mỗi k là ứng viên "quả bắn cuối cùng" của đoạn (i, j)
+                for (int k = i + 1; k &lt; j; k++) {
+                    int coins = dp[i][k] + dp[k][j] + a[i] * a[k] * a[j];
+                    if (coins &gt; best) best = coins;
+                }
+                dp[i][j] = best;
+            }
+        }
+        return dp[0][n + 1];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums = [3,1,5,8] → a = [1,3,1,5,8,1] (n+2 = 6):</p>
+  <ul>
+    <li>len=2 (đoạn rỗng): mọi dp[i][i+1] = 0.</li>
+    <li>len=3: dp[0][2] = 1·3·1 = 3; dp[1][3] = 3·1·5 = 15; dp[2][4] = 1·5·8 = 40; dp[3][5] = 5·8·1 = 40.</li>
+    <li>len=4: dp[0][3] = max(k=1: 0+15+1·3·5=30, k=2: 3+0+1·1·5=8) = 30; dp[1][4] = max(k=2: 0+40+3·1·8=64, k=3: 15+0+3·5·8=135) = 135; dp[2][5] = max(k=3: 0+40+1·5·1=45, k=4: 40+0+1·8·1=48) = 48.</li>
+    <li>len=5: dp[0][4] = max(k=1: 0+135+1·3·8=159, k=2: 3+40+1·1·8=51, k=3: 30+0+1·5·8=70) = 159; dp[1][5] = max(k=2: 0+48+3·1·1=51, k=3: 15+40+3·5·1=70, k=4: 135+0+3·8·1=159) = 159.</li>
+    <li>len=6: dp[0][5] = max(k=1: 0+159+1·3·1=162, k=2: 3+48+1·1·1=52, k=3: 30+40+1·5·1=75, k=4: 159+0+1·8·1=<strong>167</strong>) = 167 ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>n = 1, nums = [3]: a = [1,3,1]; len=2 → k=1: 0+0+1·3·1 = 3 → trả 3 ✓.</li>
+    <li>n = 1, nums = [0]: dp[0][2] = 1·0·1 = 0 ✓ (giá trị 0 vẫn ok).</li>
+    <li>Có 0 ở giữa [1,2,0,3,2]: các đoạn chứa 0 có contribution 0 khi 0 bắn cuối, nhưng 0 vẫn có thể làm "tường" — dp tự xử lý đúng, đáp án 20 ✓.</li>
+    <li>Toàn trùng [2,2,2]: dp[0][4] trên a=[1,2,2,2,1] → 14 ✓.</li>
+    <li>Overflow: coins tối đa mỗi quả = 100·100·100 = 10⁶, tổng ≤ 300·10⁶ = 3·10⁷ &lt; 2³¹ — int an toàn, không cần long.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hàng bóng bay với sentinel (quả ảo 1 ở hai đầu) — a = [1, 3, 1, 5, 8, 1]:</p>
+  <div class="viz" data-viz="array" data-values="1,3,1,5,8,1" data-cursors="i:0;j:5" data-highlight="0,5" data-caption="Sentinel a[0]=a[5]=1 (không bắn); đoạn (0,5) chứa 4 quả thật 3,1,5,8"></div>
+  <p><strong>Quan sát "bắn cuối":</strong> nếu k = quả giá trị 8 (vị trí 4) bắn cuối cùng trong đoạn (0,5), tại thời điểm nó nổ mọi quả khác đã biến mất hết → láng giềng = a[0] và a[5] → contribution = 1×8×1, hai đề bài con (0,4) và (4,5) độc lập:</p>
+  <svg viewBox="0 0 640 230" width="100%" style="max-width:640px; background:#0f172a; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px;" role="img" aria-label="Interval DP burst last split">
+    <defs>
+      <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+      </marker>
+    </defs>
+    <rect x="30" y="30" width="580" height="44" rx="8" fill="#1e293b" stroke="#475569"/>
+    <text x="320" y="22" text-anchor="middle" fill="#94a3b8" font-size="12">Đoạn (i=0, j=5): dp[0][5] — bắn hết 4 quả trong này</text>
+    <g font-size="14" text-anchor="middle">
+      <rect x="38" y="40" width="88" height="26" rx="4" fill="#334155" stroke="#64748b"/><text x="82" y="58" fill="#94a3b8">a0=1</text>
+      <rect x="134" y="40" width="88" height="26" rx="4" fill="#1e3a8a" stroke="#60a5fa"/><text x="178" y="58" fill="#dbeafe">3</text>
+      <rect x="230" y="40" width="88" height="26" rx="4" fill="#1e3a8a" stroke="#60a5fa"/><text x="274" y="58" fill="#dbeafe">1</text>
+      <rect x="326" y="40" width="88" height="26" rx="4" fill="#1e3a8a" stroke="#60a5fa"/><text x="370" y="58" fill="#dbeafe">5</text>
+      <rect x="422" y="40" width="88" height="26" rx="4" fill="#7c2d12" stroke="#fb923c" stroke-width="2"/><text x="466" y="58" fill="#fed7aa" font-weight="700">k=8</text>
+      <rect x="518" y="40" width="84" height="26" rx="4" fill="#334155" stroke="#64748b"/><text x="560" y="58" fill="#94a3b8">a5=1</text>
+    </g>
+    <path d="M 200 90 Q 130 130 130 165" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrB)"/>
+    <path d="M 340 90 Q 480 130 490 165" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#arrB)"/>
+    <path d="M 466 78 L 466 90" fill="none" stroke="#fb923c" stroke-width="2"/>
+    <text x="320" y="112" text-anchor="middle" fill="#fb923c" font-weight="600" font-size="12">k bắn CUỐI → láng giềng = i và j</text>
+    <rect x="40" y="168" width="220" height="44" rx="8" fill="#172554" stroke="#60a5fa"/>
+    <text x="150" y="187" text-anchor="middle" fill="#93c5fd" font-weight="600">dp[0][4] = 159</text>
+    <text x="150" y="205" text-anchor="middle" fill="#bfdbfe" font-size="11">bắn hết {3,1,5}, tường 1 và 8</text>
+    <rect x="380" y="168" width="220" height="44" rx="8" fill="#052e16" stroke="#4ade80"/>
+    <text x="490" y="187" text-anchor="middle" fill="#86efac" font-weight="600">dp[4][5] = 0</text>
+    <text x="490" y="205" text-anchor="middle" fill="#bbf7d0" font-size="11">đoạn rỗng (không còn quả nào)</text>
+  </svg>
+  <p>Bảng dp điền theo chiều dài đoạn tăng dần (chỉ ô j &gt; i+1 có nghĩa, số = dp[i][j]):</p>
+  <table class="dryrun-table">
+    <tr><th>i \ j</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td>0</td><td>3</td><td>30</td><td>159</td><td><strong>167</strong></td></tr>
+    <tr><td>1</td><td>—</td><td>15</td><td>135</td><td>159</td></tr>
+    <tr><td>2</td><td>—</td><td>—</td><td>40</td><td>48</td></tr>
+    <tr><td>3</td><td>—</td><td>—</td><td>—</td><td>40</td></tr>
+    <tr><td>4</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  </table>
+  <p>Cách đọc: dp[0][5] = 167 lấy từ k=4 (bắn 8 cuối trong toàn hàng) = dp[0][4] + dp[4][5] + 1×8×1 = 159 + 0 + 8. Tương ứng thứ tự bắn tối ưu: bắn hết {3,1,5} sao cho được 159 (trong đó chuỗi 15+120+24 cho 3 quả), rồi 8 bắn cuối với contribution 8.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n³) — bảng có O(n²) cặp (i, j); mỗi ô lặp O(n) ứng viên k; mỗi phép tính O(1). Với n = 300: khoảng 2.7×10⁷ phép tính — chạy trong vài chục ms. <em>Lý do:</em> số trạng thái × số lựa chọn mỗi trạng thái, cả hai đều bắt buộc theo thiết kế interval DP.</li>
+    <li><strong>Space:</strong> O(n²) cho bảng dp (n+2)×(n+2). Không dùng cấu trúc phụ nào khác; không cần lưu thứ tự bắn.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n³) — vòng lặp duyệt hết mọi cặp đoạn bất kể dữ liệu (khác với binary search có best-case).</li>
+    <li><strong>Tại sao không thể O(n²) cơ bản:</strong> mỗi đoạn (i, j) có Θ(j−i) cách chọn "kẻ cuối" — chưa có cách gộp các k lại (đó là frontier của pattern này; các bài khó hơn như Knuth optimization mới giảm xuống).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (thử mọi hoán vị)</th><th>Optimized (Interval DP)</th></tr>
+    <tr><td>Time</td><td>O(n! · n)</td><td>O(n³)</td></tr>
+    <tr><td>Space</td><td>O(n²) stack + list sao chép</td><td>O(n²) bảng dp</td></tr>
+    <tr><td>Số trạng thái</td><td>n! thứ tự (không memo được)</td><td>~n²/2 cặp đoạn (i, j)</td></tr>
+    <tr><td>Với n = 300</td><td>không khả thi (n! quá lớn)</td><td>~2.7×10⁷ phép tính, chạy được</td></tr>
+    <tr><td>Tính đúng đắn</td><td>đúng theo định nghĩa</td><td>đúng nhờ optimal substructure + sentinel</td></tr>
+  </table>
+  <p>Cải tiến lũy thừa: từ "thử mọi thứ tự" (exponential) xuống "lưu đáp án con theo đoạn" (polynomial) — chính là bước chuyển từ brute sang DP khi nhận ra <strong>đề bài con trùng lặp và độc lập theo ranh giới</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Optimal Substructure + Induction trên chiều dài đoạn (phù hợp vì DP xây dựng bài toán con theo khoảng).</p>
+  <p><strong>Định nghĩa:</strong> với mảng a đã pad sentinel, <code>dp[i][j]</code> = tổng coins lớn nhất thu được khi bắn <em>hết</em> mọi quả nằm ngoài khoảng đoạn mở (i, j), quả i và j không bắn trong đoạn đó.</p>
+  <p><strong>Optimal Substructure:</strong> Xét một cách bắn tối ưu cho đoạn (i, j). Gọi k là quả được bắn <em>cuối cùng</em> trong cách đó. Tại thời điểm k nổ, mọi quả khác trong (i, j) đã biến mất, nên láng giềng của k chính là i và j → coins của bước cuối = a[i]·a[k]·a[j]. Các bước trước k: chúng bắn hết quả trong (i, k) và trong (k, j) — quả k còn sống làm "tường" ngăn hai bên, nên hai chuỗi bước này độc lập và tổng coins của chúng ≤ dp[i][k] + dp[k][j] (vì dp là tối ưu cho từng đoạn). Suy ra cách bắn tối ưu của đoạn (i, j) đạt ≤ max_k (dp[i][k] + dp[k][j] + a[i]·a[k]·a[j]). Ngược lại, ghép cách tối ưu của (i, k), (k, j) rồi bắn k cuối cùng tạo ra cách bắn hợp lệ cho (i, j) đạt đúng biểu thức trên với k tương ứng → dp[i][j] = max_k …. ∎</p>
+  <p><strong>Induction trên len = j − i:</strong></p>
+  <ul>
+    <li><strong>Khởi tạo (len ≤ 1):</strong> không có quả nào giữa i và j → không bắn gì, dp = 0. Đúng (mảng khởi tạo 0).</li>
+    <li><strong>Bảo toàn:</strong> giả sử mọi đoạn ngắn hơn len đã đúng. Đoạn (i, j) dài len: theo optimal substructure, dp[i][j] = max_k (dp[i][k] + dp[k][j] + a[i]·a[k]·a[j]) với i &lt; k &lt; j — cả hai đoạn con (i, k) và (k, j) đều ngắn hơn len nên dp đã đúng (giả định induction). Vòng lặp duyệt đúng bộ k này (k từ i+1 đến j−1) và lấy max → dp[i][j] đúng.</li>
+    <li><strong>Kết luận:</strong> với len = n+1, dp[0][n+1] là đáp án cho toàn hàng (sentinel 1 ở hai đầu chính là "láng giềng ngoài cùng = 1" của đề bài) → maxCoins trả về đúng tối ưu toàn cục. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Memo hóa theo "bắn quả TRƯỚC":</strong> trạng thái "các quả còn lại" là một tập con ⇒ 2ⁿ trạng thái, và láng giềng của mỗi trạng thái còn phụ thuộc vị trí gốc — không xác định ngắn gọn được. Đây là cạm bẫy số một của bài này: viết dfs với HashSet các chỉ số còn lại rồi memo, code chạy đúng nhưng không bao giờ pass n = 300. Phải đổi sang "bắn cuối theo đoạn".</li>
+    <li><strong>Quên sentinel / sai ranh giới:</strong> không pad 1 ở hai đầu → phải viết nhánh "nếu là đầu hàng thì láng giềng = 1" ở mọi nơi, dễ sai index; hoặc pad sai kích thước (dp phải là (n+2)×(n+2), không phải n×n). Sentinel còn để dp[0][n+1] "bao trùm" toàn hàng bằng một công thức duy nhất.</li>
+    <li><strong>Duyệt đoạn sai thứ tự:</strong> tính dp[i][j] theo thứ tự i tăng dần mà không theo chiều dài — khi đó dp[i][k] với k &gt; i có thể chưa được điền (đang dùng giá trị 0 giả) → kết quả sai mà vẫn chạy. Bắt buộc <code>for len = 2..n+1</code>.</li>
+    <li><strong>Dùng láng giềng gốc trong contribution:</strong> ghi <code>nums[k-1] * nums[k] * nums[k+1]</code> cho bước bắn k — sai vì láng giềng thay đổi theo thứ tự. Chỉ đúng khi k bắn CUỐI trong đoạn và láng giềng = hai đầu đoạn.</li>
+    <li><strong>Greedy "bắn lớn nhất / nhỏ nhất trước":</strong> không có quy tắc nào ổn định. Bắn 8 trước trong [3,1,5,8] chỉ được 40+15+9+3 = 67 ≪ 167; bắn nhỏ trước có thể tốt với ví dụ này nhưng vẫn sai ở input khác. Interval DP không cần greedy — nó xét đủ mọi k.</li>
+    <li><strong>Off-by-one trong vòng lặp:</strong> <code>i + len &lt;= n + 1</code> (j = i+len ≤ n+1) chứ không phải n; k chạy <code>i+1 .. j-1</code> (strict, không gồm i và j vì chúng là tường). Sai một ký tự &lt;/&lt;= là mảng tràn hoặc ô dp không được tính.</li>
+    <li><strong>Khởi tạo best = −1:</strong> nếu dùng <code>int best = -1</code> rồi max, đoạn có coins = 0 (do có quả 0) sẽ bị bỏ qua hoặc giữ −1. Coins ≥ 0 luôn với nums[i] ≥ 0 → khởi tạo 0 an toàn; hoặc nếu dùng −1 phải gán lại khi không có k nào (đoạn rỗng).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề bài)</td><td>[3,1,5,8]</td><td>167</td><td>bắn 1,5,3 rồi 8: 15+120+24+8</td></tr>
+    <tr><td>Single element</td><td>[1]</td><td>1</td><td>1×1×1</td></tr>
+    <tr><td>Single element</td><td>[3]</td><td>3</td><td>1×3×1</td></tr>
+    <tr><td>Zero value</td><td>[0]</td><td>0</td><td>1×0×1</td></tr>
+    <tr><td>Two balloons</td><td>[1,5]</td><td>10</td><td>bắn 1 trước: 1·1·5 + 1·5·1 = 10</td></tr>
+    <tr><td>Three</td><td>[1,2,3]</td><td>12</td><td>bắn 2 giữa trước: 6+3+3</td></tr>
+    <tr><td>Duplicates</td><td>[2,2,2]</td><td>14</td><td>bắn giữa trước: 8+4+2</td></tr>
+    <tr><td>All ones</td><td>[1,1,1]</td><td>3</td><td>mọi contribution = 1, 3 quả × 1 = 3</td></tr>
+    <tr><td>Zero inside</td><td>[1,2,0,3,2]</td><td>20</td><td>0 có thể làm tường nhưng contribution 0</td></tr>
+    <tr><td>Five</td><td>[3,1,5,8,1]</td><td>175</td><td>mở rộng ví dụ đề bài</td></tr>
+    <tr><td>Large (n = 300)</td><td>300 phần tử bằng 100</td><td>298010100</td><td>n max, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.maxCoins(new int[]{3,1,5,8}), 167, "normal-167");
+        check(s.maxCoins(new int[]{1}), 1, "single-1");
+        check(s.maxCoins(new int[]{3}), 3, "single-3");
+        check(s.maxCoins(new int[]{0}), 0, "zero");
+        check(s.maxCoins(new int[]{1,5}), 10, "two-balloons");
+        check(s.maxCoins(new int[]{1,2,3}), 12, "three");
+        check(s.maxCoins(new int[]{2,2,2}), 14, "duplicates");
+        check(s.maxCoins(new int[]{1,1,1}), 3, "all-ones");
+        check(s.maxCoins(new int[]{1,2,0,3,2}), 20, "with-zero");
+        check(s.maxCoins(new int[]{3,1,5,8,1}), 175, "five");
+        // Large input: n = 300 (max theo constraints), toàn giá trị 100
+        int[] big = new int[300];
+        java.util.Arrays.fill(big, 100);
+        int got = s.maxCoins(big);
+        if (got != 298010100) {
+            throw new AssertionError("large: got " + got + " want 298010100");
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về cả dãy thứ tự bắn tối ưu</strong> (không chỉ tổng) — Hướng suy luận: trong lúc điền dp[i][j], lưu <code>choice[i][j]</code> = k đã cho max; sau đó truy vết đệ quy từ (0, n+1): bắn theo thứ tự "con trái trước, con phải trước, rồi k" — bạn có dựng lại được đúng 1,5,3,8 cho ví dụ đề bài không?</li>
+    <li><strong>Nếu n ≤ 20, có cách nào dùng bitmask DP không?</strong> — Hướng: trạng thái = tập con quả còn sống (2ⁿ), transition bắn một quả; n=20 → ~10⁶ × 20. So sánh với O(n³) interval DP: cách nào chạy nhanh hơn khi nào?</li>
+    <li><strong>Nếu coins = láng-giềng-trái + giá-trị + láng-giềng-phải (cộng thay vì nhân)?</strong> — Hướng: "bắn cuối" có còn cho biểu thức độc lập lịch sử không? Cấu trúc dp[i][j] thay đổi thế nào?</li>
+    <li><strong>Nếu ngoài cùng không phải 1 mà là 0, hoặc được bắn cả quả ngoài cùng?</strong> — Hướng: sentinel đổi thành 0 thì contribution đầu/cuối thay đổi ra sao; nếu bắn được cả sentinel thì phải định nghĩa lại ranh giới nào "không bắn".</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "bắn bóng bay tối ưu" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Thứ tự thao tác quan trọng, phần thưởng mỗi bước phụ thuộc hàng xóm tại thời điểm đó, n ≤ 300 (vừa O(n³), quá exponential) → Interval DP với góc nhìn "quả nào bắn CUỐI trong đoạn".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức recurrence của Burst Balloons?</div>
+    <div class="fc-back">dp[i][j] = max over k in (i,j) của dp[i][k] + dp[k][j] + a[i]·a[k]·a[j], với dp[i][j] = max coins khi bắn hết quả trong đoạn mở (i,j), a pad sentinel 1 hai đầu; trả dp[0][n+1].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao memo hóa theo "bắn quả đầu" thất bại?</div>
+    <div class="fc-back">Trạng thái còn lại là tập con các quả sống (2ⁿ), láng giềng phụ thuộc vị trí gốc — không xác định ngắn gọn. Đổi sang "bắn cuối" thì trạng thái (i,j) đóng kín: kẻ cuối luôn thấy láng giềng = hai đầu đoạn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao phải pad sentinel 1 ở hai đầu?</div>
+    <div class="fc-back">Để "láng giềng ngoài cùng = 1" của đề bài thành giá trị thật trong mảng a, gộp mọi đoạn về một công thức duy nhất; dp[0][n+1] bao trùm toàn hàng, không cần nhánh biên.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của Interval DP solution này?</div>
+    <div class="fc-back">Time O(n³) (~n² đoạn × n lựa chọn k), Space O(n²) bảng dp; n=300 ≈ 2.7×10⁷ phép tính — chạy được, trong khi O(n!) thì không.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Mảng a được pad thêm 1 ở hai đầu (sentinel) chủ yếu để làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tăng tốc bằng cách tránh nhánh biên</button>
+    <button type="button" class="quiz-option" data-opt="B">Biến "láng giềng ngoài cùng = 1" thành giá trị thật, để dp[0][n+1] dùng chung một công thức</button>
+    <button type="button" class="quiz-option" data-opt="C">Tránh overflow khi nhân ba số</button>
+    <button type="button" class="quiz-option" data-opt="D">Giảm số phần tử của bài toán</button>
+    <div class="quiz-explain">Đề bài nói hai đầu hàng coi như có quả giá trị 1. Pad sentinel = đưa giả định đó vào dữ liệu, nên bất kỳ đoạn (i, j) nào (kể cả toàn hàng) đều tính a[i]·a[k]·a[j] đúng mà không cần if-ranh-giới. C sai: 1 không chống overflow; A/D không phải lý do chính.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong công thức dp[i][j] = max_k (dp[i][k] + dp[k][j] + a[i]·a[k]·a[j]), tại sao contribution của k là a[i]·a[k]·a[j] chứ không dùng láng giềng gốc của k?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì láng giềng gốc luôn bằng a[i] và a[j]</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì k bị bắn đầu tiên trong đoạn</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì k được bắn CUỐI cùng — mọi quả khác trong đoạn đã biến mất hết, láng giềng còn lại chính là i và j</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì a[] đã được sắp xếp theo giá trị</button>
+    <div class="quiz-explain">Đây là observation then chốt: "kẻ cuối" có láng giềng cố định = hai đầu đoạn, không phụ thuộc lịch sử bắn bên trong — nhờ đó biểu thức độc lập và memo hợp lệ. A sai vì láng giềng gốc khác a[i]/a[j]; B ngược lại (k là cuối, không phải đầu).</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Thứ tự điền bảng dp đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Theo chiều dài đoạn tăng dần: dp[i][i+1]=0 trước, rồi các đoạn dài hơn</button>
+    <button type="button" class="quiz-option" data-opt="B">Theo i tăng dần, j bất kỳ — vì i là ranh giới trái</button>
+    <button type="button" class="quiz-option" data-opt="C">Ngẫu nhiên — mọi thứ tự đều cho kết quả đúng vì đã có memo</button>
+    <button type="button" class="quiz-option" data-opt="D">Theo chiều dài đoạn GIẢM DẦN, từ toàn hàng về các đoạn nhỏ</button>
+    <div class="quiz-explain">dp[i][j] cần dp[i][k] và dp[k][j] — cả hai đoạn đều NGẮN hơn (i,j). Duyệt len tăng dần đảm bảo bài con đã xong trước. B sai (j quyết định độ dài); C sai (dùng ô chưa điền = 0 giả); D sai (còn dùng giá trị chưa tính).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time complexity của solution Interval DP ở trên và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n²) — bảng dp vuông n×n, mỗi ô O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n!) — vẫn duyệt thứ tự nhưng có memo</button>
+    <button type="button" class="quiz-option" data-opt="C">O(2ⁿ) — trạng thái theo tập con đã nén</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n³) — O(n²) cặp đoạn (i, j), mỗi đoạn thử O(n) ứng viên k</button>
+    <div class="quiz-explain">Số ô dp ≈ n²/2, mỗi ô có khoảng j−i ≈ O(n) giá trị k cần xét, mỗi phép O(1) → O(n³). Với n=300 ≈ 2.7×10⁷ — chạy được. A bỏ sót vòng lặp k; B/C là độ phức tạp của các hướng tiếp cận đã bị loại bỏ.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với nums = [3,1,5,8], nếu greedy "bắn quả lớn nhất trước" (bắn 8 đầu tiên) thì tổng coins là bao nhiêu, và điều đó cho thấy gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">167 — greedy luôn tối ưu với bài này</button>
+    <button type="button" class="quiz-option" data-opt="B">67 — thua xa 167, chứng minh không có greedy ổn định</button>
+    <button type="button" class="quiz-option" data-opt="C">159 — chỉ sai 1 bước so với tối ưu</button>
+    <button type="button" class="quiz-option" data-opt="D">162 — xém đạt tối ưu</button>
+    <div class="quiz-explain">Bắn 8 trước: 5×8×1=40 → [3,1,5]; bắn 5: 1×5×3=15 → [3,3]; bắn 3: 1×3×3=9 → [3]; bắn 3: 1×3×1=3. Tổng = 40+15+9+3 = 67 ≪ 167. Quyết định sớm làm hỏng láng giềng về sau — đúng lý do cần xem xét "kẻ cuối" thay vì "kẻ đầu".</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

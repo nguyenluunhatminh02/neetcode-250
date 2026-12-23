@@ -1,0 +1,506 @@
+<article class="lesson" id="lesson-140"
+  data-global-index="140"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="10"
+  data-difficulty="Medium"
+  data-leetcode="1094"
+  data-pattern="Heap"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; Sorting; PriorityQueue (Min-Heap)"
+  data-skills="Min-heap theo điểm hạ cánh; Sort theo thời điểm; Sweep line; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/car-pooling/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">140. Car Pooling</h2>
+  <p class="lesson-summary">Một xe khách chạy dọc trục số, đón và trả khách tại các điểm nguyên. Hỏi: với sức chứa cho trước, mọi chuyến có thể xếp lịch mà không bao giờ quá tải không?</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Car Pooling</td></tr>
+    <tr><td>LeetCode</td><td>#1094</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (Min-heap theo điểm hạ cánh) + Sweep line</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/car-pooling/">leetcode.com/problems/car-pooling</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; Sorting; PriorityQueue (Min-Heap)</td></tr>
+    <tr><td>Skills learned</td><td>Min-heap theo điểm hạ cánh; Sort theo thời điểm; Sweep line; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề (tóm tắt):</strong> có <code>trips.length</code> chuyến đi, mỗi chuyến <code>[numPassengers, from, to]</code> — đón <code>numPassengers</code> khách tại điểm <code>from</code> và trả hết tại điểm <code>to</code> (khách ngồi trên xe trong khoảng <code>[from, to)</code>). Xe chạy dọc trục số và có sức chứa <code>capacity</code>. Trả về <code>true</code> nếu tồn tại cách chạy sao cho tại mọi thời điểm số khách trên xe không vượt <code>capacity</code>.</p>
+    <p><strong>Input:</strong> <code>int[][] trips</code> (1 ≤ trips.length ≤ 1000, mỗi chuyến = 3 phần tử, 1 ≤ numPassengers ≤ 100, 0 ≤ from &lt; to ≤ 1000), <code>int capacity</code> (1 ≤ capacity ≤ 100000). <strong>Output:</strong> <code>boolean</code>.</p>
+    <p><strong>Constraints ý nghĩa:</strong> tọa độ bị giới hạn trong [0, 1000] → có thể mô phỏng từng điểm; nhưng số chuyến lên tới 1000 → mọi giải pháp O(trips²) là nguy hiểm. Thứ tự các chuyến trong input là bất kỳ — không được giả định đã sort.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean carPooling(int[][] trips, int capacity) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example1</td><td>trips=[[2,1,5],[3,3,7]], capacity=4</td><td>false</td></tr>
+      <tr><td>example2</td><td>trips=[[2,1,5],[3,3,7]], capacity=5</td><td>true</td></tr>
+      <tr><td>example3</td><td>trips=[[2,1,5],[3,3,7]], capacity=3</td><td>false</td></tr>
+      <tr><td>drop-then-board</td><td>trips=[[2,0,3],[1,3,5]], capacity=2</td><td>true</td></tr>
+      <tr><td>single over</td><td>trips=[[5,0,10]], capacity=4</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: mô phỏng một chuyến đi chung xe (carpool) chạy dọc trục số nguyên. Mỗi chuyến trong mảng <code>trips</code> là một triple <code>[số khách, điểm đón, điểm trả]</code>. Khách lên xe <strong>tại</strong> điểm đón và ngồi trên xe cho tới <strong>trước</strong> điểm trả — nghĩa là khoảng thời gian trên xe là <strong>nửa mở</strong> <code>[from, to)</code>: tại đúng thời điểm <code>to</code> thì khách đã xuống rồi. Xe có một sức chứa cố định <code>capacity</code>. Câu hỏi: với toàn bộ danh sách chuyến này, xe có bao giờ bị quá tải không?</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>trips</code> (n ≥ 1) và số <code>capacity</code>.</li>
+    <li><strong>Output:</strong> một <code>boolean</code> — <code>true</code> nếu mọi thời điểm số khách trên xe ≤ capacity; <code>false</code> nếu tồn tại thời điểm quá tải. Không cần trả về lịch trình chi tiết.</li>
+    <li><strong>Constraints:</strong> trips.length ≤ 1000; mỗi khách 1..100; tọa độ from/to trong [0, 1000] với from &lt; to; capacity ≤ 100000. Tọa độ nhỏ (≤ 1000) là "mồi" cho việc mô phỏng từng điểm; số chuyến vừa phải là "mồi" cho O(n log n).</li>
+    <li><strong>Edge cases:</strong> đúng 1 chuyến; khách xuống tại điểm mà chuyến khác cũng đón (to của chuyến trước == from của chuyến sau — khách cũ phải xuống TRƯỚC khi khách mới lên); hai chuyến trùng hoàn toàn; input chưa sort; capacity vừa đúng bằng đỉnh tải; capacity nhỏ hơn một chuyến đơn lẻ.</li>
+    <li><strong>Điều khiến bài khó:</strong> đề không nói "tính số khách lớn nhất" — nó hỏi một mệnh đề đúng/sai về <em>mọi</em> thời điểm. Bạn phải nhận ra số khách chỉ thay đổi tại các "sự kiện" (đón/trả), và phải xử lý đúng thứ tự sự kiện tại cùng một tọa độ (trả trước, đón sau).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> trips = [[2,1,5],[3,3,7]], capacity = 4. Từ t=1 tới t=3 chỉ có 2 khách (2 ≤ 4 ✓). Từ t=3 tới t=5: 2 + 3 = 5 khách &gt; 4 → <strong>false</strong>. Nếu đổi capacity = 5 thì đỉnh tải đúng bằng 5 → <strong>true</strong>.</p>
+  <p><strong>Ví dụ "trả rồi đón":</strong> trips = [[2,0,3],[1,3,5]], capacity = 2. Tại t=3, chuyến thứ nhất đã kết thúc (khoảng [0,3) không bao gồm 3), nên chỉ còn 1 khách → <strong>true</strong>. Nếu lầm tưởng khách chuyến 1 còn ngồi tới t=3, bạn sẽ tính 2+1=3 &gt; 2 và trả về false sai.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Số khách trên xe thay đổi khi nào?</strong> — Có phải tại MỌI điểm t, hay chỉ tại một vài "sự kiện" đặc biệt trên trục số?</li>
+    <li><strong>Nếu bạn vẽ đồ thị số-khách-theo-thời-gian, hình dạng đồ thị đó là gì?</strong> — Là đường liên tục biến đổi, hay là bậc thang (step function) chỉ nhảy tại các điểm đón/trả?</li>
+    <li><strong>Tại một tọa độ vừa có chuyến trả (to) vừa có chuyến đón (from), thứ tự nào đúng?</strong> — Khách cũ xuống trước hay khách mới lên trước? Điều này ảnh hưởng thế nào tới việc kiểm tra capacity?</li>
+    <li><strong>Brute force tính lại số khách tại mỗi điểm t bằng cách duyệt lại toàn bộ trips — phép tính nào bị lặp lại thừa thãi?</strong></li>
+    <li><strong>Khi bạn xử lý các chuyến theo thứ tự thời gian, để "hủy" những chuyến đã kết thúc bạn cần biết chuyến nào hạ cánh sớm nhất — cấu trúc dữ liệu nào cho thao tác này O(log n)?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có (a) các khoảng thời gian [from, to) chồng lên nhau, (b) cần kiểm tra một tập hợp "đang hoạt động" tại mỗi thời điểm, (c) cần lấy nhanh phần tử "kết thúc sớm nhất" để loại khỏi tập → đây là bài <strong>Sweep line + Heap</strong>: quét theo thời gian, duy trì các chuyến đang chạy trong min-heap theo điểm hạ cánh. Nếu đề bài hỏi "tính số khách lớn nhất" thay vì boolean, bạn sẽ thấy pattern sweep line rõ hơn nữa — nhưng heap vẫn là cách loại chuyến hết hạn hiệu quả nhất.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy vẽ trục thời gian từ 0 tới 1000 và đặt các chuyến lên như những thanh ngang. Số khách trên xe chỉ đổi giá trị tại đầu/đuôi các thanh — giữa hai "sự kiện" liên tiếp, số khách không đổi. Bạn có thực sự cần kiểm tra cả 1001 điểm trên trục không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Số khách tại thời điểm t = tổng <code>numPassengers</code> của các chuyến thỏa <code>from ≤ t &lt; to</code>. Brute force tính lại tổng này cho mỗi t bằng cách duyệt lại toàn bộ trips. Hãy nghĩ xem: khi t trôi qua một điểm <code>to</code>, tập chuyến đóng góp vào tổng chỉ MẤT đi một phần tử; khi t đi qua một điểm <code>from</code>, tập đó chỉ THÊM một phần tử. Bạn có thể duy trì tổng incrementally thay vì tính lại từ đầu.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Sắp xếp các chuyến theo <code>from</code> rồi duyệt theo thứ tự đón khách. Giữ một tập "chuyến đang chạy" của xe — trước khi cộng khách của chuyến mới vào, hãy loại hết các chuyến có <code>to ≤ from hiện tại</code> (họ đã xuống từ trước). Để tìm nhanh "chuyến nào hạ cánh sớm nhất" mà không phải quét cả tập, dùng min-heap theo điểm <code>to</code> — PriorityQueue của Java chính là min-heap.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính định nghĩa — "tại mọi thời điểm số khách ≤ capacity". Trục tọa độ chỉ chạy từ 0 tới 1000, nên hãy xét <em>từng điểm nguyên t</em> một: tại mỗi t, quét toàn bộ danh sách chuyến và cộng vào tổng những chuyến còn chở khách tại t. Nếu tại bất kỳ t nào tổng &gt; capacity → trả false ngay. Đây là cách mô phỏng "bộ nhớ não" của người thật: ngồi đếm khách tại từng km trên đường.</p>
+  <p><strong>Các bước:</strong> (1) với mỗi t từ 0 tới 1000; (2) đặt passengers = 0; (3) với mỗi chuyến, nếu <code>from ≤ t &lt; to</code> thì passengers += numPassengers; (4) nếu passengers &gt; capacity → false; (5) hết vòng t → true.</p>
+  <p><strong>Tại sao xét đủ các điểm nguyên là đủ?</strong> Vì mọi from/to đều là số nguyên: giữa hai điểm nguyên liên tiếp, tập chuyến chở khách không đổi ⇒ số khách hằng. Chỉ cần kiểm tra mỗi điểm nguyên là đã bao phủ mọi "bậc thang" của đồ thị.</p>
+  <pre class="pseudo"><code>BRUTE(trips, capacity):
+  for t = 0 .. 1000:
+    passengers = 0
+    for each trip in trips:
+      if trip.from &lt;= t AND t &lt; trip.to:
+        passengers += trip.passengers
+    if passengers &gt; capacity:
+      return false
+  return true</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: với MỖI điểm nguyên t trên trục 0..1000,
+    // tính lại từ đầu số khách đang trên xe bằng cách duyệt toàn bộ trips
+    public boolean carPooling(int[][] trips, int capacity) {
+        for (int t = 0; t &lt;= 1000; t++) {
+            int passengers = 0;
+            for (int[] trip : trips) {
+                // Khách của chuyến này còn trên xe tại t khi: from &lt;= t &lt; to
+                // (khoảng mở [from, to): tại đúng to thì khách đã xuống)
+                if (trip[1] &lt;= t &amp;&amp; t &lt; trip[2]) {
+                    passengers += trip[0];
+                }
+            }
+            if (passengers &gt; capacity) {
+                return false; // quá tải tại thời điểm t — không thể cứu
+            }
+        }
+        return true; // mọi điểm đều ≤ capacity
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> trips=[[2,1,5],[3,3,7]], capacity=4:</p>
+  <table class="dryrun-table">
+    <tr><th>t</th><th>Chuyến thỏa [from ≤ t &lt; to)</th><th>passengers</th><th>≤ 4?</th></tr>
+    <tr><td>0</td><td>—</td><td>0</td><td>✓</td></tr>
+    <tr><td>1</td><td>trip1</td><td>2</td><td>✓</td></tr>
+    <tr><td>2</td><td>trip1</td><td>2</td><td>✓</td></tr>
+    <tr><td>3</td><td>trip1 + trip2</td><td>5</td><td>✗ → false</td></tr>
+  </table>
+  <p>Kết quả <strong>false</strong> ✓ (đúng ví dụ 1 của đề). Với capacity=5 thì t=3 cho 5 ≤ 5 ✓, t=4 cho 5 ✓, t=5 chỉ còn trip2 → 3 ✓, t=6 → 3 ✓, t=7 → 0 ✓ → <strong>true</strong> ✓.</p>
+  <p><strong>Time Complexity:</strong> O(U × T) với U = 1001 điểm tọa độ, T = số chuyến. Mỗi cặp (t, trip) là một phép so sánh và có thể một phép cộng. Với T = 1000 → khoảng 10<sup>6</sup> thao tác — vừa chạy được, nhưng đây chính là điểm nghẽn phải loại bỏ.</p>
+  <p><strong>Space Complexity:</strong> O(1) auxiliary — chỉ dùng biến đếm <code>passengers</code>, không giữ trạng thái qua các t.</p>
+  <p><strong>Ưu điểm:</strong> cực kỳ trực quan, gần như dịch nguyên định nghĩa đề sang code; rất khó sai về mặt logic khoảng [from, to).<br>
+  <strong>Nhược điểm:</strong> (1) tính lại từ đầu tại mỗi t — O(T) phép cộng bị lặp lại cho mỗi điểm, dù phần lớn các t có cùng tập chuyến; (2) hardcode trục 1000 — nếu constraints đổi thành tọa độ ≤ 10<sup>9</sup> thì giải pháp vỡ ngay; (3) không tái sử dụng được cho bài "tính số khách lớn nhất".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng ngoài chạy 1001 lần, mỗi lần vòng trong duyệt T chuyến — đó là O(U×T) phép tính, nhưng <em>hầu hết các phép tính đó là thừa</em>: khi t đi từ 1 sang 2, tập chuyến chở khách không hề thay đổi (trip1 vẫn chạy, trip2 chưa đón) ⇒ passengers(t=2) bằng hệt passengers(t=1). Ta đang trả tiền để tính lại một giá trị đã biết.</p>
+  <p><strong>Phép tính lặp lại:</strong> tổng <code>passengers(t)</code> chỉ có thể đổi giá trị khi t đi qua một <code>from</code> (thêm khách) hoặc một <code>to</code> (bớt khách). Giữa hai "sự kiện" liên tiếp, tổng hằng. Vậy thay vì 1001 điểm, chỉ cần xét ≤ 2T điểm sự kiện — và tại mỗi sự kiện, cập nhật tổng <em>incrementally</em> thay vì tính lại từ đầu.</p>
+  <p><strong>Cách lưu trung gian — chuỗi suy luận liên tục (brute → optimized), cấm nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Bước 1 (từ brute):</strong> nhận ra passengers(t) chỉ đổi tại các tọa độ nằm trong tập <code>{from_i} ∪ {to_i}</code>. Giữ một biến <code>onBoard</code> chạy được, thay vì mảng cộng dồn — nhưng ta vẫn phải xét các sự kiện <em>theo đúng thứ tự thời gian tăng dần</em>.</li>
+    <li><strong>Bước 2:</strong> để duyệt theo thứ tự thời gian, cách đơn giản nhất là sắp xếp các chuyến theo <code>from</code> (O(T log T)). Lúc này, khi đang ở chuyến có <code>from = f</code>, mọi chuyến có <code>from &lt; f</code> đã được "kích hoạt" rồi, và mọi chuyến có <code>to ≤ f</code> đã hạ cánh xong — khách của họ đã xuống trước thời điểm f (vì khoảng là [from, to)).</li>
+    <li><strong>Bước 3 (vấn đề mới):</strong> sau khi sort theo from, tập "chuyến đang chạy" không tự sắp xếp theo <code>to</code> — làm sao biết tập con nào đã hết hạn mà không phải quét toàn bộ? Quét là O(T) mỗi chuyến → tổng O(T²), còn tệ hơn về hệ số. Ta cần thao tác: <em>lấy nhanh chuyến có to nhỏ nhất</em> và <em>loại bỏ mọi chuyến có to ≤ f</em>.</li>
+    <li><strong>Bước 4:</strong> thao tác "phần tử cực tiểu + chèn + xóa" chính là công việc của <strong>min-heap</strong> (PriorityQueue trong Java). Heap lưu cặp <code>{passengers, to}</code> của các chuyến đang chạy; <code>peek()</code> cho chuyến hạ cánh sớm nhất; mỗi chuyến bị đẩy vào heap đúng một lần và popped đúng một lần → tổng O(T log T).</li>
+    <li><strong>Bước 5 (invariant cần giữ):</strong> tại thời điểm bắt đầu xử lý chuyến có <code>from = f</code>, sau khi đã pop hết mọi chuyến có <code>to ≤ f</code>, ta có: <code>onBoard = tổng khách của đúng tập chuyến đang chở khách tại thời điểm f⁻</code> (ngay trước khi khách mới lên). Cộng thêm khách chuyến mới → so sánh với capacity. Nếu vượt → false. Nếu không → push {passengers, to} vào heap và tiếp tục.</li>
+    <li><strong>Kết quả chuỗi:</strong> brute O(U×T) → bỏ tính lại bằng incremental update O(events) → sort theo from O(T log T) → loại hết hạn bằng min-heap O(log T)/thao tác → tổng <strong>O(T log T) time, O(T) space</strong>, và không còn phụ thuộc trục 1000 (chỉ dùng nó để hiểu đề, không dùng trong code).</li>
+  </ol>
+  <p><strong>Key observation:</strong> "tập chuyến đang chạy" tại thời điểm f chính là những chuyến có <code>to &gt; f</code> trong tập đã kích hoạt — và để duy trì tập đó theo thứ tự thời gian, min-heap theo <code>to</code> là cấu trúc tự nhiên nhất.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> quét các chuyến theo thứ tự đón khách; duy trì min-heap theo điểm hạ cánh của các chuyến <em>đang chạy</em>; trước khi lên khách cho chuyến mới, loại mọi chuyến đã hạ cánh; kiểm tra capacity sau khi cộng.</p>
+  <p><strong>Key Observation:</strong> khách của một chuyến chỉ tồn tại trong khoảng <code>[from, to)</code> — tại thời điểm <code>from</code> của chuyến mới, mọi chuyến có <code>to ≤ from</code> phải bị loại khỏi tập đang chạy <em>trước khi</em> cộng khách mới. Thêm sai thứ tự này sẽ đếm thừa khách đã xuống và trả false sai.</p>
+  <pre class="pseudo"><code>OPTIMIZED(trips, capacity):
+  sort trips theo from tăng dần
+  running = min-heap theo to          // các chuyến đang chở khách
+  onBoard = 0
+  for each trip (pass, from, to) theo thứ tự from:
+    while running không rỗng và running.peek().to &lt;= from:
+      onBoard -= running.poll().pass   // khách đã xuống
+    onBoard += pass                    // khách mới lên
+    if onBoard &gt; capacity: return false
+    running.push({pass, to})
+  return true</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Arrays;
+import java.util.PriorityQueue;
+
+class Solution {
+    // Optimized: sort theo thời điểm đón + min-heap theo điểm hạ cánh
+    public boolean carPooling(int[][] trips, int capacity) {
+        // Bước 1: duyệt theo "thời gian thực" — sắp xếp chuyến theo điểm đón (from).
+        // from trong [0,1000] nên a[1]-b[1] không tràn số.
+        Arrays.sort(trips, (a, b) -&gt; a[1] - b[1]);
+
+        // Min-heap lưu {passengers, to} của các chuyến ĐANG CHẠY.
+        // Comparator theo to: peek() luôn là chuyến hạ cánh SỚM NHẤT.
+        PriorityQueue&lt;int[]&gt; running = new PriorityQueue&lt;&gt;((a, b) -&gt; a[1] - b[1]);
+
+        int onBoard = 0;
+        for (int[] trip : trips) {
+            int pass = trip[0];
+            int from = trip[1];
+            int to = trip[2];
+
+            // Khách của chuyến có to &lt;= from đã xuống TRƯỚC khi khách mới lên
+            // (khoảng trên xe là [from, to): tại thời điểm to khách không còn trên xe)
+            while (!running.isEmpty() &amp;&amp; running.peek()[1] &lt;= from) {
+                onBoard -= running.poll()[0];
+            }
+
+            onBoard += pass; // khách chuyến mới lên xe
+            if (onBoard &gt; capacity) {
+                return false; // quá tải ngay tại thời điểm from — không thể cứu
+            }
+            running.offer(new int[]{pass, to}); // chuyến mới bắt đầu chạy
+        }
+        return true; // duyệt hết mà không lúc nào quá tải
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> trips=[[2,1,5],[3,3,7]], capacity=5 (đã sort theo from — input vốn đã theo thứ tự):</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Chuyến (pass, from, to)</th><th>Loại hết hạn?</th><th>onBoard</th><th>Heap {pass,to}</th><th>Kiểm tra</th></tr>
+    <tr><td>1</td><td>(2,1,5)</td><td>heap rỗng</td><td>0 → 2</td><td>{2,5}</td><td>2 ≤ 5 ✓</td></tr>
+    <tr><td>2</td><td>(3,3,7)</td><td>peek to=5 &gt; 3 → không loại</td><td>2 → 5</td><td>{2,5}, {3,7}</td><td>5 ≤ 5 ✓</td></tr>
+    <tr><td>end</td><td>—</td><td>—</td><td>—</td><td>—</td><td>→ <strong>true</strong> ✓</td></tr>
+  </table>
+  <p>Dry run capacity=4: cùng bước 2, onBoard = 5 &gt; 4 → <strong>false</strong> ✓. Dry run "trả rồi đón" trips=[[2,0,3],[1,3,5]], capacity=2: bước 1 → onBoard=2, heap={2,3}. Bước 2 (from=3): peek to=3 ≤ 3 → loại, onBoard=0; cộng 1 → onBoard=1 ≤ 2 ✓, heap={1,5} → <strong>true</strong> ✓.</p>
+  <p><strong>Edge cases:</strong> 1 chuyến duy nhất (heap có tối đa 1 phần tử, logic giữ nguyên); capacity nhỏ hơn một chuyến đơn lẻ → false ngay bước đầu; hai chuyến cùng from (sort ổn định với comparator chỉ theo from — thứ tự giữa chúng không ảnh hưởng vì cùng thời điểm, ta xử lý lần lượt và kiểm tra sau mỗi lần cộng); cùng to (loại hàng loạt bằng while — đúng); input chưa sort (đã sort ở bước 1); tọa độ lớn nhất to=1000 (vô hại).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Đồ thị bậc thang <strong>số khách trên xe theo thời gian</strong> với trips=[[2,1,5],[3,3,7]] và capacity=4. Đường màu xanh lá là số khách; đường đứt đỏ là capacity; vùng đỏ là khoảng quá tải [3,5) — đúng lý do trả về false:</p>
+  <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Do thi bac thang so khach tren xe theo thoi gian voi vung qua tai">
+    <rect x="0" y="0" width="720" height="360" fill="#0f1420"/>
+    <text x="360" y="24" fill="#e6edf3" font-size="14" font-family="monospace" text-anchor="middle">passengers(t) — trips=[[2,1,5],[3,3,7]], capacity=4</text>
+
+    <!-- vùng quá tải [3,5) giữa đường cong và capacity -->
+    <rect x="250" y="60" width="140" height="40" fill="#da3633" opacity="0.35"/>
+    <text x="320" y="52" fill="#ff7b72" font-size="12" font-family="monospace" text-anchor="middle">5 &gt; 4 — quá tải</text>
+
+    <!-- đường capacity = 4 (y = 260 - 4*40 = 100) -->
+    <line x1="40" y1="100" x2="600" y2="100" stroke="#da3633" stroke-width="2" stroke-dasharray="6,4"/>
+    <text x="608" y="104" fill="#ff7b72" font-size="12" font-family="monospace">cap=4</text>
+
+    <!-- bậc thang passengers: y = 260 - v*40 -->
+    <polyline points="40,260 110,260 110,180 250,180 250,60 390,60 390,140 530,140 530,260 600,260"
+              fill="none" stroke="#3fb950" stroke-width="3"/>
+
+    <!-- nhãn giá trị -->
+    <text x="175" y="172" fill="#3fb950" font-size="13" font-family="monospace" text-anchor="middle">2 khách</text>
+    <text x="320" y="88" fill="#3fb950" font-size="13" font-family="monospace" text-anchor="middle">5 khách</text>
+    <text x="460" y="132" fill="#3fb950" font-size="13" font-family="monospace" text-anchor="middle">3 khách</text>
+
+    <!-- trục t -->
+    <line x1="40" y1="280" x2="600" y2="280" stroke="#8b949e" stroke-width="1"/>
+    <g fill="#8b949e" font-size="12" font-family="monospace" text-anchor="middle">
+      <text x="40" y="298">0</text><text x="110" y="298">1</text><text x="250" y="298">3</text>
+      <text x="390" y="298">5</text><text x="530" y="298">7</text><text x="600" y="298">8</text>
+      <text x="360" y="318" fill="#e6edf3">thời điểm t trên trục số</text>
+    </g>
+
+    <!-- thanh các chuyến -->
+    <rect x="110" y="326" width="280" height="18" fill="#1f6feb" opacity="0.85"/>
+    <text x="250" y="339" fill="#fff" font-size="12" font-family="monospace" text-anchor="middle">trip1: 2 khách [1,5)</text>
+    <rect x="250" y="348" width="280" height="10" fill="#d29922" opacity="0.85"/>
+    <text x="390" y="356" fill="#fff" font-size="11" font-family="monospace" text-anchor="middle">trip2: 3 khách [3,7)</text>
+  </svg>
+  <p><strong>Đọc hình:</strong> khách chỉ "nhảy" số lượng tại t=1 (lên 2), t=3 (lên thêm 3 → 5, <em>đây là sự kiện quá tải</em>), t=5 (trip1 trả 2 → còn 3), t=7 (trip2 trả 3 → còn 0). Giữa các điểm đó, đường phẳng — minh họa cho "phép tính lặp thừa" của brute force.</p>
+  <p><strong>Trạng thái heap tương ứng</strong> khi quét theo from (chúng ta chỉ cần "nhìn" các sự kiện, không cần duyệt mọi t):</p>
+  <table class="dryrun-table">
+    <tr><th>Sự kiện</th><th>Thao tác heap</th><th>onBoard</th><th>Quá tải?</th></tr>
+    <tr><td>from=1 (trip1 lên 2)</td><td>push {2,5}</td><td>2</td><td>2 ≤ 4 ✓</td></tr>
+    <tr><td>from=3 (trip2 lên 3)</td><td>peek to=5 &gt; 3 → không loại; push {3,7}</td><td>5</td><td>5 &gt; 4 → <strong>false</strong></td></tr>
+  </table>
+  <p>(Với capacity=5, bước cuối cho 5 ≤ 5 ✓ và heap kết thúc = {{2,5},{3,7}} → true.)</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(T log T) — sắp xếp T chuyến tốn O(T log T); mỗi chuyến bị <code>offer</code> vào heap đúng 1 lần và <code>poll</code> ra đúng tối đa 1 lần, mỗi thao tác heap là O(log T) ⇒ tổng O(T log T). Vòng <code>while</code> loại bên trong có tổng O(T) trên toàn bộ vòng lặp (mỗi phần tử bị loại đúng một lần — amortized O(1)/phần tử loại).</li>
+    <li><strong>Space (optimized):</strong> O(T) auxiliary cho heap — worst case khi mọi chuyến chồng nhau hết (vd 1000 chuyến cùng khoảng [0,1000)) thì heap chứa 1000 phần tử. Không dùng cấu trúc nào khác; sort in-place (mảng tham chiếu, không copy thêm đáng kể).</li>
+    <li><strong>Tại sao không cần duyệt 1001 điểm nữa?</strong> Vì ta chỉ "nhìn" thời điểm từ của các chuyến (đã sort) — số khách tại các thời điểm khác trôi một cách tự nhiên qua invariant, không cần kiểm tra tường minh.</li>
+    <li><strong>Best/Average/Worst:</strong> time đều O(T log T) — phụ thuộc chủ yếu vào sort, gần như không phụ thuộc dữ liệu. Không có worst-case quadratic như các cách dùng quét tập đang chạy.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đếm lại mỗi t)</th><th>Optimized (sort + min-heap)</th></tr>
+    <tr><td>Time</td><td>O(U × T), U = 1001</td><td>O(T log T)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(T) cho heap</td></tr>
+    <tr><td>Phép tính thừa</td><td>tính lại tổng từ đầu ở mỗi t</td><td>cập nhật incrementally, mỗi chuyến xử lý 1 lần</td></tr>
+    <tr><td>Phụ thuộc tọa độ ≤ 1000</td><td>có — hardcode vòng t</td><td>không — chỉ dùng from/to làm khóa so sánh</td></tr>
+    <tr><td>T=1000 (max)</td><td>~10<sup>6</sup> thao tác</td><td>~10<sup>4</sup> thao tác (sort 1000 ≈ 10<sup>4</sup> so sánh)</td></tr>
+    <tr><td>Khả năng mở rộng tọa độ 10<sup>9</sup></td><td>vỡ (vòng 10<sup>9</sup>)</td><td>hoàn toàn ổn</td></tr>
+  </table>
+  <p>Lưu ý thẳng thắn: với U = 1000 cố định, O(U×T) ≈ O(T) theo hằng số thực tế — brute vẫn chạy được trên LeetCode. Điểm mấu chốt của việc tối ưu ở đây <em>không</em> chỉ là "nhanh hơn trên máy", mà là <strong>bỏ phụ thuộc vào ràng buộc tọa độ</strong> và cho ra một template tái sử dụng (sweep + heap) cho cả gia đình bài intervals/scheduling có tọa độ lớn.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant — phù hợp vì thuật toán quét danh sách đã sort theo thời gian và duy trì trạng thái <code>onBoard</code> + heap qua từng bước.</p>
+  <p><strong>Giả định kỹ thuật (event ordering):</strong> tập hợp các sự kiện (đón tại from, trả tại to) xử lý theo thứ tự: tại cùng tọa độ x, mọi sự kiện <em>trả</em> (to = x) xảy ra trước mọi sự kiện <em>đón</em> (from = x). Đây đúng với semantics [from, to): khách chuyến cũ đã xuống trước khi khách mới lên. Code thể hiện điều này bằng cách <code>while (peek.to &lt;= from) poll()</code> <em>trước</em> khi <code>onBoard += pass</code>.</p>
+  <p><strong>Invariant:</strong> tại thời điểm bắt đầu xử lý chuyến k-th (đã sort theo from), sau khi đã pop hết các chuyến có <code>to ≤ from_k</code>:</p>
+  <ul>
+    <li>(I1) <code>onBoard</code> bằng đúng tổng <code>numPassengers</code> của tập các chuyến i &lt; k thỏa <code>to_i &gt; from_k</code> (tức là đang chở khách tại thời điểm từ_k⁻);</li>
+    <li>(I2) heap chứa đúng tập {passengers_i, to_i} của các chuyến thỏa điều trên, và <code>peek()</code> là chuyến có <code>to</code> nhỏ nhất trong tập.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> k = 1, heap rỗng, onBoard = 0 — tập các chuyến "đang chạy trước chuyến đầu tiên" là rỗng ⇒ I1, I2 đúng (tập rỗng). ✓</li>
+    <li><strong>Bảo toàn (giả sử I1, I2 đúng tại k, chứng minh tại k+1):</strong><br>
+      – Vòng <code>while</code> loại đúng mọi chuyến trong heap có <code>to ≤ from_k</code> (do I2, peek là to nhỏ nhất nên while loại đúng và chỉ loại hết các phần tử thỏa điều kiện — heap sau khi hết while chứa đúng các phần tử có <code>to &gt; from_k</code>).<br>
+      – <code>onBoard</code> sau while = tổng của đúng tập đó (I1 trừ đúng các giá trị bị loại) ⇒ I1' đúng tại thời điểm ngay trước khi khách mới lên.<br>
+      – <code>onBoard += pass</code> và <code>offer</code> thêm {pass, to_{k+1}} — tập đang chạy mới = tập cũ ∪ {chuyến k+1}, tổng tăng đúng pass ⇒ I1', I2' đúng cho bước k+1. Kiểm tra <code>onBoard &gt; capacity</code> được thực hiện đúng trên tập đang chạy tại thời điểm from_{k+1} — thời điểm có tổng khách lớn nhất "mới" có thể xuất hiện liên quan đến chuyến này (trước đó tổng chỉ giảm hoặc giữ nguyên theo thời gian giữa các sự kiện). ✓</li>
+    <li><strong>Lưu ý về việc kiểm tra "đủ" các thời điểm:</strong> tổng khách chỉ đổi tại các từ/to. Giữa hai sự kiện liên tiếp, tổng hằng bằng giá trị tại sự kiện gần nhất đã kiểm tra. Tại mỗi sự kiện <code>to</code> (trả khách) tổng chỉ <em>giảm</em> — không thể tạo vi phạm mới. Tại mỗi sự kiện <em>đón</em>, tổng tăng và được kiểm tra ngay. Vậy kiểm tra sau mỗi lần cộng là <em>đủ</em> để bắt mọi vi phạm. (Vi phạm có thể tồn tại "ngay trước" sự kiện đón? — Tổng tại [sự kiện trước, đón) đã được kiểm tra tại sự kiện trước đó, nên đã được bao phủ.)</li>
+    <li><strong>Kết luận:</strong> sau vòng lặp, invariant đúng cho mọi chuyến; không lần kiểm tra nào phát hiện <code>onBoard &gt; capacity</code> ⇒ tại mọi thời điểm số khách ≤ capacity ⇒ trả <code>true</code> là đúng. Ngược lại, nếu có lần vượt, ta trả <code>false</code> ngay — và tại thời điểm đó thật sự có vi phạm (I1) ⇒ <code>false</code> cũng đúng. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Không sort theo <code>from</code> trước khi quét:</strong> input đến bất kỳ thứ tự nào. Nếu dùng heap "đang chạy" mà không sort, ta sẽ xử lý một chuyến có from nhỏ SAU khi đã xử lý chuyến from lớn — tập đang chạy sai thời điểm, vòng <code>while</code> loại nhầm/không loại, onBoard sai hoàn toàn. Sort theo from là nền tảng của mọi thao tác còn lại.</li>
+    <li><strong>Sai điều kiện loại chuyến hết hạn — dùng <code>to &lt; from</code> thay vì <code>to ≤ from</code>:</strong> với khoảng [from, to), tại thời điểm to khách đã xuống. Giữ lại chuyến có <code>to == from</code> nghĩa là đếm thừa khách đã xuống → có thể trả false sai. Ví dụ [[1,0,2],[1,2,3]] capacity=1: nếu không loại chuyến 1 tại from=2, onBoard = 1+1 = 2 &gt; 1 → false sai, thực tế true.</li>
+    <li><strong>Kiểm tra capacity TRƯỚC khi loại hết hạn:</strong> cùng ví dụ trên — cộng khách mới rồi mới so sánh, mà quên bước while loại → luôn có thể over-count. Thứ tự đúng: <em>loại hết hạn → cộng khách mới → kiểm tra → push</em>.</li>
+    <li><strong>Đảo comparator của min-heap:</strong> viết <code>(a,b) -&gt; b[1] - a[1]</code> (hoặc quên comparator) sẽ cho max-heap — <code>peek()</code> trả chuyến hạ cánh <em>muộn</em> nhất, vòng <code>while</code> không bao giờ (hoặc không đúng) loại được chuyến hết hạn sớm → onBoard bị tính thừa. Nhớ: cần chuyến hết hạn <em>sớm nhất</em> trước → min-heap theo <code>to</code>.</li>
+    <li><strong>Nhầm khoảng đóng với khoảng mở (đếm khách tại t = to):</strong> viết <code>from &lt;= t &amp;&amp; t &lt;= to</code> trong brute, hoặc đếm khách của chuyến tại chính điểm trả trong mô phỏng — khách đã xuống nên không được cộng. Tương tự, trong optimized: loại khi <code>to ≤ from</code>, không phải <code>to &lt; from</code>.</li>
+    <li><strong>Giả định chuyến đã sort, hoặc sort nhầm khóa:</strong> sort theo <code>to</code> thay vì <code>from</code> sẽ quét theo "hạ cánh" thay vì "đón" — invariant trên không còn đúng (chưa đón mà đã xét hết hạn). Comparator phải là theo <code>from</code> (cột 1).</li>
+    <li><strong>Trả false quá sớm vì quên capacity ≥ mỗi chuyến đơn lẻ luôn cần:</strong> đây không phải bug mà là test cần có — capacity nhỏ hơn một chuyến duy nhất thì false ngay; nếu code của bạn không bao giờ false với single trip, vòng <code>while</code> loại hoặc phép cộng đang sai.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (đề, cap vừa)</td><td>[[2,1,5],[3,3,7]], cap=5</td><td>true</td><td>đỉnh tải đúng bằng capacity</td></tr>
+    <tr><td>Normal (đề, cap thiếu)</td><td>[[2,1,5],[3,3,7]], cap=4</td><td>false</td><td>t=3..4 có 5 khách</td></tr>
+    <tr><td>Normal (đề, cap rất thiếu)</td><td>[[2,1,5],[3,3,7]], cap=3</td><td>false</td><td>t=1 đã có 2, t=3 có 5</td></tr>
+    <tr><td>Overlap 3 chuyến</td><td>[[3,2,7],[3,7,9],[8,3,9]], cap=11</td><td>true</td><td>đỉnh 11 = capacity</td></tr>
+    <tr><td>Overlap 3 chuyến, cap=10</td><td>[[3,2,7],[3,7,9],[8,3,9]], cap=10</td><td>false</td><td>ở [3,7) có 11 khách</td></tr>
+    <tr><td>Single element</td><td>[[1,0,2]], cap=1</td><td>true</td><td>n=1, bằng capacity</td></tr>
+    <tr><td>Single quá tải</td><td>[[5,0,10]], cap=4</td><td>false</td><td>một chuyến cũng vượt</td></tr>
+    <tr><td>Boundary trả-rồi-đón</td><td>[[2,0,3],[1,3,5]], cap=2</td><td>true</td><td>to của chuyến 1 == from của chuyến 2</td></tr>
+    <tr><td>Chuỗi nối tiếp cap=1</td><td>[[1,0,2],[1,2,3]], cap=1</td><td>true</td><td>kiểm tra loại hết hạn bằng ≤</td></tr>
+    <tr><td>Duplicates (2 chuyến giống nhau)</td><td>[[2,1,5],[2,1,5]], cap=3</td><td>false</td><td>4 khách &gt; 3 tại [1,5)</td></tr>
+    <tr><td>Input chưa sort</td><td>[[8,3,9],[3,2,7],[3,7,9]], cap=11</td><td>true</td><td>cùng dữ liệu, thứ tự đảo</td></tr>
+    <tr><td>Large input</td><td>1000 chuyến [10,0,1000], cap=10000</td><td>true</td><td>mọi chuyến chồng nhau, đỉnh = 10000</td></tr>
+    <tr><td>Large input vượt 1</td><td>1000 chuyến [10,0,1000], cap=9999</td><td>false</td><td>đỉnh 10000 &gt; 9999</td></tr>
+    <tr><td>Large chuỗi chồng hình cửa sổ</td><td>996 chuyến [2,i,i+5] với i=0..995, cap=10</td><td>true</td><td>giữa trục có cửa sổ chứa 5 chuyến = 10 khách (đỉnh); to ≤ 1000</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal — 3 ví dụ của đề bài
+        check(s.carPooling(new int[][]{{2, 1, 5}, {3, 3, 7}}, 4), false, "example1-cap4");
+        check(s.carPooling(new int[][]{{2, 1, 5}, {3, 3, 7}}, 5), true, "example2-cap5");
+        check(s.carPooling(new int[][]{{2, 1, 5}, {3, 3, 7}}, 3), false, "example3-cap3");
+
+        // Overlap 3 chuyến — đỉnh tải 11 tại [3,7)
+        check(s.carPooling(new int[][]{{3, 2, 7}, {3, 7, 9}, {8, 3, 9}}, 11), true, "overlap-11");
+        check(s.carPooling(new int[][]{{3, 2, 7}, {3, 7, 9}, {8, 3, 9}}, 10), false, "overlap-10");
+
+        // Single element — bằng và vượt capacity
+        check(s.carPooling(new int[][]{{1, 0, 2}}, 1), true, "single-ok");
+        check(s.carPooling(new int[][]{{5, 0, 10}}, 4), false, "single-over");
+
+        // Boundary: to của chuyến trước == from của chuyến sau (trả rồi đón)
+        check(s.carPooling(new int[][]{{2, 0, 3}, {1, 3, 5}}, 2), true, "drop-then-board");
+        check(s.carPooling(new int[][]{{1, 0, 2}, {1, 2, 3}}, 1), true, "chain-cap1");
+        // Nếu SAI điều kiện loại (to &lt; from thay vì &lt;=) thì case chain-cap1 trên fail:
+        // nếu KHÔNG sort theo from thì case dưới fail:
+        check(s.carPooling(new int[][]{{2, 5, 10}, {1, 0, 5}}, 2), true, "sort-critical");
+
+        // Duplicates: hai chuyến giống hệt nhau
+        check(s.carPooling(new int[][]{{2, 1, 5}, {2, 1, 5}}, 3), false, "dup-overlap");
+        check(s.carPooling(new int[][]{{2, 1, 5}, {2, 1, 5}}, 4), true, "dup-exact");
+
+        // Input chưa sort — cùng dữ liệu với overlap-11 nhưng thứ tự đảo
+        check(s.carPooling(new int[][]{{8, 3, 9}, {3, 2, 7}, {3, 7, 9}}, 11), true, "unsorted-11");
+        check(s.carPooling(new int[][]{{8, 3, 9}, {3, 2, 7}, {3, 7, 9}}, 10), false, "unsorted-10");
+
+        // cùng from / cùng to
+        check(s.carPooling(new int[][]{{1, 0, 5}, {1, 0, 5}}, 2), true, "same-from");
+        check(s.carPooling(new int[][]{{1, 0, 5}, {1, 0, 5}}, 1), false, "same-from-over");
+
+        // Large input A: 1000 chuyến chồng hoàn toàn [0,1000)
+        int[][] bigAll = new int[1000][3];
+        for (int i = 0; i &lt; 1000; i++) {
+            bigAll[i] = new int[]{10, 0, 1000};
+        }
+        check(s.carPooling(bigAll, 10000), true, "large-all-eq");
+        check(s.carPooling(bigAll, 9999), false, "large-all-over");
+
+        // Large input B: cửa sổ trượt — chuyến i đón tại i, trả tại i+5 (giữ to ≤ 1000)
+        int[][] window = new int[996][3];
+        for (int i = 0; i &lt; 996; i++) {
+            window[i] = new int[]{2, i, i + 5};
+        }
+        // tại t = 4..995: đúng 5 chuyến chồng nhau → 10 khách (đỉnh = 10)
+        check(s.carPooling(window, 10), true, "large-window-eq");
+        check(s.carPooling(window, 9), false, "large-window-over");
+
+        // Large input C: các chuyến không chồng — luôn an toàn
+        int[][] chain = new int[1000][3];
+        for (int i = 0; i &lt; 1000; i++) {
+            chain[i] = new int[]{100, i, i + 1};
+        }
+        check(s.carPooling(chain, 100), true, "large-chain");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Thay vì boolean, hãy trả về số khách LỚN NHẤT từng có trên xe (tức là capacity tối thiểu cần thiết) — bạn đổi gì trong thuật toán?</strong> — Hướng suy luận: invariant hiện tại đã tính <code>onBoard</code> tại mỗi sự kiện đón; bạn chỉ cần ghi nhận max của nó. Nhưng hãy nghĩ kỹ: đỉnh tải có thể xảy ra ở thời điểm nào — chỉ ở các from, hay cả giữa các sự kiện?</li>
+    <li><strong>Trong follow-up này bạn có thể dùng difference array (mảng delta): <code>delta[from] += pass; delta[to] -= pass</code> rồi quét prefix sum. So sánh O(T + U) của nó với O(T log T) của heap — khi nào cách nào thắng? Nếu tọa độ lên tới 10<sup>9</sup> thì sao?</strong> — Hướng: delta array phụ thuộc U (kích thước trục) nhưng không cần sort; heap phụ thuộc T log T và không phụ thuộc U. Với U = 10<sup>9</sup>, mảng delta không cấp phát được → heap (hoặc sort mảng sự kiện) là lựa chọn duy nhất.</li>
+    <li><strong>Nếu các chuyến đến theo stream (mỗi chuyến biết rồi nhưng không sort được trước, hoặc không lưu được hết), bạn duy trì trạng thái thế nào?</strong> — Hướng: tập đang chạy vẫn là heap theo to; nhưng chuyến đến có from nhỏ hơn "thời điểm hiện tại" đã quét thì phải xử lý sao? Bạn cần định nghĩa lại "thời điểm hiện tại" — gợi ý: quét theo mảng sự kiện đã gom, hoặc chấp nhận offline sort.</li>
+    <li><strong>Bài "Meeting Rooms II" (số phòng họp nhỏ nhất) có cấu trúc gần giống — khác biệt cốt lõi giữa hai bài là gì, và giải pháp nào dùng lại được?</strong> — Hướng: cả hai đều sweep các sự kiện đầu/cuôi khoảng; Meeting Rooms hỏi số đồng thời TỐI ĐA (một phép max), Car Pooling hỏi có vượt ngưỡng không và có trọng số hành khách — nhưng mẫu "sort theo đầu khoảng + heap/delta" là một.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Số khách trên xe chỉ thay đổi tại những thời điểm nào? Điều này gợi ý technique gì?</div>
+    <div class="fc-back">Chỉ tại các điểm <code>from</code> (khách lên) và <code>to</code> (khách xuống); giữa hai sự kiện liên tiếp thì hằng. Gợi ý sweep line: chỉ xử lý sự kiện, cập nhật incrementally thay vì tính lại từ đầu.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi xử lý chuyến có from = f, điều kiện loại chuyến khỏi heap đang chạy là gì? Vì sao?</div>
+    <div class="fc-back">Loại mọi chuyến có <code>to ≤ f</code> (dùng while + peek). Vì khoảng trên xe là [from, to): tại thời điểm f, chuyến có to = f đã hạ cánh xong. Dùng <code>&lt;</code> sẽ đếm thừa khách đã xuống.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao phải là MIN-heap theo to, không phải max-heap? Và tại sao phải sort theo from trước?</div>
+    <div class="fc-back">Min-heap cho peek() = chuyến hạ cánh SỚM NHẤT → vòng <code>while</code> loại đúng tập hết hạn. Max-heap cho chuyến muộn nhất → sai. Sort theo from đảm bảo ta quét theo thứ tự thời gian — không sort thì tập "đang chạy" không có nghĩa tại thời điểm xử lý.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity (time/space) của giải pháp sort + min-heap? Và điều kiện nào làm brute O(U×T) vượt trội hơn?</div>
+    <div class="fc-back">Time O(T log T) (sort + mỗi chuyến 1 push/1 pop), space O(T). Brute O(U×T) có thể cạnh tranh khi U rất nhỏ và T lớn — nhưng U = 1000 bị hardcode, còn heap không phụ thuộc tọa độ (an toàn với to ≤ 10<sup>9</sup>).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự 4 bước chuẩn của template Car Pooling?</div>
+    <div class="fc-back">1) Sort trips theo from. 2) while heap không rỗng và peek.to ≤ from: onBoard -= poll. 3) onBoard += pass; nếu &gt; capacity → false. 4) offer {pass, to}. Hết vòng → true.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. trips = [[2,0,3],[1,3,5]], capacity = 2. Kết quả đúng là?</p>
+    <button type="button" class="quiz-option" data-opt="A">false — tại t=3 có 3 khách</button>
+    <button type="button" class="quiz-option" data-opt="B">true — tại t=3 chỉ còn 1 khách</button>
+    <button type="button" class="quiz-option" data-opt="C">false — chuyến 2 luôn làm xe quá tải</button>
+    <button type="button" class="quiz-option" data-opt="D">true — vì 2 chuyến luôn vừa capacity</button>
+    <div class="quiz-explain">Chuyến 1 chở khách trong [0,3) — tại t=3 khách đã xuống. Chuyến 2 đón 1 khách tại t=3 → onBoard = 1 ≤ 2 → true. A sai vì đếm thừa khách đã xuống (điều kiện loại phải là to ≤ from, không phải to &lt; from).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Khi đang xử lý chuyến có from = f, điều kiện để loại một chuyến khỏi heap "đang chạy" là?</p>
+    <button type="button" class="quiz-option" data-opt="A">to &lt; f</button>
+    <button type="button" class="quiz-option" data-opt="B">to ≤ f</button>
+    <button type="button" class="quiz-option" data-opt="C">to &gt; f</button>
+    <button type="button" class="quiz-option" data-opt="D">to ≥ f</button>
+    <div class="quiz-explain">Khoảng trên xe là [from, to): khách còn trên xe khi t &lt; to. Tại t = f, chuyến có to = f đã hạ cánh → phải loại. A (to &lt; f) sẽ giữ lại chuyến to = f, đếm thừa khách. C/D là điều kiện của chuyến còn đang chạy, không phải điều kiện loại.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Time và Space Complexity của giải pháp sort theo from + min-heap theo to (T = số chuyến)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(T), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(T log T), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(T log T), Space O(T)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(T²), Space O(T)</button>
+    <div class="quiz-explain">Sort tốn O(T log T); mỗi chuyến push/pop heap đúng O(log T) với tổng O(T) push/pop → vẫn O(T log T). Heap lưu tới T chuyến đang chạy → space O(T). A sai vì còn có sort và thao tác heap; B sai vì heap tốn O(T); D sai vì vòng <code>while</code> loại amortized O(1)/phần tử bị loại, không quét lại toàn bộ.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Input đến với thứ tự chuyến bất kỳ. Hành động ĐẦU TIÊN trong optimized solution là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sort trips theo cột from (điểm đón)</button>
+    <button type="button" class="quiz-option" data-opt="B">Sort trips theo cột to (điểm trả)</button>
+    <button type="button" class="quiz-option" data-opt="C">Duyệt trips từ cuối về đầu</button>
+    <button type="button" class="quiz-option" data-opt="D">Không cần làm gì thêm — heap tự xử lý thứ tự</button>
+    <div class="quiz-explain">Invariant của thuật toán phụ thuộc việc quét theo thời điểm ĐÓN tăng dần: tại lúc xử lý from = f, mọi chuyến có from &lt; f đã được kích hoạt và mọi chuyến to ≤ f đã hết hạn. Sort theo to (B) phá vỡ giả định này; heap không tự sort được danh sách đầu vào (D sai).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Nếu vô tình dùng max-heap theo to (comparator đảo), điều gì xảy ra?</p>
+    <button type="button" class="quiz-option" data-opt="A">Kết quả vẫn đúng — heap chỉ là chi tiết triển khai</button>
+    <button type="button" class="quiz-option" data-opt="B">peek() trả chuyến hạ cánh MUỘN nhất → vòng while không loại đúng tập hết hạn → onBoard có thể tính thừa → false sai</button>
+    <button type="button" class="quiz-option" data-opt="C">Code không compile được</button>
+    <button type="button" class="quiz-option" data-opt="D">Chỉ chậm hơn, đúng kết quả</button>
+    <div class="quiz-explain">Min-heap theo to là để lấy chuyến hết hạn SỚM nhất trước; max-heap trả về chuyến muộn nhất, điều kiện <code>peek.to ≤ from</code> có thể không bao giờ đúng (hoặc đúng với phần tử sai) → tập đang chạy giữ sai khách. Đây là lỗi logic, không phải lỗi biên dịch hay chỉ là hiệu năng (D sai); code vẫn chạy được (C sai).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

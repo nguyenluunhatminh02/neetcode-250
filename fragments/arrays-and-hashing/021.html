@@ -1,0 +1,415 @@
+<article class="lesson" id="lesson-021"
+  data-global-index="21"
+  data-topic-slug="arrays-and-hashing"
+  data-index-in-topic="21"
+  data-difficulty="Medium"
+  data-leetcode="560"
+  data-pattern="Prefix Sum + Hashing"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Loop; HashMap"
+  data-skills="Prefix Sum; HashMap frequency counting; Subarray enumeration">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Prefix Sum + Hashing</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">21. Subarray Sum Equals K</h2>
+  <p class="lesson-summary">Đếm số subarray liên tục có tổng bằng k. Brute force O(n²) liệt kê mọi cặp (start, end); optimized dùng Prefix Sum + HashMap để biến bài toán thành đếm cặp hiệu bằng k trong O(n).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Subarray Sum Equals K</td></tr>
+    <tr><td>LeetCode</td><td>#560</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Arrays &amp; Hashing</td></tr>
+    <tr><td>Algorithm pattern</td><td>Prefix Sum + Hashing (đếm cặp)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/subarray-sum-equals-k/">leetcode.com/problems/subarray-sum-equals-k</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Loop; HashMap</td></tr>
+    <tr><td>Skills learned</td><td>Prefix Sum; HashMap frequency counting; Subarray enumeration</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho mảng nguyên <code>nums</code> và số nguyên <code>k</code>, đếm số subarray <em>liên tục</em> có tổng bằng đúng <code>k</code>.</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ nums.length ≤ 2×10⁴, −1000 ≤ nums[i] ≤ 1000), <code>int k</code> (−10⁷ ≤ k ≤ 10⁷). <strong>Output:</strong> <code>int</code> — số subarray thỏa mãn.</p>
+    <p><strong>Constraints quan trọng:</strong> mảng CÓ THỂ chứa số âm và k có thể âm — đây là điểm khiến nhiều pattern quen thuộc (sliding window, greedy) không áp dụng trực tiếp.</p>
+    <textarea class="code-editor" spellcheck="false" rows="9">// Viết lời giải của bạn tại đây
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>nums=[1,2,3], k=3</td><td>2</td></tr>
+      <tr><td>negatives</td><td>nums=[1,-1,0], k=0</td><td>3</td></tr>
+      <tr><td>single</td><td>nums=[3], k=3</td><td>1</td></tr>
+      <tr><td>duplicates</td><td>nums=[2,2,2,2], k=4</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Tóm tắt đề bằng lời mình:</strong> Bạn nhận một dải số nguyên và một mục tiêu k. Hãy đếm xem có bao nhiêu dải số <em>liên tục</em> (không được nhảy cóc, giữ nguyên thứ tự) mà tổng của chúng bằng đúng k. Mỗi vị trí bắt đầu tạo ra một dải riêng; hai dải khác nhau nếu khác vị trí bắt đầu hoặc kết thúc, kể cả khi giá trị giống hệt nhau.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums độ dài n (1 ≤ n ≤ 2×10⁴) và số nguyên k. nums[i] và k đều có thể âm.</li>
+    <li><strong>Output:</strong> một số nguyên — tổng số subarray thỏa mãn. Kết quả nhỏ nhất là 0, lớn nhất là n(n+1)/2 ≈ 2×10⁸ (vẫn vừa int).</li>
+    <li><strong>Constraints:</strong> n ≤ 2×10⁴ nghĩa là O(n²) ≈ 4×10⁸ có thể miễn cưỡng chạy được trên LeetCode nhưng rất sát ngưỡng — ta cần O(n); O(n³) chắc chắn TLE.</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ một phần tử); k = 0 (cẩn thận với subarray rỗng — KHÔNG được đếm); toàn bộ số âm; nhiều số 0; k lớn hơn mọi tổng có thể.</li>
+    <li><strong>Điều khiến bài khó:</strong> "tổng bằng k" nghe như bài two-sum, nhưng two-sum tra CÁ GIÁ TRỊ, còn đây phải tra TỔNG CỦA DÃY — không có HashMap nào tra được "tổng của mọi dải" trực tiếp trừ khi bạn biết trước các tổng đó.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> nums = [1,2,3], k = 3. Các subarray: [1]=1, [2]=2, [3]=3 ✓, [1,2]=3 ✓, [2,3]=5, [1,2,3]=6 → đáp án 2.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p>Trước khi viết code, hãy tự trả lời những câu hỏi sau. Đây là cách một kỹ sư phân rã bài toán, không phải học thuộc công thức.</p>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu toàn bộ nums đều là số dương, bạn sẽ xử lý thế nào?</strong> — Khi tổng luôn tăng khi mở rộng window, bạn có thể dùng Sliding Window với hai con trỏ. Nhưng constraints cho phép số âm, tổng có thể giảm khi thêm phần tử — khi đó window "không đóng lại được". Vậy điều gì thay thế được tính chất "tổng đơn điệu"?</li>
+    <li><strong>Subarray [i..j] có thể biểu diễn bằng phép tính gì trên các tổng đầu-mảng?</strong> — Gọi S[j] = nums[0]+…+nums[j]. Bạn có viết tổng [i..j] bằng S[j] và S[i−1] không? Nếu được, bài toán "tìm dải có tổng k" trở thành bài toán gì trên dãy S?</li>
+    <li><strong>Bạn cần tìm một cặp index cụ thể, hay chỉ cần ĐẾM số cặp?</strong> — Đề bài đếm, không liệt kê vị trí. Đếm cặp chênh lệch bằng k cần lưu "đã thấy những tổng nào, mỗi tổng xuất hiện bao nhiêu lần" — cấu trúc dữ liệu nào trả lời truy vấn đó trong O(1)?</li>
+    <li><strong>Khi duyệt j tăng dần, các cặp hợp lệ (i, j) với i &lt; j có đặc điểm gì?</strong> — Mọi i hợp lệ đều đã đi qua. Vậy bạn cần lưu lại gì ở thời điểm hiện tại, và lưu theo thứ tự nào (trước hay sau khi đếm cho j) mới đúng?</li>
+    <li><strong>Tại sao không thể dùng HashSet thuần?</strong> — Một tổng prefix có thể xuất hiện NHIỀU lần (ví dụ mảng toàn 0), và mỗi lần xuất hiện tạo ra thêm một cặp hợp lệ. HashSet chỉ biết "có hay không", bạn cần cái gì nhiều hơn?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận biết pattern:</strong> đề bài yêu cầu "số subarray có tổng bằng X" (không phải "tồn tại" hay "liệt kê dài nhất") + constraints chứa số âm → không sliding window cổ điển; nghĩ đến <em>biểu diễn tổng dải bằng hiệu hai prefix sum</em> rồi <em>đếm cặp bằng HashMap</em>. Câu khóa: "tổng [i..j] = S[j] − S[i−1] = k ⟺ S[i−1] = S[j] − k".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Với số dương bạn có sliding window; với số âm thì không. Hãy nghĩ về một đại lượng ĐO TỪ ĐẦU MẢNG (tổng tích lũy từ phần tử đầu tiên đến vị trí i) — mọi tổng dải đều có thể viết bằng hiệu của hai đại lượng như vậy.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Gọi S[j] là tổng nums[0..j] và S[−1] = 0 (prefix rỗng). Tổng subarray [i..j] = S[j] − S[i−1]. Muốn tổng bằng k thì cần S[i−1] = S[j] − k. Bài toán đếm dải ↔ đếm cặp chỉ số cho hiệu đúng k.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Duyệt j từ trái sang phải, duy trì HashMap tần suất các prefix sum ĐÃ gặp. Tại mỗi bước: câu trả lời += freq[S[j] − k], rồi mới put S[j] vào map. Khởi tạo map bằng {0 : 1} để bắt prefix rỗng. (Chi tiết: xem section Optimized.)</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa — "mọi subarray" = mọi cặp (chỉ số bắt đầu i, chỉ số kết thúc j ≥ i). Liệt kê hết, tính tổng mỗi dải, đếm cái nào bằng k. Đây là cách chắc chắn đúng, dùng làm mốc để đo điểm nghẽn.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> khi chưa biết insight prefix sum, cách an toàn nhất là tin vào definition: subarray là dải liên tục, nên chỉ cần 2 vòng lặp chọn ranh giới, cộng dồn phần tử giữa hai ranh giới.</p>
+  <p><strong>Các bước:</strong> (1) đặt count = 0; (2) với mỗi i từ 0 đến n−1: đặt sum = 0; (3) với mỗi j từ i đến n−1: sum += nums[j] (cộng dồn, không tính lại từ đầu); (4) nếu sum == k thì count++. Trả count.</p>
+  <pre class="pseudo"><code>BRUTE(nums, k):
+  n = nums.length
+  count = 0
+  for i = 0 .. n-1:
+    sum = 0
+    for j = i .. n-1:
+      sum = sum + nums[j]        // cộng dồn, O(1) mỗi bước
+      if sum == k:
+        count = count + 1
+  return count</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int n = nums.length;
+        int count = 0;
+        // Với mỗi chỉ số bắt đầu i, kéo chỉ số kết thúc j sang phải
+        // và cộng dồn nums[j] vào tổng của dải [i..j]
+        for (int i = 0; i &lt; n; i++) {
+            int sum = 0;
+            for (int j = i; j &lt; n; j++) {
+                sum += nums[j]; // cộng dồn — O(1), không tính lại từ đầu
+                if (sum == k) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,2,3], k=3: i=0 → j=0 sum=1 (≠3); j=1 sum=3 ✓ count=1; j=2 sum=6 → i=1 → j=1 sum=2; j=2 sum=5 → i=2 → j=2 sum=3 ✓ count=2. Kết quả 2 ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n²) — có ⌈n(n+1)/2⌉ dải, mỗi dải xử lý O(1) nhờ cộng dồn (nếu tính lại tổng mỗi dải từ đầu thì thành O(n³), càng tệ hơn). <strong>Space Complexity:</strong> O(1) auxiliary — chỉ dùng biến đếm và biến tổng.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, không cần insight nào, dễ viết, dễ debug. <strong>Nhược điểm:</strong> O(n²) với n = 2×10⁴ cho ≈ 2×10⁸ lần lặp — gần chạm giới hạn; tệ hơn, nó vẫn CHƯA khai thác cấu trúc: tổng [i..j] và tổng [i..j+1] liên hệ chặt chẽ nhưng code lại coi chúng như hai phép tính độc lập.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp ngoài chạy n lần, vòng trong chạy trung bình n/2 lần → O(n²) cặp (i, j). Nhưng mỗi cặp chỉ cần MỘT con số: tổng dải [i..j]. Vấn đề không phải "liệt kê cặp" — enumeration là bắt buộc nếu làm trắng trợn — mà là tính tổng đó quá đắt nếu không dùng mối liên hệ giữa các dải chồng lên nhau.</p>
+  <p><strong>Phép tính lặp lại:</strong> tổng [i..j] và tổng [i..j+1] chỉ khác nums[j+1]. Tệ hơn, tổng [i..j] = (tổng [0..j]) − (tổng [0..i−1]) — tức mọi dải đều là HIỆU CỦA HAI TỔNG ĐẦU MẢNG. Brute force đang tính lại những hiệu này từ đầu mỗi khi đổi i, trong khi chúng chỉ phụ thuộc vào vị trí.</p>
+  <p><strong>Cách lưu trung gian:</strong> precompute dãy prefix sum S[] một lần O(n): S[i] = nums[0]+…+nums[i], kèm S[−1] = 0 cho prefix rỗng. Khi đó tổng [i..j] = S[j] − S[i−1] tra O(1). Brute với prefix vẫn là O(n²) vì còn phải xét n(n+1)/2 cặp — nhưng giờ mỗi cặp đã biến thành hiệu S[j] − S[i−1].</p>
+  <p><strong>Bước ngoặt — đổi câu hỏi:</strong> thay vì "tìm cặp (i, j) cho tổng dải bằng k", viết lại: S[j] − S[i−1] = k ⟺ S[i−1] = S[j] − k. Khi duyệt j tăng dần, ta ĐẾM: "trong các prefix S[−1], S[0], …, S[j−1] đã thấy, có bao nhiêu cái bằng S[j] − k?" — mỗi cái như vậy ứng với đúng một dải kết thúc tại j. Đếm xong mới đưa S[j] vào bộ nhớ.</p>
+  <p><strong>Lưu tần suất, không chỉ tồn tại:</strong> một tổng prefix có thể lặp (mảng toàn 0 → S = [0,0,0,…]), và mỗi lần lặp tạo thêm một cặp hợp lệ. Vì vậy cần HashMap&lt;Integer, Integer&gt; (tổng → số lần đã thấy), không phải HashSet.</p>
+  <p><strong>Invariant (loop invariant):</strong> trước khi xử lý chỉ số j, HashMap chứa đúng tần suất của S[−1], S[0], …, S[j−1] — tức MỌI prefix có thể đóng vai trò "đầu dải" cho các dải kết thúc tại j trở đi. Khởi tạo {0 : 1} chính là S[−1] = 0. Nhờ invariant này, mỗi dải [i..j] được đếm đúng một lần, vào đúng bước j = kết thúc của nó — không trùng, không sót.</p>
+  <p><strong>Chuỗi suy luận hoàn chỉnh (cấm nhảy cóc):</strong> liệt kê mọi cặp → O(n²) do tính lại tổng → nhận ra tổng dải = hiệu prefix → biểu diễn bằng S[] → đổi câu hỏi từ "tìm dải" sang "đếm cặp prefix hiệu = k" → duyệt một chiều, trả lời truy vấn "đã thấy bao nhiêu lần giá trị x" bằng HashMap tần suất → O(n) time, O(n) space. Mỗi bước chỉ là trả lời điểm nghẽn của bước trước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> tổng mọi dải đều là hiệu hai prefix sum; đếm dải có tổng k = đếm cặp prefix (i &lt; j) cho hiệu đúng k, bằng HashMap tần suất khi duyệt một chiều.</p>
+  <p><strong>Key Observation:</strong> khi đang ở prefix S[j], mọi đầu dải khả thi i &lt; j đã được duyệt xong — chỉ cần tra "đã thấy S[j] − k bao nhiêu lần" là có ngay số dải kết thúc tại j. Và vì S[−1] = 0 cũng là một prefix hợp lệ (dải bắt đầu từ phần tử 0), phải seed map bằng {0 : 1}.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums, k):
+  freq = HashMap {0 : 1}        // prefix rỗng S[-1] = 0
+  running = 0                   // S[j] tích lũy
+  count = 0
+  for each num in nums:
+    running = running + num     // cập nhật S[j]
+    count = count + freq[running - k]   // đếm dải kết thúc tại j
+    freq[running] = freq[running] + 1   // rồi mới ghi nhận prefix này
+  return count</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        // freq: tần suất các prefix sum đã gặp; seed 0 : 1 cho prefix rỗng S[-1] = 0
+        Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+        freq.put(0, 1);
+        int running = 0; // prefix sum tích lũy S[j]
+        int count = 0;
+        for (int num : nums) {
+            running += num;
+            // Dải kết thúc tại j có tổng running - (prefix trước đó),
+            // nên số dải hợp lệ = số prefix trước đó bằng running - k
+            count += freq.getOrDefault(running - k, 0);
+            // ĐẾM TRƯỚC, MỚI PUT SAU — nếu put trước, k=0 sẽ tự ghép với chính nó
+            // và đếm nhầm dải rỗng
+            freq.put(running, freq.getOrDefault(running, 0) + 1);
+        }
+        return count;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[1,2,3], k=3:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>num</th><th>running (S)</th><th>running − k</th><th>freq trước</th><th>count +=</th><th>freq sau</th></tr>
+    <tr><td>init</td><td>—</td><td>0</td><td>—</td><td>{0:1}</td><td>0</td><td>{0:1}</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>−2</td><td>{0:1}</td><td>0</td><td>{0:1, 1:1}</td></tr>
+    <tr><td>2</td><td>2</td><td>3</td><td>0</td><td>{0:1, 1:1}</td><td>+1 (prefix 0 → dải [1,2])</td><td>{0:1, 1:1, 3:1}</td></tr>
+    <tr><td>3</td><td>3</td><td>6</td><td>3</td><td>{0:1, 1:1, 3:1}</td><td>+1 (prefix 3 → dải [3])</td><td>{0:1, 1:1, 3:1, 6:1}</td></tr>
+  </table>
+  <p>Tổng count = 2 ✓. Lưu ý thứ tự: BƯỚC 2 đếm dải [1,2] nhờ prefix 0 đã seed từ đầu — chính là S[−1].</p>
+  <p><strong>Edge cases:</strong> n = 1: map seed {0:1}, chạy một vòng — [3] với k=3 đếm đúng 1; k=0 với nums=[0]: đếm trước put → 1 (không đếm dải rỗng); số âm và k âm: không ảnh hưởng vì HashMap tra giá trị âm bình thường; tổng lớn nhất |S| ≤ 2×10⁴×1000 = 2×10⁷ vừa int; count lớn nhất ≈ 2×10⁸ cũng vừa int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa nums = [1,2,3], k = 3: dãy prefix (kèm prefix rỗng = 0) và hai cặp hiệu đúng k. Mỗi mũi tên ứng với đúng một dải được đếm.</p>
+  <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Prefix sum và các cặp hiệu bằng k">
+    <rect x="0" y="0" width="680" height="300" fill="#12141a"/>
+    <text x="340" y="28" text-anchor="middle" fill="#e8eaed" font-size="16" font-family="sans-serif">nums = [1, 2, 3], k = 3 — prefix sums và các cặp cho hiệu = k</text>
+
+    <!-- prefix boxes -->
+    <g font-family="monospace" font-size="14">
+      <rect x="30" y="60" width="110" height="52" rx="8" fill="#1f2937" stroke="#4b5563"/>
+      <text x="85" y="82" text-anchor="middle" fill="#9ca3af" font-size="12" font-family="sans-serif">prefix rỗng</text>
+      <text x="85" y="102" text-anchor="middle" fill="#fbbf24" font-weight="bold">S = 0</text>
+
+      <rect x="190" y="60" width="110" height="52" rx="8" fill="#1f2937" stroke="#4b5563"/>
+      <text x="245" y="82" text-anchor="middle" fill="#9ca3af" font-size="12" font-family="sans-serif">sau nums[0]=1</text>
+      <text x="245" y="102" text-anchor="middle" fill="#60a5fa" font-weight="bold">S = 1</text>
+
+      <rect x="350" y="60" width="110" height="52" rx="8" fill="#1f2937" stroke="#4b5563"/>
+      <text x="405" y="82" text-anchor="middle" fill="#9ca3af" font-size="12" font-family="sans-serif">sau nums[1]=2</text>
+      <text x="405" y="102" text-anchor="middle" fill="#60a5fa" font-weight="bold">S = 3</text>
+
+      <rect x="510" y="60" width="110" height="52" rx="8" fill="#1f2937" stroke="#4b5563"/>
+      <text x="565" y="82" text-anchor="middle" fill="#9ca3af" font-size="12" font-family="sans-serif">sau nums[2]=3</text>
+      <text x="565" y="102" text-anchor="middle" fill="#60a5fa" font-weight="bold">S = 6</text>
+    </g>
+
+    <!-- arrow S0 -> S2 (value 3-0=3) -->
+    <path d="M 85 118 Q 245 190 405 118" fill="none" stroke="#34d399" stroke-width="2.5"/>
+    <polygon points="405,118 393,122 399,112" fill="#34d399"/>
+    <text x="245" y="180" text-anchor="middle" fill="#34d399" font-size="13" font-family="sans-serif">3 − 0 = k → dải [1,2]</text>
+
+    <!-- arrow S2 -> S3 (value 6-3=3) -->
+    <path d="M 405 118 Q 485 240 565 118" fill="none" stroke="#34d399" stroke-width="2.5"/>
+    <polygon points="565,118 553,122 559,112" fill="#34d399"/>
+    <text x="485" y="245" text-anchor="middle" fill="#34d399" font-size="13" font-family="sans-serif">6 − 3 = k → dải [3]</text>
+
+    <text x="340" y="282" text-anchor="middle" fill="#9ca3af" font-size="13" font-family="sans-serif">Mỗi mũi tên = một cặp (prefix đầu, prefix cuối) cho hiệu đúng k = một subarray được đếm</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước duyệt j</th><th>running = S[j]</th><th>Tra freq[S[j] − 3]</th><th>Dải kết thúc tại j</th></tr>
+    <tr><td>j = 0 (num=1)</td><td>1</td><td>freq[−2] = 0</td><td>không có</td></tr>
+    <tr><td>j = 1 (num=2)</td><td>3</td><td>freq[0] = 1 (prefix rỗng)</td><td>[1,2]</td></tr>
+    <tr><td>j = 2 (num=3)</td><td>6</td><td>freq[3] = 1</td><td>[3]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized): O(n)</strong> — duyệt đúng n phần tử; mỗi bước thực hiện O(1) phép toán: cộng dồn, một getOrDefault, một put trên HashMap (trung bình O(1) mỗi thao tác). Không có vòng lặp lồng nhau.</li>
+    <li><strong>Space (optimized): O(n)</strong> auxiliary — HashMap lưu tối đa n+1 prefix sum khác nhau (mỗi phần tử thêm tối đa một key mới). Không gian cho biến đếm/running là O(1).</li>
+    <li><strong>Best / Average / Worst:</strong> đều O(n) time — số vòng lặp không phụ thuộc dữ liệu (khác binary search). Space worst-case O(n) xảy ra khi mọi prefix sum đều khác nhau (mỗi phần tử thêm một key mới); best-case O(1) khi mọi prefix sum bằng nhau (vd mảng toàn 0 → map chỉ giữ đúng 1 key).</li>
+    <li><strong>Brute:</strong> O(n²) time vì có n(n+1)/2 dải, mỗi dải O(1) nhờ cộng dồn; O(1) space. Với n = 2×10⁴ → ~2×10⁸ thao tác, rủi ro TLE trên máy chậm.</li>
+    <li><strong>Vì sao O(n) là thấp nhất có thể (thực tế):</strong> phải đọc n phần tử ít nhất một lần → Ω(n) — optimized đạt đúng biên dưới.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (2 vòng lặp)</th><th>Optimized (Prefix Sum + HashMap)</th></tr>
+    <tr><td>Time</td><td>O(n²) — ~2×10⁸ với n=2×10⁴</td><td>O(n) — ~2×10⁴</td></tr>
+    <tr><td>Space auxiliary</td><td>O(1)</td><td>O(n) — HashMap tần suất prefix</td></tr>
+    <tr><td>Cách tính tổng dải</td><td>cộng dồn lại từ đầu mỗi i</td><td>hiệu hai prefix sum đã lưu</td></tr>
+    <tr><td>Câu hỏi đặt ra</td><td>tổng dải này có bằng k?</td><td>đã thấy bao nhiêu lần prefix = S[j] − k?</td></tr>
+    <tr><td>Đúng với số âm</td><td>✓</td><td>✓</td></tr>
+    <tr><td>Thích hợp interview?</td><td>đúng nhưng dễ TLE</td><td>đáp án mong đợi</td></tr>
+  </table>
+  <p>Trade-off điển hình: đổi O(1) space (brute) lấy O(n) space để giảm time từ O(n²) xuống O(n) — với n = 2×10⁴, vài MB HashMap là hoàn toàn chấp nhận được so với việc timeout.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (kèm tính tương ứng một-một giữa subarray và cặp prefix) — phù hợp vì thuật toán là một vòng lặp duyệt duy nhất, và ta cần chứng minh mỗi dải được đếm đúng một lần.</p>
+  <p><strong>Định nghĩa:</strong> S[−1] = 0, S[t] = nums[0] + … + nums[t]. Dải [i..j] có tổng S[j] − S[i−1]. Map ban đầu {0 : 1} biểu diễn S[−1] = 1 lần.</p>
+  <ul>
+    <li><strong>Khởi tạo (trước vòng lặp, j = 0):</strong> Invariant "trước bước j, map chứa đúng tần suất của S[−1], S[0], …, S[j−1]" với j = 0 nghĩa là map chỉ cần chứa đúng tần suất của S[−1] — map = {0 : 1} chính là điều đó. Count = 0 đúng vì chưa có dải nào được đếm (chưa xử lý vị trí kết thúc nào).</li>
+    <li><strong>Bảo toàn:</strong> giả sử trước bước j, map chứa đúng tần suất của S[−1] … S[j−1]. Bước j: count += freq[S[j] − k]. Mỗi lần freq ghi nhận giá trị v = S[j] − k tương ứng một chỉ số t ∈ {−1,…,j−1} với S[t] = v, và S[j] − S[t] = k — đúng tổng dải [t+1 .. j]. Ngược lại, dải [j'..j] hợp lệ (j' ≤ j) thỏa S[j] − S[j'−1] = k nên S[j'−1] = S[j] − k và j'−1 &lt; j đã nằm trong map → được đếm. Tương ứng một-một giữa các dải kết thúc tại j và các key khớp → không trùng, không sót ở bước j. Sau đó put S[j] → map giờ đúng tần suất S[−1]…S[j] — invariant giữ cho j+1.</li>
+    <li><strong>Kết luận:</strong> sau vòng lặp (j = n−1), mọi dải [a..b] với 0 ≤ a ≤ b ≤ n−1 đều kết thúc tại đúng một b, nên được đếm đúng một lần tổng cộng. Count trả về chính là số dải có tổng k. □</li>
+  </ul>
+  <p><strong>Lưu ý thứ tự (phụ đề):</strong> phải đếm TRƯỚC khi put S[j]. Nếu put trước, với k = 0 ta có S[j] − S[j] = 0 → tự ghép chính nó → đếm thêm dải rỗng không tồn tại. Proof trên giả định đúng thứ tự — đó là lý do code có dòng comment nhắc điều này.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Dùng Sliding Window / Two Pointers cổ điển:</strong> mắc vì "tổng bằng k" gợi nhớ window. Window chỉ đúng khi tổng đơn điệu (toàn số dương); với số âm, thêm phần tử có thể làm tổng giảm → hai con trỏ không có điểm đóng cửa xác định. Constraints của bài này cho phép số âm — đọc kỹ constraints trước khi chọn pattern.</li>
+    <li><strong>Quên seed HashMap bằng {0 : 1}:</strong> nếu map bắt đầu rỗng, dải bắt đầu từ nums[0] sẽ không bao giờ được đếm, vì "prefix trước đó" là S[−1] = 0 chưa từng xuất hiện. Test [3], k = 3 sẽ trả 0 thay vì 1 — lỗi này chỉ lộ ra với dải chạm mép trái.</li>
+    <li><strong>Put trước, đếm sau (đảo thứ tự):</strong> với k = 0, put S[j] rồi mới tra S[j] − 0 = S[j] sẽ tự ghép prefix với chính nó → đếm dải rỗng. nums = [0], k = 0 cho kết quả 2 thay vì 1. Luôn: getOrDefault trước, put sau.</li>
+    <li><strong>Đếm bằng HashSet thay vì HashMap tần suất:</strong> mảng toàn 0 có nhiều prefix bằng nhau; HashSet đếm mỗi giá trị một lần → mất các cặp sinh ra từ lần xuất hiện thứ 2, 3, …. Ví dụ [0,0,0], k = 0 đúng là 6 (mọi dải), HashSet sẽ cho kết quả nhỏ hơn nhiều.</li>
+    <li><strong>Chỉ lưu S[j] rồi quên S[j] − k, hoặc cộng nhầm dấu:</strong> công thức là S[j] − S[i−1] = k → tra key = running − k (prefix nhỏ hơn). Nhầm thành running + k sẽ đếm cặp cho hiệu −k — đúng khi k = 0, sai hoàn toàn khi k ≠ 0.</li>
+    <li><strong>Off-by-one khi dựng prefix hoặc dùng mảng S[] riêng:</strong> nếu viết mảng S[0..n] (S[0]=0, S[i]=nums[0..i−1]) mà vòng lặp lại truy cập S[i−1] với i=0 → tràn mảng; hoặc cộng dồn rồi put mà quên biến running ban đầu 0 đã là seed. Bản HashMap-based tránh hẳn mảng S nhưng vẫn phải nhớ seed 0.</li>
+    <li><strong>Lo lắng thừa về overflow:</strong> |S[i]| ≤ 2×10⁴×1000 = 2×10⁷ (kể cả n lớn nhất) và count ≤ n(n+1)/2 ≈ 2×10⁸ — đều nằm trong int (2.1×10⁹). Không cần long, nhưng NÊN tự kiểm bounds này thay vì đoán mò.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>nums=[1,2,3], k=3</td><td>2</td><td>[3] và [1,2] — ví dụ đề bài</td></tr>
+    <tr><td>Normal</td><td>nums=[1,1,1], k=2</td><td>2</td><td>dãy trùng giá trị, 2 dải [1,1]</td></tr>
+    <tr><td>Single element ✓</td><td>nums=[3], k=3</td><td>1</td><td>n = 1 — chỉ một dải, test seed {0:1}</td></tr>
+    <tr><td>Single element ✗</td><td>nums=[3], k=0</td><td>0</td><td>không dải nào = 0</td></tr>
+    <tr><td>Negatives</td><td>nums=[1,-1,0], k=0</td><td>3</td><td>[1,-1], [0], [1,-1,0] — số âm + k=0</td></tr>
+    <tr><td>Negative k</td><td>nums=[3,-2,1], k=-1</td><td>1</td><td>chỉ [-2,1]</td></tr>
+    <tr><td>Duplicates</td><td>nums=[2,2,2,2], k=4</td><td>3</td><td>3 dải [2,2] chồng nhau</td></tr>
+    <tr><td>Zeros / thứ tự put</td><td>nums=[0], k=0</td><td>1</td><td>bắt lỗi put-trước-đếm-sau (k=0)</td></tr>
+    <tr><td>Zeros nhiều</td><td>nums=[0,0,0], k=0</td><td>6</td><td>mọi 3+2+1 dải đều = 0 — bắt lỗi HashSet</td></tr>
+    <tr><td>Large input</td><td>20000 phần tử = 1, k=1</td><td>20000</td><td>mỗi phần tử 1 dải; kiểm không TLE</td></tr>
+    <tr><td>Boundary k</td><td>nums=[1,2,3], k=10000000</td><td>0</td><td>k max theo constraints, không dải nào khớp</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.subarraySum(new int[]{1, 2, 3}, 3), 2, "normal-123");
+        check(s.subarraySum(new int[]{1, 1, 1}, 2), 2, "duplicates");
+        check(s.subarraySum(new int[]{3}, 3), 1, "single-hit");
+        check(s.subarraySum(new int[]{3}, 0), 0, "single-miss");
+        check(s.subarraySum(new int[]{1, -1, 0}, 0), 3, "negatives-k0");
+        check(s.subarraySum(new int[]{3, -2, 1}, -1), 1, "negative-k");
+        check(s.subarraySum(new int[]{2, 2, 2, 2}, 4), 3, "overlap-dup");
+        check(s.subarraySum(new int[]{0}, 0), 1, "zero-order-put");
+        check(s.subarraySum(new int[]{0, 0, 0}, 0), 6, "all-zeros");
+        check(s.subarraySum(new int[]{1, 2, 3}, 10_000_000), 0, "boundary-k");
+
+        // Large input: 20000 phần tử bằng 1, k = 1 → mỗi phần tử là một dải hợp lệ
+        int n = 20000;
+        int[] big = new int[n];
+        java.util.Arrays.fill(big, 1);
+        check(s.subarraySum(big, 1), n, "large-input");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài yêu cầu ĐẾM subarray có tổng chia hết cho k (LC 974)?</strong> — Hướng suy luận: tổng [i..j] chia hết k ⟺ gì trên hiệu prefix? Nhớ xử lý số âm khi lấy modulo (Java % có thể trả số âm) — map vẫn là HashMap tần suất, chỉ đổi phép so sánh.</li>
+    <li><strong>Nếu cần TRẢ VỀ danh sách các subarray (không chỉ đếm) thay vì chỉ số lượng?</strong> — HashMap chỉ lưu tần suất thì mất vị trí. Suy nghĩ: giá trị nào nên lưu vào map (một int hay danh sách chỉ số)? Kết quả có thể lớn — có nên giới hạn output?</li>
+    <li><strong>Nếu nums đến từ stream, không biết trước độ dài, và phải trả count ONLINE?</strong> — Thuật toán hiện tại đã duyệt một chiều: bạn cần thay đổi API như thế nào (stateful class? method nhận từng số?), và memory còn O(n) được không khi stream vô hạn?</li>
+    <li><strong>Có cách nào thay HashMap bằng mảng (array) để tránh overhead của hashing không?</strong> — Hint: không gian giá trị prefix bị chặn bởi bounds (|S| ≤ 2×10⁷); đổi offset/indexing có khả thi không? So sánh trade-off khi giá trị trải rộng vs. dồn về 0.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức biến tổng subarray [i..j] thành gì?</div>
+    <div class="fc-back">Nhờ prefix sum: tổng [i..j] = S[j] − S[i−1], với S[j] = nums[0]+…+nums[j] và S[−1] = 0. Bài "tổng = k" trở thành "hiệu hai prefix = k".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao HashMap phải seed {0 : 1}?</div>
+    <div class="fc-back">Prefix rỗng S[−1] = 0 là đầu dải hợp lệ cho các dải chạm mép trái (bắt đầu tại nums[0]). Không seed thì các dải này không bao giờ được đếm — test [3], k=3 sẽ sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự getOrDefault và put trong vòng lặp là gì, tại sao?</div>
+    <div class="fc-back">ĐẾM TRƯỚC (getOrDefault(running − k)), rồi MỚI put(running). Đảo thứ tự với k=0 sẽ tự ghép prefix với chính nó và đếm nhầm dải rỗng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao không dùng Sliding Window cho bài này?</div>
+    <div class="fc-back">Constraints cho phép số âm: tổng không đơn điệu khi mở rộng window → không có điểm đóng cửa xác định. Window chỉ ổn với số dương (hoặc k &gt; 0 kèm điều kiện tương ứng).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải Prefix Sum + HashMap?</div>
+    <div class="fc-back">Time O(n) (n bước, mỗi bước O(1) trung bình trên HashMap), Space O(n) auxiliary (tối đa n+1 prefix khác nhau). Brute force là O(n²)/O(1).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Tại sao Sliding Window kinh điển KHÔNG phù hợp với Subarray Sum Equals K?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì window có độ dài giới hạn bởi k</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì HashMap không tra được tổng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì nums có thể chứa số âm nên tổng không đơn điệu khi mở rộng window</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì n lên tới 2×10⁴, lớn hơn mọi window</button>
+    <div class="quiz-explain">Đúng là C: với số âm, thêm phần tử có thể làm tổng giảm, hai con trỏ không có tiêu chí "đủ rồi thì thu hẹp" xác định. A sai vì window không bị giới hạn bởi k; B sai vì HashMap vẫn dùng được (đó chính là optimized); D sai vì độ dài n không cấm window.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. HashMap ban đầu phải chứa gì, và vì sao?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không cần seed — để rỗng cho đơn giản</button>
+    <button type="button" class="quiz-option" data-opt="B">{0 : 1} — biểu diễn prefix rỗng S[−1] = 0</button>
+    <button type="button" class="quiz-option" data-opt="C">{k : 1} — để so sánh trực tiếp với k</button>
+    <button type="button" class="quiz-option" data-opt="D">{nums[0] : 1} — lưu phần tử đầu tiên</button>
+    <div class="quiz-explain">B đúng: dải bắt đầu từ nums[0] có "đầu dải" là S[−1] = 0; nếu map rỗng thì các dải này không bao giờ được đếm (test [3], k=3 sẽ trả 0). C sai vì key là prefix sum, không phải k; D ghi sai phạm vi.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với nums = [1,2,3], khi đang xử lý j = 1 (running = 3) và k = 3, thuật toán optimized làm gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Tra freq[3 − 3] = freq[0] = 1 → cộng 1 vào count</button>
+    <button type="button" class="quiz-option" data-opt="B">Tra freq[3 + 3] = freq[6] = 0 → không cộng gì</button>
+    <button type="button" class="quiz-option" data-opt="C">Duyệt lại toàn bộ mảng để tìm dải có tổng 3</button>
+    <button type="button" class="quiz-option" data-opt="D">Put 3 vào map rồi mới đếm, được 2</button>
+    <div class="quiz-explain">A đúng: đếm = freq[running − k] = freq[0], và 0 đã được seed {0:1} → +1 (dải [1,2]). B sai vì tra running − k, không phải running + k. C là brute force. D đảo thứ tự put/get — với k=0 sẽ sai, và ở đây count vẫn chỉ +1 chứ không phải 2.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đáp án nào ĐÚNG về complexity của optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(n²), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(n), Space O(1)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(n log n) vì HashMap cần sắp xếp</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(n), Space O(n) cho HashMap tần suất prefix</button>
+    <div class="quiz-explain">D đúng: một vòng lặp n phần tử, mỗi bước O(1) trung bình trên HashMap; map lưu tới n+1 prefix → O(n) space. A là brute. B quên HashMap. C sai — HashMap không cần sort, các thao tác trung bình O(1).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

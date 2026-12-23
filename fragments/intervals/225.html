@@ -1,0 +1,447 @@
+<article class="lesson" id="lesson-225"
+  data-global-index="225"
+  data-topic-slug="intervals"
+  data-index-in-topic="5"
+  data-difficulty="Medium"
+  data-leetcode="253"
+  data-pattern="Intervals"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; Array; Sorting; Loop"
+  data-skills="Sweep Line; Sorting; Two Pointers; Interval reasoning">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Intervals</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/meeting-rooms-ii/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">225. Meeting Rooms II</h2>
+  <p class="lesson-summary">Cho danh sách thời gian các cuộc họp, tìm số phòng họp tối thiểu để tất cả cuộc họp đều diễn ra mà không chồng chéo.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Meeting Rooms II</td></tr>
+    <tr><td>LeetCode</td><td>#253</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Intervals</td></tr>
+    <tr><td>Algorithm pattern</td><td>Intervals / Sweep Line</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/meeting-rooms-ii/">leetcode.com/problems/meeting-rooms-ii</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; Array; Sorting; Loop</td></tr>
+    <tr><td>Skills learned</td><td>Sweep Line; Sorting; Two Pointers; Interval reasoning</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> Mỗi phần tử <code>intervals[i] = [start, end]</code> là một cuộc họp bắt đầu lúc <code>start</code> và kết thúc lúc <code>end</code>. Trả về số phòng họp nhỏ nhất để tất cả cuộc họp đều có phòng, mỗi cuộc họp dùng đúng một phòng, hai cuộc họp dùng chung phòng được khi không chồng lấn (cuộc sau bắt đầu khi cuộc trước đã kết thúc).</p>
+    <p><strong>Input:</strong> <code>int[][] intervals</code> — n cuộc họp, 1 ≤ n ≤ 10<sup>4</sup>, 0 ≤ start &lt; end ≤ 10<sup>6</sup>. <strong>Output:</strong> <code>int</code> — số phòng tối thiểu.</p>
+    <p><strong>Constraints:</strong> n ≤ 10<sup>4</sup> — brute O(n²) ~10<sup>8</sup> phép so sánh mấp mép trên LeetCode, còn O(n log n) thì dư dả; mỗi cuộc họp dài ít nhất 1 đơn vị; start &lt; end nghiêm ngặt.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>[[0,30],[5,10],[15,20]]</td><td>2</td></tr>
+      <tr><td>disjoint</td><td>[[7,10],[2,4]]</td><td>1</td></tr>
+      <tr><td>back-to-back</td><td>[[0,1],[1,2],[2,3]]</td><td>1</td></tr>
+      <tr><td>single</td><td>[[1,5]]</td><td>1</td></tr>
+      <tr><td>all overlap</td><td>[[1,10],[2,9],[3,8]]</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn là người quản lý một tòa nhà văn phòng, mỗi cuộc họp cần đúng một phòng trong toàn bộ khoảng thời gian [start, end). Một phòng có thể được dùng lại cho cuộc họp tiếp theo chỉ khi cuộc trước đã <em>kết thúc</em> — nghĩa là <code>end</code> của cuộc trước ≤ <code>start</code> của cuộc sau (điểm cuối không tính là đang bận). Trả về số phòng nhỏ nhất mà vẫn xếp được tất cả.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng 2 chiều <code>intervals</code>, mỗi phần tử [start, end), n từ 1 đến 10<sup>4</sup>.</li>
+    <li><strong>Output:</strong> một số nguyên — số phòng tối thiểu, KHÔNG cần trả về cách xếp cụ thể.</li>
+    <li><strong>Constraints:</strong> 0 ≤ start &lt; end ≤ 10<sup>6</sup> — giá trị lớn nhưng n chỉ 10<sup>4</sup>, nên O(n log n) thoải mái, O(n²) thì mấp mép.</li>
+    <li><strong>Edge cases:</strong> n = 1 (chỉ 1 phòng); các cuộc đấu lưng nhau [[0,1],[1,2]] (dùng chung 1 phòng được); toàn bộ chồng nhau [[1,10],[2,9],[3,8]] (cần 3 phòng); hai cuộc giống hệt nhau [[5,10],[5,10]] (cần 2 phòng).</li>
+    <li><strong>Điều khiến bài khó:</strong> "số phòng tối thiểu" không bằng "số cuộc họp chồng với một cuộc cụ thể nào đó" một cách naïve — ta phải tìm <strong>điểm trong thời gian mà nhiều cuộc họp cùng diễn ra nhất</strong>, và điểm đó không luôn trùng với start của một cuộc họp chồng sâu nhất. Bài đòi hỏi chuyển từ quan hệ pairwise (cặp này có chồng không) sang quan hệ theo thời điểm (lúc t có bao nhiêu cuộc đang chạy).</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> [[0,30],[5,10],[15,20]] — lúc t = 6 có 2 cuộc đang chạy (cả 0–30 và 5–10), lúc t = 16 cũng 2 cuộc (0–30 và 15–20), không bao giờ có 3 cuộc cùng lúc vì 5–10 và 15–20 không chồng nhau → đáp án 2.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Số phòng cần bằng đại lượng nào?</strong> (Gợi ý: không phải "tổng số cuộc họp", mà là "số cuộc đang chạy đồng thời tại thời điểm bận nhất".)</li>
+    <li><strong>Nếu đã biết thời điểm t*, làm sao đếm số cuộc họp đang chạy tại t*?</strong></li>
+    <li><strong>Thời điểm t* cần phải thử mọi mili giây trong [0, 10<sup>6</sup>] hay chỉ cần thử một tập hữu hạn nào đó?</strong></li>
+    <li><strong>Khi hai cuộc họp gặp nhau tại một điểm — ví dụ cuộc A kết thúc lúc 10 và cuộc B bắt đầu lúc 10 — phòng có bị tính là đang bận không? Vì sao quy ước này quan trọng với kết quả?</strong></li>
+    <li><strong>Bài này giống/dịch từ pattern nào bạn đã biết?</strong> (Two Pointers trên hai danh sách đã sort? Sweep Line?)</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài yêu cầu số phần tử "đang hoạt động đồng thời" trên trục thời gian, input là các interval → nghĩ ngay đến <strong>Intervals + Sweep Line</strong>: sort các start và end riêng rồi quét hai con trỏ, hoặc dùng min-heap cho end times. Dấu hiệu nhận biết thêm: "điểm bận nhất" chỉ cần xét tại các "sự kiện" start/end, không cần xét mọi điểm liên tục.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Số phòng = số cuộc họp chồng nhau nhiều nhất tại một thời điểm. Thay vì xét mọi t trong [0, 10<sup>6</sup>], hãy nghĩ: giá trị max chỉ có thể xảy ra tại một trong những thời điểm start của các cuộc họp — vì count chỉ thay đổi tại các sự kiện start/end.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Tách mỗi cuộc họp thành hai "sự kiện": +1 khi bắt đầu, −1 khi kết thúc. Sort toàn bộ sự kiện theo thời gian; nếu cùng thời điểm thì end (−1) đi trước start (+1) để cuộc đấu lưng nhau không bị tính chồng. Chạy prefix sum, lấy max — đó chính là số phòng.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Cách tương đương gọn hơn: sort riêng mảng start và mảng end. Hai con trỏ i (trỏ start) và j (trỏ end): nếu start[i] &lt; end[j] thì có cuộc mới bắt đầu trước khi cuộc nào kết thúc → rooms++, i++; ngược lại có cuộc kết thúc → rooms--, j++. Giữ max của rooms. Cẩn ý: điều kiện là start &lt; end (strict), để start == end giải phóng phòng trước.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> xuất phát trực tiếp từ định nghĩa: số phòng = số cuộc họp đang chạy đồng thời tại thời điểm bận nhất. Cách trực tiếp nhất: với MỖI start của mỗi cuộc họp làm ứng viên thời điểm t*, đếm tất cả các cuộc thỏa start ≤ t* &lt; end. Lấy max qua mọi t*.</p>
+  <p><strong>Tại sao chỉ cần thử các start?</strong> Hàm count(t) chỉ thay đổi tại các thời điểm start hoặc end của interval nào đó, giữa hai sự kiện nó giữ nguyên. Giá trị max đạt tại (hoặc ngay sau) một điểm start — nên tập start đã đủ để tìm max (khi start[i] == end[j], ta xét t* = start[i] với điều kiện start ≤ t* &lt; end thì cuộc kết thúc lúc start[i] đã bị loại, đúng ý "đấu lưng không chồng").</p>
+  <p><strong>Các bước:</strong> (1) với mỗi cuộc i, t = intervals[i][0]; (2) đếm số cuộc j có intervals[j][0] ≤ t &lt; intervals[j][1]; (3) max qua mọi i.</p>
+  <pre class="pseudo"><code>BRUTE(intervals):
+  n = intervals.length
+  ans = 0
+  for i = 0 .. n-1:
+    t = intervals[i][0]          // ứng viên thời điểm bận nhất
+    cnt = 0
+    for j = 0 .. n-1:
+      if intervals[j][0] &lt;= t AND t &lt; intervals[j][1]:
+        cnt++
+    ans = max(ans, cnt)
+  return ans</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int ans = 0;
+        // Brute: với mỗi start làm ứng viên thời điểm, đếm số cuộc đang chạy tại đó
+        for (int i = 0; i &lt; n; i++) {
+            int t = intervals[i][0];
+            int busy = 0;
+            for (int j = 0; j &lt; n; j++) {
+                // Cuộc j đang chạy tại t khi start &lt;= t &lt; end (end không tính là bận)
+                if (intervals[j][0] &lt;= t &amp;&amp; t &lt; intervals[j][1]) {
+                    busy++;
+                }
+            }
+            ans = Math.max(ans, busy);
+        }
+        return ans;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> [[0,30],[5,10],[15,20]]:<br>
+  i=0, t=0: j=0 (0≤0&lt;30 ✓), j=1 (5≤0 ✗), j=2 (15≤0 ✗) → busy=1<br>
+  i=1, t=5: j=0 ✓, j=1 ✓ (5≤5&lt;10), j=2 ✗ → busy=2<br>
+  i=2, t=15: j=0 ✓, j=1 ✗ (15≥10), j=2 ✓ → busy=2<br>
+  ans = max(1,2,2) = 2 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n²) — vòng lặp lồng, mỗi phần tử i quét toàn bộ n phần tử j, không có sort nào khác. <strong>Space:</strong> O(1) — chỉ dùng biến đếm, không cấp phát cấu trúc phụ.</p>
+  <p><strong>Ưu điểm:</strong> rất dễ hiểu, bám sát định nghĩa, không cần sort. <strong>Nhược điểm:</strong> O(n²) với n = 10<sup>4</sup> là ~10<sup>8</sup> phép so sánh — trên LeetCode có thể còn qua được nhưng mấp mép, và không còn dư địa; quan trọng hơn là mỗi ứng viên t* lại quét lại từ đầu — <em>cùng một phép so sánh start ≤ t</em> bị lặp lại vô số lần.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> vòng lặp ngoài chọn t*, vòng lặp trong đếm lại từ đầu toàn bộ n cuộc họp. Với mỗi t* ta lại phải "so sánh t* với mọi interval" — đó là phép tính lặp lại: việc xác định "interval nào bao trùm t*" lẽ ra có thể làm một lần và tái sử dụng.</p>
+  <p><strong>Phép tính lặp lại:</strong> xét bộ ba (i, j) với i ≠ j: ta kiểm tra intervals[j] có chứa intervals[i][0] không. Mỗi cặp (i,j) được xét đúng một lần, nhưng logic giống hệt nhau — và ta đang tính lại "count tại t" cho các t rất gần nhau (ví dụ t=5 và t=6 có thể cùng cho kết quả y hệt nếu không có sự kiện nào giữa chúng).</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized), không nhảy cóc:</strong></p>
+  <ol>
+    <li><strong>Bước 1 — nhận lại kết quả brute như một truy vấn count:</strong> lời giải brute thực chất là: "với mỗi start t, tính |{j : start_j ≤ t &lt; end_j}|". Nếu ta có thể trả lời truy vấn count(t) nhanh hơn O(n), tổng thể sẽ tốt hơn.</li>
+    <li><strong>Bước 2 — nhận ra count(t) chỉ đổi tại sự kiện:</strong> giữa hai sự kiện liên tiếp (một start hoặc một end) trong timeline, tập interval đang chạy không đổi → count không đổi. Vậy không cần xét mọi t, chỉ cần xét các "sự kiện" và theo dõi count khi đi qua chúng. Đây là ý tưởng Sweep Line.</li>
+    <li><strong>Bước 3 — lưu trung gian thay vì đếm lại:</strong> thay vì mỗi t* quét lại, ta "mở" một con trỏ đi dọc trục thời gian: khi gặp start thì +1, khi gặp end thì −1, giữ max. Việc cần sort là để các sự kiện đến theo đúng thứ tự thời gian — sort O(n log n) "mua" được việc bỏ hoàn toàn vòng lặp trong O(n).</li>
+    <li><strong>Bước 4 — biến thể hai mảng (cùng invariant):</strong> tách start và end thành hai mảng đã sort. Con trỏ i trên starts, j trên ends. Nếu start[i] &lt; end[j]: có cuộc bắt đầu khi chưa có cuộc nào đang kết thúc → cần thêm phòng, rooms++, i++. Ngược lại (end[j] ≤ start[i]): có cuộc kết thúc → rooms--, j++. Giữ max. Đây chính là sweep line nhưng chỉ cần hai con trỏ, không cần mảng sự kiện đầy đủ.</li>
+    <li><strong>Quy ước quan trọng:</strong> khi start[i] == end[j], ta ưu tiên xử lý end trước (điều kiện strict <code>start &lt; end</code> cho nhánh +1) — nhờ đó [[0,1],[1,2]] cho 1 phòng chứ không phải 2. Invariant: tại mọi thời điểm, rooms = số cuộc đã bắt đầu nhưng chưa kết thúc trong phần timeline đã quét.</li>
+  </ol>
+  <p><strong>Invariant (cho optimized):</strong> sau khi xử lý xong k sự kiện đầu theo thứ tự thời gian, <code>rooms</code> bằng đúng số cuộc họp có start đã được quét nhưng end chưa được quét — tức là số cuộc đang chạy ngay sau sự kiện thứ k. <code>maxRooms</code> luôn ≥ rooms tại mọi bước.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> sort start và end riêng; hai con trỏ quét — start trước end thì tăng phòng, end trước thì giảm; lấy max số phòng đã từng đạt.</p>
+  <p><strong>Key Observation:</strong> số phòng tại bất kỳ lúc nào = (số start đã quét) − (số end đã quét). Và ta chỉ cần biết giá trị max của biểu thức này, nên hai mảng start/end đã sort là đủ — không cần giữ lại thông tin cặp start–end nào của cuộc nào.</p>
+  <pre class="pseudo"><code>OPTIMIZED(intervals):
+  n = intervals.length
+  starts = [intervals[i][0] for i in 0..n-1]
+  ends   = [intervals[i][1] for i in 0..n-1]
+  sort(starts); sort(ends)
+  i = 0; j = 0; rooms = 0; maxRooms = 0
+  while i &lt; n:
+    if starts[i] &lt; ends[j]:       // có cuộc mới bắt đầu trước khi hết hạn nào
+      rooms++; i++
+    else:                         // ends[j] &lt;= starts[i]: một cuộc kết thúc
+      rooms--; j++
+    maxRooms = max(maxRooms, rooms)
+  return maxRooms</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.Arrays;
+
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int[] starts = new int[n];
+        int[] ends = new int[n];
+        for (int i = 0; i &lt; n; i++) {
+            starts[i] = intervals[i][0];
+            ends[i] = intervals[i][1];
+        }
+        // Sort hai mảng riêng: sweep line trên trục thời gian
+        Arrays.sort(starts);
+        Arrays.sort(ends);
+
+        int i = 0;      // con trỏ trên starts
+        int j = 0;      // con trỏ trên ends
+        int rooms = 0;  // số phòng đang được dùng tại thời điểm hiện tại
+        int maxRooms = 0;
+        while (i &lt; n) {
+            // strict &lt;: khi start == end, xử lý end TRƯỚC (giải phóng phòng)
+            // → cuộc đấu lưng nhau [[0,1],[1,2]] dùng chung 1 phòng
+            if (starts[i] &lt; ends[j]) {
+                rooms++;   // một cuộc bắt đầu khi chưa ai kết thúc → cần thêm phòng
+                i++;
+            } else {
+                rooms--;   // ends[j] &lt;= starts[i]: một cuộc kết thúc → trả phòng
+                j++;
+            }
+            if (rooms &gt; maxRooms) {
+                maxRooms = rooms;
+            }
+        }
+        return maxRooms;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> [[0,30],[5,10],[15,20]] → starts=[0,5,15], ends=[10,20,30]:<br>
+  i=0,j=0: 0&lt;10 → rooms=1, max=1<br>
+  i=1,j=0: 5&lt;10 → rooms=2, max=2<br>
+  i=2,j=0: 15&lt;10? sai → rooms=1, j=1<br>
+  i=2,j=1: 15&lt;20 → rooms=2, max=2, i=3 → kết thúc → trả 2 ✓</p>
+  <p><strong>Dry run</strong> [[0,1],[1,2]] → starts=[0,1], ends=[1,2]:<br>
+  0&lt;1 → rooms=1; rồi 1&lt;1? sai → rooms=0, j=1; rồi i=1: 1&lt;2 → rooms=1 → max=1 ✓ (đấu lưng = 1 phòng)</p>
+  <p><strong>Edge cases:</strong> n=1 → starts=[s], ends=[e], s&lt;e luôn → rooms=1, trả 1; toàn bộ giống hệt nhau [[5,10],[5,10],[5,10]] → ba start đều &lt; 10 → rooms=3; start == end ở mọi cặp đều xử lý end trước; start/end bằng 0 và 10<sup>6</sup> không tràn int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Trục thời gian với 3 cuộc họp và các "sự kiện" start (+1) / end (−1): rooms nhảy lên max = 2 đúng lúc 5–10 và 15–20 chồng với 0–30.</p>
+  <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline sweep line Meeting Rooms II">
+    <rect x="0" y="0" width="640" height="260" fill="transparent"/>
+    <!-- axis -->
+    <line x1="40" y1="200" x2="620" y2="200" stroke="#888" stroke-width="2"/>
+    <text x="300" y="230" fill="#888" font-size="13" text-anchor="middle">thời gian</text>
+    <!-- ticks: 0,5,10,15,20,30 mapped x = 40 + t*18 (0..30 -> 40..580) -->
+    <g font-size="11" fill="#888" text-anchor="middle">
+      <line x1="40" y1="195" x2="40" y2="205" stroke="#888"/><text x="40" y="218">0</text>
+      <line x1="130" y1="195" x2="130" y2="205" stroke="#888"/><text x="130" y="218">5</text>
+      <line x1="220" y1="195" x2="220" y2="205" stroke="#888"/><text x="220" y="218">10</text>
+      <line x1="310" y1="195" x2="310" y2="205" stroke="#888"/><text x="310" y="218">15</text>
+      <line x1="400" y1="195" x2="400" y2="205" stroke="#888"/><text x="400" y="218">20</text>
+      <line x1="580" y1="195" x2="580" y2="205" stroke="#888"/><text x="580" y="218">30</text>
+    </g>
+    <!-- meeting bars: y=40 room A, y=90 room B -->
+    <rect x="40" y="35" width="540" height="30" rx="4" fill="#4f8cff" opacity="0.85"/>
+    <text x="310" y="55" fill="#fff" font-size="13" text-anchor="middle">[0,30) — phòng 1</text>
+    <rect x="130" y="85" width="90" height="30" rx="4" fill="#3ecf8e" opacity="0.9"/>
+    <text x="175" y="105" fill="#08351f" font-size="12" text-anchor="middle">[5,10)</text>
+    <rect x="310" y="85" width="90" height="30" rx="4" fill="#3ecf8e" opacity="0.9"/>
+    <text x="355" y="105" fill="#08351f" font-size="12" text-anchor="middle">[15,20)</text>
+    <!-- event labels -->
+    <g font-size="12">
+      <text x="40" y="140" fill="#4f8cff">+1 @0 → rooms=1</text>
+      <text x="130" y="160" fill="#3ecf8e">+1 @5 → rooms=2 ★max</text>
+      <text x="220" y="140" fill="#e0a33e">−1 @10 → rooms=1</text>
+      <text x="310" y="160" fill="#3ecf8e">+1 @15 → rooms=2 ★max</text>
+      <text x="400" y="140" fill="#e0a33e">−1 @20 → rooms=1</text>
+      <text x="620" y="160" fill="#e0a33e" text-anchor="end">−1 @30 → rooms=0</text>
+    </g>
+    <line x1="130" y1="30" x2="130" y2="195" stroke="#3ecf8e" stroke-dasharray="4 3"/>
+    <line x1="310" y1="30" x2="310" y2="195" stroke="#3ecf8e" stroke-dasharray="4 3"/>
+    <text x="320" y="25" fill="#3ecf8e" font-size="12">hai điểm rooms=2 — max = 2 phòng</text>
+  </svg>
+  <p><strong>Cách đọc:</strong> mỗi thanh ngang là một cuộc họp chiếm một phòng. Hai thanh xanh lá không chồng nhau nên cùng dùng "phòng 2" theo thời gian khác nhau; thanh xanh dương chạy suốt 0–30 nên luôn cần 1 phòng riêng. Tổng max đồng thời = 2.</p>
+  <div class="viz" data-viz="array" data-values="0,5,15" data-cursors="i:1" data-highlight="1" data-caption="starts đã sort — con trỏ i quét từng start; ends=[10,20,30] cho con trỏ j"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n log n) — hai lần <code>Arrays.sort</code> trên mảng độ dài n, mỗi lần O(n log n); phần sweep while chạy tổng cộng n bước tăng i (mỗi start xử lý đúng 1 lần) — O(n). Sort chi phối → O(n log n). <strong>Lý do không thể tốt hơn với cách này:</strong> cần xem xét thứ tự thời gian của các sự kiện; nếu input không sort thì ít nhất Ω(n log n) trong mô hình comparison-sort.</li>
+    <li><strong>Space:</strong> O(n) auxiliary — hai mảng starts/ends độ dài n (input không bị sửa). Sort in-place trên mảng phụ O(log n) stack, nhưng ta đã tốn O(n) cho hai mảng. Không dùng cấu trúc dữ liệu khác.</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(n log n) — sort luôn chạy đủ; phần sweep luôn Θ(n). Không có best-case tốt hơn (trừ khi input đã sort sẵn, ta vẫn sort).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đếm lại mỗi t*)</th><th>Optimized (sort + 2 con trỏ)</th></tr>
+    <tr><td>Time</td><td>O(n²)</td><td>O(n log n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(n) cho 2 mảng sort</td></tr>
+    <tr><td>Phép so sánh</td><td>~n² cặp (i,j)</td><td>2·n log n (sort) + n (sweep)</td></tr>
+    <tr><td>Với n = 10<sup>4</sup></td><td>~10<sup>8</sup> thao tác — mấp mép</td><td>~2.6·10<sup>5</sup> — dư dả</td></tr>
+    <tr><td>Tái sử dụng kết quả trung gian</td><td>không — đếm lại từ đầu</td><td>có — start/end đã sort dùng chung cho mọi bước</td></tr>
+  </table>
+  <p>Điểm mấu chốt: ta <em>mua</em> O(n log n) bằng sort để <em>bán</em> O(n) cho phần đếm — trade-off kinh điển của Sweep Line trên interval.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (phù hợp — thuật toán là một vòng while quét sự kiện, ta cần chứng minh rooms luôn đúng tại mỗi bước và maxRooms ghi được đúng giá trị lớn nhất).</p>
+  <p><strong>Thiết lập:</strong> hãy xem thuật toán như một dãy sự kiện trộn: gom 2n sự kiện start/end theo thời gian, quy ước <strong>tại cùng một thời điểm t, mọi end được xử lý TRƯỚC mọi start</strong> (điều kiện <code>starts[i] &lt; ends[j]</code> chính là quy ước này). Gọi "nhóm tại t" là toàn bộ end tại t, rồi toàn bộ start tại t; các nhóm đến theo thứ tự thời gian tăng dần.</p>
+  <p><strong>Invariant I:</strong> tại đầu mỗi lần vào vòng lặp, tập sự kiện đã xử lý đúng là một <em>tiền tố</em> của dãy trộn đó, và <code>rooms = (số start đã xử lý) − (số end đã xử lý)</code>; đồng thời <code>maxRooms ≥ rooms</code> tại mọi bước đã xét.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = j = 0, rooms = 0, maxRooms = 0: tiền tố rỗng, 0 − 0 = 0 ✓; 0 ≥ 0 ✓.</li>
+    <li><strong>Bảo toàn:</strong> mỗi vòng chỉ xử lý đúng một phần tử kế tiếp của dãy trộn.<br>
+    – Nhánh start (<code>starts[i] &lt; ends[j]</code>): start kế tiếp nhỏ hơn mọi end chưa xử lý → nó đúng là phần tử kế tiếp; i++ tăng số start đã xử lý đúng 1 → rooms giữ đúng công thức; maxRooms cập nhật nên luôn ≥ rooms.<br>
+    – Nhánh end (<code>ends[j] ≤ starts[i]</code>): end kế tiếp ≤ start kế tiếp → với quy ước end-before-start, nó cũng đúng là phần tử kế tiếp; j++ tăng số end đã xử lý đúng 1 → rooms trừ đúng 1; tương tự maxRooms ≥ rooms.<br>
+    <strong>An toàn con trỏ (không tràn mảng):</strong> rooms = i − j, nên khi rooms = 0 thì i = j. Lema: với mọi t, số end ≤ t không vượt số start &lt; t — vì mỗi end ≤ t sinh ra từ một interval có start &lt; end ≤ t, tức start &lt; t. Áp dụng t = starts[i]: tối đa i phần tử của ends ≤ starts[i], suy ra ends[i] &gt; starts[i] — nhánh end <em>không thể</em> xảy ra khi rooms = 0. Do đó mỗi lần truy cập ends[j] đều có j &lt; i ≤ n − 1 (khi rooms &gt; 0) hoặc j = i &lt; n (khi rooms = 0) → không bao giờ vượt biên.</li>
+  </ul>
+  <p><strong>Chứng minh chặt hơn (đếm sự kiện):</strong> Gọi S = multiset start đã sort, E = multiset end đã sort. Với mọi k, xét giá trị rooms sau k bước quét. Ta chứng minh: tại mọi thời điểm t thực (không chỉ tại sự kiện), số cuộc đang chạy tại t bằng |{s ∈ S : s ≤ t}| − |{e ∈ E : e ≤ t}|, và thuật toán tính đúng max của biểu thức này trên các "góc" (các giá trị t bằng một phần tử của S ∪ E).</p>
+  <ul>
+    <li>Với interval [s,e), nó đang chạy tại t ⟺ s ≤ t &lt; e. Đếm qua tất cả interval: #đang chạy(t) = #{i : s_i ≤ t} − #{i : e_i ≤ t} (vì s_i ≤ t &lt; e_i ⟺ s_i ≤ t và không (e_i ≤ t)). Hai vế đúng với mọi t.</li>
+    <li>Hàm f(t) = #{s_i ≤ t} − #{e_i ≤ t} chỉ thay đổi khi t vượt qua một phần tử của S ∪ E, và giữa hai phần tử liên tiếp nó hằng. Vậy max f đạt tại một điểm t bằng một phần tử của S ∪ E.</li>
+    <li>Thuật toán quét đúng thứ tự dãy trộn: mỗi bước i++ thêm 1 (xử lý một start), mỗi bước j++ trừ 1 (xử lý một end). <strong>Sau khi xử lý xong trọn vẹn nhóm tại thời điểm t</strong> (tất cả end tại t, rồi tất cả start tại t), rooms = #{s ≤ t} − #{e ≤ t} = f(t) — đúng giá trị hàm đếm trên đoạn [t, t′) kế tiếp. Các bước <em>trung gian</em> bên trong một nhóm không tạo giá trị max giả: đang xử lý dở các end tại t thì rooms giảm dần từ f(t trước) nên ≤ f(t trước); đang xử lý các start tại t thì rooms = f(t) − (số start tại t chưa xử lý) ≤ f(t). Vậy mọi giá trị rooms từng đạt đều ≤ một giá trị f(t) đã ghi nhận tại cuối nhóm, và mọi f(t) tại thời điểm chứa start đều được ghi nhận (vòng lặp chạy tới khi mọi start đã xử lý; các end nằm sau start cuối cùng chỉ làm rooms giảm thêm nên không ảnh hưởng max). Suy ra maxRooms = max_t f(t) = #đang chạy nhiều nhất = số phòng cần thiết.</li>
+    <li><strong>Kết luận:</strong> thuật toán trả về đúng số phòng tối thiểu. (Số phòng cần thiết ≥ max_t #đang chạy vì mỗi cuộc đang chạy tại t* cần một phòng riêng tại t*; và xếp được bằng max_t #đang chạy theo greedy gán phòng theo thứ tự thời gian — nên max chính là tối thiểu.) □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quy ước sai khi start == end:</strong> dùng <code>if (starts[i] &lt;= ends[j])</code> (hoặc xử lý start trước) → [[0,1],[1,2]] thành 2 phòng. Phải strict <code>&lt;</code> để end giải phóng trước. Đây là lỗi phổ biến nhất vì đề không nói rõ half-open interval — nhưng "phòng trống ngay khi cuộc trước kết thúc" ngụ ý end không tính là bận.</li>
+    <li><strong>Confusion "cùng interval" với "hai mảng sort riêng":</strong> sau khi sort riêng, starts[k] và ends[k] KHÔNG còn là của cùng một cuộc họp — đừng cố gắng đối chiếu cặp. Thuật toán chỉ quan tâm đếm, không quan tâm gán cặp (cũng chính là lý do invariant đúng).</li>
+    <li><strong>Trả rooms cuối vòng while thay vì maxRooms:</strong> rooms cuối chỉ bằng n − (số end đã quét) tại thời điểm bắt đầu cuối cùng — không phải max. Ví dụ [[0,5],[1,2],[6,7]]: sau vòng lặp rooms = 1 nhưng maxRooms = 2 (đỉnh đã đạt sớm hơn ở t = 1). Phải giữ biến maxRooms cập nhật sau MỖI bước, không lấy giá trị cuối.</li>
+    <li><strong>Sort intervals theo start rồi làm gì đó kiểu "greedy gán phòng" nhưng gán nhầm:</strong> ví dụ gán phòng = số end ≤ start[i] mà lại sort sai thứ tự, hoặc quên sort end. Mọi biến thể two-pointer đều cần CẢ hai mảng sort.</li>
+    <li><strong>Chọn nhầm ứng viên thời điểm trong brute:</strong> thử t = end của interval thay vì start, hoặc cho phép t = end ("đang chạy" khi t = end) → đếm thừa một cuộc vừa kết thúc, kết quả lớn hơn thực tế. Điều kiện phải là start ≤ t &lt; end.</li>
+    <li><strong>Giả định "số phòng = số interval chồng với interval dài nhất":</strong> sai — [[0,10],[1,3],[4,6]] chồng với [0,10] cả hai nhưng chúng không chồng nhau → chỉ cần 2 phòng, không phải 3. Max đồng thời mới đúng, không phải max độ chồng theo pairwise.</li>
+    <li><strong>Tràn int khi tính:</strong> không xảy ra với constraints này (rooms ≤ n ≤ 10<sup>4</sup>, end ≤ 10<sup>6</sup>), nhưng nếu ai đó nhân start/end (bài khác) thì 10<sup>6</sup> còn an toàn; cảnh giác khi mở rộng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[[0,30],[5,10],[15,20]]</td><td>2</td><td>đề bài cho</td></tr>
+    <tr><td>Normal (disjoint)</td><td>[[7,10],[2,4]]</td><td>1</td><td>không chồng, 1 phòng</td></tr>
+    <tr><td>Back-to-back</td><td>[[0,1],[1,2],[2,3]]</td><td>1</td><td>start == end → dùng chung</td></tr>
+    <tr><td>Single element</td><td>[[1,5]]</td><td>1</td><td>n = 1</td></tr>
+    <tr><td>All overlap</td><td>[[1,10],[2,9],[3,8]]</td><td>3</td><td>toàn bộ cùng lúc</td></tr>
+    <tr><td>Duplicates</td><td>[[5,10],[5,10]]</td><td>2</td><td>giống hệt nhau</td></tr>
+    <tr><td>Nested</td><td>[[0,10],[1,4],[2,6]]</td><td>3</td><td>lồng nhau tại t=2..4</td></tr>
+    <tr><td>Boundary</td><td>[[0,1],[0,1],[0,1]]</td><td>3</td><td>start = 0, end = 1 (min)</td></tr>
+    <tr><td>Large input</td><td>10<sup>4</sup> cuộc liên tiếp [0,1],[1,2],…</td><td>1</td><td>kiểm tra không timeout, đúng O(n log n)</td></tr>
+    <tr><td>Large input</td><td>10<sup>4</sup> cuộc cùng [0,10<sup>6</sup>)</td><td>10<sup>4</sup></td><td>max = n</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.minMeetingRooms(new int[][]{{0,30},{5,10},{15,20}}), 2, "normal");
+        check(s.minMeetingRooms(new int[][]{{7,10},{2,4}}), 1, "disjoint");
+        check(s.minMeetingRooms(new int[][]{{0,1},{1,2},{2,3}}), 1, "back-to-back");
+        check(s.minMeetingRooms(new int[][]{{1,5}}), 1, "single");
+        check(s.minMeetingRooms(new int[][]{{1,10},{2,9},{3,8}}), 3, "all-overlap");
+        check(s.minMeetingRooms(new int[][]{{5,10},{5,10}}), 2, "duplicates");
+        check(s.minMeetingRooms(new int[][]{{0,10},{1,4},{2,6}}), 3, "nested");
+        check(s.minMeetingRooms(new int[][]{{0,1},{0,1},{0,1}}), 3, "boundary-min");
+        // Large: 10^4 cuộc liên tiếp → 1 phòng
+        int[][] seq = new int[10000][2];
+        for (int i = 0; i &lt; 10000; i++) { seq[i][0] = i; seq[i][1] = i + 1; }
+        check(s.minMeetingRooms(seq), 1, "large-sequential");
+        // Large: 10^4 cuộc giống hệt → 10^4 phòng
+        int[][] all = new int[10000][2];
+        for (int i = 0; i &lt; 10000; i++) { all[i][0] = 0; all[i][1] = 1000000; }
+        check(s.minMeetingRooms(all), 10000, "large-all-overlap");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Trả về luôn cách gán phòng (mỗi cuộc vào phòng nào)?</strong> — Hướng suy luận: bạn đã có thứ tự thời gian của start; cần một cấu trúc nào đó (heap? set phòng trống?) để chọn "phòng kết thúc sớm nhất còn trống" — nghĩ tới Min-Heap của end times.</li>
+    <li><strong>Nếu mỗi cuộc họp cần nhiều phòng cùng lúc (ví dụ 2 người cùng dự)?</strong> — Hướng: biến đổi start/end thành +weight/−weight, invariant còn đúng không?</li>
+    <li><strong>Meeting Rooms III (LC 2402):</strong> thêm ràng buộc chỉ có m phòng cố định, nếu đầy thì phải chờ tới cuộc trống gần nhất, trả về cuộc họp nào bị lùi nhiều nhất — bạn sẽ dùng heap cho việc gì?</li>
+    <li><strong>Input là stream, không sort được trước?</strong> — Hướng: Min-Heap lưu end của các cuộc đang mở; với mỗi start mới, pop hết end ≤ start. Độ phức tạp còn lại là bao nhiêu?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Số phòng họp tối thiểu bằng đại lượng gì trên trục thời gian?</div>
+    <div class="fc-back">Số cuộc họp đang chạy đồng thời tại thời điểm bận nhất — max của hàm count(t) = số interval chứa t.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao chỉ cần xét các "sự kiện" start/end mà không xét mọi điểm t?</div>
+    <div class="fc-back">count(t) chỉ thay đổi khi t vượt qua một start hoặc end; giữa hai sự kiện liên tiếp nó hằng — nên max đạt tại một sự kiện.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Quy ước nào xử lý cuộc "đấu lưng nhau" [[0,1],[1,2]] đúng?</div>
+    <div class="fc-back">Khi start == end, xử lý end TRƯỚC (điều kiện strict starts[i] &lt; ends[j] cho nhánh +1) → giải phóng phòng trước khi nhận cuộc mới → 1 phòng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized two-pointer sweep và lý do?</div>
+    <div class="fc-back">Time O(n log n) — 2 lần sort O(n log n) + sweep Θ(n); Space O(n) cho hai mảng start/end đã sort.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi sai phổ biến: "số phòng = số interval chồng với interval dài nhất"?</div>
+    <div class="fc-back">Sai — hai interval cùng chồng với một interval lớn chưa chắc chồng nhau ([[0,10],[1,3],[4,6]] cần 2 phòng, không phải 3). Phải tính max ĐỒNG THỜI, không phải pairwise.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với intervals = [[0,1],[1,2],[2,3]], lời giải đúng trả về bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">2</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">B đúng: start == end nghĩa là phòng đã trống — ba cuộc liên tiếp dùng chung 1 phòng. A sai vì coi end là đang bận; C sai vì không có lúc nào 2 cuộc cùng chạy; D sai vì luôn cần ít nhất 1 phòng với n ≥ 1.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong optimized solution, điều kiện <code>starts[i] &lt; ends[j]</code> (strict) có ý nghĩa gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đảm bảo sort đúng thứ tự tăng dần</button>
+    <button type="button" class="quiz-option" data-opt="B">Tránh tràn int khi so sánh</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi start == end thì xử lý end trước, để cuộc đấu lưng nhau dùng chung phòng</button>
+    <button type="button" class="quiz-option" data-opt="D">Bắt buộc start khác end theo constraints</button>
+    <div class="quiz-explain">C đúng: với strict &lt;, nhánh +1 chỉ chạy khi start &lt; end; khi bằng nhau ta rơi vào nhánh −1 (giải phóng phòng) trước. A, B không liên quan; D sai vì start &lt; end nghiêm ngặt giữa CÙNG một interval, còn start của cuộc này hoàn toàn có thể bằng end của cuộc khác.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Vì sao optimized dùng O(n log n) thay vì O(n²) của brute?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sort start/end một lần rồi sweep, bỏ vòng đếm lặp lại</button>
+    <button type="button" class="quiz-option" data-opt="B">Dùng HashMap để tra cứu interval</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute thực ra là O(n) nên tối ưu là không cần sort</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì n ≤ 10<sup>4</sup> nên sort là O(n) trong thực tế</button>
+    <div class="quiz-explain">A đúng: điểm nghẽn brute là mỗi t* quét lại toàn bộ n interval; sort một lần + hai con trỏ quét tổng Θ(n) loại bỏ hoàn toàn vòng trong. B không dùng HashMap; C sai — brute là O(n²); D sai — sort vẫn là Θ(n log n) bất kể n.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Với intervals = [[0,10],[1,3],[4,6]], số phòng tối thiểu là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3 — vì cả ba chồng với [0,10]</button>
+    <button type="button" class="quiz-option" data-opt="B">1 — vì tất cả nằm trong [0,10]</button>
+    <button type="button" class="quiz-option" data-opt="C">3 — vì có 3 interval</button>
+    <button type="button" class="quiz-option" data-opt="D">2 — [1,3] và [4,6] không chồng nhau nên dùng chung phòng 2</button>
+    <div class="quiz-explain">D đúng: tại t∈[1,3) có 2 cuộc chạy ([0,10] và [1,3]); tại t∈[4,6) cũng 2; không bao giờ 3 cùng lúc vì [1,3] và [4,6] disjoint → max đồng thời = 2. A và C nhầm pairwise-overlap với đồng thời; B sai vì [1,3] chồng [0,10] thật.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Quy trình chứng minh đúng cho thuật toán sweep nào dưới đây là chính xác nhất?</p>
+    <button type="button" class="quiz-option" data-opt="A">Quy nạp mạnh trên mọi dãy interval bất kỳ</button>
+    <button type="button" class="quiz-option" data-opt="B">Loop invariant: rooms = số cuộc đã start nhưng chưa end trong phần đã quét; maxRooms lấy max mọi bước</button>
+    <button type="button" class="quiz-option" data-opt="C">Greedy choice: luôn chọn interval ngắn nhất trước</button>
+    <button type="button" class="quiz-option" data-opt="D">Chứng minh phản chứng rằng không tồn tại lời giải tốt hơn O(n log n)</button>
+    <div class="quiz-explain">B đúng — thuật toán là vòng while quét sự kiện, invariant mô tả chính xác ý nghĩa của rooms tại mỗi bước và kết luận maxRooms = max_t count(t). A quá mạnh và không cần; C không phải mô hình của lời giải này; D chứng minh lower bound — khác với chứng minh tính đúng đắn.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

@@ -1,0 +1,577 @@
+<article class="lesson" id="lesson-203"
+  data-global-index="203"
+  data-topic-slug="2d-dynamic-programming"
+  data-index-in-topic="13"
+  data-difficulty="Hard"
+  data-leetcode="115"
+  data-pattern="Dynamic Programming"
+  data-estimated-min="75"
+  data-prerequisites="Java cơ bản; String; Loop; Đệ quy; Memoization; DP 1D/2D cơ bản (Unique Paths, Edit Distance)"
+  data-skills="2D DP trên 2 chuỗi; Subsequence counting; State transition; Space optimization 1D; Overflow awareness">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Dynamic Programming</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/distinct-subsequences/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">203. Distinct Subsequences</h2>
+  <p class="lesson-summary">Cho hai chuỗi s và t, đếm số subsequences phân biệt của s bằng đúng t — một bài đếm kinh điển trên 2D DP với chuỗi.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Distinct Subsequences</td></tr>
+    <tr><td>LeetCode</td><td>#115</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>2-D Dynamic Programming</td></tr>
+    <tr><td>Algorithm pattern</td><td>Dynamic Programming (string subsequence counting)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/distinct-subsequences/">leetcode.com/problems/distinct-subsequences</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Loop; Đệ quy; Memoization; DP 1D/2D cơ bản</td></tr>
+    <tr><td>Skills learned</td><td>DP trên 2 chuỗi; đếm subsequences; tối ưu không gian 1D; xử lý overflow</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> cho hai chuỗi <code>s</code> và <code>t</code>. Một <em>subsequence</em> của s là chuỗi tạo được bằng cách xóa một số (có thể không xóa) ký tự của s mà <strong>không thay đổi thứ tự</strong> các ký tự còn lại. Hãy đếm số subsequences <strong>phân biệt</strong> của s mà bằng đúng t.</p>
+    <p><strong>Input:</strong> <code>String s</code>, <code>String t</code> (1 ≤ |s|, |t| ≤ 1000, chỉ chứa chữ cái tiếng Anh). <strong>Output:</strong> <code>int</code> — số subsequences của s bằng t, đề bài đảm bảo kết quả vừa 32-bit int.</p>
+    <p><strong>Constraints:</strong> 1 ≤ s.length, t.length ≤ 1000; s và t chỉ chứa chữ cái tiếng Anh.</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public int numDistinct(String s, String t) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>s</th><th>t</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"rabbbit"</td><td>"rabbit"</td><td>3</td></tr>
+      <tr><td>normal</td><td>"babgbag"</td><td>"bag"</td><td>5</td></tr>
+      <tr><td>single match</td><td>"abc"</td><td>"abc"</td><td>1</td></tr>
+      <tr><td>no match</td><td>"abc"</td><td>"d"</td><td>0</td></tr>
+      <tr><td>t dài hơn s</td><td>"ab"</td><td>"abc"</td><td>0</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: bạn có chuỗi nguồn <code>s</code> và chuỗi mẫu <code>t</code>. Hãy đếm có bao nhiêu cách chọn ra một tập chỉ số <code>i₁ &lt; i₂ &lt; … &lt; i_|t|</code> trong <code>s</code> sao cho <code>s[i₁]s[i₂]…s[i_|t|] == t</code>. Mỗi tập chỉ số khác nhau là một "subsequence phân biệt" — kể cả khi các subsequences đó tạo ra cùng một chuỗi ký tự, chúng vẫn được đếm riêng nếu tập chỉ số khác nhau.</p>
+  <ul>
+    <li><strong>Input:</strong> hai chuỗi <code>s</code> và <code>t</code> (không rỗng, chỉ chữ cái).</li>
+    <li><strong>Output:</strong> một số nguyên — số cách chọn chỉ số tạo thành t từ s.</li>
+    <li><strong>Constraints:</strong> độ dài tối đa 1000 cho mỗi chuỗi → O(|s|·|t|) là chấp nhận được, O(2^|s|) thì không.</li>
+    <li><strong>Edge cases:</strong> (1) <code>|t| &gt; |s|</code> → luôn 0; (2) <code>t</code> không xuất hiện trong <code>s</code> → 0; (3) <code>s == t</code> → 1 (chỉ có đúng một cách chọn toàn bộ); (4) <code>s</code> chứa rất nhiều ký tự trùng (ví dụ "aaaa…a", "aa…a") → kết quả có thể rất lớn, cần cẩn thận overflow.</li>
+    <li><strong>Điều khiến bài khó:</strong> bài trông giống "tìm chuỗi con" nhưng thực chất là <em>đếm</em> — không liệt kê. Số cách có thể tăng theo cấp số nhân (ví dụ s = "aaaa…a" 1000 chữ a, t = "aa…a" 500 chữ a → C(1000, 500) khổng lồ, nhưng đề bài đảm bảo test vừa int). Khó ở chỗ: xây đúng công thức truy hồi và không bỏ sót/trùng cách đếm.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> s = "rabbbit", t = "rabbit". Ta cần giữ lại 6 ký tự theo thứ tự r-a-b-b-i-t. Trong s có 3 chữ 'b' liên tiếp, và t cần 2 chữ 'b' — vậy ta có C(3,2) = 3 cách chọn 2 trong 3 chữ 'b'. Các ký tự khác (r, a, i, t) chỉ có một lựa chọn. Kết quả: 3 cách.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Nếu bạn đang xét ký tự cuối s[i-1] và ký tự cuối t[j-1], có những khả năng nào xảy ra? Với mỗi khả năng, bạn có quyết định gì về việc "dùng s[i-1]" hay "bỏ qua s[i-1]"?</strong></li>
+    <li><strong>Nếu s[i-1] == t[j-1], có phải BẮT BUỘC phải ghép chúng không? Nếu không bắt buộc, số cách được tính như thế nào?</strong></li>
+    <li><strong>Nếu s[i-1] != t[j-1], bạn còn lựa chọn nào khác ngoài việc bỏ qua s[i-1] không?</strong></li>
+    <li><strong>Điều kiện biên khi j = 0 (t rỗng) là gì? Vì sao đúng?</strong></li>
+    <li><strong>Điều kiện biên khi i = 0 (s rỗng) mà j &gt; 0 thì sao?</strong></li>
+    <li><strong>Bảng DP này có giống pattern nào bạn đã gặp chưa? Mỗi ô (i,j) cần những ô nào ở hàng trên?</strong></li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề nói "đếm subsequences" hoặc "đếm cách khớp mẫu trong chuỗi" → nghĩ ngay đến DP 2D trên hai chuỗi. Nếu đề hỏi "tìm" (một cách) thì dùng two pointers / greedy; nhưng "đếm TẤT CẢ cách" → DP là con đường duy nhất tránh liệt kê.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy định nghĩa dp[i][j] = số subsequences của s[0..i-1] bằng t[0..j-1], rồi tự trả lời: việc s[i-1] bằng hay khác t[j-1] ảnh hưởng đến lựa chọn của bạn như thế nào?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Khi s[i-1] != t[j-1]: chỉ có một lựa chọn — bỏ qua s[i-1] → dp[i][j] = dp[i-1][j]. Khi s[i-1] == t[j-1]: bạn KHÔNG bắt buộc phải ghép — có HAI lựa chọn: (a) dùng s[i-1] khớp t[j-1] → dp[i-1][j-1] cách; (b) bỏ qua s[i-1] → dp[i-1][j] cách; tổng hai cái này chính là dp[i][j]. Biên: dp[i][0] = 1 (mọi s đều chứa subsequence rỗng), dp[0][j] = 0 với j &gt; 0 (chuỗi rỗng không chứa subsequence khác rỗng).</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức đầy đủ: dp[i][j] = dp[i-1][j] + (s[i-1]==t[j-1] ? dp[i-1][j-1] : 0), với điều kiện biên dp[i][0]=1, dp[0][j]=0 (j &gt; 0). Đây là cùng pattern DP 2D trên hai chuỗi như Edit Distance / Longest Common Subsequence — mỗi ô (i,j) chỉ phụ thuộc (i-1, j-1), (i-1, j). Quan sát: hàng i chỉ phụ thuộc hàng i-1 → tối ưu không gian xuống mảng 1D cỡ |t|+1, duyệt j từ |t| xuống 1 (ngược chiều) để không ghi đè giá trị cần dùng. Lưu ý: kết quả có thể lớn, dùng long trung gian rồi ép về int nếu đề đảm bảo vừa int.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> liệt kê MỌI subsequences của s (bằng đệ quy: mỗi ký tự hoặc giữ hoặc bỏ), đếm bao nhiêu cái bằng t. Đây là cách trực tiếp nhất nếu bạn chưa biết DP — dịch nguyên văn định nghĩa "subsequence" thành code.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đề định nghĩa subsequence là "xóa một số ký tự" — mỗi ký tự có 2 lựa chọn (giữ/bỏ), tổng cộng 2^|s| khả năng. Đếm những khả năng tạo ra t chính là brute force trung thực.</p>
+  <p><strong>Các bước:</strong> (1) đệ quy <code>count(i, j)</code> = số cách khớp t[j..] từ s[i..]; (2) nếu j == |t| → trả 1 (đã khớp hết); (3) nếu i == |s| mà j &lt; |t| → trả 0 (hết s mà chưa khớp hết t); (4) nếu s[i] == t[j] → trả <code>count(i+1, j+1) + count(i+1, j)</code> (dùng s[i] hoặc bỏ qua); (5) ngược lại → <code>count(i+1, j)</code>.</p>
+  <pre class="pseudo"><code>BRUTE(s, t):
+  function count(i, j):
+    if j == |t|: return 1
+    if i == |s|: return 0
+    if s[i] == t[j]:
+      return count(i+1, j+1) + count(i+1, j)
+    else:
+      return count(i+1, j)
+  return count(0, 0)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // BRUTE FORCE: đệ quy liệt kê — chỉ để minh họa, KHÔNG nộp LeetCode
+    public int numDistinct(String s, String t) {
+        return count(s, t, 0, 0);
+    }
+
+    private int count(String s, String t, int i, int j) {
+        // Đã khớp hết t: đúng 1 cách (bỏ qua phần còn lại của s)
+        if (j == t.length()) return 1;
+        // Hết s mà chưa khớp hết t: không có cách nào
+        if (i == s.length()) return 0;
+
+        if (s.charAt(i) == t.charAt(j)) {
+            // Lựa chọn 1: dùng s[i] khớp t[j] → chuyển sang (i+1, j+1)
+            // Lựa chọn 2: bỏ qua s[i] → chuyển sang (i+1, j)
+            return count(s, t, i + 1, j + 1)
+                 + count(s, t, i + 1, j);
+        } else {
+            // Ký tự khác nhau: bắt buộc bỏ qua s[i]
+            return count(s, t, i + 1, j);
+        }
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "rab", t = "rb":</p>
+  <ul>
+    <li>count(0,0): s[0]='r' == t[0]='r' → count(1,1) + count(1,0)</li>
+    <li>count(1,1): s[1]='a' != t[1]='b' → count(2,1)</li>
+    <li>count(2,1): s[2]='b' == t[1]='b' → count(3,2) + count(3,1) = 1 + 0 = 1</li>
+    <li>count(1,0): s[1]='a' != t[0]='r' → count(2,0)</li>
+    <li>count(2,0): s[2]='b' != t[0]='r' → count(3,0) = 0</li>
+    <li>Tổng: 1 + 0 = 1 ✓ (chỉ có 1 cách: chọn s[0]='r' và s[2]='b')</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(2^|s|) — trong trường hợp xấu nhất (s toàn 'a', t toàn 'a'), mỗi bước rẽ 2 nhánh với độ sâu |s|. Với |s| = 1000 → không tưởng.</p>
+  <p><strong>Space Complexity:</strong> O(|s|) cho stack đệ quy (độ sâu tối đa |s|).</p>
+  <p><strong>Ưu điểm:</strong> trung thực với định nghĩa, dễ hiểu. <strong>Nhược điểm:</strong> tính lại cùng một (i,j) vô số lần — cùng một ô (i,j) được tính từ nhiều "đường đi" khác nhau trong cây đệ quy.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> cây đệ quy tính <code>count(i,j)</code> cho cùng một (i,j) nhiều lần. Ví dụ với s = "aaaa", t = "aa", ô (2,1) được tính từ ít nhất 2 nhánh khác nhau — dù kết quả của nó chỉ là MỘT con số cố định. Số ô (i,j) khác nhau chỉ có (|s|+1)×(|t|+1), nhưng số lời gọi phình theo cấp số mũ.</p>
+  <p><strong>Phép tính lặp lại:</strong> <code>count(i,j)</code> chỉ phụ thuộc vào s[i..] và t[j..] — không phụ thuộc vào "đã đi bằng con đường nào để tới (i,j)". Đây chính là overlapping subproblems: mọi đường đi tới (i,j) đều cho cùng một kết quả.</p>
+  <p><strong>Cách lưu trung gian — bước 1 (memoization):</strong> thêm mảng <code>memo[i][j]</code>; trước khi tính, kiểm tra đã có kết quả chưa; nếu có thì trả về ngay. Bây giờ mỗi ô chỉ được tính đúng một lần → O(|s|·|t|) lời gọi. Đây là bước "đỡ đói" nhưng vẫn đệ quy.</p>
+  <p><strong>Bước 2 (đổi sang bảng DP có thứ tự):</strong> vì kết quả của (i,j) chỉ cần (i-1, j-1) và (i-1, j), ta có thể dựng bảng từ trên xuống, từ trái sang phải với công thức:
+  <code>dp[i][j] = dp[i-1][j] + (s[i-1]==t[j-1] ? dp[i-1][j-1] : 0)</code>, với điều kiện biên <code>dp[i][0] = 1</code> (mọi s đều chứa subsequence rỗng) và <code>dp[0][j] = 0</code> với j &gt; 0 (chuỗi rỗng không chứa subsequence khác rỗng).</p>
+  <p><strong>Bước 3 (tối ưu không gian):</strong> quan sát invariant — để tính hàng i, ta chỉ cần hàng i-1. Hàng i-1 sau khi dùng xong không còn giá trị → gộp cả bảng 2D vào một mảng 1D cỡ |t|+1. Tuy nhiên, khác với Unique Paths (duyệt j tăng dần), bài này phải duyệt j <strong>GIẢM DẦN</strong> từ |t| xuống 1, vì công thức cần dp[j-1] của HÀNG TRƯỚC (chưa bị ghi đè). Nếu duyệt tăng, dp[j-1] đã bị cập nhật sang hàng hiện tại → sai.</p>
+  <p><strong>Invariant của vòng lặp 1D:</strong> sau khi xử lý xong hàng i, <code>dp[j]</code> = số subsequences của s[0..i-1] bằng t[0..j-1] cho mọi j. Khởi tạo: trước vòng ngoài, dp[0] = 1, dp[j] = 0 với j &gt; 0 — đúng cho s rỗng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> dp[i][j] = số subsequences của s[0..i-1] bằng t[0..j-1]. Nếu ký tự cuối bằng nhau, ta có hai lựa chọn (dùng hoặc bỏ qua); nếu khác nhau, chỉ có một lựa chọn (bỏ qua).</p>
+  <p><strong>Key Observation:</strong> (1) điều kiện biên dp[i][0] = 1 vì chuỗi rỗng là subsequence của mọi chuỗi; (2) hàng i chỉ phụ thuộc hàng i-1 → thu bảng 2D xuống mảng 1D; (3) duyệt j GIẢM DẦN để dp[j-1] vẫn là giá trị hàng trước (chưa bị ghi đè).</p>
+  <pre class="pseudo"><code>OPTIMIZED(s, t):
+  dp = array of size |t|+1, toàn 0
+  dp[0] = 1                          // chuỗi rỗng luôn khớp
+  for i = 1 .. |s|:                  // duyệt từng ký tự của s
+    for j = |t| down to 1:           // duyệt NGƯỢC để không ghi đè
+      if s[i-1] == t[j-1]:
+        dp[j] = dp[j] + dp[j-1]      // dùng + bỏ qua
+      // else: dp[j] giữ nguyên (bỏ qua s[i-1])
+  return dp[|t|]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // OPTIMIZED: DP 1D — dp[j] = số subsequences của s[0..i-1] bằng t[0..j-1]
+    public int numDistinct(String s, String t) {
+        int m = s.length(), n = t.length();
+        // Nếu t dài hơn s → không thể có subsequence nào
+        if (n > m) return 0;
+
+        // dp[j] = số cách khớp t[0..j-1] từ s đã duyệt
+        // Khởi tạo: dp[0] = 1 (chuỗi rỗng luôn khớp), còn lại = 0
+        long[] dp = new long[n + 1];
+        dp[0] = 1;
+
+        // Duyệt từng ký tự của s
+        for (int i = 1; i <= m; i++) {
+            // Duyệt NGƯỢC từ n xuống 1 để dp[j-1] vẫn là giá trị hàng trước
+            for (int j = n; j >= 1; j--) {
+                if (s.charAt(i - 1) == t.charAt(j - 1)) {
+                    dp[j] = dp[j] + dp[j - 1];
+                    // Dùng long để tránh overflow trung gian
+                    // (đề bài đảm bảo kết quả cuối vừa int, nhưng trung gian có thể lớn hơn)
+                }
+                // Nếu khác nhau: dp[j] giữ nguyên (bỏ qua s[i-1])
+            }
+        }
+
+        return (int) dp[n];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "rab", t = "rb" (m=3, n=2):</p>
+  <ul>
+    <li>Khởi tạo: dp = [1, 0, 0]</li>
+    <li>i=1 (s[0]='r'): j=2: 'r'!='b' → dp[2]=0; j=1: 'r'=='r' → dp[1]=dp[1]+dp[0]=0+1=1 ⇒ dp=[1,1,0]</li>
+    <li>i=2 (s[1]='a'): j=2: 'a'!='b' → dp[2]=0; j=1: 'a'!='r' → dp[1]=1 ⇒ dp=[1,1,0]</li>
+    <li>i=3 (s[2]='b'): j=2: 'b'=='b' → dp[2]=dp[2]+dp[1]=0+1=1; j=1: 'b'!='r' → dp[1]=1 ⇒ dp=[1,1,1]</li>
+    <li>Trả về dp[2] = 1 ✓</li>
+  </ul>
+  <p><strong>Dry run thứ hai</strong> s = "rabbbit", t = "rabbit" (m=7, n=6):</p>
+  <ul>
+    <li>Khởi tạo: dp = [1,0,0,0,0,0,0]</li>
+    <li>i=1 ('r'): j=6..2 không khớp; j=1: 'r'=='r' → dp[1]=1 ⇒ dp=[1,1,0,0,0,0,0]</li>
+    <li>i=2 ('a'): j=6..3 không khớp; j=2: 'a'=='a' → dp[2]=dp[2]+dp[1]=0+1=1 ⇒ dp=[1,1,1,0,0,0,0]</li>
+    <li>i=3 ('b'): j=6..5 không khớp; j=4: 'b'=='b' → dp[4]=dp[4]+dp[3]=0+0=0; j=3: 'b'=='b' → dp[3]=dp[3]+dp[2]=0+1=1 ⇒ dp=[1,1,1,1,0,0,0]</li>
+    <li>i=4 ('b'): j=6..5 không khớp; j=4: 'b'=='b' → dp[4]=dp[4]+dp[3]=0+1=1; j=3: 'b'=='b' → dp[3]=dp[3]+dp[2]=1+1=2 ⇒ dp=[1,1,1,2,1,0,0]</li>
+    <li>i=5 ('b'): j=6..5 không khớp; j=4: 'b'=='b' → dp[4]=dp[4]+dp[3]=1+2=3; j=3: 'b'=='b' → dp[3]=dp[3]+dp[2]=2+1=3 ⇒ dp=[1,1,1,3,3,0,0]</li>
+    <li>i=6 ('i'): j=6..6 không khớp; j=5: 'i'=='i' → dp[5]=dp[5]+dp[4]=0+3=3 ⇒ dp=[1,1,1,3,3,3,0]</li>
+    <li>i=7 ('t'): j=6: 't'=='t' → dp[6]=dp[6]+dp[5]=0+3=3 ⇒ dp=[1,1,1,3,3,3,3]</li>
+    <li>Trả về dp[6] = 3 ✓ (đúng như đã phân tích ở mục Understand: C(3,2)=3 cách chọn 2 trong 3 chữ 'b')</li>
+  </ul>
+  <p><strong>Edge cases:</strong> (1) |t| &gt; |s| → trả 0 ngay từ đầu (kiểm nhanh); (2) s == t → dp cuối = 1 (chỉ có đúng một cách chọn toàn bộ); (3) t không xuất hiện trong s → dp[n] = 0; (4) s và t rất dài (1000 ký tự) → O(m·n) = 10^6 phép tính, chạy tốt; (5) kết quả lớn → dùng long trung gian để tránh overflow, đề bài đảm bảo kết quả cuối vừa int.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Bảng DP 2D cho s = "rabbbit" (7 ký tự) và t = "rabbit" (6 ký tự) — mỗi ô dp[i][j] ghi số subsequences của s[0..i-1] bằng t[0..j-1]:</p>
+  <svg viewBox="0 0 720 420" role="img" aria-label="Bảng DP 2D cho Distinct Subsequences" style="max-width:720px;width:100%;height:auto;">
+    <defs>
+      <marker id="ar203" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <text x="20" y="24" fill="#94a3b8" font-size="13" font-family="sans-serif">dp[i][j] = số subsequences của s[0..i-1] bằng t[0..j-1]</text>
+    <!-- Header: t = "rabbit" -->
+    <g font-size="14" font-family="monospace" text-anchor="middle" fill="#fbbf24">
+      <text x="100" y="50">j=0</text>
+      <text x="180" y="50">j=1 (r)</text>
+      <text x="260" y="50">j=2 (a)</text>
+      <text x="340" y="50">j=3 (b)</text>
+      <text x="420" y="50">j=4 (b)</text>
+      <text x="500" y="50">j=5 (i)</text>
+      <text x="580" y="50">j=6 (t)</text>
+    </g>
+    <!-- Rows: s = "rabbbit" -->
+    <g font-size="15" font-family="monospace" text-anchor="middle">
+      <!-- i=0 (empty) -->
+      <text x="40" y="85" fill="#94a3b8" font-size="13" font-family="sans-serif">i=0</text>
+      <rect x="60" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="100" y="85" fill="#e2e8f0">1</text>
+      <rect x="140" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="85" fill="#e2e8f0">0</text>
+      <rect x="220" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="85" fill="#e2e8f0">0</text>
+      <rect x="300" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="340" y="85" fill="#e2e8f0">0</text>
+      <rect x="380" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="420" y="85" fill="#e2e8f0">0</text>
+      <rect x="460" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="85" fill="#e2e8f0">0</text>
+      <rect x="540" y="60" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="85" fill="#e2e8f0">0</text>
+      <!-- i=1 (r) -->
+      <text x="40" y="125" fill="#94a3b8" font-size="13" font-family="sans-serif">i=1 (r)</text>
+      <rect x="60" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="125" fill="#e2e8f0">1</text>
+      <rect x="140" y="100" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="180" y="125" fill="#a7f3d0">1</text>
+      <rect x="220" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="125" fill="#e2e8f0">0</text>
+      <rect x="300" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="340" y="125" fill="#e2e8f0">0</text>
+      <rect x="380" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="420" y="125" fill="#e2e8f0">0</text>
+      <rect x="460" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="125" fill="#e2e8f0">0</text>
+      <rect x="540" y="100" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="125" fill="#e2e8f0">0</text>
+      <!-- i=2 (a) -->
+      <text x="40" y="165" fill="#94a3b8" font-size="13" font-family="sans-serif">i=2 (a)</text>
+      <rect x="60" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="165" fill="#e2e8f0">1</text>
+      <rect x="140" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="165" fill="#e2e8f0">1</text>
+      <rect x="220" y="140" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="260" y="165" fill="#a7f3d0">1</text>
+      <rect x="300" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="340" y="165" fill="#e2e8f0">0</text>
+      <rect x="380" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="420" y="165" fill="#e2e8f0">0</text>
+      <rect x="460" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="165" fill="#e2e8f0">0</text>
+      <rect x="540" y="140" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="165" fill="#e2e8f0">0</text>
+      <!-- i=3 (b) -->
+      <text x="40" y="205" fill="#94a3b8" font-size="13" font-family="sans-serif">i=3 (b)</text>
+      <rect x="60" y="180" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="205" fill="#e2e8f0">1</text>
+      <rect x="140" y="180" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="205" fill="#e2e8f0">1</text>
+      <rect x="220" y="180" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="205" fill="#e2e8f0">1</text>
+      <rect x="300" y="180" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="340" y="205" fill="#a7f3d0">1</text>
+      <rect x="380" y="180" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="420" y="205" fill="#a7f3d0">0</text>
+      <rect x="460" y="180" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="205" fill="#e2e8f0">0</text>
+      <rect x="540" y="180" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="205" fill="#e2e8f0">0</text>
+      <!-- i=4 (b) -->
+      <text x="40" y="245" fill="#94a3b8" font-size="13" font-family="sans-serif">i=4 (b)</text>
+      <rect x="60" y="220" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="245" fill="#e2e8f0">1</text>
+      <rect x="140" y="220" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="245" fill="#e2e8f0">1</text>
+      <rect x="220" y="220" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="245" fill="#e2e8f0">1</text>
+      <rect x="300" y="220" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="340" y="245" fill="#a7f3d0">2</text>
+      <rect x="380" y="220" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="420" y="245" fill="#a7f3d0">1</text>
+      <rect x="460" y="220" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="245" fill="#e2e8f0">0</text>
+      <rect x="540" y="220" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="245" fill="#e2e8f0">0</text>
+      <!-- i=5 (b) -->
+      <text x="40" y="285" fill="#94a3b8" font-size="13" font-family="sans-serif">i=5 (b)</text>
+      <rect x="60" y="260" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="285" fill="#e2e8f0">1</text>
+      <rect x="140" y="260" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="285" fill="#e2e8f0">1</text>
+      <rect x="220" y="260" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="285" fill="#e2e8f0">1</text>
+      <rect x="300" y="260" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="340" y="285" fill="#a7f3d0">3</text>
+      <rect x="380" y="260" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="420" y="285" fill="#a7f3d0">3</text>
+      <rect x="460" y="260" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="285" fill="#e2e8f0">0</text>
+      <rect x="540" y="260" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="285" fill="#e2e8f0">0</text>
+      <!-- i=6 (i) -->
+      <text x="40" y="325" fill="#94a3b8" font-size="13" font-family="sans-serif">i=6 (i)</text>
+      <rect x="60" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="325" fill="#e2e8f0">1</text>
+      <rect x="140" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="325" fill="#e2e8f0">1</text>
+      <rect x="220" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="325" fill="#e2e8f0">1</text>
+      <rect x="300" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="340" y="325" fill="#e2e8f0">3</text>
+      <rect x="380" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="420" y="325" fill="#e2e8f0">3</text>
+      <rect x="460" y="300" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="500" y="325" fill="#a7f3d0">3</text>
+      <rect x="540" y="300" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="580" y="325" fill="#e2e8f0">0</text>
+      <!-- i=7 (t) -->
+      <text x="40" y="365" fill="#94a3b8" font-size="13" font-family="sans-serif">i=7 (t)</text>
+      <rect x="60" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="100" y="365" fill="#e2e8f0">1</text>
+      <rect x="140" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="180" y="365" fill="#e2e8f0">1</text>
+      <rect x="220" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="260" y="365" fill="#e2e8f0">1</text>
+      <rect x="300" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="340" y="365" fill="#e2e8f0">3</text>
+      <rect x="380" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="420" y="365" fill="#e2e8f0">3</text>
+      <rect x="460" y="340" width="80" height="40" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+      <text x="500" y="365" fill="#e2e8f0">3</text>
+      <rect x="540" y="340" width="80" height="40" fill="#0f3d2e" stroke="#34d399" stroke-width="1"/>
+      <text x="580" y="365" fill="#a7f3d0">3</text>
+    </g>
+    <text x="20" y="405" fill="#94a3b8" font-size="12" font-family="sans-serif">Ô xanh: ký tự khớp → dp[i][j] = dp[i-1][j] + dp[i-1][j-1]. Ô xám: không khớp → dp[i][j] = dp[i-1][j].</text>
+  </svg>
+  <p><strong>Truy vết mảng 1D</strong> cho s = "babgbag", t = "bag" (đáp án 5) — dp[j] sau mỗi lần duyệt s[i]:</p>
+  <table class="dryrun-table">
+    <tr><th>s[i]</th><th>dp[0]</th><th>dp[1] (b)</th><th>dp[2] (a)</th><th>dp[3] (g)</th></tr>
+    <tr><td>khởi tạo</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>'b'</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>'a'</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td>'b'</td><td>1</td><td>2</td><td>1</td><td>0</td></tr>
+    <tr><td>'g'</td><td>1</td><td>2</td><td>1</td><td>1</td></tr>
+    <tr><td>'b'</td><td>1</td><td>3</td><td>1</td><td>1</td></tr>
+    <tr><td>'a'</td><td>1</td><td>3</td><td>4</td><td>1</td></tr>
+    <tr><td>'g'</td><td>1</td><td>3</td><td>4</td><td>5</td></tr>
+  </table>
+  <p>Kết quả: dp[3] = 5 ✓ (đúng như đề bài cho).</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(|s|·|t|) — vòng ngoài chạy |s| lần, vòng trong |t| lần, mỗi bước chỉ một phép so sánh và một phép cộng O(1). Không thể tốt hơn theo nghĩa "phải xét mọi cặp (i,j)" vì kết quả ô đích phụ thuộc dây chuyền toàn bộ bảng.</li>
+    <li><strong>Space (optimized):</strong> O(|t|) auxiliary cho mảng dp — KHÔNG tính input. Đây là giảm từ O(|s|·|t|) của bảng 2D xuống O(|t|) nhờ invariant "hàng i chỉ cần hàng i-1".</li>
+    <li><strong>Brute:</strong> Time O(2^|s|) vì mỗi lời gọi rẽ 2 nhánh với độ sâu |s|; Space O(|s|) cho stack. Memoization trung gian: O(|s|·|t|) time, O(|s|·|t|) space (hoặc O(|s|) stack + memo).</li>
+    <li><strong>Best/Average/Worst (optimized):</strong> đều O(|s|·|t|) — không phụ thuộc giá trị input, chỉ phụ thuộc độ dài hai chuỗi.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy 2 nhánh)</th><th>Memoization (trung gian)</th><th>Optimized (DP 1D)</th></tr>
+    <tr><td>Time</td><td>O(2^|s|)</td><td>O(|s|·|t|)</td><td>O(|s|·|t|)</td></tr>
+    <tr><td>Space</td><td>O(|s|) stack</td><td>O(|s|·|t|) memo + stack</td><td>O(|t|) mảng dp</td></tr>
+    <tr><td>Có tính lại không?</td><td>Có — cùng (i,j) nhiều lần</td><td>Không (đã ghi nhớ)</td><td>Không (có thứ tự)</td></tr>
+    <tr><td>Chạy được (1000×1000)?</td><td>Không — TLE ngay</td><td>Được, nhưng tốn bộ nhớ</td><td>Được, gọn nhất</td></tr>
+    <tr><td>Tính biểu đạt</td><td>liệt kê từng cách</td><td>đệ quy + cache</td><td>dp[j] += dp[j-1] khi khớp</td></tr>
+  </table>
+  <p>Lý do memoization và DP cùng O(|s|·|t|): số ô (i,j) khác nhau đúng bằng (|s|+1)×(|t|+1), mỗi ô chỉ đóng góp O(1) phép tính. Điểm khác biệt duy nhất là <em>thứ tự</em> — DP bỏ đệ quy, thay bằng vòng lặp duyệt an toàn, nên tiết kiệm stack và gọn mã.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Mathematical Induction (quy nạp theo i, số ký tự của s đã xét) — phù hợp vì công thức truy hồi <code>dp[i][j]</code> chỉ phụ thuộc hàng i-1.</p>
+  <p><strong>Định lý cần chứng minh:</strong> với mọi 0 ≤ i ≤ |s|, 0 ≤ j ≤ |t|, sau khi bảng được tính xong, <code>dp[i][j]</code> bằng đúng số subsequences của s[0..i-1] bằng t[0..j-1].</p>
+  <ul>
+    <li><strong>Cơ sở (i = 0):</strong> xét s rỗng. dp[0][0] = 1 — chuỗi rỗng là subsequence của chính nó ✓. dp[0][j] = 0 với j &gt; 0 — chuỗi rỗng không chứa subsequence khác rỗng ✓.</li>
+    <li><strong>Bước quy nạp:</strong> giả sử định lý đúng với i-1 (tức dp[i-1][j] đúng với mọi j). Xét dp[i][j] với i &gt; 0.
+      <ul>
+        <li><strong>Với j = 0:</strong> dp[i][0] = 1 đặt sẵn ở điều kiện biên và bằng đúng số cách (chuỗi rỗng) — không cần truy hồi.</li>
+        <li><strong>Trường hợp 1 (j ≥ 1):</strong> s[i-1] != t[j-1]. Mọi subsequence của s[0..i-1] bằng t[0..j-1] KHÔNG thể dùng s[i-1] (vì ký tự cuối không khớp). Vậy chúng phải là subsequence của s[0..i-2] bằng t[0..j-1] → số cách = dp[i-1][j] ✓.</li>
+        <li><strong>Trường hợp 2 (j ≥ 1):</strong> s[i-1] == t[j-1]. Mọi subsequence của s[0..i-1] bằng t[0..j-1] chia thành hai tập phân biệt:
+          <ul>
+            <li>(a) Tập dùng s[i-1] để khớp t[j-1]: phần còn lại là subsequence của s[0..i-2] bằng t[0..j-2] → số cách = dp[i-1][j-1].</li>
+            <li>(b) Tập KHÔNG dùng s[i-1]: là subsequence của s[0..i-2] bằng t[0..j-1] → số cách = dp[i-1][j].</li>
+          </ul>
+          Hai tập này phân biệt (tập (a) dùng s[i-1], tập (b) không dùng) và phủ hết mọi khả năng → tổng = dp[i-1][j-1] + dp[i-1][j] ✓.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> bằng quy nạp, dp[i][j] đúng với mọi i, j; đặc biệt dp[|s|][|t|] = số subsequences của s bằng t — đúng yêu cầu.□</li>
+  </ul>
+  <p><strong>Liên hệ vòng lặp 1D:</strong> duyệt j GIẢM DẦN trong hàng i bảo đảm tại thời điểm cập nhật dp[j], ô dp[j-1] chưa bị sửa (vẫn là giá trị hàng i-1, đúng dp[i-1][j-1]) và dp[j] cũng chưa bị sửa (vẫn là dp[i-1][j]) — invariant ở mục optimize được bảo toàn từng bước.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Duyệt j tăng dần thay vì giảm dần trong DP 1D:</strong> <code>for (int j = 1; j &lt;= n; j++)</code> — khi cập nhật dp[j], dp[j-1] đã bị ghi đè sang hàng hiện tại → công thức trở thành dp[i][j] = dp[i-1][j] + dp[i][j-1] (sai). Phải duyệt từ n xuống 1 để dp[j-1] vẫn là giá trị hàng trước.</li>
+    <li><strong>Quên điều kiện biên dp[0] = 1:</strong> khởi tạo dp toàn 0 → mọi dp[j] luôn bằng 0 vì không có "hạt giống". dp[0] = 1 thể hiện "chuỗi rỗng luôn khớp" — đây là cơ sở của quy nạp.</li>
+    <li><strong>Overflow với int:</strong> kết quả cuối vừa int theo đề bài, nhưng trung gian có thể lớn hơn (ví dụ s = "aaaa…a", t = "aa…a"). Dùng <code>long[] dp</code> để an toàn, chỉ ép về int khi trả về.</li>
+    <li><strong>Không kiểm tra |t| &gt; |s|:</strong> nếu t dài hơn s → không thể có subsequence nào, trả 0 ngay. Không kiểm tra thì vòng lặp vẫn chạy đúng (dp[n] = 0), nhưng kiểm tra sớm tiết kiệm thời gian.</li>
+    <li><strong>Nhầm công thức khi ký tự bằng nhau:</strong> viết <code>dp[j] = dp[j-1]</code> (thay vì <code>dp[j] = dp[j] + dp[j-1]</code>) → vứt bỏ hoàn toàn số cách "bỏ qua s[i-1]", chỉ còn cách "dùng s[i-1]". Kết quả thiếu hụt nghiêm trọng.</li>
+    <li><strong>Dùng <code>String.charAt()</code> quá nhiều:</strong> trong vòng lặp lồng, mỗi lần gọi <code>charAt()</code> có overhead nhỏ. Với |s|, |t| ≤ 1000 thì không sao, nhưng nếu muốn tối ưu, chuyển sang <code>char[] sArr = s.toCharArray()</code> trước.</li>
+    <li><strong>Brute force không memo nộp lên LeetCode:</strong> TLE ngay với test lớn. Bài Hard này "dễ" đúng nghĩa đen, nhưng chỉ khi bạn tính mỗi ô (i,j) đúng một lần.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>s</th><th>t</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"rabbbit"</td><td>"rabbit"</td><td>3</td><td>test mẫu của đề bài</td></tr>
+    <tr><td>Normal</td><td>"babgbag"</td><td>"bag"</td><td>5</td><td>test mẫu thứ hai</td></tr>
+    <tr><td>Single match</td><td>"abc"</td><td>"abc"</td><td>1</td><td>s == t → chỉ 1 cách</td></tr>
+    <tr><td>No match</td><td>"abc"</td><td>"d"</td><td>0</td><td>t không xuất hiện trong s</td></tr>
+    <tr><td>t dài hơn s</td><td>"ab"</td><td>"abc"</td><td>0</td><td>edge case kiểm nhanh</td></tr>
+    <tr><td>Single char</td><td>"aaa"</td><td>"a"</td><td>3</td><td>3 cách chọn 1 trong 3 chữ 'a'</td></tr>
+    <tr><td>All same</td><td>"aaaa"</td><td>"aa"</td><td>6</td><td>C(4,2) = 6</td></tr>
+    <tr><td>Large (vừa int)</td><td>"aaaaaaaaaa" (10 a)</td><td>"aaaaa" (5 a)</td><td>252</td><td>C(10,5) = 252</td></tr>
+    <tr><td>Empty t</td><td>"abc"</td><td>""</td><td>1</td><td>chuỗi rỗng luôn khớp (nhưng constraints nói t không rỗng)</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + ", want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        eq(s.numDistinct("rabbbit", "rabbit"), 3, "normal 1");
+        eq(s.numDistinct("babgbag", "bag"), 5, "normal 2");
+        eq(s.numDistinct("abc", "abc"), 1, "single match");
+        eq(s.numDistinct("abc", "d"), 0, "no match");
+        eq(s.numDistinct("ab", "abc"), 0, "t longer than s");
+        eq(s.numDistinct("aaa", "a"), 3, "single char");
+        eq(s.numDistinct("aaaa", "aa"), 6, "all same C(4,2)");
+        eq(s.numDistinct("aaaaaaaaaa", "aaaaa"), 252, "large C(10,5)");
+        // Đối xứng: numDistinct(s,t) không đối xứng, nhưng kiểm edge
+        eq(s.numDistinct("a", "a"), 1, "single single");
+        eq(s.numDistinct("abc", ""), 1, "empty t (nếu chấp nhận)");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề bài yêu cầu liệt kê TẤT CẢ subsequences (không chỉ đếm), bạn sẽ làm gì?</strong> — Hướng suy luận: backtracking trên bảng DP, truy vết từ dp[|s|][|t|] ngược về dp[0][0], tại mỗi bước quyết định "dùng" hoặc "bỏ qua" dựa vào giá trị dp. Độ phức tạp sẽ là O(k·|t|) với k là số subsequences (output-sensitive).</li>
+    <li><strong>Nếu s và t rất dài (10^5) nhưng chỉ chứa vài ký tự khác nhau (ví dụ chỉ 'a' và 'b'), có cách nào nhanh hơn O(|s|·|t|) không?</strong> — Hint: nhóm các ký tự giống nhau lại, dùng tổ hợp thay vì DP. Ví dụ s = "aaa…a" (n chữ a), t = "aa…a" (k chữ a) → C(n, k).</li>
+    <li><strong>Nếu thay vì đếm subsequences bằng t, bạn đếm subsequences của s là palindrome?</strong> — Đây là bài "Count Palindromic Subsequences" (LeetCode 730), cũng dùng DP 2D nhưng công thức phức tạp hơn nhiều (cần tránh đếm trùng). Hướng: dp[i][j] = số palindrome trong s[i..j], chia theo ký tự đầu/cuối.</li>
+    <li><strong>Vì sao không đảo vai trò s và t được?</strong> — Hướng suy luận: subsequence là quan hệ KHÔNG đối xứng — "t là subsequence của s" khác "s là subsequence của t". Hãy tự kiểm chứng bằng một cặp chuỗi bất kỳ (vd s = "ab", t = "ba": có 0 cách bắt "ba" trong "ab", nhưng "ab" lại là subsequence của "ba"). Ngoài ra, lời giải hiện tại vốn đã đạt O(min): nếu |t| &gt; |s| thì trả 0 ngay O(1), còn nếu không thì mảng 1D cỡ |t| = O(min(|s|,|t|)).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Công thức truy hồi cốt lõi của Distinct Subsequences là gì?</div>
+    <div class="fc-back">dp[i][j] = dp[i-1][j] + (s[i-1]==t[j-1] ? dp[i-1][j-1] : 0). Nếu ký tự cuối bằng nhau, ta có hai lựa chọn (dùng hoặc bỏ qua); nếu khác nhau, chỉ có một lựa chọn (bỏ qua).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao brute force đệ quy bị TLE, còn DP thì không?</div>
+    <div class="fc-back">Đệ quy tính lại cùng một (i,j) nhiều lần (overlapping subproblems) → O(2^|s|) lời gọi; DP/memo tính mỗi ô đúng một lần → O(|s|·|t|). Số ô chỉ có (|s|+1)×(|t|+1), nhưng cây đệ quy phình theo cấp số mũ.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tối ưu không gian từ bảng 2D xuống 1D bằng cách nào, và điều kiện tiên quyết?</div>
+    <div class="fc-back">Hàng i chỉ phụ thuộc hàng i-1 → giữ một mảng dp cỡ |t|+1, duyệt j GIẢM DẦN và gán dp[j] += dp[j-1] khi ký tự khớp. Điều kiện tiên quyết: đúng thứ tự duyệt (giảm dần) để dp[j-1] vẫn là giá trị hàng trước.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện biên dp[i][0] = 1 có ý nghĩa gì?</div>
+    <div class="fc-back">Chuỗi rỗng là subsequence của MỌI chuỗi, kể cả chuỗi rỗng. Vậy với mọi i, số cách khớp t rỗng từ s[0..i-1] luôn bằng 1. Đây là "hạt giống" để DP lan ra.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào cần dùng long thay vì int trong bài này?</div>
+    <div class="fc-back">Kết quả cuối vừa int theo đề bài, nhưng trung gian có thể lớn hơn (ví dụ s = "aaaa…a", t = "aa…a"). Dùng long[] dp để tránh overflow, chỉ ép về int khi trả về.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với s = "rabbbit", t = "rabbit", kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">3</button>
+    <button type="button" class="quiz-option" data-opt="C">6</button>
+    <button type="button" class="quiz-option" data-opt="D">7</button>
+    <div class="quiz-explain">Trong s có 3 chữ 'b' liên tiếp, t cần 2 chữ 'b' → C(3,2) = 3 cách chọn. Các ký tự khác (r, a, i, t) chỉ có một lựa chọn. Đáp án A là số cách nếu chỉ có 2 chữ 'b'; C = 3! là giai thừa (sai); D = |s| (không liên quan).</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Trong dp[i][j] = dp[i-1][j] + (s[i-1]==t[j-1] ? dp[i-1][j-1] : 0), ý nghĩa của dp[i-1][j-1] là?</p>
+    <button type="button" class="quiz-option" data-opt="A">số cách khớp khi bỏ qua s[i-1]</button>
+    <button type="button" class="quiz-option" data-opt="B">số cách khớp khi bỏ qua t[j-1]</button>
+    <button type="button" class="quiz-option" data-opt="C">số cách khớp khi DÙNG s[i-1] để khớp t[j-1]</button>
+    <button type="button" class="quiz-option" data-opt="D">tổng số cách khớp của hàng trước</button>
+    <div class="quiz-explain">dp[i-1][j-1] = số subsequences của s[0..i-2] bằng t[0..j-2]. Khi s[i-1] == t[j-1], ta có thể dùng s[i-1] khớp t[j-1], phần còn lại cần khớp t[0..j-2] từ s[0..i-2] → đúng dp[i-1][j-1]. Đáp án A là dp[i-1][j]; B, D không mô tả đúng.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Complexity của lời giải DP 1D tối ưu là?</p>
+    <button type="button" class="quiz-option" data-opt="A">Time O(|s|·|t|), Space O(|t|)</button>
+    <button type="button" class="quiz-option" data-opt="B">Time O(2^|s|), Space O(|s|)</button>
+    <button type="button" class="quiz-option" data-opt="C">Time O(|s|·|t|), Space O(|s|·|t|)</button>
+    <button type="button" class="quiz-option" data-opt="D">Time O(|s|+|t|), Space O(|t|)</button>
+    <div class="quiz-explain">Vòng lặp chạy |s|×|t| phép so sánh và cộng → Time O(|s|·|t|); chỉ giữ một mảng |t|+1 phần tử → Space O(|t|). B là brute force, C là bảng 2D, D sai time (không thể chỉ duyệt tuyến tính vì phải xét mọi cặp).</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Đâu là lỗi SAI thường gặp nhất khi chuyển bảng 2D sang mảng 1D?</p>
+    <button type="button" class="quiz-option" data-opt="A">Khởi tạo dp toàn 0 thay vì dp[0]=1</button>
+    <button type="button" class="quiz-option" data-opt="B">Dùng int thay vì long</button>
+    <button type="button" class="quiz-option" data-opt="C">Quên kiểm tra |t| &gt; |s|</button>
+    <button type="button" class="quiz-option" data-opt="D">Duyệt j tăng dần khiến dp[j-1] đã bị ghi đè sang hàng hiện tại</button>
+    <div class="quiz-explain">Rolling array bắt buộc duyệt j GIẢM DẦN để dp[j-1] vẫn là giá trị hàng trước (dp[i-1][j-1]); duyệt tăng dần cho dp[i][j-1] → sai. A, B, C đều là lỗi nhưng không phải lỗi "chuyển 2D sang 1D" đặc trưng nhất.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Với s = "aaaa", t = "aa", kết quả là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">4</button>
+    <button type="button" class="quiz-option" data-opt="B">6</button>
+    <button type="button" class="quiz-option" data-opt="C">8</button>
+    <button type="button" class="quiz-option" data-opt="D">16</button>
+    <div class="quiz-explain">C(4,2) = 6 cách chọn 2 trong 4 chữ 'a'. Mỗi cách chọn là một subsequence phân biệt (khác tập chỉ số). Đáp án A = 4 là C(4,1); C = 8 = 2^3 (sai); D = 2^4 là tổng số subsequences của s (không liên quan).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

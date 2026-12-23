@@ -1,0 +1,549 @@
+<article class="lesson" id="lesson-089"
+  data-global-index="89"
+  data-topic-slug="trees"
+  data-index-in-topic="3"
+  data-difficulty="Easy"
+  data-leetcode="145"
+  data-pattern="Tree DFS"
+  data-estimated-min="40"
+  data-prerequisites="Java cơ bản; TreeNode; Recursion; Stack"
+  data-skills="Tree DFS; Iterative traversal; Loop invariant; Call stack simulation">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Easy">Easy</span>
+    <span class="badge badge-pattern">Tree DFS</span>
+    <span class="badge badge-time">~40 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/binary-tree-postorder-traversal/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">89. Binary Tree Postorder Traversal</h2>
+  <p class="lesson-summary">Duyệt nhị phân theo thứ tự postorder (trái → phải → gốc) và trả về danh sách giá trị; từ đệ quy đơn giản đến iterative một stack với lastVisited.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Binary Tree Postorder Traversal</td></tr>
+    <tr><td>LeetCode</td><td>#145</td></tr>
+    <tr><td>Difficulty</td><td>Easy</td></tr>
+    <tr><td>Topic</td><td>Trees</td></tr>
+    <tr><td>Algorithm pattern</td><td>Tree DFS (postorder)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/binary-tree-postorder-traversal/">leetcode.com/problems/binary-tree-postorder-traversal</a></td></tr>
+    <tr><td>Estimated time</td><td>~40 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; TreeNode; Recursion; Stack</td></tr>
+    <tr><td>Skills learned</td><td>Tree DFS; Iterative traversal; Loop invariant; Call stack simulation</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> <code>TreeNode root</code> — gốc cây nhị phân (0 ≤ số node ≤ 100, giá trị node trong [-100, 100]). <strong>Output:</strong> <code>List&lt;Integer&gt;</code> — giá trị các node theo thứ tự postorder (trái, phải, gốc).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public List&lt;Integer&gt; postorderTraversal(TreeNode root) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input (cây)</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>1→(2→(4,5), 3)</td><td>[4,5,2,3,1]</td></tr>
+      <tr><td>single</td><td>42</td><td>[42]</td></tr>
+      <tr><td>empty</td><td>null</td><td>[]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho gốc <code>root</code> của một cây nhị phân, trả về danh sách giá trị các node theo thứ tự <strong>postorder</strong> — tức là với mỗi node, ta xử lý <em>cây con trái trước</em>, rồi <em>cây con phải</em>, cuối cùng mới <em>thăm chính node đó</em>.</p>
+  <ul>
+    <li><strong>Input:</strong> <code>TreeNode root</code> — có thể là <code>null</code> (cây rỗng).</li>
+    <li><strong>Output:</strong> <code>List&lt;Integer&gt;</code> — thứ tự postorder; cây rỗng → danh sách rỗng.</li>
+    <li><strong>Constraints:</strong> 0 ≤ n ≤ 100 node; giá trị node trong [-100, 100].</li>
+    <li><strong>Edge cases:</strong> <code>root == null</code>; đúng 1 node; cây chỉ có nhánh trái; cây chỉ có nhánh phải; cây đầy đủ; giá trị âm / trùng nhau.</li>
+    <li><strong>Điều khiến bài khó:</strong> postorder "ghé thăm gốc cuối cùng" — không thể thăm node ngay khi chạm vào nó như preorder. Việc trì hoãn việc ghi giá trị cho tới khi cả hai cây con xong chính là trung tâm của bài (đệ quy dễ, iterative thì phải tự quản lý "xong chưa").</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> Cây <code>1</code> có con trái <code>2</code> (4, 5) và con phải <code>3</code>. Postorder: duyệt cây 2 → [4, 5, 2], rồi cây 3 → [3], rồi gốc → [4, 5, 2, 3, 1].</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu định nghĩa postorder là "trái → phải → gốc", bạn sẽ diễn đạt bằng lời gọi đệ quy như thế nào cho một node tùy ý?</li>
+    <li>Trong đệ quy, điều gì "tự lo" cho bạn việc chờ cả hai cây con xong rồi mới thăm gốc — và cấu trúc đó có nhược điểm gì với cây xơ (skewed tree)?</li>
+    <li>Khi chuyển sang iterative với <code>Stack</code>, bạn push node vào stack vào lúc nào: lúc mới gặp, hay lúc cả hai con xong? Tại sao câu trả lời không giống preorder?</li>
+    <li>Làm sao từ đỉnh stack biết được "cây con phải của node này đã xử lý xong rồi" — bạn cần nhớ thêm thông tin gì?</li>
+    <li>Nếu làm hai stack (duyệt gốc-phải-trái rồi đảo), bạn có đang tính thừa bước nào không?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói "postorder traversal", "traverse binary tree", thứ tự trái-phải-gốc → pattern <strong>Tree DFS</strong>. Dấu hiệu cần iterative: interviewer yêu cầu "không dùng recursion / tự quản lý stack", hoặc cây có thể rất sâu.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy viết lời gọi đệ quy trước: với node hiện tại, bạn gọi gì cho trái, gọi gì cho phải, rồi làm gì? Đừng vội nghĩ iterative — hiểu đúng định nghĩa là nền.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Với stack iterative: bạn cần đẩy node xuống và đi hết nhánh trái trước (giống khi descend). Khi nào thì được phép ghi giá trị node đó vào kết quả? — chỉ khi cả hai cây con đã xử lý xong.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ biến <code>lastVisited</code> = node vừa được ghi vào kết quả. Khi nhìn đỉnh <code>peek</code> của stack: nếu <code>peek.right != null</code> và <code>lastVisited != peek.right</code> thì chưa xong phải → tiếp tục sang phải; ngược lại đã xong → ghi <code>peek</code> và pop.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính định nghĩa postorder — viết đệ quy: xử lý cây con trái, rồi cây con phải, rồi thêm giá trị gốc. Đây là "brute" vì dùng thẳng call stack của hệ điều hành, không tự kiểm soát cấu trúc duyệt.</p>
+  <p><strong>Các bước:</strong> (1) nếu node null → dừng; (2) gọi đệ quy cây trái; (3) gọi đệ quy cây phải; (4) thêm <code>node.val</code> vào kết quả.</p>
+  <pre class="pseudo"><code>BRUTE(node, result):
+  if node == null: return
+  BRUTE(node.left, result)    // 1. trái
+  BRUTE(node.right, result)   // 2. phải
+  result.append(node.val)     // 3. gốc — SAU cả hai con</code></pre>
+  <pre class="code-block" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Brute: đệ quy trực tiếp theo định nghĩa postorder
+class Solution {
+    public List<Integer> postorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        collect(root, result);
+        return result;
+    }
+
+    private void collect(TreeNode node, List&lt;Integer&gt; result) {
+        if (node == null) {
+            return; // base case: node rỗng không đóng góp gì
+        }
+        collect(node.left, result);   // 1. duyệt hết cây con trái
+        collect(node.right, result);  // 2. duyệt hết cây con phải
+        result.add(node.val);         // 3. mới thăm gốc — chính là "post"-order
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây 1→(2→(4,5), 3):</p>
+  <ul>
+    <li>collect(1): đi trái → collect(2)</li>
+    <li>collect(2): đi trái → collect(4) → thêm 4; đi phải → collect(5) → thêm 5; thêm 2 → result=[4,5,2]</li>
+    <li>collect(1): đi phải → collect(3) → thêm 3 → result=[4,5,2,3]</li>
+    <li>collect(1): thêm 1 → result=[4,5,2,3,1] ✓</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi node được gọi đúng một lần, mỗi lần O(1) công việc. <strong>Space Complexity:</strong> O(h) — chiều sâu call stack, h = chiều cao cây; worst-case h = n (cây xơ) → O(n).</p>
+  <p><strong>Ưu điểm:</strong> ngắn gọn, đúng định nghĩa, dễ chứng minh. <strong>Nhược điểm:</strong> phụ thuộc call stack hệ thống — cây xơ sâu 10⁵ có thể StackOverflow; interviewer thường hỏi "viết iterative"; không kiểm soát được thứ tự push/pop.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> không phải Time (O(n) đã tối ưu vì phải chạm mọi node), mà là <strong>Space phụ thuộc call stack ẩn</strong> — đệ quy không kiểm soát được stack, tràn stack với cây xơ, và không "tự viết được" khi cần iterative.</p>
+  <p><strong>Phép tính lặp lại:</strong> đệ quy đang "lập lại" cùng một khuôn: descend trái, descend phải, ghi gốc. Muốn iterative, ta phải <em>tự mô phỏng</em> chính khuôn đó bằng <code>Stack&lt;TreeNode&gt;</code> thay cho call stack.</p>
+  <p><strong>Chuỗi suy luận liên tục (brute → optimized):</strong></p>
+  <ol>
+    <li><strong>Bước 1 — Đệ quy dùng stack ẩn:</strong> mỗi lần gọi <code>collect</code> là một frame trên call stack; frame "đóng băng" tại dòng <code>result.add</code> chờ hai cây con xong. Muốn iterative, ta cần cấu trúc giữ lại các frame đang chờ — chính là <code>Stack</code> tường minh.</li>
+    <li><strong>Bước 2 — Descend như đệ quy:</strong> khi còn node, cứ đẩy node vào stack rồi đi <code>left</code> cho tới null (mô phỏng "đi hết nhánh trái trước").</li>
+    <li><strong>Bước 3 — Điểm nghẽn của stack đơn giản:</strong> với preorder ta pop/ghi ngay khi thấy node; với postorder <em>không được</em> — node phải đợi cả hai con xong. Vậy khi nhìn đỉnh stack, làm sao biết "đã xong chưa"?</li>
+    <li><strong>Bước 4 — Cách lưu trung gian — <code>lastVisited</code>:</strong> nếu biết node vừa ghi vào kết quả, thì với đỉnh <code>peek</code>: nếu <code>peek.right</code> tồn tại và <code>lastVisited != peek.right</code> nghĩa là chưa từng hoàn thành cây con phải → phải tiếp tục sang phải. Ngược lại (không có right, hoặc <code>lastVisited == peek.right</code> — tức subtree phải vừa xong, vì root của subtree phải chính là node cuối được ghi trong postorder của nó) → <code>peek</code> đã sẵn sàng → ghi và pop.</li>
+    <li><strong>Bước 5 — Hai-stack (tùy chọn, dẫn tới một-stack):</strong> cách khác là duyệt "gốc-phải-trái" đẩy sang stack2 rồi pop stack2 → được "trái-phải-gốc". Đúng nhưng tốn stack thứ hai O(n) và hai lần đẩy. Quan sát: ta chỉ cần <em>nhớ node vừa xong</em> — đó chính là <code>lastVisited</code>, chiếm O(1) thay vì O(n).</li>
+    <li><strong>Bước 6 — Gộp:</strong> một stack + <code>lastVisited</code> + vòng lặp descend-trái là đủ. Space vẫn O(h) nhưng h do ta quản lý, không lo tràn call stack ẩn; cùng bound với đệ quy nhưng iterative thường nhẹ hơn và hiển nhiên hơn với interviewer.</li>
+  </ol>
+  <p><strong>Invariant (chuẩn bị cho proof):</strong> tại mỗi lần xét đỉnh <code>peek</code>, mọi node đã ghi vào kết quả đúng theo postorder của phần cây đã xử lý; nếu <code>lastVisited</code> là con phải của <code>peek</code> thì cây con phải của <code>peek</code> đã hoàn thành đúng postorder, và cây con trái của <code>peek</code> cũng đã hoàn thành (vì ta luôn descend hết trái trước khi có cơ hội xét phải / ghi <code>peek</code>).</p>
+  <p><strong>Lưu trung gian:</strong> thay cho call stack ẩn → <code>Stack&lt;TreeNode&gt;</code> tường minh (O(h)); thay cho việc nhớ "cây nào chờ" → một reference <code>lastVisited</code> (O(1)).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> iterative DFS với một stack: descend hết nhánh trái; khi đỉnh stack đã có cả hai cây con xử lý xong (dùng <code>lastVisited</code> để nhận biết) thì ghi giá trị và pop.</p>
+  <p><strong>Key Observation:</strong> trong postorder, <em>node cuối cùng được ghi trong một subtree chính là root của subtree đó</em>. Vậy <code>lastVisited == peek.right</code> đúng nghĩa "cây con phải vừa xong".</p>
+  <pre class="pseudo"><code>OPTIMIZED(root):
+  result = []
+  stack = []
+  lastVisited = null
+  curr = root
+  while curr != null or stack not empty:
+    while curr != null:
+      stack.push(curr)
+      curr = curr.left          // descend hết trái
+    peek = stack.top()
+    if peek.right != null and lastVisited != peek.right:
+      curr = peek.right         // chưa xong phải → sang phải
+    else:
+      result.append(peek.val)   // trái (và phải nếu có) đã xong
+      lastVisited = stack.pop()
+  return result</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>import java.util.*;
+
+// TreeNode theo chuẩn LeetCode (judge cung cấp sẵn; khai báo để compile cục bộ)
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val; this.left = left; this.right = right;
+    }
+}
+
+// Optimized: iterative postorder — 1 stack + lastVisited, không dùng call stack đệ quy
+class Solution {
+    public List<Integer> postorderTraversal(TreeNode root) {
+        List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+        Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+        TreeNode curr = root;
+        TreeNode lastVisited = null; // node vừa ghi vào result
+
+        while (curr != null || !stack.isEmpty()) {
+            // Descend hết nhánh trái — mô phỏng phần "đi trái" của đệ quy
+            while (curr != null) {
+                stack.push(curr);
+                curr = curr.left;
+            }
+            TreeNode peek = stack.peek();
+            // Nếu có con phải và con phải CHƯA được ghi (lastVisited != peek.right)
+            // → phải tiếp tục xử lý subtree phải trước khi thăm peek
+            if (peek.right != null && lastVisited != peek.right) {
+                curr = peek.right;
+            } else {
+                // Cả hai con đã xong (hoặc không có) → thăm peek
+                result.add(peek.val);
+                lastVisited = stack.pop();
+            }
+        }
+        return result;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> cây 1→(2→(4,5), 3):</p>
+  <ul>
+    <li>Descend: stack=[1,2,4], curr=null. peek=4, không right → ghi 4, last=4, stack=[1,2]</li>
+    <li>peek=2, right=5≠null, last(4)≠5 → curr=5. Descend: stack=[1,2,5]. peek=5 → ghi 5, last=5, stack=[1,2]</li>
+    <li>peek=2, right=5, last==5 → ghi 2, last=2, stack=[1]</li>
+    <li>peek=1, right=3≠null, last(2)≠3 → curr=3. stack=[1,3]. ghi 3, last=3, stack=[1]</li>
+    <li>peek=1, right=3, last==3 → ghi 1, last=1, stack=[] → xong. result=[4,5,2,3,1] ✓</li>
+  </ul>
+  <p><strong>Edge cases:</strong> <code>root==null</code> → vòng ngoài không chạy, return [] ✓; 1 node → descend push, không right → ghi ngay ✓; cây chỉ trái / chỉ phải → nhánh "không có" xử lý qua <code>peek.right == null</code>; giá trị âm / trùng không ảnh hưởng vì chỉ đọc <code>val</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>SVG tĩnh: cây mẫu với <strong>chữ số đỏ</strong> = thứ tự postorder được ghi; mũi tên xanh = nhánh descend-trái; cam = nhánh phải chờ <code>lastVisited</code>.</p>
+  <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây nhị phân với thứ tự postorder 4 5 2 3 1">
+    <defs>
+      <marker id="aGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#27ae60"/>
+      </marker>
+      <marker id="aOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e67e22"/>
+      </marker>
+    </defs>
+    <!-- edges -->
+    <line x1="320" y1="70" x2="180" y2="140" stroke="#27ae60" stroke-width="2" marker-end="url(#aGreen)"/>
+    <line x1="320" y1="70" x2="460" y2="140" stroke="#e67e22" stroke-width="2" marker-end="url(#aOrange)"/>
+    <line x1="180" y1="175" x2="100" y2="245" stroke="#27ae60" stroke-width="2" marker-end="url(#aGreen)"/>
+    <line x1="180" y1="175" x2="260" y2="245" stroke="#27ae60" stroke-width="2" marker-end="url(#aGreen)"/>
+    <!-- nodes -->
+    <g font-family="monospace" font-size="16" text-anchor="middle">
+      <circle cx="320" cy="55" r="22" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="320" y="61">1</text>
+      <text x="352" y="40" fill="#c0392b" font-weight="bold">5</text>
+
+      <circle cx="180" cy="158" r="22" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="180" y="164">2</text>
+      <text x="212" y="143" fill="#c0392b" font-weight="bold">3</text>
+
+      <circle cx="460" cy="158" r="22" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="460" y="164">3</text>
+      <text x="492" y="143" fill="#c0392b" font-weight="bold">4</text>
+
+      <circle cx="100" cy="263" r="22" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="100" y="269">4</text>
+      <text x="132" y="248" fill="#c0392b" font-weight="bold">1</text>
+
+      <circle cx="260" cy="263" r="22" fill="#ecf0f1" stroke="#2c3e50" stroke-width="2"/>
+      <text x="260" y="269">5</text>
+      <text x="292" y="248" fill="#c0392b" font-weight="bold">2</text>
+    </g>
+    <text x="320" y="320" text-anchor="middle" font-size="14" fill="#2c3e50">Postorder: 4 → 5 → 2 → 3 → 1  (số đỏ = thứ tự ghi)</text>
+    <text x="40" y="30" font-size="12" fill="#27ae60">xanh = descend left</text>
+    <text x="480" y="30" font-size="12" fill="#e67e22">cam = chờ lastVisited</text>
+  </svg>
+  <div class="viz" data-viz="stack" data-values="1,2,5" data-caption="Stack khi đang xử lý node 5 — đỉnh là 5 (chưa ghi), dưới là 2 đang chờ, dưới nữa là 1 chờ subtree phải"></div>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Thao tác</th><th>Stack (đỉnh bên phải)</th><th>lastVisited</th><th>result</th></tr>
+    <tr><td>0</td><td>init</td><td>[]</td><td>null</td><td>[]</td></tr>
+    <tr><td>1</td><td>descend trái</td><td>[1,2,4]</td><td>null</td><td>[]</td></tr>
+    <tr><td>2</td><td>ghi 4, pop</td><td>[1,2]</td><td>4</td><td>[4]</td></tr>
+    <tr><td>3</td><td>peek=2, last≠right(5) → sang 5</td><td>[1,2,5]</td><td>4</td><td>[4]</td></tr>
+    <tr><td>4</td><td>ghi 5, pop</td><td>[1,2]</td><td>5</td><td>[4,5]</td></tr>
+    <tr><td>5</td><td>peek=2, last==right(5) → ghi 2</td><td>[1]</td><td>2</td><td>[4,5,2]</td></tr>
+    <tr><td>6</td><td>peek=1, last≠right(3) → sang 3</td><td>[1,3]</td><td>2</td><td>[4,5,2]</td></tr>
+    <tr><td>7</td><td>ghi 3, pop</td><td>[1]</td><td>3</td><td>[4,5,2,3]</td></tr>
+    <tr><td>8</td><td>peek=1, last==right(3) → ghi 1</td><td>[]</td><td>1</td><td>[4,5,2,3,1]</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> O(n) — mỗi node bị push vào stack đúng 1 lần và pop đúng 1 lần; mỗi vòng lặp xử lý O(1). Không thể tốt hơn vì phải xuất n giá trị.</li>
+    <li><strong>Space (optimized):</strong> O(h) auxiliary cho stack — h = chiều cao cây; worst-case h = n (cây xơ) → O(n); best-case cây cân bằng → O(log n). <code>result</code> O(n) là output (không tính auxiliary theo convention LeetCode thường chấp nhận).</li>
+    <li><strong>Best/Average/Worst time:</strong> đều O(n) — không phụ thuộc giá trị node.</li>
+    <li><strong>Best/Worst space:</strong> best O(log n) cây cân bằng, worst O(n) cây xơ — cùng bound với đệ quy nhưng do ta kiểm soát, không tràn call stack hệ thống.</li>
+    <li><strong>Recursive variant:</strong> time O(n), space O(h) call stack — cùng bound, nhưng có nguy cơ StackOverflow thật với cây rất sâu.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (đệ quy)</th><th>Optimized (iterative 1 stack + lastVisited)</th></tr>
+    <tr><td>Time</td><td>O(n) — mỗi node 1 lần gọi</td><td>O(n) — mỗi node 1 push + 1 pop</td></tr>
+    <tr><td>Space</td><td>O(h) call stack ẩn</td><td>O(h) stack tường minh + O(1) lastVisited</td></tr>
+    <tr><td>Control</td><td>không kiểm soát stack hệ thống</td><td>tự quản lý — không lo StackOverflow</td></tr>
+    <tr><td>Đọc được với interviewer</td><td>ngắn nhưng "đen box"</td><td>hiển nhiên từng bước push/pop</td></tr>
+    <tr><td>Phụ thuộc nền tảng</td><td>có (stack size JVM)</td><td>không</td></tr>
+  </table>
+  <p>Bài này asymptotics time đã O(n) từ đầu — điểm tối ưu là <strong>thay stack ẩn bằng stack tường minh + lastVisited O(1)</strong>, đúng tinh thần "tự mô phỏng đệ quy" của Tree DFS iterative.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant cho iterative version (phù hợp — vòng lặp while với stack và lastVisited, không có optimal substructure / greedy choice). Định nghĩa postorder đệ quy được dùng làm ground truth.</p>
+  <p><strong>Định nghĩa ground truth:</strong> <code>post(null) = []</code>; <code>post(node) = post(node.left) ‖ post(node.right) ‖ [node.val]</code>.</p>
+  <p><strong>Invariant (I):</strong> tại <strong>đầu</strong> mỗi lần vào vòng lặp ngoài:</p>
+  <ul>
+    <li>(I1) <code>result</code> bằng đúng phép nối postorder của các subtree đã hoàn thành (gốc của chúng đúng là các node đã pop), theo đúng thứ tự các subtree đó được hoàn thành trong cây;</li>
+    <li>(I2) <code>stack</code> chứa đúng các node đã push nhưng chưa ghi vào <code>result</code>, và chúng tạo thành đường đi từ root xuống đỉnh; nếu stack khác rỗng thì cây con trái của node trên đỉnh đã xử lý xong (hoặc <code>peek.left == null</code>). <em>Lưu ý:</em> node dưới đỉnh KHÔNG nhất định đã xong cây con trái — có thể node nằm ngay phía trên nó chính là thuộc subtree trái đang xử lý dở.</li>
+    <li>(I3) <code>lastVisited</code> là node cuối cùng được thêm vào <code>result</code>, hoặc null nếu chưa ghi gì — và nếu <code>lastVisited</code> là con phải của node trên đỉnh stack thì subtree phải đó đã hoàn thành đúng postorder.</li>
+  </ul>
+  <ul>
+    <li><strong>Khởi tạo:</strong> <code>curr=root</code>, stack rỗng, <code>lastVisited=null</code>, <code>result=[]</code>. (I1) đúng (chưa subtree nào xong). (I2) đúng (stack rỗng — vô nghiệm). (I3) đúng (chưa ghi). Nếu root==null, vòng không chạy, trả [] đúng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng. Xét thân vòng:
+      <ol>
+        <li><em>Inner while descend trái:</em> push từng node rồi đi <code>left</code> tới null — kéo dài đường đi root→đỉnh, khớp với bước "đi hết nhánh trái trước" của đệ quy. Node mới nhất vừa push có <code>left == null</code> nên điều kiện (I2) cho đỉnh giữ đúng; các node bên dưới chỉ giữ tính chất "chưa ghi + nằm trên đường đi" (left của chúng có thể đang xử lý dở qua node phía trên — đúng như (I2) đã nêu). <code>result</code>/<code>lastVisited</code> không đổi → (I1)(I3) giữ.</li>
+        <li><em>Nhánh <code>curr = peek.right</code>:</em> điều kiện <code>peek.right != null && lastVisited != peek.right</code> nghĩa là subtree phải chưa ghi xong (nếu subtree phải đã xong thì node cuối được ghi sẽ chính là <code>peek.right</code>, và khi đó <code>peek</code> sẽ được ghi ngay ở lần soi đỉnh kế tiếp — không thể còn nằm trên stack với <code>lastVisited</code> khác). Ta giao <code>curr</code> cho việc xử lý subtree phải — đúng thứ tự postorder (trái đã xong, giờ phải). Stack không đổi, chưa ghi gì mới → (I1)(I2)(I3) giữ.</li>
+        <li><em>Nhánh ghi + pop:</em> điều kiện vào nhánh này: không có right, hoặc <code>lastVisited == peek.right</code>. Theo (I2), cây con trái của <code>peek</code> đã xong; theo (I3), subtree phải (nếu có) đã hoàn thành đúng postorder. Vậy <code>result.add(peek.val)</code> đúng là phép nối <code>post(left) ‖ post(right) ‖ [val]</code> — khớp định nghĩa. Pop gỡ phần tử cuối đường đi → (I2) giữ cho node dưới: nếu node vừa pop là con trái của đỉnh mới thì subtree trái của đỉnh mới vừa hoàn thành; nếu là con phải thì trái của đỉnh mới đã xong từ trước (chỉ đi phải khi trái xong). <code>lastVisited = peek</code> giữ (I3); (I1) tăng thêm đúng một subtree hoàn thành.</li>
+      </ol>
+    </li>
+    <li><strong>Kết thúc:</strong> vòng thoát khi <code>curr==null && stack.isEmpty()</code>. Theo (I2), mọi node đã push đều đã ghi (không còn node chờ); mọi node đều đã từng push (left khi descend, right khi giao <code>curr = peek.right</code>) nên result đúng postorder toàn cây. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Ghi giá trị node quá sớm (như preorder):</strong> <code>result.add(peek.val)</code> ngay khi push hoặc ngay khi mới peek mà chưa kiểm tra hai con — ra thứ tự sai (giống preorder/inorder). Phải chờ <code>lastVisited</code> xác nhận subtree phải xong.</li>
+    <li><strong>Quên <code>lastVisited</code> và dùng cách "đánh dấu visited" sai:</strong> nếu chỉ <code>visited</code> boolean một lần, sẽ ghi <code>peek</code> ngay lần đầu thấy, không chờ phải. Postorder cần biết <em>con phải đã ghi xong</em>, không phải "đã từng thấy".</li>
+    <li><strong>Sai điều kiện sang phải:</strong> viết <code>if (peek.right != null)</code> mà thiếu <code>&amp;&amp; lastVisited != peek.right</code> → lần thứ hai gặp <code>peek</code> lại đi phải lần nữa → lặp vô hạn hoặc sai thứ tự.</li>
+    <li><strong>Đảo thứ tự gọi trong đệ quy:</strong> viết <code>right</code> trước <code>left</code> (thứ tự phải–trái–gốc) → thành postorder của cây lật (mirror); ghi gốc giữa hai nhánh → thành inorder. Ghi nhớ: postorder — gốc được ghi <strong>sau</strong> cả hai con.</li>
+    <li><strong>Quên base case null trong đệ quy:</strong> không check <code>node == null</code> → NPE khi con trỏ thiếu. Hoặc base case đúng nhưng <code>result</code> bị tạo lại mỗi frame (trả về list rỗng sai).</li>
+    <li><strong>Quên nhánh <code>curr</code> trong điều kiện vòng:</strong> viết <code>while (!stack.isEmpty())</code> thuần mà không còn chỗ xử lý <code>curr</code> (descend từ root) → root không bao giờ được push, cây bị bỏ sót; hoặc viết <code>stack.peek()/pop()</code> khi chưa chắc stack có phần tử → NPE. Luôn giữ <code>while (curr != null || !stack.isEmpty())</code> — nhánh <code>curr != null</code> lo descend, nhánh stack lo xử lý đỉnh.</li>
+    <li><strong>Dùng <code>Stack</code> (java.util.Stack) mà không biết nó Vector:</strong> hoạt động đúng nhưng legacy; prefer <code>ArrayDeque</code> — không ảnh hưởng đáp án phỏng vấn nhưng nên biết.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input (cây level-order)</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>[1,2,3,4,5,null,6]</td><td>[4,5,2,6,3,1]</td><td>cây đầy đủ một phần</td></tr>
+    <tr><td>LC example</td><td>[1,null,2,3]</td><td>[3,2,1]</td><td>chỉ nhánh phải, có nhánh trái ở depth 2</td></tr>
+    <tr><td>Empty</td><td>null</td><td>[]</td><td>0 node — edge case quan trọng</td></tr>
+    <tr><td>Single</td><td>[42]</td><td>[42]</td><td>1 node — cả hai nhánh null</td></tr>
+    <tr><td>Left-skew</td><td>[1,2,null,3,null,4]</td><td>[4,3,2,1]</td><td>cây xơ trái — worst depth</td></tr>
+    <tr><td>Right-skew</td><td>[1,null,2,null,3,null,4]</td><td>[4,3,2,1]</td><td>cây xơ phải — test lastVisited nhánh phải</td></tr>
+    <tr><td>Duplicates</td><td>[1,1,1]</td><td>[1,1,1]</td><td>giá trị trùng — chỉ khác vị trí</td></tr>
+    <tr><td>Negative</td><td>[-1,null,-2,-3]</td><td>[-3,-2,-1]</td><td>giá trị âm trong [-100,100]</td></tr>
+    <tr><td>Boundary max</td><td>100 node xơ</td><td>100 giá trị</td><td>n tối đa theo constraints</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>// Harness: ghép với Solution (optimized) — build cây, assert postorder
+class Harness {
+    // Level-order với null (định dạng LeetCode): Integer[] → TreeNode
+    static TreeNode build(Integer[] arr) {
+        if (arr == null || arr.length == 0 || arr[0] == null) return null;
+        TreeNode root = new TreeNode(arr[0]);
+        java.util.Queue&lt;TreeNode&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() && i &lt; arr.length) {
+            TreeNode node = q.poll();
+            if (i &lt; arr.length && arr[i] != null) {
+                node.left = new TreeNode(arr[i]);
+                q.add(node.left);
+            }
+            i++;
+            if (i &lt; arr.length && arr[i] != null) {
+                node.right = new TreeNode(arr[i]);
+                q.add(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void check(List&lt;Integer&gt; got, Integer[] want, String name) {
+        List&lt;Integer&gt; expected = java.util.Arrays.asList(want);
+        if (!got.equals(expected)) {
+            throw new AssertionError(name + ": got " + got + " want " + expected);
+        }
+    }
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+
+        // Normal: [1,2,3,4,5,null,6] → postorder 4,5,2,6,3,1
+        check(s.postorderTraversal(build(new Integer[]{1, 2, 3, 4, 5, null, 6})),
+              new Integer[]{4, 5, 2, 6, 3, 1}, "normal");
+
+        // LC example: [1,null,2,3] → 3,2,1
+        check(s.postorderTraversal(build(new Integer[]{1, null, 2, 3})),
+              new Integer[]{3, 2, 1}, "lc-example");
+
+        // Empty
+        check(s.postorderTraversal(null), new Integer[]{}, "empty");
+
+        // Single
+        check(s.postorderTraversal(build(new Integer[]{42})),
+              new Integer[]{42}, "single");
+
+        // Left-skew chain 1-2-3-4 as left children (cũng biểu diễn được bằng level-order [1,2,null,3,null,4]);
+        // build thủ công cho ngắn
+        TreeNode ls = new TreeNode(1);
+        ls.left = new TreeNode(2);
+        ls.left.left = new TreeNode(3);
+        ls.left.left.left = new TreeNode(4);
+        check(s.postorderTraversal(ls), new Integer[]{4, 3, 2, 1}, "left-skew");
+
+        // Right-skew chain via lastVisited path
+        TreeNode rs = new TreeNode(1);
+        rs.right = new TreeNode(2);
+        rs.right.right = new TreeNode(3);
+        rs.right.right.right = new TreeNode(4);
+        check(s.postorderTraversal(rs), new Integer[]{4, 3, 2, 1}, "right-skew");
+
+        // Duplicates
+        check(s.postorderTraversal(build(new Integer[]{1, 1, 1})),
+              new Integer[]{1, 1, 1}, "duplicates");
+
+        // Negative values
+        check(s.postorderTraversal(build(new Integer[]{-1, null, -2, -3})),
+              new Integer[]{-3, -2, -1}, "negative");
+
+        // Boundary: 100-node right-skew (max constraints)
+        TreeNode big = new TreeNode(1);
+        TreeNode tail = big;
+        for (int v = 2; v &lt;= 100; v++) {
+            tail.right = new TreeNode(v);
+            tail = tail.right;
+        }
+        List&lt;Integer&gt; bigResult = s.postorderTraversal(big);
+        if (bigResult.size() != 100) {
+            throw new AssertionError("large size " + bigResult.size());
+        }
+        for (int idx = 0; idx &lt; 100; idx++) {
+            int expect = 100 - idx; // leaf 100 đi đầu, root 1 đi cuối
+            if (bigResult.get(idx) != expect) {
+                throw new AssertionError("large[" + idx + "]=" + bigResult.get(idx) + " want " + expect);
+            }
+        }
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đệ quy → iterative bằng explicit stack đã làm; vậy Morris traversal cho postorder có được không?</strong> — Hướng suy luận: Morris dùng thread (con trỏ phải về trước) để O(1) space; postorder Morris phức tạp hơn preorder nhiều — tại sao?</li>
+    <li><strong>Nếu output chỉ cần kiểm tra "postorder có đúng không" (verify) thay vì trả list?</strong> — Suy nghĩ: có thể so sánh streaming với expected, tiết kiệm output space? Cần giữ gì qua các node?</li>
+    <li><strong>Trộn thứ tự: root-right-left rồi reverse — liên hệ gì với bài này?</strong> — Hint: reverse của postorder là "gốc-phải-trái"; hai-stack method dựa trên đó; bạn chứng minh được tại sao reverse đúng không?</li>
+    <li><strong>Cây rất sâu (n = 10⁶, xơ) — đệ quy sập, iterative stack vẫn O(n) memory. Có cách nào ít hơn không?</strong> — Hướng: thread / Morris / tăng giới hạn stack — tradeoff độ phức tạp code?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Thứ tự postorder của cây nhị phân là gì?</div>
+    <div class="fc-back">Trái → phải → Gốc. Với mỗi node: duyệt hết cây con trái, rồi cây con phải, cuối cùng mới ghi giá trị node đó.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vai trò của lastVisited trong iterative postorder?</div>
+    <div class="fc-back">Nhớ node vừa ghi vào kết quả. Với đỉnh peek: nếu lastVisited == peek.right thì subtree phải vừa xong → được phép ghi peek. Thay cho việc cần stack thứ hai hay cờ visited sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Time/Space của iterative postorder 1 stack?</div>
+    <div class="fc-back">Time O(n) — mỗi node 1 push + 1 pop. Space O(h) stack (+ O(1) lastVisited); worst O(n) cây xơ, best O(log n) cây cân bằng. Không dùng call stack hệ thống.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi phổ biến nhất khi viết iterative postorder?</div>
+    <div class="fc-back">Ghi giá trị node quá sớm (giống preorder) — quên kiểm tra cây con phải đã xong qua lastVisited. Hoặc thiếu điều kiện lastVisited != peek.right → đi phải lặp vô hạn.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Định nghĩa đệ quy của postorder dùng làm ground truth?</div>
+    <div class="fc-back">post(null) = []; post(node) = post(left) ‖ post(right) ‖ [node.val]. Mọi iterative đều mô phỏng đúng chuỗi gọi này.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Cây [1,2,3,4,5] (1 có con 2,3; 2 có con 4,5) — postorder là?</p>
+    <button type="button" class="quiz-option" data-opt="A">1,2,4,5,3</button>
+    <button type="button" class="quiz-option" data-opt="B">4,2,5,1,3</button>
+    <button type="button" class="quiz-option" data-opt="C">4,5,2,3,1</button>
+    <button type="button" class="quiz-option" data-opt="D">1,2,3,4,5</button>
+    <div class="quiz-explain">Trái của 1 là cây 2: postorder = 4,5,2. Phải của 1 là 3: [3]. Gốc 1 cuối: 4,5,2,3,1. A là preorder, B là inorder (trái–gốc–phải), D là level-order.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong iterative 1-stack, khi nào ta được phép ghi giá trị đỉnh stack vào result?</p>
+    <button type="button" class="quiz-option" data-opt="A">Ngay khi node được push vào stack</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi không có con phải, hoặc lastVisited đã == con phải của node đó</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi stack có đúng 1 phần tử</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi curr == null lần đầu tiên</button>
+    <div class="quiz-explain">Điều kiện vào nhánh ghi: peek.right == null (không có phải để chờ) hoặc lastVisited == peek.right (subtree phải vừa hoàn thành — vì root của subtree phải là node cuối được ghi trong postorder của nó). Push sớm = preorder sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">3. Câu nào ĐÚNG về Space Complexity của hai cách?</p>
+    <button type="button" class="quiz-option" data-opt="A">Đệ quy luôn O(1) space vì không tạo stack tường minh</button>
+    <button type="button" class="quiz-option" data-opt="B">Iterative luôn O(1) space vì dùng ArrayDeque</button>
+    <button type="button" class="quiz-option" data-opt="C">Cả hai đều O(n) auxiliary bất kể hình dáng cây</button>
+    <button type="button" class="quiz-option" data-opt="D">Cả hai đều O(h): đệ quy = call stack ẩn, iterative = stack tường minh; worst O(n) cây xơ</button>
+    <div class="quiz-explain">H h là chiều cao cây. Đệ quy: frame call stack O(h) — có thể StackOverflow. Iterative: stack node O(h) + lastVisited O(1) — cùng bound nhưng tự kiểm soát, không tràn stack JVM.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Tại sao thiếu <code>lastVisited != peek.right</code> trong điều kiện sang phải gây bug?</p>
+    <button type="button" class="quiz-option" data-opt="A">Sẽ set curr = peek.right lặp lại khi subtree phải đã xong → lặp vô hạn hoặc ghi sai</button>
+    <button type="button" class="quiz-option" data-opt="B">Sẽ không bao giờ descend được nhánh trái</button>
+    <button type="button" class="quiz-option" data-opt="C">Sẽ làm stack bị overflow ngay lập tức</button>
+    <button type="button" class="quiz-option" data-opt="D">Sẽ ghi result theo thứ tự preorder thay vì postorder</button>
+    <div class="quiz-explain">Không có check lastVisited: mỗi lần gặp peek có right đều đi phải — kể cả khi right subtree đã pop xong. lastVisited == peek.right chính là tín hiệu "đã xong, giờ được phép ghi peek".</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Root null — kết quả và hành vi vòng lặp iterative?</p>
+    <button type="button" class="quiz-option" data-opt="A">Throw NullPointerException khi stack.peek()</button>
+    <button type="button" class="quiz-option" data-opt="B">curr=null, stack rỗng → vòng ngoài không chạy → return []</button>
+    <button type="button" class="quiz-option" data-opt="C">Vòng lặp vô hạn vì curr luôn null</button>
+    <button type="button" class="quiz-option" data-opt="D">Trả về list chứa một phần tử null</button>
+    <div class="quiz-explain">Điều kiện while (curr != null || !stack.isEmpty()) sai ngay từ đầu với cả hai đều "rỗng" → thoát, result vẫn []. Đây là lý do không cần nhánh if riêng cho cây rỗng.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

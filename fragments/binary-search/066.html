@@ -1,0 +1,459 @@
+<article class="lesson" id="lesson-066"
+  data-global-index="66"
+  data-topic-slug="binary-search"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="153"
+  data-pattern="Binary Search"
+  data-estimated-min="50"
+  data-prerequisites="Binary Search cơ bản; Array; Loop; Rotation intuition"
+  data-skills="Binary Search trên mảng xoay; So sánh với phần tử biên; Loop invariant">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Binary Search</span>
+    <span class="badge badge-time">~50 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">66. Find Minimum in Rotated Sorted Array</h2>
+  <p class="lesson-summary">Tìm phần tử nhỏ nhất trong mảng đã sắp xếp tăng dần nhưng bị xoay tại một vị trí chưa biết — dùng Binary Search để đạt O(log n) thay vì quét cả mảng O(n).</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Find Minimum in Rotated Sorted Array</td></tr>
+    <tr><td>LeetCode</td><td>#153</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Binary Search</td></tr>
+    <tr><td>Algorithm pattern</td><td>Binary Search trên mảng xoay (rotation detection)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/">leetcode.com/problems/find-minimum-in-rotated-sorted-array</a></td></tr>
+    <tr><td>Estimated time</td><td>~50 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Binary Search cơ bản; Array; Loop; Rotation intuition</td></tr>
+    <tr><td>Skills learned</td><td>Binary Search trên mảng xoay; So sánh với phần tử biên; Loop invariant</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> int[] nums — mảng con số duy nhất (1 ≤ nums.length ≤ 5000, -5000 ≤ nums[i] ≤ 5000), ban đầu được sắp xếp tăng dần rồi bị xoay (rotate) tại một chỗ chưa cho biết. <strong>Output:</strong> int — giá trị nhỏ nhất trong nums.</p>
+    <p><strong>Ràng buộc then chốt:</strong> mỗi giá trị xuất hiện đúng một lần (không duplicate) → điểm xoay là duy nhất và là nơi duy nhất mà <code>nums[i-1] &gt; nums[i]</code>.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public int findMin(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>[3,4,5,1,2]</td><td>1</td></tr>
+      <tr><td>example 2</td><td>[4,5,6,7,0,1,2]</td><td>0</td></tr>
+      <tr><td>example 3</td><td>[11,13,15,17]</td><td>11</td></tr>
+      <tr><td>single</td><td>[2]</td><td>2</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: cho mảng nguyên <code>nums</code> — vốn được sắp xếp tăng dần, nhưng đã bị "xoay" (rotate) tại một vị trí không rõ: người ta cắt mảng thành hai đoạn rồi đổi chỗ hai đoạn đó. Ví dụ [1,2,3,4,5] xoay 2 lần (đẩy 2 phần tử đầu ra sau) thành [3,4,5,1,2]. Trả về <em>giá trị nhỏ nhất</em> (không phải vị trí) trong mảng đã xoay đó.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng nums không rỗng (n ≥ 1), mọi phần tử là duy nhất, ban đầu tăng dần.</li>
+    <li><strong>Output:</strong> một số nguyên — phần tử nhỏ nhất. Không cần sửa mảng.</li>
+    <li><strong>Constraints:</strong> n ≤ 5000, |nums[i]| ≤ 5000 — vừa sức mọi cách làm, nhưng đề bài ngầm đòi O(log n) qua việc đặt nó trong topic Binary Search.</li>
+    <li><strong>Edge cases:</strong> n = 1 (chính nó là min); không bị xoay (min ở đầu, ví dụ [11,13,15,17]); xoay đúng 1 lần ([2,3,4,5,1] — min ở cuối); min ở giữa ([4,5,6,7,0,1,2]).</li>
+    <li><strong>Điều khiến bài khó:</strong> mảng không còn sorted "toàn cục" nên Binary Search kinh điển không chạy thẳng được. Bạn phải phát hiện <em>tính chất còn sót lại</em> của tính sắp xếp: mảng xoay = đúng HAI đoạn sorted ghép vào nhau, và min nằm ngay ranh giới.</li>
+  </ul>
+  <p><strong>Ví dụ:</strong> nums = [4,5,6,7,0,1,2]. Đoạn 1 = [4,5,6,7] tăng dần, đoạn 2 = [0,1,2] tăng dần, và 7 &gt; 0 — đó là ranh giới. Giá trị nhỏ nhất = 0 ✓.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li>Nếu mảng <em>không</em> bị xoay, phần tử nhỏ nhất nằm ở đâu? Bạn nhận biết điều đó bằng so sánh nào?</li>
+    <li>Khi mảng bị xoay, "tính sorted" biến mất hoàn toàn hay vẫn còn sót lại ở đâu đó?</li>
+    <li>Cửa sổ tìm kiếm có hai phần tử biên <code>nums[left]</code> và <code>nums[right]</code> — mỗi bước Binary Search bạn chỉ so <code>nums[mid]</code> với MỘT biên. Biên nào cho kết luận chắc chắn hơn về nơi chứa min, và vì sao biên còn lại có thể lừa bạn?</li>
+    <li>Bạn cần một "câu hỏi có/không" mà trả lời nó luôn loại được ít nhất một nửa cửa sổ mà không bao giờ loại nhầm nửa chứa min. Với cấu trúc hai đoạn sorted, bạn đặt câu hỏi đó như thế nào?</li>
+    <li>Điều kiện dừng nào của Binary Search đảm bảo khi dừng bạn đang trỏ vào chính min?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nằm trong topic Binary Search + yêu cầu tìm một phần tử "đặc biệt" (min) trong dữ liệu vốn có cấu trúc sắp xếp bị phá vỡ một cách có quy luật → nghĩ ngay tới Binary Search với một <em>invariant</em> so sánh phần tử giữa với phần tử biên. Đây là bài kinh điển "rotated array" — cùng family với Find Peak Element và Search in Rotated Sorted Array.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Mảng xoay = hai đoạn sorted. Đoạn thứ hai (chứa min) luôn bắt đầu ngay sau một "sự rơi" — vị trí i mà nums[i-1] &gt; nums[i]. Vậy câu hỏi là: làm sao tìm nhanh điểm rơi đó bằng Binary Search thay vì quét cả mảng?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Chọn mid và so sánh nums[mid] với nums[right] (phần tử cuối, không phải left!). Nếu nums[mid] &gt; nums[right] thì điểm rơi chắc chắn nằm trong (mid..right]: nếu không có điểm rơi nào giữa mid và right thì dãy sẽ tăng từ mid tới right và nums[right] phải lớn hơn nums[mid] — mâu thuẫn. Ngược lại, min nằm trong [left..mid].</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Khung: left=0, right=n-1; while (left &lt; right): mid = left + (right-left)/2; nếu nums[mid] &gt; nums[right] thì left = mid+1, ngược lại right = mid. Khi left==right, nums[left] chính là min. Lưu ý: KHÔNG bao giờ gán right = mid-1 — vì mid vẫn có thể là min.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> bỏ qua mọi hiểu biết về cấu trúc — chỉ cần tìm min thì quét một lượt, giữ lại giá trị nhỏ nhất thấy được. Đây là phản xạ mặc định với mọi bài "tìm min/max" và luôn đúng.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> định nghĩa của min chính là "giá trị nhỏ nhất trong tập" — cách chắc chắn nhất để biết tập chứa gì là đọc hết tập.</p>
+  <p><strong>Các bước:</strong></p>
+  <ol>
+    <li>Khởi tạo <code>minVal = nums[0]</code>.</li>
+    <li>Với mỗi <code>i</code> từ 1 đến n-1: nếu <code>nums[i] &lt; minVal</code> thì cập nhật <code>minVal = nums[i]</code>.</li>
+    <li>Trả về <code>minVal</code>.</li>
+  </ol>
+  <pre class="pseudo"><code>BRUTE(nums):
+  minVal = nums[0]
+  for i = 1 .. n-1:
+    if nums[i] < minVal:
+      minVal = nums[i]
+  return minVal</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public int findMin(int[] nums) {
+        // Giả thiết: nums không rỗng theo constraints (n >= 1)
+        int minVal = nums[0];
+        // Quét toàn bộ mảng, giữ lại giá trị nhỏ nhất
+        for (int i = 1; i &lt; nums.length; i++) {
+            if (nums[i] &lt; minVal) {
+                minVal = nums[i];
+            }
+        }
+        return minVal;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,5,6,7,0,1,2]: minVal=4 → i=1: 5&gt;4 giữ 4 → i=2: 6&gt;4 giữ 4 → i=3: 7&gt;4 giữ 4 → i=4: 0&lt;4 → minVal=0 → i=5,6: 1,2&gt;0 giữ 0 → trả về 0 ✓</p>
+  <p><strong>Time Complexity:</strong> O(n) — mỗi phần tử được xét đúng một lần, không có early-exit nào giúp được vì min có thể ở bất kỳ đâu. <strong>Lý do:</strong> với mảng không còn sorted toàn cục, không có thông tin nào cho phép loại bỏ phần tử mà chưa nhìn vào nó.</p>
+  <p><strong>Space Complexity:</strong> O(1) auxiliary — chỉ một biến <code>minVal</code>.</p>
+  <p><strong>Ưu điểm:</strong> 5 dòng, luôn đúng, không cần hiểu gì về rotation. <strong>Nhược điểm:</strong> O(n) — trong khi mảng <em>vốn có cấu trúc</em> (hai đoạn sorted) đang bị bỏ phí hoàn toàn; đây chính là điểm nghẽn phải phá.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> vòng lặp duyệt cả n phần tử dù mảng mang cấu trúc rất mạnh: nó được tạo từ một mảng sorted duy nhất, chỉ bị cắt-đổi chỗ một lần. Brute force nhìn mỗi phần tử như dữ liệu rời rạc, không nhìn thấy "hai đoạn sorted ghép vào nhau".</p>
+  <p><strong>Phép tính lặp lại / cấu trúc bị bỏ qua:</strong> mọi so sánh <code>nums[i] &lt; minVal</code> đều O(1) nhưng tích lũy O(n) lần. Trong khi đó, mỗi so sánh <em>đúng loại</em> — so sánh phần tử giữa với phần tử biên — có thể loại bỏ được nửa mảng. Brute force đang dùng sai loại so sánh: nó so với "min thấy được", chứ không so với "cấu trúc mảng".</p>
+  <p><strong>Cách lưu trữ trung gian:</strong> không cần lưu gì thêm — cần thay đổi <em>cách thức thu hẹp</em>. Cửa sổ tìm kiếm [left..right] là dữ liệu trung gian duy nhất; mỗi bước Binary Search thu hẹp nó.</p>
+  <p><strong>Chuỗi suy luận dẫn tới optimized (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Nhận ra cấu trúc thật:</strong> mảng xoay = đoạn A (các phần tử lớn, sorted) nối ngay bằng đoạn B (các phần tử nhỏ, sorted). Min = phần tử đầu tiên của đoạn B; nếu không có đoạn B (mảng không bị xoay) thì min = nums[left].</li>
+    <li><strong>Xác định vị trí min tương đối mid:</strong> nhìn nums[mid] và nums[right]:
+      <ul>
+        <li>Nếu <code>nums[mid] &gt; nums[right]</code>: đoạn A đang ở mid (mid thuộc đoạn A) và "sự rơi" sang đoạn B phải xảy ra sau mid — min nằm trong (mid, right] → <code>left = mid + 1</code>.</li>
+        <li>Nếu <code>nums[mid] &lt; nums[right]</code>: mid đã nằm trong đoạn B (hoặc mảng không bị xoay, khi đó toàn bộ [left..right] là một dãy tăng và min = nums[left]). Trong cả hai trường hợp, min nằm trong [left..mid] → <code>right = mid</code> (giữ mid lại vì mid có thể chính là min).</li>
+      </ul>
+    </li>
+    <li><strong>Tại sao so với right mà không phải left?</strong> vì nums[left] có thể chính là min (khi cửa sổ đã nằm hoàn toàn trong đoạn B, hoặc mảng không bị xoay) — khi đó nums[mid] &gt; nums[left] chỉ phản ánh tính tăng dần của đoạn đó, không cho biết điểm rơi nằm bên nào. Còn nums[right] luôn ở "cuối": nếu nums[mid] &gt; nums[right] thì chắc chắn có điểm rơi trong (mid..right]. Đây là phép tính then chốt của cả bài.</li>
+    <li><strong>Invariant:</strong> tại mọi thời điểm, min thật sự nằm trong [left..right]. Khởi tạo [0, n-1] đúng rõ ràng. Ở trên, mỗi nhánh đều giữ invariant. Vòng lặp <code>while (left &lt; right)</code> thu hẹp khoảng có độ dài giảm ít nhất 1 mỗi bước → hội tụ khi left == right, khi đó invariant cho biết nums[left] là min.</li>
+    <li><strong>Điều kiện dừng:</strong> left == right → chỉ còn một ứng viên → trả về nó. Không thể dừng theo kiểu "cả hai nhánh đều tăng left" — nhánh else gán right = mid nên left có thể đứng yên nhiều vòng (mid == left khi cửa sổ dài 2). Tiến độ đến từ việc right bị kéo về mid; khoảng [left..right] luôn thu hẹp nên vòng lặp chắc chắn dừng.</li>
+  </ol>
+  <p><strong>Invariant tóm tắt:</strong> "min của toàn mảng luôn thuộc [left..right]" — đây là loop invariant ta sẽ chứng minh trong mục I.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Binary Search trên cửa sổ [left..right]; mỗi bước so sánh nums[mid] với nums[right] để quyết định nửa nào chắc chắn chứa min, rồi thu hẹp.</p>
+  <p><strong>Key Observation:</strong> trong mảng xoay của các phần tử duy nhất, so sánh <code>nums[mid]</code> với <code>nums[right]</code> phân biệt được "mid đang ở đoạn lớn" hay "mid đã ở đoạn nhỏ" — và từ đó xác định min nằm bên nào của mid. So sánh với right luôn an toàn vì right là ranh giới ngoài của cửa sổ.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  left = 0, right = n - 1
+  while left < right:
+    mid = left + (right - left) / 2
+    if nums[mid] > nums[right]:
+      left = mid + 1      // mid thuộc đoạn lớn → min bên phải
+    else:
+      right = mid         // min trong [left..mid], giữ mid
+  return nums[left]</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public int findMin(int[] nums) {
+        int left = 0;
+        int right = nums.length - 1;
+
+        // Invariant: phần tử nhỏ nhất LUÔN nằm trong nums[left..right]
+        while (left &lt; right) {
+            // Tránh overflow của (left + right) / 2
+            int mid = left + (right - left) / 2;
+
+            if (nums[mid] &gt; nums[right]) {
+                // mid đang ở đoạn lớn (trước điểm rơi) → min nằm bên phải mid
+                left = mid + 1;
+            } else {
+                // mid đã ở đoạn nhỏ hoặc mảng không bị xoay → min trong [left..mid]
+                // Giữ mid vì mid CÓ THỂ chính là min
+                right = mid;
+            }
+        }
+        // left == right: chỉ còn đúng một ứng viên
+        return nums[left];
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[4,5,6,7,0,1,2] (n=7):</p>
+  <ul>
+    <li>left=0, right=6, mid=3: nums[3]=7 &gt; nums[6]=2 → left=4. (7 &gt; 2 nghĩa là còn "sự rơi" sau mid.)</li>
+    <li>left=4, right=6, mid=5: nums[5]=1 &lt; nums[6]=2 → right=5. (1 đã ở đoạn nhỏ, min trong [4..5].)</li>
+    <li>left=4, right=5, mid=4: nums[4]=0 &lt; nums[5]=1 → right=4.</li>
+    <li>left=4, right=4 → dừng → trả về nums[4]=0 ✓</li>
+  </ul>
+  <p><strong>Dry run 2</strong> nums=[11,13,15,17] (không xoay): left=0,right=3,mid=1: 13 &lt; 17 → right=1; left=0,right=1,mid=0: 11 &lt; 13 → right=0; dừng → nums[0]=11 ✓</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li><code>n = 1</code>: vòng lặp không chạy (left=right=0) → trả về nums[0] ✓</li>
+    <li>Không bị xoay: mọi so sánh đều nums[mid] &lt; nums[right] → right luôn = mid → hội tụ về left=0 = min ✓</li>
+    <li>Xoay 1 lần ([2,3,4,5,1]): mid=2 (4 &gt; 1) → left=3; mid=3 (5 &gt; 1) → left=4; dừng → nums[4]=1 ✓</li>
+    <li>Giá trị âm (-5000..5000): chỉ so sánh, không tính toán số học → không lo overflow hay nhầm dấu.</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới minh họa cấu trúc "hai đoạn sorted" của mảng xoay và cách Binary Search thu hẹp cửa sổ tìm kiếm qua 3 bước với nums=[4,5,6,7,0,1,2].</p>
+  <svg viewBox="0 0 640 300" role="img" aria-label="Binary Search tìm min trong mảng xoay" style="width:100%;max-width:640px;display:block;margin:0 auto;">
+    <style>
+      .vs{font:12px sans-serif;fill:#0f172a}
+      .vsh{font:bold 12px sans-serif;fill:#0f172a}
+      .cell{font:14px sans-serif;fill:#0f172a}
+    </style>
+    <!-- Hàng mảng -->
+    <text class="vsh" x="16" y="22">nums = [4, 5, 6, 7, 0, 1, 2]</text>
+    <g transform="translate(16,34)">
+      <rect x="0"   y="0" width="70" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect x="70"  y="0" width="70" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect x="140" y="0" width="70" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect x="210" y="0" width="70" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect x="280" y="0" width="70" height="34" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+      <rect x="350" y="0" width="70" height="34" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+      <rect x="420" y="0" width="70" height="34" fill="#fef9c3" stroke="#eab308" stroke-width="1.5"/>
+      <text class="cell" x="35"  y="23" text-anchor="middle">4</text>
+      <text class="cell" x="105" y="23" text-anchor="middle">5</text>
+      <text class="cell" x="175" y="23" text-anchor="middle">6</text>
+      <text class="cell" x="245" y="23" text-anchor="middle">7</text>
+      <text class="cell" x="315" y="23" text-anchor="middle">0</text>
+      <text class="cell" x="385" y="23" text-anchor="middle">1</text>
+      <text class="cell" x="455" y="23" text-anchor="middle">2</text>
+    </g>
+    <text class="vs" x="16" y="96">Đoạn A (sorted, các số lớn)</text>
+    <line x1="16" y1="100" x2="296" y2="100" stroke="#3b82f6" stroke-width="3"/>
+    <text class="vs" x="300" y="96">Đoạn B (sorted, chứa min)</text>
+    <line x1="300" y1="100" x2="506" y2="100" stroke="#eab308" stroke-width="3"/>
+    <text class="vsh" x="286" y="120" text-anchor="middle">↓ điểm rơi (7 &gt; 0) = min</text>
+
+    <!-- Các bước -->
+    <g transform="translate(16,140)">
+      <text class="vsh" x="0" y="0">Các bước Binary Search (left, right, mid):</text>
+      <text class="vs" x="0" y="24">Bước 1: left=0, right=6, mid=3 → nums[3]=7 &gt; nums[6]=2 → left = mid+1 = 4</text>
+      <text class="vs" x="0" y="44">Bước 2: left=4, right=6, mid=5 → nums[5]=1 &lt; nums[6]=2 → right = mid = 5</text>
+      <text class="vs" x="0" y="64">Bước 3: left=4, right=5, mid=4 → nums[4]=0 &lt; nums[5]=1 → right = mid = 4</text>
+      <text class="vsh" x="0" y="88">Dừng: left = right = 4 → trả về nums[4] = 0 ✓</text>
+    </g>
+    <!-- chú thích -->
+    <g transform="translate(16,250)">
+      <rect x="0" y="0" width="14" height="14" fill="#dbeafe" stroke="#3b82f6"/>
+      <text class="vs" x="20" y="12">đoạn A — nums[mid] &gt; nums[right] ⇒ min bên phải mid</text>
+      <rect x="0" y="20" width="14" height="14" fill="#fef9c3" stroke="#eab308"/>
+      <text class="vs" x="20" y="32">đoạn B — nums[mid] ≤ nums[right] ⇒ min trong [left..mid]</text>
+    </g>
+  </svg>
+  <p>Bảng tóm tắt trạng thái cửa sổ tìm kiếm:</p>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>left</th><th>right</th><th>mid</th><th>nums[mid]</th><th>nums[right]</th><th>So sánh</th><th>Cập nhật</th></tr>
+    <tr><td>1</td><td>0</td><td>6</td><td>3</td><td>7</td><td>2</td><td>7 &gt; 2</td><td>left = 4</td></tr>
+    <tr><td>2</td><td>4</td><td>6</td><td>5</td><td>1</td><td>2</td><td>1 &lt; 2</td><td>right = 5</td></tr>
+    <tr><td>3</td><td>4</td><td>5</td><td>4</td><td>0</td><td>1</td><td>0 &lt; 1</td><td>right = 4</td></tr>
+    <tr><td>stop</td><td>4</td><td>4</td><td>—</td><td>—</td><td>—</td><td>left = right</td><td>trả về 0</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(log n). Gọi L = right - left + 1 là độ dài cửa sổ. Nhánh <code>left = mid + 1</code> cho cửa sổ mới độ dài L' = right - mid = ⌈(L-1)/2⌉ ≤ ⌈L/2⌉; nhánh <code>right = mid</code> cho L' = mid - left + 1 = ⌊(L-1)/2⌋ + 1 = ⌈L/2⌉. Vậy mỗi vòng cửa sổ thu về ≤ ⌈L/2⌉ → số vòng ≤ ⌈log₂ n⌉, mỗi vòng O(1) — không có lời gọi hàm con nào quét mảng.</li>
+    <li><strong>Space:</strong> O(1) auxiliary — đúng 3 biến nguyên (left, right, mid); không dùng đệ quy nên không có stack, không dùng cấu trúc dữ liệu phụ.</li>
+    <li><strong>Best case:</strong> O(1) — nếu may mắn bước đầu đã khiến left == right (ví dụ n=1, hoặc mid ngay cạnh biên đúng cách). <strong>Worst/Average:</strong> O(log n) — luôn hội tụ theo lô-ga-rít, không phụ thuộc dữ liệu.</li>
+    <li><strong>Tại sao không thể tốt hơn về asymptotic:</strong> trong mô hình so sánh, có n khả năng cho vị trí của min (vị trí cắt của phép xoay chưa biết), mỗi phép so sánh chỉ cho một kết quả → cần ít nhất ⌈log₂ n⌉ phép so sánh. Binary Search đạt đúng lower bound này. (Lưu ý: lower bound này áp cho trường hợp vị trí xoay chưa biết — nếu chắc chắn mảng chưa bị xoay thì chỉ cần trả nums[0], đó là O(1).)</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (quét tuyến tính)</th><th>Optimized (binary search)</th></tr>
+    <tr><td>Time</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Số phần tử xét tối đa</td><td>n (tất cả)</td><td>⌈log₂ n⌉ (13 với n=5000)</td></tr>
+    <tr><td>Tận dụng cấu trúc "hai đoạn sorted"?</td><td>Không — coi mảng như tập rời rạc</td><td>Có — mỗi so sánh loại bỏ nửa cửa sổ</td></tr>
+    <tr><td>Với n = 5000</td><td>~5000 phép so sánh</td><td>~13 phép so sánh</td></tr>
+  </table>
+  <p>Với n tối đa 5000, hai cách đều chạy được — nhưng chênh lệch ~380× số phép so sánh, và O(log n) là yêu cầu gốc của topic Binary Search (bài biến thể n ≤ 10⁵, 10⁶ sẽ TLE nếu quét tuyến tính).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p>Chứng minh bằng <strong>Loop Invariant</strong> cho Binary Search — đây là phương pháp phù hợp nhất vì thuật toán chính là một vòng lặp thu hẹp khoảng.</p>
+  <p><strong>Loop invariant:</strong> tại đầu mỗi lần vào vòng <code>while</code>, giá trị nhỏ nhất của TOÀN mảng (không chỉ của cửa sổ) nằm trong <code>nums[left..right]</code>.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> left = 0, right = n-1 → [left..right] = toàn mảng → invariant đúng rõ ràng.</li>
+    <li><strong>Bảo toàn:</strong> giả sử invariant đúng khi vào vòng với left &lt; right, mid = ⌊(left+right)/2⌋.
+      <ul>
+        <li><em>Trường hợp nums[mid] &gt; nums[right]:</em> vì mọi phần tử duy nhất và mảng là xoay của mảng tăng, nums[mid] &gt; nums[right] chứng minh tồn tại điểm rơi trong (mid..right]: nếu không có điểm rơi nào tại các vị trí mid+1,…,right thì dãy sẽ tăng liên tục từ mid tới right, suy ra nums[right] &gt; nums[mid] — mâu thuẫn. Gọi p là điểm rơi đầu tiên của toàn mảng; vì tồn tại điểm rơi trong (mid..right] nên p ≤ right. Giả sử p ≤ mid: khi đó mid ≥ p nên mid thuộc đoạn thứ hai, và vì đoạn thứ hai tăng nên nums[mid] &lt; nums[right] (vì mid &lt; right) — lại mâu thuẫn với nums[mid] &gt; nums[right]. Vậy p &gt; mid, suy ra p ∈ (mid..right] ⊆ [mid+1..right] = cửa sổ mới. Min của toàn mảng chính là nums[p] (phần tử đầu đoạn thứ hai) → invariant được bảo toàn.</li>
+        <li><em>Trường hợp nums[mid] ≤ nums[right]:</em> nếu mảng không bị xoay thì min = nums[0]; invariant (min ∈ [left..right]) suy ra left = 0 nên min = nums[left] ∈ [left..mid] → invariant giữ. Nếu có điểm rơi đầu tiên p: trước hết p ∈ [left..right] (vì min = nums[p] và invariant). Ta có p ≤ mid: thật vậy, nếu p &gt; mid thì mid &lt; p nên mid thuộc đoạn thứ nhất, còn right ≥ p thuộc đoạn thứ hai — mọi phần tử đoạn thứ nhất lớn hơn mọi phần tử đoạn thứ hai nên nums[mid] &gt; nums[right], mâu thuẫn với giả thiết nums[mid] ≤ nums[right]. Vậy p ≤ mid → min = nums[p] ∈ [left..mid] = cửa sổ mới (right = mid) → invariant giữ.</li>
+      </ul>
+    </li>
+    <li><strong>Kết thúc:</strong> vòng lặp dừng khi left == right. Invariant cho biết min nằm trong [left..left] = {nums[left]} → nums[left] chính là min. Termination: mỗi vòng ít nhất một trong hai nhánh làm giảm right - left (nhánh 1: left tăng ≥ mid+1 &gt; left; nhánh 2: right giảm từ &gt; mid xuống = mid, tức giảm ≥ 1) → khoảng nguyên không âm luôn giảm → vòng lặp kết thúc sau ≤ n bước (thực tế ≤ ⌈log₂ n⌉).</li>
+  </ul>
+  <p>Vậy thuật toán luôn trả về phần tử nhỏ nhất. □</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>So sánh nums[mid] với nums[left] thay vì nums[right]:</strong> quy tắc suy luận "nums[mid] &gt; nums[left] → điểm rơi nằm sau mid" sai ngay cả với mảng hợp lệ. Ví dụ [1,2,3,4,5] (chưa xoay): left=0, mid=2, nums[2]=3 &gt; nums[0]=1 — theo quy tắc sai này thì min nằm sau mid, nhưng thực tế min đang ở chính nums[0]. Hoặc [4,5,6,7,0,1,2] với cửa sổ [4..6]: left=4, mid=5, nums[5]=1 &gt; nums[4]=0 — quy tắc sai lại "kết luận" min sau mid, trong khi min chính là nums[4]=0. Còn so với nums[right] luôn cho thông tin đúng: nếu nums[mid] &gt; nums[right] thì điểm rơi chắc chắn nằm trong (mid..right].</li>
+    <li><strong>Gán <code>right = mid - 1</code> khi nums[mid] ≤ nums[right]:</strong> loại mất mid — trong khi mid CÓ THỂ chính là min (ví dụ [1,2]: mid=0, nums[0]=1 ≤ nums[1]=2, nếu right=-1 sẽ trả về sai/crash). Phải <code>right = mid</code>.</li>
+    <li><strong>Dùng <code>while (left &lt; right)</code> nhưng trong nhánh else gán <code>right = mid - 1</code> rồi trả về nums[left]:</strong> nhiều biến thể viết <code>while (left &lt; right)</code> rồi cuối cùng trả về nums[left] — điều này chỉ đúng khi mọi nhánh đều khiến left tiến về min. Nhánh else phải giữ mid lại (right = mid), không được loại.</li>
+    <li><strong>Quên đây là mảng KHÔNG duplicate:</strong> code cho Find Minimum in Rotated Sorted Array II (LC 154, có duplicate) phải dùng nhánh <code>right--</code> khi nums[mid] == nums[right] vì không phân biệt được. Với bản 153 (unique) nhánh này thừa và làm code rối; ngược lại, copy code 154 sang 153 vẫn đúng nhưng bạn phải hiểu tại sao.</li>
+    <li><strong>Đảo chiều: khi nums[mid] &gt; nums[right] lại gán <code>right = mid</code>:</strong> trái logic hoàn toàn — nums[mid] &gt; nums[right] nghĩa là có điểm rơi sau mid, min nằm bên phải, phải left = mid+1. Đảo ngược sẽ hội tụ về một phần tử thuộc đoạn lớn, không phải min.</li>
+    <li><strong>Trả về <code>mid</code> thay vì <code>nums[left]</code>:</strong> khi vòng lặp dừng, mid là biến của lần tính cuối — giá trị của mid không còn ý nghĩa; đáp án là GIÁ TRỊ tại vị trí hội tụ (nums[left]), không phải chỉ số hay biến mid.</li>
+    <li><strong>Không xử lý n = 1 / mảng không bị xoay:</strong> thực ra code chuẩn đã xử lý (vòng lặp không chạy hoặc mọi so sánh là nhánh else) — nhưng nếu bạn viết <code>while (left &lt; right - 1)</code> hay kiểu mid = (left+right+1)/2 lệch thì các case này dễ hỏng. Luôn test [1] và [1,2,3].</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (LC ex.1)</td><td>[3,4,5,1,2]</td><td>1</td><td>xoay 2 lần, min ở giữa-phải</td></tr>
+    <tr><td>Normal (LC ex.2)</td><td>[4,5,6,7,0,1,2]</td><td>0</td><td>min nằm ở giữa mảng, giá trị 0 nhỏ hơn mọi phần tử còn lại</td></tr>
+    <tr><td>Normal (LC ex.3)</td><td>[11,13,15,17]</td><td>11</td><td>không bị xoay — min ở đầu</td></tr>
+    <tr><td>Edge: single element</td><td>[2]</td><td>2</td><td>n = 1, vòng lặp không chạy</td></tr>
+    <tr><td>Edge: xoay 1 lần</td><td>[2,1]</td><td>1</td><td>n = 2 nhỏ nhất khi xoay</td></tr>
+    <tr><td>Edge: min ở cuối</td><td>[2,3,4,5,1]</td><td>1</td><td>điểm rơi ngay cuối</td></tr>
+    <tr><td>Edge: min ở đầu+1</td><td>[1,2]</td><td>1</td><td>nhánh else ngay lập tức</td></tr>
+    <tr><td>Duplicates: không áp dụng</td><td>—</td><td>—</td><td>constraints: mọi nums[i] duy nhất</td></tr>
+    <tr><td>Boundary: giá trị âm</td><td>[-100,-50,-3,0]</td><td>-100</td><td>không xoay, min âm đầu tiên</td></tr>
+    <tr><td>Boundary: âm xen kẽ</td><td>[0,5,-3,-1]</td><td>-3</td><td>xoay hợp lệ (của [-3,-1,0,5]), min âm ở giữa</td></tr>
+    <tr><td>Large input</td><td>5000 phần tử sorted xoay 2500</td><td>giá trị nhỏ nhất</td><td>kiểm tra O(log n) &amp; không sai hội tụ</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    // Xoay mảng sorted liên tiếp tăng (giá trị i-1000) sang trái offset lần → mảng "sorted rồi rotate"
+    static int[] rotated(int n, int offset) {
+        int[] a = new int[n];
+        for (int i = 0; i &lt; n; i++) a[i] = i - 1000; // giá trị phân biệt, có âm
+        int[] r = new int[n];
+        for (int i = 0; i &lt; n; i++) r[i] = a[(i + offset) % n];
+        return r;
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.findMin(new int[]{3,4,5,1,2}), 1, "lc1");
+        check(s.findMin(new int[]{4,5,6,7,0,1,2}), 0, "lc2");
+        check(s.findMin(new int[]{11,13,15,17}), 11, "lc3-no-rotation");
+        check(s.findMin(new int[]{2}), 2, "single");
+        check(s.findMin(new int[]{2,1}), 1, "n2-rotated");
+        check(s.findMin(new int[]{1,2}), 1, "n2-sorted");
+        check(s.findMin(new int[]{2,3,4,5,1}), 1, "min-at-end");
+        check(s.findMin(new int[]{-100,-50,-3,0}), -100, "all-negative");
+        check(s.findMin(new int[]{0,5,-3,-1}), -3, "neg-mixed");
+        // Large: 5000 phần tử, xoay 2500 → min = giá trị nhỏ nhất = -1000 (a[0])
+        int[] big = rotated(5000, 2500);
+        check(s.findMin(big), -1000, "large-5000");
+        // Large không xoay
+        int[] sorted = rotated(5000, 0);
+        check(s.findMin(sorted), -1000, "large-sorted");
+        // Mọi offset với n = 60 — exhaustive mini-check
+        for (int off = 0; off &lt; 60; off++) {
+            check(s.findMin(rotated(60, off)), -1000, "exhaustive off=" + off);
+        }
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu mảng có TRÙNG LẶP (Find Minimum in Rotated Sorted Array II, LC 154), bài thay đổi thế nào?</strong> — Hướng: khi nums[mid] == nums[right], bạn không phân biệt được mid thuộc đoạn nào → phải thu hẹp bằng right-- (hy sinh 1 phần tử). Worst case thành O(n) — suy nghĩ tại sao trùng lặp phá hủy thông tin nhị phân.</li>
+    <li><strong>Nếu đề bài yêu cầu TRẢ VỀ VỊ TRÍ (index) của min thay vì giá trị?</strong> — Hướng: cùng invariant, nhưng khi left==right trả về left; lưu ý so sánh với right vẫn hoạt động vì vị trí cũng duy nhất.</li>
+    <li><strong>Tìm min trong mảng xoay nhưng bằng CÁCH KHÁC ngoài Binary Search — ví dụ tìm điểm rơi bằng so sánh kề?</strong> — Hướng: đó là O(n); điểm rơi là vị trí duy nhất nums[i-1] &gt; nums[i] — có cách nào dùng tính chất "đoạn A luôn chứa max" để nhảy cóc không? (Không có — với chỉ so sánh kề thì Ω(n) là bắt buộc.)</li>
+    <li><strong>Generalize: bài Search in Rotated Sorted Array (LC 33) dùng pattern gì?</strong> — Hướng: mỗi bước bạn phải phân biệt "mid có nằm cùng đoạn với target không" — so sánh nums[mid] với nums[left] hoặc nums[right] tùy tình huống; so sánh nào là đúng phụ thuộc vào target nằm ở đâu. Đó là bài nâng cấp trực tiếp của bài này.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc thật của mảng xoay (unique elements) là gì?</div>
+    <div class="fc-back">Hai đoạn sorted ghép vào nhau: đoạn A (lớn) nối đoạn B (nhỏ, chứa min). Điểm rơi duy nhất là vị trí i có nums[i-1] &gt; nums[i].</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">So sánh nào quyết định Binary Search cho bài này — với left hay với right?</div>
+    <div class="fc-back">So nums[mid] với nums[right]: nếu nums[mid] &gt; nums[right] → min bên phải mid (left = mid+1); ngược lại min trong [left..mid] (right = mid). So với left không phân biệt được mid thuộc đoạn nào.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Tại sao nhánh else là right = mid chứ không phải mid - 1?</div>
+    <div class="fc-back">Vì mid CÓ THỂ chính là min (ví dụ [1,2] với mid=0). Loại mid đi sẽ mất đáp án — Binary Search tìm min cần giữ ứng viên khi chưa chắc nó sai.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Loop invariant của thuật toán tối ưu?</div>
+    <div class="fc-back">Phần tử nhỏ nhất của toàn mảng luôn nằm trong nums[left..right]. Khởi tạo đúng, mỗi bước bảo toàn, khi left==right → nums[left] là min.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity và điểm khác với Find Minimum II (có duplicate)?</div>
+    <div class="fc-back">153 (unique): O(log n) time, O(1) space. 154 (duplicate): khi nums[mid]==nums[right] phải right--, worst case O(n) — trùng lặp phá hủy thông tin nhị phân.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Với nums = [4,5,6,7,0,1,2], sau bước đầu tiên (left=0, right=6, mid=3), cửa sổ tìm kiếm trở thành gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">left=0, right=3</button>
+    <button type="button" class="quiz-option" data-opt="B">left=3, right=6</button>
+    <button type="button" class="quiz-option" data-opt="C">left=4, right=6</button>
+    <button type="button" class="quiz-option" data-opt="D">left=0, right=6 (không đổi)</button>
+    <div class="quiz-explain">nums[mid=3]=7 &gt; nums[right]=2 → mid thuộc đoạn lớn, min nằm bên phải → left = mid+1 = 4. Cửa sổ mới [4..6] chứa {0,1,2}.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">2. Khi nums[mid] ≤ nums[right], tại sao ta gán right = mid (giữ mid lại)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì mid có thể chính là phần tử nhỏ nhất, loại nó đi sẽ mất đáp án</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì mid luôn lớn hơn mọi phần tử bên trái</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì đề bài yêu cầu giữ nguyên mảng</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì nếu không, vòng lặp sẽ chạy vô hạn</button>
+    <div class="quiz-explain">Trong [1,2] với mid=0: nums[0]=1 ≤ nums[1]=2, và min chính là nums[0]. Gán right=mid-1 sẽ loại mất 1 → sai. Gán right=mid vẫn thu hẹp (right đi từ 1 xuống 0 — khoảng [0,1] → [0,0]) và giữ ứng viên.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">3. Điều kiện dừng và kết quả trả về của thuật toán tối ưu?</p>
+    <button type="button" class="quiz-option" data-opt="A">left &gt;= right, trả về nums[mid]</button>
+    <button type="button" class="quiz-option" data-opt="B">left == right, trả về nums[left]</button>
+    <button type="button" class="quiz-option" data-opt="C">right - left &lt; 2, trả về min(nums[left], nums[right])</button>
+    <button type="button" class="quiz-option" data-opt="D">nums[left] &lt; nums[right], trả về nums[left]</button>
+    <div class="quiz-explain">Vòng while (left &lt; right) dừng đúng khi left == right. Invariant đảm bảo min nằm trong [left..left] → nums[left] là đáp án. Biến mid của vòng cuối không còn ý nghĩa.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time complexity tối ưu của bài này và lý do?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n) — phải đọc hết mảng để biết min</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n log n) — sort rồi lấy phần tử đầu</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1) — min luôn ở một vị trí cố định</button>
+    <button type="button" class="quiz-option" data-opt="D">O(log n) — mỗi bước so sánh nums[mid] với nums[right] loại bỏ ít nhất một nửa cửa sổ</button>
+    <div class="quiz-explain">Binary Search thu cửa sổ theo lô-ga-rít: mỗi vòng khoảng [left..right] giảm xuống ≤ nửa, mỗi vòng O(1). O(n) là brute; O(n log n) thừa vì đã có cấu trúc hai đoạn sorted; O(1) sai vì cần log n bước xác minh.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. So sánh với Find Minimum in Rotated Sorted Array II (có duplicate, LC 154) — điểm khác biệt then chốt?</p>
+    <button type="button" class="quiz-option" data-opt="A">Bài II dùng HashMap để đếm tần suất</button>
+    <button type="button" class="quiz-option" data-opt="B">Bài II luôn O(n) ở mọi input</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi nums[mid] == nums[right], bài II không xác định được mid thuộc đoạn nào → phải right--, worst case O(n)</button>
+    <button type="button" class="quiz-option" data-opt="D">Bài II không dùng Binary Search</button>
+    <div class="quiz-explain">Với unique (153), nums[mid] != nums[right] luôn → so sánh cho biết chắc chắn mid thuộc đoạn nào. Khi có duplicate và bằng nhau, mid có thể thuộc đoạn A hoặc B → mất thông tin, phải loại bớt một phần tử (right--) — trường hợp xấu nhất quét gần hết mảng → O(n).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

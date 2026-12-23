@@ -1,0 +1,692 @@
+<article class="lesson" id="lesson-084"
+  data-global-index="84"
+  data-topic-slug="linked-list"
+  data-index-in-topic="12"
+  data-difficulty="Hard"
+  data-leetcode="460"
+  data-pattern="Linked List Manipulation"
+  data-estimated-min="60"
+  data-prerequisites="Java cơ bản; HashMap; Doubly Linked List; OOP inner class"
+  data-skills="HashMap; Doubly Linked List; Frequency Grouping; O(1) Eviction">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Linked List Manipulation</span>
+    <span class="badge badge-time">~60 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/lfu-cache/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">84. LFU Cache</h2>
+  <p class="lesson-summary">Thiết kế cache theo chính sách Least Frequently Used: mọi thao tác get/put phải O(1), đạt được bằng HashMap kết hợp doubly linked list nhóm theo tần suất.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>LFU Cache</td></tr>
+    <tr><td>LeetCode</td><td>#460</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Linked List</td></tr>
+    <tr><td>Algorithm pattern</td><td>Linked List Manipulation (doubly linked list nhóm theo frequency)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/lfu-cache/">leetcode.com/problems/lfu-cache</a></td></tr>
+    <tr><td>Estimated time</td><td>~60 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; HashMap; Doubly Linked List; OOP inner class</td></tr>
+    <tr><td>Skills learned</td><td>HashMap; Doubly Linked List; Frequency Grouping; O(1) Eviction</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> thiết kế <code>LFUCache</code> với 2 thao tác: <code>get(key)</code> trả value (hoặc -1 nếu key không có) và <code>put(key, value)</code> thêm/cập nhật. Khi cache đầy, loại bỏ key bị dùng <em>ít frequency nhất</em>; nếu hòa, loại key được truy cập <em>lâu nhất</em> (LRU trong nhóm). Mọi thao tác phải O(1).</p>
+    <p><strong>Input:</strong> capacity (1 ≤ capacity ≤ 10<sup>4</sup>), các lời gọi <code>get(key)</code> với 0 ≤ key ≤ 10<sup>5</sup>, <code>put(key, value)</code> với 0 ≤ value ≤ 10<sup>9</sup>; tối đa 2×10<sup>5</sup> lời gọi.</p>
+    <p><strong>Output:</strong> <code>get</code> trả int (value hoặc -1); <code>put</code> không trả gì.</p>
+    <p><strong>Ràng buộc then chốt:</strong> cả get và put phải O(1) — đây là ràng buộc biến bài từ "dễ" thành Hard.</p>
+    <textarea class="code-editor" spellcheck="false" rows="14">// Viết lời giải của bạn tại đây
+class LFUCache {
+
+    public LFUCache(int capacity) {
+
+    }
+
+    public int get(int key) {
+
+    }
+
+    public void put(int key, int value) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Operations</th><th>Expected (get)</th></tr>
+      <tr><td>normal</td><td>cap=2; put(1,1), put(2,2), get(1), put(3,3), get(2), get(3)</td><td>[1, -1, 3]</td></tr>
+      <tr><td>single</td><td>cap=1; put(1,10), get(1), put(2,20), get(1), get(2)</td><td>[10, -1, 20]</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu thiết kế một <strong>cache có dung lượng cố định</strong> với chính sách loại bỏ <strong>LFU (Least Frequently Used)</strong>: mỗi key trong cache gắn một bộ đếm <em>frequency</em> (số lần key được get hoặc put/update), và khi phải nhả bộ nhớ thì key có frequency nhỏ nhất bị loại. Nếu nhiều key cùng frequency nhỏ nhất, loại key nào được truy cập <strong>lâu nhất</strong> (LRU — Least Recently Used) trong nhóm đó.</p>
+  <ul>
+    <li><strong>Input:</strong> constructor nhận <code>capacity</code>; các lời gọi <code>get(key)</code>, <code>put(key, value)</code>.</li>
+    <li><strong>Output:</strong> <code>get</code> trả value của key nếu có, ngược lại -1; <code>put</code> không trả gì (void).</li>
+    <li><strong>Constraints:</strong> 1 ≤ capacity ≤ 10<sup>4</sup>; 0 ≤ key ≤ 10<sup>5</sup>; 0 ≤ value ≤ 10<sup>9</sup>; ≤ 2×10<sup>5</sup> lời gọi get/put — nghĩa là mỗi thao tác phải gần như không tốn thời gian, <strong>cấm quét cache</strong>.</li>
+    <li><strong>Edge cases:</strong> put key đã tồn tại (phải update value VÀ tăng frequency, không tăng size); get key không tồn tại (trả -1, không đổi trạng thái); đúng lúc cache đầy (phải loại đúng 1 key); nhiều key cùng frequency (phải phá tie bằng LRU); key mới luôn bắt đầu với frequency = 1.</li>
+    <li><strong>Điều khiến bài khó:</strong> "tìm key yếu nhất" nghe như một phép tìm min — mà tìm min thì quét O(n). Làm sao để mọi thao tác — bao gồm cả việc <em>chọn key để loại</em> — đều O(1)? Đồng thời khi một key được truy cập, nó "thăng frequency" và phải chuyển nhóm: gỡ khỏi nhóm cũ (ở giữa danh sách!) rồi chèn vào nhóm mới.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> capacity = 2. <code>put(1,1)</code>, <code>put(2,2)</code> → cả hai freq = 1. <code>get(1)</code> → trả 1, freq(1) = 2. <code>put(3,3)</code> → cache đầy; nhóm freq nhỏ nhất = {key 2} → loại key 2. Giờ cache = {1 (freq 2), 3 (freq 1)}.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Đề yêu cầu O(1) cho mọi thao tác — vậy ở đâu trong get/put có khả năng biến thành O(n)?</strong> (Gợi ý: đâu đó liên quan đến việc "quyết định ai bị loại"?)</li>
+    <li><strong>Frequency của một key chỉ thay đổi theo hướng nào?</strong> Có bao giờ một key bị giảm frequency không — và điều đó có nghĩa gì về cách tổ chức dữ liệu?</li>
+    <li><strong>Khi key A "thăng" từ frequency f lên f+1, bạn cần thao tác gì với dữ liệu trung gian?</strong> Gỡ A khỏi đâu, chèn A vào đâu, và mỗi thao tác đó tốn bao nhiêu?</li>
+    <li><strong>Nếu phải chọn key bị loại trong O(1), "key yếu nhất" cần được đặt ở một vị trí nào đó luôn sẵn sàng truy cập — vị trí nào?</strong></li>
+    <li><strong>Khi nhiều key cùng frequency, làm sao nhớ được key nào "cũ" hơn mà không phải soi từng cái?</strong> Thứ tự nào sẽ giữ đúng nghĩa "cũ nhất nằm ở một đầu cố định"?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài là <em>design data structure</em> + <em>chính sách eviction theo thứ bậc</em> (freq, rồi LRU) + <em>ràng buộc O(1)</em> → đây là pattern <strong>"nhóm phần tử theo khóa truy cập + duy trì thứ tự trong nhóm"</strong>, cốt lõi là <strong>doubly linked list di chuyển/gỡ O(1)</strong> kết hợp <strong>HashMap tra cứu O(1)</strong>. Cùng họ với LRU Cache (bài 83) — nhưng khóa nhóm đổi từ "thời gian" sang "frequency".</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ "tìm min frequency bằng cách quét". Hãy tự hỏi: frequency chỉ tăng theo +1, nghĩa là một key chỉ di chuyển giữa hai nhóm lân cận. Nếu ta "xếp sẵn" key vào các nhóm theo frequency, thì việc tìm nhóm yếu nhất còn cần quét không?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Cần 2 thứ tra cứu song song: (1) theo key → để get/put biết key nằm ở đâu ngay (HashMap); (2) theo frequency → để biết nhóm nào đang yếu nhất. Mỗi nhóm phải giữ thứ tự LRU→MRU và cho phép gỡ một phần tử ở giữa O(1): doubly linked list chính là cấu trúc đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Chi tiết còn thiếu: làm sao không phải dò "nhóm frequency nhỏ nhất còn tồn tại"? Giữ một biến <code>minFreq</code> luôn trỏ tới nhóm đang yếu nhất — nó chỉ đổi khi: (a) nhóm yếu nhất vừa trống (sau khi key bị "thăng" đi), (b) key mới freq=1 được thêm vào. Khi evict: lấy node LRU (đuôi list) của <code>groups[minFreq]</code>.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> lưu mọi thứ vào HashMap thuần: <code>key → value</code>, <code>key → frequency</code>, <code>key → thời điểm truy cập gần nhất</code>. Khi cần loại bỏ, <strong>quét toàn bộ cache</strong> để tìm key có frequency nhỏ nhất, hòa thì lấy cái nào được đụng đến lâu nhất.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> đây là cách trực tiếp nhất — mô hình hóa đúng định nghĩa đề bài từng chữ ("nhỏ nhất", "lâu nhất"), chưa nghĩ tới tối ưu. Dùng một biến đếm <code>tick</code> tăng dần để ghi "lần cuối chạm vào key" — so sánh tick nhỏ hơn nghĩa là truy cập lâu hơn.</p>
+  <p><strong>Các bước:</strong> (1) get: nếu key có → tăng freq, cập nhật tick, trả value; (2) put key mới: nếu đầy → quét tìm victim rồi xóa; chèn key với freq=1; (3) put key cũ: update value + tăng freq.</p>
+  <pre class="pseudo"><code>BRUTE_LFU(capacity):
+  values, freqs, lastTick ← 3 HashMap rỗng;  tick ← 0
+
+  get(key):
+    if key ∉ values: return -1
+    touch(key)
+    return values[key]
+
+  put(key, value):
+    if capacity == 0: return
+    if key ∈ values:
+      values[key] ← value;  touch(key);  return
+    if |values| == capacity:
+      victim ← findVictim()          // ← O(n): quét mọi key
+      remove victim khỏi values, freqs, lastTick
+    values[key] ← value;  freqs[key] ← 1;  lastTick[key] ← ++tick
+
+  touch(key):  freqs[key] ← freqs[key] + 1;  lastTick[key] ← ++tick
+
+  findVictim():                    // O(n)
+    best ← key có freq nhỏ nhất
+    nếu hòa: chọn key có lastTick nhỏ nhất   // LRU trong nhóm freq đó</code></pre>
+  <pre class="code-block" data-lang="java"><code>// Brute force: 3 HashMap + quét toàn bộ cache khi cần loại key — O(n) mỗi lần evict.
+class LFUCache {
+    private final int capacity;
+    private final java.util.Map&lt;Integer, Integer&gt; values = new java.util.HashMap&lt;&gt;();
+    private final java.util.Map&lt;Integer, Integer&gt; freqs = new java.util.HashMap&lt;&gt;();
+    // lastTick ghi "số thứ tự" thời điểm truy cập gần nhất — dùng để phá tie cùng freq
+    private final java.util.Map&lt;Integer, Long&gt; lastTick = new java.util.HashMap&lt;&gt;();
+    private long tick = 0;
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public int get(int key) {
+        if (!values.containsKey(key)) {
+            return -1;
+        }
+        touch(key);
+        return values.get(key);
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) {
+            return;
+        }
+        if (values.containsKey(key)) {
+            // Key đã có: chỉ update value + tăng freq, KHÔNG đổi size
+            values.put(key, value);
+            touch(key);
+            return;
+        }
+        if (values.size() == capacity) {
+            // Cache đầy: quét toàn bộ để tìm key yếu nhất — O(n), đây là điểm nghẽn
+            int victim = findVictim();
+            values.remove(victim);
+            freqs.remove(victim);
+            lastTick.remove(victim);
+        }
+        values.put(key, value);
+        freqs.put(key, 1);
+        lastTick.put(key, ++tick);
+    }
+
+    private void touch(int key) {
+        freqs.put(key, freqs.get(key) + 1);
+        lastTick.put(key, ++tick);
+    }
+
+    // Tìm key freq nhỏ nhất; hòa freq thì lấy key nào được truy cập lâu nhất (tick nhỏ nhất)
+    private int findVictim() {
+        int victim = -1;
+        int bestFreq = Integer.MAX_VALUE;
+        long oldest = Long.MAX_VALUE;
+        for (int k : values.keySet()) {
+            int f = freqs.get(k);
+            long t = lastTick.get(k);
+            if (f &lt; bestFreq || (f == bestFreq &amp;&amp; t &lt; oldest)) {
+                victim = k;
+                bestFreq = f;
+                oldest = t;
+            }
+        }
+        return victim;
+    }
+}
+
+// LeetCode 460 yêu cầu thiết kế class LFUCache (đúng signature của bài).
+// class Solution bên dưới chỉ là adapter mỏng để harness/tooling dùng chung interface.
+class Solution {
+    private LFUCache cache = new LFUCache(0);
+
+    public void setCapacity(int capacity) { this.cache = new LFUCache(capacity); }
+    public int get(int key) { return cache.get(key); }
+    public void put(int key, int value) { cache.put(key, value); }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2: <code>put(1,1)</code> → values={1}, freq={1:1}; <code>put(2,2)</code> → values={1,2}, freq={1:1,2:1}; <code>get(1)</code> → freq={1:2,2:1}, tick(1)=3; <code>put(3,3)</code> → đầy → findVictim quét: key1 (freq2), key2 (freq1) → victim=2 (freq nhỏ hơn) → xóa 2, thêm 3 (freq=1) ✓. <code>get(2)</code> → không có → -1 ✓.</p>
+  <p><strong>Time Complexity:</strong> get O(1); put O(1) khi chưa đầy, nhưng <strong>O(capacity) mỗi lần evict</strong> vì findVictim quét toàn bộ — với 2×10<sup>5</sup> lời gọi có thể bị đẩy lên O(n·calls) — quá chậm. <strong>Space:</strong> O(capacity) cho 3 map (mỗi key 1 entry × 3).</p>
+  <p><strong>Ưu điểm:</strong> dễ viết, dễ chứng minh đúng từng chữ định nghĩa, không cần cấu trúc liên kết. <strong>Nhược điểm:</strong> vi phạm ràng buộc O(1) của đề bài ngay ở chỗ evict; "hòa freq thì lấy tick nhỏ nhất" cũng phải soi trong lúc quét, không có gì "sẵn sàng".</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> duy nhất nhưng chí mạng — <code>findVictim()</code> quét O(capacity) mỗi lần cache đầy. Mọi thao tác khác (hash lookup, tăng freq) vốn đã O(1). Đề bài bắt buộc O(1) ⇒ phải loại bỏ hẳn việc "quét để tìm".</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi lần evict, ta <em>tính lại từ đầu</em> hai thứ: (1) freq nhỏ nhất trong cache, (2) key nào trong nhóm freq đó được đụng lâu nhất. Trong khi đó, hai thứ này chỉ thay đổi ở vài thời điểm rất hẹp: một key "thăng" freq, một key bị loại, một key mới vào. Các lời gọi get/put khác hoàn toàn không làm chúng đổi — vậy tại sao lại tính lại mỗi lần?</p>
+  <p><strong>Cách lưu trữ trung gian — chuỗi suy luận từng bước (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Gom key theo frequency.</strong> Thay vì để freq rải trong một map rồi so sánh, ta tạo "nhóm": <code>groups[f]</code> = tập các key đang có freq = f. Khi đó "freq nhỏ nhất" = dò f tăng dần từ 1 cho tới khi gặp nhóm không rỗng — vẫn còn O(range)… nhưng thực tế freq chỉ tăng từng đơn vị nên giữ thêm một biến <code>minFreq</code> luôn trỏ tới nhóm đang yếu nhất là đủ (chi tiết cập nhật xem Optimized). Bước này biến "tìm min toàn cục" thành "đọc 1 biến".</li>
+    <li><strong>Trong nhóm, giữ thứ tự thời gian.</strong> Khi hòa freq, phải lấy key "cũ nhất". Nếu mỗi nhóm là một danh sách có thứ tự — một đầu là MRU (mới nhất), đầu kia là LRU (cũ nhất) — thì việc chọn victim là "lấy đầu LRU", O(1), không cần soi tick.</li>
+    <li><strong>Chọn cấu trúc danh sách cho phép gỡ ở giữa O(1).</strong> Khi key A thăng freq f → f+1, ta phải gỡ A khỏi <code>groups[f]</code> — A nằm ở đâu đó giữa nhóm, không phải đầu/cuôi. ArrayList.remove ở giữa là O(n) (dịch mảng). <strong>Doubly linked list</strong> có <code>prev/next</code> trên từng node: gỡ = nối láng giềng vào nhau, O(1). Đây chính là lúc "Linked List Manipulation" xuất hiện — lý do bài nằm trong topic Linked List.</li>
+    <li><strong>Đi từ key → node O(1).</strong> Sau khi có danh sách node, khi <code>get(key)</code> ta cần node của key ngay lập tức để gỡ/chèn. Một <code>HashMap&lt;key, Node&gt;</code> song song giải quyết: list phục vụ "theo nhóm + thứ tự", map phục vụ "theo key".</li>
+    <li><strong>Gộp lại thành invariant:</strong> <em>cache chỉ chứa các node, mỗi node nằm đúng 1 nhóm theo freq của nó, thứ tự trong nhóm là MRU→LRU, và <code>minFreq</code> luôn trỏ tới một nhóm đang không rỗng.</em> Mọi thao tác sau đó chỉ là "gỡ 1 node, chèn 1 node, sửa vài biến" — toàn O(1).</li>
+  </ol>
+  <p><strong>Invariant:</strong> sau mỗi thao tác: (I1) mọi key trong cache có đúng 1 node trong <code>groups[freq(key)]</code>; (I2) mỗi nhóm có thứ tự LRU (đuôi) → MRU (đầu); (I3) <code>minFreq = min{freq(key)}</code> và nhóm đó không rỗng.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> hai cấu trúc song song — <code>HashMap&lt;key, Node&gt;</code> để tra key O(1); <code>HashMap&lt;freq, DoublyLinkedList&gt;</code> để nhóm key theo tần suất, mỗi nhóm giữ thứ tự LRU (đuôi) → MRU (đầu) — cộng một biến <code>minFreq</code> luôn biết nhóm nào đang yếu nhất. Evict = gỡ node ở đuôi nhóm <code>minFreq</code>.</p>
+  <p><strong>Key Observation:</strong> frequency chỉ <em>tăng</em> +1 mỗi lần chạm, và key mới luôn bắt đầu ở freq = 1. Nhờ đó: (a) một key chỉ di chuyển giữa 2 nhóm lân cận (f → f+1), việc gỡ/chèn O(1) là đủ; (b) <code>minFreq</code> chỉ đổi ở 2 chỗ — nhóm yếu nhất vừa trống (lúc đó node vừa rời đi đã tự tạo nhóm minFreq+1, nên minFreq++) và key mới vào (minFreq ← 1). Không bao giờ phải dò lại từ đầu.</p>
+  <pre class="pseudo"><code>OPTIMIZED_LFU(capacity):
+  store ← HashMap key → Node
+  groups ← HashMap freq → DoublyLinkedList   // đầu = MRU, đuôi = LRU
+  minFreq ← 0;  size ← 0
+
+  get(key):
+    if capacity == 0 or key ∉ store: return -1
+    touch(store[key])
+    return store[key].value
+
+  put(key, value):
+    if capacity == 0: return
+    if key ∈ store:
+      store[key].value ← value;  touch(store[key]);  return
+    if size == capacity:
+      victim ← groups[minFreq].removeTail()      // LRU của nhóm yếu nhất — O(1)
+      remove victim khỏi store;  size--
+    node ← Node(key, value, freq=1)
+    store[key] ← node;  groups[1].addHead(node)   // key mới luôn freq = 1
+    size++;  minFreq ← 1
+
+  touch(node):                                    // O(1)
+    f ← node.freq
+    groups[f].remove(node)                        // gỡ khỏi nhóm cũ (ở giữa) — O(1)
+    if groups[f] rỗng:
+      remove groups[f];  if minFreq == f: minFreq ← f + 1
+    node.freq ← f + 1
+    groups[node.freq].addHead(node)               // chèn đầu = thành MRU của nhóm mới</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>// LeetCode 460: thiết kế class LFUCache — đúng signature của bài
+//   LFUCache(int capacity), int get(int key), void put(int key, int value)
+class LFUCache {
+    // Node chứa key/value/freq + liên kết prev/next trong nhóm cùng frequency
+    private static class Node {
+        int key, value, freq = 1; // freq luôn ≥ 1, chỉ tăng khi được truy cập
+        Node prev, next;
+        Node(int key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    // Doubly linked list có 2 sentinel: tail ... <-> ... <-> head
+    // Quy ước: sát head = MRU (mới nhất nhóm), sát tail = LRU (cũ nhất nhóm)
+    private static class FreqList {
+        final Node tail = new Node(-1, -1);
+        final Node head = new Node(-1, -1);
+        int size;
+        FreqList() {
+            tail.next = head;
+            head.prev = tail;
+        }
+        void addHead(Node node) { // chèn đầu = biến node thành MRU của nhóm
+            node.next = head;
+            node.prev = head.prev;
+            head.prev.next = node;
+            head.prev = node;
+            size++;
+        }
+        void remove(Node node) { // gỡ node bất kỳ — O(1) nhờ có prev/next
+            node.prev.next = node.next;
+            node.next.prev = node.prev;
+            size--;
+        }
+        Node removeTail() { // lấy + gỡ LRU của nhóm — O(1)
+            Node lru = tail.next;
+            remove(lru);
+            return lru;
+        }
+    }
+
+    private final int capacity;
+    private int size = 0;
+    private int minFreq = 0; // frequency nhỏ nhất còn tồn tại trong cache
+    private final java.util.Map&lt;Integer, Node&gt; store = new java.util.HashMap&lt;&gt;();
+    private final java.util.Map&lt;Integer, FreqList&gt; groups = new java.util.HashMap&lt;&gt;();
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public int get(int key) {
+        if (capacity == 0 || !store.containsKey(key)) {
+            return -1;
+        }
+        Node node = store.get(key);
+        touch(node); // tăng freq + chuyển sang nhóm mới
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) {
+            return; // cache không chứa được gì
+        }
+        if (store.containsKey(key)) {
+            // Key đã có: update value + tăng freq, KHÔNG tăng size
+            Node node = store.get(key);
+            node.value = value;
+            touch(node);
+            return;
+        }
+        if (size == capacity) {
+            // Đủ chỗ: loại LRU của nhóm freq nhỏ nhất — O(1)
+            FreqList minGroup = groups.get(minFreq);
+            Node evicted = minGroup.removeTail();
+            store.remove(evicted.key); // xóa luôn khỏi map key → node
+            size--;
+        }
+        // Key mới: luôn bắt đầu với freq = 1
+        Node node = new Node(key, value);
+        store.put(key, node);
+        groups.computeIfAbsent(1, f -&gt; new FreqList()).addHead(node);
+        size++;
+        minFreq = 1; // luôn có ít nhất 1 node ở freq = 1
+    }
+
+    // Tăng freq của node đúng 1 đơn vị và chuyển nó về đầu nhóm freq mới (MRU)
+    private void touch(Node node) {
+        int oldFreq = node.freq;
+        FreqList oldGroup = groups.get(oldFreq);
+        oldGroup.remove(node);
+        if (oldGroup.size == 0) {
+            groups.remove(oldFreq);
+            if (minFreq == oldFreq) {
+                // Nhóm yếu nhất vừa trống. Mọi node còn lại có freq ≥ oldFreq+1,
+                // và chính node vừa touch đã vào nhóm oldFreq+1 ngay sau đó,
+                // nên freq nhỏ nhất mới = oldFreq + 1 — không cần quét.
+                minFreq = oldFreq + 1;
+            }
+        }
+        node.freq++;
+        groups.computeIfAbsent(node.freq, f -&gt; new FreqList()).addHead(node);
+    }
+}
+
+// Adapter mỏng cho tooling: LeetCode yêu cầu class LFUCache (design problem);
+// class Solution chỉ để harness dùng chung interface — giống bài 049 (Min Stack).
+class Solution {
+    private LFUCache cache = new LFUCache(0);
+
+    public void setCapacity(int capacity) { this.cache = new LFUCache(capacity); }
+    public int get(int key) { return cache.get(key); }
+    public void put(int key, int value) { cache.put(key, value); }
+}</code></pre>
+  <p><strong>Dry run</strong> capacity=2, theo ví dụ chính thức:</p>
+  <ul>
+    <li><code>put(1,1)</code> → store{1}, groups{1:[1]}, minFreq=1. <code>put(2,2)</code> → groups{1:[1,2]} (ký hiệu LRU→MRU: 1 = LRU ở đuôi, 2 = MRU ở đầu list).</li>
+    <li><code>get(1)</code> → touch: gỡ 1 khỏi nhóm1 (còn [2]), freq(1)=2, chèn vào nhóm2 → groups{1:[2], 2:[1]}, minFreq=1. Trả <strong>1</strong> ✓.</li>
+    <li><code>put(3,3)</code> → size==capacity → evict: groups[minFreq=1].removeTail() = key 2 (đuôi nhóm1 = LRU) → loại 2. Thêm 3 freq=1 → groups{1:[3], 2:[1]}, minFreq=1.</li>
+    <li><code>get(2)</code> → không có trong store → <strong>-1</strong> ✓. <code>get(3)</code> → touch: gỡ 3, nhóm1 rỗng → minFreq=1+1=2; freq(3)=2, chèn đầu nhóm2 → groups{2:[1,3]} (1 = LRU, 3 = MRU), minFreq=2. Trả <strong>3</strong> ✓.</li>
+    <li><code>put(4,4)</code> → đầy → evict: groups[2].removeTail() = key 1 (1 là LRU nhóm2 — vào nhóm trước 3) → loại 1. Thêm 4 freq=1, minFreq=1 → groups{1:[4], 2:[3]}.</li>
+    <li><code>get(1)</code> → <strong>-1</strong> ✓; <code>get(3)</code> → touch: gỡ 3 khỏi nhóm2 (nhóm2 rỗng), freq(3)=3, chèn đầu nhóm3 → groups{1:[4], 3:[3]}, minFreq=1 → trả <strong>3</strong> ✓; <code>get(4)</code> → touch: nhóm1 rỗng → minFreq=2, 4 vào nhóm2 → trả <strong>4</strong> ✓.</li>
+  </ul>
+  <p><strong>Edge cases:</strong> put key đã tồn tại (update + touch, không đổi size — nếu quên, cache sẽ "đầy sớm" và evict oan); đúng lúc đầy và nhóm minFreq chỉ có 1 node (list rỗng sau evict — vô hại, computeIfAbsent sẽ tạo lại khi cần); nhiều key cùng freq (thứ tự đầu/đuôi trong nhóm quyết định đúng tie-break LRU); key mới freq=1 luôn đặt minFreq về 1 (kể cả khi trước đó minFreq &gt; 1).</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Sơ đồ cấu trúc tại thời điểm <code>capacity=2</code> sau <code>put(1,1), put(2,2), get(1), put(3,3)</code> (key 2 đã bị loại): HashMap tra key → node; mỗi freq một doubly linked list, <strong>đầu (phải) = MRU, đuôi (trái) = LRU</strong>; <code>minFreq</code> trỏ vào nhóm đang yếu nhất.</p>
+  <svg viewBox="0 0 740 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cấu trúc LFU Cache: HashMap song song với các doubly linked list theo frequency">
+    <defs>
+      <marker id="lfu-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2c3e50"/>
+      </marker>
+      <marker id="lfu-arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#2980b9"/>
+      </marker>
+      <marker id="lfu-arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e74c3c"/>
+      </marker>
+    </defs>
+    <!-- HashMap -->
+    <rect x="20" y="45" width="175" height="160" rx="8" fill="#e8f0fe" stroke="#2980b9" stroke-width="2"/>
+    <text x="34" y="72" font-size="14" font-weight="bold" fill="#1a5276" font-family="system-ui,sans-serif">store: HashMap</text>
+    <text x="34" y="94" font-size="13" fill="#1a5276" font-family="monospace">key → Node</text>
+    <rect x="34" y="108" width="146" height="34" rx="4" fill="#ffffff" stroke="#2980b9"/>
+    <text x="46" y="130" font-size="13" font-family="monospace" fill="#1f2937">1 → node(f=2)</text>
+    <rect x="34" y="152" width="146" height="34" rx="4" fill="#ffffff" stroke="#2980b9"/>
+    <text x="46" y="174" font-size="13" font-family="monospace" fill="#1f2937">3 → node(f=1)</text>
+    <!-- arrow map → node freq2 (key1) -->
+    <path d="M195,125 Q300,120 408,170" fill="none" stroke="#2980b9" stroke-width="2" marker-end="url(#lfu-arr-blue)"/>
+    <!-- arrow map → node freq1 (key3) -->
+    <path d="M195,169 Q290,150 408,78" fill="none" stroke="#2980b9" stroke-width="2" marker-end="url(#lfu-arr-blue)"/>
+
+    <!-- minFreq marker -->
+    <text x="228" y="52" font-size="13" font-weight="bold" fill="#e74c3c" font-family="system-ui,sans-serif">minFreq=1 ▼</text>
+
+    <!-- Lane freq = 1 -->
+    <text x="228" y="78" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 1</text>
+    <rect x="300" y="50" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="75" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="70" x2="406" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="410" y="50" width="80" height="40" rx="4" fill="#d5f5e3" stroke="#27ae60" stroke-width="2"/>
+    <text x="424" y="75" font-size="13" font-family="monospace" fill="#1e8449">k=3 f=1</text>
+    <line x1="490" y1="70" x2="626" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="630" y="50" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="75" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- Lane freq = 2 -->
+    <text x="228" y="183" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 2</text>
+    <rect x="300" y="155" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="180" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="175" x2="406" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="410" y="155" width="80" height="40" rx="4" fill="#fdebd0" stroke="#e67e22" stroke-width="2"/>
+    <text x="424" y="180" font-size="13" font-family="monospace" fill="#b9770e">k=1 f=2</text>
+    <line x1="490" y1="175" x2="626" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#lfu-arr)"/>
+    <rect x="630" y="155" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="180" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- Lane freq = 3 (empty) -->
+    <text x="228" y="288" font-size="14" font-weight="bold" fill="#2c3e50" font-family="system-ui,sans-serif">freq 3</text>
+    <rect x="300" y="260" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="316" y="285" font-size="12" font-family="monospace" fill="#7f8c8d">tail</text>
+    <line x1="370" y1="280" x2="626" y2="280" stroke="#95a5a6" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#lfu-arr)"/>
+    <text x="462" y="274" font-size="13" font-family="monospace" fill="#7f8c8d">rỗng (không tồn tại)</text>
+    <rect x="630" y="260" width="70" height="40" rx="4" fill="#f1f3f4" stroke="#7f8c8d"/>
+    <text x="644" y="285" font-size="12" font-family="monospace" fill="#7f8c8d">head</text>
+
+    <!-- axis labels -->
+    <text x="300" y="330" font-size="13" font-weight="bold" fill="#e74c3c" font-family="system-ui,sans-serif">◀ LRU (đuôi) — bị loại khi evict</text>
+    <text x="592" y="330" font-size="13" font-weight="bold" fill="#2980b9" font-family="system-ui,sans-serif">MRU (đầu) ▶</text>
+    <text x="20" y="330" font-size="12" fill="#7f8c8d" font-family="system-ui,sans-serif">key 2 đã bị loại ở bước put(3,3)</text>
+  </svg>
+  <p><strong>Bảng step-by-step</strong> (ký hiệu nhóm: LRU → MRU, ví dụ chính thức capacity=2):</p>
+  <table class="dryrun-table">
+    <tr><th>#</th><th>Thao tác</th><th>Nhóm freq1</th><th>Nhóm freq2</th><th>minFreq</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>put(1,1)</td><td>[1]</td><td>—</td><td>1</td><td>key mới, freq=1</td></tr>
+    <tr><td>2</td><td>put(2,2)</td><td>[1,2]</td><td>—</td><td>1</td><td>2 ở đầu = MRU</td></tr>
+    <tr><td>3</td><td>get(1)</td><td>[2]</td><td>[1]</td><td>1</td><td>1: freq 1→2, chuyển nhóm</td></tr>
+    <tr><td>4</td><td>put(3,3)</td><td>[3]</td><td>[1]</td><td>1</td><td>đầy → loại LRU nhóm1 = key2</td></tr>
+    <tr><td>5</td><td>get(3)</td><td>rỗng</td><td>[1,3]</td><td>2</td><td>nhóm1 trống → minFreq++</td></tr>
+    <tr><td>6</td><td>put(4,4)</td><td>[4]</td><td>[3]</td><td>1</td><td>evict LRU nhóm2 = key1; key4 freq=1</td></tr>
+    <tr><td>7</td><td>get(4)</td><td>rỗng</td><td>[3,4]</td><td>2</td><td>4: freq 1→2; minFreq++</td></tr>
+  </table>
+  <p>Kết quả các get theo ví dụ: get(1) → 1 (bước 3), get(2) → -1 (bị loại ở bước 4), get(3) → 3, get(1) → -1 (bị loại ở bước 6), get(3) → 3, get(4) → 4 ✓ — đúng output chính thức của LeetCode.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time (optimized):</strong> get O(1) — 1 hash lookup + touch = gỡ 1 node O(1) (đường prev/next) + chèn đầu O(1) + vài biến. put O(1) — 1 hash lookup, khi đầy: removeTail O(1) + remove khỏi store O(1), khi thêm: computeIfAbsent + addHead O(1). <em>Lý do không còn O(n):</em> không có vòng lặp nào duyệt phần tử cả — "key yếu nhất" và "LRU trong nhóm" đều nằm sẵn ở một đầu danh sách.</li>
+    <li><strong>Space:</strong> O(capacity) — mỗi key đúng 1 node trong store + 1 node trong đúng 1 nhóm (không nhân bản); các nhóm chỉ là header. Hai map đều chứa ≤ capacity phần tử → tổng O(capacity).</li>
+    <li><strong>Best/Average/Worst:</strong> đều O(1) cho cả get và put — không phụ thuộc dữ liệu input, vì mọi thao tác chỉ đụng tới O(1) node.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (3 map + quét)</th><th>Optimized (map + nhóm doubly linked)</th></tr>
+    <tr><td>get</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>put (chưa đầy)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>put (đầy → evict)</td><td>O(capacity) — quét findVictim</td><td>O(1) — removeTail(groups[minFreq])</td></tr>
+    <tr><td>Chọn victim</td><td>so sánh freq + tick khi quét</td><td>đọc minFreq + lấy đuôi list</td></tr>
+    <tr><td>Gỡ key khi "thăng" freq</td><td>không cần (không có nhóm)</td><td>O(1) — node có prev/next</td></tr>
+    <tr><td>Space</td><td>O(capacity) × 3 map</td><td>O(capacity) node + 2 map</td></tr>
+  </table>
+  <p>Bài là ví dụ kinh điển của <em>đánh đổi cấu trúc để mua thời gian</em>: bỏ công gom dữ liệu vào nhóm + giữ liên kết hai chiều ngay từ đầu, để mỗi lời gọi sau đó chỉ tốn O(1). Không có asymptotic nào "thần kỳ" — chỉ là chuyển chi phí từ <strong>mỗi lần evict</strong> sang <strong>duy trì trạng thái</strong> (điều luôn luôn xảy ra và vẫn O(1)).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> Loop Invariant (theo chuỗi thao tác) — chứng minh 3 bất biến I1–I3 (đã nêu ở mục E) được bảo toàn sau <em>mỗi</em> thao tác, từ đó suy ra get trả đúng và put loại đúng key.</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> cache rỗng: store và groups rỗng, size=0, minFreq=0 — I1, I2 đúng (vô nghiệm), I3 đúng (không có key nào, tập min rỗng). ▷</li>
+    <li><strong>Bảo toàn — get(key) với key ∉ store:</strong> trả -1, không sửa gì → invariant giữ. ▷</li>
+    <li><strong>Bảo toàn — touch(node) (luôn là "cập nhật" của get/put key có sẵn):</strong> giả sử I1–I3 đúng trước đó. Node nằm trong nhóm oldFreq theo I1; <code>groups[oldFreq].remove(node)</code> gỡ đúng nó (node có prev/next trỏ đúng trong nhóm theo I2) → I1 vẫn đúng (node chưa đi đâu, freq chưa đổi). Nếu nhóm cũ rỗng: (a) khi <code>minFreq == oldFreq</code> — mọi node còn lại có freq ≠ oldFreq và ≥ minFreq(oldFreq) → ≥ oldFreq+1; node sắp vào oldFreq+1 nên nhóm oldFreq+1 không rỗng → <code>minFreq ← oldFreq+1</code> vẫn thỏa I3; (b) khi <code>minFreq &lt; oldFreq</code> — giữ nguyên minFreq, vẫn trỏ nhóm không rỗng (node vừa rời không phải min). Nếu nhóm cũ không rỗng: minFreq giữ nguyên, vẫn trỏ nhóm không rỗng. Sau <code>node.freq++</code> + <code>addHead</code>: node nằm đúng nhóm freq mới theo I2 (đầu = MRU), I1–I3 cùng đúng. ▷</li>
+    <li><strong>Bảo toàn — put key mới, chưa đầy:</strong> chèn node freq=1 vào nhóm 1 (nhóm 1 giờ không rỗng), <code>minFreq ← 1</code> = min đúng (node mới có freq 1 ≤ mọi freq khác) → I1–I3 đúng. ▷</li>
+    <li><strong>Bảo toàn — put key mới, đầy:</strong> theo I3, <code>groups[minFreq]</code> không rỗng và <code>removeTail()</code> trả node LRU của nhóm freq nhỏ nhất. Theo I1, node đó có freq = minFreq (nhỏ nhất cache) và trong nhóm, đuôi = LRU theo I2 → node bị loại chính là key mà định nghĩa LFU (min freq, hòa thì LRU) chỉ định. Xóa khỏi store + size-- → tập key cache đúng. Sau đó thêm node freq=1 như trên → I1–I3 đúng. ▷</li>
+    <li><strong>Kết luận:</strong> bằng quy nạp trên số thao tác, mọi trạng thái thỏa I1–I3. Khi đó: get trả <code>store[key].value</code> đúng (I1) hoặc -1 đúng; put luôn loại đúng ứng viên LFU (I2+I3) và giữ size ≤ capacity → lời giải đúng định nghĩa đề bài. □</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên cập nhật <code>minFreq</code> khi nhóm yếu nhất vừa rỗng.</strong> Tại sao mắc: code chỉ thấy "gỡ node khỏi list" mà quên kiểm tra <code>size==0</code> của list. Hệ quả: <code>groups.get(minFreq)</code> trả <code>null</code> ở lần evict kế → NullPointerException, hoặc evict sai nhóm (lấy key freq không nhỏ nhất).</li>
+    <li><strong>Đảo thứ tự MRU/LRU</strong> — chèn node mới vào đuôi thay vì đầu (hoặc lấy đầu làm LRU). Tại sao mắc: quen quy ước queue "vào cuối, ra đầu" mà quên list này có sentinel hai đầu và quy ước của ta là đầu=MRU. Hệ quả: evict nhầm key mới thay key cũ — chạy ví dụ chính thức sẽ fail ở <code>get(1)</code> sau <code>put(4,4)</code> (trả 1 thay vì -1, và <code>get(3)</code> trả -1 thay vì 3); còn <code>get(2)</code> vẫn -1 vì khi đó nhóm freq=1 chỉ có mình key2.</li>
+    <li><strong>Với key đã tồn tại: quên tăng frequency (hoặc nhầm tăng size).</strong> Tại sao mắc: lẫn logic "thêm mới" với "cập nhật". Hệ quả: nếu không tăng freq, key không bao giờ "thăng nhóm", bị loại sớm sai chính sách; nếu tăng size, cache vượt capacity, evict thừa làm dữ liệu mất oan.</li>
+    <li><strong>Khi evict: gỡ node khỏi nhóm nhưng quên <code>store.remove(victim.key)</code>.</strong> Tại sao mắc: nghĩ "xóa khỏi danh sách là xong" vì quên rằng store và groups là hai cấu trúc <em>song song</em> phải luôn đồng bộ. Hệ quả: "key ma" còn trong HashMap → <code>get</code> trả value của key đã bị loại, và size lệch → cache tự co/duỗi sai.</li>
+    <li><strong>Quên đặt <code>minFreq = 1</code> sau khi chèn key mới.</strong> Tại sao mắc: khi trước đó minFreq = 5, sau evict tâm trí chỉ lo "xóa" mà quên "đặt lại". Hệ quả: key mới freq=1 nhưng minFreq vẫn 5 → lần evict sau lấy nhóm 5 (rỗng → NPE, hoặc sai nhóm).</li>
+    <li><strong>Dùng <code>ArrayList</code> cho mỗi nhóm frequency.</strong> Tại sao mắc: quen mảng, chưa quen intrusive linked list. Hệ quả: gỡ node ở giữa nhóm (mỗi lần "thăng" freq) là O(n) dịch mảng → chạm ngưỡng 2×10<sup>5</sup> lời gọi là TLE, mất O(1).</li>
+    <li><strong>Dùng <code>PriorityQueue</code> để tìm freq nhỏ nhất.</strong> Tại sao mắc: "tìm min" là bài kinh điển của heap. Hệ quả: khi touch làm freq thay đổi, node nằm yên trong heap với khóa cũ — heap invariant hỏng, <code>poll()</code> trả key đã freq cao; Java PriorityQueue không có decrease-key, phải rebuild heap mỗi lần = O(n).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Operations</th><th>Expected (get)</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (ví dụ LC)</td><td>cap=2; put(1,1), put(2,2), get(1), put(3,3), get(2), get(3), put(4,4), get(1), get(3), get(4)</td><td>[1, -1, 3, -1, 3, 4]</td><td>chuỗi thao tác chính thức</td></tr>
+    <tr><td>Single (cap=1)</td><td>cap=1; put(1,10), get(1), put(2,20), get(1), get(2)</td><td>[10, -1, 20]</td><td>không bao giờ có 2 key</td></tr>
+    <tr><td>Capacity 0 (ngoài constraints, phòng thủ)</td><td>cap=0; put(1,1), get(1)</td><td>[-1]</td><td>put là no-op, get luôn -1</td></tr>
+    <tr><td>Update key đã có</td><td>cap=2; put(1,1), put(2,2), put(1,100), put(3,3), get(1), get(2)</td><td>[100, -1]</td><td>freq(1)↑ nên key2 (freq1) bị loại; size không đổi khi update</td></tr>
+    <tr><td>Hoà freq → tie-break LRU</td><td>cap=2; put(1,1), put(2,2), get(1), get(2), put(3,3), get(1), get(2)</td><td>[-1, 2]</td><td>cả 2 cùng freq2, key1 chạm trước → bị loại</td></tr>
+    <tr><td>Duplicates (value trùng)</td><td>cap=2; put(1,5), put(2,5), get(1), get(2)</td><td>[5, 5]</td><td>value trùng không ảnh hưởng freq/size</td></tr>
+    <tr><td>Large input</td><td>cap=1000; 500 key + 10<sup>5</sup> get + 500 key nữa + 1 put vượt</td><td>giá trị đúng, key500 bị loại</td><td>kiểm tra O(1) thật sự, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void eq(int got, int want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Test 1 — chuỗi thao tác theo ví dụ chính thức của LeetCode 460
+        LFUCache c = new LFUCache(2);
+        c.put(1, 1);
+        c.put(2, 2);
+        eq(c.get(1), 1, "t1-get1");
+        c.put(3, 3); // loại key 2 (freq nhỏ nhất = 1, là LRU trong nhóm 1)
+        eq(c.get(2), -1, "t1-evict2");
+        eq(c.get(3), 3, "t1-get3");
+        c.put(4, 4); // hòa freq=2 với key3, key1 truy cập trước → bị loại
+        eq(c.get(1), -1, "t1-evict1");
+        eq(c.get(3), 3, "t1-get3b");
+        eq(c.get(4), 4, "t1-get4");
+
+        // Test 2 — capacity = 1
+        LFUCache c1 = new LFUCache(1);
+        c1.put(1, 10);
+        eq(c1.get(1), 10, "t2-get");
+        c1.put(2, 20); // loại key 1
+        eq(c1.get(1), -1, "t2-evict");
+        eq(c1.get(2), 20, "t2-get2");
+
+        // Test 3 — capacity = 0: put là no-op, get luôn -1 (phòng thủ, ngoài constraints)
+        LFUCache c0 = new LFUCache(0);
+        c0.put(1, 1);
+        eq(c0.get(1), -1, "t3-cap0");
+
+        // Test 4 — update key đã có: value mới + freq tăng, size không đổi
+        LFUCache c4 = new LFUCache(2);
+        c4.put(1, 1);
+        c4.put(2, 2);
+        c4.put(1, 100); // freq(1): 1 → 2
+        c4.put(3, 3); // nhóm freq1 còn key2 → loại key2
+        eq(c4.get(2), -1, "t4-evict2");
+        eq(c4.get(1), 100, "t4-value");
+
+        // Test 5 — hòa freq: LRU của nhóm freq mới nhất bị loại
+        LFUCache c5 = new LFUCache(2);
+        c5.put(1, 1);
+        c5.put(2, 2);
+        c5.get(1); // freq: 1→2, 2→1
+        c5.get(2); // freq: 1→2, 2→2; key1 là LRU của nhóm 2
+        c5.put(3, 3); // minFreq=2 → loại LRU = key1
+        eq(c5.get(1), -1, "t5-evict1");
+        eq(c5.get(2), 2, "t5-keep2");
+        eq(c5.get(3), 3, "t5-new3");
+
+        // Test 6 — lớn: 10^5 lời gọi, kiểm tra đúng giá trị + evict đúng
+        LFUCache big = new LFUCache(1000);
+        for (int i = 0; i &lt; 500; i++) {
+            big.put(i, i);
+        }
+        for (int i = 0; i &lt; 100000; i++) {
+            big.get(i % 500);
+        }
+        for (int i = 0; i &lt; 500; i++) {
+            eq(big.get(i), i, "t6-keep" + i);
+        }
+        for (int i = 500; i &lt; 1000; i++) {
+            big.put(i, i); // size mới chạm đúng 1000, chưa evict
+            eq(big.get(i), i, "t6-new" + i);
+        }
+        big.put(1000, 1000); // vượt capacity → loại key500 (LRU trong nhóm freq=1: key 500–999 chỉ put, chưa get)
+        eq(big.get(500), -1, "t6-evict500");
+        eq(big.get(0), 0, "t6-keep0");
+
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu bỏ hẳn frequency, chỉ còn "truy cập gần nhất" thì cấu trúc nào phù hợp?</strong> — Hướng suy nghĩ: đây chính xác là bài LRU Cache (bài 83 trong cùng topic); so sánh 2 đoạn code — cái gì giữ nguyên, cái gì đổi (nhóm theo freq → một nhóm duy nhất), vì sao LFU "nặng" hơn LRU.</li>
+    <li><strong>What if thỉnh thoảng phải "giảm frequency" (decay) của mọi key, vẫn giữ O(1)?</strong> — Hướng: khi freq có thể nhảy không còn +1 liên tiếp, giả định "chỉ di chuyển giữa 2 nhóm lân cận" vỡ; cần cách tìm minFreq tổng quát hơn — thử nghĩ tới mảng nhóm theo freq hoặc cấu trúc duy trì min động.</li>
+    <li><strong>Nếu ngoài get/put còn cần <code>getTotalValueByFreq(f)</code> — tổng value của nhóm freq f, vẫn O(1)?</strong> — Hướng: mỗi nhóm duy trì thêm một biến aggregate cập nhật khi add/remove node — pattern "per-group running aggregate" giống auxiliary stack ở bài Min Stack.</li>
+    <li><strong>Thiết kế LFU cho cache phân tán nhiều nút?</strong> — Hướng: mỗi nút chạy LFU cục bộ; phần khó chuyển sang tầng trên: key nào rơi vào nút nào (consistent hashing) và có nên "chia sẻ frequency" giữa các nút không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Bài "design cache + eviction theo thứ bậc + mọi thao tác O(1)" nhận diện bằng dấu hiệu nào?</div>
+    <div class="fc-back">Đề yêu cầu struct với get/put (hoặc equivalent) và chính sách loại (LFU/LRU) kèm ràng buộc O(1) → kết hợp HashMap tra cứu + danh sách liên kết giữ thứ tự trong nhóm; cấm mọi quét (scan).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cấu trúc dữ liệu chính của LFU optimized và vai trò từng phần?</div>
+    <div class="fc-back">HashMap&lt;key, Node&gt; để tra node theo key O(1); HashMap&lt;freq, DoublyLinkedList&gt; để nhóm theo tần suất, đầu=MRU đuôi=LRU; biến minFreq luôn trỏ nhóm yếu nhất. Evict = removeTail(groups[minFreq]).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nhóm frequency phải là doubly linked list chứ không phải ArrayList?</div>
+    <div class="fc-back">Khi key "thăng" freq phải gỡ nó ở giữa danh sách nhóm cũ — ArrayList.remove giữa là O(n) (dịch mảng); doubly linked list có prev/next nên gỡ/chèn mọi vị trí đều O(1), đạt yêu cầu của đề.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front"><code>minFreq</code> thay đổi đúng ở những tình huống nào?</div>
+    <div class="fc-back">Hai chỗ: (1) key mới vào → minFreq = 1; (2) nhóm yếu nhất vừa rỗng sau touch → minFreq++ (vì node vừa rời đi đã vào nhóm oldFreq+1). Không bao giờ cần quét dò lại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của optimized solution?</div>
+    <div class="fc-back">Time O(1) cho cả get và put (mọi thao tác map/list O(1), không vòng lặp duyệt); Space O(capacity) — mỗi key đúng 1 node, không nhân bản giữa store và groups.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. capacity=2: put(1,1), put(2,2), get(1), put(3,3). Key nào bị loại?</p>
+    <button type="button" class="quiz-option" data-opt="A">key 1</button>
+    <button type="button" class="quiz-option" data-opt="B">key 2</button>
+    <button type="button" class="quiz-option" data-opt="C">key 3</button>
+    <button type="button" class="quiz-option" data-opt="D">không key nào bị loại</button>
+    <div class="quiz-explain">get(1) làm freq(1)=2. Đến put(3,3) cache đầy: nhóm freq nhỏ nhất là {key 2} (freq=1) → loại key 2. key 1 có freq=2 nên an toàn.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Vì sao cần HashMap&lt;key, Node&gt; song song với HashMap&lt;freq, list&gt;?</p>
+    <button type="button" class="quiz-option" data-opt="A">Để sort các key theo freq mỗi lần get</button>
+    <button type="button" class="quiz-option" data-opt="B">Để get/put tìm đúng node theo key trong O(1) — list chỉ truy cập được theo nhóm freq, không biết key nằm ở đâu</button>
+    <button type="button" class="quiz-option" data-opt="C">Để tính tổng value của cache</button>
+    <button type="button" class="quiz-option" data-opt="D">Không cần — chỉ một list là đủ</button>
+    <div class="quiz-explain">get(key) cần node của key "ngay lập tức" để gỡ khỏi nhóm cũ. List theo freq không tra được theo key O(1); HashMap&lt;key, Node&gt; chính là chiếc cầu nối. Hai cấu trúc cùng tham chiếu chung một Node.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. Nhóm freq=3 (cũng là nhóm minFreq) vừa rỗng vì node cuối cùng của nó được touch lên freq=4. minFreq mới là bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">3</button>
+    <button type="button" class="quiz-option" data-opt="B">1</button>
+    <button type="button" class="quiz-option" data-opt="C">4</button>
+    <button type="button" class="quiz-option" data-opt="D">0</button>
+    <div class="quiz-explain">Mọi node còn lại có freq ≥ 4 (vì nhóm 3 đã trống, không còn ai = 3), và chính node vừa touch đã nằm trong nhóm 4 → freq nhỏ nhất mới = 4. Đó là lý do code ghi minFreq = oldFreq + 1 thay vì quét.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">4. Time complexity của get và put trong optimized solution?</p>
+    <button type="button" class="quiz-option" data-opt="A">O(log n)</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(1)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(1) get, O(n) put khi đầy</button>
+    <div class="quiz-explain">Mọi bước là thao tác HashMap O(1) hoặc gỡ/chèn node có prev/next O(1). Ngay cả lúc evict cũng chỉ removeTail(groups[minFreq]) — không có vòng lặp nào duyệt cache. Đáp án D mô tả brute force, không phải optimized.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">5. capacity=0 (phòng thủ): sau put(1,1), get(1) trả về gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">1</button>
+    <button type="button" class="quiz-option" data-opt="B">0</button>
+    <button type="button" class="quiz-option" data-opt="C">-1</button>
+    <button type="button" class="quiz-option" data-opt="D">ném exception</button>
+    <div class="quiz-explain">put bị return ngay ở guard capacity==0 nên key không bao giờ vào store; get kiểm tra store rỗng → -1. (Lưu ý: constraints chính của đề cho capacity ≥ 1 — nhánh này là phòng thủ mã, không phải test bẫy của LeetCode.)</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

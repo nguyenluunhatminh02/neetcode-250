@@ -1,0 +1,482 @@
+<article class="lesson" id="lesson-219"
+  data-global-index="219"
+  data-topic-slug="greedy"
+  data-index-in-topic="13"
+  data-difficulty="Medium"
+  data-leetcode="678"
+  data-pattern="Greedy"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; Stack (tùy chọn); Recursion (tùy chọn)"
+  data-skills="Greedy interval tracking; Two-counter invariant; Exponential brute → O(1)-state optimization">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Greedy</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/valid-parenthesis-string/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">678. Valid Parenthesis String</h2>
+  <p class="lesson-summary">Cho chuỗi chỉ gồm '(', ')' và '*', trong đó '*' có thể đóng vai trò '(' , ')' hoặc chuỗi rỗng — xác định có cách gán sao cho dãy ngoặc hợp lệ hay không, bằng cách theo dõi khoảng [lo, hi] số ngoặc mở "sống sót" có thể có.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Valid Parenthesis String</td></tr>
+    <tr><td>LeetCode</td><td>#678</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Greedy</td></tr>
+    <tr><td>Algorithm pattern</td><td>Greedy — theo dõi khoảng bất biến [lo, hi] (interval invariant)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/valid-parenthesis-string/">leetcode.com/problems/valid-parenthesis-string</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; Stack (tùy chọn); Recursion (tùy chọn)</td></tr>
+    <tr><td>Skills learned</td><td>Greedy interval tracking; Two-counter invariant; Exponential brute → O(1)-state optimization</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Đề tóm tắt:</strong> Chuỗi <code>s</code> chỉ chứa ba loại ký tự: <code>'('</code>, <code>')'</code> và <code>'*'</code>. Ký tự <code>'*'</code> có thể được thay thế bằng <code>"("</code>, bằng <code>")"</code>, hoặc bằng chuỗi rỗng — tùy bạn chọn cho từng vị trí. Hỏi: có tồn tại một cách gán sao cho chuỗi kết quả là dãy ngoặc tròn hợp lệ không?</p>
+    <p><strong>Input:</strong> <code>String s</code> (1 ≤ s.length ≤ 100, mọi ký tự ∈ {'(', ')', '*'}). <strong>Output:</strong> <code>true</code> nếu tồn tại cách gán hợp lệ, <code>false</code> nếu không.</p>
+    <p><strong>Constraints:</strong> độ dài tới 100 — với brute force 3ⁿ là 3¹⁰⁰ ≈ 5×10⁴⁷ thì hoàn toàn không khả thi; bài đòi hỏi cách xử lý gần O(n).</p>
+    <textarea class="code-editor" spellcheck="false" rows="10">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean checkValidString(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"()"</td><td>true</td></tr>
+      <tr><td>star đóng vai trò rỗng</td><td>"(*)"</td><td>true</td></tr>
+      <tr><td>star đóng vai trò '('</td><td>"(*))"</td><td>true</td></tr>
+      <tr><td>thừa '('</td><td>"((("</td><td>false</td></tr>
+      <tr><td>sai thứ tự</td><td>")("</td><td>false</td></tr>
+      <tr><td>single element</td><td>"*"</td><td>true</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: với chuỗi <code>s</code> gồm các ký tự <code>'('</code>, <code>')'</code> và <code>'*'</code>, hãy xác định xem có <em>tồn tại ít nhất một</em> cách thay thế mỗi <code>'*'</code> bằng <code>"("</code>, <code>")"</code> hoặc chuỗi rỗng sao cho chuỗi sau khi thay là dãy ngoặc tròn <strong>hợp lệ</strong>. Dãy ngoặc hợp lệ nghĩa là: mọi <code>')'</code> khớp với một <code>'('</code> đứng trước nó, và tại mọi thời điểm quét từ trái sang phải số <code>'('</code> đã gặp luôn nhiều hơn hoặc bằng số <code>')'</code> đã gặp, kết thúc bằng hai số bằng nhau.</p>
+  <ul>
+    <li><strong>Input:</strong> một chuỗi <code>s</code> không rỗng (theo constraints, độ dài ≥ 1, ≤ 100).</li>
+    <li><strong>Output:</strong> boolean — <code>true</code> nếu TỒN TẠI ít nhất một cách gán hợp lệ; <code>false</code> nếu mọi cách gán đều thất bại.</li>
+    <li><strong>Constraints:</strong> 1 ≤ |s| ≤ 100; mỗi ký tự chỉ là '(', ')' hoặc '*'. Lưu ý: với |s| = 100, số cách gán là 3ⁿ — không thể thử từng cách một.</li>
+    <li><strong>Edge cases:</strong> chuỗi 1 ký tự ("(", ")", "*"); toàn '*' (được vì có thể gán hết thành rỗng); toàn '(' (không được vì không còn gì để đóng); ')' xuất hiện trước '(' ; số ')' nhiều hơn cả '(' lẫn '*' cộng lại.</li>
+    <li><strong>Điều khiến bài khó:</strong> mỗi '*' mở ra 3 khả năng và chúng tương tác với nhau — bạn không thể quyết định cục bộ "nên gán * là gì" cho từng vị trí vì quyết định ở vị trí này ảnh hưởng khả năng sống sót của các vị trí sau. Bài đòi hỏi một cách biểu diễn trạng thái gọn hơn "thử mọi tổ hợp".</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>s = "(*))"</code> — gán '*' là '(' thì được <code>"(())"</code>, hoàn toàn hợp lệ ⇒ trả <code>true</code>. Ngược lại <code>s = ")(()"</code> — ký tự đầu đã là ')' trong khi chưa có '(' nào mở ra, mọi cách gán '*' đều vô ích ⇒ trả <code>false</code>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Khi quét từ trái sang phải, đại lượng nào "đủ" để quyết định tương lai của chuỗi?</strong> — Lịch sử đầy đủ của các gán '*' đã qua có thật sự cần thiết, hay chỉ cần biết "hiện tại còn bao nhiêu '(' chưa đóng"?</li>
+    <li><strong>Nếu '*' có 3 cách gán, tập các số '(' chưa đóng có thể đạt được sau khi xử lý xong ký tự thứ i có hình dạng gì?</strong> — Nó rải rác rời rạc, hay luôn chạy liên tục từ một mức thấp nhất tới một mức cao nhất?</li>
+    <li><strong>Điều gì xảy ra với "khoảng khả thi" khi gặp ')' — nó trượt xuống, co lại, hay có thể biến mất hoàn toàn?</strong> — Nếu biến mất thì điều đó có nghĩa gì về tính hợp lệ?</li>
+    <li><strong>Tại sao ta không cần nhớ chính xác từng cách gán, mà chỉ cần nhớ biên trên và biên dưới?</strong> — Hai cực trị có "kế thừa" được mọi thông tin cần thiết cho các ký tự sau không?</li>
+    <li><strong>Kết thúc chuỗi, điều kiện nào là vừa đủ để kết luận "tồn tại cách gán hợp lệ"?</strong> — Có phải chỉ cần biên dưới về đúng 0 là đủ?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài có "mỗi phần tử tùy chọn nhiều trạng thái" + "hỏi tính tồn tại của một cấu hình thỏa điều kiện tuần tự" + "constraints nhỏ nhưng 3ⁿ không chịu được" → nghĩ ngay đến việc tìm một <em>invariant</em> (bất biến) tóm tắt trạng thái, thay vì duyệt tổ hợp. Với dạng ngoặc + khoảng không âm, "số ngoặc mở chưa đóng" là đại lượng kinh điển; khi '*' khiến nó có thể tăng hoặc giảm, một con số đơn lẻ sẽ không còn đủ — hãy tự hỏi: đại lượng nào tóm tắt được tập mọi giá trị khả thi mà không cần liệt kê từng cách gán?</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Đừng nghĩ "gán '*' là gì". Hãy nghĩ: sau khi đọc xong ký tự thứ i, tập các giá trị "số '(' chưa đóng" mà có thể đạt được (trên mọi cách gán tiền tố) gồm những giá trị nào? Tập đó liên tục hay đứt đoạn?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Gọi <em>lo</em> = giá trị nhỏ nhất có thể, <em>hi</em> = giá trị lớn nhất có thể. Với từng ký tự: '(' khiến cả hai tăng 1; ')' khiến cả hai giảm 1; '*' thì sao — nó có thể đóng ngoặc (giảm), bỏ qua (không đổi), hay mở ngoặc (tăng)?</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Giữ invariant: sau ký tự thứ i, tập giá trị khả thi = {lo, lo+1, …, hi} (liên tục). Khi gặp ')', nếu <em>hi</em> xuống dưới 0 thì ngay cả cách tốt nhất cũng chết → trả false ngay. Cuối chuỗi: trả về <code>lo == 0</code> (vì 0 nằm trong [lo, hi] ⇔ lo = 0, với lo luôn được kẹp ≥ 0).</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất xuất phát từ chính định nghĩa — với mỗi <code>'*'</code> thử cả 3 khả năng ("(", ")", ""), dựng mọi chuỗi có thể có rồi kiểm tra từng chuỗi có hợp lệ không. Có 3ⁿ chuỗi ứng viên (n = |s|), mỗi lần kiểm tra O(n) → tổng O(n·3ⁿ). Đây là lời giải "đúng nhưng không chạy được" với n = 100, nhưng nó là điểm xuất phát trung thực để nhìn ra điểm nghẽn.</p>
+  <p><strong>Các bước:</strong> (1) quét chuỗi từ trái sang phải với biến <code>open</code> = số '(' chưa đóng; (2) '(' → open++, ')' → open-- (nếu open &lt; 0 → nhánh này chết, cắt sớm); (3) '*' → gọi đệ quy cho cả 3 trường hợp; (4) hết chuỗi → thành công đúng khi open == 0.</p>
+  <pre class="pseudo"><code>BRUTE(s):
+  return explore(s, 0, 0)
+
+explore(s, i, open):            # open = số '(' chưa đóng tại vị trí i
+  if open &lt; 0:        return False   # ')' thừa — nhánh này chết
+  if i == len(s):     return open == 0
+  if s[i] == '(':     return explore(s, i+1, open + 1)
+  if s[i] == ')':     return explore(s, i+1, open - 1)
+  # s[i] == '*': thử cả 3 cách gán
+  return explore(s, i+1, open)        # '*' → ""
+      or explore(s, i+1, open + 1)    # '*' → "("
+      or explore(s, i+1, open - 1)    # '*' → ")"</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: với mỗi '*' thử cả 3 cách gán bằng đệ quy.
+    // open = số '(' chưa đóng tại vị trí hiện tại.
+    public boolean checkValidString(String s) {
+        return explore(s, 0, 0);
+    }
+
+    private boolean explore(String s, int i, int open) {
+        if (open &lt; 0) {
+            return false;               // ')' thừa: nhánh này không thể cứu
+        }
+        if (i == s.length()) {
+            return open == 0;           // hết chuỗi: hợp lệ đúng khi không còn '(' lẻ
+        }
+        char c = s.charAt(i);
+        if (c == '(') {
+            return explore(s, i + 1, open + 1);
+        }
+        if (c == ')') {
+            return explore(s, i + 1, open - 1);
+        }
+        // c == '*': 3 khả năng — chuỗi rỗng, '(' hoặc ')'
+        return explore(s, i + 1, open)          // '*' → ""
+            || explore(s, i + 1, open + 1)      // '*' → "("
+            || explore(s, i + 1, open - 1);     // '*' → ")"
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "(*))", n = 4:</p>
+  <ul>
+    <li>i=0, c='(', open=1 → tiếp tục.</li>
+    <li>i=1, c='*', open=1 → 3 nhánh gán: '' → open=1 (chuỗi "("); '(' → open=2 (chuỗi "(("); ')' → open=0 (chuỗi "()") — cả ba nhánh đều sống (open ≥ 0).</li>
+    <li>Từ nhánh open=0: tại i=2 (c=')') open → −1 → cắt. Từ nhánh open=1: tại i=2 open → 0, tại i=3 (c=')') open → −1 → cắt. Từ nhánh open=2: tại i=2 open → 1, tại i=3 open → 0, hết chuỗi → <strong>true</strong> (chính là cách gán '*' = '(' → "(())").</li>
+  </ul>
+  <p><strong>Time Complexity:</strong> O(n·3ⁿ) — mỗi vị trí '*' nhân 3 số nhánh, tối đa n vị trí '*' ⇒ 3ⁿ đường, mỗi đường quét O(n) (thực tế cắt nhánh sớm nên ít hơn, nhưng cùng hạng).</p>
+  <p><strong>Space Complexity:</strong> O(n) — chiều sâu stack đệ quy tối đa n.</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ viết, dễ chứng minh "nếu có lời giải nào thì nó tìm ra". <strong>Nhược điểm:</strong> 3ⁿ bùng nổ — với n=100 là 5×10⁴⁷ tổ hợp, hoàn toàn không chạy được; và nhiều đường lặp lại trạng thái y hệt nhau (xem mục E).</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn:</strong> brute force đếm lại <em>tổng thể</em> mọi cách gán, nhưng phần lớn số đó là thừa — nhiều nhánh đệ quy khác nhau dẫn đến <em>cùng một</em> trạng thái (cùng vị trí i, cùng số open). Ví dụ với s = "**": nhánh gán '*' đầu là '(' rồi '*' thứ hai là '' và nhánh gán '*' đầu là '' rồi '*' thứ hai là '(' đều đến (i=2, open=1). Chúng ta đang trả giá 3ⁿ để chép lại cùng một đáp án.</p>
+  <p><strong>Phép tính lặp lại:</strong> kiểm tra "từ trạng thái (i, open) có sống sót được không?" bị lặp cho mỗi tổ hợp đến (i, open). Đây chính là dấu hiệu kinh điển của <em>overlapping subproblems</em>.</p>
+  <p><strong>Cách lưu trung gian đầu tiên — Memoization:</strong> nhớ kết quả explore(i, open) trong bảng. Số trạng thái: i ∈ [0, n], open ∈ [0, n] (open không bao giờ cần lớn hơn n) → O(n²) trạng thái, mỗi trạng thái O(1) công việc ⇒ O(n²) thời gian, O(n²) bộ nhớ. Với n ≤ 100 thì 10⁴ là chấp nhận được — nhưng O(n²) bộ nhớ vẫn phí, và ta vẫn chưa thấy "bản chất" của bài.</p>
+  <p><strong>Quan sát cốt lõi (bước then chốt — không nhảy cóc):</strong> nhìn kỹ vào tập các giá trị open khả thi tại một vị trí cố định, ví dụ sau ký tự thứ hai (i = 1) của s = "(*))" các giá trị open sống sót là {0, 1, 2} — chúng tạo thành <strong>một khoảng liên tục</strong>, không đứt đoạn. Tại sao? Bởi vì:</p>
+  <ul>
+    <li>Khởi đầu tập = {0} (liên tục);</li>
+    <li>'(' ánh xạ mọi giá trị k → k+1: tập liên tục vẫn thành liên tục;</li>
+    <li>')' ánh xạ k → k−1 rồi loại giá trị &lt; 0: vẫn là một đoạn liên tục (hoặc rỗng);</li>
+    <li>'*' ánh xạ tập {k} thành {k−1, k, k+1}: hợp của ba đoạn kề nhau vẫn liên tục.</li>
+  </ul>
+  <p>Vậy tập khả thi <em>luôn</em> có dạng [lo, hi] — chỉ cần lưu 2 con số thay vì cả tập (hoặc cả bảng O(n²)).</p>
+  <p><strong>Cách cập nhật hai biên:</strong> '(' → lo++, hi++; ')' → lo--, hi--; '*' → lo-- (nếu gán ')' ), hi++ (nếu gán '(' ), vì '*' có thể đóng, bỏ qua, hoặc mở — lo giảm được vì có cách gán làm open nhỏ đi, hi tăng được vì có cách gán làm open lớn đi.</p>
+  <p><strong>Invariant (bất biến):</strong> sau khi xử lý ký tự thứ i, tập các giá trị open đạt được trên mọi cách gán tiền tố sống sót = chính {lo, lo+1, …, hi}, với hi ≥ 0 (nếu hi &lt; 0 thì tập rỗng — không cách gán nào sống, trả false ngay). Hai quy tắc kẹp: hi &lt; 0 → chết; lo &lt; 0 → kẹp về 0 (vì open không âm trên các đường sống, giá trị âm chỉ là "tạm thời" do lo--, thực tế đã bị cắt).</p>
+  <p><strong>Kết luận chuỗi suy luận:</strong> 3ⁿ tổ hợp → nhận ra trùng lặp trạng thái → memo O(n²) → nhận ra tập trạng thái open luôn liên tục → chỉ cần 2 biên lo/hi → O(n) thời gian, O(1) bộ nhớ. Mỗi bước đều do chính cấu trúc của bài toán ép ra, không phải "đoán mò".</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> duyệt chuỗi một lần, duy trì hai con số — <code>lo</code> (số '(' chưa đóng nhỏ nhất có thể) và <code>hi</code> (lớn nhất có thể). Tập giá trị khả thi luôn là khoảng liên tục [lo, hi], nên hai biên là đủ.</p>
+  <p><strong>Key Observation:</strong> '*' khiến open có thể đi cả hai chiều (−1 / 0 / +1) nên lo--, hi++; còn ')' chắc chắn đi xuống nên cả hai cùng giảm — và nếu hi &lt; 0 thì ngay cả cách gán "mở maximum" cũng đã âm ⇒ chuỗi chết chắc. Cuối chuỗi chỉ cần lo == 0 (vì 0 ∈ [lo, hi] ⇔ lo = 0 với lo ≥ 0).</p>
+  <pre class="pseudo"><code>CHECKVALIDSTRING(s):
+  lo = 0, hi = 0
+  for i = 0 .. n-1:
+    if s[i] == '(':  lo++, hi++
+    elif s[i] == ')': lo--, hi--
+    else:             lo--, hi++      # '*': có thể đóng, bỏ qua, hoặc mở
+    if hi &lt; 0: return False           # ngay cả maximum đã âm — chết chắc
+    if lo &lt; 0: lo = 0                 # open không bao giờ âm trên đường sống
+  return lo == 0                      # tồn tại cách gán về đúng 0</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    // Greedy two-counter: theo dõi khoảng [lo, hi] số '(' chưa đóng có thể có.
+    // Invariant: sau ký tự thứ i, tập giá trị khả thi = {lo, lo+1, ..., hi}.
+    public boolean checkValidString(String s) {
+        int lo = 0; // số '(' chưa đóng nhỏ nhất có thể
+        int hi = 0; // số '(' chưa đóng lớn nhất có thể
+        for (int i = 0; i &lt; s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(') {
+                lo++;               // chắc chắn tăng: mọi cách gán đều +1
+                hi++;
+            } else if (c == ')') {
+                lo--;               // chắc chắn giảm: mọi cách gán đều -1
+                hi--;
+            } else {                // '*': đóng (−1) / bỏ qua (0) / mở (+1)
+                lo--;               // biên dưới: có cách gán làm open nhỏ đi
+                hi++;               // biên trên: có cách gán làm open lớn đi
+            }
+            if (hi &lt; 0) {
+                return false;       // ngay cả cách mở maximum cũng âm — không thể cứu
+            }
+            if (lo &lt; 0) {
+                lo = 0;             // open không âm trên các đường sống sót
+            }
+        }
+        // Hợp lệ ⇔ 0 nằm trong khoảng khả thi ⇔ lo == 0 (vì lo ≥ 0, hi ≥ 0)
+        return lo == 0;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "(*))":</p>
+  <table class="dryrun-table">
+    <tr><th>i</th><th>c</th><th>lo</th><th>hi</th><th>ghi chú</th></tr>
+    <tr><td>0</td><td>'('</td><td>1</td><td>1</td><td>chắc chắn mở 1</td></tr>
+    <tr><td>1</td><td>'*'</td><td>0</td><td>2</td><td>có thể đóng (→0) hoặc mở (→2)</td></tr>
+    <tr><td>2</td><td>')'</td><td>0</td><td>1</td><td>lo-- = −1 kẹp về 0; hi = 1</td></tr>
+    <tr><td>3</td><td>')'</td><td>0</td><td>0</td><td>hi = 0 ≥ 0 → còn sống</td></tr>
+  </table>
+  <p>Kết thúc: lo = 0 ⇒ <strong>true</strong> (cách gán: '*' = '(' → "(())").</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>s = ")" → i=0: lo=−1→0, hi=−1 &lt; 0 → return false ngay (đúng: ')' thừa ngay đầu).</li>
+    <li>s = "(" → lo=hi=1 cuối chuỗi, lo=1 ≠ 0 → false (đúng: không còn gì để đóng).</li>
+    <li>s = "*" → lo=0, hi=1, lo=0 → true (gán '*' = rỗng).</li>
+    <li>s = "*(" → lo=1, hi=2, lo=1 ≠ 0 → false (đúng: mọi cách gán đều dư '(').</li>
+    <li>s = ")(()" → i=0 ')' khiến hi &lt; 0 → false ngay, không cần đọc tiếp.</li>
+    <li>s = "(((****" → sau star thứ 3: lo = 0 (chưa cần kẹp); star thứ 4: lo xuống −1 → kẹp về 0; hi = 7, lo = 0 → true (gán 3 star đầu là ')' đóng hết 3 '(', star cuối để rỗng).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Hình dưới vẽ <strong>khoảng khả thi [lo, hi]</strong> (số '(' chưa đóng) sau mỗi ký tự của s = "(*))". Các thanh xanh dương là dải giá trị có thể đạt được; đường đứt xanh lá là mốc open = 0 — kết thúc hợp lệ khi dải chạm 0 và lo = 0 (thanh cuối tô xanh lá vì đã đạt [0,0]).</p>
+  <svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ khoảng lo hi theo từng ký tự của chuỗi (*))">
+    <rect x="0" y="0" width="680" height="320" fill="transparent"/>
+    <!-- trục y: giá trị open 0..3 -->
+    <line x1="70" y1="250" x2="640" y2="250" stroke="#888" stroke-width="1.5"/>
+    <line x1="70" y1="40" x2="70" y2="250" stroke="#888" stroke-width="1.5"/>
+    <text x="40" y="254" font-size="13" fill="#666">0</text>
+    <text x="40" y="184" font-size="13" fill="#666">1</text>
+    <text x="40" y="114" font-size="13" fill="#666">2</text>
+    <text x="40" y="44" font-size="13" fill="#666">3</text>
+    <!-- đường y=0 (đích hợp lệ) -->
+    <line x1="70" y1="250" x2="640" y2="250" stroke="#2e7d32" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="560" y="270" font-size="12" fill="#2e7d32">đích: open = 0</text>
+    <!-- các cột step: x tâm 140, 270, 400, 530; y = 250 - 70*val -->
+    <!-- step0 '(': [1,1] — value 1 → y = 250 − 70 = 180 -->
+    <rect x="115" y="176" width="50" height="8" rx="4" fill="#1976d2"/>
+    <text x="140" y="165" font-size="13" text-anchor="middle" fill="#1976d2">[1,1]</text>
+    <text x="140" y="275" font-size="15" text-anchor="middle" fill="#333">"("</text>
+    <text x="140" y="295" font-size="11" text-anchor="middle" fill="#888">i=0</text>
+    <!-- step1 '(*': [0,2] — y = 250 − 70×2 = 110 đến 250 -->
+    <rect x="245" y="110" width="50" height="140" rx="6" fill="#1976d2" opacity="0.75"/>
+    <text x="270" y="100" font-size="13" text-anchor="middle" fill="#1976d2">[0,2]</text>
+    <text x="270" y="275" font-size="15" text-anchor="middle" fill="#333">"(*"</text>
+    <text x="270" y="295" font-size="11" text-anchor="middle" fill="#888">i=1</text>
+    <!-- step2 '(*)': [0,1] — y = 180 đến 250 -->
+    <rect x="375" y="180" width="50" height="70" rx="6" fill="#1976d2" opacity="0.75"/>
+    <text x="400" y="165" font-size="13" text-anchor="middle" fill="#1976d2">[0,1]</text>
+    <text x="400" y="275" font-size="15" text-anchor="middle" fill="#333">"(*)"</text>
+    <text x="400" y="295" font-size="11" text-anchor="middle" fill="#888">i=2</text>
+    <!-- step3 '(*))': [0,0] — value 0 → y = 250, thanh mỏng căn giữa -->
+    <rect x="505" y="246" width="50" height="8" rx="4" fill="#2e7d32"/>
+    <text x="530" y="232" font-size="13" text-anchor="middle" fill="#2e7d32">[0,0]</text>
+    <text x="530" y="275" font-size="15" text-anchor="middle" fill="#333">"(*))"</text>
+    <text x="530" y="295" font-size="11" text-anchor="middle" fill="#888">i=3 ✓</text>
+    <!-- chú thích -->
+    <text x="350" y="25" font-size="14" text-anchor="middle" fill="#333" font-weight="bold">Khoảng khả thi [lo, hi] qua từng ký tự — s = "(*))"</text>
+  </svg>
+  <table class="dryrun-table">
+    <tr><th>Bước</th><th>Ký tự</th><th>Cập nhật</th><th>[lo, hi]</th><th>Nhận xét</th></tr>
+    <tr><td>0</td><td>'('</td><td>lo++, hi++</td><td>[1, 1]</td><td>chắc chắn có 1 ngoặc mở</td></tr>
+    <tr><td>1</td><td>'*'</td><td>lo--, hi++</td><td>[0, 2]</td><td>'*' mở rộng khoảng: có thể đóng (0) hoặc mở (2)</td></tr>
+    <tr><td>2</td><td>')'</td><td>lo--, hi-- → kẹp lo=0</td><td>[0, 1]</td><td>cả hai biên trượt xuống; lo âm bị kẹp về 0</td></tr>
+    <tr><td>3</td><td>')'</td><td>lo--, hi--</td><td>[0, 0]</td><td>0 ∈ [0,0] → tồn tại cách gán hợp lệ</td></tr>
+  </table>
+  <p><strong>Vì sao visualization này phù hợp:</strong> bài không có cấu trúc graph/tree để vẽ; điều cần thấy là <em>hình dạng của tập trạng thái</em> — một thanh dọc co giãn theo từng ký tự, luôn liên tục, và nhiệm vụ cuối là đưa biên dưới về 0. Nếu muốn, bạn cũng có thể dùng widget <code>data-viz="array"</code> để hiển thị mảng ký tự, nhưng bản chất (khoảng lo/hi) chỉ thấy được qua sơ đồ trên.</p>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time — O(n):</strong> mỗi ký tự được xử lý đúng một lần trong vòng for; mỗi bước chỉ thực hiện vài phép +/- và 2 phép so sánh constant-time. Không có phép lặp phụ thuộc vào n bên trong → O(n) với n = s.length(). Best/average/worst đều O(n) vì vòng lặp luôn quét hết chuỗi (không có early-exit làm thay đổi hạng — early-exit khi hi &lt; 0 chỉ rút ngắn hằng số, vẫn ≤ n bước).</li>
+    <li><strong>Space — O(1) auxiliary:</strong> chỉ dùng 2 biến int lo, hi (và 1 biến char tạm). Không dùng stack, mảng, HashSet — kể cả input string cũng không bị sửa. Đây là lý do "auxiliary" O(1) dù ta "nhớ" tập trạng thái — vì tập đó nén gọn thành 2 số.</li>
+    <li><strong>So với brute:</strong> giảm từ O(n·3ⁿ) time / O(n) stack xuống O(n) time / O(1) space — exponential → linear, và bộ nhớ đệ quy biến mất hoàn toàn.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (thử mọi cách gán)</th><th>Memo trung gian</th><th>Optimized (2 counter lo/hi)</th></tr>
+    <tr><td>Time</td><td>O(n·3ⁿ)</td><td>O(n²)</td><td><strong>O(n)</strong></td></tr>
+    <tr><td>Space</td><td>O(n) stack</td><td>O(n²) bảng</td><td><strong>O(1)</strong></td></tr>
+    <tr><td>Cái gì được lưu</td><td>mọi tổ hợp gán</td><td>kết quả (i, open)</td><td>2 biên [lo, hi]</td></tr>
+    <tr><td>Với n = 100</td><td>3¹⁰⁰ ≈ 5×10⁴⁷ — bất khả thi</td><td>10⁴ trạng thái — chạy được</td><td>100 bước — tức thì</td></tr>
+    <tr><td>Ý nghĩa</td><td>đúng định nghĩa</td><td>loại trùng lặp</td><td>nén tập liên tục thành 2 số</td></tr>
+  </table>
+  <p><em>Lý do từng mục:</em> Time O(n) vì mỗi ký tự xử lý O(1); Space O(1) vì số biến độc lập với n. Brute 3ⁿ vì '*' có 3 lựa chọn và không chia sẻ trạng thái; memo O(n²) vì có n vị trí × (n+1) giá trị open; optimized O(1) vì invariant chứng minh tập open liên tục → chỉ 2 biên cần lưu.</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp phù hợp: Loop Invariant</strong> (bất biến vòng lặp) — thuật toán quét chuỗi một chiều với trạng thái (lo, hi), nên chứng minh theo "giả thiết trước mỗi bước lặp" là tự nhiên nhất. (Không dùng optimal substructure/greedy choice vì đây không phải bài chọn cục bộ tối ưu từng bước theo nghĩa DP.)</p>
+  <p><strong>Định nghĩa chính thức:</strong> Gọi S<sub>i</sub> = tập các giá trị open (số '(' chưa đóng) <em>đạt được</em> sau khi xử lý xong tiền tố s[0..i], xét trên mọi cách gán các '*' trong tiền tố đó mà trên đường đi open không bao giờ &lt; 0. Gọi [lo<sub>i</sub>, hi<sub>i</sub>] là khoảng mà thuật toán lưu.</p>
+  <p><strong>Claim (Invariant):</strong> với mọi i ≥ −1 (S<sub>−1</sub> = {0} trước khi đọc ký tự nào), ta luôn có S<sub>i</sub> = {lo<sub>i</sub>, lo<sub>i</sub>+1, …, hi<sub>i</sub>} nếu S<sub>i</sub> ≠ ∅, và S<sub>i</sub> = ∅ ⇔ hi<sub>i</sub> &lt; 0.</p>
+  <ul>
+    <li><strong>Khởi tạo (i = −1):</strong> chưa đọc ký tự nào, open = 0 duy nhất ⇒ S<sub>−1</sub> = {0} = [0, 0]. Thuật toán khởi tạo lo = hi = 0 ✓.</li>
+    <li><strong>Bảo toàn — 3 trường hợp ký tự tiếp theo:</strong>
+      <ul>
+        <li><code>'('</code>: mọi đường sống đều +1 → S<sub>i</sub> = [lo, hi] biến thành [lo+1, hi+1]. Code: lo++, hi++ ✓ (giữ liên tục, không rỗng được).</li>
+        <li><code>')'</code>: mọi đường sống đều −1, loại giá trị &lt; 0. Nếu hi &lt; 1 (tức hi = 0 vì hi ≥ 0 luôn khi S ≠ ∅) thì S' = ∅; code: hi-- → hi &lt; 0 → return false ✓. Ngược lại S' = [lo−1, hi−1] cắt với [0, ∞) = [max(lo−1,0), hi−1] — chính là code: lo--, hi--, rồi `if (lo &lt; 0) lo = 0` ✓. (Lưu ý: khi lo = 0, phần tử 0 bị loại khỏi S nhưng lại xuất hiện lại từ k=1 → lo kẹp 0 là đúng.)</li>
+        <li><code>'*'</code>: mỗi k ∈ [lo, hi] cho phép k−1 (nếu ≥ 0), k, k+1. Hợp của [lo−1, hi−1]∩[0,∞), [lo, hi], [lo+1, hi+1] = [max(lo−1, 0), hi+1] — code: lo--, hi++, kẹp lo ≥ 0 ✓. Tập vẫn liên tục.</li>
+      </ul>
+    </li>
+    <li><strong>Kết luận:</strong> sau khi đọc hết (i = n−1), invariant cho thấy tập giá trị sống sót cuối cùng = [lo, hi] (hoặc rỗng nếu hi &lt; 0, đã return false sớm). Dãy ngoặc hợp lệ ⇔ tồn tại cách gán khiến open = 0 ở cuối và không bao giờ âm ⇔ 0 ∈ [lo, hi]. Vì lo ≥ 0 (đã kẹp) và hi ≥ 0 (nếu hi &lt; 0 đã return), ta có 0 ∈ [lo, hi] ⇔ lo = 0. Code trả về `lo == 0` ✓. □</li>
+  </ul>
+  <p><strong>Vì sao kẹp lo về 0 là an toàn:</strong> khi lo-- đưa lo xuống &lt; 0, nghĩa là giá trị min "tạm thời" âm — nhưng các đường sống thật sự không bao giờ có open &lt; 0 (điều kiện sống khi duyệt); phần tử 0 luôn thuộc S' khi S' ≠ ∅ (vì nếu có k=1 trong S thì k−1 = 0; nếu không thì min thật ≥ 0 và bị hi bắt). Kẹp 0 không làm mất giá trị thật nào và giữ invariant liên tục.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Quên kẹp lo ≥ 0:</strong> viết `lo--` rồi để âm cho tới cuối. Ví dụ s = "*()": nếu không kẹp, i=0 '*' khiến lo = −1, rồi '(' → lo = 0, ')' → lo = −1, kết thúc lo = −1 ≠ 0 → trả false — nhưng thật ra gán '*' = "" thì "()" hợp lệ (true). Kẹp lo = 0 sau mỗi bước là bắt buộc vì open không bao giờ âm trên đường sống.</li>
+    <li><strong>Trả về `hi == 0` (hoặc `lo == hi`) thay vì `lo == 0`:</strong> `hi == 0` chỉ đúng khi tập khả thi đã thu về đúng {0} — nhưng chuỗi hợp lệ có thể kết thúc với khoảng rộng hơn 0. Ví dụ s = "(*)": kết thúc với lo = 0, hi = 1 (tập cuối = {0,1}) — trả `hi == 0` hay `lo == hi` đều kết luận false SAI, trong khi "(*)" thật ra hợp lệ (gán '*' = "" → "()"). Điều kiện vừa đủ: tồn tại cách gán về đúng 0 ⇔ 0 ∈ [lo, hi] ⇔ lo = 0 (vì lo đã kẹp ≥ 0 và luôn lo ≤ hi).</li>
+    <li><strong>Đảo nhau cách cập nhật của '*':</strong> viết lo++, hi-- hoặc cả hai cùng tăng. Thực tế '*' có 3 khả năng: mở (k+1) kéo hi lên, đóng (k−1) kéo lo xuống, bỏ qua (k) — nên đúng là <code>lo--, hi++</code>. Đảo hay gộp sai sẽ làm mất chính xác khoảng: ví dụ hi không tăng thì "(*))" (cần gán '*' = '(' → open lên 2) bị coi là không thể và trả false sai.</li>
+    <li><strong>Chỉ return false khi hi &lt; 0 ở cuối chuỗi thay vì ngay trong vòng:</strong> nếu để âm tích lũy, các phép +/- tiếp theo trên số âm sẽ làm sai khoảng (ví dụ s = "))": hi lần lượt −1, −2 — nếu không return sớm thì cuối cùng hi = −2, lo kẹp 0 → `lo == 0` trả true sai!). Return ngay khi hi &lt; 0 là điểm then chốt: nó nghĩa là "ngay cả cách gán mở maximum nhất cũng đã có ')' thừa".</li>
+    <li><strong>Gán '*' bằng một cách cố định thay vì theo dõi cả hai biên:</strong> ví dụ luôn gán '*' = ')' (greedy đóng sớm): với s = "(*))" ta được "()))" → open đi 1→0→−1 → kết luận SAI là false; trong khi gán '*' = '(' lại cho "(())" hợp lệ. Ngược lại luôn gán '*' = '' thì "(*))" thành "())" cũng sai. Không cách cố định nào đúng cho mọi input — phải giữ đồng thời lo (có cách gán làm open nhỏ đi) và hi (có cách gán làm open lớn đi).</li>
+    <li><strong>Dùng Stack thô mà quên '*':</strong> push '(' , pop khi ')' , nhưng với '*' thì không biết đẩy hay pop — giải pháp một stack vị trí '(' + một stack vị trí '*' (mỗi khi ')' thiếu thì pop '*' gần nhất làm '(') là đúng nhưng O(n) space, và dễ sai khi quên bước "sau khi hết ')' thì pop '*' đóng bù". Hai-counter là cách nén gọn hơn.</li>
+    <li><strong>Off-by-one / bỏ qua ràng buộc "open không âm giữa chuỗi":</strong> chỉ kiểm open == 0 ở cuối mà không cắt khi open &lt; 0 giữa đường. Ví dụ s = ")(": kết thúc open = 0 (gán không có gì) nhưng tại i=0 open đã = −1 → không hợp lệ. Brute có `if (open &lt; 0) return false`; optimized có `if (hi &lt; 0)` — cả hai đều giữ điều kiện "không bao giờ âm" giữa chừng.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"()"</td><td>true</td><td>chuỗi chuẩn không có '*'</td></tr>
+    <tr><td>Normal</td><td>"(*)"</td><td>true</td><td>'*' = "" → "()"</td></tr>
+    <tr><td>Normal</td><td>"(*))"</td><td>true</td><td>'*' = '(' → "(())"</td></tr>
+    <tr><td>Normal</td><td>"(*()"</td><td>true</td><td>chỉ '*' = ')' hợp lệ → "()()"</td></tr>
+    <tr><td>Edge</td><td>")("</td><td>false</td><td>')' thừa ngay đầu — hi &lt; 0</td></tr>
+    <tr><td>Edge</td><td>"((("</td><td>false</td><td>thừa '(' — lo = 3 ≠ 0</td></tr>
+    <tr><td>Single element</td><td>"*"</td><td>true</td><td>'*' = "" → chuỗi rỗng hợp lệ</td></tr>
+    <tr><td>Single element</td><td>"("</td><td>false</td><td>không thể đóng</td></tr>
+    <tr><td>Single element</td><td>")"</td><td>false</td><td>hi &lt; 0 ngay</td></tr>
+    <tr><td>Duplicates</td><td>"****"</td><td>true</td><td>toàn '*' — gán hết thành rỗng</td></tr>
+    <tr><td>Boundary</td><td>"(((****"</td><td>true</td><td>3 '(' + 4 '*' — cần 3 star đóng, còn 1 star rỗng</td></tr>
+    <tr><td>Boundary</td><td>"*("</td><td>false</td><td>thiếu ')' bù — lo = 1 ≠ 0</td></tr>
+    <tr><td>Large input</td><td>50×"(" + 50×")"</td><td>true</td><td>chuỗi dài 100 (max) — kiểm O(n), không stack overflow</td></tr>
+    <tr><td>Large input</td><td>50×"(" + 49×")"</td><td>false</td><td>thừa 1 '(' ở kích thước max</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        // normal
+        check(s.checkValidString("()"), true, "normal-empty-pair");
+        check(s.checkValidString("(*)"), true, "star-as-empty");
+        check(s.checkValidString("(*))"), true, "star-as-open");
+        check(s.checkValidString("(*()"), true, "star-flexible");
+        check(s.checkValidString("*)("), false, "close-then-open");
+        // edge
+        check(s.checkValidString(")("), false, "close-first");
+        check(s.checkValidString("((("), false, "too-many-open");
+        check(s.checkValidString("())"), false, "extra-close");
+        check(s.checkValidString(")(*("), false, "mixed-invalid");
+        // single element
+        check(s.checkValidString("*"), true, "single-star");
+        check(s.checkValidString("("), false, "single-open");
+        check(s.checkValidString(")"), false, "single-close");
+        // duplicates / boundary
+        check(s.checkValidString("****"), true, "all-stars");
+        check(s.checkValidString("(((****"), true, "open-plus-stars");
+        check(s.checkValidString("*("), false, "missing-close");
+        // large input: 100 ký tự (max constraint)
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 50; i++) sb.append('(');
+        for (int i = 0; i &lt; 50; i++) sb.append(')');
+        check(s.checkValidString(sb.toString()), true, "large-balanced");
+        StringBuilder sb2 = new StringBuilder();
+        for (int i = 0; i &lt; 50; i++) sb2.append('(');
+        for (int i = 0; i &lt; 49; i++) sb2.append(')');
+        check(s.checkValidString(sb2.toString()), false, "large-one-short");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu '*' chỉ được thay bằng "(" hoặc ")" (không được chuỗi rỗng) thì sao?</strong> — Hướng suy nghĩ: tập giá trị khả thi vẫn liên tục chứ? Khi nào việc "bỏ qua" là cần thiết để giữ chuỗi hợp lệ (ví dụ chuỗi toàn '*' có độ dài lẻ)? Bạn có cần thêm trạng thái "đã dùng bao nhiêu '*'" không?</li>
+    <li><strong>Thay vì trả boolean, hãy đếm SỐ cách gán hợp lệ.</strong> — Hướng suy nghĩ: two-counter chỉ lưu biên là đủ cho "tồn tại", nhưng đếm cần biết từng giá trị open xuất hiện bao nhiêu lần → chuyển sang DP theo (vị trí, open) với quy tắc tương tự cập nhật; nhớ cách nào tránh đếm trùng.</li>
+    <li><strong>Chuỗi có 3 loại ngoặc lồng nhau (), [], {} và '*' linh hoạt?</strong> — Hướng suy nghĩ: một cặp lo/hi cho mỗi loại ngoặc có đủ không, hay phải theo thứ tự khớp (stack thật sự)? Điều gì thay đổi về invariant?</li>
+    <li><strong>Hãy tìm cách gán '*' sao cho chuỗi kết quả hợp lệ và NGẮN NHẤT (vì '*' có thể thành chuỗi rỗng) — nếu có.</strong> — Hướng suy nghĩ: đây là bài truy vết (backtracking) trên nền cùng invariant; greedy "đóng sớm" có luôn cho độ dài ngắn nhất không?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Trạng thái nào đủ để quyết định tính hợp lệ của chuỗi có '(' ')' '*'?</div>
+    <div class="fc-back">Không cần lịch sử gán — chỉ cần khoảng [lo, hi] các giá trị "số '(' chưa đóng" có thể đạt được (luôn liên tục), vì mọi ký tự kế tiếp ánh xạ khoảng → khoảng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cách cập nhật lo/hi với từng ký tự '(', ')', '*'?</div>
+    <div class="fc-back">'(' → lo++, hi++; ')' → lo--, hi--; '*' → lo--, hi++ (vì '*' có thể đóng, bỏ qua, hoặc mở). Sau mỗi bước: nếu hi &lt; 0 → false; nếu lo &lt; 0 → kẹp lo = 0.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao điều kiện kết thúc là `lo == 0` mà không phải `hi == 0` hay `lo == hi`?</div>
+    <div class="fc-back">Hợp lệ ⇔ tồn tại cách gán về đúng 0 ⇔ 0 ∈ [lo, hi]. Với lo, hi ≥ 0, điều đó ⇔ lo = 0. `hi == 0` chỉ nói biên trên về 0 (lo có thể vẫn &gt; 0 ⇒ sai); `lo == hi` mạnh hơn cần thiết (vd "(*)" kết thúc [0,1] vẫn true).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điểm nghẽn của brute force và bước nén trạng thái đầu tiên?</div>
+    <div class="fc-back">Brute 3ⁿ vì mỗi '*' có 3 nhánh và nhiều nhánh trùng trạng thái (i, open). Nén đầu tiên: memo(i, open) → O(n²). Nén tiếp: tập open luôn liên tục → chỉ 2 biên lo/hi → O(n) time, O(1) space.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Khi nào return false NGAY trong vòng lặp optimized?</div>
+    <div class="fc-back">Khi hi &lt; 0: ngay cả cách gán mở maximum (mọi '*' làm '(') vẫn có ')' thừa ⇒ không cách nào cứu; tập khả thi rỗng và sẽ không bao giờ hồi phục.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. Với chuỗi s = "(*))", sau khi xử lý ký tự thứ hai ('*' tại i=1), khoảng [lo, hi] bằng bao nhiêu?</p>
+    <button type="button" class="quiz-option" data-opt="A">[1, 1]</button>
+    <button type="button" class="quiz-option" data-opt="B">[0, 2]</button>
+    <button type="button" class="quiz-option" data-opt="C">[1, 2]</button>
+    <button type="button" class="quiz-option" data-opt="D">[0, 1]</button>
+    <div class="quiz-explain">i=0 '(' cho [1,1]. i=1 '*' có ba khả năng: ')' → 0, "" → 1, '(' → 2 ⇒ tập {0,1,2} = [0,2] — lo--, hi++.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">2. Ký tự '*' được xử lý trong thuật toán optimized như thế nào?</p>
+    <button type="button" class="quiz-option" data-opt="A">lo++, hi++ (giống '(')</button>
+    <button type="button" class="quiz-option" data-opt="B">lo--, hi-- (giống ')')</button>
+    <button type="button" class="quiz-option" data-opt="C">lo--, hi++</button>
+    <button type="button" class="quiz-option" data-opt="D">Không làm gì (bỏ qua '*')</button>
+    <div class="quiz-explain">'*' có thể là ')' (kéo open xuống → lo--), '(' (kéo lên → hi++), hoặc "" (giữ nguyên — không ảnh hưởng biên). Vì thế lo--, hi++. Nếu bỏ qua hoàn toàn thì "(*))" sẽ bị coi như "())" → trả false sai.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Trong optimized solution, khi nào ta return false NGAY lập tức (chưa hết chuỗi)?</p>
+    <button type="button" class="quiz-option" data-opt="A">Khi hi &lt; 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Khi lo &lt; 0</button>
+    <button type="button" class="quiz-option" data-opt="C">Khi lo == hi</button>
+    <button type="button" class="quiz-option" data-opt="D">Khi hi &gt; s.length()</button>
+    <div class="quiz-explain">hi &lt; 0 nghĩa là ngay cả cách mở maximum cũng có ')' thừa — tập khả thi rỗng, không thể hồi phục → false. lo &lt; 0 thì chỉ kẹp về 0 (vì open không âm trên đường sống), không phải lỗi.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Kết thúc chuỗi với lo = 0, hi = 3. Chuỗi có hợp lệ không?</p>
+    <button type="button" class="quiz-option" data-opt="A">Không — vì hi ≠ 0</button>
+    <button type="button" class="quiz-option" data-opt="B">Không — vì lo ≠ hi</button>
+    <button type="button" class="quiz-option" data-opt="C">Không thể xác định</button>
+    <button type="button" class="quiz-option" data-opt="D">Có — hợp lệ</button>
+    <div class="quiz-explain">Điều kiện là 0 ∈ [lo, hi]. Với lo = 0, hi = 3 thì 0 nằm trong khoảng (tức tồn tại cách gán về đúng 0, ví dụ gán phần lớn '*' thành ')' để đóng bù) ⇒ true. Không yêu cầu hi = 0 hay lo = hi.</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Tại sao brute force không khả thi với n = 100?</p>
+    <button type="button" class="quiz-option" data-opt="A">Stack overflow do đệ quy sâu 100</button>
+    <button type="button" class="quiz-option" data-opt="B">3¹⁰⁰ ≈ 5×10⁴⁷ cách gán — bùng nổ hàm số mũ</button>
+    <button type="button" class="quiz-option" data-opt="C">Chuỗi quá dài cho String trong Java</button>
+    <button type="button" class="quiz-option" data-opt="D">Không có edge case nào với n = 100</button>
+    <div class="quiz-explain">Mỗi '*' có 3 nhánh, tối đa 100 '*' → 3¹⁰⁰ ≈ 5×10⁴⁷ lời gọi. Stack sâu 100 tầng thì không sao (Java cho phép), và String 100 ký tự rất bình thường — điểm nghẽn chính là số tổ hợp hàm số mũ.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

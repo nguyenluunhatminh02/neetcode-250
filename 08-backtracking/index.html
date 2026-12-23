@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtracking · NeetCode 250</title>
+  <meta name="description" content="NeetCode 250 – Interactive Algorithm Learning Platform: 250 bài học thuật toán có tư duy giải chi tiết, Java 17.">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="topic" data-topic="backtracking">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html">NeetCode <strong>250</strong></a>
+      <nav class="site-nav">
+        <a href="../index.html">Trang chủ</a>
+        <a href="../pattern-cheatsheet.html">Pattern Cheatsheet</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Đổi giao diện sáng/tối"></button>
+      </nav>
+      <div class="site-progress" title="Tiến độ tổng">
+        <div class="site-progress-track"><div class="site-progress-bar" data-site-progress-bar></div></div>
+        <span class="site-progress-text" data-site-progress-text>0%</span>
+      </div>
+    </div>
+    <div class="reading-progress" data-reading-progress></div>
+  </header>
+
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> <span class="crumb-sep">/</span> <span class="crumb-current">Backtracking</span></nav>
+
+  <main class="main" id="main">
+<div class="topic-page" data-topic-slug="backtracking">
+
+  <!-- ===================== HERO ===================== -->
+  <header class="topic-header" data-tsec="hero">
+    <h1>Backtracking</h1>
+    <p class="topic-lead">
+      Backtracking là kỹ thuật <strong>thử có hệ thống mọi lựa chọn</strong> để dựng đáp án, rồi <strong>quay lui</strong> (backtrack) ngay khi phát hiện nhánh hiện tại không thể dẫn tới lời giải hợp lệ. Trong 17 bài của topic này, bạn sẽ học cách biến một bài toán "liệt kê tất cả" thành một cây quyết định có pruning, từ đó viết được code ngắn gọn, đúng invariant và tránh được bùng nổ tổ hợp.
+    </p>
+  </header>
+
+  <!-- ===================== WHAT ===================== -->
+  <section class="topic-section" data-tsec="what">
+    <h2>1. Topic này giải quyết loại bài toán gì?</h2>
+    <p>
+      Backtracking xuất hiện khi đề bài yêu cầu <strong>liệt kê / đếm / tìm một cấu hình</strong> thoả mãn ràng buộc nào đó, mà không có công thức đóng (closed-form) để sinh trực tiếp. Cụ thể, 17 bài trong topic rơi vào 5 dạng chính:
+    </p>
+    <ul>
+      <li><strong>Subsets (tập con):</strong> liệt kê mọi tập con của một mảng. Ví dụ: <em>Subsets</em> (LC 78), <em>Subsets II</em> (LC 90 — có phần tử trùng), <em>Sum of All Subsets XOR Total</em> (LC 1863).</li>
+      <li><strong>Combinations (tổ hợp):</strong> chọn <em>k</em> phần tử thoả tổng / điều kiện. Ví dụ: <em>Combinations</em> (LC 77), <em>Combination Sum</em> (LC 39), <em>Combination Sum II</em> (LC 40 — có trùng, mỗi phần tử dùng 1 lần).</li>
+      <li><strong>Permutations (hoán vị):</strong> liệt kê mọi cách sắp xếp. Ví dụ: <em>Permutations</em> (LC 46), <em>Permutations II</em> (LC 47 — có trùng).</li>
+      <li><strong>Constraint-based generation:</strong> sinh chuỗi / cấu hình thoả ràng buộc chặt. Ví dụ: <em>Generate Parentheses</em> (LC 22), <em>N Queens</em> (LC 51), <em>N Queens II</em> (LC 52), <em>Letter Combinations of a Phone Number</em> (LC 17).</li>
+      <li><strong>Partitioning &amp; grid search:</strong> chia mảng / duyệt lưới có quay lui. Ví dụ: <em>Word Search</em> (LC 79), <em>Palindrome Partitioning</em> (LC 131), <em>Matchsticks to Square</em> (LC 473), <em>Partition to K Equal Sum Subsets</em> (LC 698), <em>Word Break II</em> (LC 140).</li>
+    </ul>
+    <p>
+      Điểm chung: không gian tìm kiếm là <strong>cây quyết định</strong> (mỗi nút = một lựa chọn, mỗi cạnh = một bước đệ quy), và nhiệm vụ của bạn là <strong>cắt cành</strong> (prune) càng sớm càng tốt.
+    </p>
+  </section>
+
+  <!-- ===================== WHY ===================== -->
+  <section class="topic-section" data-tsec="why">
+    <h2>2. Tại sao cần học topic này?</h2>
+    <ul>
+      <li><strong>Phỏng vấn thực tế:</strong> Backtracking là một trong 3 pattern đệ quy được hỏi nhiều nhất (cùng DFS trên cây và DP). Các bài như <em>Generate Parentheses</em>, <em>Combination Sum</em>, <em>N Queens</em> xuất hiện lặp lại ở vòng technical screen của Google, Meta, Amazon.</li>
+      <li><strong>Nền tảng cho DP và DFS:</strong> Nhiều bài DP thực chất là backtracking + memoization (xem topic 13 – 1D DP). Hiểu backtracking thuần trước giúp bạn nhận ra <em>overlapping subproblems</em> khi gặp biến thể DP sau này.</li>
+      <li><strong>Ứng dụng thực tế:</strong> sinh mã vạch, xếp thời khóa biểu, giải Sudoku, tìm đường trong maze, parsing cú pháp, thiết kế mạch VLSI — tất cả đều dùng backtracking có pruning.</li>
+      <li><strong>Rèn tư duy "cây quyết định":</strong> bạn sẽ học cách vẽ cây, đếm nhánh, nhận ra invariant, và quan trọng nhất — biết <em>khi nào KHÔNG nên dùng backtracking</em> (khi DP hoặc greedy tốt hơn).</li>
+    </ul>
+  </section>
+
+  <!-- ===================== PREREQ ===================== -->
+  <section class="topic-section" data-tsec="prereq">
+    <h2>3. Kiến thức nền tảng cần biết</h2>
+    <p>Trước khi vào backtracking, bạn cần vững những gì đã học ở 7 topic trước:</p>
+    <ul>
+      <li><strong>Arrays &amp; Hashing (topic 1):</strong> dùng <code>HashSet</code> để tránh tập con trùng (<em>Subsets II</em>), dùng <code>HashMap</code> để đếm tần suất (<em>Letter Combinations</em>).</li>
+      <li><strong>Stack (topic 4):</strong> hiểu cơ chế LIFO — chính là "ngăn xếp lời gọi đệ quy" (call stack) khi bạn backtrack.</li>
+      <li><strong>Binary Search (topic 5):</strong> kỹ thuật <strong>sort + prune</strong> trong <em>Combination Sum II</em> mượn ý tưởng từ việc thu hẹp không gian tìm kiếm.</li>
+      <li><strong>Trees (topic 7):</strong> DFS trên cây là backtracking trên cấu trúc có sẵn; ở đây bạn <em>tự dựng</em> cây quyết định.</li>
+      <li><strong>Java cơ bản:</strong> <code>List&lt;List&lt;Integer&gt;&gt;</code>, <code>new ArrayList&lt;&gt;(path)</code> để copy, <code>boolean[] used</code>, <code>StringBuilder</code> cho chuỗi.</li>
+    </ul>
+    <p>
+      <em>Tip:</em> Nếu bạn còn lúng túng với đệ quy trên cây (topic 7), hãy ôn lại trước — backtracking chỉ là đệ quy "tự do hơn", không có cấu trúc cây cho sẵn.
+    </p>
+  </section>
+
+  <!-- ===================== DS ===================== -->
+  <section class="topic-section" data-tsec="ds">
+    <h2>4. Cấu trúc dữ liệu liên quan</h2>
+    <p>Mỗi cấu trúc dưới đây được chọn vì nó giải quyết <em>đúng một vấn đề cụ thể</em> trong backtracking:</p>
+    <ul>
+      <li><strong>ArrayList (path hiện tại):</strong> lưu dãy lựa chọn đang xây dựng. Khi ghi kết quả vào <code>result</code>, phải <code>new ArrayList&lt;&gt;(path)</code> — nếu không, mọi entry trong <code>result</code> sẽ trỏ về cùng một list và bị sửa theo các bước backtrack sau.</li>
+      <li><strong>boolean[] used / HashSet&lt;Integer&gt;:</strong> đánh dấu phần tử đã dùng (hoán vị) hoặc tránh tập trùng (tổ hợp có trùng). <code>used[i]</code> nhanh hơn <code>HashSet</code> khi chỉ số nhỏ; <code>HashSet</code> tiện khi giá trị lớn.</li>
+      <li><strong>HashSet&lt;List&lt;Integer&gt;&gt; hoặc sort + skip:</strong> hai cách tránh kết quả trùng trong <em>Subsets II</em>, <em>Permutations II</em>. Cách thứ hai (sort mảng đầu vào, rồi trong vòng lặp bỏ qua <code>nums[i] == nums[i-1]</code>) nhanh hơn vì tránh được hash của list.</li>
+      <li><strong>StringBuilder:</strong> dựng chuỗi từng ký tự (<em>Generate Parentheses</em>, <em>Letter Combinations</em>). Nhanh hơn nối <code>String</code> vì tránh tạo đối tượng mới mỗi lần.</li>
+      <li><strong>Mảng cột / hàng / đường chéo (N Queens):</strong> ba boolean array <code>cols[]</code>, <code>diag1[]</code>, <code>diag2[]</code> biến việc kiểm tra "có bị ăn quân không" từ O(n) xuống O(1) — pruning cực mạnh.</li>
+      <li><strong>Bitmask:</strong> trong <em>Sum of All Subsets XOR Total</em>, mỗi tập con tương ứng một số nguyên từ 0 đến 2^n - 1; dùng bit thứ <em>i</em> để biết có chọn <code>nums[i]</code> hay không.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== PATTERNS ===================== -->
+  <section class="topic-section" data-tsec="patterns">
+    <h2>5. Các algorithm patterns trong topic</h2>
+
+    <h3>5.1 Subsets Pattern</h3>
+    <p><strong>Dấu hiệu:</strong> đề yêu cầu "liệt kê mọi tập con". <strong>Cách làm:</strong> tại mỗi chỉ số <code>i</code>, có 2 nhánh — chọn <code>nums[i]</code> hoặc không. Khi <code>i == n</code>, ghi <code>path</code> vào kết quả. Với mảng có trùng, sort trước rồi ở mỗi mức bỏ qua các <code>nums[j] == nums[j-1]</code> (j &gt; start).</p>
+    <p>Áp dụng: <em>Subsets</em>, <em>Subsets II</em>, <em>Sum of All Subsets XOR Total</em>.</p>
+
+    <h3>5.2 Combinations Pattern</h3>
+    <p><strong>Dấu hiệu:</strong> chọn <em>k</em> phần tử, thường kèm ràng buộc về tổng. <strong>Cách làm:</strong> đệ quy <code>backtrack(start, path)</code>, mỗi bước duyệt <code>i</code> từ <code>start</code> đến <code>n-1</code>, chọn <code>nums[i]</code> rồi gọi <code>backtrack(i+1, ...)</code>. Prune khi <code>path.size() == k</code> hoặc <code>currentSum &gt; target</code> (sau khi sort).</p>
+    <p>Áp dụng: <em>Combinations</em>, <em>Combination Sum</em>, <em>Combination Sum II</em>.</p>
+
+    <h3>5.3 Permutations Pattern</h3>
+    <p><strong>Dấu hiệu:</strong> liệt kê mọi cách sắp xếp. <strong>Cách làm:</strong> khác tổ hợp ở chỗ mỗi bước có thể chọn <em>bất kỳ</em> phần tử nào chưa dùng, nên cần <code>boolean[] used</code>. Nhánh đệ quy: duyệt toàn bộ <code>i</code> từ 0 đến n-1, nếu <code>!used[i]</code> thì chọn, đặt <code>used[i]=true</code>, gọi đệ quy, rồi <code>used[i]=false</code> (backtrack). Với trùng: sort + skip <code>nums[i]==nums[i-1]</code> khi <code>!used[i-1]</code>.</p>
+    <p>Áp dụng: <em>Permutations</em>, <em>Permutations II</em>.</p>
+
+    <h3>5.4 Constraint-based Generation</h3>
+    <p><strong>Dấu hiệu:</strong> sinh chuỗi / đặt quân / gán nhãn thoả ràng buộc chặt. <strong>Cách làm:</strong> mỗi bước chỉ sinh lựa chọn <em>hợp lệ</em> (không sinh rồi lọc). Ví dụ <em>Generate Parentheses</em>: chỉ thêm <code>(</code> khi <code>open &lt; n</code>, chỉ thêm <code>)</code> khi <code>close &lt; open</code>. <em>N Queens</em>: đặt hậu hàng <code>row</code>, duyệt cột, kiểm tra 3 mảng <code>cols/diag1/diag2</code> trong O(1).</p>
+    <p>Áp dụng: <em>Generate Parentheses</em>, <em>N Queens</em>, <em>N Queens II</em>, <em>Letter Combinations</em>.</p>
+
+    <h3>5.5 Grid / Partition Backtracking</h3>
+    <p><strong>Dấu hiệu:</strong> duyệt lưới 4 hướng hoặc chia mảng thành k nhóm. <strong>Cách làm:</strong> với lưới, đánh dấu ô đã thăm (<code>visited[i][j]=true</code>), đi 4 hướng, backtrack bằng cách đặt lại <code>false</code>. Với partition, duyệt từng phần tử, thử bỏ vào mỗi nhóm, prune khi tổng nhóm vượt target. Mẹo quan trọng: <strong>sort giảm dần</strong> để phần tử lớn được đặt trước — prune được rất nhiều nhánh.</p>
+    <p>Áp dụng: <em>Word Search</em>, <em>Palindrome Partitioning</em>, <em>Matchsticks to Square</em>, <em>Partition to K Equal Sum Subsets</em>, <em>Word Break II</em>.</p>
+  </section>
+
+  <!-- ===================== SIGNALS ===================== -->
+  <section class="topic-section" data-tsec="signals">
+    <h2>6. Dấu hiệu nhận diện dạng bài</h2>
+    <table>
+      <thead>
+        <tr><th>Câu chữ trong đề</th><th>Nghĩ ngay tới</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"Return <strong>all</strong> subsets / combinations / permutations"</td><td>Backtracking — Subsets / Combinations / Permutations pattern</td></tr>
+        <tr><td>"Find all combinations that sum to target"</td><td>Combinations pattern + sort + prune khi vượt target</td></tr>
+        <tr><td>"Generate all valid parentheses / strings"</td><td>Constraint-based generation — chỉ sinh lựa chọn hợp lệ</td></tr>
+        <tr><td>"Place n queens / k items such that..."</td><td>Constraint-based + mảng đánh dấu O(1) cho mỗi ràng buộc</td></tr>
+        <tr><td>"Does the word exist in the grid?"</td><td>Grid backtracking — DFS 4 hướng + visited + backtrack</td></tr>
+        <tr><td>"Partition string / array into palindromes / k equal subsets"</td><td>Partition backtracking — sort giảm dần + prune tổng</td></tr>
+        <tr><td>"Each element may be used <strong>once</strong>" + có trùng</td><td>Sort + trong vòng lặp skip <code>nums[i]==nums[i-1]</code></td></tr>
+        <tr><td>"Count the number of valid configurations"</td><td>Backtracking đếm (không cần lưu kết quả) — xem <em>N Queens II</em></td></tr>
+        <tr><td>"All <strong>unique</strong> ..." (có phần tử trùng trong input)</td><td>Sort input + skip trùng ở mỗi mức đệ quy, hoặc dùng <code>HashSet</code> ở kết quả</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== MISTAKES ===================== -->
+  <section class="topic-section" data-tsec="mistakes">
+    <h2>7. Những lỗi thường gặp</h2>
+    <ol>
+      <li><strong>Quên copy <code>path</code> khi ghi kết quả.</strong> Ghi <code>result.add(path)</code> thay vì <code>result.add(new ArrayList&lt;&gt;(path))</code>. Hậu quả: mọi entry trong <code>result</code> trỏ về cùng một list, cuối cùng tất cả đều rỗng (vì <code>path</code> bị backtrack về []). Lỗi này xuất hiện ở <em>mọi</em> bài backtracking, đặc biệt rõ trong <em>Subsets</em>, <em>Combinations</em>.</li>
+      <li><strong>Không backtrack trạng thái (used / visited).</strong> Đặt <code>used[i] = true</code> trước lời gọi đệ quy nhưng quên đặt lại <code>false</code> sau đó. Kết quả: các nhánh sau không thể dùng lại phần tử <code>i</code>, sinh thiếu hoán vị. Luôn nhớ: <em>mỗi thay đổi trước recursive call phải được đảo ngược sau nó</em>.</li>
+      <li><strong>Trùng kết quả khi input có phần tử trùng.</strong> Với <em>Subsets II</em>, <em>Permutations II</em>, <em>Combination Sum II</em>: nếu chỉ dùng <code>HashSet</code> để lọc trùng ở kết quả, bạn vẫn trả phí thời gian cho các nhánh trùng. Cách đúng: <strong>sort input trước</strong>, rồi ở mỗi mức đệ quy, bỏ qua <code>nums[i] == nums[i-1]</code> (với điều kiện <code>i &gt; start</code> trong tổ hợp, hoặc <code>!used[i-1]</code> trong hoán vị).</li>
+      <li><strong>Prune sai điều kiện trong Combination Sum.</strong> Sau khi sort, prune bằng <code>if (sum + nums[i] &gt; target) break;</code> — dùng <code>break</code> chứ không phải <code>continue</code>, vì các phần tử sau còn lớn hơn. Nhầm <code>continue</code> làm mất pruning, chạy chậm hơn nhiều.</li>
+      <li><strong>Word Search: quên backtrack ô đã thăm.</strong> Đặt <code>board[r][c] = '#'</code> để đánh dấu, nhưng sau lời gọi DFS không đặt lại ký tự cũ. Hậu quả: các đường đi khác đi qua ô này sẽ bị chặn sai. Luôn lưu <code>char original = board[r][c]</code> trước khi ghi đè, rồi khôi phục sau.</li>
+      <li><strong>N Queens: kiểm tra xung đột O(n) thay vì O(1).</strong> Duyệt lại hàng / cột / đường chéo mỗi lần đặt quân. Cách đúng: dùng 3 mảng <code>cols</code>, <code>diag1</code> (r-c + n-1), <code>diag2</code> (r+c). Sai ở đây khiến bài chạy O(n!) thay vì nhanh hơn hằng số lần.</li>
+      <li><strong>Partition to K Equal Sum Subsets: không sort giảm dần.</strong> Nếu duyệt phần tử theo thứ tự tự nhiên, phần tử nhỏ được đặt trước → nhiều nhánh chỉ thất bại khi đã đặt gần hết. Sort giảm dần để phần tử lớn (khó đặt) được xử lý trước, prune được phần lớn nhánh vô vọng.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== LINKS ===================== -->
+  <section class="topic-section" data-tsec="links">
+    <h2>8. Mối liên hệ với các topic khác</h2>
+    <ul>
+      <li><strong>Trước backtracking (topic 1–7):</strong>
+        <ul>
+          <li><em>Arrays &amp; Hashing</em> cung cấp <code>HashSet</code> / <code>HashMap</code> để tránh trùng và đếm tần suất.</li>
+          <li><em>Stack</em> giúp hình dung call stack khi đệ quy — mỗi lời gọi là một frame đẩy lên stack.</li>
+          <li><em>Trees</em> (DFS) là backtracking trên cấu trúc có sẵn; chuyển sang backtracking "tự do" chỉ là bỏ tham số <code>node</code> và thay bằng tham số <code>start</code> / <code>used[]</code>.</li>
+        </ul>
+      </li>
+      <li><strong>Sau backtracking (topic 9–18):</strong>
+        <ul>
+          <li><em>Heap / Priority Queue</em> (topic 10): một số bài backtracking dùng heap để chọn lựa chọn "tốt nhất trước" (branch-and-bound).</li>
+          <li><em>Graphs</em> (topic 11): DFS trên graph chính là backtracking + visited set; Hamiltonian Path thực chất là backtracking thuần.</li>
+          <li><em>1D / 2D Dynamic Programming</em> (topic 13–14): nhiều bài DP là backtracking + memoization. Khi thấy overlapping subproblems trong backtracking, thêm <code>HashMap</code> để cache → chuyển thành DP.</li>
+          <li><em>Tries</em> (topic 9): dùng để prune nhanh trong <em>Word Search</em> biến thể nhiều từ (Word Search II).</li>
+        </ul>
+      </li>
+    </ul>
+    <p>
+      <strong>Vị trí trong lộ trình:</strong> Backtracking là topic thứ 8 / 18 — cầu nối giữa các kỹ thuật cấu trúc dữ liệu (1–7) và các kỹ thuật tối ưu (DP, Greedy, Graph). Nắm vững nó, bạn sẽ thấy DP không còn "từ trên trời rơi xuống".
+    </p>
+  </section>
+
+  <!-- ===================== LIST ===================== -->
+  <section class="topic-section" data-tsec="list">
+    <h2>9. Danh sách bài học</h2>
+    <p>Danh sách dưới được <code>app.js</code> tự điền từ <code>window.NC250</code>. Mỗi bài có link tới fragment tương ứng, badge độ khó, và nút đánh dấu hoàn thành.</p>
+    <ul class="lesson-list" data-lesson-list="backtracking"></ul>
+    <p><em>Cách đọc:</em> bắt đầu từ bài Easy (<em>Sum of All Subsets XOR Total</em>) để làm quen cú pháp, rồi qua các bài Medium theo thứ tự Subsets → Combinations → Permutations → Constraint → Partition. Cuối cùng là 3 bài Hard.</p>
+  </section>
+
+  <!-- ===================== ROADMAP ===================== -->
+  <section class="topic-section" data-tsec="roadmap">
+    <h2>10. Learning roadmap</h2>
+    <p>Phân mức dựa trên <code>difficulty</code> từ <code>problems.json</code>: Easy → Beginner, Medium → Intermediate, Hard → Advanced. Trong mỗi mức, sắp xếp theo <code>indexInTopic</code> (thứ tự NeetCode 250) vì đó là thứ tự tăng dần độ tinh tế của pruning.</p>
+
+    <h3>Beginner (1 bài — Easy)</h3>
+    <ul>
+      <li><strong>[1]</strong> Sum of All Subsets XOR Total — làm quen với việc "duyệt mọi tập con" bằng bitmask hoặc đệ quy 2 nhánh. Đây là bài dễ nhất để cài đặt khung <code>backtrack(i, path)</code> mà không lo pruning.</li>
+    </ul>
+
+    <h3>Intermediate (13 bài — Medium)</h3>
+    <ul>
+      <li><strong>[2] Subsets</strong> — khung chuẩn cho mọi bài subsets.</li>
+      <li><strong>[3] Combination Sum</strong> — thêm ràng buộc tổng, học prune <code>sum &gt; target</code>.</li>
+      <li><strong>[4] Combination Sum II</strong> — thêm phần tử trùng, học sort + skip.</li>
+      <li><strong>[5] Combinations</strong> — tổ hợp cổ điển, thêm prune <code>remaining &lt; needed</code>.</li>
+      <li><strong>[6] Permutations</strong> — chuyển sang dùng <code>used[]</code>.</li>
+      <li><strong>[7] Subsets II</strong> — subsets + trùng.</li>
+      <li><strong>[8] Permutations II</strong> — hoán vị + trùng, lỗi hay gặp nhất.</li>
+      <li><strong>[9] Generate Parentheses</strong> — constraint-based, chỉ sinh lựa chọn hợp lệ.</li>
+      <li><strong>[10] Word Search</strong> — grid backtracking đầu tiên.</li>
+      <li><strong>[11] Palindrome Partitioning</strong> — partition pattern, kết hợp kiểm tra palindrome.</li>
+      <li><strong>[12] Letter Combinations of a Phone Number</strong> — cartesian product bằng backtrack.</li>
+      <li><strong>[13] Matchsticks to Square</strong> — partition vào 4 nhóm, học sort giảm dần.</li>
+      <li><strong>[14] Partition to K Equal Sum Subsets</strong> — tổng quát hoá bài trên, pruning mạnh.</li>
+    </ul>
+
+    <h3>Advanced (3 bài — Hard)</h3>
+    <ul>
+      <li><strong>[15] N Queens</strong> — constraint-based kinh điển, dùng 3 mảng O(1) cho xung đột.</li>
+      <li><strong>[16] N Queens II</strong> — chỉ đếm, không lưu cấu hình; tối ưu bộ nhớ.</li>
+      <li><strong>[17] Word Break II</strong> — backtrack + memoization, cầu nối sang DP.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== DIAGRAM ===================== -->
+  <figure class="topic-diagram" data-tsec="diagram">
+    <svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ liên kết tri thức Backtracking">
+      <defs>
+        <marker id="arrow-bt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--accent, #6366f1)"/>
+        </marker>
+      </defs>
+
+      <!-- Nền các nhóm -->
+      <rect x="20" y="20" width="220" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="130" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Kiến thức nền</text>
+
+      <rect x="280" y="20" width="240" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">5 Pattern cốt lõi</text>
+
+      <rect x="560" y="20" width="220" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="670" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Cấu trúc dữ liệu</text>
+
+      <!-- Nền các nhóm bài -->
+      <rect x="20" y="200" width="760" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">17 bài tập — phân theo dạng</text>
+
+      <rect x="20" y="380" width="760" height="120" rx="10" fill="var(--bg-soft, #f3f4f6)" stroke="var(--border, #d1d5db)"/>
+      <text x="400" y="402" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted, #6b7280)">Topic tiếp theo / liên quan</text>
+
+      <!-- Nodes kiến thức nền -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="35" y="60" width="90" height="32" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="80" y="81" text-anchor="middle">Arrays &amp; Hash</text>
+        <rect x="135" y="60" width="90" height="32" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="180" y="81" text-anchor="middle">Stack</text>
+        <rect x="35" y="100" width="190" height="32" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="130" y="121" text-anchor="middle">Trees DFS (topic 7)</text>
+      </g>
+
+      <!-- Nodes pattern -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="290" y="58" width="100" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="340" y="78" text-anchor="middle">Subsets</text>
+        <rect x="400" y="58" width="110" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="455" y="78" text-anchor="middle">Combinations</text>
+        <rect x="290" y="96" width="100" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="340" y="116" text-anchor="middle">Permutations</text>
+        <rect x="400" y="96" width="110" height="30" rx="6" fill="var(--accent-soft, #e0e7ff)" stroke="var(--accent, #6366f1)"/>
+        <text x="455" y="116" text-anchor="middle">Constraint-gen</text>
+      </g>
+
+      <!-- Nodes DS -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="575" y="58" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="620" y="78" text-anchor="middle">ArrayList</text>
+        <rect x="675" y="58" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="720" y="78" text-anchor="middle">boolean[] used</text>
+        <rect x="575" y="96" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="620" y="116" text-anchor="middle">HashSet</text>
+        <rect x="675" y="96" width="90" height="30" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="720" y="116" text-anchor="middle">Bitmask</text>
+      </g>
+
+      <!-- Nodes bài tập -->
+      <g font-size="11" fill="var(--text, #111827)">
+        <rect x="35" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="100" y="260" text-anchor="middle" font-weight="600">Subsets</text>
+        <text x="100" y="278" text-anchor="middle">[1,2,7]</text>
+        <text x="100" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">Easy + 2 Medium</text>
+
+        <rect x="180" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="245" y="260" text-anchor="middle" font-weight="600">Combinations</text>
+        <text x="245" y="278" text-anchor="middle">[3,4,5]</text>
+        <text x="245" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium</text>
+
+        <rect x="325" y="240" width="130" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="390" y="260" text-anchor="middle" font-weight="600">Permutations</text>
+        <text x="390" y="278" text-anchor="middle">[6,8]</text>
+        <text x="390" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">2 Medium</text>
+
+        <rect x="470" y="240" width="140" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="540" y="260" text-anchor="middle" font-weight="600">Constraint / Grid</text>
+        <text x="540" y="278" text-anchor="middle">[9,10,12,15,16]</text>
+        <text x="540" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium + 2 Hard</text>
+
+        <rect x="625" y="240" width="140" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--border, #d1d5db)"/>
+        <text x="695" y="260" text-anchor="middle" font-weight="600">Partition</text>
+        <text x="695" y="278" text-anchor="middle">[11,13,14,17]</text>
+        <text x="695" y="292" text-anchor="middle" font-size="10" fill="var(--text-muted, #6b7280)">3 Medium + 1 Hard</text>
+      </g>
+
+      <!-- Nodes topic tiếp theo -->
+      <g font-size="12" fill="var(--text, #111827)">
+        <rect x="60" y="420" width="150" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="135" y="442" text-anchor="middle" font-weight="600">Tries (topic 9)</text>
+        <text x="135" y="462" text-anchor="middle" font-size="10">prune Word Search II</text>
+
+        <rect x="240" y="420" width="150" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="315" y="442" text-anchor="middle" font-weight="600">Graphs (topic 11)</text>
+        <text x="315" y="462" text-anchor="middle" font-size="10">Hamiltonian, DFS</text>
+
+        <rect x="420" y="420" width="150" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="495" y="442" text-anchor="middle" font-weight="600">1D DP (topic 13)</text>
+        <text x="495" y="462" text-anchor="middle" font-size="10">backtrack + memo</text>
+
+        <rect x="600" y="420" width="150" height="60" rx="6" fill="var(--card, #fff)" stroke="var(--accent, #6366f1)"/>
+        <text x="675" y="442" text-anchor="middle" font-weight="600">Heap (topic 10)</text>
+        <text x="675" y="462" text-anchor="middle" font-size="10">branch-and-bound</text>
+      </g>
+
+      <!-- Mũi tên -->
+      <g stroke="var(--accent, #6366f1)" stroke-width="1.5" fill="none" marker-end="url(#arrow-bt)">
+        <path d="M130,140 Q130,170 100,235"/>
+        <path d="M180,140 Q245,170 245,235"/>
+        <path d="M340,130 Q340,170 390,235"/>
+        <path d="M455,130 Q540,170 540,235"/>
+        <path d="M620,130 Q620,170 695,235"/>
+
+        <path d="M100,305 Q100,360 135,415"/>
+        <path d="M245,305 Q245,360 315,415"/>
+        <path d="M390,305 Q390,360 495,415"/>
+        <path d="M540,305 Q540,360 495,415"/>
+        <path d="M695,305 Q695,360 675,415"/>
+      </g>
+    </svg>
+    <figcaption>
+      Sơ đồ liên kết tri thức Backtracking: kiến thức nền (topic 1–7) cung cấp cấu trúc dữ liệu và tư duy DFS → 5 pattern cốt lõi được áp dụng vào 17 bài chia theo 5 dạng → mở đường sang Tries, Graphs, DP và Heap ở các topic sau.
+    </figcaption>
+  </figure>
+
+</div>
+
+  </main>
+
+  <nav class="page-pager" aria-label="Trang trước/sau"></nav>
+
+  <footer class="site-footer">
+    <p>NeetCode 250 — Interactive Algorithm Learning Platform · Java 17 · Hoạt động offline, tiến độ lưu trên trình duyệt.</p>
+  </footer>
+
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/progress.js"></script>
+  <script src="../assets/js/visualization.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

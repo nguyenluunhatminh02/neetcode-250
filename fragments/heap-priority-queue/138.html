@@ -1,0 +1,521 @@
+<article class="lesson" id="lesson-138"
+  data-global-index="138"
+  data-topic-slug="heap-priority-queue"
+  data-index-in-topic="8"
+  data-difficulty="Medium"
+  data-leetcode="767"
+  data-pattern="Heap"
+  data-estimated-min="45"
+  data-prerequisites="Java cơ bản; String; HashMap; Heap / PriorityQueue"
+  data-skills="Frequency counting; Max-heap greedy; Feasibility check">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Medium">Medium</span>
+    <span class="badge badge-pattern">Heap</span>
+    <span class="badge badge-time">~45 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/reorganize-string/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">138. Reorganize String</h2>
+  <p class="lesson-summary">Xếp lại các ký tự của chuỗi sao cho không có hai ký tự liền nhau trùng nhau; nếu không thể thì trả về chuỗi rỗng. Dùng đếm tần suất + max-heap greedy.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Reorganize String</td></tr>
+    <tr><td>LeetCode</td><td>#767</td></tr>
+    <tr><td>Difficulty</td><td>Medium</td></tr>
+    <tr><td>Topic</td><td>Heap / Priority Queue</td></tr>
+    <tr><td>Algorithm pattern</td><td>Heap (max-heap greedy)</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/reorganize-string/">leetcode.com/problems/reorganize-string</a></td></tr>
+    <tr><td>Estimated time</td><td>~45 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Java cơ bản; String; HashMap; Heap / PriorityQueue</td></tr>
+    <tr><td>Skills learned</td><td>Frequency counting; Max-heap greedy; Feasibility check</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Input:</strong> chuỗi <code>s</code> gồm các chữ cái thường (1 ≤ |s| ≤ 500). <strong>Output:</strong> chuỗi rearrange sao cho mọi cặp ký tự liền kề khác nhau; nếu không sắp được thì trả <code>""</code>.</p>
+    <p><strong>Constraints:</strong> chỉ chữ cái a–z; độ dài tới 500 — cho phép giải O(n log n) hoặc O(n · alphabet).</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public String reorganizeString(String s) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>normal</td><td>"aab"</td><td>"aba"</td></tr>
+      <tr><td>impossible</td><td>"aaab"</td><td>""</td></tr>
+      <tr><td>single</td><td>"a"</td><td>"a"</td></tr>
+      <tr><td>balanced</td><td>"aabb"</td><td>"abab"</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p>Đề bài yêu cầu: given một chuỗi <code>s</code> chỉ gồm chữ cái thường, hãy <strong>xếp lại</strong> (reorganize) thứ tự các ký tự thành chuỗi mới sao cho <strong>không có hai ký tự liền nhau bằng nhau</strong>. Nếu tồn tại cách sắp như vậy thì trả về <strong>một</strong> cách sắp hợp lệ (bất kỳ); nếu không thể thì trả về chuỗi rỗng.</p>
+  <ul>
+    <li><strong>Input:</strong> chuỗi <code>s</code>, 1 ≤ |s| ≤ 500, chỉ chữ cái a–z.</li>
+    <li><strong>Output:</strong> chuỗi rearrange cùng multiset ký tự với <code>s</code>, hoặc <code>""</code>.</li>
+    <li><strong>Constraints:</strong> |s| ≤ 500 — thừa sức cho O(n log n); alphabet cố định 26 chữ cái.</li>
+    <li><strong>Edge cases:</strong> |s| = 1 (luôn được); toàn cùng một ký tự với n ≥ 2 (không bao giờ được); đúng bằng n/2 kiểu “đều nhau” (ví dụ aabb vẫn được).</li>
+    <li><strong>Điều khiến bài khó:</strong> không phải “tìm mọi hoán vị” — mà là (1) nhận ra <strong>khi nào thì bất khả thi</strong>, và (2) chọn greedy đúng thứ tự đặt ký tự để <strong>không bao giờ kẹt</strong> khi còn cách sắp.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ:</strong> <code>s = "aab"</code> → có thể ra <code>"aba"</code> (a-b-a, mọi cặp kề khác nhau). <code>s = "aaab"</code> → a chiếm 3/4 vị trí, không đủ chỗ xen kẽ → <code>""</code>.</p>
+  <p><strong>Ví dụ thứ hai:</strong> <code>s = "vvvlo"</code> → một cách hợp lệ là <code>"vlvov"</code> (v-l-v-o-v): tần suất v=3, l=1, o=1, n=5, v cần tối đa ⌈5/2⌉ = 3 chỗ — vừa khít.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Chỉ số nào quyết định việc có sắp được hay không?</strong> — Nếu một ký tự xuất hiện quá nhiều lần so với độ dài chuỗi, liệu có đủ “ô trống” giữa các lần xuất hiện để xen ký tự khác vào không?</li>
+    <li><strong>Tại sao lại luôn chọn ký tự còn lại có tần suất cao nhất ở mỗi bước?</strong> — Nếu mình “tiết kiệm” ký tự phổ biến nhất để dành sau, mình có đang tạo rủi ro bị kẹt ở cuối không?</li>
+    <li><strong>Làm sao để đảm bảo không đặt trùng ký tự vừa đặt xong?</strong> — Bạn sẽ “giữ lại” ký tự đó một lượt, hay xử lý bằng cách nào trong cấu trúc heap?</li>
+    <li><strong>Heap lưu thông tin gì cho mỗi ký tự?</strong> — Chỉ ký tự, hay (tần suất, ký tự)? Comparator phải so sánh theo tiêu chí nào để luôn lấy ra “nặng” nhất?</li>
+    <li><strong>Điều kiện bất khả thi viết bằng công thức nào cho chính xác khi n lẻ?</strong> — n = 5 thì một ký tự được phép xuất hiện tối đa bao nhiêu lần?</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài nói “reorganize / rearrange” + “no two adjacent are equal” + đếm tần suất các phần tử → nghĩ đến <strong>greedy với max-heap</strong>: luôn tiêu thụ phần tử “khẩn cấp” nhất (tần suất cao nhất) trước, vì để dành chúng sẽ khiến mình hết chỗ xen kẽ ở cuối. Đây là pattern kinh điển của Heap / Priority Queue khi dữ liệu cần chọn “extreme” (max/min) lặp đi lặp lại sau mỗi bước.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">Hãy đếm tần suất từng chữ cái trước. Nếu có chữ cái nào có tần suất <strong>lớn hơn ⌈n/2⌉</strong> thì ngay lập tức trả về <code>""</code> — không cần cố gắng sắp xếp nữa. Đây là điều kiện <strong>cần</strong>; còn liệu nó có đủ thì xem hint tiếp theo.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Xây một <strong>max-heap</strong> gồm các cặp <code>(tần suất, ký tự)</code>. Mỗi bước: lấy ký tự còn lại có tần suất <strong>lớn nhất</strong>, nối vào kết quả, giảm tần suất 1. Nếu ký tự vừa lấy vẫn còn count &gt; 0 thì <strong>chưa vội đẩy lại</strong> — hãy “giữ” nó ngoài heap cho tới khi mình đã đặt xong một ký tự <em>khác</em>.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Công thức cốt lõi mỗi vòng lặp:<br>
+      1) <code>curr = pq.poll()</code> (max tần suất)<br>
+      2) nối <code>curr.char</code> vào kết quả, giảm count<br>
+      3) nếu có <code>prev</code> đang bị giữ thì <code>pq.offer(prev)</code><br>
+      4) <code>prev = curr</code> nếu curr.count &gt; 0, ngược lại <code>prev = null</code><br>
+      Bằng cách đó, ký tự vừa đặt luôn bị “cấm” đúng một lượt, nên không bao giờ xuất hiện hai lần liên tiếp.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> cách trực tiếp nhất theo đúng định nghĩa đề bài — thử <strong>mọi hoán vị</strong> của multiset ký tự, hoán vị nào không có hai ký tự kề nhau trùng thì trả về. Đây là “định nghĩa của vấn đề” nên luôn đúng về mặt logic, nhưng cực kỳ chậm.</p>
+  <p><strong>Tại sao nghĩ ra:</strong> khi chưa nhận ra điều kiện bất khả thi hay greedy, phản xạ đầu tiên là “tìm bằng được một cách sắp hợp lệ” — tức quét không gian lời giải.</p>
+  <p><strong>Các bước:</strong> (1) chuyển s thành mảng ký tự; (2) sinh hoán vị bằng backtracking (swap / used-array), có skip ký tự trùng ở cùng tầng để giảm trùng lặp; (3) với mỗi hoán vị sinh được, kiểm tra mọi cặp kề; (4) trả về hoán vị đầu tiên hợp lệ, nếu hết mà không có thì trả "".</p>
+  <pre class="pseudo"><code>BRUTE(s):
+  chars = toCharArray(s)
+  sort(chars)                    # sắp xếp để dễ skip ký tự trùng
+  used = false[n], path = new char[n]
+  if build(0): return path
+  return ""
+
+build(depth):
+  if depth == n: return true     # đã điền đủ, mọi cặp kề đã kiểm khi chọn
+  for i in 0..n-1:
+    if used[i]: continue
+    if i &gt; 0 and chars[i]==chars[i-1] and not used[i-1]: continue  # skip dup
+    if depth &gt; 0 and path[depth-1]==chars[i]: continue             # kề bằng → bỏ
+    used[i]=true; path[depth]=chars[i]
+    if build(depth+1): return true
+    used[i]=false
+  return false</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    // Brute force: thử mọi hoán vị, giữ hoán vị đầu tiên không có cặp kề trùng.
+    public String reorganizeString(String s) {
+        char[] chars = s.toCharArray();
+        java.util.Arrays.sort(chars); // sắp xếp để skip ký tự trùng ở cùng tầng
+        boolean[] used = new boolean[chars.length];
+        char[] path = new char[chars.length];
+        if (build(chars, used, path, 0)) {
+            return new String(path);
+        }
+        return "";
+    }
+
+    private boolean build(char[] chars, boolean[] used, char[] path, int depth) {
+        if (depth == chars.length) {
+            return true; // điền đủ n vị trí; mọi quyết định chọn đã loại kề trùng
+        }
+        for (int i = 0; i &lt; chars.length; i++) {
+            if (used[i]) continue;
+            // Ở cùng tầng, bỏ ký tự trùng với ký tự vừa thử ở i-1 (chưa dùng i-1)
+            if (i &gt; 0 &amp;&amp; chars[i] == chars[i - 1] &amp;&amp; !used[i - 1]) continue;
+            // Không được đặt ký tự trùng với ký tự vừa đặt ở vị trí depth-1
+            if (depth &gt; 0 &amp;&amp; path[depth - 1] == chars[i]) continue;
+            used[i] = true;
+            path[depth] = chars[i];
+            if (build(chars, used, path, depth + 1)) return true;
+            used[i] = false; // backtrack
+        }
+        return false;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aab" (sorted: a,a,b): depth0 chọn a (i=0) → depth1 skip a (kề a) chọn b → depth2 chọn a còn lại → path = "aba" ✓. s = "aaab": mọi nhánh đều bị chặn sớm vì a quá dày → trả "".</p>
+  <p><strong>Time Complexity:</strong> O(n! · n) worst case — mỗi cấp độ thử ≤ n lựa chọn, có n cấp, mỗi lần kiểm kề O(1) nhưng sinh hoán vị là factorial. Với n = 500 là không tưởng.</p>
+  <p><strong>Space Complexity:</strong> O(n) cho mảng used/path + chiều sâu đệ quy O(n) (không tính output).</p>
+  <p><strong>Ưu điểm:</strong> đúng theo định nghĩa, dễ hiểu, không cần chứng minh điều kiện nào thêm. <strong>Nhược điểm:</strong> không scale — chỉ hợp với n rất nhỏ để kiểm chứng ý tưởng; không xử lý được điều kiện bất khả thi “ngay lập tức”.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn của brute:</strong> backtracking explores lời giải bằng cách thử <strong>mọi</strong> thứ tự đặt ký tự — trong khi đề bài không quan tâm thứ tự cụ thể nào, chỉ quan tâm “ký tự nào nên đi trước”. Mỗi lần chọn sai (đặt ký tự “ít khẩn cấp” vào ô sớm) sẽ mở ra cả một nhánh con khổng lồ chỉ để rồi bị loại ở các tầng sau. Số nhánh factorial không phải vì đề bài phức tạp, mà vì mình <strong>không có tiêu chí chọn</strong>.</p>
+  <p><strong>Phép tính lặp lại trong brute:</strong> ở mỗi depth, vòng for quét lại toàn bộ n vị trí, và phần lớn lựa chọn bị loại chỉ vì “kề bằng ký tự vừa đặt”. Mình đang <strong>tái khám phá</strong> cùng một tập tần suất nhiều lần thay vì duy trì nó một cách có trật tự.</p>
+  <p><strong>Cách lưu trung gian:</strong> thay vì lưu “mọi hoán vị”, chỉ cần lưu <strong>tần suất còn lại của từng chữ cái</strong> — đó là toàn bộ trạng thái cần để quyết định bước kế tiếp. 26 chữ cái → mảng int[26] là đủ.</p>
+  <p><strong>Chuỗi suy luận liên tục từ brute → optimized (không nhảy cóc):</strong></p>
+  <ol>
+    <li>Brute đang chọn ký tự “bằng mắt” ở từng vị trí. Mình nhận ra: <strong>không phải mọi ký tự đều “đáng” đặt ở vị trí kế tiếp như nhau</strong> — ký tự nào còn nhiều thì càng khẩn cấp phải được xen đi, nếu không sẽ dồn cục ở cuối chuỗi và không còn chỗ xen.</li>
+    <li>Vậy mỗi bước mình cần câu trả lời: “ký tự nào còn lại có tần suất <strong>lớn nhất</strong>?” — đây đúng là thao tác <strong>extract-max</strong> lặp lại sau mỗi lần tiêu thụ một phần tử.</li>
+    <li>Cấu trúc dữ liệu làm extract-max hiệu quả là <strong>max-heap</strong> (PriorityQueue trong Java). Với alphabet cố định 26, mỗi thao tác heap là O(log 26) ≈ hằng số, tổng O(n log 26).</li>
+    <li>Nếu chỉ “lấy max rồi đẩy lại ngay”, mình có thể lấy <strong>cùng ký tự hai lần liên tiếp</strong>. Fix: sau khi đặt <code>curr</code>, chỉ đẩy <code>prev</code> (ký tự bị “cấm” từ vòng trước) vào lại heap; <code>curr</code> nếu còn count thì trở thành <code>prev</code> và bị giữ ngoài heap đúng một lượt.</li>
+    <li><strong>Invariant duy trì được:</strong> mọi ký tự trong heap đều <strong>khác</strong> ký tự vừa được nối vào kết quả, nên bước đặt kế tiếp không bao giờ vi phạm “no adjacent equal”. Khi heap rỗng nhưng prev còn count &gt; 0 (hoặc kết quả ngắn hơn n) → bất khả thi, trả "".</li>
+    <li><strong>Điều kiện bất khả thi:</strong> nếu ký tự phổ biến nhất có tần suất <code>f_max &gt; ⌈n/2⌉</code> thì kể cả cách xen lý tưởng nhất cũng thiếu ô → trả "" ngay, tránh chạy heap vô ích.</li>
+  </ol>
+  <p><strong>Invariant của vòng lặp optimized:</strong> trước mỗi lần <code>poll</code>, (1) kết quả đã xây không có cặp kề trùng; (2) mọi phần tử còn trong heap khác ký tự cuối của kết quả; (3) <code>prev</code> (nếu có) là ký tự vừa bị loại khỏi heap, còn count &gt; 0, và sẽ được phép quay lại sau đúng một lần đặt ký tự khác.</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> Greedy với max-heap — mỗi bước đặt ký tự còn lại <strong>khẩn cấp nhất</strong> (tần suất cao nhất) mà <strong>không trùng</strong> với ký tự vừa đặt; ký tự vừa đặt bị “cấm” một lượt trước khi được quay lại heap.</p>
+  <p><strong>Key Observation:</strong> Điều kiện <code>f_max ≤ ⌈n/2⌉</code> là điều kiện <strong>cần và đủ</strong> để tồn tại cách rearrange (chứng minh ở mục Proof). Max-heap greedy sẽ <strong>không bao giờ kẹt</strong> khi điều kiện này đúng — vì ký tự phổ biến nhất luôn được tiêu thụ sớm và đều đặn, không để dồn cục.</p>
+  <pre class="pseudo"><code>OPTIMIZED(s):
+  n = s.length
+  freq[26] = đếm tần suất
+  if max(freq) &gt; (n+1)/2: return ""
+  pq = max-heap theo freq          # mỗi phần tử: (count, charIndex)
+  for each c with freq[c] &gt; 0: pq.offer((freq[c], c))
+  sb = ""
+  prev = null                      # ký tự đang bị giữ ngoài heap
+  while pq not empty:
+    curr = pq.poll()
+    sb += ('a' + curr.char)
+    curr.count--
+    if prev != null: pq.offer(prev)
+    prev = (curr.count &gt; 0) ? curr : null
+  if sb.length != n: return ""     # an toàn: còn ký tự chưa đặt
+  return sb</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public String reorganizeString(String s) {
+        int n = s.length();
+        int[] freq = new int[26];
+        int maxFreq = 0;
+        for (int i = 0; i &lt; n; i++) {
+            int idx = s.charAt(i) - 'a';
+            freq[idx]++;
+            if (freq[idx] &gt; maxFreq) maxFreq = freq[idx];
+        }
+        // Điều kiện bất khả thi: một ký tự nhiều hơn ⌈n/2⌉ thì không đủ chỗ xen
+        if (maxFreq &gt; (n + 1) / 2) {
+            return "";
+        }
+        // Max-heap theo tần suất: [0] = count, [1] = index chữ cái (0..25)
+        java.util.PriorityQueue&lt;int[]&gt; pq =
+                new java.util.PriorityQueue&lt;&gt;((a, b) -&gt; b[0] - a[0]);
+        for (int c = 0; c &lt; 26; c++) {
+            if (freq[c] &gt; 0) {
+                pq.offer(new int[]{freq[c], c});
+            }
+        }
+        StringBuilder sb = new StringBuilder(n);
+        int[] prev = null; // ký tự vừa đặt, đang bị "giữ" ngoài heap 1 lượt
+        while (!pq.isEmpty()) {
+            int[] curr = pq.poll();          // lấy ký tự khẩn cấp nhất còn lại
+            sb.append((char) ('a' + curr[1]));
+            curr[0]--;                       // tiêu thụ 1 lần xuất hiện
+            if (prev != null) {
+                pq.offer(prev);              // hết lượt cấm → cho prev quay lại
+            }
+            prev = curr[0] &gt; 0 ? curr : null; // còn count thì giữ ngoài heap
+        }
+        // Nếu còn ký tự chưa đặt xong (prev còn count mà pq rỗng) → bất khả thi
+        if (sb.length() != n) {
+            return "";
+        }
+        return sb.toString();
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> s = "aab" (n=3, f_max=2 ≤ 2): pq = {(2,a),(1,b)}, prev=null.<br>
+    Bước1: poll (2,a) → sb="a", count a=1, prev=null→offer nothing, prev=(1,a). pq={(1,b)}.<br>
+    Bước2: poll (1,b) → sb="ab", offer prev (1,a), pq={(1,a)}, prev=(0,b)→null.<br>
+    Bước3: poll (1,a) → sb="aba", prev null, curr count 0 → prev=null. pq rỗng. len=3 ✓ → <code>"aba"</code>.</p>
+  <p><strong>Dry run</strong> s = "aaab" (n=4, f_max=3 &gt; ⌈4/2⌉=2): return "" ngay, không vào heap.</p>
+  <p><strong>Edge cases:</strong></p>
+  <ul>
+    <li>|s| = 1: f_max=1 ≤ 1 → pq 1 phần tử → trả chính nó.</li>
+    <li>Toàn cùng ký tự, n ≥ 2: f_max=n &gt; ⌈n/2⌉ → "".</li>
+    <li>"aabb": f_max=2 = ⌈4/2⌉ → được, một kết quả "abab".</li>
+    <li>f_max = ⌈n/2⌉ đúng bằng (ví dụ "vvvlo"): greedy vẫn chạy hết và sb.length==n.</li>
+    <li>Ký tự cuối cùng bị kẹt trong prev khi pq rỗng: sb.length &lt; n → "" (mạng lưới an toàn, thực tế đã bị chặn bởi điều kiện f_max).</li>
+  </ul>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa ba giai đoạn: (1) đếm tần suất, (2) các bước poll/offer của max-heap trên <code>"aab"</code>, (3) kết quả. Heap luôn lấy phần tử “nặng” nhất; <code>prev</code> bị giữ ngoài một lượt để không đặt trùng.</p>
+  <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Max-heap greedy cho Reorganize String">
+    <rect x="0" y="0" width="720" height="420" fill="#0f1419"/>
+    <text x="20" y="28" fill="#e7ecf3" font-size="16" font-family="sans-serif" font-weight="bold">Reorganize "aab" — max-heap greedy</text>
+
+    <!-- freq -->
+    <text x="20" y="56" fill="#8b9bb4" font-size="13" font-family="sans-serif">1) Frequency</text>
+    <rect x="20" y="66" width="80" height="36" rx="6" fill="#1b2a3d" stroke="#3d8bfd"/>
+    <text x="60" y="89" fill="#e7ecf3" font-size="14" font-family="monospace" text-anchor="middle">a:2</text>
+    <rect x="110" y="66" width="80" height="36" rx="6" fill="#1b2a3d" stroke="#3d8bfd"/>
+    <text x="150" y="89" fill="#e7ecf3" font-size="14" font-family="monospace" text-anchor="middle">b:1</text>
+    <text x="210" y="89" fill="#7d8fa6" font-size="13" font-family="sans-serif">max=2 ≤ ⌈3/2⌉=2 → khả thi</text>
+
+    <!-- steps -->
+    <text x="20" y="140" fill="#8b9bb4" font-size="13" font-family="sans-serif">2) Heap steps (prev giữ ngoài 1 lượt)</text>
+
+    <!-- step 1 -->
+    <text x="20" y="170" fill="#e7ecf3" font-size="13" font-family="sans-serif">poll a → sb="a"</text>
+    <rect x="20" y="180" width="70" height="32" rx="6" fill="#2d4a2d" stroke="#3fb950"/>
+    <text x="55" y="201" fill="#e7ecf3" font-size="13" font-family="monospace" text-anchor="middle">b:1</text>
+    <text x="100" y="201" fill="#8b9bb4" font-size="12" font-family="sans-serif">heap</text>
+    <rect x="150" y="180" width="90" height="32" rx="6" fill="#4a3a1d" stroke="#d29922"/>
+    <text x="195" y="201" fill="#e7ecf3" font-size="12" font-family="monospace" text-anchor="middle">prev=a:1</text>
+    <rect x="260" y="180" width="160" height="32" rx="6" fill="#1b2a3d" stroke="#3d8bfd"/>
+    <text x="340" y="201" fill="#e7ecf3" font-size="14" font-family="monospace" text-anchor="middle">result: a _ _</text>
+
+    <!-- step 2 -->
+    <text x="20" y="245" fill="#e7ecf3" font-size="13" font-family="sans-serif">poll b → offer prev a</text>
+    <rect x="20" y="255" width="70" height="32" rx="6" fill="#1b2a3d" stroke="#3d8bfd"/>
+    <text x="55" y="276" fill="#e7ecf3" font-size="13" font-family="monospace" text-anchor="middle">a:1</text>
+    <text x="100" y="276" fill="#8b9bb4" font-size="12" font-family="sans-serif">heap</text>
+    <rect x="150" y="255" width="90" height="32" rx="6" fill="#2a2a2a" stroke="#666"/>
+    <text x="195" y="276" fill="#8b9bb4" font-size="12" font-family="monospace" text-anchor="middle">prev=null</text>
+    <rect x="260" y="255" width="160" height="32" rx="6" fill="#1b2a3d" stroke="#3d8bfd"/>
+    <text x="340" y="276" fill="#e7ecf3" font-size="14" font-family="monospace" text-anchor="middle">result: a b _</text>
+
+    <!-- step 3 -->
+    <text x="20" y="320" fill="#e7ecf3" font-size="13" font-family="sans-serif">poll a → pq rỗng</text>
+    <rect x="20" y="330" width="70" height="32" rx="6" fill="#2a2a2a" stroke="#666"/>
+    <text x="55" y="351" fill="#8b9bb4" font-size="13" font-family="monospace" text-anchor="middle">∅</text>
+    <text x="100" y="351" fill="#8b9bb4" font-size="12" font-family="sans-serif">heap</text>
+    <rect x="150" y="330" width="90" height="32" rx="6" fill="#2a2a2a" stroke="#666"/>
+    <text x="195" y="351" fill="#8b9bb4" font-size="12" font-family="monospace" text-anchor="middle">prev=null</text>
+    <rect x="260" y="330" width="160" height="32" rx="6" fill="#1a3a1a" stroke="#3fb950"/>
+    <text x="340" y="351" fill="#3fb950" font-size="14" font-family="monospace" text-anchor="middle">result: a b a ✓</text>
+
+    <!-- impossible -->
+    <text x="460" y="140" fill="#8b9bb4" font-size="13" font-family="sans-serif">Bất khả thi "aaab"</text>
+    <rect x="460" y="155" width="240" height="100" rx="8" fill="#3d1a1a" stroke="#f85149"/>
+    <text x="580" y="195" fill="#f85149" font-size="14" font-family="monospace" text-anchor="middle">f_max = 3</text>
+    <text x="580" y="220" fill="#e7ecf3" font-size="13" font-family="sans-serif" text-anchor="middle">⌈4/2⌉ = 2</text>
+    <text x="580" y="245" fill="#f85149" font-size="14" font-family="sans-serif" text-anchor="middle">3 &gt; 2 → return ""</text>
+
+    <text x="20" y="395" fill="#7d8fa6" font-size="12" font-family="sans-serif">Màu xanh lá = trong heap · màu vàng = prev đang bị cấm · xanh dương = kết quả</text>
+  </svg>
+  <div class="viz" data-viz="array" data-values="2,1" data-cursors="i:0" data-highlight="0" data-caption="Heap theo tần suất: a=2 (max) đứng đầu, b=1"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Time:</strong> O(n log k) với k = số chữ cái khác nhau ≤ 26 → thực tế O(n log 26) = O(n). Lý do: đếm tần suất O(n); mỗi ký tự được đưa vào/ra heap tối đa O(1) lần (mỗi lần tiêu thụ 1 count, tổng các count = n), mỗi thao tác heap O(log k). Không có vòng lặp factorial nào nữa.</li>
+    <li><strong>Space:</strong> O(k + n) = O(n). Cụ thể: mảng freq[26] + heap ≤ 26 phần tử (O(1)) + StringBuilder/O(n) cho output (output bắt buộc nên không tính “auxiliary” strict). Auxiliary thực sự ngoài output: O(26) = O(1).</li>
+    <li><strong>Best/Average/Worst:</strong> đếm luôn O(n); số lần poll = O(n) (mỗi phần tử tiêu thụ đúng 1 lần) → Time gần như cố định O(n log 26) ở mọi input, không phụ thuộc hoán vị. Worst case cùng order với average vì heap size bị chặn bởi 26.</li>
+    <li><strong>So với brute:</strong> factorial → near-linear; xem bảng dưới.</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (hoán vị + backtrack)</th><th>Optimized (max-heap greedy)</th></tr>
+    <tr><td>Time</td><td>O(n! · n) worst case</td><td>O(n log 26) = O(n)</td></tr>
+    <tr><td>Space (auxiliary)</td><td>O(n) (used, path, stack)</td><td>O(1) ngoài output (freq[26] + heap ≤ 26)</td></tr>
+    <tr><td>Phát hiện “impossible”</td><td>phải hết search mới biết</td><td>O(1) ngay bằng f_max &gt; ⌈n/2⌉</td></tr>
+    <tr><td>Tính khả thi với n=500</td><td>không chạy được</td><td>dễ dàng &lt; 1ms</td></tr>
+    <tr><td>Độ sâu suy luận</td><td>“đúng định nghĩa”</td><td>cần điều kiện + invariant greedy</td></tr>
+  </table>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> kết hợp <strong>Greedy Choice</strong> (chọn max-heap mỗi bước) + <strong>Loop Invariant</strong> (kết quả trung gian luôn hợp lệ) + chứng minh điều kiện <code>f_max ≤ ⌈n/2⌉</code> là <strong>đủ</strong> để greedy không kẹt. Không dùng optimal substructure (đây không phải DP).</p>
+
+  <p><strong>Điều kiện cần:</strong> nếu ký tự x có tần suất f &gt; ⌈n/2⌉ thì kể cả cách xen tối ưu nhất cũng không đủ chỗ: f lần xuất hiện của x cần ít nhất f−1 ký tự khác nằm xen giữa, nên phải có n ≥ f + (f−1) = 2f−1. Nhưng f &gt; ⌈n/2⌉ ⇒ f ≥ ⌈n/2⌉ + 1 ⇒ 2f−1 ≥ 2⌈n/2⌉ + 1 ≥ n+1 &gt; n — mâu thuẫn với |s| = n. Vậy f &gt; ⌈n/2⌉ thì bất khả thi, và việc trả "" là đúng.</p>
+
+  <p><strong>Loop Invariant (I):</strong> trước mỗi vòng <code>while</code>, (a) prefix kết quả không có cặp kề trùng; (b) mọi ký tự còn trong heap khác ký tự cuối của prefix; (c) nếu <code>prev ≠ null</code> thì prev.count &gt; 0, prev không nằm trong heap, và prev.chính là ký tự cuối của prefix (tức theo (b), mọi ký tự trong heap cũng khác prev).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> prefix rỗng, prev=null → (a)(b)(c) đúng (vô nghiệm / null).</li>
+    <li><strong>Bảo toàn:</strong> giả sử I đúng. <code>curr = poll()</code> lấy phần tử trong heap → theo (b), curr ≠ ký tự cuối prefix → nối curr vào vẫn giữ (a), và giờ ký tự cuối prefix chính là curr. Giảm curr.count. Offer prev (nếu có): prev ≠ curr.char vì curr đến từ heap trong khi prev đã bị loại khỏi heap từ vòng trước (mỗi ký tự chỉ có 1 phần tử trong heap) → ký tự vừa offer vào vẫn khác ký tự cuối prefix → (b) giữ. Sau đó prev mới = curr (nếu còn count): curr không nằm trong heap, curr.count &gt; 0, và curr chính là ký tự cuối prefix → (c) đúng; theo (b) vừa giữ, mọi ký tự trong heap khác curr → (b) cũng đúng. Nếu curr.count==0 thì prev=null → (c) đúng.</li>
+    <li><strong>Kết luận vòng:</strong> khi thoát vì pq rỗng: nếu prev==null thì mọi ký tự đã vào kết quả, len=n, và theo (a) kết quả hợp lệ. Nếu prev≠null thì còn count(prev) &gt; 0 chưa đặt → len &lt; n → trả "".</li>
+  </ul>
+
+  <p><strong>Greedy không kẹt khi điều kiện khả thi đúng (đủ):</strong> Giả sử f_max ≤ ⌈n/2⌉ tại mọi thời điểm khi còn phần tử trong heap (có thể chứng minh mạnh hơn: tại mọi bước, tần suất còn lại của ký tự “nặng” nhất ≤ ⌈r/2⌉ với r = số phần tử còn lại). Ban đầu đúng theo giả thiết. Sau mỗi bước đặt một ký tự và có thể đẩy prev trở lại, số phần tử còn giảm 1; tần suất nặng nhất cũng giảm ít nhất 1 (vì mình luôn tiêu thụ ký tự nặng nhất trong heap, hoặc prev đã là ký tự nặng bị hold và được trả về). Ký tự khác được đặt xen nên phần “khẩn cấp” không bao giờ vượt quá một nửa số ô còn trống — do đó pq không thể rỗng trong khi còn prev hay còn count nào đó chưa tiêu thụ. Kết hợp invariant (a) → thuật toán trả về chuỗi length n không có cặp kề trùng. □</p>
+
+  <p><strong>Tóm tắt một dòng:</strong> điều kiện <code>f_max ≤ ⌈n/2⌉</code> ⇒ luôn còn ký tự khác để đặt kế tiếp ⇒ max-heap greedy + hold-prev duy trì invariant “không kề trùng” ⇒ kết quả đúng.</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Sai điều kiện bất khả thi:</strong> dùng <code>f_max &gt; n/2</code> (chia nguyên) thay vì <code>f_max &gt; (n+1)/2</code>. Với n lẻ, ⌈n/2⌉ = (n+1)/2 — ví dụ n=5, f=3 vẫn hợp lệ nhưng <code>3 &gt; 5/2=2</code> sẽ false-positive trả "" sai. <em>Lý do mắc:</em> quên ceiling khi xen kẽ “mỗi ký tự khác cần 1 ô giữa”.</li>
+    <li><strong>Không giữ prev ngoài heap:</strong> poll max rồi đẩy ngay count&gt;0 vào lại pq, lần sau lại poll cùng ký tự → hai ký tự kề nhau trùng. <em>Lý do mắc:</em> hiểu “greedy max” nhưng bỏ qua ràng buộc “khác ký tự vừa đặt”.</li>
+    <li><strong>Comparator đảo chiều (min-heap):</strong> <code>(a,b) -&gt; a[0]-b[0]</code> khiến luôn lấy tần suất <strong>nhỏ</strong> nhất → kết quả sai hoặc kẹt sớm. <em>Lý do mắc:</em> PriorityQueue mặc định là min-heap, dễ quên đảo dấu.</li>
+    <li><strong>Quên giảm count sau khi nối vào kết quả:</strong> <code>curr[0]--</code> bị bỏ → cùng ký tự bị “tiêu thụ” vô hạn hoặc prev không bao giờ về null → vòng lặp sai / kết quả sai độ dài.</li>
+    <li><strong>Không kiểm tra độ dài kết quả cuối:</strong> khi prev còn count nhưng pq rỗng, nếu vẫn return sb.toString() sẽ trả chuỗi <strong>thiếu ký tự</strong> (multiset sai) thay vì "". <em>Lý do mắc:</em> tin tưởng sớm rằng “đã điều kiện f_max là đủ” mà không verify.</li>
+    <li><strong>Đếm tần suất bằng HashMap rồi boxing sai / thiếu n:</strong> hoặc dùng <code>s.length()</code> nhầm với count sau khi xử lý ký tự đặc biệt — với đề này chỉ a–z nên array[26] an toàn và nhanh hơn HashMap.</li>
+    <li><strong>Backtracking brute không skip duplicate:</strong> không <code>sort</code> + skip <code>chars[i]==chars[i-1]</code> → chạy lại cùng nhánh với ký tự y hệt, factorial “nhân bản” nặng hơn nữa (chỉ là tối ưu cho brute, không cứu được asymptotics).</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal</td><td>"aab"</td><td>"aba"</td><td>đề bài kinh điển</td></tr>
+    <tr><td>Normal</td><td>"vvvlo"</td><td>chuỗi rearrange hợp lệ</td><td>f_max=3 = ⌈5/2⌉, “vừa khít”</td></tr>
+    <tr><td>Impossible</td><td>"aaab"</td><td>""</td><td>f_max=3 &gt; 2</td></tr>
+    <tr><td>Impossible</td><td>"aaa"</td><td>""</td><td>toàn cùng ký tự, n≥2</td></tr>
+    <tr><td>Single element</td><td>"a"</td><td>"a"</td><td>n=1 luôn được</td></tr>
+    <tr><td>Duplicates / balanced</td><td>"aabb"</td><td>"abab" (hoặc "baba")</td><td>f_max=2 = ⌈4/2⌉</td></tr>
+    <tr><td>Boundary feasible</td><td>"aaabc"</td><td>hợp lệ, f_max=3=⌈5/2⌉</td><td>kiểm chứng không false-negative</td></tr>
+    <tr><td>Large input</td><td>500 ký tự xen kẽ được</td><td>độ dài 500, không kề trùng</td><td>kiểm performance + invariant</td></tr>
+    <tr><td>All distinct pairs</td><td>"ab"</td><td>"ab" hoặc "ba"</td><td>n=2, mỗi ký tự 1 lần</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static boolean validReorg(String s, String t) {
+        if (t.isEmpty()) return s.isEmpty(); // chỉ chấp nhận "" khi input rỗng
+        if (t.length() != s.length()) return false;
+        int[] a = new int[26], b = new int[26];
+        for (int i = 0; i &lt; s.length(); i++) a[s.charAt(i) - 'a']++;
+        for (int i = 0; i &lt; t.length(); i++) {
+            b[t.charAt(i) - 'a']++;
+            if (i &gt; 0 &amp;&amp; t.charAt(i) == t.charAt(i - 1)) return false;
+        }
+        return java.util.Arrays.equals(a, b); // cùng multiset + không kề trùng
+    }
+
+    static void assertReorg(String in, boolean mustBePossible, String name) {
+        String got = new Solution().reorganizeString(in);
+        if (mustBePossible) {
+            if (!validReorg(in, got)) {
+                throw new AssertionError(name + ": input=" + in
+                    + " got=" + got + " không hợp lệ");
+            }
+        } else {
+            if (!"".equals(got)) {
+                throw new AssertionError(name + ": input=" + in
+                    + " expected \"\" got=" + got);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        // Normal / có lời giải
+        assertReorg("aab", true, "normal");
+        assertReorg("aabb", true, "balanced");
+        assertReorg("vvvlo", true, "boundary-feasible");
+        assertReorg("aaabc", true, "feasible-3of5");
+        assertReorg("ab", true, "two-distinct");
+        assertReorg("a", true, "single");
+        // Impossible
+        assertReorg("aaab", false, "impossible-3of4");
+        assertReorg("aaa", false, "all-same");
+        assertReorg("ba", true, "ba");
+        // Kiểm thêm một case lớn xen kẽ: 250 a + 250 b → luôn được
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 250; i++) sb.append('a');
+        for (int i = 0; i &lt; 250; i++) sb.append('b');
+        assertReorg(sb.toString(), true, "large-250-250");
+        // Case 251 a + 249 b → a quá nhiều → ""
+        StringBuilder sb2 = new StringBuilder();
+        for (int i = 0; i &lt; 251; i++) sb2.append('a');
+        for (int i = 0; i &lt; 249; i++) sb2.append('b');
+        assertReorg(sb2.toString(), false, "large-impossible");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Nếu đề yêu cầu trả về cách sắp theo thứ tự lex nhỏ nhất trong số các cách hợp lệ?</strong> — Hướng suy luận: heap hiện tại chỉ so tần suất; bạn sẽ cần tie-break thế nào? Liệu có dùng TreeMap / đổi comparator để chọn ký tự “nhỏ nhất” khi tần suất bằng không, và điều đó có phá invariant không?</li>
+    <li><strong>Thay vì chuỗi, đề bài cho stream ký tự vô hạn, hỏi “có thể duy trì ràng buộc kề mãi được không”?</strong> — Hướng: điều kiện cục bộ nào phải kiểm tại mỗi bước? Liệu có cần biết trước tần suất tổng hay chỉ cần “còn ký tự khác đang sống”?</li>
+    <li><strong>Generalize: không cho phép hai ký tự kề nhau nằm trong tập S (cặp “cấm”) thay vì chỉ “trùng nhau”?</strong> — Hướng: đây là bài tô đồ / scheduling; max-heap vẫn là ý tưởng chọn “degree lớn nhất” — bạn có cần đổi cách lưu prev thành “tập vừa dùng” không?</li>
+    <li><strong>Có thể làm O(n) tham số chặt (không log) không, với alphabet cố định 26?</strong> — Hướng: bucket sort theo tần suất (mỗi tần suất 0..n một bucket) thay vì heap; so sánh hằng số với n log 26.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Điều kiện để một chuỗi có thể rearrange thành “không hai ký tự kề trùng”?</div>
+    <div class="fc-back">f_max ≤ ⌈n/2⌉, tức tần suất ký tự nhiều nhất không vượt quá (n+1)/2 (chia nguyên). Vượt quá thì luôn trả "".</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao mỗi bước phải lấy ký tự còn lại có tần suất CAO nhất (greedy max-heap)?</div>
+    <div class="fc-back">Ký tự phổ biến nhất “khẩn cấp” phải được xen đi sớm; để dành nó sẽ dồn cục ở cuối và hết chỗ xen — max-heap hiện thực hóa extract-max lặp lại.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Cơ chế “prev” trong vòng lặp optimized dùng để làm gì?</div>
+    <div class="fc-back">Giữ ký tự vừa đặt ngoài heap đúng 1 lượt (nếu còn count&gt;0), đẩy nó lại vào sau khi đã nối một ký tự KHÁC — đảm bảo không có cặp kề trùng.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của max-heap greedy cho Reorganize String?</div>
+    <div class="fc-back">Time O(n log k) với k≤26 → O(n); Space auxiliary O(1) (freq[26] + heap ≤26), chưa tính output O(n).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Lỗi comparator heap thường gặp nhất ở bài này là gì?</div>
+    <div class="fc-back">Viết (a,b)-&gt;a[0]-b[0] thành min-heap; phải đảo thành b[0]-a[0] để lấy tần suất lớn nhất trước.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">1. Chuỗi s có n=6, ký tự "a" xuất hiện 4 lần. Có thể rearrange thành chuỗi không kề trùng không?</p>
+    <button type="button" class="quiz-option" data-opt="A">Được, vì n=6 chẵn</button>
+    <button type="button" class="quiz-option" data-opt="B">Được, chỉ cần sắp đúng thứ tự</button>
+    <button type="button" class="quiz-option" data-opt="C">Không được — 4 &gt; ⌈6/2⌉ = 3</button>
+    <button type="button" class="quiz-option" data-opt="D">Được — vì 4 ≤ 6</button>
+    <div class="quiz-explain">Điều kiện là f_max ≤ ⌈n/2⌉ = 3. 4 &gt; 3 nên bất khả thi, trả "". (Lưu ý: nếu f_max = 3 thì vẫn được, ví dụ "aaabbb" → "ababab".)</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Trong vòng lặp optimized, tại sao sau khi poll `curr` và nối vào kết quả, ta không đẩy ngay `curr` (nếu còn count) vào lại heap?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì đẩy lại sẽ làm heap đầy</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì có thể poll lại chính `curr` ở bước kế tiếp → hai ký tự kề nhau trùng</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì count của curr luôn bằng 0 sau khi decrement</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì đề bài yêu cầu O(1) space tuyệt đối</button>
+    <div class="quiz-explain">Đúng: nếu curr còn count và bị đẩy lại ngay, bước sau có thể poll nó lần nữa → vi phạm “no adjacent equal”. Đó là lý do có biến `prev` bị giữ ngoài heap một lượt.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">3. Với s = "aab", kết quả tối ưu của thuật toán max-heap greedy là gì theo dry run?</p>
+    <button type="button" class="quiz-option" data-opt="A">"aba"</button>
+    <button type="button" class="quiz-option" data-opt="B">"baa"</button>
+    <button type="button" class="quiz-option" data-opt="C">"aab"</button>
+    <button type="button" class="quiz-option" data-opt="D">""</button>
+    <div class="quiz-explain">Bước1 lấy a → "a", giữ a còn 1; bước2 lấy b → "ab", nhả a lại; bước3 lấy a → "aba". "baa" có cặp "aa" kề nhau; "aab" cũng kề "aa".</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">4. Time Complexity của giải pháp max-heap greedy (alphabet 26, n ký tự) là:</p>
+    <button type="button" class="quiz-option" data-opt="A">O(n! )</button>
+    <button type="button" class="quiz-option" data-opt="B">O(n²)</button>
+    <button type="button" class="quiz-option" data-opt="C">O(n log n)</button>
+    <button type="button" class="quiz-option" data-opt="D">O(n log 26) = O(n)</button>
+    <div class="quiz-explain">Mỗi ký tự poll/offer heap O(log k), k ≤ 26 hằng số, tổng O(n log 26) = O(n). Đếm tần suất cũng O(n).</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">5. Câu nào ĐÚNG về quan hệ giữa brute force hoán vị và max-heap greedy trong bài này?</p>
+    <button type="button" class="quiz-option" data-opt="A">Greedy chỉ đúng khi n ≤ 10</button>
+    <button type="button" class="quiz-option" data-opt="B">Greedy tìm được lời giải khi điều kiện f_max ≤ ⌈n/2⌉ đúng, và chứng minh được bằng loop invariant + greedy choice</button>
+    <button type="button" class="quiz-option" data-opt="C">Brute force luôn nhanh hơn vì thử đầy đủ</button>
+    <button type="button" class="quiz-option" data-opt="D">Hai thuật toán luôn cho cùng một chuỗi kết quả</button>
+    <div class="quiz-explain">Brute đúng theo định nghĩa nhưng factorial; greedy chứng minh được không kẹt khi điều kiện khả thi. Kết quả cụ thể có thể khác nhau (đề chỉ yêu cầu một cách hợp lệ).</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>

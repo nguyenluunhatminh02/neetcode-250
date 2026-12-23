@@ -1,0 +1,534 @@
+<article class="lesson" id="lesson-173"
+  data-global-index="173"
+  data-topic-slug="advanced-graphs"
+  data-index-in-topic="10"
+  data-difficulty="Hard"
+  data-leetcode="2709"
+  data-pattern="Union Find (Prime Factorization)"
+  data-estimated-min="75"
+  data-prerequisites="Union Find (DSU); Prime factorization; Graph connectivity; Sieve of Eratosthenes"
+  data-skills="DSU with virtual hub nodes; SPF sieve; Connectivity reduction">
+
+<header class="lesson-header" data-modes="learn think practice revision quiz">
+  <div class="lesson-badges">
+    <span class="badge badge-difficulty" data-difficulty="Hard">Hard</span>
+    <span class="badge badge-pattern">Union Find (Prime Factorization)</span>
+    <span class="badge badge-time">~75 phút</span>
+    <a class="badge badge-link" href="https://leetcode.com/problems/greatest-common-divisor-traversal/" target="_blank" rel="noopener">LeetCode ↗</a>
+  </div>
+  <h2 class="lesson-title">173. Greatest Common Divisor Traversal</h2>
+  <p class="lesson-summary">Cho mảng nums: hai chỉ số được "đi qua" nếu GCD hai giá trị lớn hơn 1. Hỏi mọi cặp chỉ số có nối được với nhau bằng chuỗi các bước như vậy hay không — giải pháp là Union Find trên hub ước nguyên tố, không phải liệt kê từng cặp.</p>
+</header>
+<nav class="lesson-toc" data-toc data-modes="learn"></nav>
+
+<section class="lesson-section" data-section="overview" data-modes="learn think practice revision quiz">
+  <h3 class="section-title">A. Problem Overview</h3>
+  <table class="overview-table">
+    <tr><td>Problem</td><td>Greatest Common Divisor Traversal</td></tr>
+    <tr><td>LeetCode</td><td>#2709</td></tr>
+    <tr><td>Difficulty</td><td>Hard</td></tr>
+    <tr><td>Topic</td><td>Advanced Graphs</td></tr>
+    <tr><td>Algorithm pattern</td><td>Union Find (DSU) + Prime Factorization / virtual hub nodes</td></tr>
+    <tr><td>Link</td><td><a href="https://leetcode.com/problems/greatest-common-divisor-traversal/">leetcode.com/problems/greatest-common-divisor-traversal</a></td></tr>
+    <tr><td>Estimated time</td><td>~75 phút</td></tr>
+    <tr><td>Prerequisites</td><td>Union Find (DSU); Prime factorization; Graph connectivity; Sieve</td></tr>
+    <tr><td>Skills learned</td><td>DSU with virtual nodes; SPF sieve; Reduction of pairwise checks</td></tr>
+  </table>
+  <div class="practice-box">
+    <h4>Coding Practice</h4>
+    <p><strong>Tóm tắt đề:</strong> Cho mảng nguyên <code>nums</code> (0-indexed). Từ chỉ số <code>i</code> được "nhảy" sang chỉ số <code>j</code> (i ≠ j) khi GCD(<code>nums[i]</code>, <code>nums[j]</code>) &gt; 1 — tức hai giá trị có ít nhất một ước chung lớn hơn 1. Trả về <code>true</code> nếu MỌI cặp chỉ số đều nối được với nhau bằng chuỗi các bước nhảy (đồ thị liên thông), ngược lại <code>false</code>.</p>
+    <p><strong>Input:</strong> <code>int[] nums</code> (1 ≤ n ≤ 10<sup>5</sup>, 1 ≤ nums[i] ≤ 10<sup>5</sup>). <strong>Output:</strong> <code>boolean</code> — true nếu đồ thị các chỉ số liên thông.</p>
+    <p><strong>Constraints:</strong> n và giá trị đều tới 10<sup>5</sup> → O(n²) là không khả thi; cần lợi dụng cấu trúc ước nguyên tố.</p>
+    <textarea class="code-editor" spellcheck="false" rows="8">// Viết lời giải của bạn tại đây
+class Solution {
+    public boolean canTraverseAllPairs(int[] nums) {
+
+    }
+}</textarea>
+    <table class="dryrun-table">
+      <tr><th>Test</th><th>Input</th><th>Expected</th></tr>
+      <tr><td>example 1</td><td>[2,3,6]</td><td>true</td></tr>
+      <tr><td>example 2</td><td>[3,9,5]</td><td>false</td></tr>
+      <tr><td>example 3</td><td>[4,3,12,8]</td><td>true</td></tr>
+      <tr><td>single</td><td>[5]</td><td>true</td></tr>
+      <tr><td>isolated 1</td><td>[1,2]</td><td>false</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="understand" data-modes="learn think">
+  <h3 class="section-title">B. Understand the Problem</h3>
+  <p><strong>Đề bài bằng lời mình:</strong> Hãy tưởng tượng mảng nums là một tập hợp các "đảo", mỗi đảo mang một con số. Bạn được phép thiết lập đường phà giữa hai đảo nếu hai con số có chung một ước lớn hơn 1 (vd: 6 và 10 đều chia hết cho 2 → có phà). Sau đó bạn có thể đi island-hopping: từ đảo A sang B, rồi B sang C… Câu hỏi không phải "tồn tại một phà" mà là: <strong>mọi đảo có nằm trong cùng một cụm liên thông không</strong> — tức với MỌI cặp chỉ số i, j đều phải tồn tại chuỗi bước nhảy nối chúng.</p>
+  <ul>
+    <li><strong>Input:</strong> mảng <code>nums</code> 0-indexed, n từ 1 tới 10<sup>5</sup>, giá trị từ 1 tới 10<sup>5</sup>.</li>
+    <li><strong>Output:</strong> <code>true</code> nếu đồ thị (đỉnh = chỉ số, cạnh khi GCD &gt; 1) liên thông; <code>false</code> nếu đồ thị tách ra ít nhất 2 thành phần.</li>
+    <li><strong>Constraints:</strong> n ≤ 10<sup>5</sup> → số cặp (i,j) là ~5×10<sup>9</sup>, không thể liệt kê từng cặp. Giá trị ≤ 10<sup>5</sup> → phân tích ước nguyên tố còn làm được (sieve nhanh).</li>
+    <li><strong>Edge cases:</strong> n = 1 (không có cặp nào phải kiểm tra → true); tồn tại phần tử bằng 1 mà n ≥ 2 (GCD(1, x) = 1 với mọi x → chỉ số đó biệt lập → false); toàn bộ bằng nhau (vd [7,7,7] → GCD=7&gt;1 → true); các giá trị là những nguyên tố pairwise khác nhau (vd [2,3,5,7] → không ai chung ước → false).</li>
+    <li><strong>Điều khiến bài khó:</strong> (1) nhận ra "liên thông qua chuỗi" không cần dựng đồ thị n² cạnh; (2) biến điều kiện GCD &gt; 1 thành cấu trúc ước nguyên tố; (3) chứng minh rằng nối chỉ số với hub nguyên tố giữ nguyên tính liên thông — bước reduction là trái tim của bài Hard này.</li>
+  </ul>
+  <p><strong>Ví dụ nhỏ 1:</strong> nums = [2,3,6]. gcd(2,6)=2&gt;1 → có cạnh 0–2; gcd(3,6)=3&gt;1 → có cạnh 1–2; gcd(2,3)=1 → không có cạnh trực tiếp. Nhưng chuỗi 0 → 2 → 1 nối mọi cặp → <strong>true</strong>.</p>
+  <p><strong>Ví dụ nhỏ 2:</strong> nums = [3,9,5]. 3 và 9 chung ước 3 (nối được); nhưng 5 là nguyên tố không chia 3 hay 9 → chỉ số 2 biệt lập → <strong>false</strong>.</p>
+</section>
+
+<section class="lesson-section" data-section="think" data-modes="learn think">
+  <h3 class="section-title">C. Before Coding – Think Like an Engineer</h3>
+  <p class="socratic"><strong>Câu hỏi Socratic:</strong></p>
+  <ul class="socratic">
+    <li><strong>Điều kiện GCD(a, b) &gt; 1 được viết lại bằng ước nguyên tố như thế nào?</strong> — GCD &gt; 1 nghĩa là tồn tại một số nguyên tố p chia hết cả a lẫn b. Vậy quan hệ "nối được" thực chất là "chia sẻ ít nhất một ước nguyên tố"?</li>
+    <li><strong>Nếu bạn phải kiểm tra toàn bộ ~5×10<sup>9</sup> cặp với n = 10<sup>5</sup>, điều gì sẽ xảy ra — và cặp nào thực sự tạo nên đường đi?</strong> — Một đường đi i → j → k tồn tại khi từng bước chia sẻ ước; bạn có thực sự cần biết TỪNG cặp, hay chỉ cần biết các cụm "chia sẻ ước"?</li>
+    <li><strong>Hãy thêm các đỉnh "trung gian": mỗi nguyên tố p thành một hub, và mọi chỉ số chia hết p nối vào hub đó. Trong đồ thị mở rộng này, hai chỉ số nằm cùng thành phần khi nào — và điều đó liên quan thế nào đến liên thông trong đồ thị gốc?</strong></li>
+    <li><strong>Số đỉnh mới tối đa là bao nhiêu so với n² cạnh của brute force?</strong> — Với giá trị ≤ 10<sup>5</sup> chỉ có 9592 số nguyên tố; mỗi số phân tích ra tối đa 6 ước nguyên tố khác nhau (bội của 6 nguyên tố đầu tiên: 2·3·5·7·11·13 = 30030; nhân thêm 17 là 510510 > 10<sup>5</sup>). Đồ thị mở rộng còn bé đến mức nào?</li>
+    <li><strong>Phần tử bằng 1 nói gì về khả năng liên thông?</strong> — 1 không có ước nguyên tố nào, GCD(1, x) = 1 luôn; nếu n ≥ 2 thì chỉ số đó không thể nối với ai.</li>
+  </ul>
+  <p><strong>Dấu hiệu nhận diện pattern:</strong> đề bài hỏi "mọi cặp có nối được qua chuỗi" (liên thông toàn đồ thị) với điều kiện trên cặp là GCD &gt; 1, constraints n và giá trị cùng 10<sup>5</sup> → nghi ngờ Union Find kết hợp phân tích ước nguyên tố, thay vì BFS/DFS trên đồ thị dựng bằng O(n²) cặp. Nếu đề đổi thành "đường đi ngắn nhất số bước" thì mới cần BFS — còn liên thông thuần túy thì DSU đủ.</p>
+  <div class="reveal-block" data-reveal-key="hint1">
+    <button type="button" class="reveal-btn">Show Hint 1</button>
+    <div class="reveal-body">GCD(a, b) &gt; 1 ⇔ a và b có ít nhất một số nguyên tố chung. Hãy viết cho mình danh sách ước nguyên tố của từng nums[i] trước — đừng vội nghĩ tới n² cặp; nghĩ xem hai chỉ số "chia sẻ ước" có thể được biểu diễn bằng quan hệ nào gọn hơn quan hệ trực tiếp.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint2">
+    <button type="button" class="reveal-btn">Show Hint 2</button>
+    <div class="reveal-body">Thay vì nối i–j trực tiếp (n² cạnh), thêm hub nguyên tố: mỗi chỉ số i nối với mọi hub p mà p | nums[i]. Hai chỉ số cùng thành phần trong đồ thị chỉ-số ↔ nguyên tố đúng khi chúng nối được trong đồ thị gốc (chứng minh: mỗi bước nhảy gốc = 2 bước qua hub, và ngược lại). Giờ hãy chọn cấu trúc dữ liệu nào hợp nhất các thành phần đó.</div>
+  </div>
+  <div class="reveal-block" data-reveal-key="hint3">
+    <button type="button" class="reveal-btn">Show Hint 3</button>
+    <div class="reveal-body">Union-Find: đỉnh 0..n-1 là chỉ số, đỉnh n+p là hub nguyên tố p. Dùng sieve smallest-prime-factor để phân tích mỗi nums[i] trong O(log x), với mọi ước p: union(i, n+p). Đáp án = mọi find(i) có cùng root. Đừng quên: n=1 → true; có nums[i]=1 với n≥2 → false (return sớm); union MỌI ước nguyên tố, không chỉ ước đầu tiên.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="brute" data-modes="learn reveal-brute">
+  <h3 class="section-title">D. Brute Force Solution</h3>
+  <p><strong>Ý tưởng:</strong> trung thành tuyệt đối với định nghĩa — dựng đúng đồ thị mà đề mô tả: mọi cặp (i, j) với i &lt; j, nếu GCD(nums[i], nums[j]) &gt; 1 thì thêm cạnh; rồi BFS/DFS từ chỉ số 0 xem có thăm hết mọi đỉnh không. Đây là cách "đúng ngay mà không cần mưu lược".</p>
+  <p><strong>Các bước:</strong> (1) nếu n ≤ 1 → true; (2) với mọi cặp i &lt; j: tính gcd, nếu &gt; 1 thì nối i–j; (3) BFS từ đỉnh 0; (4) mọi đỉnh đều được thăm → true, ngược lại false.</p>
+  <pre class="pseudo"><code>BRUTE(nums):
+  n = |nums|
+  if n &lt;= 1: return true
+  adjacency list G với n đỉnh
+  for i = 0 .. n-1:
+    for j = i+1 .. n-1:
+      if gcd(nums[i], nums[j]) &gt; 1:
+        thêm cạnh i–j vào G
+  BFS từ 0, đếm số đỉnh thăm được
+  return (số đỉnh thăm == n)</code></pre>
+  <pre class="code-block" data-lang="java"><code>class Solution {
+    public boolean canTraverseAllPairs(int[] nums) {
+        int n = nums.length;
+        // Mảng 1 phần tử: không có cặp nào phải kiểm tra → liên thông (rỗng)
+        if (n &lt;= 1) return true;
+
+        // Xây đồ thị: cạnh (i, j) khi gcd(nums[i], nums[j]) &gt; 1
+        java.util.List&lt;Integer&gt;[] g = new java.util.ArrayList[n];
+        for (int i = 0; i &lt; n; i++) g[i] = new java.util.ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = i + 1; j &lt; n; j++) {
+                if (gcd(nums[i], nums[j]) &gt; 1) {
+                    g[i].add(j);
+                    g[j].add(i);
+                }
+            }
+        }
+
+        // BFS từ 0 — đồ thị vô hướng nên thăm được gì từ 0?
+        boolean[] seen = new boolean[n];
+        java.util.ArrayDeque&lt;Integer&gt; q = new java.util.ArrayDeque&lt;&gt;();
+        seen[0] = true;
+        q.add(0);
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            for (int v : g[u]) {
+                if (!seen[v]) {
+                    seen[v] = true;
+                    q.add(v);
+                }
+            }
+        }
+        // Liên thông ⇔ mọi đỉnh từ 0 đều tới được
+        for (int i = 0; i &lt; n; i++) {
+            if (!seen[i]) return false;
+        }
+        return true;
+    }
+
+    // Euclid — gcd(a, b) chạy O(log min(a,b))
+    private int gcd(int a, int b) {
+        while (b != 0) {
+            int t = a % b;
+            a = b;
+            b = t;
+        }
+        return a;
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[2,3,6]: cặp (0,1): gcd(2,3)=1 → không nối; (0,2): gcd(2,6)=2 → nối 0–2; (1,2): gcd(3,6)=3 → nối 1–2. BFS từ 0: thăm 0 → 2 → 1. Cả 3 đỉnh được thăm → <strong>true</strong> ✓.</p>
+  <p><strong>Dry run</strong> nums=[3,9,5]: (0,1): gcd=3 → nối; (0,2): gcd(3,5)=1; (1,2): gcd(9,5)=1. BFS từ 0 thăm {0,1}, thiếu đỉnh 2 → <strong>false</strong> ✓.</p>
+  <p><strong>Time Complexity:</strong> O(n² · log V) — có Θ(n²) cặp, mỗi cặp một phép gcd O(log V) (V = giá trị lớn nhất). Với n = 10<sup>5</sup> là ~5×10<sup>9</sup> phép gcd → quá chậm. <strong>Space:</strong> O(n²) cho adjacency list trong trường hợp mọi cặp đều nối được (đồ thị đầy đủ).</p>
+  <p><strong>Ưu điểm:</strong> trực tiếp từ định nghĩa, dễ chứng minh đúng, dễ viết. <strong>Nhược điểm:</strong> không qua nổi constraints — đúng nhưng không dùng được; và đồ thị dựng lên uổng công vì ta chỉ cần biết LIÊN THÔNG hay không, không cần từng cạnh.</p>
+</section>
+
+<section class="lesson-section" data-section="optimize" data-modes="learn reveal-brute reveal-optimized">
+  <h3 class="section-title">E. Find the Optimization</h3>
+  <p><strong>Điểm nghẽn brute:</strong> vòng lặp song song i &lt; j — Θ(n²) cặp, với n = 10<sup>5</sup> cho ~5×10<sup>9</sup> cặp. Không phải là thứ sửa vài hằng số là xong: đây là bậc thang thứ hai, phải tấn công bằng thay đổi cấu trúc, không phải tối ưu hằng số.</p>
+  <p><strong>Phép tính lặp lại:</strong> mỗi cặp (i,j) lại gọi gcd — nhưng hàng triệu cặp có cùng mẫu "chia chung một ước". Ví dụ với [2,4,6,8,10,…], tất cả các cặp đều chia chung 2; brute tính gcd hàng triệu lần để kết luận cùng một điều.</p>
+  <p><strong>Chuỗi suy luận từng bước (cấm nhảy cóc):</strong></p>
+  <ol>
+    <li><strong>Bóc định nghĩa cạnh:</strong> gcd(nums[i], nums[j]) &gt; 1 ⇔ ∃ nguyên tố p sao cho p | nums[i] ∧ p | nums[j]. Cạnh "nối" thực chất được sinh ra bởi các ước nguyên tố chung — không phải bởi chính cặp (i,j).</li>
+    <li><strong>Tách quan hệ thành quan hệ với trung gian:</strong> thay vì ghi nhớ i–j, ghi nhớ i–p và j–p. Đây là phép "biến đồ thị nhị phân giữa chỉ số và nguyên tố": thêm hub p cho mỗi nguyên tố xuất hiện, nối mọi chỉ số chia hết p vào hub đó. Số hub tối đa = số nguyên tố ≤ 10<sup>5</sup> = 9592, thay vì 5×10<sup>9</sup> cạnh.</li>
+    <li><strong>Liên thông có giữ nguyên không? (bước reduction — phải chứng minh, không được nhảy cóc):</strong> mỗi bước nhảy gốc i→j (chung ước p) tương ứng đường i–p–j trong đồ thị mở rộng; ngược lại, mỗi đường chỉ-số–hub–…–chỉ số tương ứng chuỗi bước nhảy gốc vì mỗi trung gian là đúng một nguyên tố chia hết hai chỉ số kề nó (tức GCD &gt; 1). Hai biểu thức liên thông ⇔ nhau — chi tiết ở mục Proof.</li>
+    <li><strong>Chọn cấu trúc:</strong> ta cần hợp nhất các cụm (thành phần) và hỏi "mọi chỉ số cùng một cụm?" → Union Find / DSU: find/union gần như O(1) amortized, hoàn hảo cho bài toán liên thông tăng dần.</li>
+    <li><strong>Thứ tự xử lý:</strong> với mỗi nums[i], phân tích ước nguyên tố (dùng sieve smallest-prime-factor trước đó để mỗi lần phân tích O(log x)), rồi union(i, n+p) với mọi ước p. Cuối cùng so find(0) với find(i) ∀i.</li>
+    <li><strong>Invariant của DSU:</strong> tại mọi thời điểm, hai đỉnh cùng root ⇔ chúng đã được nối qua chuỗi hub-ước đã xét. Khi xử lý xong mọi chỉ số, mỗi thành phần DSU = đúng một thành phần liên thông của đồ thị mở rộng = (bước 3) thành phần của đồ thị gốc.</li>
+  </ol>
+  <p><strong>Kết quả độ phức tạp:</strong> sieve O(V log log V) với V = 10<sup>5</sup>; tổng phân tích n số mỗi số O(log x); n·(số ước) union gần O(1) → tổng ~O(V log log V + n log V), so với O(n² log V) của brute. Không gian O(V + n) thay vì O(n²).</p>
+</section>
+
+<section class="lesson-section" data-section="optimized" data-modes="learn reveal-optimized">
+  <h3 class="section-title">F. Optimized Solution</h3>
+  <p><strong>Core Idea:</strong> không dựng đồ thị cặp (i,j); dựng đồ thị nhị phân chỉ-số ↔ hub nguyên tố bằng Union Find, rồi kiểm tra mọi chỉ số cùng một thành phần.</p>
+  <p><strong>Key Observation:</strong> gcd &gt; 1 ⇔ chia sẻ ít nhất một ước nguyên tố → mỗi cạnh gốc sinh ra bằng một hub chung; hub là "cầu nối ngắn" biến n² quan hệ cặp thành n·(số ước) quan hệ với trung gian.</p>
+  <pre class="pseudo"><code>OPTIMIZED(nums):
+  n = |nums|
+  if n &lt;= 1: return true
+  V = max(nums)
+  spf = sieve smallest-prime-factor tới V
+  DSU có n + V + 1 đỉnh   // 0..n-1 = chỉ số, n+p = hub nguyên tố p
+  for i = 0 .. n-1:
+    if nums[i] == 1: return false     // 1 không có ước → biệt lập khi n ≥ 2
+    x = nums[i]
+    while x &gt; 1:
+      p = spf[x]
+      union(i, n + p)                 // nối chỉ số với hub p
+      while x % p == 0: x /= p        // chia hết p, sang ước kế
+  root = find(0)
+  for i = 1 .. n-1:
+    if find(i) != root: return false
+  return true</code></pre>
+  <pre class="code-block gated-code" data-lang="java"><code>class Solution {
+    public boolean canTraverseAllPairs(int[] nums) {
+        int n = nums.length;
+        // n = 1: không tồn tại cặp (i, j) nào → điều "mọi cặp nối được" đúng trên tập rỗng
+        if (n &lt;= 1) return true;
+
+        int maxVal = 0;
+        for (int v : nums) if (v &gt; maxVal) maxVal = v;
+
+        // Sieve smallest-prime-factor: spf[x] = ước nguyên tố nhỏ nhất của x.
+        // Chỉ nguyên tố mới đánh dấu, bắt đầu từ i*i; i*i có thể vượt int → so sánh bằng long
+        int[] spf = new int[maxVal + 1];
+        for (int i = 2; i &lt;= maxVal; i++) {
+            if (spf[i] == 0) {
+                spf[i] = i; // i không bị đánh dấu bởi ai nhỏ hơn ⇒ i là nguyên tố
+                if ((long) i * i &lt;= maxVal) {
+                    for (int j = i * i; j &lt;= maxVal; j += i) {
+                        if (spf[j] == 0) spf[j] = i;
+                    }
+                }
+            }
+        }
+
+        // DSU: đỉnh 0..n-1 = chỉ số mảng; đỉnh n+p = "hub" của nguyên tố p
+        // maxVal ≤ 10^5, n ≤ 10^5 → mảng ~2·10^5 phần tử, an toàn
+        int[] parent = new int[n + maxVal + 1];
+        for (int i = 0; i &lt; parent.length; i++) parent[i] = i;
+
+        for (int i = 0; i &lt; n; i++) {
+            int x = nums[i];
+            // 1 không có ước nguyên tố nào, gcd(1, y) = 1 luôn → chỉ số này biệt lập
+            if (x == 1) return false;
+            // Phân tích x thành các ước nguyên tố KHÁC NHAU, union với mỗi hub
+            while (x &gt; 1) {
+                int p = spf[x];
+                union(parent, i, n + p);
+                while (x % p == 0) x /= p; // chia hết p rồi mới sang ước kế
+            }
+        }
+
+        // Liên thông ⇔ mọi chỉ số nằm cùng một thành phần DSU
+        int root = find(parent, 0);
+        for (int i = 1; i &lt; n; i++) {
+            if (find(parent, i) != root) return false;
+        }
+        return true;
+    }
+
+    // Find với path halving — nén đường, amortized gần O(1)
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    private void union(int[] parent, int a, int b) {
+        int ra = find(parent, a);
+        int rb = find(parent, b);
+        if (ra != rb) parent[ra] = rb; // gộp hai thành phần
+    }
+}</code></pre>
+  <p><strong>Dry run</strong> nums=[2,3,6] (n=3, hubs ở đỉnh 3+p):</p>
+  <ol>
+    <li>i=0, x=2: p=2 → union(0, 5). Thành phần {0, hub2}.</li>
+    <li>i=1, x=3: p=3 → union(1, 6). Thành phần {1, hub3}.</li>
+    <li>i=2, x=6: p=spf[6]=2 → union(2, 5) → gộp {0,hub2} với {2}; rồi x=3, p=3 → union(2, 6) → gộp tiếp {1,hub3}. Kết quả: {0,1,2,hub2,hub3} cùng root.</li>
+    <li>find(0)=find(1)=find(2) → <strong>true</strong> ✓ (đúng: 0–2 qua GCD 2, 2–1 qua GCD 3).</li>
+  </ol>
+  <p><strong>Dry run</strong> nums=[3,9,5] (n=3): i=0 → union(0, 3+3=6); i=1, x=9: p=3 → union(1,6), x=3 xong; i=2, x=5 → union(2, 8). find(0)=find(1)≠find(2) → <strong>false</strong> ✓.</p>
+  <p><strong>Edge cases:</strong> n=1 (kể cả [1]) → return true ngay; [1,2] → gặp x==1 ở i=0 → false; [7,7,7] → mọi chỉ số union với hub 7 → true; [2,3,5,7] (nguyên tố pairwise khác) → 4 thành phần riêng → false; số có nhiều ước như 12=2²·3 phải union với CẢ hub 2 lẫn hub 3 (chỉ lấy ước đầu sẽ sai); giá trị 10<sup>5</sup> → DSU mảng n+maxVal+1 không tràn.</p>
+</section>
+
+<section class="lesson-section" data-section="visual" data-modes="learn">
+  <h3 class="section-title">G. Visual Explanation</h3>
+  <p>Minh họa bước reduction: bên trái là các chỉ số (kèm giá trị), bên phải là hub nguyên tố. Hai chỉ số nối thẳng trong đồ thị gốc khi chúng cùng nằm cạnh MỘT hub — nhưng hub còn cho phép "đi ké" qua trung gian, đúng như đường 0 → 2 → 1 trong ví dụ [2,3,6].</p>
+  <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đồ thị nhị phân chỉ số và hub nguyên tố cho [2,3,6]">
+    <defs>
+      <marker id="ar173" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#5eead4"/>
+      </marker>
+    </defs>
+    <text x="150" y="28" font-family="sans-serif" font-size="14" fill="#9be7c4" text-anchor="middle">CHỈ SỐ (nums)</text>
+    <text x="490" y="28" font-family="sans-serif" font-size="14" fill="#7dd3fc" text-anchor="middle">HUB NGUYÊN TỐ</text>
+    <!-- index nodes -->
+    <g font-family="monospace" font-size="15" text-anchor="middle">
+      <circle cx="150" cy="90" r="34" fill="#1f6f43" stroke="#9be7c4" stroke-width="2"/>
+      <text x="150" y="86" fill="#ffffff">i=0</text>
+      <text x="150" y="104" fill="#9be7c4" font-size="13">val 2</text>
+      <circle cx="150" cy="190" r="34" fill="#1f6f43" stroke="#9be7c4" stroke-width="2"/>
+      <text x="150" y="186" fill="#ffffff">i=1</text>
+      <text x="150" y="204" fill="#9be7c4" font-size="13">val 3</text>
+      <circle cx="150" cy="290" r="34" fill="#2b6cb0" stroke="#7dd3fc" stroke-width="3"/>
+      <text x="150" y="286" fill="#ffffff">i=2</text>
+      <text x="150" y="304" fill="#7dd3fc" font-size="13">val 6</text>
+      <!-- hub nodes -->
+      <rect x="452" y="120" width="76" height="52" rx="10" fill="#22303f" stroke="#7dd3fc" stroke-width="2"/>
+      <text x="490" y="151" fill="#7dd3fc">p = 2</text>
+      <rect x="452" y="220" width="76" height="52" rx="10" fill="#22303f" stroke="#7dd3fc" stroke-width="2"/>
+      <text x="490" y="251" fill="#7dd3fc">p = 3</text>
+    </g>
+    <!-- edges index-hub -->
+    <g stroke="#5eead4" stroke-width="2.5" fill="none">
+      <line x1="184" y1="90" x2="452" y2="140"/>
+      <line x1="184" y1="290" x2="452" y2="155"/>
+      <line x1="184" y1="290" x2="452" y2="240"/>
+      <line x1="184" y1="190" x2="452" y2="255"/>
+    </g>
+    <!-- traversal path highlights -->
+    <g stroke="#f0b429" stroke-width="4" fill="none" stroke-dasharray="7 5">
+      <path d="M150 90 L452 140"/>
+      <path d="M150 290 L452 240"/>
+      <path d="M150 290 L452 155"/>
+      <path d="M150 190 L452 255"/>
+    </g>
+    <g font-family="sans-serif" font-size="13" fill="#8b9bb4">
+      <text x="300" y="100">6 chia hết 2 →</text>
+      <text x="300" y="118">nối i=0 và i=2</text>
+      <text x="300" y="330">6 chia hết 3 →</text>
+      <text x="300" y="312">nối i=1 và i=2</text>
+      <text x="560" y="145" fill="#7dd3fc">union</text>
+      <text x="560" y="163" fill="#7dd3fc">(i, n+p)</text>
+      <text x="560" y="245" fill="#7dd3fc">union</text>
+      <text x="560" y="263" fill="#7dd3fc">(i, n+p)</text>
+      <text x="40" y="160" fill="#9be7c4">chuỗi vàng:</text>
+      <text x="40" y="178" fill="#9be7c4">0–hub2–2–hub3–1</text>
+      <text x="40" y="196" fill="#f0b429">⇔ 0–2–1 trong gốc</text>
+    </g>
+    <text x="320" y="24" font-family="sans-serif" font-size="12" fill="#5c7a99" text-anchor="middle">nums = [2, 3, 6] — 2 thành phần? KHÔNG: i=2 (val 6) gộp hub 2 và hub 3 → TẤT CẢ cùng một thành phần → true</text>
+  </svg>
+  <p>So sánh với nums = [3,9,5]: i=0 và i=1 cùng hub 3 (thành phần A); i=2 (val 5) không có ước nào chung với ai — hub 5 chỉ có mình nó, không gộp được gì (thành phần B). Hai thành phần → <strong>false</strong>. Trực quan: "1 island với 1 hub riêng biệt" = điểm đứt của đồ thị.</p>
+  <div class="viz" data-viz="array" data-values="2,3,6" data-cursors="i:0;j:2" data-highlight="0,2" data-caption="Ví dụ 1: cặp (0,2) chia sẻ ước 2 — nhưng câu trả lời đến từ việc i=2 gộp mọi hub"></div>
+  <div class="viz" data-viz="array" data-values="3,9,5" data-highlight="2" data-caption="Ví dụ 2: chỉ số 2 (val 5) không chia sẻ ước với ai — biệt lập → false"></div>
+</section>
+
+<section class="lesson-section" data-section="complexity" data-modes="learn reveal-optimized revision">
+  <h3 class="section-title">H. Complexity Analysis</h3>
+  <ul>
+    <li><strong>Brute — Time:</strong> O(n² · log V) — Θ(n²) cặp, mỗi cặp một Euclid O(log V). Với n = 10<sup>5</sup> ≈ 5×10<sup>9</sup> cặp → không chạy được. <strong>Space:</strong> O(n²) cho adjacency list (kịch bản đồ thị đầy đủ).</li>
+    <li><strong>Optimized — Time:</strong> O(V log log V + n log V) với V = max(nums) ≤ 10<sup>5</sup>. Sieve SPF: O(V log log V); mỗi số phân tích bằng cách chia dần các ước → mỗi bước giảm ít nhất theo nguyên tố nhỏ nhất, tổng O(log x) mỗi số; mỗi ước một union gần O(1) amortized (path halving). n = V = 10<sup>5</sup> → vài trăm nghìn thao tác (sieve + phân tích + union) → vài milliseconds.</li>
+    <li><strong>Optimized — Space:</strong> O(V + n) — mảng spf (V+1) + mảng parent DSU (n+V+1). Không adjacency list, không đệ quy sâu.</li>
+    <li><strong>Best/Average/Worst:</strong> worst case xảy ra khi mỗi số có nhiều ước khác nhau (nhiều union hơn) nhưng vẫn bị chặn bởi O(n log V); best case (toàn cùng một nguyên tố) mỗi số 1 ước → ~O(V log log V + n). Không case nào tới bậc n².</li>
+    <li><strong>Tại sao không thể tốt hơn tham số V:</strong> phải phân tích ước của từng phần tử ít nhất một lần → Ω(n); sieve SPF là preprocess kinh điển O(V log log V) cho mọi truy vấn ước. Phần n log V đến từ số ước tối đa của số ≤ V (≤ 6 với V = 10<sup>5</sup> — 6 là maximum vì 2·3·5·7·11·13 = 30030, còn 7 ước nguyên tố phân biệt nhỏ nhất đã là 510510 > 10<sup>5</sup>).</li>
+  </ul>
+  <table class="comparison-table">
+    <tr><th></th><th>Brute (pairwise GCD + BFS)</th><th>Optimized (DSU + hub nguyên tố)</th></tr>
+    <tr><td>Time</td><td>O(n² log V) — 5×10<sup>9</sup> cặp với n=10<sup>5</sup></td><td>O(V log log V + n log V)</td></tr>
+    <tr><td>Space</td><td>O(n²) adjacency</td><td>O(V + n) spf + parent</td></tr>
+    <tr><td>Số quan hệ phải xử lý</td><td>Θ(n²) cặp (i,j)</td><td>≤ n · (số ước) ≈ 6n hub-union</td></tr>
+    <tr><td>Cấu trúc chính</td><td>đồ thị đầy đủ + BFS</td><td>Union Find với đỉnh ảo (hub)</td></tr>
+    <tr><td>Với n = 10<sup>5</sup></td><td>không khả thi (timeout)</td><td>vài chục ms</td></tr>
+  </table>
+  <p>Bài Hard này là ví dụ kinh điển của <em>reduction</em>: giữ nguyên đáp án liên thông nhưng thay thế không gian quan hệ O(n²) bằng quan hệ với "đỉnh ảo" O(n log V) — pattern gặp lại ở nhiều bài Union Find khác (count components, friend circles với chung sở thích…).</p>
+</section>
+
+<section class="lesson-section" data-section="proof" data-modes="learn reveal-optimized">
+  <h3 class="section-title">I. Correctness Proof</h3>
+  <p><strong>Phương pháp:</strong> (1) Chứng minh <em>Lemma tương đương liên thông</em> bằng quy nạp trên độ dài đường đi (chỉ số ↔ đồ thị hub); (2) Dùng <em>Loop Invariant</em> cho DSU. Hai bước cộng lại đảm bảo thuật toán trả lời đúng.</p>
+  <p><strong>Định nghĩa:</strong> G là đồ thị gốc (đỉnh = chỉ số, cạnh i–j khi gcd(nums[i], nums[j]) &gt; 1). G′ là đồ thị mở rộng (đỉnh = chỉ số ∪ hub nguyên tố p xuất hiện; cạnh i–p khi p | nums[i]).</p>
+  <p><strong>Lemma (tương đương):</strong> mọi chỉ số i, j cùng thành phần trong G ⇔ cùng thành phần trong G′.</p>
+  <ul>
+    <li><strong>(⇒) Quy nạp trên độ dài đường đi trong G:</strong> cơ sở: đường dài 0 → i=j, G′ cũng có (cùng đỉnh). Giả sử đúng cho mọi đường dài &lt; k. Xét đường i = i₀–i₁–…–iₖ = j (độ dài k). Mỗi cạnh i_t–i_{t+1} có gcd &gt; 1 nên tồn tại nguyên tố p_t chia hết cả hai. Trong G′ có đường i_t–p_t–i_{t+1}. Ghép các đoạn: i₀–p₀–i₁–p₁–…–iₖ, là đường từ i đến j trong G′ (độ dài 2k). QED cho nhánh này.</li>
+    <li><strong>(⇐) Quy nạp trên độ dài đường đi trong G′:</strong> cơ sở tương tự. Xét đường i₀–p₀–i₁–p₁–…–iₖ = j trong G′. Mỗi đoạn i_s–p_s–i_{s+1} nghĩa là p_s chia hết cả nums[i_s] và nums[i_{s+1}] → gcd ≥ p_s &gt; 1 → cạnh i_s–i_{s+1} tồn tại trong G. Ghép lại được đường trong G. QED.</li>
+    <li>Kết luận Lemma: thành phần chỉ-số trong G′ chiếu đúng thành phần trong G. (Các hub không phải chỉ số — ta chỉ so sánh các đỉnh chỉ số.)</li>
+  </ul>
+  <p><strong>Loop Invariant (DSU):</strong> tại mọi thời điểm sau khi xử lý chỉ số 0..i-1, hai đỉnh chỉ-số cùng root trong parent ⇔ chúng cùng thành phần trong G′[0..i] (đồ thị mở rộng restrict về các chỉ số đã xét).</p>
+  <ul>
+    <li><strong>Khởi tạo:</strong> i = 0, mỗi đỉnh riêng lẻ — đúng (chưa có quan hệ nào).</li>
+    <li><strong>Bảo toàn:</strong> xử lý chỉ số i: với mọi ước p của nums[i], union(i, n+p) chính là thêm đúng các cạnh i–p vào G′ — DSU hợp nhất đúng thành phần mới. Phân tích ĐỦ mọi ước (vòng while chia hết p rồi mới sang ước kế) đảm bảo không thiếu cạnh nào của i. Các đỉnh khác không đổi quan hệ → invariant giữ.</li>
+    <li><strong>Kết luận:</strong> sau khi xử lý mọi chỉ số, hai chỉ số cùng root ⇔ cùng thành phần G′ ⇔ (Lemma) cùng thành phần G ⇔ nối được qua chuỗi bước nhảy gốc. Algorithm trả true ⇔ mọi find(i) = find(0) ⇔ điều đề bài yêu cầu. □</li>
+  </ul>
+  <p><strong>Tính đúng đắn của phân tích ước:</strong> sieve SPF đặt spf[x] = ước nguyên tố nhỏ nhất của mọi x ≥ 2 (chứng minh: mỗi hợp số c = p·m với p ước nhỏ nhất, m ≥ p → c ≥ p², được đánh dấu đúng lúc i = p chạy, và chưa ai đánh dấu trước vì p là nhỏ nhất). Vòng <code>while (x &gt; 1) { p = spf[x]; …; x /= p tới khi hết }</code> liệt kê đúng tập ước nguyên tố phân biệt của nums[i].</p>
+</section>
+
+<section class="lesson-section" data-section="mistakes" data-modes="learn revision">
+  <h3 class="section-title">J. Common Mistakes</h3>
+  <ol>
+    <li><strong>Brute O(n²) rồi tự hào "đúng rồi":</strong> viết pairwise gcd + BFS, chạy đúng trên ví dụ nhỏ, rồi TLE với n = 10<sup>5</sup> (~5×10<sup>9</sup> cặp). Đây là lỗi nhận diện pattern: đề Hard với n và giá trị cùng 10<sup>5</sup> gần như luôn ngụ ý không được để O(n²). Luôn tự hỏi "n lớn nhất trong constraints nhân lên là bao nhiêu?" trước khi code.</li>
+    <li><strong>Quên n = 1:</strong> mảng một phần tử không tồn tại cặp (i,j) nào — mệnh đề "mọi cặp nối được" đúng trên tập rỗng (vacuous truth) → phải true. Code kiểu "so find(0) với find(i) ∀i" vẫn đúng (vòng for rỗng); code đếm số thành phần rồi so với 1 cũng đúng; BFS từ đỉnh 0 với n = 1 chỉ thăm mỗi đỉnh 0 nên cũng cho kết quả đúng. Cái thật sự sai là trả false cho mảng một phần tử (hoặc ghi cứng điều kiện "cần ≥ 2 đỉnh"). Test ngay [5] và [1].</li>
+    <li><strong>Phần tử bằng 1:</strong> gcd(1, x) = 1 với mọi x → chỉ số mang giá trị 1 không thể nối với ai. Với n ≥ 2 mà có 1 phải trả false. Lỗi thường gặp: factorize 1 (vòng while x&gt;1 không chạy → không union gì) mà không có bước kiểm tra riêng — nếu bạn bỏ qua bước "so mọi root với root(0)" (ví dụ chỉ trả true khi có union xảy ra), kết quả sẽ sai. An toàn: return false ngay khi gặp x == 1 (n đã &gt; 1).</li>
+    <li><strong>Chỉ union với ước ĐẦU TIÊN rồi dừng:</strong> với 12 = 2²·3, nếu chỉ lấy spf[12]=2 rồi kết thúc mà không chia hết 2 và tiếp tục với 3, thì chỉ số mang 12 mất hub 3. Ví dụ [12, 3]: đúng ra gcd(12,3)=3 &gt; 1 → true, nhưng code sai trả false. Phải vòng <code>while (x &gt; 1)</code> với bước <code>while (x % p == 0) x /= p</code> để enumerate toàn bộ ước phân biệt.</li>
+    <li><strong>Sieve SPF sai / tràn số:</strong> (a) đánh dấu từ j = i thay vì i*i → spf không phải ước nhỏ nhất; (b) cho cả i hợp số vào vòng đánh dấu → spf bị ghi đè sai; (c) viết <code>i * i &lt;= maxVal</code> với i, maxVal là int — vòng ngoài chạy tới i = maxVal = 10<sup>5</sup>, nên với mọi nguyên tố i &gt; 46340 (vd 46349) tích i*i tràn int; nếu tràn về số âm thì điều kiện <code>i*i &lt;= maxVal</code> lại ĐÚNG, vòng trong khởi tạo <code>j = i*i</code> với j âm → ArrayIndexOutOfBoundsException ngay. Phải so sánh bằng <code>(long) i * i &lt;= maxVal</code> như code mẫu (vòng trong chỉ chạy khi i ≤ √maxVal nên j = i*i lúc đó đã an toàn); (d) quên spf[i]=i khi i là nguyên tố → spf[x] = 0 với x nguyên tố → vòng phân tích ước gặp phép chia cho 0 (ArithmeticException) ngay khi chạm số nguyên tố đầu tiên.</li>
+    <li><strong>DSU thiếu nén đường / sai kích thước mảng:</strong> find viết đệ quy thuần túy có thể stack overflow với chuỗi dài (n=10<sup>5</sup> union nối tiếp); viết <code>new int[n + maxVal]</code> (thiếu +1) → hub p = maxVal tràn index. Luôn nén đường (path halving/compression) và mảng <code>n + maxVal + 1</code>.</li>
+    <li><strong>So sánh root không đủ:</strong> chỉ kiểm tra find(0) == find(1) rồi return true — với [2,3,5] thì 0 và 1 (2 và 3) khác thành phần… nhưng [2,4,3]: find(0)=find(1) (chung ước 2) trong khi 2 biệt lập → trả true sai. Phải kiểm tra MỌI i với cùng một root.</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="testing" data-modes="learn">
+  <h3 class="section-title">K. Testing</h3>
+  <table class="dryrun-table">
+    <tr><th>Loại</th><th>Input</th><th>Expected</th><th>Ghi chú</th></tr>
+    <tr><td>Normal (example 1)</td><td>[2,3,6]</td><td>true</td><td>đường 0–2–1 qua GCD 2 và 3</td></tr>
+    <tr><td>Normal (example 2)</td><td>[3,9,5]</td><td>false</td><td>5 biệt lập</td></tr>
+    <tr><td>Normal (example 3)</td><td>[4,3,12,8]</td><td>true</td><td>12 gộp hub 2 và 3</td></tr>
+    <tr><td>Single element</td><td>[5]</td><td>true</td><td>n=1, tập cặp rỗng</td></tr>
+    <tr><td>Single one</td><td>[1]</td><td>true</td><td>n=1 vẫn true</td></tr>
+    <tr><td>Edge: isolated 1</td><td>[1,2]</td><td>false</td><td>gcd(1,2)=1</td></tr>
+    <tr><td>Duplicates</td><td>[7,7,7]</td><td>true</td><td>toàn gcd=7&gt;1</td></tr>
+    <tr><td>Pairwise primes</td><td>[2,3,5,7]</td><td>false</td><td>4 thành phần</td></tr>
+    <tr><td>Chain</td><td>[6,10,15]</td><td>true</td><td>6–10 (2), 10–15 (5)</td></tr>
+    <tr><td>Powers of 2</td><td>[2,4,8,16]</td><td>true</td><td>cùng hub 2</td></tr>
+    <tr><td>Large input</td><td>10<sup>5</sup> phần tử chẵn (2..10<sup>5</sup>)</td><td>true</td><td>cùng hub 2, không timeout</td></tr>
+  </table>
+  <pre class="code-block" data-lang="java"><code>class Harness {
+    static Solution s = new Solution();
+
+    static void check(boolean got, boolean want, String name) {
+        if (got != want) {
+            throw new AssertionError(name + ": got " + got + " want " + want);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Ba ví dụ chính từ đề bài
+        check(s.canTraverseAllPairs(new int[]{2, 3, 6}), true, "example1");
+        check(s.canTraverseAllPairs(new int[]{3, 9, 5}), false, "example2");
+        check(s.canTraverseAllPairs(new int[]{4, 3, 12, 8}), true, "example3");
+        // Edge cases: n = 1 và phần tử 1
+        check(s.canTraverseAllPairs(new int[]{5}), true, "single");
+        check(s.canTraverseAllPairs(new int[]{1}), true, "single-one");
+        check(s.canTraverseAllPairs(new int[]{1, 2}), false, "one-isolated");
+        // Duplicates &amp; cấu trúc ước
+        check(s.canTraverseAllPairs(new int[]{7, 7, 7}), true, "duplicates");
+        check(s.canTraverseAllPairs(new int[]{2, 3, 5, 7}), false, "distinct-primes");
+        check(s.canTraverseAllPairs(new int[]{6, 10, 15}), true, "chain");
+        check(s.canTraverseAllPairs(new int[]{2, 4, 8, 16}), true, "powers-of-2");
+        check(s.canTraverseAllPairs(new int[]{12, 3}), true, "multi-prime-union");
+        // Large input: 10^5 phần tử đều chẵn → mọi chỉ số qua chung hub 2
+        int[] big = new int[100000];
+        for (int i = 0; i &lt; big.length; i++) {
+            big[i] = 2 * (i % 50000 + 1); // giá trị 2..100000, đều chia hết 2
+        }
+        check(s.canTraverseAllPairs(big), true, "large-even");
+        System.out.println("ALL TESTS PASSED");
+    }
+}</code></pre>
+</section>
+
+<section class="lesson-section" data-section="followup" data-modes="learn">
+  <h3 class="section-title">L. Interview Follow-up</h3>
+  <ol>
+    <li><strong>Đề bài đổi thành: đếm số thành phần liên thông thay vì chỉ hỏi "liên thông?"</strong> — Hướng suy nghĩ: DSU đã gộp các cụm; bạn cần một đại lượng nào đó trên root để đếm? (Gợi ý: tập root của các CHỈ SỐ — đừng đếm cả hub vào.)</li>
+    <li><strong>Điều kiện đổi từ gcd &gt; 1 sang gcd ≥ k (k cho trước, có thể không nguyên tố)?</strong> — Hướng: hub "nguyên tố" còn tương ứng với cái gì? Với k nguyên tố thì sao (chỉ cần xét số chia hết k)? Với k hợp số thì gcd ≥ k không còn tương đương "chia chung một ước cố định" — bạn cần tái xây reduction như thế nào?</li>
+    <li><strong>Giá trị nums[i] tăng lên 10<sup>9</sup> trong khi n vẫn 10<sup>5</sup> — sieve tới 10<sup>9</sup> còn nổi không?</strong> — Hướng: thay sieve bằng phân tích ước bằng trial division tới √x cho từng số; đánh đổi thời gian (O(n√V) worst, thực tế nhanh với số ngẫu nhiên) so với preprocess O(V log log V). Khi nào cách nào thắng?</li>
+    <li><strong>Đồ thị có hướng: chỉ được nhảy i→j khi gcd &gt; 1, nhưng ngược lại thì không?</strong> — Hướng: liên thông vô hướng khác strong connectivity; DSU chỉ ghi được quan hệ đối xứng — bạn sẽ cần cấu trúc gì thêm (2 SCC? BFS hai chiều?) và lemma tương đương còn đúng ở đâu?</li>
+  </ol>
+</section>
+
+<section class="lesson-section" data-section="flashcards" data-modes="learn revision">
+  <h3 class="section-title">M. Flashcards</h3>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Dấu hiệu nhận diện bài "GCD Traversal / mọi cặp nối được qua chuỗi với điều kiện GCD &gt; 1"?</div>
+    <div class="fc-back">Hỏi liên thông toàn đồ thị với n và giá trị cùng ~10<sup>5</sup>; điều kiện cặp = chia sẻ ước nguyên tố → Union Find với hub nguyên tố (virtual nodes), KHÔNG dựng đồ thị n² cặp.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Vì sao nối chỉ số với hub nguyên tố giữ nguyên tính liên thông?</div>
+    <div class="fc-back">Lemma: mỗi bước nhảy gốc i–j (chung ước p) ⇔ đường i–p–j trong G′; mỗi đường G′⇔ chuỗi bước nhảy gốc vì trung gian p chia hết cả hai chỉ số kề. Chứng minh bằng quy nạp trên độ dài đường đi, hai chiều.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Các bước code optimized đúng thứ tự?</div>
+    <div class="fc-back">n≤1 → true; sieve SPF tới maxVal; DSU mảng n+maxVal+1 (0..n-1 = chỉ số, n+p = hub); với mỗi nums[i]: nếu x==1 → false, phân tích mọi ước p và union(i, n+p); cuối cùng mọi find(i) phải bằng find(0).</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Complexity của lời giải DSU + hub nguyên tố?</div>
+    <div class="fc-back">Time O(V log log V + n log V) (sieve + phân tích n số + union gần O(1)); Space O(V + n). Brute pairwise GCD là O(n² log V) — không qua nổi n = 10<sup>5</sup>.</div>
+  </div>
+  <div class="flashcard" tabindex="0">
+    <div class="fc-front">Ba edge case bắt buộc không được quên?</div>
+    <div class="fc-back">n = 1 → true (tập cặp rỗng); có nums[i] = 1 với n ≥ 2 → false (gcd(1, x) = 1); phải union MỌI ước nguyên tố phân biệt (12 → cả hub 2 lẫn hub 3), không chỉ ước đầu.</div>
+  </div>
+</section>
+
+<section class="lesson-section" data-section="quiz" data-modes="learn quiz">
+  <h3 class="section-title">Quiz</h3>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">1. nums = [3,9,5] — kết quả của canTraverseAllPairs là gì?</p>
+    <button type="button" class="quiz-option" data-opt="A">true — vì 3 và 9 nối được</button>
+    <button type="button" class="quiz-option" data-opt="B">false — vì chỉ số 2 (val 5) không nối được với ai</button>
+    <button type="button" class="quiz-option" data-opt="C">true — vì gcd(3,9) &gt; 1 là đủ</button>
+    <button type="button" class="quiz-option" data-opt="D">false — vì 9 không nguyên tố</button>
+    <div class="quiz-explain">Liên thông đòi hỏi MỌI cặp. 5 là nguyên tố khác 3, gcd(3,5)=gcd(9,5)=1 → chỉ số 2 biệt lập. C chỉ đúng cho cặp (0,1) nhưng bỏ qua cặp có 5. A nhầm "một cặp nối được" với "mọi cặp nối được".</div>
+  </div>
+  <div class="quiz-question" data-answer="B">
+    <p class="quiz-q">2. Với nums = [1] và nums = [1,2], đáp án lần lượt là?</p>
+    <button type="button" class="quiz-option" data-opt="A">true và true</button>
+    <button type="button" class="quiz-option" data-opt="B">true và false</button>
+    <button type="button" class="quiz-option" data-opt="C">false và false</button>
+    <button type="button" class="quiz-option" data-opt="D">false và true</button>
+    <div class="quiz-explain">[1]: n=1, không có cặp nào → tập rỗng thỏa "mọi cặp nối được" → true. [1,2]: gcd(1,2)=1, chỉ số 0 biệt lập → false. Phần tử 1 không có ước nguyên tố nào để làm hub.</div>
+  </div>
+  <div class="quiz-question" data-answer="C">
+    <p class="quiz-q">3. nums = [6,10,15] — vì sao trả true?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì mọi số đều chia hết cho 5</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì 6, 10, 15 đều không nguyên tố</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì có chuỗi 0–1 qua GCD(6,10)=2 và 1–2 qua GCD(10,15)=5</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì 6, 10, 15 đều chia hết cho 3</button>
+    <div class="quiz-explain">C đúng: 6–10 chung ước 2, 10–15 chung ước 5 → chuỗi 0–1–2 nối mọi cặp (đồ thị liên thông). A sai: 6 không chia hết cho 5. B sai: "không nguyên tố" không phải điều kiện liên thông. D sai trắng trợn: 10 không chia hết cho 3 — và ngay cả khi có chung ước, đó cũng không phải lý do trả true.</div>
+  </div>
+  <div class="quiz-question" data-answer="A">
+    <p class="quiz-q">4. Trong optimized solution, đỉnh n+p trong DSU đại diện cho gì, và vì sao làm vậy?</p>
+    <button type="button" class="quiz-option" data-opt="A">Hub của nguyên tố p — gộp mọi chỉ số chia hết p mà không cần xét từng cặp</button>
+    <button type="button" class="quiz-option" data-opt="B">Chỉ số p trong mảng nums</button>
+    <button type="button" class="quiz-option" data-opt="C">Giá trị GCD bằng p</button>
+    <button type="button" class="quiz-option" data-opt="D">Nhãn thành phần liên thông thứ p</button>
+    <div class="quiz-explain">n+p là đỉnh ảo (virtual node) cho nguyên tố p: mọi nums[i] chia hết p được union vào đây → quan hệ "chia sẻ ước p" thành lập chỉ bằng 1 union, thay vì O(n²) cặp. B là nhầm vì p là ước nguyên tố, không phải chỉ số; C/D không phải mô hình DSU của bài.</div>
+  </div>
+  <div class="quiz-question" data-answer="D">
+    <p class="quiz-q">5. Tại sao brute force O(n² · gcd) không dùng được với n = 10<sup>5</sup>, trong khi optimized chạy được?</p>
+    <button type="button" class="quiz-option" data-opt="A">Vì gcd chậm hơn sieve</button>
+    <button type="button" class="quiz-option" data-opt="B">Vì optimized dùng O(n²) bộ nhớ</button>
+    <button type="button" class="quiz-option" data-opt="C">Vì brute quên trường hợp n = 1</button>
+    <button type="button" class="quiz-option" data-opt="D">Vì brute phải xét Θ(n²) ≈ 5×10<sup>9</sup> cặp, còn optimized chỉ xử lý O(n log V) quan hệ với hub</button>
+    <div class="quiz-explain">Nút thắt là bậc thay vì hằng số: n² với n=10<sup>5</sup> là ~5×10<sup>9</sup> — mỗi gcd dù nhanh vẫn tổng quá lớn. Sieve + union chỉ O(V log log V + n log V). B sai (optimized dùng O(V+n)); C không liên quan tới độ phức tạp; A không phải lý do chính.</div>
+  </div>
+</section>
+
+<div class="lesson-actions" data-modes="learn think practice revision quiz">
+  <button type="button" class="btn-complete" data-complete="1">Mark as Completed</button>
+  <button type="button" class="btn-bookmark" data-bookmark="1">Bookmark</button>
+</div>
+
+<div class="think-panel" data-modes="think">
+  <button type="button" data-reveal-toggle="hint1">Show Hint 1</button>
+  <button type="button" data-reveal-toggle="hint2">Show Hint 2</button>
+  <button type="button" data-reveal-toggle="hint3">Show Hint 3</button>
+  <button type="button" data-reveal-toggle="brute">Reveal Brute Force</button>
+  <button type="button" data-reveal-toggle="optimized">Reveal Optimized Solution</button>
+  <button type="button" data-reveal-toggle="code">Reveal Code</button>
+</div>
+</article>
