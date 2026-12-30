@@ -252,7 +252,8 @@ Trang dùng classic `<script>` (KHÔNG `type="module"`, KHÔNG `fetch()` file lo
 
 - **style.css**: design system sạch, dark/light (`:root[data-theme]`), responsive laptop/desktop, badge, lesson-section, code-block, quiz, flashcard, think-panel, reveal, TOC, pager, progress bar, bảng so sánh. Đọc được ở cả 2 theme.
 - **data.js**: `window.NC250 = { problems: [...], topics: [...] }` — sinh tự động từ problems.json (không viết tay).
-- **progress.js**: localStorage key `nc250-progress-v1` → `{completed:{}, bookmarks:{}, lastVisited, mode, theme}`; API: `NC250Progress.get/set/toggleCompleted/toggleBookmark/reset`; seed từ `progress.json`.
+- **progress.js**: localStorage key `nc250-progress-v1` → `{completed:{}, bookmarks:{}, reviews:{}, lastVisited, mode, theme}`; API: `NC250Progress.get/set/toggleCompleted/toggleBookmark/reset/stats/getReview/markReviewed/dueLessons`; seed từ `progress.json`.
+- Spaced repetition (SM-2 lite): `toggleCompleted(true)` tự tạo lịch stage 0 (hạn +1 ngày); `markReviewed(gi, remembered)` → stage kế theo mốc **1/3/7/14/30 ngày** (nhớ) hoặc về stage 0 (quên); `dueLessons(now)` → bài đã đến hạn sắp theo hạn sớm; `stats().due` = số bài đến hạn. Trang chủ render `[data-due-list]`; trang bài inject `.review-box` (nút Nhớ ✓ / Quên). `reset()` xóa completed/bookmarks/reviews, mode về learn, lastVisited về null, GIỮ theme.
 - **app.js**: mode switching (learn/think/practice/revision/quiz — set `document.body.dataset.mode`), reveal buttons, TOC dựng từ `data-section`, collapsible sections, copy code (tự thêm nút), highlight Java đơn giản (regex, không thư viện ngoài), complete/bookmark wiring, prev/next, reading progress, theme toggle, khôi phục trạng thái khi refresh.
 - **visualization.js**: vài widget SVG tái sử dụng (array pointer, sliding window, binary search range) dùng được qua `data-viz="..."`; phần lớn minh họa là SVG tĩnh trong fragment.
 
@@ -338,6 +339,11 @@ File: `fragments/_root/home.html` → `index.html`.
     <div class="stat-card"><span class="stat-num" data-stat="completed">0</span><span>Đã hoàn thành</span></div>
     <div class="stat-card"><span class="stat-num" data-stat="remaining">250</span><span>Còn lại</span></div>
     <div class="stat-card"><span class="stat-num" data-stat="percent">0%</span><span>Tiến độ</span></div>
+    <div class="stat-card"><span class="stat-num" data-stat="due">0</span><span>Đến hạn ôn</span></div>
+  </section>
+  <section class="due-section" data-tsec="due">
+    <!-- Spaced repetition: app.js render [data-due-list] từ NC250Progress.dueLessons() -->
+    <ul class="due-list" data-due-list></ul>
   </section>
   <section class="progress-panel" data-tsec="progress"><!-- thanh tiến độ tổng, app.js cập nhật --></section>
   <section class="difficulty-dist" data-tsec="difficulty">

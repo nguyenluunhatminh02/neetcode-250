@@ -307,7 +307,8 @@ def check_pages(problems: list[dict], *, no_lessons: bool = False) -> None:
         # folder từ data.js rule — lấy từ file fragment path? dùng mapping đại diện qua trang
         pass
 
-    link_re = re.compile(r'(?:href|src)="([^"]+)"')
+    # M4 fix: bắt cả href='...' (single quote) ngoài double quote
+    link_re = re.compile(r'(?:href|src)=["\']([^"\']+)["\']')
     html_files = [ROOT / "index.html", ROOT / "pattern-cheatsheet.html"]
     for d in sorted(ROOT.iterdir()):
         if d.is_dir() and re.match(r"^\d{2}-", d.name):

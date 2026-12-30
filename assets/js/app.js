@@ -802,6 +802,18 @@
           syncActionButtons();
           renderSiteProgress();
           refreshLessonLists();
+          syncReviewBoxes(); /* completed → có/không lịch ôn → dựng/hủy box */
+        }
+        return;
+      }
+
+      var rb = t.closest('.review-btn[data-review]');
+      if (rb) {
+        var giR = Number(rb.getAttribute('data-gi'));
+        var remembered = rb.getAttribute('data-review') === 'remembered';
+        if (giR) {
+          try { prog.markReviewed(giR, remembered); } catch (e) { /* bỏ qua */ }
+          syncReviewBoxes();
         }
         return;
       }
@@ -817,6 +829,7 @@
     });
 
     syncActionButtons();
+    syncReviewBoxes();
   }
 
   /* ==========================================================================
@@ -851,6 +864,7 @@
       total: String(total),
       completed: String(st.completed),
       remaining: String(st.remaining),
+      due: String(typeof st.due === 'number' ? st.due : 0),
       percent: st.percent + '%'
     };
     var keys = Object.keys(map);
@@ -867,6 +881,7 @@
 
     renderTopicCards(st);
     renderContinue();
+    renderDueList();
   }
 
   function renderTopicCards(st) {
@@ -931,6 +946,102 @@
 
     if (href) link.setAttribute('href', href);
     else link.setAttribute('aria-disabled', 'true');
+  }
+
+  /* ==========================================================================
+     13b. DUE TODAY — [data-due-list] trên trang chủ (spaced repetition)
+     ========================================================================== */
+
+  function renderDueList() {
+    var wrap = qs('[data-due-list]');
+    if (!wrap) return;
+    var prog = P();
+    if (!prog) return;
+
+    var due = [];
+    try { due = prog.dueLessons() || []; } catch (e) { due = []; }
+
+    if (due.length === 0) {
+      wrap.innerHTML = '<li class="due-empty">Chưa có bài nào đến hạn ôn — ' +
+        'bấm Mark as Completed khi học xong một bài để bắt đầu nhịp ôn tập.</li>';
+      return;
+    }
+
+    var now = Date.now();
+    var html = '';
+    for (var i = 0; i < due.length; i++) {
+      var d = due[i];
+      var p = problemByGi(d.gi);
+      if (!p) continue;
+      var overdueDays = Math.floor((now - d.due) / (24 * 60 * 60 * 1000));
+      var when = overdueDays >= 1
+        ? 'quá hạn ' + overdueDays + ' ngày'
+        : 'đến hạn hôm nay';
+      html += '<li class="due-item">';
+      html += '<a href="' + esc(lessonHref(p)) + '">' + esc(p.title) + '</a>';
+      html += '<span class="badge badge-difficulty" data-difficulty="' +
+        esc(p.difficulty) + '">' + esc(p.difficulty) + '</span>';
+      html += '<span class="due-badge stage">Ôn lần ' + (d.stage + 1) + '</span>';
+      html += '<span class="due-badge ' + (overdueDays >= 1 ? 'is-overdue' : 'is-today') +
+        '">' + when + '</span>';
+      html += '</li>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  /* ==========================================================================
+     13c. REVIEW BOX — nút "Nhớ ✓ / Quên" dưới .lesson-actions (lesson page)
+          Chỉ hiện khi bài có lịch ôn (= đã Mark as Completed).
+     ========================================================================== */
+
+  function formatDueDate(ts) {
+    var d = new Date(ts);
+    var m = String(d.getMonth() + 1);
+    if (m.length < 2) m = '0' + m;
+    var day = String(d.getDate());
+    if (day.length < 2) day = '0' + day;
+    return day + '/' + m;
+  }
+
+  function syncReviewBoxes() {
+    var prog = P();
+    if (!prog) return;
+    var articles = qsa('article.lesson');
+    for (var i = 0; i < articles.length; i++) {
+      var art = articles[i];
+      var gi = giFromArticle(art);
+      if (gi === null) continue;
+      var actions = qs('.lesson-actions', art);
+      if (!actions || !actions.parentNode) continue;
+
+      var entry = null;
+      try { entry = prog.getReview(gi); } catch (e) { entry = null; }
+
+      var box = qs('.review-box', art);
+      if (!entry) {
+        if (box) box.parentNode.removeChild(box);
+        continue;
+      }
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'review-box';
+        /* Đặt làm SIBLING ngay sau .lesson-actions — không chèn vào trong
+           flex container của prev/next để không phá layout 2 đầu. */
+        actions.parentNode.insertBefore(box, actions.nextSibling);
+      }
+
+      var now = Date.now();
+      var overdueDays = Math.floor((now - entry.due) / (24 * 60 * 60 * 1000));
+      var when = entry.due <= now
+        ? (overdueDays >= 1 ? 'quá hạn ' + overdueDays + ' ngày' : 'đến hạn hôm nay')
+        : 'hạn ' + formatDueDate(entry.due);
+      box.innerHTML =
+        '<span class="review-status">Ôn lần ' + (entry.stage + 1) + ' · ' + when + '</span>' +
+        '<button type="button" class="review-btn" data-review="remembered" data-gi="' +
+        gi + '">Nhớ ✓</button>' +
+        '<button type="button" class="review-btn review-btn-forget" data-review="forgot" data-gi="' +
+        gi + '">Quên</button>';
+    }
   }
 
   /* ==========================================================================
@@ -1076,6 +1187,7 @@
       initCollapsible();
       initActions();
       initPrevNext();
+      syncReviewBoxes();
       initReadingProgress();
       markLastVisited();
 

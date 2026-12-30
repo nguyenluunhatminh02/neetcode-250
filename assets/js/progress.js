@@ -14,11 +14,16 @@
 
   var VALID_MODES = ['learn', 'think', 'practice', 'revision', 'quiz'];
 
+  /* Spaced repetition (SM-2 lite): mốc ngày ôn cho stage 0..4. */
+  var REVIEW_INTERVALS = [1, 3, 7, 14, 30];
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
   function defaultState() {
     return {
       version: 1,
       completed: {},
       bookmarks: {},
+      reviews: {},
       lastVisited: null,
       mode: 'learn',
       theme: 'dark'
@@ -55,6 +60,18 @@
     }
     if (isPlainObject(stored.completed)) s.completed = stored.completed;
     if (isPlainObject(stored.bookmarks)) s.bookmarks = stored.bookmarks;
+    if (isPlainObject(stored.reviews)) {
+      var rKeys = Object.keys(stored.reviews);
+      for (var ri = 0; ri < rKeys.length; ri++) {
+        var rv = stored.reviews[rKeys[ri]];
+        if (isPlainObject(rv) && typeof rv.stage === 'number' && typeof rv.due === 'number') {
+          s.reviews[rKeys[ri]] = {
+            stage: Math.max(0, Math.min(REVIEW_INTERVALS.length - 1, Math.round(rv.stage))),
+            due: rv.due
+          };
+        }
+      }
+    }
     if (stored.lastVisited === null ||
         (typeof stored.lastVisited === 'number' && isFinite(stored.lastVisited))) {
       s.lastVisited = stored.lastVisited;
@@ -97,6 +114,7 @@
       version: s.version,
       completed: Object.assign({}, s.completed),
       bookmarks: Object.assign({}, s.bookmarks),
+      reviews: Object.assign({}, s.reviews),
       lastVisited: s.lastVisited,
       mode: s.mode,
       theme: s.theme
@@ -119,8 +137,13 @@
     var k = toGILocalKey(gi);
     if (s.completed[k] === true) {
       delete s.completed[k];
+      delete s.reviews[k]; /* bỏ đánh dấu hoàn thành → bỏ luôn lịch ôn */
     } else {
       s.completed[k] = true;
+      /* Học xong → đặt lịch ôn đầu tiên sau 1 ngày (stage 0). */
+      if (!s.reviews[k]) {
+        s.reviews[k] = { stage: 0, due: Date.now() + DAY_MS };
+      }
     }
     persist();
     return s.completed[k] === true;
@@ -141,6 +164,44 @@
     }
     persist();
     return s.bookmarks[k] === true;
+  }
+
+  /* --- Spaced repetition -------------------------------------------------- */
+
+  function getReview(gi) {
+    var e = load().reviews[toGILocalKey(gi)];
+    return e ? { stage: e.stage, due: e.due } : null;
+  }
+
+  /* Ghi kết quả ôn: remembered=true → lên stage kế (max mốc 30 ngày);
+     false → về stage 0 (quên → học lại từ đầu, ôn lại sau 1 ngày). */
+  function markReviewed(gi, remembered) {
+    var s = load();
+    var k = toGILocalKey(gi);
+    var prev = s.reviews[k] || { stage: 0, due: 0 };
+    var stage = remembered
+      ? Math.min(prev.stage + 1, REVIEW_INTERVALS.length - 1)
+      : 0;
+    var entry = { stage: stage, due: Date.now() + REVIEW_INTERVALS[stage] * DAY_MS };
+    s.reviews[k] = entry;
+    persist();
+    return { stage: entry.stage, due: entry.due };
+  }
+
+  /* Bài đã đến hạn ôn (due <= now), sắp theo hạn sớm nhất trước. */
+  function dueLessons(now) {
+    var t = typeof now === 'number' ? now : Date.now();
+    var s = load();
+    var out = [];
+    var keys = Object.keys(s.reviews);
+    for (var i = 0; i < keys.length; i++) {
+      var e = s.reviews[keys[i]];
+      if (e && typeof e.due === 'number' && e.due <= t) {
+        out.push({ gi: Number(keys[i]), stage: e.stage, due: e.due });
+      }
+    }
+    out.sort(function (a, b) { return a.due - b.due; });
+    return out;
   }
 
   function getLast() {
@@ -243,18 +304,23 @@
     return {
       completed: done,
       remaining: remaining,
+      due: dueLessons().length,
       percent: percent,
       byTopic: byTopic,
       byDifficulty: byDifficulty
     };
   }
 
-  /* Xóa completed + bookmarks; GIỮ theme (SPEC: "reset() — xóa
-     completed/bookmarks, giữ theme"; mode/lastVisited không đụng tới). */
+  /* M3 fix + spaced repetition: reset về trạng thái "mới hoàn toàn" —
+     xóa completed/bookmarks/reviews, mode về learn, lastVisited về null;
+     GIỮ theme (SPEC §4). */
   function reset() {
     var s = load();
     s.completed = {};
     s.bookmarks = {};
+    s.reviews = {};
+    s.mode = 'learn';
+    s.lastVisited = null;
     persist();
     return get();
   }
@@ -275,6 +341,10 @@
     getTheme: getTheme,
     setTheme: setTheme,
     stats: stats,
-    reset: reset
+    reset: reset,
+    getReview: getReview,
+    markReviewed: markReviewed,
+    dueLessons: dueLessons,
+    REVIEW_INTERVALS: REVIEW_INTERVALS.slice()
   };
 })();

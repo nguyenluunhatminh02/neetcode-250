@@ -71,14 +71,15 @@ neetcode-250/
 ## Tiến độ được lưu ở đâu
 
 - **localStorage**, key `nc250-progress-v1` (origin của file:// trên trình duyệt đó) — refresh không mất.
-- Dữ liệu: bài đã hoàn thành, bookmark, bài gần nhất (Continue Learning), mode, theme.
+- Dữ liệu: bài đã hoàn thành, bookmark, **lịch ôn spaced repetition (1→3→7→14→30 ngày)**, bài gần nhất (Continue Learning), mode, theme.
+- **Spaced repetition**: khi bạn Mark as Completed, bài tự vào lịch ôn sau 1 ngày. Trang chủ có mục **"Đến hạn ôn hôm nay"**; ở trang bài có nút **Nhớ ✓ / Quên** — nhớ thì lên mốc kế (3→7→14→30 ngày), quên thì học lại từ đầu sau 1 ngày. Nghiên cứu về spaced repetition cho cách này giúp nhớ lâu hơn học dồn một lần.
 - API cho console: `NC250Progress.stats()`, `.get()`, `.reset()`.
 
 ## Reset tiến độ
 
 ```js
 // 1) Từ console trình duyệt (trang bất kỳ):
-NC250Progress.reset()
+NC250Progress.reset()   // xóa completed/bookmarks/lịch ôn, mode về Learn, giữ theme
 
 // 2) Hoặc: DevTools → Application → Local Storage → xóa key nc250-progress-v1
 ```
